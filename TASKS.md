@@ -24,7 +24,8 @@
 - [ ] Koltuk, masa ve raf yakınlığı denetimi
 - [x] Colyseus şehir odası, bilet girişi ve iki oyuncunun birbirini görmesi
 - [ ] Sohbet (yakınlık ve genel), arkadaşlık ve engelleme
-- [ ] Yeniden bağlanmada oturum kurtarma (`allowReconnection`) ve bağlantı koparken karakter durumu
-- [ ] Görüş alanı filtreleme ve bölgeye göre ayrı odalar (`CityChunkRoom`, `InteriorRoom`)
+- [x] Yeniden bağlanmada oturum kurtarma (`allowReconnection`) ve bağlantı koparken karakter durumu
+- [x] Görüş alanı filtreleme (StateView)
+- [ ] Bölgeye göre ayrı odalar (`CityChunkRoom`, `InteriorRoom`) ve 300 kişilik oda sınırı sonrası davranış
 - [ ] Girdi tabanlı sunucu hareketi, istemci tahmini ve uzlaştırma
-- [ ] Çok oyunculu yük testi ve gecikme ölçümü
+- [x] Çok oyunculu yük testi ve gecikme ölçümü (yerel, 300 bota kadar); gerçek ağ ve çok makine ölçümü açık

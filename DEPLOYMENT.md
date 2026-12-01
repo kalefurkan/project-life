@@ -30,3 +30,5 @@ PostgreSQL ve Redis portları geliştirme makinesinin loopback adresine bağlan�
 Pages yayın kaynağı GitHub Actions olarak ayarlanır. `Publish GitHub Pages` iş akışı `main` üzerindeki herkese açık repo gönderimlerinde ve elle çalıştırıldığında statik çıktıyı yayımlar. [GitHub Pages özel iş akışları](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 Üretimde ters vekil `/api` isteklerini HTTP portuna, `/rooms` isteklerini (HTTP ve WebSocket yükseltmesi, önek silinerek) `ROOM_PORT` değerine iletmelidir. Bilet deposu bellekte olduğundan şimdilik tek süreç çalıştırılmalıdır.
+
+`ROOM_RECONNECT_SECONDS` (varsayılan 20) kopan bir bağlantının karakterini şehirde ne kadar tuttuğunu belirler. Oda, sunucu açılırken oluşturulur ve 300 kişide dolar.

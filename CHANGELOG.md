@@ -52,3 +52,8 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 
 - Colyseus `CityRoom`: iki oyuncu aynı sokakta birbirini görür. Konumlar yalnızca sunucu doğrulamasından sonra yayınlanır, giriş tek kullanımlık biletledir.
 - `/api/presence/ticket`, `rooms.ts`, `tickets.ts`, `presence-bus.ts`, istemci `city.ts` ve uzak oyuncu çizimi eklendi. Oda ve iki tarayıcılı senaryo testleri eklendi.
+
+## 2026-12-01 — Oda ölçeği
+
+- Şehir odasında görüş alanı filtreleme (StateView), kopan bağlantının 20 saniye yer koruması ve oturum devamı, sunucu açılışında tek oda oluşturma.
+- Yük ve gecikme ölçüm betiği `tests/load/city-load.ts`.

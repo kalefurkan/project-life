@@ -44,6 +44,9 @@ export function connectCity(mine:string,remotes:Map<string,Remote>) {
     // Fresh ticket and a growing delay: a dropped connection never hammers the server.
     timer=window.setTimeout(()=>void join(),retryMs[Math.min(attempt++,retryMs.length-1)]);
   }
+  // Closing the tab is a deliberate leave: the character leaves the street at once instead of waiting out the reconnect window.
+  const goodbye=()=>{void room?.leave();};
+  window.addEventListener('pagehide',goodbye);
   void join();
-  return {stop() {stopped=true;window.clearTimeout(timer);remotes.clear();void room?.leave();}};
+  return {stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();void room?.leave();}};
 }

@@ -77,3 +77,10 @@ export const presenceRules={
   actionSlack:.75,       // extra distance on top of a task's own reach
   maxMoveSeconds:10,
 };
+
+/** City room: how far other characters are shown and how long a dropped connection keeps its place. */
+export const roomRules={
+  interestEnter:14,        // street characters appear inside this distance...
+  interestLeave:17,        // ...and disappear beyond this one (hysteresis stops flicker)
+  reconnectSeconds:20,
+};

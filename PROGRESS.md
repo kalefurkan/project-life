@@ -142,3 +142,33 @@
 - Tek oda herkesi barındırıyor. Görüş alanı filtreleme (interest management) yok: tüm oyuncular herkese gönderiliyor, istemci bölgeye göre çiziyor. `CityChunkRoom` ve iç mekân odaları ayrı değil.
 - Sohbet, arkadaşlık ve yeniden bağlanmada oturum kurtarma henüz yok. Yeniden bağlanma yeni oda girişidir, Colyseus'un `allowReconnection` mekanizması kullanılmıyor.
 - Yük testi yapılmadı. 300 oyuncu sınırı bir doğrulanmış kapasite değildir.
+
+## Faz 4 — Görüş alanı, yeniden bağlanma ve yük ölçümü
+
+- **Görüş alanı filtreleme.** Oyuncu haritası Colyseus `StateView` ile süzülür (`t.map(Player).view()`). Bir istemci yalnızca kendi karakterini ve yakındakileri alır: sokakta 14 birim içindekiler görünür, 17 birimden uzaklaşınca kaybolur (histerezis, titreme yok). Bina içlerinde aynı bölgedeki herkes görünür, başka bölgedekiler hiç gönderilmez. Eşikler `roomRules` içinde. Her hareket olayında oda ilgili çiftleri yeniden değerlendirir.
+- **Yeniden bağlanma.** Kopan bağlantı (`onDrop`) karakterini 20 saniye (`ROOM_RECONNECT_SECONDS`) şehirde tutar. SDK aynı oturum kimliği ve yeniden bağlanma belirteciyle devam eder, durum yeniden gönderilir. Pencere dolarsa karakter çıkarılır. Odanın kendi attığı (4002, geçersiz mesaj) bağlantıya bu hak verilmez. Sekme kapanınca istemci bilerek ayrılır, karakter hemen çıkar. Yeniden bağlanma pencere içinde başarısız olursa istemci yeni biletle yeniden girer. SDK, 5 saniyeden kısa süre açık kalan odaları kendiliğinden yeniden bağlamıyor (`minUptime`); bu durumda yeni bilet yolu devreye girer.
+- **Tek şehir odası.** Oda sunucu açılırken oluşturulur. Aynı anda birçok istemci katılırken birden fazla `city` odası yaratma yarışı ve bu yarıştan doğan `TICKET_INVALID` hatası böylece ortadan kalktı. Oda 300 kişide dolar, sonraki katılımcı ayrı bir oda alır ve onları görmez. Bu sınır henüz çözülmedi.
+- Oda artık yakalanmamış istisnaları sunucu günlüğüne yazar (`onUncaughtException`).
+
+### Yük ve gecikme ölçümü (`tests/load/city-load.ts`)
+
+Betik oyun sunucusunu ayrı süreç olarak başlatır, test veritabanında geçici karakterler yaratır, hepsini odaya bağlar ve 20 saniye boyunca sokakta, tek küçük alanda (herkes herkesi görür, en kötü durum) saniyede 4 konum raporu yürütür. Aynı makinede çalıştı (Apple Silicon Mac, istemci botlar ve PostgreSQL aynı makinede), tek koşu, tek örnek. Sonuçlar bu makine ve bu koşu için geçerlidir, kapasite garantisi değildir.
+
+| Bot | Kabul edilen rapor | İstek p50 / p95 / p99 (ms) | Kabul → gözlemci p50 / p95 (ms) | Sunucu CPU ort. / en yüksek | Sunucu bellek (MB) |
+|---|---|---|---|---|---|
+| 50 | 3994 / 3994 | 5,1 / 8,7 / 12,4 | 52 / 97 | %19 / %36 | 154 |
+| 100 | 7994 / 7994 | 4,2 / 7,4 / 9,7 | 53 / 97 | %22 / %30 | 206 |
+| 200 | 15995 / 15995 | 4,9 / 10,7 / 13,9 | 57 / 99 | %30 / %38 | 176 |
+| 300 | 23970 / 23970 | 6,6 / 15,5 / 19,4 | 65 / 96 | %39 / %54 | 200 |
+
+Bütün botlar katıldı, hiçbir rapor reddedilmedi. Gözlemci gecikmesi kabul yanıtından diğer istemcinin durumu görmesine kadar süredir ve yama aralığını (100 ms) içerir. Beş gözlemciden toplam 80 örnek alındığından yüzdelikler kaba. Gerçek ağ gecikmesi, farklı makineler, mobil bağlantı ve çok süreçli dağıtım ölçülmedi. Hız denetimi sırasında botlar 4 birim/sn yürüdü, koşma ve motosiklet yok.
+
+### Doğrulama
+
+- `tsc --noEmit`, istemcinin üretim ve Pages derlemeleri geçti. Vitest 19/19 (yeni test: yakınlık filtresi, uzak karakterin yaklaşınca belirmesi ve uzaklaşınca kaybolması, kopan bağlantının aynı oturumla dönmesi, pencere dolunca bırakılması, hata ile atılan bağlantıya hak verilmemesi). Playwright 16/16 masaüstü ve mobil.
+
+### Yapılmayanlar (bilerek)
+
+- **Girdi tabanlı sunucu hareketi, istemci tahmini ve uzlaştırma yapılmadı.** Hareketi sunucuda girdiden simüle etmek, istemcideki Rapier karakter denetleyicisinin sunucuda da (aynı dünya ve aynı sabit adımla) çalışmasını, tahmin ve geri alma mantığını, konumun veritabanına periyodik yazılmasını ve eylem denetimlerinin oda belleğinden konum okumasını gerektirir. Bu, mevcut ve test edilmiş doğrulama yolunun yeniden yazılmasıdır. Ayrı bir dilim olarak, kendi testleriyle yapılmalı. Şimdiki doğrulama ışınlanmayı, duvardan geçmeyi ve yasal hızın 1,2 katından hızlı hareketi engelliyor.
+- Bölgeye göre ayrı oda (`CityChunkRoom`, `InteriorRoom`) yok. Görüş alanı filtresi aynı odada çalışıyor.
+- Bilet deposu ve oda varlığı bellekte, tek süreç. Çok süreç için Redis gerekir.

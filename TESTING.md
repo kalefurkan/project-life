@@ -53,3 +53,12 @@ Berber testi doğru model, doğru alet sırası, erken bitirme, sahiplik ve tekr
 ## Çok oyunculu oda
 
 `tests/rooms.test.ts` Fastify ile birlikte gerçek bir Colyseus sunucusu başlatır (`createServer`'ın dördüncü parametresi oda portudur) ve SDK ile bağlanır. `tests/rooms.spec.ts` iki tarayıcı bağlamıyla iki oyuncunun birbirini görmesini masaüstü ve mobilde dener. Playwright yapılandırması oda portunu 4312 olarak ayarlar ve Vite'ın `/rooms` vekilini oraya yönlendirir.
+
+## Yük ve gecikme
+
+```sh
+LIFE_TEST_DATABASE_URL=postgresql://life:local_dev_only@127.0.0.1:55432/project_life_test \
+  node --experimental-strip-types tests/load/city-load.ts 100 20
+```
+
+İlk sayı bot, ikincisi süre (saniye) olarak verilir. Betik yalnızca test veritabanında geçici karakter yaratıp siler. `pnpm test` içinde çalışmaz. Çıktı JSON'dur: katılma süresi, hareket isteği süresi, kabul → gözlemci gecikmesi, sunucu CPU ve belleği. Sonuçlar makineye bağlıdır.
