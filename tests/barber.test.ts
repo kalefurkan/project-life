@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import {expect,test} from 'vitest';
 import {createServer} from '../apps/game-server/src/server';
+import {place,spots} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -16,6 +17,7 @@ run('a barber request verifies the ordered style and tools before granting one r
     const headers={...write,cookie:String(response.headers['set-cookie']).split(';')[0]};
     expect((await server.inject({method:'POST',url:'/api/character',headers,
       payload:{name:'Ece Yıldız',outfit:'indigo'}})).statusCode).toBe(201);
+    await place(headers,spots.market);
     return headers;
   }
 
@@ -25,6 +27,9 @@ run('a barber request verifies the ordered style and tools before granting one r
     const command=(body:Record<string,unknown>,requestId:string=randomUUID(),owner=headers)=>
       server.inject({method:'POST',url:'/api/life/action',headers:owner,payload:{...body,requestId}});
     const load=()=>server.inject({method:'GET',url:'/api/life',headers});
+    expect((await command({kind:'accept_haircut'})).json()).toEqual({code:'WRONG_PLACE'});
+    await place(headers,spots.barber);
+    await place(other,spots.barber);
     const acceptId=randomUUID();
     const accepted=await command({kind:'accept_haircut'},acceptId);
     expect(accepted.statusCode).toBe(200);
@@ -32,8 +37,10 @@ run('a barber request verifies the ordered style and tools before granting one r
     expect(service).toMatchObject({styleId:'classic',styleSelected:false,steps:['comb','scissors','clipper'],completedSteps:0});
     expect((await command({kind:'accept_haircut'},acceptId)).json().barberService.id).toBe(service.id);
     expect((await command({kind:'accept_haircut'})).json()).toEqual({code:'BARBER_ACTIVE'});
+    await place(headers,spots.market);
     expect((await command({kind:'start_work'})).json()).toEqual({code:'BARBER_ACTIVE'});
     expect((await command({kind:'accept_delivery'})).json()).toEqual({code:'BARBER_ACTIVE'});
+    await place(headers,spots.barber);
     const choose={kind:'choose_haircut',serviceId:service.id,choice:'classic'};
     const finish={kind:'finish_haircut',serviceId:service.id};
     expect((await command(choose,randomUUID(),other)).json()).toEqual({code:'BARBER_MISSING'});

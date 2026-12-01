@@ -4,9 +4,10 @@ import {create} from 'zustand';
 import {brand,marketTasks,outfits,rules,tr} from '@life/game-config';
 import {buildings,park,doors,portals,constructionPoints,courierArrivalRadius,courierDestinations} from '@life/world-system';
 import {initial,type Controls,type SceneState} from './scene-state';
-import {AccountDialog,loadAccount} from './account';
+import {AccountDialog,loadAccount,request} from './account';
+import {createPresence} from './presence';
 import {formatBalance,LifePanel,Needs,useLife} from './life';
-import type {AccountSession,CharacterProfile,Point} from '@life/shared';
+import type {AccountSession,CharacterProfile,Point,PresenceReply} from '@life/shared';
 import './style.css';
 
 const pagesPreview=import.meta.env.MODE==='pages';
@@ -58,10 +59,25 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
   useEffect(()=>{
     const abort=new AbortController();
     useWorld.setState(initial);
-    import('./scene').then(({mountScene})=>mountScene(canvas.current!,controls.current,state=>useWorld.setState(state),abort.signal,avatarColor))
-      .catch(err=>{ if(!abort.signal.aborted){console.error(err);setError(true);} });
-    return ()=>abort.abort();
-  },[avatarColor]);
+    let presence:ReturnType<typeof createPresence>|undefined;
+    (async()=>{
+      // A registered character starts where the server last saw it; guests and the static preview stay local.
+      const online=Boolean(character)&&!pagesPreview;
+      const saved=online?await request<PresenceReply>('presence',{signal:abort.signal}).catch(()=>undefined):undefined;
+      if(abort.signal.aborted) return;
+      const {mountScene}=await import('./scene');
+      if(abort.signal.aborted) return;
+      await mountScene(canvas.current!,controls.current,state=>useWorld.setState(state),abort.signal,avatarColor,
+        saved&&{zone:saved.zone,x:saved.x,z:saved.z});
+      if(abort.signal.aborted||!online||!saved) return;
+      controls.current.onPortal=(portal,direction,pose)=>presence?.portal(portal,direction,pose);
+      presence=createPresence(()=>controls.current.pose?.(),fix=>{
+        if(import.meta.env.DEV) console.warn('Sunucu konumu düzeltti:',fix.reason);
+        controls.current.correction=fix;
+      },saved);
+    })().catch(err=>{ if(!abort.signal.aborted){console.error(err);setError(true);} });
+    return ()=>{abort.abort();presence?.stop();controls.current.onPortal=undefined;};
+  },[avatarColor,character?.id]);
   useEffect(()=>{
     document.title=brand.name;
   },[]);

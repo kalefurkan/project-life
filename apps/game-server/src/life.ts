@@ -4,6 +4,7 @@ import {barberAction,barberStatus,hasOpenHaircut} from './barber.ts';
 import {courierDestinations} from '@life/world-system';
 import {courierAction, courierStatus, type DeliveryAction} from './courier.ts';
 import {transfer} from './ledger.ts';
+import {locationGuard} from './location.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
@@ -300,6 +301,8 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
         return snapshot(client,id);
       }
 
+      const misplaced=await locationGuard(client,id,action);
+      if(misplaced) return {status:409,code:misplaced.code};
       const change='sku' in action&&action.kind!=='place_stock'&&action.kind!=='check_price'
         ? await marketAction(client,id,state,action.kind,action.sku)
         : 'amountMinor' in action

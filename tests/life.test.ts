@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import {expect,test} from 'vitest';
 import {createServer} from '../apps/game-server/src/server';
+import {place,spots} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -19,10 +20,14 @@ run('market actions debit once, serialize concurrent purchases and persist needs
     expect((await load()).statusCode).toBe(404);
     const created=await server.inject({method:'POST',url:'/api/character',headers,payload:{name:'Ece Yıldız',outfit:'sage'}});
     expect(created.statusCode).toBe(201);
+    await place(headers,spots.market);
 
     const action=(kind:string,sku:string,requestId=randomUUID(),extra:Record<string,unknown>={})=>
       server.inject({method:'POST',url:'/api/life/action',headers,payload:{kind,sku,requestId,...extra}});
     expect((await load()).json()).toEqual({balanceMinor:25000,bankBalanceMinor:0,constructionXp:0,constructionJob:null,constructionReceipt:null,officeXp:0,officeShift:null,officeReceipt:null,barberXp:0,barberService:null,barberReceipt:null,courierXp:0,courierDelivery:null,courierReceipt:null,marketXp:0,marketShift:null,marketHistory:[],fullness:72,hydration:68,energy:84,revision:0,inventory:[]});
+    await place(headers,spots.street);
+    expect((await action('buy','sandwich')).json()).toEqual({code:'WRONG_PLACE'});
+    await place(headers,spots.market);
     expect((await action('buy','water',randomUUID(),{priceMinor:1})).statusCode).toBe(400);
     const firstId=randomUUID();
     const purchases=await Promise.all([action('buy','sandwich',firstId),action('buy','sandwich',firstId)]);

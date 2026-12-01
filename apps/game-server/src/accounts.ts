@@ -4,6 +4,7 @@ import {outfits,rules} from '@life/game-config';
 import type {AccountSession,CharacterProfile} from '@life/shared';
 import {transaction} from './transaction.ts';
 import {registerLife} from './life.ts';
+import {registerPresence} from './presence.ts';
 import {freshToken,hashPassword,tokenHash,verifyPassword} from './credentials.ts';
 
 const sessionAge = 7 * 24 * 60 * 60;
@@ -95,6 +96,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     });
 
     registerLife(api,db,identity);
+    registerPresence(api,db,identity);
 
     api.get('/session',async(request,reply)=>{
       const user=await identity(request);

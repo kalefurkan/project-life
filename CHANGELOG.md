@@ -41,3 +41,9 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 - Ofis iç mekânı, belgeleri doğru klasörlere ayırma ve kıdemde arşiv vardiyası eklendi.
 - Vardiya ilerlemesi, ofis XP'si, ihtiyaç maliyeti ve ücret muhasebesi sunucuya taşındı.
 - `010_office.sql` migration, hata mesajları ve masaüstü/mobil ofis akışı eklendi.
+
+## 2026-12-01 — Sunucu otoriteli konum
+
+- Karakter konumu ve bölgesi sunucuda saklanır. Hız bütçesi, yürünebilirlik, duvar sıçraması ve sıra numarası denetlenir. Reddedilen rapor istemciyi sunucunun konumuna geri çeker.
+- Bölge geçişi sunucu onaylı kapı isteğiyle yapılır. Görev işlemleri sunucudaki konuma bağlandı (`WRONG_PLACE`). Yenilemede karakter kaldığı yerde açılır.
+- `011_presence.sql`, `/api/presence`, `/api/presence/move`, `/api/presence/portal`, birim, entegrasyon ve masaüstü/mobil tarayıcı testleri eklendi.

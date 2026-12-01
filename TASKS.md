@@ -7,14 +7,18 @@
 - [x] İlk üç ihtiyaç, tüketilebilir envanter, cüzdan ve çift taraflı muhasebe defteri
 - [x] Market kataloğu, atomik alışveriş ve ürün tüketimi
 - [x] Banka para yatırma ve çekme, zamanlı ilk market işi ve ihtiyaca etkisi
-- [ ] Kalan ihtiyaçlar, sunucu otoriteli konum ve kalıcı görevler
+- [x] Sunucu otoriteli konum doğrulama (hız bütçesi, duvar, kapı, görev konumu); girdiden sunucu simülasyonu Faz 4'te
+- [ ] Kalan ihtiyaçlar ve kalıcı görev ilerlemesi
 - [x] Market çalışanı için etkileşimli raf görevi, vardiya ve mesleki deneyim
 - [x] Market kariyer rütbeleri ve açılabilir fiyat etiketi görevi
 - [x] Kurye sipariş alma, motosiklet, adres rotası ve teslimat
-- [ ] Kurye için sunucu otoriteli konum ve araç simülasyonu
+- [ ] Kurye için sunucuda araç simülasyonu (konum ve hız sınırı tamam)
 - [x] Berber iç mekânı, NPC talebi, üç aşamalı kesim ve hizmet ödülü
 - [x] İnşaat işçisi için ilk malzeme taşıma ve yerleştirme görevi
 - [x] Ofis çalışanı için ilk görev ve vardiya döngüsü
 - [ ] Gerçek cihazlarda FPS, GPU ve bellek ölçümleri
 - [ ] Çoklu mahalle yükleme ve çevrim içi oda protokolü
 - [ ] Restoran çalışanı için ilk görev ve vardiya döngüsü
+- [ ] Colyseus oda iskeleti, girdiyle sunucu hareketi, istemci tahmini ve iki oyuncunun birbirini görmesi
+- [ ] Reddedilen konum raporları için denetim kaydı ve ihlal sınırı
+- [ ] Koltuk, masa ve raf yakınlığı denetimi

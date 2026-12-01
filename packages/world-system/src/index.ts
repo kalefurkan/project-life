@@ -1,4 +1,7 @@
 import type {Point, Rect, Zone} from '@life/shared';
+
+export const distance = (a:Point,b:Point) => Math.hypot(a.x-b.x,a.z-b.z);
+export const radius = .32;
 export type Building = Rect & {id:string; name:string; h:number; color:number};
 export const buildings: Building[] = [
   {id:'market',name:'Çınar Market',x:-11,z:-11,w:9,d:7,h:4,color:0xd8b28a},
@@ -54,3 +57,18 @@ export const constructionPoints = {
   staging:{x:15,z:17.5},
   reach:1.5,
 };
+
+export function walkable(zone:Zone,p:Point,margin=radius+.06) {
+  const {x,z} = edges[zone];
+  return Math.abs(p.x)<=x-margin && Math.abs(p.z)<=z-margin &&
+    solid[zone].every(b=>Math.abs(p.x-b.x)>=b.w/2+margin || Math.abs(p.z-b.z)>=b.d/2+margin);
+}
+/** True when the straight line between two points never enters a solid object (zero clearance). */
+export function lineClear(zone:Zone,a:Point,b:Point) {
+  const steps=Math.max(1,Math.ceil(distance(a,b)*8));
+  for(let i=1;i<=steps;i++) {
+    const t=i/steps;
+    if(!walkable(zone,{x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t},0)) return false;
+  }
+  return true;
+}

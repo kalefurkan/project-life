@@ -3,6 +3,7 @@ import {setTimeout as wait} from 'node:timers/promises';
 import {officeDocuments} from '../packages/game-config/src/index';
 import {expect,test} from 'vitest';
 import {createServer} from '../apps/game-server/src/server';
+import {place,spots} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -17,12 +18,17 @@ run('office shifts verify document folders, persist progress and pay once',async
     const headers={...write,cookie:String(registration.headers['set-cookie']).split(';')[0]};
     expect((await server.inject({method:'POST',url:'/api/character',headers,payload:{name:'Ece Yıldız',outfit:'sage'}})).statusCode).toBe(201);
     const command=(body:Record<string,unknown>,requestId:string=randomUUID())=>server.inject({method:'POST',url:'/api/life/action',headers,payload:{...body,requestId}});
+    await place(headers,spots.market);
+    expect((await command({kind:'start_office',task:'sort_mail'})).json()).toEqual({code:'WRONG_PLACE'});
+    await place(headers,spots.office);
     const startId=randomUUID();
     const start=await command({kind:'start_office',task:'sort_mail'},startId);
     expect(start.statusCode).toBe(200);
     const shift=start.json().officeShift;
     expect(shift.documents).toHaveLength(3);
+    await place(headers,spots.market);
     expect((await command({kind:'start_work'})).json()).toEqual({code:'OFFICE_ACTIVE'});
+    await place(headers,spots.office);
     const first=shift.documents[0];
     const correct=officeDocuments.find(item=>item.id===first)!;
     const wrongFolder=officeDocuments.find(item=>item.folder!==correct.folder)!.folder;

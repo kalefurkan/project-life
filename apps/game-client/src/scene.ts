@@ -7,7 +7,7 @@ import {barbershop, cargoCrate, district, market, motorcycle, officeInterior, pe
 
 import type {Controls, SceneState} from './scene-state';
 
-export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number) {
+export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number}) {
   await initPhysics();
   if(signal.aborted) return;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -66,13 +66,19 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   courierMarker.visible=false;
   marker.rotation.x=-Math.PI/2; marker.visible=false;
   scene.add(outdoor,store,salon,office,avatar.group,marker,doorMarker,barberDoorMarker,officeDoorMarker,courierMarker);
-  store.visible=false;
-  salon.visible=false;
-  office.visible=false;
-  let zone:Zone='district', position={...spawn}, route:Point[]=[], visited=false;
+  let zone:Zone=start?.zone??'district', position=start?{x:start.x,z:start.z}:{...spawn}, route:Point[]=[], visited=false;
+  function showZone() {
+    store.visible=zone==='market';
+    salon.visible=zone==='barber';
+    office.visible=zone==='office';
+    outdoor.visible=zone==='district';
+  }
+  showZone();
   let physics=createPhysics(zone,position), angle=.72, targetAngle=.72, zoom=1;
   let width=1,height=1;
-  const focus=new T.Vector3(-.5,0,0), desiredFocus=new T.Vector3();
+  // A fresh character keeps the original opening camera; a resumed one starts framed on where it was.
+  const resumed=start&&(start.zone!=='district'||distance(start,spawn)>.5);
+  const focus=resumed?new T.Vector3(start.x*.65,0,start.zone==='district'?start.z*.65:start.z*.38):new T.Vector3(-.5,0,0), desiredFocus=new T.Vector3();
   function resize() {
     width=Math.max(1,host.clientWidth); height=Math.max(1,host.clientHeight);
     renderer.setSize(width,height);
@@ -156,18 +162,21 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const portal=nearbyPortal();
     if(!portal) return;
     const entering=zone==='district';
-    zone=entering?portal:'district';
-    visited ||= zone==='market';
-    position={...(entering?portals[portal].spawn:portals[portal].outside)};
-    physics.dispose(); physics=createPhysics(zone,position);
-    store.visible=zone==='market';
-    salon.visible=zone==='barber';
-    office.visible=zone==='office';
-    outdoor.visible=zone==='district';
-    route=[];marker.visible=false;
+    const before={zone,position:{...position}};
+    moveTo(entering?portal:'district',entering?portals[portal].spawn:portals[portal].outside);
     focus.set(position.x,0,entering?0:position.z);
+    controls.onPortal?.(portal,entering?'enter':'exit',before);
+  }
+  function moveTo(next:Zone,at:Point) {
+    zone=next;
+    visited ||= zone==='market';
+    position={...at};
+    physics.dispose(); physics=createPhysics(zone,position);
+    showZone();
+    route=[];marker.visible=false;
     resize();
   }
+  controls.pose=()=>({zone,position:{...position}});
   let last=performance.now(), report=last, frames=0, frame=0, elapsed=0;
   let accumulator=0, shadowElapsed=1;
   const started=last;
@@ -176,6 +185,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   function draw(now:number) {
     const dt=Math.min(.05,(now-last)/1000); last=now; elapsed+=dt;
     accumulator+=dt; shadowElapsed+=dt;
+    if(controls.correction) {
+      const fix=controls.correction;
+      controls.correction=undefined;
+      moveTo(fix.zone,{x:fix.x,z:fix.z});
+      focus.set(fix.x*.65,0,fix.zone==='district'?fix.z*.65:fix.z*.38);
+    }
     if(controls.interact) {controls.interact=false;interact();}
     if(controls.navigate) {
       const target=controls.navigate;
@@ -271,6 +286,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   }
   frame=requestAnimationFrame(draw);
   signal.addEventListener('abort',()=>{
+    controls.pose=undefined;
     cancelAnimationFrame(frame); observer.disconnect(); physics.dispose(); renderer.dispose();
     scene.traverse(node=>{
       if(!(node instanceof T.Mesh) || !(node.material instanceof T.MeshBasicMaterial)) return;

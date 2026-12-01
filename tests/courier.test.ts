@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import {expect,test} from 'vitest';
 import {createServer} from '../apps/game-server/src/server';
+import {place,spots} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -16,6 +17,7 @@ run('a courier delivery is owned, timed, assigned and paid exactly once',async()
     const headers={...write,cookie:String(registered.headers['set-cookie']).split(';')[0]};
     expect((await server.inject({method:'POST',url:'/api/character',headers,
       payload:{name:'Ece Yıldız',outfit:'sage'}})).statusCode).toBe(201);
+    await place(headers,spots.market);
     return headers;
   }
 
@@ -40,6 +42,10 @@ run('a courier delivery is owned, timed, assigned and paid exactly once',async()
     expect((await command({...finish,destinationId:'office'})).json()).toEqual({code:'DELIVERY_ADDRESS'});
     expect((await command(finish,randomUUID(),other)).json()).toEqual({code:'DELIVERY_MISSING'});
     expect((await command({...finish,payMinor:990000})).statusCode).toBe(400);
+    expect((await command(finish)).json()).toEqual({code:'WRONG_PLACE'});
+    await place(headers,spots.street);
+    expect((await command(finish)).json()).toEqual({code:'WRONG_PLACE'});
+    await place(headers,spots.park);
     expect((await command(finish)).json()).toEqual({code:'DELIVERY_EARLY'});
     await wait(Math.max(0,Date.parse(delivery.readyAt)-Date.now())+100);
     const finishIds=[randomUUID(),randomUUID()];
@@ -51,6 +57,7 @@ run('a courier delivery is owned, timed, assigned and paid exactly once',async()
     });
     const winner=results.findIndex(result=>result.statusCode===200);
     expect((await command(finish,finishIds[winner])).json()).toMatchObject({balanceMinor:27400,courierXp:12});
+    await place(headers,spots.market);
     expect((await command({kind:'accept_delivery'})).json().courierDelivery.destinationId).toBe('office');
     expect((await command(finish)).json()).toEqual({code:'DELIVERY_MISSING'});
     expect((await command({kind:'start_work'},randomUUID(),other)).statusCode).toBe(200);

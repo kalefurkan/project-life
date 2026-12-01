@@ -1,0 +1,44 @@
+import {createRequire} from 'node:module';
+import {tokenHash} from '../apps/game-server/src/credentials';
+import {courierDestinations,constructionPoints,portals} from '../packages/world-system/src/index';
+
+type Db = {query:(sql:string,values?:unknown[])=>Promise<{rows:Record<string,unknown>[]}>; end:()=>Promise<void>};
+const require=createRequire(new URL('../apps/game-server/package.json',import.meta.url));
+const {Pool}=require('pg') as {Pool:new(options:{connectionString:string;max:number})=>Db};
+let pool:Db|undefined;
+export function testDb() {
+  return pool??=new Pool({connectionString:process.env.LIFE_TEST_DATABASE_URL!,max:2});
+}
+
+export type At = {zone:'district'|'market'|'barber'|'office'; x:number; z:number};
+export const spots={
+  market:{zone:'market',...portals.market.spawn} as At,
+  barber:{zone:'barber',...portals.barber.spawn} as At,
+  office:{zone:'office',...portals.office.spawn} as At,
+  depot:{zone:'district',...constructionPoints.depot} as At,
+  staging:{zone:'district',...constructionPoints.staging} as At,
+  park:{zone:'district',...courierDestinations[0].point} as At,
+  street:{zone:'district',x:-4,z:1} as At,
+};
+
+/** Test fixture only: puts a signed-in character at a place, bypassing movement rules. */
+export async function place(headers:{cookie:string},at:At) {
+  const token=headers.cookie.split('=')[1];
+  const result=await testDb().query(
+    `INSERT INTO character_positions(character_id,zone,x,z)
+     SELECT c.id,$2,$3,$4 FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1
+     ON CONFLICT (character_id) DO UPDATE SET zone=EXCLUDED.zone,x=EXCLUDED.x,z=EXCLUDED.z,sequence=character_positions.sequence,
+       budget=4,moved_at=clock_timestamp() RETURNING character_id`,
+    [tokenHash(token),at.zone,at.x,at.z]
+  );
+  if(result.rows.length!==1) throw new Error('No character for this session');
+}
+
+/** Test fixture only: sets the movement budget and how long ago the last accepted move happened. */
+export async function setBudget(headers:{cookie:string},budget:number,secondsAgo:number) {
+  await testDb().query(
+    `UPDATE character_positions SET budget=$2,moved_at=clock_timestamp()-$3*interval '1 second'
+     WHERE character_id=(SELECT c.id FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1)`,
+    [tokenHash(headers.cookie.split('=')[1]),budget,secondsAgo]
+  );
+}

@@ -42,7 +42,8 @@ test('enter the barbershop, resume a haircut and collect the service fee',async(
 
   await page.reload();
   await expect(page.getByLabel('250 oyun parası')).toBeVisible();
-  await enterBarber(page,mobile);
+  // The server remembers the character inside the shop, so the reload does not repeat the walk.
+  await expect(page.locator('main')).toHaveAttribute('data-zone','barber',{timeout:20000});
   await page.getByRole('button',{name:'Müşteri koltuğu'}).click();
   await expect(progress).toHaveAttribute('value','1');
   await dialog.getByRole('button',{name:'Makas'}).click();

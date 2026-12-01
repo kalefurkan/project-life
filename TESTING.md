@@ -45,3 +45,7 @@ Kurye entegrasyon testi sipariş sahipliğini, atanan adresi, erken teslimatı v
 Berber testi doğru model, doğru alet sırası, erken bitirme, sahiplik ve tekrarlanan tamamlamayı denetler. Playwright iki ekran profilinde dükkâna girme, yanlış model ve aleti reddetme, kesime yenilemeden sonra devam etme ve parayı alma akışını çalıştırır.
 
 Şantiye testi malzeme sırasını, taşıma süresini, taşıma durumunun korunmasını ve yinelenen ücretin engellenmesini doğrular. Playwright iki ekran profilinde depoya gidip üç yükü alır ve yerleştirir. İlk yükün yenileme sonrası karakterde kaldığını doğrular.
+
+## Sunucu otoriteli konum
+
+`011_presence.sql` test veritabanına da uygulanmalıdır. `tests/presence.test.ts` hareket kurallarını saf birim testleriyle ve konum uç noktalarını veritabanıyla doğrular. Görev testleri `tests/support.ts` içindeki `place` yardımcısıyla karakteri belirli bir yere koyar. Bu yardımcı yalnızca testtedir ve hareket kurallarını atlar. `tests/presence.spec.ts` yenileme sonrası konum korunmasını ve sahte konum raporunun reddini masaüstü ve mobilde çalıştırır.

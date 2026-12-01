@@ -68,3 +68,12 @@ export const officeDocuments = [
 ] as const;
 export const officeRanks=[{name:'Ofis stajyeri',minXp:0},{name:'Ofis çalışanı',minXp:12},{name:'Kıdemli ofis çalışanı',minXp:48}] as const;
 export const officeRules={}
+
+/** Server-side movement validation. The budget is a leaky bucket measured in world units. */
+export const presenceRules={
+  startSpeedSlack:1.2,   // accepted speed = fastest legal speed x this factor
+  burstUnits:4,          // largest instant jump the bucket can ever allow
+  portalReach:2,         // server-side door distance (client uses 1.5)
+  actionSlack:.75,       // extra distance on top of a task's own reach
+  maxMoveSeconds:10,
+};

@@ -81,3 +81,7 @@ export type LifeCommand =
   | {kind:'process_document';shiftId:string;document:string;folder:string}
   | {kind:'finish_office';shiftId:string};
 export type LifeAction = LifeCommand & {requestId:string};
+
+export type PresenceState = {zone:Zone; x:number; z:number; sequence:number};
+export type PresenceReply = PresenceState & {accepted:boolean; reason?:string};
+export type PortalName = 'market' | 'barber' | 'office';

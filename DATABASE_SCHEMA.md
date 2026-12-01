@@ -22,3 +22,5 @@
 `008_barber.sql` müşteri talebi, seçilen model, kayıtlı alet sırası, biten adım, sunucu süresi, ücret aktarımı ve berber XP’sini ekler. Karakter başına tek açık kesim vardır.
 
 `009_construction.sql` malzeme sırasını, yerleştirilen adetleri, eldeki yükü, taşıma süresini, bitişi, XP’yi ve ücret aktarımını kaydeder. Karakter başına tek açık şantiye işi vardır.
+
+`011_presence.sql` `character_positions` tablosunu ekler: karakter başına bölge, x, z, son kabul edilen sıra numarası, hız bütçesi ve son hareket zamanı. İstemci bu satırı yazamaz; yalnızca konum uç noktaları doğrulanmış hareketle günceller.

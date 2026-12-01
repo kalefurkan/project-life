@@ -98,3 +98,25 @@
 - Vardiya, ilerleme, rütbe XP'si, ihtiyaç maliyeti ve çift taraflı ücret defteri PostgreSQL'de kalıcı. Aynı istek tekrar ödül vermez; açık bir meslek işi varken ofis vardiyası açılamaz. `010_office.sql` yerel geliştirme ve test veritabanlarına uygulandı.
 - Derleme ve dünya/API kuralları doğrulandı. Sunucu entegrasyon testi yanlış klasör, idempotency, açık iş kilidi, erken bitirme reddi ve rütbe açılmasını kapsıyor. Playwright masaüstü ile mobil Chromium'da ofise giriş, evrak sınıflandırma, ücret/XP ve çıkışı geçti.
 - Sıradaki meslek dilimi restoran çalışanı için ilk görev döngüsü.
+
+## Faz 4 hazırlığı — Sunucu otoriteli konum
+
+- Karakterin konumu ve bölgesi artık sunucuda (`character_positions`, `011_presence.sql`). İstemci hareketi kendi simüle eder ve yaklaşık her 250 ms'de nerede olduğunu raporlar (`POST /api/presence/move`). Sunucu raporu kabul etmeden önce sıra numarasını, bölgeyi, yürünebilirliği, iki nokta arasındaki doğrunun katı nesneye girmediğini ve hız bütçesini denetler. Reddedilen raporda sunucu son kabul ettiği konumu döndürür ve istemci karakteri oraya geri çeker.
+- Hız denetimi sızdıran kova modelidir. Bütçe en hızlı yasal hızın 1,2 katıyla dolar (yürüme 5, koşma 8, motosiklet 9,6, yük taşırken 3,5 birim/sn) ve en çok 4 birim birikir. Çok sık küçük adımlarla hız sınırı aşılamaz. Saat geriye giderse bütçe artmaz. Konum uç noktası kullanıcı başına saniyede 20 istekle sınırlı.
+- Bölge değişimi yalnızca `POST /api/presence/portal` ile olur. Sunucu önce istemcinin söylediği konuma yasal olarak varıldığını doğrular, sonra kapıya 2 birimden yakın olmayı arar ve karakteri kapının öbür tarafına kendisi yerleştirir. Yanlış kapı, yanlış bölge ve uzak kapı reddedilir.
+- Görev işlemleri artık sunucudaki konuma bağlı. Market alışverişi, raf ve fiyat görevleri ile kurye siparişi alma markette; berber adımları berberde; ofis adımları ofiste olmayı gerektirir. Teslimat atanan adresin 1,35 + 0,75 birim yakınında, şantiye başlatma ve malzeme alma depoda, malzeme bırakma yerleştirme alanında yapılabilir. Aksi halde `WRONG_PLACE` döner. Sahiplik ve yanlış adres hataları eski kodlarını korur. Aynı istek kimliğiyle tekrar gönderilen işlem konumdan bağımsız aynı sonucu döndürür. Görev işlemlerinden önce istemci son konumunu gönderir.
+- Sayfa yenilendiğinde karakter sunucunun bildiği yerde açılır. Daha önce yenileme her seferinde başlangıç noktasına dönüyordu. Pages önizlemesi ve misafir modu yerel kalır.
+- `walkable` ve `distance` ortak `world-system` paketine taşındı, `game-engine` aynı adlarla yeniden dışa aktarır. Sunucu Rapier yüklemeden aynı yürünebilirlik kuralını kullanır.
+
+### Doğrulama
+
+- `tsc --noEmit`, istemcinin üretim ve Pages derlemeleri geçti. Vitest 17 test: hareket kuralları için saf birim testleri (eski sıra, bölge hilesi, duvar, harita dışı, ışınlanma, bütçe, saat kayması, ağaç arkasına sıçrama) ve konum entegrasyon testi (ışınlanma, duvar sıçraması, bölge hilesi, uzak kapı, kapıdan giriş/çıkış, hız sınırı, 429). Market, kurye, berber, şantiye ve ofis entegrasyon testleri konuma göre güncellendi ve `WRONG_PLACE` durumlarını ekledi.
+- Playwright 14 senaryo (masaüstü ve mobil Chrome) geçti. Yeni senaryo marketin içinde yenilemeyi, dışarı çıkıp yenilemeyi ve istemciden sahte konum göndermeyi dener. Sahte rapor reddedilir, yenilemeden sonra karakter aynı yerde. Bu senaryoda sunucu düzeltmesi hiç tetiklenmedi. Motosiklet sürüşü ve yük taşıma akışlarında da yasal hareket reddedilmedi, ancak bu akışlar için ayrı bir düzeltme sayacı doğrulaması yok.
+- Veritabanı: bu makinede Docker çalışmadığı için testler önceki oturumdan kalan yerel PostgreSQL 17 (55433) üzerinde, `011_presence.sql` uygulanarak çalıştırıldı. pnpm bu makinede yoktu; Playwright için yalnızca oturumluk bir `pnpm dev` kısayolu kullanıldı, repoya eklenmedi.
+
+### Sınırlar (bilerek)
+
+- Konum hâlâ istemcide simüle ediliyor, sunucu raporu doğruluyor. Hareket girdilerinden sunucuda simülasyon (Colyseus odası, istemci tahmini ve uzlaştırma) Faz 4'te. Mevcut denetim ışınlanmayı, duvardan geçmeyi ve 1,2 katından hızlı hareketi engeller. Bütçe sınırları içinde yürümeyi ve yasal hızın biraz üstünde sürekli gitmeyi tam engelleyemez.
+- Berber, ofis ve market görevleri bölge düzeyinde denetlenir. Koltuğa, masaya veya rafa yakınlık denetlenmiyor.
+- Reddedilen raporlar denetim kaydına yazılmıyor ve tekrar eden ihlalde yaptırım yok. Bot ve çoklu hesap tespiti yok.
+- Motosiklet için yalnızca hız sınırı var; araç simülasyonu yok.

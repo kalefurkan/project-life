@@ -3,6 +3,7 @@ import {bankRules,barberRules,barberStyles,barberTools,constructionMaterials,con
 import {courierDestinations} from '@life/world-system';
 import type {LifeAction,LifeCommand,LifeState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
+import {flushPresence} from './presence';
 
 const labels = {fullness:'Tokluk',hydration:'Su',energy:'Enerji'} as const;
 const currency=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
@@ -39,6 +40,7 @@ export function useLife(characterId?:string) {
     setError('');
     setPayment('');
     try {
+      await flushPresence();
       const next=await submitAccount<LifeState>('life/action',action);
       setState(previous=>!previous||next.revision>=previous.revision?next:previous);
       setPending(undefined);

@@ -1,15 +1,8 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import {edges,solid} from '@life/world-system';
+import {distance,edges,radius,solid,walkable} from '@life/world-system';
 import type {Point, Zone} from '@life/shared';
 
-export const distance = (a:Point,b:Point) => Math.hypot(a.x-b.x,a.z-b.z);
-export const radius = .32;
-export function walkable(zone:Zone,p:Point) {
-  const {x,z} = edges[zone];
-  const margin = radius+.06;
-  return Math.abs(p.x)<=x-margin && Math.abs(p.z)<=z-margin &&
-    solid[zone].every(b=>Math.abs(p.x-b.x)>=b.w/2+margin || Math.abs(p.z-b.z)>=b.d/2+margin);
-}
+export {distance,radius,walkable};
 
 const offsets = [[0.5,0],[-0.5,0],[0,0.5],[0,-0.5]];
 export function findPath(zone:Zone,start:Point,goal:Point): Point[] {

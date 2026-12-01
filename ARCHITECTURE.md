@@ -5,7 +5,7 @@
 - `packages/world-system` binaları, katı engelleri, kapıları ve bölgeleri ortak tanımlar. Bölge içeriği veriden beslenir. İlk mahalle tek dış bölgedir, market ayrı bir fizik dünyasıdır. Çoklu mahalle yükleme daha sonraki aşamadadır.
 - `packages/game-config` marka, başlangıç değerleri ve ilk Türkçe metinleri taşır.
 - `apps/game-server` Fastify sağlık ve hesap uç noktalarını sunar. PostgreSQL kullanıcıyı, karakteri ve oturumları kalıcı tutar. Redis gelecek çevrim içi durum için ayrılmıştır.
-- `packages/shared` gelecekteki Colyseus odalarının girdileri ve anlık durumları için TypeScript sözleşmesini tanımlar. Uygulama aşamasında oda çalışma zamanında girdinin şemasını, sırasını ve sıklığını doğrular. Konumu ve bölge geçişini sunucu hesaplar. Kimlik doğrulama, görüş alanı filtreleme ve bağlantı kurtarma Faz 4 kapsamındadır.
+- `packages/shared` gelecekteki Colyseus odalarının girdileri ve anlık durumları için TypeScript sözleşmesini tanımlar. Uygulama aşamasında oda çalışma zamanında girdinin şemasını, sırasını ve sıklığını doğrular. Konumu ve bölge geçişini sunucu hesaplar (Faz 4). Kimlik doğrulama, görüş alanı filtreleme ve bağlantı kurtarma Faz 4 kapsamındadır.
 
 Rapier compat paketi WASM verisini JavaScript paketinde taşıyarak yerel çevrimdışı kurulumda ayrı WASM isteklerine olan ihtiyacı kaldırır. Izgara tabanlı A* mevcut düz yürüyüş alanı için yeterlidir. Farklı yükseklikler eklendiğinde navmesh kararı yeniden değerlendirilir. Capacitor, PWA kurulabilirliği, admin paneli ve Colyseus uygulaması yol haritasındadır.
 
@@ -19,3 +19,5 @@ Rapier compat paketi WASM verisini JavaScript paketinde taşıyarak yerel çevri
 Hesap API’si aynı kaynakta `/api` altında çalışır. Scrypt parola özetini üretir, oturum belirteçleri istemciye HttpOnly ve SameSite=Strict çerezle gelir. Veritabanı yalnızca belirteç özetini saklar. Yazma uç noktaları aynı kaynak istemci başlığını gerektirir. Kayıt ve giriş sınırlaması yerel sunucu sürecindeki IP ve eşzamanlı parola işlemlerine uygulanır. Çok süreçli yayın öncesinde paylaşımlı sınırlama ve HTTPS dağıtımı doğrulanacak.
 
 Yaşam API’si oturumdan karakteri seçer. Katalog, fiyatlar ve etkiler merkezî config paketindedir. Cüzdan, ihtiyaç ve envanter değişiklikleri karakterin durum satırını kilitleyen tek işlem içinde yürütülür. Başlangıç fonu eski ve yeni karakterler için ilk yaşam isteğinde aynı işlemde bir kez oluşturulur.
+
+Konum doğrulama: `apps/game-server/src/presence.ts` istemcinin bildirdiği konumu hız bütçesi, yürünebilirlik ve duvar kesişimi kurallarıyla kabul eder veya son kabul edilen konumu döndürür. `location.ts` görev işlemlerini bu konuma bağlar. Bu, Colyseus odasındaki girdi tabanlı sunucu hareketine geçişten önceki ara adımdır. HTTP taşıması geçicidir. Ortak kurallar `world-system` içinde olduğundan oda uygulaması aynı doğrulamayı kullanır.

@@ -51,6 +51,7 @@ const messages:Record<string,string>={
   STOCK_CHANGED:'Sıradaki ürün değişti. Görev durumu güncellendi.',
   STOCK_INCOMPLETE:'Ücret almak için önce tüm ürünleri kontrol et.',
   NEEDS_LOW:'Bu işe başlamak için daha fazla tokluk, su veya enerji gerekiyor.',
+  WRONG_PLACE:'Bu işlem için görevin geçtiği yerde olmalısın.',
   WALLET_LIMIT:'Cüzdan sınırına ulaştın.',
 };
 
