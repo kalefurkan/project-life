@@ -1,0 +1,92 @@
+import {randomUUID} from 'node:crypto';
+import {expect,test,type Page} from '@playwright/test';
+import {companyRules,gameYearSeconds} from '../packages/game-config/src/index';
+import {credit,grow} from './support';
+
+test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
+
+async function person(page:Page,name:string,options:{years?:number;cash?:number}={}) {
+  const write={'X-Life-Request':'1'};
+  const registration=await page.request.post('/api/register',{headers:write,data:{email:`${randomUUID()}@example.test`,password:'Company-browser-test-5'}});
+  expect(registration.status()).toBe(201);
+  expect((await page.request.post('/api/character',{headers:write,data:{name,outfit:'sage'}})).status()).toBe(201);
+  await page.request.get('/api/life');
+  const cookie=String(registration.headers()['set-cookie']).split(';')[0];
+  if(options.years) await grow({cookie},options.years,gameYearSeconds);
+  if(options.cash) await credit({cookie},options.cash);
+  await page.goto('/');
+  await expect(page.getByLabel(/oyun parası/)).toBeVisible();
+}
+const openPanel=async(page:Page)=>{
+  await page.getByRole('button',{name:'Şirket',exact:true}).click();
+  await expect(page.getByRole('dialog').getByRole('heading',{name:'Şirket ve iş ilanları'})).toBeVisible();
+};
+const closePanel=async(page:Page)=>{
+  await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+};
+
+test('an owner founds a company and hires an applicant through the panels',async({page,browser},info)=>{
+  const market=`Çınar Büfe ${randomUUID().slice(0,6)}`;
+  const second=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:1440,height:960}});
+  try {
+    const applicant=await second.newPage();
+    await person(page,'Ada Yılmaz',{years:2,cash:companyRules.kinds.sole.capitalMinor});
+    await person(applicant,'Efe Demir');
+    await expect(page.getByLabel('650 oyun parası')).toBeVisible();
+
+    // The young applicant cannot found a company; the owner can, and the capital leaves the wallet.
+    await openPanel(applicant);
+    await applicant.getByRole('tab',{name:'Şirket kur'}).click();
+    await applicant.getByLabel('Şirket adı').fill('Genç Girişim');
+    await expect(applicant.getByRole('button',{name:/Şirketi kur/})).toBeDisabled();
+    await expect(applicant.getByText('Yaşın yetmediği için şirket kurulamaz.')).toBeVisible();
+    await closePanel(applicant);
+
+    const dialog=page.getByRole('dialog');
+    await openPanel(page);
+    await page.getByRole('tab',{name:'Şirket kur'}).click();
+    await dialog.getByLabel('Şirket adı').fill(market);
+    await dialog.getByRole('button',{name:/Şirketi kur/}).click();
+    await expect(dialog.getByRole('region',{name:'Şirket özeti'})).toContainText(market);
+    await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 400');
+    await closePanel(page);
+    await expect(page.getByLabel('250 oyun parası')).toBeVisible();
+
+    // A listing is published and appears for job seekers.
+    await openPanel(page);
+    await dialog.getByLabel('Pozisyon').fill('Kasiyer');
+    await dialog.getByLabel('Günlük ücret (₺)').fill('50');
+    await dialog.getByRole('button',{name:'İlanı yayınla'}).click();
+    await expect(dialog.locator('.product-row',{hasText:'Kasiyer'}).first()).toContainText('0/1 dolu');
+    await page.screenshot({path:info.outputPath('company-owner.png')});
+    await closePanel(page);
+
+    await openPanel(applicant);
+    const row=applicant.getByRole('dialog').locator('.product-row',{hasText:market});
+    await expect(row).toContainText('₺ 50 / oyun günü');
+    await row.getByRole('button',{name:'Kasiyer ilanına başvur'}).click();
+    await expect(row.getByRole('button',{name:'Kasiyer ilanına başvur'})).toHaveText('Başvuruldu');
+    await closePanel(applicant);
+
+    // The owner sees the application, checks the wage reserve and hires.
+    await openPanel(page);
+    const candidate=dialog.locator('.product-row',{hasText:'Efe Demir'});
+    await expect(candidate).toContainText('16 yaş');
+    await candidate.getByRole('button',{name:'Efe Demir adayını işe al'}).click();
+    await expect(dialog.getByText('Bekleyen başvuru yok.')).toBeVisible();
+    await expect(dialog.locator('.product-row',{hasText:'Efe Demir'})).toContainText('Kasiyer · ₺ 50 / gün');
+    await expect(dialog.getByRole('definition').filter({hasText:'₺ 50'}).first()).toBeVisible();
+    await page.screenshot({path:info.outputPath('company-hired.png')});
+
+    // The new employee sees the job, and the company stops paying when the owner lets them go.
+    await openPanel(applicant);
+    await expect(applicant.getByRole('region',{name:'Mevcut iş'})).toContainText('Kasiyer');
+    await closePanel(applicant);
+    await dialog.getByRole('button',{name:'Efe Demir çalışanını işten çıkar'}).click();
+    await expect(dialog.getByText('Henüz çalışanın yok.')).toBeVisible();
+    await openPanel(applicant).catch(()=>undefined);
+  } finally {
+    await second.close();
+  }
+});

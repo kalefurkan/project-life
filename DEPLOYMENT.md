@@ -16,6 +16,7 @@ docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life 
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/009_construction.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/010_office.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/011_presence.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/012_companies.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/seed-dev.sql
 pnpm dev:server
 ```

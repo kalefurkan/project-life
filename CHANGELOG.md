@@ -62,3 +62,7 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 
 - Sunucu, istemcinin 60 Hz adım akışını aynı Rapier denetleyicisiyle oynatır ve konumu kendisi belirler. İstemci tahmin eder, sunucu yanıtıyla uzlaştırır. Hız sınırı adım kovasıyla uygulanır.
 - `movement.ts`, `seats.ts`, istemci `move-net.ts`, `input`/`portal` mesajları, konum defteri, kapıların oda içinde denetimi.
+
+## 2026-12-01 — Şirketler
+
+- Oyun takvimi ve yaş, şirket kurma, iş ilanı, başvuru, işe alma, bordro (alacak ve rezervle), şirket paneli. `012_companies.sql`, `/api/company` ve `/api/company/action`.

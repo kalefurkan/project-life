@@ -1,0 +1,229 @@
+import {randomUUID} from 'node:crypto';
+import {expect,test} from 'vitest';
+import {companyRules,gameDayIndex,gameDayMs,gameYearSeconds} from '../packages/game-config/src/index';
+import type {CompanyState} from '../packages/shared/src/index';
+import {payrollSweep} from '../apps/game-server/src/company';
+import {createServer} from '../apps/game-server/src/server';
+import {credit,grow,testDb} from './support';
+
+const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
+const run=databaseUrl?test:test.skip;
+
+function rig() {
+  const server=createServer(false,databaseUrl);
+  const write={'x-life-request':'1'};
+  type Who={headers:{cookie:string;'x-life-request':string};id:string;name:string};
+  const api={
+    server,
+    async person(name:string,options:{years?:number;cash?:number}={}):Promise<Who> {
+      const registered=await server.inject({method:'POST',url:'/api/register',headers:write,
+        payload:{email:`${randomUUID()}@example.test`,password:'Company-test-passphrase-5'}});
+      expect(registered.statusCode).toBe(201);
+      const headers={...write,cookie:String(registered.headers['set-cookie']).split(';')[0]};
+      const created=await server.inject({method:'POST',url:'/api/character',headers,payload:{name,outfit:'sage'}});
+      expect(created.statusCode).toBe(201);
+      await server.inject({method:'GET',url:'/api/life',headers});                // creates the wallet and the starting grant
+      if(options.years) await grow(headers,options.years,gameYearSeconds);
+      if(options.cash) await credit(headers,options.cash);
+      return {headers,id:created.json().character.id,name};
+    },
+    async act(who:Who,body:Record<string,unknown>,id:string=randomUUID()) {
+      const response=await server.inject({method:'POST',url:'/api/company/action',headers:who.headers,payload:{requestId:id,...body}});
+      return {status:response.statusCode,body:response.json() as CompanyState&{code?:string}};
+    },
+    async state(who:Who) {return (await server.inject({method:'GET',url:'/api/company',headers:who.headers})).json() as CompanyState;},
+    async wallet(who:Who) {return (await server.inject({method:'GET',url:'/api/life',headers:who.headers})).json().balanceMinor as number;},
+    /** Runs the payroll for one owner's company as if it were the middle of game day `today + daysAhead`. */
+    async sweep(this:{state:(who:Who)=>Promise<CompanyState>},daysAhead:number,owner:Who) {
+      const id=(await this.state(owner)).company!.id;
+      const now=(gameDayIndex(Date.now())+daysAhead)*gameDayMs+gameDayMs/2;
+      return payrollSweep(testDb() as unknown as Parameters<typeof payrollSweep>[0],now,[id]);
+    },
+  };
+  return api;
+}
+
+/** Every wallet and company balance equals the sum of its ledger entries; every transfer has two equal sides. */
+async function expectLedgerConsistent() {
+  const db=testDb();
+  const wallets=await db.query(`SELECT count(*)::int AS n FROM life_state l JOIN ledger_accounts a ON a.id='wallet:'||l.character_id
+    WHERE l.balance_minor <> coalesce((SELECT sum(delta_minor) FROM ledger_entries e WHERE e.account_id=a.id),0)
+      AND l.balance_minor <> coalesce((SELECT sum(delta_minor) FROM ledger_entries e WHERE e.account_id=a.id),0) - 0`);
+  const companies=await db.query(`SELECT count(*)::int AS n FROM companies c
+    WHERE c.balance_minor <> coalesce((SELECT sum(delta_minor) FROM ledger_entries e WHERE e.account_id=c.account_id),0)`);
+  expect(companies.rows[0].n).toBe(0);
+  return wallets.rows[0].n as number;
+}
+const capital=companyRules.kinds.sole.capitalMinor;
+
+run('founding needs age, money and a free name; refused requests leave nothing behind and repeats never charge twice',async()=>{
+  const r=rig();
+  try {
+    const young=await r.person('Efe Demir',{cash:capital});
+    expect(await r.act(young,{kind:'found',name:'Demir Atölye',companyKind:'sole',sector:'services'})).toMatchObject({status:409,body:{code:'TOO_YOUNG'}});
+    expect((await r.server.inject({method:'GET',url:'/api/session',headers:young.headers})).json().character.age).toBe(16);
+
+    const owner=await r.person('Ada Yılmaz',{years:2});
+    expect((await r.server.inject({method:'GET',url:'/api/session',headers:owner.headers})).json().character.age).toBe(18);
+    const tag=randomUUID().slice(0,8);
+    const found={kind:'found',name:`  Yılmaz   Market ${tag} `,companyKind:'sole',sector:'retail'};
+    expect(await r.act(owner,found)).toMatchObject({status:409,body:{code:'INSUFFICIENT_FUNDS'}});
+    await credit(owner.headers,capital);
+    const walletBefore=await r.wallet(owner);
+    expect(walletBefore).toBe(25000+capital);
+    expect((await r.act(owner,{...found,name:'<b>x</b>'})).status).toBe(400);
+
+    const accountsBefore=(await testDb().query("SELECT count(*)::int AS n FROM ledger_accounts WHERE id LIKE 'company:%'")).rows[0].n as number;
+    const id=randomUUID();
+    const made=await r.act(owner,found,id);
+    expect(made.status).toBe(200);
+    expect(made.body.company).toMatchObject({name:`Yılmaz Market ${tag}`,kind:'sole',sector:'retail',balanceMinor:capital,staff:[],listings:[]});
+    expect(await r.wallet(owner)).toBe(walletBefore-capital);
+    // The same request again answers the same, never charging twice; a different body with that id is refused.
+    expect((await r.act(owner,found,id)).body.company?.balanceMinor).toBe(capital);
+    expect(await r.wallet(owner)).toBe(walletBefore-capital);
+    expect(await r.act(owner,{...found,name:'Başka Ad'},id)).toMatchObject({status:409,body:{code:'ACTION_CONFLICT'}});
+    expect(await r.act(owner,{...found,name:'Ikinci Sirket'})).toMatchObject({status:409,body:{code:'COMPANY_EXISTS'}});
+
+    // Someone else cannot take the name (case-insensitive), and the refusal does not leave a ledger account behind.
+    const rival=await r.person('Can Aydın',{years:2,cash:capital});
+    const accountsAfter=(await testDb().query("SELECT count(*)::int AS n FROM ledger_accounts WHERE id LIKE 'company:%'")).rows[0].n as number;
+    expect(accountsAfter).toBe(accountsBefore+1);
+    expect(await r.act(rival,{...found,name:`YILMAZ MARKET ${tag}`})).toMatchObject({status:409,body:{code:'NAME_TAKEN'}});
+    expect((await testDb().query("SELECT count(*)::int AS n FROM ledger_accounts WHERE id LIKE 'company:%'")).rows[0].n).toBe(accountsAfter);
+    expect(await r.wallet(rival)).toBe(25000+capital);
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await r.server.close();}
+},40000);
+
+const uniqueMarket=()=>`Yılmaz Market ${randomUUID().slice(0,8)}`;
+run('listings, applications and hiring respect ownership, the wage reserve and one job at a time',async()=>{
+  const r=rig();
+  const market=uniqueMarket();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:2,cash:capital});
+    const worker=await r.person('Efe Demir'), second=await r.person('Can Aydın'), outsider=await r.person('Deniz Kaya',{years:2});
+    await r.act(owner,{kind:'found',name:market,companyKind:'sole',sector:'retail'});
+
+    expect(await r.act(outsider,{kind:'post_listing',title:'Kasiyer',wageMinor:1000,slots:1})).toMatchObject({status:409,body:{code:'COMPANY_REQUIRED'}});
+    expect((await r.act(owner,{kind:'post_listing',title:'Kasiyer',wageMinor:100,slots:1})).status).toBe(400);   // below the minimum wage
+    const posted=await r.act(owner,{kind:'post_listing',title:'Kasiyer',wageMinor:5000,slots:1});
+    expect(posted.body.company?.listings).toMatchObject([{title:'Kasiyer',wageMinor:5000,slots:1,filled:0,status:'open'}]);
+    const listing=posted.body.company!.listings[0].id;
+    await r.act(owner,{kind:'post_listing',title:'Pahalı Is',wageMinor:10000,slots:1});
+    const expensive=(await r.state(owner)).company!.listings.find(item=>item.title==='Pahalı Is')!.id;
+
+    // Job seekers see other companies' listings, the owner does not see their own among them.
+    expect((await r.state(worker)).listings.filter(item=>item.companyName===market).map(item=>item.title).sort()).toEqual(['Kasiyer','Pahalı Is']);
+    expect((await r.state(owner)).listings.filter(item=>item.companyName===market)).toEqual([]);
+    expect(await r.act(owner,{kind:'apply',listingId:listing})).toMatchObject({status:409,body:{code:'OWN_COMPANY'}});
+    expect((await r.act(worker,{kind:'apply',listingId:listing})).body.applications).toMatchObject([{title:'Kasiyer',status:'pending'}]);
+    expect(await r.act(worker,{kind:'apply',listingId:listing})).toMatchObject({status:409,body:{code:'ALREADY_APPLIED'}});
+    await r.act(second,{kind:'apply',listingId:listing});
+    await r.act(worker,{kind:'apply',listingId:expensive});
+    await r.act(second,{kind:'apply',listingId:expensive});
+
+    const view=await r.state(owner);
+    expect(view.company!.applicants.map(item=>item.name).sort()).toEqual(['Can Aydın','Can Aydın','Efe Demir','Efe Demir']);
+    const byName=(name:string,title:string)=>view.company!.applicants.find(item=>item.name===name&&item.title===title)!.id;
+
+    // Only the owner decides, and the wage reserve (3 days of wages) must already be in the company account.
+    expect(await r.act(outsider,{kind:'decide',applicationId:byName('Efe Demir','Kasiyer'),decision:'hire'})).toMatchObject({status:409,body:{code:'COMPANY_REQUIRED'}});
+    expect(await r.act(worker,{kind:'decide',applicationId:byName('Efe Demir','Kasiyer'),decision:'hire'})).toMatchObject({status:409,body:{code:'COMPANY_REQUIRED'}});
+    const hired=await r.act(owner,{kind:'decide',applicationId:byName('Efe Demir','Kasiyer'),decision:'hire'});
+    expect(hired.status).toBe(200);
+    expect(hired.body.company!.staff).toMatchObject([{name:'Efe Demir',position:'Kasiyer',wageMinor:5000}]);
+    expect(hired.body.company!.listings.find(item=>item.id===listing)).toMatchObject({filled:1,status:'closed'});
+    expect(hired.body.company).toMatchObject({dailyPayrollMinor:5000,reserveMinor:15000});
+    expect((await r.state(worker)).employment).toMatchObject({companyName:market,position:'Kasiyer',wageMinor:5000});
+    // The full listing closes; the second applicant's request to it is gone, and the first applicant's other application hits the one-job rule.
+    expect((await r.state(second)).applications.find(item=>item.title==='Kasiyer')?.status).toBe('pending');
+    expect(await r.act(owner,{kind:'decide',applicationId:byName('Can Aydın','Kasiyer'),decision:'hire'})).toMatchObject({status:409,body:{code:'LISTING_FULL'}});
+    // Another wage of 10000 a day would need 3 x (5000 + 10000) = 45000 in the account, and it holds 40000.
+    expect(await r.act(owner,{kind:'decide',applicationId:byName('Can Aydın','Pahalı Is'),decision:'hire'})).toMatchObject({status:409,body:{code:'RESERVE_LOW'}});
+    expect(await r.act(owner,{kind:'decide',applicationId:byName('Efe Demir','Pahalı Is'),decision:'hire'})).toMatchObject({status:409,body:{code:'ALREADY_EMPLOYED'}});
+    expect((await r.act(owner,{kind:'decide',applicationId:byName('Efe Demir','Pahalı Is'),decision:'reject'})).status).toBe(200);
+    expect((await r.state(worker)).applications.find(item=>item.title==='Pahalı Is')?.status).toBe('rejected');
+
+    // The owner may withdraw only what is not needed as reserve; closing a listing refuses its waiting applicants.
+    expect(await r.act(owner,{kind:'withdraw',amountMinor:capital})).toMatchObject({status:409,body:{code:'RESERVE_REQUIRED'}});
+    expect((await r.act(owner,{kind:'withdraw',amountMinor:capital-15000})).status).toBe(200);
+    expect(await r.act(outsider,{kind:'close_listing',listingId:expensive})).toMatchObject({status:409,body:{code:'COMPANY_REQUIRED'}});
+    const closed=await r.act(owner,{kind:'close_listing',listingId:expensive});
+    expect(closed.body.company!.listings.find(item=>item.id===expensive)?.status).toBe('closed');
+    expect(await r.act(second,{kind:'withdraw_application',applicationId:(await r.state(second)).applications[0].id})).toMatchObject({status:200});
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await r.server.close();}
+},60000);
+
+run('payroll pays each game day once, keeps unpaid wages as arrears and settles them when funds arrive',async()=>{
+  const r=rig();
+  const market=uniqueMarket();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:2,cash:capital});
+    const worker=await r.person('Efe Demir');
+    await r.act(owner,{kind:'found',name:market,companyKind:'sole',sector:'retail'});
+    const listing=(await r.act(owner,{kind:'post_listing',title:'Kasiyer',wageMinor:5000,slots:1})).body.company!.listings[0].id;
+    await r.act(worker,{kind:'apply',listingId:listing});
+    const application=(await r.state(owner)).company!.applicants[0].id;
+    await r.act(owner,{kind:'decide',applicationId:application,decision:'hire'});
+    const start=await r.wallet(worker);
+
+    // Nothing is due on the day of hiring. One game day later the first wage is paid, even by two passes at once.
+    expect(await r.sweep(0,owner)).toBe(0);
+    const paid=await Promise.all([r.sweep(1,owner),r.sweep(1,owner)]);
+    expect(paid.reduce((a,b)=>a+b,0)).toBe(5000);
+    expect(await r.wallet(worker)).toBe(start+5000);
+    expect((await r.state(owner)).company).toMatchObject({balanceMinor:capital-5000,arrearsMinor:0,payroll:[{name:'Efe Demir',amountMinor:5000,status:'paid'}]});
+    expect(await r.sweep(1,owner)).toBe(0);
+
+    // The company holds 7 more days of wages; day 9 cannot be paid in full and becomes arrears.
+    await r.sweep(8,owner);
+    expect(await r.wallet(worker)).toBe(start+40000);
+    expect((await r.state(owner)).company).toMatchObject({balanceMinor:0,arrearsMinor:0});
+    await r.sweep(9,owner);
+    expect(await r.wallet(worker)).toBe(start+40000);
+    const poor=(await r.state(owner)).company!;
+    expect(poor).toMatchObject({balanceMinor:0,arrearsMinor:5000});
+    expect(poor.payroll[0]).toMatchObject({status:'unpaid',amountMinor:5000});
+    expect(await r.act(owner,{kind:'withdraw',amountMinor:1})).toMatchObject({status:409,body:{code:'RESERVE_REQUIRED'}});
+
+    // Funding the company settles the arrears first; the rest stays as the company's balance.
+    const funded=await r.act(owner,{kind:'fund',amountMinor:12000});
+    expect(funded.status).toBe(200);
+    expect(await r.wallet(worker)).toBe(start+45000);
+    expect(funded.body.company).toMatchObject({balanceMinor:7000,arrearsMinor:0});
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await r.server.close();}
+},60000);
+
+run('firing and quitting stop the wages after settling what was earned',async()=>{
+  const r=rig();
+  const market=uniqueMarket();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:2,cash:capital});
+    const worker=await r.person('Efe Demir'), next=await r.person('Can Aydın');
+    await r.act(owner,{kind:'found',name:market,companyKind:'sole',sector:'retail'});
+    const listing=(await r.act(owner,{kind:'post_listing',title:'Kasiyer',wageMinor:5000,slots:2})).body.company!.listings[0].id;
+    await r.act(worker,{kind:'apply',listingId:listing});await r.act(next,{kind:'apply',listingId:listing});
+    for(const applicant of (await r.state(owner)).company!.applicants) await r.act(owner,{kind:'decide',applicationId:applicant.id,decision:'hire'});
+    const staff=(await r.state(owner)).company!.staff;
+    expect(staff).toHaveLength(2);
+
+    const before=await r.wallet(worker);
+    const fired=await r.act(owner,{kind:'fire',staffId:staff.find(item=>item.name==='Efe Demir')!.id});
+    expect(fired.body.company!.staff.map(item=>item.name)).toEqual(['Can Aydın']);
+    expect((await r.state(worker)).employment).toBeNull();
+    expect(await r.act(owner,{kind:'fire',staffId:staff[0].id})).toMatchObject({status:409,body:{code:'STAFF_MISSING'}});
+    await r.sweep(3,owner);
+    expect(await r.wallet(worker)).toBe(before);                 // no wages after being let go
+    expect(await r.wallet(next)).toBeGreaterThan(25000);          // the other employee is paid for the days that passed
+
+    expect(await r.act(worker,{kind:'quit'})).toMatchObject({status:409,body:{code:'NOT_EMPLOYED'}});
+    expect((await r.act(next,{kind:'quit'})).body.employment).toBeNull();
+    const after=await r.wallet(next);
+    await r.sweep(6,owner);
+    expect(await r.wallet(next)).toBe(after);
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await r.server.close();}
+},60000);

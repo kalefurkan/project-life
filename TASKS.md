@@ -31,3 +31,8 @@
 - [x] Çok oyunculu yük testi ve gecikme ölçümü (yerel, 300 bota kadar); gerçek ağ ve çok makine ölçümü açık
 - [ ] Çok sayıda hareketli oyuncuda sunucu CPU'su: Rapier adımı başına `world.step()` maliyetini azalt ve 300 kişilik yoğun odada ölç
 - [ ] Rapier simülasyonunun sunucuda çok süreçli dağıtımı (konum defteri ve bilet deposu Redis'te)
+- [x] Şirket kurma, iş ilanı, başvuru, işe alma ve bordro (ilk dilim)
+- [ ] Şirket içi vardiya/görev ve ücretin çalışma süresine bağlanması
+- [ ] Şirket geliri: ürün satışı ve üretim (Faz 7 ile birlikte)
+- [ ] Departmanlar, rol tabanlı yetki, terfi, şube, şirketi kapatma ve satma
+- [ ] 16-17 yaş için meslek ve etkileşim sınırları

@@ -99,3 +99,34 @@ export const movementRules={
   persistSeconds:2,
   correctionDistance:.08,  // client snaps to the server beyond this error
 };
+
+/**
+ * Game calendar. One game day lasts `rules.minutesPerDay` real minutes; a character grows one year older every
+ * `gameDaysPerYear` game days, independently of the player's own age. Defaults: 2 real hours per day, 12 days per
+ * year, so a character turns 18 after 48 real hours of existing (offline time counts, nothing is lost by waiting).
+ */
+export const calendar={gameDaysPerYear:12};
+export const gameDayMs=rules.minutesPerDay*60_000;
+export const gameYearSeconds=gameDayMs*calendar.gameDaysPerYear/1000;
+export const gameDayIndex=(epochMs:number)=>Math.floor(epochMs/gameDayMs);
+export const characterAge=(startAge:number,createdAtMs:number,nowMs:number)=>startAge+Math.floor(Math.max(0,nowMs-createdAtMs)/(gameYearSeconds*1000));
+
+/** Companies: founding, hiring and payroll (all amounts in minor units, i.e. kuruş). */
+export const companyRules={
+  minAge:18,
+  kinds:{
+    sole:{name:'Şahıs işletmesi',capitalMinor:40_000},
+    limited:{name:'Limited şirket',capitalMinor:150_000},
+  },
+  sectors:{retail:'Perakende',services:'Hizmet',construction:'İnşaat',logistics:'Lojistik',technology:'Teknoloji'},
+  maxStaff:10,
+  maxListings:5,
+  maxSlotsPerListing:5,
+  maxPendingApplications:5,
+  listingMinAge:16,
+  wage:{minMinor:500,maxMinor:10_000},   // per game day
+  reserveDays:3,                          // the company must be able to pay this many days of wages before it hires
+  maxCatchUpDays:30,
+  maxTransferMinor:1_000_000,
+  sweepSeconds:30,
+};

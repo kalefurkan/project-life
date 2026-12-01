@@ -9,6 +9,7 @@ import {createPresence,setInputSettle} from './presence';
 import {createMoveNet} from './move-net';
 import type {connectCity as ConnectCity,Remote} from './city';
 import {formatBalance,LifePanel,Needs,useLife} from './life';
+import {CompanyPanel,useCompany} from './company';
 import type {AccountSession,CharacterProfile,Point,PresenceReply} from '@life/shared';
 import './style.css';
 
@@ -53,7 +54,8 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
   const nearStage=siteNear(constructionPoints.staging);
   const mapTarget=target??(buildJob?siteTarget:undefined);
   const arrived=Boolean(zone==='district'&&target&&Math.hypot(position.x-target.x,position.z-target.z)<=courierArrivalRadius);
-  const [panel,setPanel]=useState<'map'|'bag'|'help'|'shop'|'bank'|'work'|'courier'|'barber'|'construction'|'office'|null>(null);
+  const [panel,setPanel]=useState<'map'|'bag'|'help'|'shop'|'bank'|'work'|'courier'|'barber'|'construction'|'office'|'company'|null>(null);
+  const company=useCompany(panel==='company',Boolean(character),life.reload);
   const [error,setError]=useState(false);
   const [mounted,setMounted]=useState(false);
   const riding=mounted&&Boolean(delivery)&&zone==='district';
@@ -182,12 +184,13 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
     <footer>
       <button onClick={()=>setPanel('help')}><span aria-hidden="true">?</span> Kontroller</button>
       <button onClick={()=>setPanel('bag')}><span aria-hidden="true">▣</span> Çanta</button>
+      {!pagesPreview&&<button onClick={()=>setPanel('company')}><span aria-hidden="true">▤</span> Şirket</button>}
       {!pagesPreview&&<button onClick={onAccount}><span aria-hidden="true">◉</span> {character?'Hesabım':'Hesap'}</button>}
     </footer>
     {!ready&&<div className="loading" role="status">{error?'3D dünya açılamadı. WebGL 2 desteğini kontrol edip sayfayı yenile.':'Mahalle yükleniyor…'}</div>}
     <dialog ref={dialog} onCancel={()=>setPanel(null)} onClose={()=>setPanel(null)}>
-      {panel&&<><div className="dialog-head"><h2>{panel==='map'?tr.map:panel==='bag'?'Çanta':panel==='shop'?'Çınar Market':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye siparişi':panel==='barber'?'Berber hizmeti':panel==='construction'?'Şantiye işi':panel==='office'?'Ofis vardiyası':panel==='work'?(life.state?.marketShift?marketTasks[life.state.marketShift.task].name:'Market kariyeri'):'Kontroller'}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat">×</button></div>
-      {panel==='map'?<><Map expanded target={mapTarget}/>{zone==='district'&&<><button className="account-secondary map-travel" onClick={walkToSite}>{buildJob?'Şantiye hedefine yürü':'Şantiyeye yürü'}</button><button className="account-secondary map-travel" onClick={walkToOffice}>Ofise yürü</button></>}</>:(panel==='shop'||panel==='bank'||panel==='work'||panel==='courier'||panel==='barber'||panel==='construction'||panel==='office'||(panel==='bag'&&character))?<LifePanel life={life} view={panel} registered={Boolean(character)} onWork={()=>setPanel('work')} onCourier={()=>setPanel('courier')} canWalk={zone==='district'} arrived={arrived} onRoute={walkToAddress} riding={riding} onToggleBike={toggleBike} nearDepot={nearDepot} nearStage={nearStage} onSiteRoute={walkToSite}/>:panel==='bag'?<ul><li>Kimlik kartı</li><li>Akıllı telefon</li></ul>:<ul><li>WASD, yön tuşları veya D-pad ile yürü.</li>{pagesPreview&&<li>Bu önizlemede mahalleyi gezebilir ve dükkânlara girebilirsin. Hesap ve meslekler yerel oyun sunucusunu gerektirir.</li>}<li>Varış noktasına tıkla veya dokun.</li><li>E tuşu veya etkileşim düğmesiyle dükkânlara gir ve çık.</li><li>Shift veya Koş düğmesiyle koş.</li><li>Tekerlek, iki parmak veya + / − ile yakınlaştır.</li><li>R veya ↻ ile kamerayı döndür.</li></ul>}</>}
+      {panel&&<><div className="dialog-head"><h2>{panel==='map'?tr.map:panel==='bag'?'Çanta':panel==='shop'?'Çınar Market':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye siparişi':panel==='barber'?'Berber hizmeti':panel==='construction'?'Şantiye işi':panel==='office'?'Ofis vardiyası':panel==='company'?'Şirket ve iş ilanları':panel==='work'?(life.state?.marketShift?marketTasks[life.state.marketShift.task].name:'Market kariyeri'):'Kontroller'}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat">×</button></div>
+      {panel==='company'?<CompanyPanel company={company} registered={Boolean(character)}/>:panel==='map'?<><Map expanded target={mapTarget}/>{zone==='district'&&<><button className="account-secondary map-travel" onClick={walkToSite}>{buildJob?'Şantiye hedefine yürü':'Şantiyeye yürü'}</button><button className="account-secondary map-travel" onClick={walkToOffice}>Ofise yürü</button></>}</>:(panel==='shop'||panel==='bank'||panel==='work'||panel==='courier'||panel==='barber'||panel==='construction'||panel==='office'||(panel==='bag'&&character))?<LifePanel life={life} view={panel} registered={Boolean(character)} onWork={()=>setPanel('work')} onCourier={()=>setPanel('courier')} canWalk={zone==='district'} arrived={arrived} onRoute={walkToAddress} riding={riding} onToggleBike={toggleBike} nearDepot={nearDepot} nearStage={nearStage} onSiteRoute={walkToSite}/>:panel==='bag'?<ul><li>Kimlik kartı</li><li>Akıllı telefon</li></ul>:<ul><li>WASD, yön tuşları veya D-pad ile yürü.</li>{pagesPreview&&<li>Bu önizlemede mahalleyi gezebilir ve dükkânlara girebilirsin. Hesap ve meslekler yerel oyun sunucusunu gerektirir.</li>}<li>Varış noktasına tıkla veya dokun.</li><li>E tuşu veya etkileşim düğmesiyle dükkânlara gir ve çık.</li><li>Shift veya Koş düğmesiyle koş.</li><li>Tekerlek, iki parmak veya + / − ile yakınlaştır.</li><li>R veya ↻ ile kamerayı döndür.</li></ul>}</>}
     </dialog>
   </main>;
 }

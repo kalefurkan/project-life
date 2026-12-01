@@ -85,3 +85,31 @@ export type LifeAction = LifeCommand & {requestId:string};
 export type PresenceState = {zone:Zone; x:number; z:number; sequence:number};
 export type PresenceReply = PresenceState & {accepted:boolean; reason?:string};
 export type PortalName = 'market' | 'barber' | 'office';
+
+export type CompanyKind = 'sole' | 'limited';
+export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
+export type CompanyState = {
+  age:number;
+  employment:{staffId:string; companyName:string; position:string; wageMinor:number; hiredAt:string}|null;
+  applications:{id:string; listingId:string; title:string; companyName:string; status:'pending'|'hired'|'rejected'|'withdrawn'; createdAt:string}[];
+  listings:CompanyListing[];
+  company:null|{
+    id:string; name:string; kind:CompanyKind; sector:string; balanceMinor:number;
+    arrearsMinor:number; dailyPayrollMinor:number; reserveMinor:number; withdrawableMinor:number;
+    listings:{id:string; title:string; wageMinor:number; slots:number; filled:number; status:'open'|'closed'}[];
+    applicants:{id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string}[];
+    staff:{id:string; name:string; position:string; wageMinor:number; hiredAt:string}[];
+    payroll:{id:string; name:string; day:number; amountMinor:number; status:'paid'|'unpaid'}[];
+  };
+};
+export type CompanyCommand =
+  | {kind:'found'; name:string; companyKind:CompanyKind; sector:string}
+  | {kind:'fund'|'withdraw'; amountMinor:number}
+  | {kind:'post_listing'; title:string; wageMinor:number; slots:number}
+  | {kind:'close_listing'; listingId:string}
+  | {kind:'apply'; listingId:string}
+  | {kind:'withdraw_application'; applicationId:string}
+  | {kind:'decide'; applicationId:string; decision:'hire'|'reject'}
+  | {kind:'fire'; staffId:string}
+  | {kind:'quit'};
+export type CompanyAction = CompanyCommand & {requestId:string};

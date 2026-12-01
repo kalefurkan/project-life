@@ -39,4 +39,8 @@ Berber tabelalı dükkânın kapısına yaklaş ve **Berbere gir**. İçeride **
 
 Kayıtlı karakterle **Harita → Şantiyeye yürü** seçeneğini kullan. Depoya varınca **Şantiye → Şantiye işine başla** düğmesine bas. Kereste, tuğla ve çimentoyu sırayla depodan alıp yerleştirme alanına taşı. Bir malzeme taşırken hareket yavaşlar. Üçüncü yerleştirme **₺36 ve 18 inşaat XP’si** kazandırır. Açık iş ve eldeki malzeme sayfa yenilendiğinde korunur.
 
+## Şirket
+
+Alt menüdeki **Şirket** düğmesi iş ilanlarını ve şirket yönetimini açar. Karakterler oyun takvimiyle yaşlanır (yaklaşık 48 gerçek saatte 18 yaş). 18 yaşında yeterli sermaye ile şirket kurabilir, ilan yayınlayabilir, başvuruları kabul edip çalışan alabilirsin. Ücretler her oyun günü (2 gerçek saat) şirket hesabından çalışanın cüzdanına ödenir. Şirket hesabında ücret rezervi bulunmalıdır.
+
 Geliştirme sunucusu, testler ve yerel altyapı için [TESTING.md](TESTING.md) ve [DEPLOYMENT.md](DEPLOYMENT.md) dosyalarına bak.

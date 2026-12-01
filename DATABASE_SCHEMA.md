@@ -24,3 +24,5 @@
 `009_construction.sql` malzeme sırasını, yerleştirilen adetleri, eldeki yükü, taşıma süresini, bitişi, XP’yi ve ücret aktarımını kaydeder. Karakter başına tek açık şantiye işi vardır.
 
 `011_presence.sql` `character_positions` tablosunu ekler: karakter başına bölge, x, z, son kabul edilen sıra numarası, hız bütçesi ve son hareket zamanı. İstemci bu satırı yazamaz; yalnızca konum uç noktaları doğrulanmış hareketle günceller.
+
+`012_companies.sql` şirket tablolarını ekler: `companies` (sahip, ad, tür, sektör, kendi defter hesabı `company:<id>` ve önbellekli bakiye), `job_listings`, `job_applications`, `company_staff` (karakter başına tek açık iş sözleşmesi), `payroll_records` (oyun günü başına bir satır, `unpaid` satırlar alacaktır) ve `company_actions` (istek tekrar koruması). Şirket adı büyük/küçük harf ve Türkçe i/ı farkı gözetilmeden tekildir. Defter neden listesine `company_capital`, `company_funding`, `company_withdrawal` ve `payroll` eklendi.

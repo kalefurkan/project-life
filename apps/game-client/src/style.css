@@ -187,3 +187,24 @@ main[data-registered=true] .mission{top:242px}
 .construction-panel button:disabled{opacity:.5}
 .construction-panel>button+button{margin-left:6px}
 .office-panel button:disabled{opacity:.5}
+
+.company-panel{display:grid;gap:12px;max-height:68vh;overflow:auto;padding-right:2px}
+.company-panel h3{margin:6px 0 0;font-size:13px;letter-spacing:.04em;color:var(--accent)}
+.company-tabs{display:flex;gap:6px}
+.company-tabs button{flex:1;border:1px solid #b8cab174;border-radius:8px;background:none;padding:8px;font-weight:700;font-size:13px}
+.company-tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.company-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #a5bd9b65;border-radius:10px}
+.company-card small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.company-card>span{font-weight:800;color:var(--accent)}
+.company-figures{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.company-figures div{border:1px solid #a5bd9b45;border-radius:9px;padding:8px 10px}
+.company-figures dt{font-size:11px;color:var(--muted)}
+.company-figures dd{margin:3px 0 0;font-weight:800}
+.company-figures .warn{color:#ffccbd}
+.company-form{display:grid;gap:10px}
+.company-form label{display:grid;gap:5px;font-size:13px}
+.company-form input,.company-form select{width:100%;border:1px solid #b8cab174;border-radius:8px;color:#fff5e2;background:#132925;padding:9px;font:inherit;font-size:16px}
+.company-form .account-description{margin:0}
+.company-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.company-payroll{margin:0;padding-left:18px;color:var(--muted);font-size:12px}
+.company-form button:disabled,.company-card button:disabled,.company-buttons button:disabled{opacity:.48}

@@ -209,3 +209,26 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Eylem isteklerinden önce bekleme en çok 1,5 saniye. Sunucu yanıt vermezse eylem yine gönderilir ve konum denetimi sunucudaki son konuma göre yapılır.
 - Sunucu simülasyonu çarpışmayı yalnızca statik dünya için yapar, oyuncular birbirine çarpmaz.
 - Sohbet ve arkadaşlık yapılmadı (istenmedi).
+
+## Faz 5 — Şirketler (ilk dilim)
+
+- **Oyun takvimi ve yaş.** Bir oyun günü 2 gerçek saat, bir oyun yılı 12 oyun günü. Karakterin yaşı `başlangıç yaşı + geçen oyun yılları` olarak sunucuda hesaplanır, çevrimdışı süre de sayılır. Karakter 18 yaşına yaklaşık 48 gerçek saat sonra ulaşır. Profil ve HUD artık bu yaşı gösterir. Sayılar `game-config` içinde ayarlanır.
+- **Şirket kurma.** 18 yaş, sermaye (şahıs işletmesi ₺400, limited ₺1.500), serbest ad ve kullanıcı başına tek şirket gerekir. Sermaye cüzdandan şirketin kendi defter hesabına geçer, ayrı tutulur. Ad, Türkçe i/ı farkı dahil büyük/küçük harf gözetmeksizin tekildir (Yılmaz = YILMAZ). Sahip şirkete para yatırabilir ve rezervin üstünü çekebilir.
+- **İlan, başvuru, işe alma.** Sahip pozisyon, günlük ücret (₺5–₺100) ve kontenjanla ilan yayınlar, kapatabilir. Oyuncular açık ilanlara başvurur (en çok 5 bekleyen başvuru) ve geri çekebilir. Sahip başvuruyu kabul eder veya reddeder. Yalnızca sahip karar verebilir, kendi ilanına başvurulamaz, bir karakter aynı anda tek işte çalışır, şirkette en çok 10 çalışan olur. İşe almadan önce şirket hesabında ödenmemiş ücretler artı 3 günlük ücret rezervi bulunmalıdır. Dolan ilan kapanır, kapatılan ilanın bekleyen başvuruları reddedilir.
+- **Bordro.** Her oyun günü için çalışan başına bir kayıt oluşur ve şirket hesabından çalışanın cüzdanına ödenir. Para yetmezse kayıt alacak olarak kalır, para girince en eski gün önce ödenir. Bordro arka planda her 30 saniyede bir tüm şirketlerde çalışır (sahip çevrimdışı olsa da) ve şirket ya da iş bilgisi okunurken de tetiklenir. Aynı gün iki geçiş çakışsa da yalnızca bir kez ödenir. İşten çıkarma ve ayrılma önce o ana kadarki ücreti ödemeyi dener.
+- **Güvenlik ve tutarlılık.** Reddedilen her istek işlemi geri alır (hiçbir kalıntı bırakmaz). Aynı istek kimliğiyle tekrar gönderilen istek aynı sonucu döndürür, farklı içerikle gönderilen `ACTION_CONFLICT` alır. Bakiyeler ve defter eşleşir (testte doğrulanıyor). Sunucu girdileri şema ile doğrular, yetki sahiplik kontrolüyle sağlanır.
+- **Arayüz.** Alt menüde **Şirket** düğmesi: İş ilanları (mevcut iş, açık ilanlar, başvurular) ve Şirketim/Şirket kur sekmeleri (özet, rezerv ve alacak rakamları, para yatır/çek, ilan yayınla, başvurular, çalışanlar, son ödemeler). Şirket sahibi paneli şirketiyle açar. Mobilde tek sütun.
+
+### Doğrulama
+
+- `tsc --noEmit` ve istemcinin üretim ve Pages derlemeleri geçti. Vitest 29/29, bunlardan 4'ü yeni şirket testleri. Playwright 20/20 (masaüstü ve mobil), yeni senaryo kuruluş, ilan, başvuru, işe alma ve işten çıkarmayı panellerden dener. İki ekran görüntüsü incelendi.
+- Geliştirme sırasında bulunup giderilenler: Türkçe `lower()` ile `YILMAZ` ve `Yılmaz` aynı ad sayılmıyordu (dizin `translate` ile düzeltildi), reddedilen kuruluş başarısız olsa bile defter hesabı bırakıyordu (reddetme artık işlemi geri alıyor), ve sunucu Node'un tür sıyırma modunda `constructor(readonly ...)` söz dizimini desteklemediği için tarayıcı testlerinde açılmıyordu (Vitest bunu fark etmedi).
+
+### Sınırlar (bilerek)
+
+- **Ücret çalışma süresine bağlı değil.** Ücret, sözleşme gününe göre ödenir. Şirket içinde görev/vardiya olmadığı için tamamlanan çalışma süresi ölçülmüyor. Para yaratılmadığı için ekonomiyi şişirmez, ama çalışmadan da ücret alınabilir. Şirket vardiyaları ve gelir kaynağı (ürün satışı, üretim) sonraki dilimlerdir.
+- Şirketin geliri yoktur: tek para girişi sahibin yatırdığı paradır. Çalışanlar sahibin parasını alır.
+- Departman, pozisyon yetkileri, terfi, şirket logosu, lisans, sermaye gereksinimleri dışındaki kuruluş adımları, şube, satış ve şirketi kapatma/satma yok. Çok sahipli şirket ve ortaklık yok. Vergi kaydı yok (Faz 9).
+- Yaş sınırları yalnızca şirket kurma (18) ve ilan başvurusu (16) için uygulanıyor. 16-17 yaş için meslek ve etkileşim sınırları ayrıca yapılmadı.
+- Tek süreç: arka plan bordrosu süreç içi zamanlayıcıdır. Çok süreç için dağıtık kilit gerekir (satır kilitleri çift ödemeyi zaten engeller).
+- Şirket mesajlaşması, iş sözleşmesi şartları (izin, prim) ve iş ilanı öne çıkarma yok.

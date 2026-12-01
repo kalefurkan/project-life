@@ -79,7 +79,7 @@ async function getCharacter(client:PoolClient,userId:string) {
   return rows[0]?.id;
 }
 
-async function lockState(client:PoolClient,id:string) {
+export async function lockState(client:PoolClient,id:string) {
   const wallet='wallet:'+id;
   const {rowCount}=await client.query(
     `INSERT INTO life_state(character_id,balance_minor,fullness,hydration,energy)

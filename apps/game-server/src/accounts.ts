@@ -1,14 +1,17 @@
 import type {FastifyInstance,FastifyReply,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {outfits,rules} from '@life/game-config';
+import {ageSql} from './age.ts';
 import type {AccountSession,CharacterProfile} from '@life/shared';
 import {transaction} from './transaction.ts';
 import {registerLife} from './life.ts';
 import {registerPresence} from './presence.ts';
+import {registerCompany} from './company.ts';
 import {freshToken,hashPassword,tokenHash,verifyPassword} from './credentials.ts';
 
 const sessionAge = 7 * 24 * 60 * 60;
-const fields = 'id, name, age, outfit';
+// The stored age is the starting age; the character grows older with the game calendar.
+const fields = `id, name, ${ageSql} AS age, outfit`;
 const cookieName = 'life_session';
 const windowMs = 60_000;
 type Account = {id:string; email:string; password_hash:string};
@@ -97,6 +100,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
 
     registerLife(api,db,identity);
     registerPresence(api,db,identity);
+    registerCompany(api,db,identity);
 
     api.get('/session',async(request,reply)=>{
       const user=await identity(request);

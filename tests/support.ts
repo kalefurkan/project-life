@@ -7,7 +7,7 @@ const require=createRequire(new URL('../apps/game-server/package.json',import.me
 const {Pool}=require('pg') as {Pool:new(options:{connectionString:string;max:number})=>Db};
 let pool:Db|undefined;
 export function testDb() {
-  return pool??=new Pool({connectionString:process.env.LIFE_TEST_DATABASE_URL!,max:2});
+  return pool??=new Pool({connectionString:process.env.LIFE_TEST_DATABASE_URL!,max:6});
 }
 
 export type At = {zone:'district'|'market'|'barber'|'office'; x:number; z:number};
@@ -41,4 +41,23 @@ export async function setBudget(headers:{cookie:string},budget:number,secondsAgo
      WHERE character_id=(SELECT c.id FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1)`,
     [tokenHash(headers.cookie.split('=')[1]),budget,secondsAgo]
   );
+}
+
+/** Test fixture only: makes the character older by whole game years (the calendar counts from creation). */
+export async function grow(headers:{cookie:string},years:number,gameYearSeconds:number) {
+  await testDb().query(
+    `UPDATE characters SET created_at=created_at-$2*interval '1 second'
+     WHERE user_id=(SELECT user_id FROM sessions WHERE token_hash=$1)`,
+    [tokenHash(headers.cookie.split('=')[1]),years*gameYearSeconds]
+  );
+}
+
+/** Test fixture only: pays money into a wallet from the treasury, with a matching ledger entry. */
+export async function credit(headers:{cookie:string},amountMinor:number) {
+  const db=testDb();
+  const {rows:[row]}=await db.query(
+    `SELECT c.id FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1`,[tokenHash(headers.cookie.split('=')[1])]);
+  const id=row.id as string;
+  await db.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[id,amountMinor]);
+  await db.query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) VALUES ($1,'treasury',$2,'starting_grant')",['wallet:'+id,amountMinor]);
 }

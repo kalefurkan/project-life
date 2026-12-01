@@ -25,6 +25,7 @@ docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_test < infrastructure/migrations/009_construction.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_test < infrastructure/migrations/010_office.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_test < infrastructure/migrations/011_presence.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_test < infrastructure/migrations/012_companies.sql
 export LIFE_TEST_DATABASE_URL=postgresql://life:local_dev_only@127.0.0.1:55432/project_life_test
 pnpm test
 pnpm test:e2e
@@ -66,3 +67,7 @@ LIFE_TEST_DATABASE_URL=postgresql://life:local_dev_only@127.0.0.1:55432/project_
 İlk sayı bot, ikincisi süre (saniye) olarak verilir. Betik yalnızca test veritabanında geçici karakter yaratıp siler. `pnpm test` içinde çalışmaz. Çıktı JSON'dur: katılma süresi, hareket isteği süresi, kabul → gözlemci gecikmesi, sunucu CPU ve belleği. Sonuçlar makineye bağlıdır.
 
 `tests/rooms.test.ts` odanın girdi tabanlı hareketini gerçek Colyseus ve SDK ile sınar. `tests/move-net.test.ts` istemcinin gruplama, uzlaştırma ve bekleme mantığını Node'da sınar. `tests/reconcile.spec.ts` sunucu düzeltmesinin karakteri sahnede taşıdığını doğrular. Tarayıcı senaryolarında sürüş ve yük taşıma, istemci tahmini ile sunucu simülasyonunun sıfır düzeltmeyle uyuştuğunu (`window.__moveNet.corrections`) denetler; bu kancalar yalnızca geliştirme sunucusunda bulunur.
+
+## Şirketler
+
+`012_companies.sql` test veritabanına da uygulanmalıdır. `tests/company.test.ts` kuruluş kurallarını, ilan ve başvuru yetkilerini, rezerv kuralını, bordroyu (aynı oyun gününde iki geçişin tek ödeme yapması, alacak birikmesi ve tahsili) ve işten çıkarma/ayrılmayı sınar. Oyun günleri `payrollSweep(db, now, [şirket])` ile ileri sarılır, böylece testler gerçek zamanı beklemez. `tests/support.ts` içindeki `grow` karakteri oyun yılı kadar yaşlandırır, `credit` cüzdana hazineden para yazar. İkisi yalnızca testtedir. Şirket adları test başına rastgele ekler. `tests/company.spec.ts` iki tarayıcı bağlamında kuruluş, ilan, başvuru, işe alma ve işten çıkarma panellerini masaüstü ve mobilde dener. Test veritabanında önceki koşulardan kalan şirketleri kapatmak gerekirse `UPDATE companies SET closed_at=now() WHERE closed_at IS NULL` çalıştırılabilir.
