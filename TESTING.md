@@ -49,3 +49,7 @@ Berber testi doğru model, doğru alet sırası, erken bitirme, sahiplik ve tekr
 ## Sunucu otoriteli konum
 
 `011_presence.sql` test veritabanına da uygulanmalıdır. `tests/presence.test.ts` hareket kurallarını saf birim testleriyle ve konum uç noktalarını veritabanıyla doğrular. Görev testleri `tests/support.ts` içindeki `place` yardımcısıyla karakteri belirli bir yere koyar. Bu yardımcı yalnızca testtedir ve hareket kurallarını atlar. `tests/presence.spec.ts` yenileme sonrası konum korunmasını ve sahte konum raporunun reddini masaüstü ve mobilde çalıştırır.
+
+## Çok oyunculu oda
+
+`tests/rooms.test.ts` Fastify ile birlikte gerçek bir Colyseus sunucusu başlatır (`createServer`'ın dördüncü parametresi oda portudur) ve SDK ile bağlanır. `tests/rooms.spec.ts` iki tarayıcı bağlamıyla iki oyuncunun birbirini görmesini masaüstü ve mobilde dener. Playwright yapılandırması oda portunu 4312 olarak ayarlar ve Vite'ın `/rooms` vekilini oraya yönlendirir.

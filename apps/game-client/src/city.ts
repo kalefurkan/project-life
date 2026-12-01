@@ -1,0 +1,49 @@
+import {Callbacks,Client,type Room} from '@colyseus/sdk';
+import type {Zone} from '@life/shared';
+import {submitAccount} from './account';
+
+export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number};
+type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number};
+
+const endpoint=()=>`${location.protocol}//${location.host}/rooms`;
+const retryMs=[1000,2000,4000,8000];
+
+/**
+ * Joins the shared city room and mirrors the other characters. The room is read-only for clients:
+ * positions come from the server's own presence checks, never from this connection.
+ */
+export function connectCity(mine:string,remotes:Map<string,Remote>) {
+  let stopped=false, room:Room|undefined, attempt=0, timer=0;
+
+  async function join() {
+    try {
+      const {ticket}=await submitAccount<{ticket:string}>('presence/ticket');
+      if(stopped) return;
+      const joined=await new Client(endpoint()).joinOrCreate('city',{ticket});
+      if(stopped) {void joined.leave();return;}
+      room=joined;attempt=0;
+      const callbacks=Callbacks.get(joined) as unknown as {
+        onAdd:(path:string,handler:(entry:Entry,key:string)=>void)=>unknown;
+        onRemove:(path:string,handler:(entry:Entry,key:string)=>void)=>unknown;
+        onChange:(entry:Entry,handler:()=>void)=>unknown;
+      };
+      callbacks.onAdd('players',(entry,key)=>{
+        if(key===mine) return;
+        const remote:Remote={id:key,name:entry.name,outfit:entry.outfit,zone:entry.zone,x:entry.x,z:entry.z};
+        remotes.set(key,remote);
+        callbacks.onChange(entry,()=>{remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
+      });
+      callbacks.onRemove('players',(_entry,key)=>{remotes.delete(key);});
+      joined.onLeave(()=>{remotes.clear();room=undefined;if(!stopped) schedule();});
+      joined.onError(()=>undefined);
+    } catch {
+      if(!stopped) schedule();
+    }
+  }
+  function schedule() {
+    // Fresh ticket and a growing delay: a dropped connection never hammers the server.
+    timer=window.setTimeout(()=>void join(),retryMs[Math.min(attempt++,retryMs.length-1)]);
+  }
+  void join();
+  return {stop() {stopped=true;window.clearTimeout(timer);remotes.clear();void room?.leave();}};
+}

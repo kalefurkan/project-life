@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
 import {buildings, doors, patrols, portals, spawn} from '@life/world-system';
-import {constructionRules,courierRules,rules} from '@life/game-config';
+import {constructionRules,courierRules,outfits,rules} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
 import {barbershop, cargoCrate, district, market, motorcycle, officeInterior, person} from './art';
 
@@ -53,6 +53,35 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     }};
   });
   for(const {model} of npcs) outdoor.add(model.group);
+  type View={model:ReturnType<typeof person>;label:HTMLElement;x:number;z:number;zone:Zone};
+  const views=new Map<string,View>();
+  function syncRemotes(dt:number,time:number) {
+    const remotes=controls.remotes;
+    let here=0;
+    for(const [id,view] of views) if(!remotes?.has(id)) {view.model.group.removeFromParent();view.label.remove();views.delete(id);}
+    for(const remote of remotes?.values()??[]) {
+      let view=views.get(remote.id);
+      if(!view) {
+        const model=person(outfits.find(item=>item.id===remote.outfit)?.color??outfits[1].color);
+        const label=document.createElement('div');
+        label.className='remote-tag';label.textContent=remote.name;host.append(label);
+        scene.add(model.group);
+        view={model,label,x:remote.x,z:remote.z,zone:remote.zone};
+        views.set(remote.id,view);
+      }
+      const jump=view.zone!==remote.zone||Math.hypot(remote.x-view.x,remote.z-view.z)>6;
+      const before={x:view.x,z:view.z};
+      if(jump) {view.x=remote.x;view.z=remote.z;view.zone=remote.zone;}
+      else {const k=1-Math.exp(-dt*9);view.x+=(remote.x-view.x)*k;view.z+=(remote.z-view.z)*k;}
+      const step=Math.hypot(view.x-before.x,view.z-before.z);
+      if(step>.003) view.model.group.rotation.y=Math.atan2(view.x-before.x,view.z-before.z);
+      view.model.group.position.set(view.x,.1,view.z);
+      view.model.group.visible=remote.zone===zone;
+      view.model.animate(time+view.x,step>.003&&!jump);
+      if(view.model.group.visible) here++;
+    }
+    return here;
+  }
   const marker=new T.Mesh(new T.RingGeometry(.29,.38,24),new T.MeshBasicMaterial({color:0xeafdc6,side:T.DoubleSide}));
   const doorMarker=new T.Mesh(new T.RingGeometry(.54,.62,32),new T.MeshBasicMaterial({color:0xe9febb,side:T.DoubleSide,transparent:true}));
   doorMarker.rotation.x=-Math.PI/2;
@@ -241,6 +270,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     bike.roll(traveled);
     avatar.animate(elapsed,traveled>.001||Boolean(route.length),riding,carrying);
     for(const npc of npcs) if(outdoor.visible) npc.tick(dt,elapsed);
+    const others=syncRemotes(dt,elapsed);
     desiredFocus.set(position.x*.65,0,zone==='district'?position.z*.65:position.z*.38);
     focus.lerp(desiredFocus,1-Math.exp(-dt*4));
     camera.position.set(focus.x+Math.sin(angle)*36,32,focus.z+Math.cos(angle)*36);
@@ -252,6 +282,10 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     for(const {label,model} of npcs) {
       label.hidden=!outdoor.visible||!visible(model.group);
       if(!label.hidden) placeLabel(label,model.group,1.95);
+    }
+    for(const view of views.values()) {
+      view.label.hidden=!view.model.group.visible||(zone==='district'&&!visible(view.model.group));
+      if(!view.label.hidden) placeLabel(view.label,view.model.group,1.95);
     }
     if(shadowElapsed>.12){renderer.shadowMap.needsUpdate=true;shadowElapsed=0;}
     const door=zone==='district'?doors.district:portals[zone].inside;
@@ -279,7 +313,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const minutes=(540+Math.floor((now-started)*1440/(rules.minutesPerDay*60_000)))%1440;
       const clock=`${twoDigits(Math.floor(minutes/60))}:${twoDigits(minutes%60)}`;
       const portal=nearbyPortal();
-      update({zone,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,fps:Math.round(frames*1000/(now-report))});
+      update({zone,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,others,fps:Math.round(frames*1000/(now-report))});
       frames=0;report=now;
     }
     frame=requestAnimationFrame(draw);

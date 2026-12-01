@@ -120,3 +120,25 @@
 - Berber, ofis ve market görevleri bölge düzeyinde denetlenir. Koltuğa, masaya veya rafa yakınlık denetlenmiyor.
 - Reddedilen raporlar denetim kaydına yazılmıyor ve tekrar eden ihlalde yaptırım yok. Bot ve çoklu hesap tespiti yok.
 - Motosiklet için yalnızca hız sınırı var; araç simülasyonu yok.
+
+## Faz 4 — Şehir odası ve iki oyuncunun birbirini görmesi
+
+- Colyseus 0.18 eklendi: `@colyseus/core` 0.18.10, `@colyseus/ws-transport` 0.18.5, `@colyseus/schema` 5.0.52 (sunucu) ve `@colyseus/sdk` 0.18.10 (istemci). Sürümler npm'deki güncel kararlı sürümler ve birbirleriyle uyumlu (`@colyseus/core` 0.18.x, Node ≥ 22). `msgpackr-extract` yerel hızlandırıcısının derleme betiği kapatıldı, saf JS yolu kullanılıyor.
+- `CityRoom` (`apps/game-server/src/rooms.ts`): tek paylaşımlı şehir odası, en çok 300 oyuncu, 100 ms yama aralığı. Durum, oyuncu kimliği, adı, kıyafeti, bölgesi ve konumundan oluşan `players` haritasıdır. Oda, Fastify ile aynı süreçte ayrı bir portta (`ROOM_PORT`, varsayılan 2567) çalışır.
+- **Konum yazma yolu tekil kaldı.** Odaya istemciden konum yazılamaz. Sunucunun Faz önceki doğrulama kuralları (`presence.ts`) konumu kabul ettiğinde `presence-bus` ile odaya olay gönderir, oda yalnızca bunu dağıtır. Oda mesajı olarak gönderilen sahte `move` mesajı göndereni 4002 koduyla düşürür ve başkasının konumunu değiştirmez.
+- **Giriş bileti.** Odaya girmek için `POST /api/presence/ticket` ile 30 saniyelik tek kullanımlık bilet alınır. Oda çerezi görmez. Bilet olmayan, süresi geçmiş veya ikinci kez kullanılan bilet reddedilir. Aynı karakterin ikinci penceresi birincisini düşürür. Bilet deposu bellekte, tek süreçli.
+- **İstemci.** `apps/game-client/src/city.ts` yalnızca kayıtlı karakter için tembel yüklenir (ana paket 84 KB gzip, oda istemcisi ayrı 58 KB). Diğer oyuncular sahnede kendi kıyafet renkleriyle, ad etiketiyle ve yumuşatılmış hareketle görünür; yalnızca aynı bölgedekiler çizilir. Bağlantı kopunca 1, 2, 4, 8 saniye aralıklarla yeni bilet alarak yeniden bağlanır. Vite `/rooms` isteklerini oda portuna iletir.
+- Üretim notu: `/api` ve `/rooms` aynı kaynakta HTTPS ve WebSocket yükseltmesiyle ters vekilden yayınlanmalı. Çok süreçli dağıtımda bilet deposu ve oda varlığı Redis'e taşınmalı.
+
+### Doğrulama
+
+- `tsc --noEmit`, istemcinin üretim ve Pages derlemeleri geçti. Vitest 18/18. Yeni `tests/rooms.test.ts` gerçek Colyseus sunucusu ve SDK istemcileriyle: geçersiz ve yeniden kullanılan bilet reddi, iki karakterin birbirini görmesi, geçerli hareketin diğerine ulaşması, reddedilen raporun ve oda mesajıyla sahte konumun etkisizliği, kapı geçişinin bölgeyi güncellemesi, ayrılma ve ikinci pencere.
+- Playwright 16/16 (masaüstü ve mobil Chrome). Yeni senaryo iki ayrı tarayıcı bağlamında iki karakter açar: ikisi birbirini sokakta görür, biri markete girince diğerinin görüşünden çıkar, dışarı çıkınca geri gelir, ikinci pencere kapanınca kaybolur. Ekran görüntüsü incelendi: ikinci oyuncu kendi ad etiketiyle sokakta görünüyor.
+- Docker çalışmadığı için testler yine yerel PostgreSQL 17 (55433) üzerinde, pnpm ise `corepack pnpm@11.25.0` ile çalıştırıldı.
+
+### Sınırlar (bilerek)
+
+- Hareket girdisi hâlâ HTTP ile gidiyor, oda yalnızca sunucunun doğruladığı konumları yayınlıyor. Girdi tabanlı sunucu simülasyonu, istemci tahmini ve uzlaştırma yapılmadı. Konum güncellemesi yaklaşık 4 Hz, yama 10 Hz olduğundan uzak oyuncular yumuşatılıyor ama gecikme ölçülmedi.
+- Tek oda herkesi barındırıyor. Görüş alanı filtreleme (interest management) yok: tüm oyuncular herkese gönderiliyor, istemci bölgeye göre çiziyor. `CityChunkRoom` ve iç mekân odaları ayrı değil.
+- Sohbet, arkadaşlık ve yeniden bağlanmada oturum kurtarma henüz yok. Yeniden bağlanma yeni oda girişidir, Colyseus'un `allowReconnection` mekanizması kullanılmıyor.
+- Yük testi yapılmadı. 300 oyuncu sınırı bir doğrulanmış kapasite değildir.

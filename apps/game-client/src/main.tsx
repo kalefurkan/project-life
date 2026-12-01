@@ -6,6 +6,7 @@ import {buildings,park,doors,portals,constructionPoints,courierArrivalRadius,cou
 import {initial,type Controls,type SceneState} from './scene-state';
 import {AccountDialog,loadAccount,request} from './account';
 import {createPresence} from './presence';
+import type {connectCity as ConnectCity,Remote} from './city';
 import {formatBalance,LifePanel,Needs,useLife} from './life';
 import type {AccountSession,CharacterProfile,Point,PresenceReply} from '@life/shared';
 import './style.css';
@@ -39,7 +40,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
   const avatarColor=outfits.find(outfit=>outfit.id===character?.outfit)?.color ?? outfits[0].color;
   const canvas=useRef<HTMLDivElement>(null);
   const controls=useRef<Controls>({direction:{x:0,z:0},sprint:false,interact:false,zoom:0,rotate:false});
-  const {zone,ready,nearby,nearbyPortal,visited,position,fps,clock}=useWorld();
+  const {zone,ready,nearby,nearbyPortal,visited,position,fps,clock,others}=useWorld();
   const delivery=life.state?.courierDelivery;
   const destination=courierDestinations.find(address=>address.id===delivery?.destinationId);
   const target=destination?.point;
@@ -60,6 +61,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
     const abort=new AbortController();
     useWorld.setState(initial);
     let presence:ReturnType<typeof createPresence>|undefined;
+    let city:ReturnType<typeof ConnectCity>|undefined;
     (async()=>{
       // A registered character starts where the server last saw it; guests and the static preview stay local.
       const online=Boolean(character)&&!pagesPreview;
@@ -71,12 +73,20 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
         saved&&{zone:saved.zone,x:saved.x,z:saved.z});
       if(abort.signal.aborted||!online||!saved) return;
       controls.current.onPortal=(portal,direction,pose)=>presence?.portal(portal,direction,pose);
+      if(character) {
+        // The room client only loads for signed-in characters, so guests and the static preview stay light.
+        const {connectCity}=await import('./city');
+        if(abort.signal.aborted) return;
+        const remotes=new globalThis.Map<string,Remote>();
+        controls.current.remotes=remotes;
+        city=connectCity(character.id,remotes);
+      }
       presence=createPresence(()=>controls.current.pose?.(),fix=>{
         if(import.meta.env.DEV) console.warn('Sunucu konumu düzeltti:',fix.reason);
         controls.current.correction=fix;
       },saved);
     })().catch(err=>{ if(!abort.signal.aborted){console.error(err);setError(true);} });
-    return ()=>{abort.abort();presence?.stop();controls.current.onPortal=undefined;};
+    return ()=>{abort.abort();presence?.stop();city?.stop();controls.current.remotes=undefined;controls.current.onPortal=undefined;};
   },[avatarColor,character?.id]);
   useEffect(()=>{
     document.title=brand.name;
@@ -114,7 +124,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
   }
   function capture(event:ReactPointerEvent<HTMLButtonElement>) {event.currentTarget.setPointerCapture(event.pointerId);}
   return <main style={{'--accent':brand.accent} as React.CSSProperties}
-    data-registered={Boolean(character)} data-riding={riding} data-carrying={carrying} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps}>
+    data-registered={Boolean(character)} data-riding={riding} data-carrying={carrying} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps} data-others={others}>
     <div className="world" ref={canvas}/>
     <header className="topbar">
       <div className="brand"><span>{brand.mark}</span><div>{brand.name}<small>{pagesPreview?'OYUN ÖNİZLEMESİ':character?'KAYITLI KARAKTER':'MİSAFİR'}</small></div></div>

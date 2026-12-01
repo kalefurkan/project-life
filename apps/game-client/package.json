@@ -7,14 +7,15 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@colyseus/sdk": "0.18.10",
     "@life/game-config": "workspace:*",
     "@life/game-engine": "workspace:*",
+    "@life/shared": "workspace:*",
     "@life/world-system": "workspace:*",
     "react": "^19",
     "react-dom": "^19",
     "three": "^0.184.0",
-    "zustand": "^5",
-    "@life/shared": "workspace:*"
+    "zustand": "^5"
   },
   "devDependencies": {
     "@types/react": "^19",

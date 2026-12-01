@@ -47,3 +47,8 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 - Karakter konumu ve bölgesi sunucuda saklanır. Hız bütçesi, yürünebilirlik, duvar sıçraması ve sıra numarası denetlenir. Reddedilen rapor istemciyi sunucunun konumuna geri çeker.
 - Bölge geçişi sunucu onaylı kapı isteğiyle yapılır. Görev işlemleri sunucudaki konuma bağlandı (`WRONG_PLACE`). Yenilemede karakter kaldığı yerde açılır.
 - `011_presence.sql`, `/api/presence`, `/api/presence/move`, `/api/presence/portal`, birim, entegrasyon ve masaüstü/mobil tarayıcı testleri eklendi.
+
+## 2026-12-01 — Şehir odası
+
+- Colyseus `CityRoom`: iki oyuncu aynı sokakta birbirini görür. Konumlar yalnızca sunucu doğrulamasından sonra yayınlanır, giriş tek kullanımlık biletledir.
+- `/api/presence/ticket`, `rooms.ts`, `tickets.ts`, `presence-bus.ts`, istemci `city.ts` ve uzak oyuncu çizimi eklendi. Oda ve iki tarayıcılı senaryo testleri eklendi.

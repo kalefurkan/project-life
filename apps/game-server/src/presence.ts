@@ -4,6 +4,8 @@ import {constructionRules,courierRules,presenceRules,rules} from '@life/game-con
 import type {PortalName,PresenceReply,PresenceState,Zone} from '@life/shared';
 import {distance,lineClear,portals,spawn,walkable} from '@life/world-system';
 import {transaction} from './transaction.ts';
+import {presenceBus} from './presence-bus.ts';
+import {issueTicket} from './tickets.ts';
 
 type Row = PresenceState & {budget:number; elapsed:number};
 type Claim = {zone:Zone; x:number; z:number; sequence:number};
@@ -56,6 +58,7 @@ async function writeMove(client:PoolClient,id:string,row:Row,next:Claim,budget:n
     `UPDATE character_positions SET zone=$2,x=$3,z=$4,sequence=$5,budget=$6,moved_at=clock_timestamp() WHERE character_id=$1`,
     [id,next.zone,next.x,next.z,next.sequence,budget]
   );
+  presenceBus.emit('moved',{characterId:id,zone:next.zone,x:next.x,z:next.z});
   return view({...row,...next,budget},true);
 }
 
@@ -81,6 +84,18 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
     });
     if(!row) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
     return view(row,true);
+  });
+
+  api.post('/presence/ticket',async(request,reply)=>{
+    const user=await identity(request);
+    if(!user) return reply.code(401).send({code:'SIGN_IN'});
+    if(limited(user.id)) return reply.header('Retry-After','1').code(429).send({code:'TRY_LATER'});
+    const {rows:[character]}=await db.query<{id:string;name:string;outfit:string}>(
+      'SELECT id,name,outfit FROM characters WHERE user_id=$1',[user.id]);
+    if(!character) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
+    const ticket=issueTicket({characterId:character.id,name:character.name,outfit:character.outfit});
+    if(!ticket) return reply.header('Retry-After','5').code(429).send({code:'TRY_LATER'});
+    return {ticket};
   });
 
   api.post<{Body:Claim}>('/presence/move',{schema:{body:{

@@ -22,3 +22,9 @@
 - [ ] Colyseus oda iskeleti, girdiyle sunucu hareketi, istemci tahmini ve iki oyuncunun birbirini görmesi
 - [ ] Reddedilen konum raporları için denetim kaydı ve ihlal sınırı
 - [ ] Koltuk, masa ve raf yakınlığı denetimi
+- [x] Colyseus şehir odası, bilet girişi ve iki oyuncunun birbirini görmesi
+- [ ] Sohbet (yakınlık ve genel), arkadaşlık ve engelleme
+- [ ] Yeniden bağlanmada oturum kurtarma (`allowReconnection`) ve bağlantı koparken karakter durumu
+- [ ] Görüş alanı filtreleme ve bölgeye göre ayrı odalar (`CityChunkRoom`, `InteriorRoom`)
+- [ ] Girdi tabanlı sunucu hareketi, istemci tahmini ve uzlaştırma
+- [ ] Çok oyunculu yük testi ve gecikme ölçümü
