@@ -1,0 +1,23 @@
+{
+  "name": "project-life",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @life/game-client dev",
+    "dev:server": "pnpm --filter @life/game-server dev",
+    "build": "tsc --noEmit && pnpm --filter @life/game-client build",
+    "test": "vitest run tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "build:pages": "tsc --noEmit && pnpm --filter @life/game-client build --mode pages"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@types/node": "^22",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

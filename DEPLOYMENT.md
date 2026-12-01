@@ -1,0 +1,28 @@
+# Yerel geliştirme altyapısı
+
+Aşağıdaki migration zinciri yeni bir Docker geliştirme veritabanı içindir. Mevcut bir veritabanında yalnızca henüz uygulanmamış dosyaları sıra ile çalıştır. 007 uygulanmışsa bu sürüm için yalnızca 008 gerekir.
+
+```sh
+cp .env.example .env
+docker compose up -d --wait
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/001_world.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/002_accounts.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/003_life.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/004_bank_work.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/005_market_shifts.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/006_market_career.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/007_courier.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/008_barber.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/seed-dev.sql
+pnpm dev:server
+```
+
+PostgreSQL ve Redis portları geliştirme makinesinin loopback adresine bağlanır. Seed geliştirme içindir. İstemciyi derlemek için `pnpm build` çalıştırılır. Üretim VPS yapılandırması, TLS ve yedekleme daha sonraki yayın aşamasında doğrulanacak.
+
+İkinci terminalde `pnpm dev` çalıştır. Vite, `/api` isteklerini varsayılan olarak `http://127.0.0.1:3001` adresine iletir. Özel port kullanıyorsan istemciyi başlatırken `LIFE_API_ORIGIN` ortam değişkenini ayarla. Sunucu için isteğe bağlı `DATABASE_URL`, yerel Compose bağlantısının üzerine yazılır. Üretimde hesap çerezi Secure olarak gönderilir ve aynı kaynakta HTTPS üzerinden servis edilmesi gerekir.
+
+## GitHub Pages önizlemesi
+
+`pnpm build:pages` yalnızca tarayıcıda çalışan dünya önizlemesini derler. Dosya yolları göreli olduğu için proje sitesinin alt dizininde çalışır. Hesap, cüzdan ve meslek işlemleri yerel Fastify ve PostgreSQL ortamını kullanır.
+
+Pages yayın kaynağı GitHub Actions olarak ayarlanır. `Publish GitHub Pages` iş akışı `main` üzerindeki herkese açık repo gönderimlerinde ve elle çalıştırıldığında statik çıktıyı yayımlar. [GitHub Pages özel iş akışları](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)

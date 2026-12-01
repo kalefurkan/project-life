@@ -1,0 +1,11 @@
+{
+  "name": "@life/game-engine",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@life/world-system": "workspace:*",
+    "@life/shared": "workspace:*",
+    "@dimforge/rapier3d-compat": "^0.19"
+  }
+}

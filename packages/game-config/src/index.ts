@@ -1,0 +1,48 @@
+export const brand = {name:'Project Life', district:'Çınar Mahallesi', mark:'✳', accent:'#d7f4ad'};
+export const rules = {startAge:16, startCash:250, walkSpeed:5, runSpeed:8, minutesPerDay:120};
+export const tr = {objective:'Mahalleye alış', visit:'Mahalle marketini bul ve içeri gir.', done:'Market ziyaretini tamamladın.', interact:'Etkileşim', map:'Mahalle haritası'};
+
+export const outfits = [
+  {id:'amber', label:'Kehribar', color:0xe9a653},
+  {id:'sage', label:'Adaçayı', color:0x779f8a},
+  {id:'indigo', label:'Lacivert', color:0x68879e},
+  {id:'rose', label:'Gül kurusu', color:0xa76b74},
+] as const;
+
+export const startNeeds = {fullness:72,hydration:68,energy:84};
+export const marketProducts = [
+  {sku:'water',name:'Su',priceMinor:800,effect:{fullness:0,hydration:24,energy:0}},
+  {sku:'sandwich',name:'Sandviç',priceMinor:2200,effect:{fullness:28,hydration:0,energy:6}},
+  {sku:'apple',name:'Elma',priceMinor:1200,effect:{fullness:14,hydration:6,energy:0}},
+] as const;
+
+export const bankRules = {maxTransferMinor:1_000_000};
+export const marketTasks = {
+  shelf_stock:{name:'Raf düzenleme',minXp:0,seconds:6,payMinor:1500,xp:10,cost:{fullness:6,hydration:8,energy:3}},
+  price_check:{name:'Fiyat etiketi kontrolü',minXp:20,seconds:6,payMinor:2000,xp:15,cost:{fullness:5,hydration:6,energy:4}},
+};
+export const marketRanks = [
+  {name:'Market çırağı',minXp:0},
+  {name:'Market görevlisi',minXp:marketTasks.price_check.minXp},
+  {name:'Kıdemli market görevlisi',minXp:60},
+];
+
+export const marketShelves = [
+  {id:'drinks',name:'İçecek rafı',sku:'water'},
+  {id:'produce',name:'Meyve rafı',sku:'apple'},
+  {id:'ready-meals',name:'Hazır gıda rafı',sku:'sandwich'},
+] as const;
+
+export const courierRules = {seconds:5,rideSpeed:9.6,payMinor:2400,xp:12,cost:{fullness:4,hydration:7,energy:5}};
+
+export const barberRules = {seconds:6,payMinor:2800,xp:14,cost:{fullness:3,hydration:5,energy:6}};
+export const barberTools = [
+  {id:'comb',name:'Tarak',instruction:'Saçı ayır ve şekillendir.'},
+  {id:'scissors',name:'Makas',instruction:'Saç uçlarını eşit kes.'},
+  {id:'clipper',name:'Saç makinesi',instruction:'Kısa bölgeleri ve çizgileri düzelt.'},
+] as const;
+export const barberStyles = [
+  {id:'classic',name:'Klasik kesim',customer:'Mert',brief:'Üstler uzun kalsın, yanlar toparlansın.',steps:['comb','scissors','clipper']},
+  {id:'fade',name:'Geçişli kesim',customer:'Aslı',brief:'Yanlarda kısa ve yumuşak bir geçiş istiyorum.',steps:['clipper','scissors','comb']},
+  {id:'short',name:'Kısa kesim',customer:'Efe',brief:'Saçım her yerde kısa ve düzenli olsun.',steps:['scissors','clipper','comb']},
+] as const;

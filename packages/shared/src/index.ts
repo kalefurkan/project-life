@@ -1,0 +1,66 @@
+export type Point = {x:number; z:number};
+export type Rect = Point & {w:number; d:number};
+export type Zone = 'district' | 'market' | 'barber';
+export type Intent = {sequence:number} & (
+  {kind:'move'; direction:Point; sprint:boolean} | {kind:'navigate'; goal:Point} | {kind:'interact'}
+);
+export type Snapshot = {id:string; position:Point; zone:Zone; acknowledgedSequence:number};
+
+export type CharacterProfile = {
+  id: string;
+  name: string;
+  age: number;
+  outfit: string;
+};
+export type AccountSession = {
+  email: string;
+  character: CharacterProfile | null;
+};
+
+export type MarketTask = 'shelf_stock' | 'price_check';
+export type MarketShift = {
+  id:string; task:MarketTask; readyAt:string; stock:string[]; placed:number;
+  priceChoices:number[];
+  priceCatalog:{sku:string;priceMinor:number}[];
+};
+export type MarketShiftHistory = {id:string; completedAt:string; task:MarketTask; xp:number; payMinor:number};
+
+export type CourierDelivery = {id:string; destinationId:string; readyAt:string};
+export type CourierReceipt = {id:string; destinationId:string; deliveredAt:string; xp:number; payMinor:number};
+
+export type BarberService = {
+  id:string; styleId:string; readyAt:string; styleSelected:boolean; steps:string[]; completedSteps:number;
+};
+export type BarberReceipt = {id:string; styleId:string; completedAt:string; xp:number; payMinor:number};
+
+export type LifeState = {
+  barberXp: number;
+  barberService: BarberService | null;
+  barberReceipt: BarberReceipt | null;
+  courierXp: number;
+  courierDelivery: CourierDelivery | null;
+  courierReceipt: CourierReceipt | null;
+  balanceMinor: number;
+  bankBalanceMinor: number;
+  marketXp: number;
+  marketShift: MarketShift | null;
+  marketHistory: MarketShiftHistory[];
+  fullness: number;
+  hydration: number;
+  energy: number;
+  revision: number;
+  inventory: {sku:string; quantity:number}[];
+};
+export type LifeCommand =
+  | {kind:'buy'|'consume'; sku:string}
+  | {kind:'deposit'|'withdraw'; amountMinor:number}
+  | {kind:'start_work';task?:MarketTask}
+  | {kind:'place_stock';shiftId:string;sku:string;shelf:string}
+  | {kind:'check_price';shiftId:string;sku:string;priceMinor:number}
+  | {kind:'finish_work';shiftId:string}
+  | {kind:'accept_delivery'}
+  | {kind:'finish_delivery';deliveryId:string;destinationId:string}
+  | {kind:'accept_haircut'}
+  | {kind:'choose_haircut'|'cut_hair'; serviceId:string;choice:string}
+  | {kind:'finish_haircut';serviceId:string};
+export type LifeAction = LifeCommand & {requestId:string};

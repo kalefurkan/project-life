@@ -1,0 +1,181 @@
+import type {FastifyInstance,FastifyReply,FastifyRequest} from 'fastify';
+import type {Pool,PoolClient} from 'pg';
+import {outfits,rules} from '@life/game-config';
+import type {AccountSession,CharacterProfile} from '@life/shared';
+import {transaction} from './transaction.ts';
+import {registerLife} from './life.ts';
+import {freshToken,hashPassword,tokenHash,verifyPassword} from './credentials.ts';
+
+const sessionAge = 7 * 24 * 60 * 60;
+const fields = 'id, name, age, outfit';
+const cookieName = 'life_session';
+const windowMs = 60_000;
+type Account = {id:string; email:string; password_hash:string};
+type Identity = {id:string; email:string};
+type PasswordInput = {email:string; password:string};
+type CharacterInput = {name:string; outfit:string};
+
+const credentials = {
+  type:'object', additionalProperties:false, required:['email','password'],
+  properties:{
+    email:{type:'string',maxLength:254,pattern:'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'},
+    password:{type:'string',minLength:8,maxLength:128},
+  },
+};
+
+function readToken(request:FastifyRequest) {
+  return request.headers.cookie?.split(/;\s*/).find(part=>part.startsWith(cookieName+'='))
+    ?.slice(cookieName.length+1).match(/^[a-f0-9]{64}$/)?.[0];
+}
+
+export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean) {
+  const attempts = new Map<string,{count:number; expires:number}>();
+  let lastCleanup=0;
+  let activeDerivations=0;
+
+  function throttle(request:FastifyRequest, reply:FastifyReply, done:()=>void) {
+    const now = Date.now();
+    if(now-lastCleanup>=windowMs) {
+      for(const [ip,entry] of attempts) if(entry.expires<=now) attempts.delete(ip);
+      lastCleanup=now;
+    }
+    const entry = attempts.get(request.ip);
+    if(activeDerivations>=4 || (entry && entry.expires>now && entry.count>=12)
+      || (!entry && attempts.size>=2048)) {
+      reply.header('Retry-After','60').code(429).send({code:'TRY_LATER'});
+      return;
+    }
+    if(!entry || entry.expires<=now) attempts.set(request.ip,{count:1,expires:now+windowMs});
+    else entry.count++;
+    done();
+  }
+
+  async function derive<T>(run:()=>Promise<T>) {
+    activeDerivations++;
+    try {return await run();}
+    finally {activeDerivations--;}
+  }
+
+  function cookie(reply:FastifyReply, token:string, age:number) {
+    reply.header('Set-Cookie',`${cookieName}=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${age}${secure?'; Secure':''}`);
+  }
+
+  async function identity(request:FastifyRequest) {
+    const token = readToken(request);
+    if(!token) return undefined;
+    const {rows} = await db.query<Identity>(
+      'SELECT u.id,u.email FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=$1 AND s.expires_at>now()',
+      [tokenHash(token)]
+    );
+    return rows[0];
+  }
+
+  async function profile(user:Identity):Promise<AccountSession> {
+    const {rows} = await db.query<CharacterProfile>(`SELECT ${fields} FROM characters WHERE user_id=$1`,[user.id]);
+    return {email:user.email,character:rows[0]??null};
+  }
+
+  async function issue(client:PoolClient, userId:string, oldToken?:string) {
+    if(oldToken) await client.query('DELETE FROM sessions WHERE token_hash=$1',[tokenHash(oldToken)]);
+    await client.query('DELETE FROM sessions WHERE user_id=$1 AND expires_at<=now()',[userId]);
+    const token = freshToken();
+    await client.query(
+      "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES ($1,$2,now()+$3 * interval '1 second')",
+      [tokenHash(token),userId,sessionAge]
+    );
+    return token;
+  }
+
+  server.register(async api=>{
+    api.addHook('onRequest',async(request,reply)=>{
+      reply.header('Cache-Control','no-store');
+      if(request.method!=='GET' && (request.headers['x-life-request']!=='1' || request.headers['sec-fetch-site']==='cross-site')) {
+        return reply.code(403).send({code:'REQUEST_REJECTED'});
+      }
+    });
+
+    registerLife(api,db,identity);
+
+    api.get('/session',async(request,reply)=>{
+      const user=await identity(request);
+      if(!user) return reply.code(401).send({code:'SIGN_IN'});
+      return profile(user);
+    });
+
+    api.post<{Body:PasswordInput}>('/register',{schema:{body:credentials},preHandler:throttle},async(request,reply)=>{
+      const {password}=request.body;
+      const email=request.body.email.toLowerCase();
+      const hash=await derive(()=>hashPassword(password));
+      const result=await transaction(db,async client=>{
+        const {rows}=await client.query<Identity>(
+          'INSERT INTO users(email,password_hash) VALUES ($1,$2) ON CONFLICT (email) DO NOTHING RETURNING id,email',
+          [email,hash]
+        );
+        const user=rows[0];
+        if(!user) return undefined;
+        const token=await issue(client,user.id,readToken(request));
+        await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'register')",[user.id]);
+        return {user,token};
+      });
+      if(!result) return reply.code(409).send({code:'EMAIL_IN_USE'});
+      cookie(reply,result.token,sessionAge);
+      return reply.code(201).send({email:result.user.email,character:null});
+    });
+
+    api.post<{Body:PasswordInput}>('/login',{schema:{body:{...credentials,properties:{
+      ...credentials.properties,password:{type:'string',minLength:1,maxLength:128},
+    }}},preHandler:throttle},async(request,reply)=>{
+      const {rows}=await db.query<Account>('SELECT id,email,password_hash FROM users WHERE email=$1',[request.body.email.toLowerCase()]);
+      const user=rows[0];
+      // Check again after the database wait, before reserving a derivation slot.
+      if(activeDerivations>=4) return reply.header('Retry-After','60').code(429).send({code:'TRY_LATER'});
+      const valid=await derive(()=>verifyPassword(request.body.password,user?.password_hash));
+      if(!valid || !user) return reply.code(401).send({code:'INVALID_CREDENTIALS'});
+      const token=await transaction(db,async client=>{
+        const token=await issue(client,user.id,readToken(request));
+        await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'login')",[user.id]);
+        return token;
+      });
+      const session=await profile(user);
+      cookie(reply,token,sessionAge);
+      return session;
+    });
+
+    api.post('/logout',async(request,reply)=>{
+      const token=readToken(request);
+      if(token) {
+        await db.query(`WITH revoked AS (
+          DELETE FROM sessions WHERE token_hash=$1 RETURNING user_id
+        ) INSERT INTO account_audit(user_id,event) SELECT user_id,'logout' FROM revoked`,[tokenHash(token)]);
+      }
+      cookie(reply,'',0);
+      return reply.code(204).send();
+    });
+
+    api.post<{Body:CharacterInput}>('/character',{schema:{body:{
+      type:'object',additionalProperties:false,required:['name','outfit'],
+      properties:{
+        name:{type:'string',maxLength:40},
+        outfit:{type:'string',enum:outfits.map(o=>o.id)},
+      },
+    }}},async(request,reply)=>{
+      const user=await identity(request);
+      if(!user) return reply.code(401).send({code:'SIGN_IN'});
+      const name=request.body.name.normalize('NFC').trim().replace(/ +/g,' ');
+      if(name.length<3 || name.length>40 || !/^\p{L}+(?:[ '-]\p{L}+)+$/u.test(name)) {
+        return reply.code(400).send({code:'INVALID_NAME'});
+      }
+      const character=await transaction(db,async client=>{
+        const {rows}=await client.query<CharacterProfile>(
+          `INSERT INTO characters(user_id,name,age,outfit) VALUES ($1,$2,$3,$4)
+           ON CONFLICT (user_id) DO NOTHING RETURNING ${fields}`,
+          [user.id,name,rules.startAge,request.body.outfit]
+        );
+        if(rows[0]) await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'character_created')",[user.id]);
+        return rows[0];
+      });
+      if(!character) return reply.code(409).send({code:'CHARACTER_EXISTS'});
+      return reply.code(201).send({email:user.email,character});
+    });
+  },{prefix:'/api'});
+}

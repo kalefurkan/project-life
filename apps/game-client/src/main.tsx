@@ -1,0 +1,154 @@
+import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
+import {createRoot} from 'react-dom/client';
+import {create} from 'zustand';
+import {brand,marketTasks,outfits,rules,tr} from '@life/game-config';
+import {buildings,park,doors,courierArrivalRadius,courierDestinations} from '@life/world-system';
+import {initial,type Controls,type SceneState} from './scene-state';
+import {AccountDialog,loadAccount} from './account';
+import {formatBalance,LifePanel,Needs,useLife} from './life';
+import type {AccountSession,CharacterProfile,Point} from '@life/shared';
+import './style.css';
+
+const pagesPreview=import.meta.env.MODE==='pages';
+const useWorld=create<SceneState>(()=>initial);
+const compass=[['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]] as const;
+
+function Map({expanded=false,target}:{expanded?:boolean;target?:Point}) {
+  const {position,zone}=useWorld();
+  return <svg viewBox="-24 -20 48 40" role="img" aria-label={tr.map} className={expanded?'map large-map':'map'}>
+    <rect x="-24" y="-20" width="48" height="40" fill="#dce3c8"/>
+    <path d="M-24 3H24M8 -20V20" stroke="#a9bdad" strokeWidth="3.7"/>
+    <rect x={park.x-park.w/2} y={park.z-park.d/2} width={park.w} height={park.d} rx="1" fill="#a2bf89"/>
+    {buildings.map(b=><g key={b.id}>
+      <rect x={b.x-b.w/2} y={b.z-b.d/2} width={b.w} height={b.d} rx=".8" fill={b.id==='market'?'#407968':'#bcc6af'}/>
+      {expanded&&<text x={b.x} y={b.z+.55} textAnchor="middle" fontSize="1.55" fill={b.id==='market'?'white':'#243c34'}>{b.name}</text>}
+    </g>)}
+    {zone==='district'&&<circle cx={position.x} cy={position.z} r="1.05" fill="#eea853" stroke="#fff7e8" strokeWidth=".44"/>}
+    {zone!=='district'&&<circle cx={zone==='market'?doors.district.x:doors.barberDistrict.x} cy={zone==='market'?doors.district.z:doors.barberDistrict.z} r="1.05" fill="#eea853" stroke="#fff7e8" strokeWidth=".44"/>}
+    {target&&<path aria-label="Teslimat adresi" d={`M${target.x} ${target.z-1.65}l1.65 1.65-1.65 1.65-1.65-1.65Z`}
+      fill="#d88532" stroke="#fff7e8" strokeWidth=".4"/>}
+    <text x="19.5" y="-16" textAnchor="middle" fontSize="2.25" fontWeight="bold" fill="#334d42">K</text>
+  </svg>;
+}
+
+function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:()=>void}) {
+  const life=useLife(character?.id);
+  const balance=character ? life.state?.balanceMinor : rules.startCash*100;
+  const name=character?.name ?? 'Deniz Kaya';
+  const avatarColor=outfits.find(outfit=>outfit.id===character?.outfit)?.color ?? outfits[0].color;
+  const canvas=useRef<HTMLDivElement>(null);
+  const controls=useRef<Controls>({direction:{x:0,z:0},sprint:false,interact:false,zoom:0,rotate:false});
+  const {zone,ready,nearby,nearbyPortal,visited,position,fps,clock}=useWorld();
+  const delivery=life.state?.courierDelivery;
+  const destination=courierDestinations.find(address=>address.id===delivery?.destinationId);
+  const target=destination?.point;
+  const arrived=Boolean(zone==='district'&&target&&Math.hypot(position.x-target.x,position.z-target.z)<=courierArrivalRadius);
+  const [panel,setPanel]=useState<'map'|'bag'|'help'|'shop'|'bank'|'work'|'courier'|'barber'|null>(null);
+  const [error,setError]=useState(false);
+  const [mounted,setMounted]=useState(false);
+  const riding=mounted&&Boolean(delivery)&&zone==='district';
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const abort=new AbortController();
+    useWorld.setState(initial);
+    import('./scene').then(({mountScene})=>mountScene(canvas.current!,controls.current,state=>useWorld.setState(state),abort.signal,avatarColor))
+      .catch(err=>{ if(!abort.signal.aborted){console.error(err);setError(true);} });
+    return ()=>abort.abort();
+  },[avatarColor]);
+  useEffect(()=>{
+    document.title=brand.name;
+  },[]);
+  useEffect(()=>{
+    if(panel) dialog.current?.showModal();
+    else dialog.current?.close();
+  },[panel]);
+  useEffect(()=>{controls.current.courierTarget=target;},[target]);
+  useEffect(()=>{controls.current.riding=riding;},[riding]);
+  useEffect(()=>{if(!delivery||zone!=='district') setMounted(false);},[delivery?.id,zone]);
+  function toggleBike() {
+    if(!delivery||zone!=='district') return;
+    if(riding) controls.current.navigate=position;
+    controls.current.riding=!riding;
+    setMounted(!riding);
+  }
+  function walkToAddress() {
+    if(!target || zone!=='district') return;
+    setMounted(true);
+    controls.current.riding=true;
+    controls.current.navigate=target;
+    setPanel(null);
+  }
+  function capture(event:ReactPointerEvent<HTMLButtonElement>) {event.currentTarget.setPointerCapture(event.pointerId);}
+  return <main style={{'--accent':brand.accent} as React.CSSProperties}
+    data-registered={Boolean(character)} data-riding={riding} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps}>
+    <div className="world" ref={canvas}/>
+    <header className="topbar">
+      <div className="brand"><span>{brand.mark}</span><div>{brand.name}<small>{pagesPreview?'OYUN ÖNİZLEMESİ':character?'KAYITLI KARAKTER':'MİSAFİR'}</small></div></div>
+      <div className="location"><span className="dot"/> {zone==='district'?brand.district:zone==='market'?'Çınar Market':'Çınar Berberi'}</div>
+      <div className="top-info"><time aria-label="Oyun saati">{clock}</time><div className="wallet" aria-label={balance===undefined?'Cüzdan yükleniyor':`${formatBalance(balance)} oyun parası`}>{character
+        ? <button className="wallet-button" onClick={()=>setPanel('bank')} aria-label="Bankayı aç"><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</button>
+        : <><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</>}</div></div>
+    </header>
+    <section className="player" aria-label="Karakter profili">
+      <div className="portrait" aria-hidden="true" style={{background:'#'+avatarColor.toString(16)}}>{name.slice(0,1).toLocaleUpperCase('tr')}</div>
+      <div><strong>{name}</strong><small>{character?.age ?? rules.startAge} yaş · Mahalle sakini</small></div>
+    </section>
+    {life.state&&<Needs state={life.state}/>}
+    <section className="mission" aria-live="polite">
+      <span className="mission-icon">{delivery?'◆':visited?'✓':'◇'}</span>
+      <div><strong>{delivery?'Paket teslimatı':visited?'İlk ziyaret tamamlandı':tr.objective}</strong><small>{destination?destination.name:visited?tr.done:tr.visit}</small></div>
+    </section>
+    <aside className="map-card">
+      <button className="map-button" onClick={()=>setPanel('map')} aria-label="Haritayı aç"><Map target={target}/><span>Harita <b>↗</b></span></button>
+    </aside>
+    <div className="camera-tools" aria-label="Kamera">
+      <button aria-label="Yakınlaştır" onClick={()=>controls.current.zoom+=.17}>+</button>
+      <button aria-label="Uzaklaştır" onClick={()=>controls.current.zoom-=.17}>−</button>
+      <button aria-label="Kamerayı döndür" onClick={()=>controls.current.rotate=true}>↻</button>
+    </div>
+    <div className="play-controls">
+      <div className="dpad" aria-label="Yön kontrolleri">
+        {compass.map(([arrow,x,z],i)=><button key={arrow} aria-label={['Yukarı','Sol','Aşağı','Sağ'][i]} onPointerDown={e=>{capture(e);controls.current.direction={x,z};}} onLostPointerCapture={()=>controls.current.direction={x:0,z:0}}>{arrow}</button>)}
+      </div>
+      <div className="action">
+        {zone==='barber'&&<button className="shop-button" onClick={()=>setPanel('barber')}>Müşteri koltuğu</button>}
+        {zone==='market'&&<button className="shop-button" onClick={()=>setPanel('shop')}>Alışveriş</button>}
+        {zone==='district'&&delivery&&<button className="courier-action" onClick={()=>setPanel('courier')}>
+          {arrived?'Teslimat noktası':'Kurye rotası'}</button>}
+        {!riding&&<button className="run" aria-label="Koş" onPointerDown={e=>{capture(e);controls.current.sprint=true;}} onLostPointerCapture={()=>controls.current.sprint=false}>Koş</button>}
+        <button className="interact" disabled={!nearby} onClick={()=>{controls.current.interact=true;}}><kbd>E</kbd>{nearby?(zone!=='district'?'Dışarı çık':nearbyPortal==='barber'?'Berbere gir':'Markete gir'):tr.interact}</button>
+      </div>
+    </div>
+    <footer>
+      <button onClick={()=>setPanel('help')}><span aria-hidden="true">?</span> Kontroller</button>
+      <button onClick={()=>setPanel('bag')}><span aria-hidden="true">▣</span> Çanta</button>
+      {!pagesPreview&&<button onClick={onAccount}><span aria-hidden="true">◉</span> {character?'Hesabım':'Hesap'}</button>}
+    </footer>
+    {!ready&&<div className="loading" role="status">{error?'3D dünya açılamadı. WebGL 2 desteğini kontrol edip sayfayı yenile.':'Mahalle yükleniyor…'}</div>}
+    <dialog ref={dialog} onCancel={()=>setPanel(null)} onClose={()=>setPanel(null)}>
+      {panel&&<><div className="dialog-head"><h2>{panel==='map'?tr.map:panel==='bag'?'Çanta':panel==='shop'?'Çınar Market':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye siparişi':panel==='barber'?'Berber hizmeti':panel==='work'?(life.state?.marketShift?marketTasks[life.state.marketShift.task].name:'Market kariyeri'):'Kontroller'}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat">×</button></div>
+      {panel==='map'?<Map expanded target={target}/>:(panel==='shop'||panel==='bank'||panel==='work'||panel==='courier'||panel==='barber'||(panel==='bag'&&character))?<LifePanel life={life} view={panel} registered={Boolean(character)} onWork={()=>setPanel('work')} onCourier={()=>setPanel('courier')} canWalk={zone==='district'} arrived={arrived} onRoute={walkToAddress} riding={riding} onToggleBike={toggleBike}/>:panel==='bag'?<ul><li>Kimlik kartı</li><li>Akıllı telefon</li></ul>:<ul><li>WASD, yön tuşları veya D-pad ile yürü.</li>{pagesPreview&&<li>Bu önizlemede mahalleyi gezebilir ve dükkânlara girebilirsin. Hesap ve meslekler yerel oyun sunucusunu gerektirir.</li>}<li>Varış noktasına tıkla veya dokun.</li><li>E tuşu veya etkileşim düğmesiyle dükkânlara gir ve çık.</li><li>Shift veya Koş düğmesiyle koş.</li><li>Tekerlek, iki parmak veya + / − ile yakınlaştır.</li><li>R veya ↻ ile kamerayı döndür.</li></ul>}</>}
+    </dialog>
+  </main>;
+}
+function App() {
+  const [session,setSession]=useState<AccountSession|null>(null);
+  const [accountOpen,setAccountOpen]=useState(false);
+  const sessionRestore=useRef<AbortController|null>(null);
+  useEffect(()=>{
+    if(pagesPreview) return;
+    const abort=new AbortController();
+    sessionRestore.current=abort;
+    loadAccount(abort.signal).then(value=>{
+      if(!abort.signal.aborted) setSession(value);
+    }).catch(()=>{ /* The guest world is available without the account service. */ });
+    return ()=>abort.abort();
+  },[]);
+
+  return <>
+    <Game key={session?.character?.id ?? 'guest'} character={session?.character ?? null} onAccount={()=>setAccountOpen(true)}/>
+    {accountOpen&&<AccountDialog session={session} onSession={value=>{sessionRestore.current?.abort();setSession(value);}} onDismiss={()=>setAccountOpen(false)}/>}
+  </>;
+}
+
+createRoot(document.getElementById('root')!).render(<App/>);

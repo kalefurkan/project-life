@@ -1,0 +1,22 @@
+# Veritabanı
+
+`world_zones` tablosunun birincil anahtarı `id` alanıdır. `parent_id` aynı tabloya bağlanır. `revision` pozitif olmalıdır. SQL migration ve geliştirme seed komutları DEPLOYMENT.md dosyasındadır.
+
+`002_accounts.sql` kullanıcı, karakter, oturum ve hesap denetim kayıtlarını ekler.
+
+- `users` küçük harfe çevrilmiş benzersiz e-posta ve tuzlanmış parola özeti tutar.
+- `sessions` kullanıcıya bağlı tek yönlü belirteç özeti ve son kullanma zamanı tutar.
+- `characters` kullanıcı başına bir benzersiz karakter, adı, yaşı ve kıyafet kimliği tutar.
+- `account_audit` kayıt, giriş, çıkış ve karakter oluşturma olaylarını kullanıcı kimliğiyle kaydeder.
+
+`003_life.sql` karakter durumunu ve muhasebe defterini ekler. `life_state` bakiye, tokluk, su, enerji ve durum sürümünü tutar. `inventory_items` karakter ve ürün başına pozitif adet tutar. `ledger_accounts` karakter cüzdanlarını, hazineyi ve marketi içerir. Her `ledger_transfers` satırı eşit tutarlı iki zıt kaydı `ledger_entries` görünümüne yansıtır. `life_actions` başarılı değişiklikleri karakter ve istek kimliğiyle tekilleştirir. Karakter durumuna bağlı nesneler ve defter bağlantıları foreign key ile korunur. Vardiya ve bordro tabloları Faz 3 kapsamındadır.
+
+`004_bank_work.sql` ilk banka hesabı için bakiyeyi ve bekleyen market işi için sunucu zamanını ekler. Defterde her karakterin banka hesabı `bank:<karakter kimliği>` ile tanımlanır. Bir banka veya iş hareketi, karakterin yaşam satırı kilitliyken defter, bakiye ve işlem kaydını birlikte değiştirir.
+
+`005_market_shifts.sql` market vardiyasının ürün sırasını, yerleştirme ilerlemesini, başlangıç ve bitiş zamanını, kazanılan XP’yi ve ücret aktarımını saklar. Karakter başına tek açık vardiya indeksle korunur. Önceki zamanlayıcıdan kalan açık iş, tamamlanmamış raf vardiyasına taşınır. Eski ücret aktarımları defterde korunur.
+
+`006_market_career.sql` vardiyaya görev türünü ve fiyat kontrolü için vardiya başındaki referans fiyatlarını ekler. Açık ve tamamlanmış önceki vardiyalar raf görevi olarak korunur. Rütbe saklanan toplam market XP’sinden hesaplanır.
+
+`007_courier.sql` karaktere bağlı sipariş, atanmış adres, erken teslimat sınırı, teslim zamanı, XP ve muhasebe aktarımı kaydı ekler. Kısmi benzersiz indeks karakter başına tek açık sipariş uygular. Kurye XP’si cüzdan ve ihtiyaç değişimiyle aynı veritabanı işlemi içinde güncellenir.
+
+`008_barber.sql` müşteri talebi, seçilen model, kayıtlı alet sırası, biten adım, sunucu süresi, ücret aktarımı ve berber XP’sini ekler. Karakter başına tek açık kesim vardır.

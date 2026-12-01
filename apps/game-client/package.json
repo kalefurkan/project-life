@@ -1,0 +1,25 @@
+{
+  "name": "@life/game-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@life/game-config": "workspace:*",
+    "@life/game-engine": "workspace:*",
+    "@life/world-system": "workspace:*",
+    "react": "^19",
+    "react-dom": "^19",
+    "three": "^0.184.0",
+    "zustand": "^5",
+    "@life/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.184.0",
+    "vite": "^7"
+  }
+}

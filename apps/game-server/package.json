@@ -1,0 +1,18 @@
+{
+  "name": "@life/game-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --experimental-strip-types --watch src/index.ts"
+  },
+  "dependencies": {
+    "fastify": "^5",
+    "pg": "^8.16.0",
+    "@life/shared": "workspace:*",
+    "@life/game-config": "workspace:*",
+    "@life/world-system": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.0"
+  }
+}

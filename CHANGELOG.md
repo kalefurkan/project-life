@@ -1,0 +1,33 @@
+# Değişiklikler
+
+## 0.1.0 — 1 Aralık 2026
+
+İlk yerel mahalle, animasyonlu karakter ve NPC'ler, market iç mekânı, klavye ve dokunmatik hareket, kamera, fizik, rota ve HUD. Fastify sağlık uç noktası, workspace ve yerel veritabanı şeması.
+
+## 0.2.0 — 1 Aralık 2026
+
+Misafir oyununa hesap menüsü eklendi. E-posta ile kayıt ve giriş, dört başlangıç kıyafeti, sunucu tarafından atanan 16 yaş ve PostgreSQL’de kalıcı karakter profili.
+
+## 0.3.0 — 1 Aralık 2026
+
+Kalıcı cüzdan, market alışverişi, tüketilebilir envanter ve üç ihtiyaç göstergesi. Başlangıç fonu ve alışverişler çift taraflı defterde saklanır.
+
+## 0.4.0 — 1 Aralık 2026
+
+Çınar Bankası para yatırma ve çekme. İlk raf düzenleme işi sunucu süresi, ihtiyaç maliyeti ve muhasebe defterine işlenen ücretle eklendi.
+
+## 0.5.0 — 1 Aralık 2026
+
+Raf düzenleme görevinde ürün ve raf eşleştirme, kalıcı vardiya ilerlemesi, mesleki XP ve son beş vardiya.
+
+## 0.6.0 — 1 Aralık 2026
+
+Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontrolü ve görev türüne göre vardiya geçmişi eklendi.
+
+## 0.7.0 — 1 Aralık 2026
+
+Çınar Market’ten alınan kurye paketleri, üç dönüşümlü teslimat adresi, motosiklet, mini harita hedefi, teslimat ücreti ve kurye XP’si.
+
+## 0.8.0 — 1 Aralık 2026
+
+Çınar Berberi iç mekânı, üç NPC müşteri talebi, model ve alet seçimine dayalı kesim görevi, hizmet ücreti ve berber XP’si.
