@@ -57,3 +57,8 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 
 - Şehir odasında görüş alanı filtreleme (StateView), kopan bağlantının 20 saniye yer koruması ve oturum devamı, sunucu açılışında tek oda oluşturma.
 - Yük ve gecikme ölçüm betiği `tests/load/city-load.ts`.
+
+## 2026-12-01 — Sunucu hareketi
+
+- Sunucu, istemcinin 60 Hz adım akışını aynı Rapier denetleyicisiyle oynatır ve konumu kendisi belirler. İstemci tahmin eder, sunucu yanıtıyla uzlaştırır. Hız sınırı adım kovasıyla uygulanır.
+- `movement.ts`, `seats.ts`, istemci `move-net.ts`, `input`/`portal` mesajları, konum defteri, kapıların oda içinde denetimi.

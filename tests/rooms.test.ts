@@ -2,17 +2,23 @@ import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {setTimeout as wait} from 'node:timers/promises';
 import {expect,test} from 'vitest';
+import {parseInput,parsePortal} from '../apps/game-server/src/rooms';
 import {createServer} from '../apps/game-server/src/server';
-import {place,setBudget,spots} from './support';
+import {doors,portals} from '../packages/world-system/src/index';
+import {place,spots,testDb,type At} from './support';
 
-type Players = {get(id:string):{name:string;zone:string;x:number;z:number}|undefined; size:number; has(id:string):boolean};
-type Joined = {state:{players:Players}|undefined; sessionId:string; send:(type:string,message:unknown)=>void; onLeave:(callback:(code:number)=>void)=>unknown; leave:()=>Promise<unknown>};
+type Players = {get(id:string):{name:string;zone:string;x:number;z:number}|undefined; size:number; has(id:string):boolean; keys():Iterable<string>};
+type Joined = {
+  state:{players:Players}|undefined; sessionId:string; send:(type:string,message:unknown)=>void;
+  onLeave:(callback:(code:number)=>void)=>unknown; onMessage:(type:string,callback:(message:Ack)=>void)=>unknown;
+  leave:()=>Promise<unknown>;
+};
+type Ack = {seq:number;zone:string;x:number;z:number;dropped:number};
 const sdk=createRequire(new URL('../apps/game-client/package.json',import.meta.url))('@colyseus/sdk') as
   {Client:new(endpoint:string)=>{joinOrCreate:(name:string,options:object)=>Promise<Joined>}};
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
-const port=2569;
 
 async function until(check:()=>boolean,label:string,timeout=5000) {
   const stop=Date.now()+timeout;
@@ -22,156 +28,235 @@ async function until(check:()=>boolean,label:string,timeout=5000) {
   }
 }
 
-run('two characters see each other in the city room and only the server moves them',async()=>{
+test('input messages are checked structurally before they reach the simulation',()=>{
+  const good={seq:1,zone:'district',sprint:false,riding:false,ticks:[[1,0],[0,-1]]};
+  expect(parseInput(good)).toMatchObject({seq:1,ticks:[{x:1,z:0},{x:0,z:-1}]});
+  for(const bad of [null,'x',{},{...good,seq:0},{...good,seq:1.5},{...good,zone:'moon'},{...good,sprint:1},{...good,ticks:'no'},
+    {...good,ticks:Array.from({length:13},()=>[0,0])},{...good,ticks:[[1]]},{...good,ticks:[[1,'0']]},{...good,ticks:[[NaN,0]]},
+    {...good,ticks:[[Infinity,0]]},{...good,ticks:[[9,0]]}]) expect(parseInput(bad)).toBeUndefined();
+  expect(parsePortal({seq:2,zone:'district',portal:'market',direction:'enter'})).toBeTruthy();
+  expect(parsePortal({seq:2,zone:'district',portal:'bank',direction:'enter'})).toBeUndefined();
+  expect(parsePortal({seq:2,zone:'district',portal:'market',direction:'sideways'})).toBeUndefined();
+});
+
+/** Test rig: accounts, a room client per character and a paced "walk" helper. */
+function rig(port:number,reconnectSeconds?:string) {
+  const previous=process.env.ROOM_RECONNECT_SECONDS;
+  if(reconnectSeconds) process.env.ROOM_RECONNECT_SECONDS=reconnectSeconds;
   const server=createServer(false,databaseUrl,false,port);
   const write={'x-life-request':'1'};
   const opened:Joined[]=[];
-  try {
-    async function character(name:string) {
+  const client=new sdk.Client(`ws://127.0.0.1:${port}`);
+  type Who={headers:{cookie:string;'x-life-request':string};id:string};
+  return {
+    server,write,
+    async character(name:string,at?:At):Promise<Who> {
       const registered=await server.inject({method:'POST',url:'/api/register',headers:write,
         payload:{email:`${randomUUID()}@example.test`,password:'Rooms-test-passphrase-5'}});
       expect(registered.statusCode).toBe(201);
       const headers={...write,cookie:String(registered.headers['set-cookie']).split(';')[0]};
       const created=await server.inject({method:'POST',url:'/api/character',headers,payload:{name,outfit:'sage'}});
       expect(created.statusCode).toBe(201);
+      if(at) await place(headers,at);
       return {headers,id:created.json().character.id as string};
-    }
-    const ticket=async(who:{headers:Record<string,string>})=>(await server.inject({method:'POST',url:'/api/presence/ticket',headers:who.headers})).json().ticket as string;
-    const client=new sdk.Client(`ws://127.0.0.1:${port}`);
-    const join=async(who:{headers:Record<string,string>})=>{
-      const room=await client.joinOrCreate('city',{ticket:await ticket(who)});
+    },
+    async ticket(who:Who) {return (await server.inject({method:'POST',url:'/api/presence/ticket',headers:who.headers})).json().ticket as string;},
+    async join(who:Who) {
+      const room=await client.joinOrCreate('city',{ticket:await this.ticket(who)});
       opened.push(room);
-      return room;
-    };
+      const acks:Ack[]=[];
+      room.onMessage('ack',ack=>acks.push(ack));
+      return {room,acks,seq:{n:0}};
+    },
+    client,opened,
+    async close() {
+      await Promise.all(opened.map(room=>room.leave().catch(()=>undefined)));
+      await server.close();
+      if(reconnectSeconds) {if(previous===undefined) delete process.env.ROOM_RECONNECT_SECONDS; else process.env.ROOM_RECONNECT_SECONDS=previous;}
+    },
+  };
+}
+type Bot = Awaited<ReturnType<ReturnType<typeof rig>['join']>>;
 
-    const ada=await character('Ada Yılmaz'), efe=await character('Efe Demir');
-    expect((await server.inject({method:'POST',url:'/api/presence/ticket',headers:write})).statusCode).toBe(401);
+/** Sends `ticks` steps in the given direction at the pace of the game clock (6 steps every 100 ms). */
+async function walk(bot:Bot,x:number,z:number,ticks:number,over:Partial<{zone:string;sprint:boolean;riding:boolean}>={}) {
+  for(let left=ticks;left>0;left-=6) {
+    bot.room.send('input',{seq:++bot.seq.n,zone:'district',sprint:false,riding:false,...over,ticks:Array.from({length:Math.min(6,left)},()=>[x,z])});
+    await wait(100);
+  }
+  await wait(100);
+}
+const last=(bot:Bot)=>bot.acks[bot.acks.length-1];
+const players=(room:Joined)=>room.state?.players;
+
+run('the room simulates inputs, rejects speed bursts, walls, replays and forged messages',async()=>{
+  const r=rig(2569);
+  try {
+    const ada=await r.character('Ada Yılmaz',{zone:'district',x:-4,z:3}), efe=await r.character('Efe Demir',{zone:'district',x:-4,z:5});
+    expect((await r.server.inject({method:'POST',url:'/api/presence/ticket',headers:r.write})).statusCode).toBe(401);
 
     // Without a valid one-use ticket nobody enters.
-    await expect(client.joinOrCreate('city',{})).rejects.toBeTruthy();
-    await expect(client.joinOrCreate('city',{ticket:'0'.repeat(48)})).rejects.toBeTruthy();
-    const spent=await ticket(ada);
-    const first=await client.joinOrCreate('city',{ticket:spent});opened.push(first);
-    await expect(client.joinOrCreate('city',{ticket:spent})).rejects.toBeTruthy();
+    await expect(r.client.joinOrCreate('city',{})).rejects.toBeTruthy();
+    await expect(r.client.joinOrCreate('city',{ticket:'0'.repeat(48)})).rejects.toBeTruthy();
+    const spent=await r.ticket(ada);
+    const first=await r.client.joinOrCreate('city',{ticket:spent});r.opened.push(first);
+    await expect(r.client.joinOrCreate('city',{ticket:spent})).rejects.toBeTruthy();
+    await first.leave();
+    await wait(200);
 
-    await place(ada.headers,{zone:'district',x:-4,z:1});
-    const room=first;
-    await until(()=>Boolean(room.state?.players?.has(ada.id)),'own player');
-    expect(room.state!.players.get(ada.id)).toMatchObject({name:'Ada Yılmaz',zone:'district'});
+    const a=await r.join(ada), e=await r.join(efe);
+    await until(()=>players(a.room)?.size===2&&players(e.room)?.size===2,'both players');
+    expect(players(e.room)?.get(ada.id)).toMatchObject({name:'Ada Yılmaz',zone:'district',x:-4,z:3});
 
-    const other=await join(efe);
-    await until(()=>other.state?.players?.size===2&&room.state?.players?.size===2,'both players');
-    expect(room.state!.players.get(efe.id)).toMatchObject({name:'Efe Demir',zone:'district'});
+    // Walking: 60 steps at 5 units/s = 5 units east in ~1 s, seen by the other player and acknowledged.
+    await walk(a,1,0,60);
+    expect(last(a)).toMatchObject({zone:'district',dropped:0});
+    expect(last(a).x).toBeCloseTo(1,1);
+    expect(last(a).z).toBeCloseTo(3,3);
+    await until(()=>Math.abs((players(e.room)?.get(ada.id)?.x??0)-last(a).x)<.02,'efe sees ada walk');
+    // Sprinting covers more ground with the same number of steps.
+    const before=last(a).x;
+    await walk(a,1,0,30,{sprint:true});
+    expect(last(a).x-before).toBeCloseTo(4,1);          // 30 steps at 8 units/s
 
-    // A legal move reported through the validated presence API reaches the other player.
-    await setBudget(ada.headers,4,0);
-    const moved=await server.inject({method:'POST',url:'/api/presence/move',headers:ada.headers,payload:{sequence:1,zone:'district',x:-3,z:1}});
-    expect(moved.json()).toMatchObject({accepted:true});
-    await until(()=>other.state?.players?.get(ada.id)?.x===-3,'moved position');
-    expect(other.state!.players.get(ada.id)).toMatchObject({x:-3,z:1,zone:'district'});
+    // A rider flag without an open delivery changes nothing: the server does not allow riding.
+    const beforeRide=last(a).x;
+    await walk(a,-1,0,30,{riding:true});
+    expect(beforeRide-last(a).x).toBeCloseTo(2.5,1);    // walking speed, 30 steps at 5 units/s
 
-    // A refused report and a position message sent straight to the room change nothing.
-    const refused=await server.inject({method:'POST',url:'/api/presence/move',headers:ada.headers,payload:{sequence:2,zone:'district',x:10,z:10}});
-    expect(refused.json()).toMatchObject({accepted:false,reason:'SPEED'});
-    // The room has no position message: an unknown message disconnects only the sender.
-    const can=await character('Can Aydın');
-    const cheat=await join(can);
+    // Steps cannot be saved up and spent in one burst: only the burst allowance is applied.
+    const acksBefore=a.acks.length, startX=last(a).x;
+    for(let index=0;index<5;index++) a.room.send('input',{seq:++a.seq.n,zone:'district',sprint:true,riding:false,ticks:Array.from({length:12},()=>[1,0])});
+    await until(()=>a.acks.length>=acksBefore+5,'burst acknowledged');
+    const burst=a.acks.slice(acksBefore).reduce((sum,ack)=>sum+ack.dropped,0);
+    expect(burst).toBeGreaterThanOrEqual(30);
+    expect(last(a).x-startX).toBeLessThanOrEqual(24*8/60+.5);
+
+    // Replays and reordered messages are ignored.
+    const replay=a.acks.length;
+    a.room.send('input',{seq:1,zone:'district',sprint:false,riding:false,ticks:[[1,0]]});
+    await wait(300);
+    expect(a.acks.length).toBe(replay);
+
+    // A forged message type disconnects only its sender.
+    const can=await r.character('Can Aydın',{zone:'district',x:-4,z:7});
+    const cheat=await r.join(can);
     let cheatCode=0;
-    cheat.onLeave(code=>{cheatCode=code;});
-    await until(()=>other.state?.players?.has(can.id)===true,'third player');
-    cheat.send('move',{x:10,z:10,zone:'district'});
+    cheat.room.onLeave(code=>{cheatCode=code;});
+    await until(()=>players(e.room)?.has(can.id)===true,'third player');
+    cheat.room.send('move',{x:10,z:10,zone:'district'});
     await until(()=>cheatCode!==0,'cheater disconnected');
     expect(cheatCode).toBe(4002);
-    await until(()=>other.state?.players?.has(can.id)===false,'cheater removed');
-    expect(other.state!.players.get(ada.id)).toMatchObject({x:-3,z:1});
-    expect(other.state!.players.get(efe.id)).toMatchObject({x:-4,z:1});
-
-    // A door crossing shows the new zone to everyone.
-    await place(ada.headers,{zone:'market',x:spots.market.x,z:spots.market.z});
-    await setBudget(ada.headers,4,0);
-    const exit=await server.inject({method:'POST',url:'/api/presence/portal',headers:ada.headers,
-      payload:{sequence:3,zone:'market',x:spots.market.x,z:spots.market.z+.8,portal:'market',direction:'exit'}});
-    expect(exit.json()).toMatchObject({accepted:true,zone:'district'});
-    await until(()=>other.state?.players?.get(ada.id)?.zone==='district'&&other.state?.players?.get(ada.id)?.x===-11,'door crossing');
-
-    // Leaving removes the character; a second window replaces the first.
-    await first.leave();
-    await until(()=>other.state?.players?.has(ada.id)===false,'leave');
-    const again=await join(efe);
-    await until(()=>again.state?.players?.size===1,'replacement');
-    await wait(200);
-    expect(again.state!.players.has(efe.id)).toBe(true);
+    await until(()=>players(e.room)?.has(can.id)===false,'cheater removed');
+    expect(players(e.room)?.get(efe.id)).toMatchObject({x:-4,z:5});
   } finally {
-    await Promise.all(opened.map(room=>room.leave().catch(()=>undefined)));
-    await server.close();
-  }
-},30000);
-
-run('a character only receives characters nearby, and a dropped connection keeps its place',async()=>{
-  const previous=process.env.ROOM_RECONNECT_SECONDS;
-  process.env.ROOM_RECONNECT_SECONDS='2';
-  const server=createServer(false,databaseUrl,false,port+1);
-  const write={'x-life-request':'1'};
-  const opened:Joined[]=[];
-  try {
-    async function character(name:string,at:{zone:'district'|'market'|'barber'|'office';x:number;z:number}) {
-      const registered=await server.inject({method:'POST',url:'/api/register',headers:write,
-        payload:{email:`${randomUUID()}@example.test`,password:'Rooms-test-passphrase-5'}});
-      const headers={...write,cookie:String(registered.headers['set-cookie']).split(';')[0]};
-      const created=await server.inject({method:'POST',url:'/api/character',headers,payload:{name,outfit:'sage'}});
-      expect(created.statusCode).toBe(201);
-      await place(headers,at);
-      return {headers,id:created.json().character.id as string};
-    }
-    const client=new sdk.Client(`ws://127.0.0.1:${port+1}`);
-    const join=async(who:{headers:{cookie:string}})=>{
-      const ticket=(await server.inject({method:'POST',url:'/api/presence/ticket',headers:who.headers})).json().ticket;
-      const room=await client.joinOrCreate('city',{ticket});
-      opened.push(room);
-      return room;
-    };
-    const visible=(room:Joined)=>[...(room.state?.players as unknown as Map<string,unknown>|undefined)?.keys()??[]];
-    let sequence=0;
-    const step=async(who:{headers:{cookie:string}},x:number,z:number)=>{
-      await setBudget(who.headers,4,0);
-      return (await server.inject({method:'POST',url:'/api/presence/move',headers:who.headers,payload:{sequence:++sequence+1000,zone:'district',x,z}})).json();
-    };
-
-    const near=await character('Ada Yılmaz',{zone:'district',x:-4,z:2});
-    const close=await character('Efe Demir',{zone:'district',x:-4,z:4});
-    const far=await character('Can Aydın',{zone:'district',x:21,z:-6});
-    const a=await join(near), b=await join(close), c=await join(far);
-    await until(()=>visible(a).length>=2&&visible(c).length>=1,'initial interest');
-    expect(visible(a).sort()).toEqual([near.id,close.id].sort());
-    expect(visible(b).sort()).toEqual([near.id,close.id].sort());
-    expect(visible(c)).toEqual([far.id]);                       // nobody nearby
-
-    // Walking into range makes the far character appear, walking out removes it.
-    await place(far.headers,{zone:'district',x:-4,z:6});
-    expect(await step(far,-4,6.5)).toMatchObject({accepted:true});
-    await until(()=>visible(a).includes(far.id)&&visible(c).includes(near.id),'far character arrives');
-    await place(far.headers,{zone:'district',x:21,z:-6});
-    expect(await step(far,21,-5.5)).toMatchObject({accepted:true});
-    await until(()=>!visible(a).includes(far.id)&&!visible(c).includes(near.id),'far character leaves');
-
-    // A dropped connection resumes with the same session and the same place in the city.
-    const session=a.sessionId;
-    (a as unknown as {reconnection:{minUptime:number}}).reconnection.minUptime=0;   // the SDK only resumes rooms that were up for 5 s
-    (a as unknown as {connection:{close:(code:number)=>void}}).connection.close(4010);
-    await wait(500);
-    expect(visible(b)).toContain(near.id);                      // still in the city while reconnecting
-    await until(()=>(a as unknown as {connection:{isOpen:boolean}}).connection.isOpen,'reconnected');
-    await until(()=>visible(a).includes(close.id),'state after reconnect');
-    expect(a.sessionId).toBe(session);
-    expect(visible(b)).toContain(near.id);
-
-    // Without a reconnect the place is released after the window.
-    (b as unknown as {reconnection:{enabled:boolean}}).reconnection.enabled=false;
-    (b as unknown as {connection:{close:(code:number)=>void}}).connection.close(4010);
-    await until(()=>visible(a).includes(close.id)===false,'released after window',8000);
-  } finally {
-    await Promise.all(opened.map(room=>room.leave().catch(()=>undefined)));
-    await server.close();
-    if(previous===undefined) delete process.env.ROOM_RECONNECT_SECONDS; else process.env.ROOM_RECONNECT_SECONDS=previous;
+    await r.close();
   }
 },40000);
+
+run('walls, doors, persistence and task rules all follow the room\'s own position',async()=>{
+  const r=rig(2570);
+  try {
+    // Walls hold: pushing north into the barber shop (its south face is at z = -9) never gets inside.
+    const ada=await r.character('Ada Yılmaz',{zone:'district',x:0,z:-8});
+    const a=await r.join(ada);
+    await walk(a,0,-1,90);
+    expect(last(a).z).toBeGreaterThan(-8.9);
+    expect(last(a).z).toBeLessThan(-8.4);
+    // Sliding along the wall still works.
+    const slideStart=last(a).x;
+    await walk(a,1,-1,30);
+    expect(last(a).x-slideStart).toBeGreaterThan(1);
+    expect(last(a).z).toBeGreaterThan(-8.9);
+
+    // While seated, HTTP position reports are refused and the API reports the room's position.
+    const http=await r.server.inject({method:'POST',url:'/api/presence/move',headers:ada.headers,
+      payload:{sequence:99,zone:'district',x:5,z:5}});
+    expect(http.json()).toMatchObject({accepted:false,reason:'ROOM'});
+    const seen=(await r.server.inject({method:'GET',url:'/api/presence',headers:ada.headers})).json();
+    expect(seen.x).toBeCloseTo(last(a).x,2);
+
+    // Task rules judge the room's position: the street is not the market.
+    const buy=(who=ada)=>r.server.inject({method:'POST',url:'/api/life/action',headers:who.headers,payload:{requestId:randomUUID(),kind:'buy',sku:'water'}});
+    expect((await buy()).json()).toEqual({code:'WRONG_PLACE'});
+
+    // Doors: far away does nothing, at the door the room places the character inside.
+    a.room.send('portal',{seq:++a.seq.n,zone:'district',portal:'market',direction:'enter'});
+    await until(()=>a.acks.length>0&&last(a).seq===a.seq.n,'far portal answered');
+    expect(last(a)).toMatchObject({zone:'district'});
+
+    const efe=await r.character('Efe Demir',{zone:'district',x:doors.district.x,z:doors.district.z+.8});
+    const e=await r.join(efe);
+    e.room.send('portal',{seq:++e.seq.n,zone:'district',portal:'barber',direction:'enter'});   // wrong door
+    await until(()=>e.acks.length>0,'wrong portal answered');
+    expect(last(e)).toMatchObject({zone:'district'});
+    e.room.send('portal',{seq:++e.seq.n,zone:'district',portal:'market',direction:'enter'});
+    await until(()=>last(e).zone==='market','entered market');
+    expect(last(e)).toMatchObject({x:portals.market.spawn.x,z:portals.market.spawn.z});
+    expect((await buy(efe)).statusCode).toBe(200);                       // now they are in the market
+    e.room.send('input',{seq:++e.seq.n,zone:'district',sprint:false,riding:false,ticks:[[1,0]]});   // zone out of date
+    await until(()=>last(e).seq===e.seq.n,'stale zone answered');
+    expect(last(e)).toMatchObject({zone:'market',x:portals.market.spawn.x});
+
+    // The position is saved when the connection ends.
+    const savedId=efe.id;
+    await e.room.leave();
+    await until(()=>true,'noop');
+    await wait(300);
+    const row=(await testDb().query('SELECT zone,x,z FROM character_positions WHERE character_id=$1',[savedId])).rows[0];
+    expect(row).toMatchObject({zone:'market'});
+    expect(Number(row.x)).toBeCloseTo(portals.market.spawn.x,2);
+
+    // Malformed input is counted, and a client that keeps sending it is dropped.
+    const can=await r.character('Can Aydın',{zone:'district',x:-4,z:5});
+    const c=await r.join(can);
+    let code=0;
+    c.room.onLeave(value=>{code=value;});
+    for(let index=0;index<25;index++) {c.room.send('input',{seq:index+1,zone:'district',ticks:'no'});await wait(30);}
+    await until(()=>code!==0,'malformed sender dropped');
+    expect(code).toBe(4002);
+  } finally {
+    await r.close();
+  }
+},60000);
+
+run('a character only receives characters nearby, and a dropped connection keeps its place',async()=>{
+  const r=rig(2571,'2');
+  try {
+    const near=await r.character('Ada Yılmaz',{zone:'district',x:-4,z:8});
+    const close=await r.character('Efe Demir',{zone:'district',x:-4,z:10});
+    const far=await r.character('Can Aydın',{zone:'district',x:10.5,z:8});    // 14.5 away: just outside the entry radius
+    const a=await r.join(near), b=await r.join(close), c=await r.join(far);
+    const visible=(room:Joined)=>[...(players(room)?.keys()??[])];
+    await until(()=>visible(a.room).length>=2&&visible(c.room).length>=1,'initial interest');
+    expect(visible(a.room).sort()).toEqual([near.id,close.id].sort());
+    expect(visible(c.room)).toEqual([far.id]);                                 // nobody nearby
+
+    // Walking into range makes the far character appear; walking back out removes it again.
+    await walk(c,-1,0,18);                                                     // 1.5 units west
+    await until(()=>visible(a.room).includes(far.id)&&visible(c.room).includes(near.id),'far character arrives');
+    await walk(c,1,0,60);                                                      // 5 units east: beyond the leave radius
+    await until(()=>!visible(a.room).includes(far.id)&&!visible(c.room).includes(near.id),'far character leaves');
+
+    // A dropped connection resumes with the same session and the same place in the city.
+    const session=a.room.sessionId;
+    (a.room as unknown as {reconnection:{minUptime:number}}).reconnection.minUptime=0;   // the SDK only resumes rooms that were up for 5 s
+    (a.room as unknown as {connection:{close:(code:number)=>void}}).connection.close(4010);
+    await wait(500);
+    expect(visible(b.room)).toContain(near.id);                                // still in the city while reconnecting
+    await until(()=>(a.room as unknown as {connection:{isOpen:boolean}}).connection.isOpen,'reconnected');
+    await until(()=>visible(a.room).includes(close.id),'state after reconnect');
+    expect(a.room.sessionId).toBe(session);
+    // The simulation survived the drop: the character keeps walking from where it was.
+    const resumed=a.acks.length;
+    a.room.send('input',{seq:++a.seq.n,zone:'district',sprint:false,riding:false,ticks:[[0,1]]});
+    await until(()=>a.acks.length>resumed,'input after reconnect');
+
+    // Without a reconnect the place is released after the window.
+    (b.room as unknown as {reconnection:{enabled:boolean}}).reconnection.enabled=false;
+    (b.room as unknown as {connection:{close:(code:number)=>void}}).connection.close(4010);
+    await until(()=>visible(a.room).includes(close.id)===false,'released after window',8000);
+  } finally {
+    await r.close();
+  }
+},60000);

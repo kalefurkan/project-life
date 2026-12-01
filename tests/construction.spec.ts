@@ -43,5 +43,8 @@ test('carry three materials between the depot and the construction site',async({
   }
   await expect(dialog.getByRole('status')).toContainText('₺ 36 · +18 XP');
   await expect(dialog.getByLabel('İnşaat deneyimi')).toHaveText('18 XP');
-  await expect(page.getByLabel('286 oyun parası')).toBeVisible();
+  await expect(page.getByLabel('286 oyun parası')).toBeVisible();  // Client prediction and the server's simulation agreed for the whole flow.
+  const net=await page.evaluate(()=>(window as unknown as {__moveNet:{corrections:number;acks:number}}).__moveNet);
+  expect(net.acks).toBeGreaterThan(20);
+  expect(net.corrections).toBe(0);
 });

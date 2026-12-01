@@ -5,6 +5,7 @@ import {courierDestinations} from '@life/world-system';
 import {courierAction, courierStatus, type DeliveryAction} from './courier.ts';
 import {transfer} from './ledger.ts';
 import {locationGuard} from './location.ts';
+import {presenceBus} from './presence-bus.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
@@ -282,9 +283,11 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
     const officeDocument=action.kind==='process_document'?action.document:null;
     const officeFolder=action.kind==='process_document'?action.folder:null;
     const officeTask:OfficeTask|null=action.kind==='start_office'?(action.task??'sort_mail'):null;
+    let actor:string|undefined;
     const result=await transaction(db,async client=>{
       const id=await getCharacter(client,user.id);
       if(!id) return {status:404,code:'CHARACTER_REQUIRED'};
+      actor=id;
       const state=await lockState(client,id);
       const {rows:[previous]}=await client.query<{kind:string;sku:string|null;amountMinor:number|null;shiftId:string|null;shelf:string|null;task:MarketTask|null;officeTask:OfficeTask|null;priceMinor:number|null;deliveryId:string|null;destinationId:string|null;barberServiceId:string|null;barberChoice:string|null;constructionId:string|null;constructionMaterial:string|null;officeShiftId:string|null;officeDocument:string|null;officeFolder:string|null}>(
         'SELECT kind,sku,amount_minor AS "amountMinor",shift_id AS "shiftId",shelf,task,office_task AS "officeTask",price_minor AS "priceMinor",delivery_id AS "deliveryId",destination_id AS "destinationId",barber_service_id AS "barberServiceId",barber_choice AS "barberChoice",construction_id AS "constructionId",construction_material AS "constructionMaterial",office_shift_id AS "officeShiftId",office_document AS "officeDocument",office_folder AS "officeFolder" FROM life_actions WHERE character_id=$1 AND request_id=$2',[id,requestId]
@@ -325,6 +328,7 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
       return snapshot(client,id);
     });
     if('status' in result) return reply.code(result.status).send({code:result.code});
+    if(actor) presenceBus.emit('life',actor);
     return result;
   });
 }

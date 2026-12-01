@@ -5,8 +5,11 @@ export type Pose = {zone:Zone; position:Point};
 export type Presence = {flush:()=>Promise<void>; portal:(portal:PortalName,direction:'enter'|'exit',pose:Pose)=>void; stop:()=>void};
 
 let active:Presence|undefined;
+let settleInput:(()=>Promise<void>)|undefined;
+/** The input stream to the city room registers itself here so task requests wait for it as well. */
+export const setInputSettle=(settle:(()=>Promise<void>)|undefined)=>{settleInput=settle;};
 /** Sends the latest position now. Task requests call this so the server judges them against where the player stands. */
-export const flushPresence=()=>active?.flush()??Promise.resolve();
+export const flushPresence=async()=>{await Promise.all([active?.flush(),settleInput?.()]);};
 
 const interval=250;
 const moved=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)>.02;
@@ -28,6 +31,8 @@ export function createPresence(read:()=>Pose|undefined,correct:(state:PresenceRe
   }
   function settle(reply:PresenceReply) {
     sequence=Math.max(sequence,reply.sequence);
+    // The city room owns the position while the character is connected to it: nothing to correct here.
+    if(reply.reason==='ROOM') return;
     if(reply.accepted||reply.reason==='STALE') {
       if(reply.accepted) confirmed={zone:reply.zone,position:{x:reply.x,z:reply.z}};
       return;

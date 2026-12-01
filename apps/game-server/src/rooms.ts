@@ -1,12 +1,17 @@
 import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseus/core';
 import {WebSocketTransport} from '@colyseus/ws-transport';
-import {schema,StateView,t,type SchemaType} from '@colyseus/schema';
-import {roomRules} from '@life/game-config';
+import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
+import {initPhysics} from '@life/game-engine';
+import {movementRules,presenceRules,roomRules} from '@life/game-config';
+import type {PortalName,Zone} from '@life/shared';
+import {distance,portals} from '@life/world-system';
 import type {Pool} from 'pg';
-import {transaction} from './transaction.ts';
-import {lockPosition} from './presence.ts';
-import {presenceBus,type Placed} from './presence-bus.ts';
+import {Mover,type Mode,type Tick} from './movement.ts';
+import {presenceBus} from './presence-bus.ts';
+import {lockPosition,movementMode} from './presence.ts';
+import {seats} from './seats.ts';
 import {consumeTicket,type Ticket} from './tickets.ts';
+import {transaction} from './transaction.ts';
 
 export const Player=schema({
   id:t.string(),name:t.string(),outfit:t.string(),zone:t.string(),x:t.number(),z:t.number(),
@@ -16,7 +21,39 @@ export type Player=SchemaType<typeof Player>;
 export const CityState=schema({players:t.map(Player).view()},'CityState');
 export type CityState=SchemaType<typeof CityState>;
 
+// A full room of walking characters changes in every patch and a new joiner receives all of them at once.
+Encoder.BUFFER_SIZE=64*1024;
+
 const round=(value:number)=>Math.round(value*100)/100;
+const zones=new Set<string>(['district','market','barber','office']);
+const portalNames=new Set<string>(Object.keys(portals));
+
+type InputMessage = {seq:number; zone:Zone; sprint:boolean; riding:boolean; ticks:Tick[]};
+type PortalMessage = {seq:number; zone:Zone; portal:PortalName; direction:'enter'|'exit'};
+const isSeq=(value:unknown):value is number=>Number.isSafeInteger(value)&&(value as number)>0;
+
+/** Structural checks only; the movement rules decide what the numbers mean. */
+export function parseInput(message:unknown):InputMessage|undefined {
+  const m=message as Partial<Record<string,unknown>>|null;
+  if(!m||typeof m!=='object'||!isSeq(m.seq)||typeof m.zone!=='string'||!zones.has(m.zone)) return undefined;
+  if(typeof m.sprint!=='boolean'||typeof m.riding!=='boolean') return undefined;
+  const raw=m.ticks;
+  if(!Array.isArray(raw)||raw.length>movementRules.maxTicksPerMessage) return undefined;
+  const ticks:Tick[]=[];
+  for(const entry of raw) {
+    if(!Array.isArray(entry)||entry.length!==2) return undefined;
+    const [x,z]=entry;
+    if(typeof x!=='number'||typeof z!=='number'||!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>1.5||Math.abs(z)>1.5) return undefined;
+    ticks.push({x,z});
+  }
+  return {seq:m.seq,zone:m.zone as Zone,sprint:m.sprint,riding:m.riding,ticks};
+}
+export function parsePortal(message:unknown):PortalMessage|undefined {
+  const m=message as Partial<Record<string,unknown>>|null;
+  if(!m||typeof m!=='object'||!isSeq(m.seq)||typeof m.zone!=='string'||!zones.has(m.zone)) return undefined;
+  if(typeof m.portal!=='string'||!portalNames.has(m.portal)||(m.direction!=='enter'&&m.direction!=='exit')) return undefined;
+  return {seq:m.seq,zone:m.zone as Zone,portal:m.portal as PortalName,direction:m.direction};
+}
 
 /** True when `from` should see `other`. Hysteresis: already-visible characters stay until `interestLeave`. */
 export function canSee(from:Pick<Player,'zone'|'x'|'z'>,other:Pick<Player,'zone'|'x'|'z'>,alreadyVisible:boolean) {
@@ -25,54 +62,38 @@ export function canSee(from:Pick<Player,'zone'|'x'|'z'>,other:Pick<Player,'zone'
   return Math.hypot(from.x-other.x,from.z-other.z)<=(alreadyVisible?roomRules.interestLeave:roomRules.interestEnter);
 }
 
+type Seat = Client<{auth:Ticket}>;
+type Pilot = {
+  client:Seat; mover:Mover; seen:Set<string>; lastSeq:number; strikes:number; dirty:boolean;
+  mode:{riding:boolean;carrying:boolean};
+  stale:boolean;                 // a life action may have changed riding/carrying: read it again before the next step
+  chain:Promise<void>;           // messages of one connection are handled strictly in order
+};
+
 /**
- * The one shared city. Clients cannot write to it: positions arrive only from the validated
- * presence rules (see presence.ts) through the bus, and the room just distributes them.
- * Each client only receives the characters near it (interest management through StateView).
+ * The one shared city. The room simulates every connected character from the inputs it receives
+ * (60 Hz steps with the same Rapier controller the client predicts with) and is the only writer of their
+ * position while they are connected. Each client only receives the characters near it (StateView).
  */
 export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSeconds) {
-  type Seat=Client<{auth:Ticket}>;
   return class CityRoom extends Room<{state:CityState;client:Seat}> {
     maxClients=300;
     autoDispose=false;
+    maxMessagesPerSecond=45;
     state=new CityState();
-    #seats=new Map<string,Seat>();                 // character id -> connection
-    #seen=new Map<string,Set<string>>();           // character id -> ids that connection can see
-    #listener=(placed:Placed)=>{
-      const player=this.state.players.get(placed.characterId);
-      if(!player) return;
-      player.zone=placed.zone;
-      player.x=round(placed.x);
-      player.z=round(placed.z);
-      this.#refresh(placed.characterId);
-    };
-
-    /** Re-evaluate who sees whom after `id` moved. */
-    #refresh(id:string) {
-      const mover=this.state.players.get(id);
-      if(!mover) return;
-      for(const otherId of this.#seats.keys()) {
-        if(otherId===id) {for(const other of this.state.players.keys()) this.#pair(id,other);}
-        else this.#pair(otherId,id);
-      }
-    }
-    #pair(viewerId:string,otherId:string) {
-      if(viewerId===otherId) return;
-      const seat=this.#seats.get(viewerId), viewer=this.state.players.get(viewerId), other=this.state.players.get(otherId);
-      const seen=this.#seen.get(viewerId);
-      if(!seat?.view||!viewer||!other||!seen) return;
-      const should=canSee(viewer,other,seen.has(otherId));
-      if(should&&!seen.has(otherId)) {seat.view.add(other);seen.add(otherId);}
-      else if(!should&&seen.has(otherId)) {seat.view.remove(other);seen.delete(otherId);}
-    }
+    #pilots=new Map<string,Pilot>();                 // character id -> simulation
+    #invalidate=(id:string)=>{const pilot=this.#pilots.get(id);if(pilot) pilot.stale=true;};
 
     onUncaughtException(error:Error,method:string) {console.error(`CityRoom.${method} failed:`,error);}
 
     onCreate() {
       this.setPatchRate(100);
-      presenceBus.on('moved',this.#listener);
+      this.onMessage('input',(client:Seat,message:unknown)=>this.#input(client,message));
+      this.onMessage('portal',(client:Seat,message:unknown)=>this.#portal(client,message));
+      this.clock.setInterval(()=>void this.#persist(),movementRules.persistSeconds*1000);
+      presenceBus.on('life',this.#invalidate);
     }
-    onDispose() {presenceBus.off('moved',this.#listener);}
+    onDispose() {presenceBus.off('life',this.#invalidate);}
 
     onAuth(_client:Client,options:{ticket?:unknown}) {
       const ticket=consumeTicket(options?.ticket);
@@ -82,20 +103,24 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
 
     async onJoin(client:Seat) {
       const ticket=client.auth as Ticket;
+      const id=ticket.characterId;
       // A second window of the same character replaces the first one.
-      this.#seats.get(ticket.characterId)?.leave();
-      const position=await transaction(db,async connection=>lockPosition(connection,ticket.characterId));
+      this.#pilots.get(id)?.client.leave();
+      const [position,mode]=await Promise.all([
+        transaction(db,async connection=>lockPosition(connection,id)),
+        movementMode(db,id),
+      ]);
+      const mover=new Mover(position.zone,position,Date.now());
       const player=new Player();
-      player.id=ticket.characterId;player.name=ticket.name;player.outfit=ticket.outfit;
+      player.id=id;player.name=ticket.name;player.outfit=ticket.outfit;
       player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
-      this.state.players.set(ticket.characterId,player);
+      this.state.players.set(id,player);
       client.view=new StateView();
       client.view.add(player);
-      this.#seats.set(ticket.characterId,client);
-      this.#seen.set(ticket.characterId,new Set());
-      this.#refresh(ticket.characterId);
-      // Everybody else may now see the newcomer too.
-      for(const otherId of this.#seats.keys()) this.#pair(otherId,ticket.characterId);
+      this.#pilots.set(id,{client,mover,seen:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve()});
+      seats.set(id,{zone:position.zone,x:position.x,z:position.z});
+      this.#refresh(id);
+      for(const otherId of this.#pilots.keys()) this.#pair(otherId,id);
     }
 
     /** A dropped connection keeps its character in the city for a while; the client resumes with its reconnection token. */
@@ -107,29 +132,135 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     }
     onReconnect(client:Seat) {
       const id=(client.auth as Ticket|undefined)?.characterId;
-      if(!id) return;
-      this.#seats.set(id,client);
+      const pilot=id?this.#pilots.get(id):undefined;
+      if(!id||!pilot) return;
+      pilot.client=client;pilot.seen=new Set();
       const player=this.state.players.get(id);
       client.view=new StateView();
       if(player) client.view.add(player);
-      this.#seen.set(id,new Set());
       this.#refresh(id);
     }
 
-    onLeave(client:Seat) {
+    async onLeave(client:Seat) {
       const id=client.auth?.characterId;
-      if(!id||(this.#seats.get(id)&&this.#seats.get(id)!==client)) return;
+      const pilot=id?this.#pilots.get(id):undefined;
+      if(!id||!pilot||pilot.client!==client) return;
       client.view?.dispose?.();
-      this.#seats.delete(id);this.#seen.delete(id);
+      await pilot.chain;                                    // finish the steps already received
+      this.#pilots.delete(id);
       this.state.players.delete(id);
-      for(const seen of this.#seen.values()) seen.delete(id);
+      for(const other of this.#pilots.values()) other.seen.delete(id);
+      await this.#save(id,pilot);
+      seats.delete(id);
+      pilot.mover.dispose();
+    }
+
+    // ---- input ---------------------------------------------------------------------------------------------
+
+    #pilotOf(client:Seat) {
+      const id=client.auth?.characterId;
+      return id?{id,pilot:this.#pilots.get(id)}:{id:undefined,pilot:undefined};
+    }
+    #strike(client:Seat,pilot:Pilot) {
+      if(++pilot.strikes>=movementRules.strikeLimit) client.leave(CloseCode.WITH_ERROR);
+    }
+    #ack(client:Seat,seq:number,pilot:Pilot,dropped=0) {
+      client.send('ack',{seq,zone:pilot.mover.zone,x:round3(pilot.mover.position.x),z:round3(pilot.mover.position.z),dropped});
+    }
+    #publish(id:string,pilot:Pilot) {
+      const {zone,position}=pilot.mover;
+      const player=this.state.players.get(id);
+      if(!player) return;
+      player.zone=zone;player.x=round(position.x);player.z=round(position.z);
+      seats.set(id,{zone,x:position.x,z:position.z});
+      pilot.dirty=true;
+      this.#refresh(id);
+    }
+    /** Runs one message after the previous one of the same connection has finished. */
+    #enqueue(pilot:Pilot,job:()=>Promise<void>|void) {
+      pilot.chain=pilot.chain.then(job).catch(error=>console.error('CityRoom message failed:',error));
+    }
+    async #currentMode(id:string,pilot:Pilot) {
+      if(pilot.stale) {pilot.stale=false;pilot.mode=await movementMode(db,id);}
+      return pilot.mode;
+    }
+
+    #input(client:Seat,message:unknown) {
+      const {id,pilot}=this.#pilotOf(client);
+      if(!id||!pilot) return;
+      const input=parseInput(message);
+      if(!input) return this.#strike(client,pilot);
+      this.#enqueue(pilot,async()=>{
+        if(input.seq<=pilot.lastSeq) return;                 // replayed or reordered: ignore, never apply twice
+        pilot.lastSeq=input.seq;
+        if(input.zone!==pilot.mover.zone) return this.#ack(client,input.seq,pilot,input.ticks.length);
+        const {riding,carrying}=await this.#currentMode(id,pilot);
+        const mode:Mode={sprint:input.sprint,carrying,riding:input.riding&&riding&&pilot.mover.zone==='district'};
+        const {dropped}=pilot.mover.apply(input.ticks,mode,Date.now());
+        this.#publish(id,pilot);
+        this.#ack(client,input.seq,pilot,dropped);
+      });
+    }
+
+    #portal(client:Seat,message:unknown) {
+      const {id,pilot}=this.#pilotOf(client);
+      if(!id||!pilot) return;
+      const request=parsePortal(message);
+      if(!request) return this.#strike(client,pilot);
+      this.#enqueue(pilot,()=>{
+        if(request.seq<=pilot.lastSeq) return;
+        pilot.lastSeq=request.seq;
+        const door=portals[request.portal], entering=request.direction==='enter';
+        const here=pilot.mover;
+        const legal=entering?here.zone==='district':here.zone===request.portal;
+        if(legal&&distance(here.position,entering?door.outside:door.inside)<=presenceRules.portalReach) {
+          here.enter(entering?request.portal:'district',entering?door.spawn:door.outside);
+          this.#publish(id,pilot);
+        }
+        this.#ack(client,request.seq,pilot);
+      });
+    }
+
+    // ---- persistence ---------------------------------------------------------------------------------------
+
+    async #save(id:string,pilot:Pilot) {
+      const {zone,position}=pilot.mover;
+      pilot.dirty=false;
+      await db.query('UPDATE character_positions SET zone=$2,x=$3,z=$4,moved_at=clock_timestamp() WHERE character_id=$1',
+        [id,zone,position.x,position.z]).catch(error=>console.error('Saving a position failed:',error));
+    }
+    async #persist() {
+      for(const [id,pilot] of this.#pilots) if(pilot.dirty) await this.#save(id,pilot);
+    }
+
+    // ---- interest management -------------------------------------------------------------------------------
+
+    /** Re-evaluate who sees whom after `id` moved. */
+    #refresh(id:string) {
+      if(!this.state.players.has(id)) return;
+      for(const otherId of this.#pilots.keys()) {
+        if(otherId===id) {for(const other of this.state.players.keys()) this.#pair(id,other);}
+        else this.#pair(otherId,id);
+      }
+    }
+    #pair(viewerId:string,otherId:string) {
+      if(viewerId===otherId) return;
+      const pilot=this.#pilots.get(viewerId), viewer=this.state.players.get(viewerId), other=this.state.players.get(otherId);
+      const view=pilot?.client.view;
+      if(!pilot||!view||!viewer||!other) return;
+      const should=canSee(viewer,other,pilot.seen.has(otherId));
+      if(should&&!pilot.seen.has(otherId)) {view.add(other);pilot.seen.add(otherId);}
+      else if(!should&&pilot.seen.has(otherId)) {view.remove(other);pilot.seen.delete(otherId);}
     }
   };
 }
 
+const round3=(value:number)=>Math.round(value*1000)/1000;
+
 export type Rooms = {server:Server; close:()=>Promise<void>};
 /** Starts the Colyseus endpoint next to the HTTP API. Matchmaking and sockets share one port. */
 export async function startRooms(db:Pool,port:number,host='127.0.0.1',reconnectSeconds=Number(process.env.ROOM_RECONNECT_SECONDS)||roomRules.reconnectSeconds):Promise<Rooms> {
+  await initPhysics();
   const server=new Server({transport:new WebSocketTransport(),gracefullyShutdown:false,greet:false});
   server.define('city',createCityRoom(db,reconnectSeconds));
   await server.listen(port,host);

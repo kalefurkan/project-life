@@ -1,6 +1,7 @@
 import {Callbacks,Client,type Room} from '@colyseus/sdk';
 import type {Zone} from '@life/shared';
 import {submitAccount} from './account';
+import type {RoomLike} from './move-net';
 
 export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number};
 type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number};
@@ -12,7 +13,8 @@ const retryMs=[1000,2000,4000,8000];
  * Joins the shared city room and mirrors the other characters. The room is read-only for clients:
  * positions come from the server's own presence checks, never from this connection.
  */
-export function connectCity(mine:string,remotes:Map<string,Remote>) {
+export type CityHooks = {onRoom?:(room:RoomLike|undefined)=>void};
+export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHooks={}) {
   let stopped=false, room:Room|undefined, attempt=0, timer=0;
 
   async function join() {
@@ -34,7 +36,8 @@ export function connectCity(mine:string,remotes:Map<string,Remote>) {
         callbacks.onChange(entry,()=>{remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
       });
       callbacks.onRemove('players',(_entry,key)=>{remotes.delete(key);});
-      joined.onLeave(()=>{remotes.clear();room=undefined;if(!stopped) schedule();});
+      hooks.onRoom?.(joined as unknown as RoomLike);
+      joined.onLeave(()=>{remotes.clear();room=undefined;hooks.onRoom?.(undefined);if(!stopped) schedule();});
       joined.onError(()=>undefined);
     } catch {
       if(!stopped) schedule();
@@ -48,5 +51,5 @@ export function connectCity(mine:string,remotes:Map<string,Remote>) {
   const goodbye=()=>{void room?.leave();};
   window.addEventListener('pagehide',goodbye);
   void join();
-  return {stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();void room?.leave();}};
+  return {stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();hooks.onRoom?.(undefined);void room?.leave();}};
 }

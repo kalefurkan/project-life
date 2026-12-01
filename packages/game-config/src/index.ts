@@ -84,3 +84,18 @@ export const roomRules={
   interestLeave:17,        // ...and disappear beyond this one (hysteresis stops flicker)
   reconnectSeconds:20,
 };
+
+/** Distance a character covers per 1/60 s step. Client prediction and the server simulation both use this. */
+export const strideSpeed=(mode:{carrying:boolean;riding:boolean;sprint:boolean})=>
+  mode.carrying?constructionRules.carrySpeed:mode.riding?courierRules.rideSpeed:mode.sprint?rules.runSpeed:rules.walkSpeed;
+
+/** Input-driven movement in the city room. */
+export const movementRules={
+  tickSeconds:1/60,
+  tickBurst:24,            // most steps a connection may use at once after idling
+  tickSlack:1.15,          // steps per real second = 60 x this
+  maxTicksPerMessage:12,
+  strikeLimit:20,          // malformed messages before the room drops the connection
+  persistSeconds:2,
+  correctionDistance:.08,  // client snaps to the server beyond this error
+};

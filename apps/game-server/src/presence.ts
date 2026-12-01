@@ -4,7 +4,7 @@ import {constructionRules,courierRules,presenceRules,rules} from '@life/game-con
 import type {PortalName,PresenceReply,PresenceState,Zone} from '@life/shared';
 import {distance,lineClear,portals,spawn,walkable} from '@life/world-system';
 import {transaction} from './transaction.ts';
-import {presenceBus} from './presence-bus.ts';
+import {seats} from './seats.ts';
 import {issueTicket} from './tickets.ts';
 
 type Row = PresenceState & {budget:number; elapsed:number};
@@ -28,11 +28,17 @@ export async function lockPosition(client:PoolClient,id:string):Promise<Row> {
   return rows[0];
 }
 
-async function topSpeed(client:PoolClient,id:string,zone:Zone) {
-  const {rows:[mode]}=await client.query<{riding:boolean;carrying:boolean}>(
+/** Whether the character has an open delivery (may ride) or is carrying a load. */
+export async function movementMode(db:Pick<Pool,'query'>,id:string) {
+  const {rows:[mode]}=await db.query<{riding:boolean;carrying:boolean}>(
     `SELECT EXISTS(SELECT 1 FROM courier_deliveries WHERE character_id=$1 AND delivered_at IS NULL) AS riding,
      EXISTS(SELECT 1 FROM construction_jobs WHERE character_id=$1 AND completed_at IS NULL AND carry_ready_at IS NOT NULL) AS carrying`,[id]
   );
+  return mode;
+}
+
+async function topSpeed(client:PoolClient,id:string,zone:Zone) {
+  const mode=await movementMode(client,id);
   if(mode.carrying) return constructionRules.carrySpeed;
   return zone==='district'&&mode.riding?courierRules.rideSpeed:rules.runSpeed;
 }
@@ -58,7 +64,6 @@ async function writeMove(client:PoolClient,id:string,row:Row,next:Claim,budget:n
     `UPDATE character_positions SET zone=$2,x=$3,z=$4,sequence=$5,budget=$6,moved_at=clock_timestamp() WHERE character_id=$1`,
     [id,next.zone,next.x,next.z,next.sequence,budget]
   );
-  presenceBus.emit('moved',{characterId:id,zone:next.zone,x:next.x,z:next.z});
   return view({...row,...next,budget},true);
 }
 
@@ -80,10 +85,11 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
     const row=await transaction(db,async client=>{
       const id=await characterOf(client,user.id);
-      return id?lockPosition(client,id):undefined;
+      return id?{...await lockPosition(client,id),id}:undefined;
     });
     if(!row) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
-    return view(row,true);
+    const seat=seats.get(row.id);
+    return seat?view({...row,...seat},true):view(row,true);
   });
 
   api.post('/presence/ticket',async(request,reply)=>{
@@ -109,6 +115,8 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
       const id=await characterOf(client,user.id);
       if(!id) return undefined;
       const row=await lockPosition(client,id);
+      // While the character is connected to the city room, the room is the only writer of its position.
+      if(seats.has(id)) return view({...row,...seats.get(id)!},false,'ROOM');
       const claim=request.body;
       const verdict=judgeMove(row,claim,await topSpeed(client,id,row.zone));
       if('reason' in verdict) return view(row,false,verdict.reason);
@@ -129,6 +137,7 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
       const id=await characterOf(client,user.id);
       if(!id) return undefined;
       const row=await lockPosition(client,id);
+      if(seats.has(id)) return view({...row,...seats.get(id)!},false,'ROOM');
       const {portal,direction,...claim}=request.body;
       // The player must first legitimately stand where the client says it stands.
       const verdict=judgeMove(row,claim,await topSpeed(client,id,row.zone));

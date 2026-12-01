@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
 import {buildings, doors, patrols, portals, spawn} from '@life/world-system';
-import {constructionRules,courierRules,outfits,rules} from '@life/game-config';
+import {outfits,rules,strideSpeed} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
 import {barbershop, cargoCrate, district, market, motorcycle, officeInterior, person} from './art';
 
@@ -194,7 +194,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const before={zone,position:{...position}};
     moveTo(entering?portal:'district',entering?portals[portal].spawn:portals[portal].outside);
     focus.set(position.x,0,entering?0:position.z);
-    controls.onPortal?.(portal,entering?'enter':'exit',before);
+    controls.onPortal?.(portal,entering?'enter':'exit',before,{zone,position:{...position}});
   }
   function moveTo(next:Zone,at:Point) {
     zone=next;
@@ -217,7 +217,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(controls.correction) {
       const fix=controls.correction;
       controls.correction=undefined;
+      // A small correction inside the same zone must not cancel the walk the player asked for.
+      const keepRoute=fix.zone===zone&&distance(position,fix)<1.5?route:undefined;
       moveTo(fix.zone,{x:fix.x,z:fix.z});
+      if(keepRoute) {route=keepRoute;marker.visible=route.length>0;}
+      // Steps the server has not answered yet are played again on top of its position.
+      for(const step of fix.replay??[]) position=physics.move({x:step.dx,z:step.dz});
       focus.set(fix.x*.65,0,fix.zone==='district'?fix.z*.65:fix.z*.38);
     }
     if(controls.interact) {controls.interact=false;interact();}
@@ -246,7 +251,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       accumulator-=tick;
       const node=route[0], length=Math.hypot(input.x,input.z);
       let x=0,z=0;
-      const stride=(carrying?constructionRules.carrySpeed:riding?courierRules.rideSpeed:controls.sprint||keys.has('ShiftLeft')?rules.runSpeed:rules.walkSpeed)*tick;
+      const sprint=Boolean(controls.sprint||keys.has('ShiftLeft'));
+      const stride=strideSpeed({carrying,riding,sprint})*tick;
       if(manual) {
         x=(input.x*Math.cos(angle)+input.z*Math.sin(angle))*stride/length;
         z=(input.z*Math.cos(angle)-input.x*Math.sin(angle))*stride/length;
@@ -259,6 +265,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         const next=physics.move({x,z});
         traveled+=distance(next,position);
         position=next;
+        controls.onTick?.({dx:x,dz:z,reach:stride,sprint,riding,zone,x:next.x,z:next.z});
         const heading=Math.atan2(x,z);
         const delta=heading-avatar.group.rotation.y;
         avatar.group.rotation.y+=riding?Math.atan2(Math.sin(delta),Math.cos(delta))*.3:delta;

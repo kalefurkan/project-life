@@ -5,7 +5,8 @@ import {brand,marketTasks,outfits,rules,tr} from '@life/game-config';
 import {buildings,park,doors,portals,constructionPoints,courierArrivalRadius,courierDestinations} from '@life/world-system';
 import {initial,type Controls,type SceneState} from './scene-state';
 import {AccountDialog,loadAccount,request} from './account';
-import {createPresence} from './presence';
+import {createPresence,setInputSettle} from './presence';
+import {createMoveNet} from './move-net';
 import type {connectCity as ConnectCity,Remote} from './city';
 import {formatBalance,LifePanel,Needs,useLife} from './life';
 import type {AccountSession,CharacterProfile,Point,PresenceReply} from '@life/shared';
@@ -62,6 +63,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
     useWorld.setState(initial);
     let presence:ReturnType<typeof createPresence>|undefined;
     let city:ReturnType<typeof ConnectCity>|undefined;
+    let disposeNet:(()=>void)|undefined;
     (async()=>{
       // A registered character starts where the server last saw it; guests and the static preview stay local.
       const online=Boolean(character)&&!pagesPreview;
@@ -72,21 +74,33 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
       await mountScene(canvas.current!,controls.current,state=>useWorld.setState(state),abort.signal,avatarColor,
         saved&&{zone:saved.zone,x:saved.x,z:saved.z});
       if(abort.signal.aborted||!online||!saved) return;
-      controls.current.onPortal=(portal,direction,pose)=>presence?.portal(portal,direction,pose);
+      const net=createMoveNet(controls.current);
+      // Test hook: lets browser tests check that client prediction and the server's simulation agree.
+      if(import.meta.env.DEV) Object.assign(window,{__moveNet:net.stats,__controls:controls.current});
       if(character) {
         // The room client only loads for signed-in characters, so guests and the static preview stay light.
         const {connectCity}=await import('./city');
         if(abort.signal.aborted) return;
         const remotes=new globalThis.Map<string,Remote>();
         controls.current.remotes=remotes;
-        city=connectCity(character.id,remotes);
+        // While connected to the room the server simulates the character from the input stream;
+        // the HTTP position reports below are only the fallback for when the room is unavailable.
+        city=connectCity(character.id,remotes,{onRoom:room=>{
+          if(room) {net.attach(room);setInputSettle(net.settle);}
+          else {net.detach();setInputSettle(undefined);}
+        }});
+        disposeNet=()=>{net.detach();setInputSettle(undefined);controls.current.onTick=undefined;};
       }
-      presence=createPresence(()=>controls.current.pose?.(),fix=>{
+      controls.current.onPortal=(portal,direction,before,after)=>{
+        if(net.attached) net.portal(portal,direction,before,after);
+        else presence?.portal(portal,direction,before);
+      };
+      presence=createPresence(()=>net.attached?undefined:controls.current.pose?.(),fix=>{
         if(import.meta.env.DEV) console.warn('Sunucu konumu düzeltti:',fix.reason);
         controls.current.correction=fix;
       },saved);
     })().catch(err=>{ if(!abort.signal.aborted){console.error(err);setError(true);} });
-    return ()=>{abort.abort();presence?.stop();city?.stop();controls.current.remotes=undefined;controls.current.onPortal=undefined;};
+    return ()=>{abort.abort();presence?.stop();city?.stop();disposeNet?.();controls.current.remotes=undefined;controls.current.onPortal=undefined;};
   },[avatarColor,character?.id]);
   useEffect(()=>{
     document.title=brand.name;

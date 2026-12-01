@@ -10,6 +10,7 @@
     "@colyseus/schema": "5.0.52",
     "@colyseus/ws-transport": "0.18.5",
     "@life/game-config": "workspace:*",
+    "@life/game-engine": "workspace:*",
     "@life/shared": "workspace:*",
     "@life/world-system": "workspace:*",
     "fastify": "^5",

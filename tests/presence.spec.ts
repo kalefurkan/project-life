@@ -33,10 +33,10 @@ test('the character stays where the server last saw it and cannot be teleported 
     expect(await (await page.request.get('/api/presence')).json()).toMatchObject({zone:'district',x:-11,z:-6.5});
   }).toPass({timeout:10000});
 
-  // A forged position report is refused and does not move the character.
+  // A forged HTTP position report is refused (the room owns the position while connected) and moves nothing.
   const saved=await (await page.request.get('/api/presence')).json();
   const forged=await page.request.post('/api/presence/move',{headers:write,data:{sequence:saved.sequence+50,zone:'district',x:8,z:2}});
-  expect(await forged.json()).toMatchObject({accepted:false,reason:'SPEED',x:-11,z:-6.5});
+  expect(await forged.json()).toMatchObject({accepted:false,reason:'ROOM',x:-11,z:-6.5});
   await page.reload();
   await expect(main).toHaveAttribute('data-zone','district',{timeout:20000});
   await expect(async()=>{

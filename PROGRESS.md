@@ -172,3 +172,40 @@ Bütün botlar katıldı, hiçbir rapor reddedilmedi. Gözlemci gecikmesi kabul 
 - **Girdi tabanlı sunucu hareketi, istemci tahmini ve uzlaştırma yapılmadı.** Hareketi sunucuda girdiden simüle etmek, istemcideki Rapier karakter denetleyicisinin sunucuda da (aynı dünya ve aynı sabit adımla) çalışmasını, tahmin ve geri alma mantığını, konumun veritabanına periyodik yazılmasını ve eylem denetimlerinin oda belleğinden konum okumasını gerektirir. Bu, mevcut ve test edilmiş doğrulama yolunun yeniden yazılmasıdır. Ayrı bir dilim olarak, kendi testleriyle yapılmalı. Şimdiki doğrulama ışınlanmayı, duvardan geçmeyi ve yasal hızın 1,2 katından hızlı hareketi engelliyor.
 - Bölgeye göre ayrı oda (`CityChunkRoom`, `InteriorRoom`) yok. Görüş alanı filtresi aynı odada çalışıyor.
 - Bilet deposu ve oda varlığı bellekte, tek süreç. Çok süreç için Redis gerekir.
+
+## Faz 4 — Girdi tabanlı sunucu hareketi
+
+- **Sunucu simülasyonu.** Odadaki her karakter için `Mover` (`movement.ts`) çalışır. İstemcinin tahmininde kullandığı aynı Rapier karakter denetleyicisi ve 1/60 saniyelik adım, aynı hız fonksiyonu (`strideSpeed`, `game-config`) kullanılır. İstemci artık konum bildirmez; ham adımları (`[x, z]`, bir kuvvet kesri) en çok 12'lik gruplar halinde saniyede yaklaşık 20 kez gönderir. Sunucu adımları oynatır, karakterin yerini kendisi belirler ve her mesaja `ack` (sıra, bölge, konum, atılan adım sayısı) yanıtlar.
+- **Hız sınırı adım kovasıyla.** Bağlantı başına en çok 24 adım birikir ve gerçek saniyede 60 × 1,15 adım yenilenir. Adımları biriktirip tek seferde göndermek hızı artırmaz, fazlası atılır. Koşma, binme ve yük hızı istemcinin söylediğine bağlı değildir: yük ve motosiklet durumu veritabanından okunur, "biniyorum" bayrağı yalnızca açık teslimat varken geçerlidir. Mod her yaşam eyleminden sonra, bir sonraki adımdan önce yeniden okunur.
+- **Konum defteri.** `seats.ts` bağlı karakterlerin yerini tutar. Görev denetimleri (`WRONG_PLACE`) ve `GET /api/presence` odadaki konumu okur. Karakter odadayken HTTP konum raporları `ROOM` nedeniyle reddedilir. Veritabanına her 2 saniyede, bölge değişiminde değil ayrılırken ve düşmede yazılır. Sunucu çökerse en çok 2 saniyelik konum kaybolur.
+- **Kapılar.** `portal` mesajı odada denetlenir (kapıya 2 birimden yakın, doğru bölge) ve sunucu karakteri yerleştirir. Mesajlar bağlantı başına sırayla işlendiği için kapıdan önceki adımlar önce uygulanır.
+- **İstemci tahmini ve uzlaştırma (`move-net.ts`).** Sahne her adımı yerel Rapier ile tahmin eder, adımın bitiş konumunu kaydeder. `ack` geldiğinde o grup için tahmin edilen konumla sunucunun konumu karşılaştırılır; 0,08 birimden fazla fark ya da farklı bölge varsa karakter sunucunun konumuna geçer ve henüz yanıtlanmamış gruplar ile bekleyen adımlar bu konumun üstünde yeniden oynatılır. Düzeltme öncesinde tahmin edilmiş gruplar bir sonraki karşılaştırmada hesaba katılmaz. Aynı bölgede küçük düzeltme yürüyüş rotasını iptal etmez. Eylem isteklerinden önce istemci gönderilmemiş adımları yollar ve sunucunun yanıtını (en çok 1,5 sn) bekler.
+- **Yedek yol.** Oda erişilemezse istemci eskisi gibi HTTP konum raporlarıyla çalışır.
+- Ek olarak: `Encoder.BUFFER_SIZE` 64 KB'a çıkarıldı (300 hareketli oyuncunun yaması varsayılan arabelleğe sığmıyordu).
+
+### Doğrulama
+
+- `tsc --noEmit` temiz. Vitest 25/25: girdi mesajlarının yapısal doğrulaması, oda testleri (yürüme ve koşma mesafesi, binme bayrağının izinsiz işe yaramaması, adım birikimi, tekrar mesajı, sahte mesaj türü, duvar, kapılar, konum kaydı, görev kuralı, bozuk mesaj sınırı, görüş alanı, yeniden bağlanma) ve istemci ağ mantığı için birim testleri (gruplama, eşleşen yanıt, uzlaştırma ve tekrar, reddedilen kapı, bekleme). Playwright 18/18 (masaüstü ve mobil). Sürüş ve yük taşıma senaryoları sunucu simülasyonuyla birlikte sıfır düzeltmeyle çalıştı (testlerde sayılıyor). Yeni tarayıcı senaryosu sunucu düzeltmesinin karakteri sahnede taşıdığını doğrular.
+- Bir hata bulundu ve giderildi: yük taşıma sırasında (bırakma sonrası) sunucu mod bilgisini yaklaşık yarım saniye geç okuyordu, istemci ile sunucu arasında ~0,1 birim sapma oluşuyor ve sapma yürüyüş rotasını iptal ediyordu. Mod artık yaşam eyleminden sonraki ilk adımdan önce okunuyor; senaryo tekrarlı koşularda sürekli geçti.
+
+### Yük ve gecikme (girdi akışı, `tests/load/city-load.ts`)
+
+Aynı koşullar: tek makine, botlar ve PostgreSQL aynı makinede, 20 saniye, hepsi küçük bir alanda (herkes herkesi görür), her bot saniyede 20 mesajla 60 adım gönderir. Sunucu yoğun odada artık Rapier de çalıştırır.
+
+| Bot | Girdi → ack p50 / p95 / p99 (ms) | Atılan adım | Sunucu CPU ort. / en yüksek | Bellek (MB) |
+|---|---|---|---|---|
+| 10 | 1,5 / 2,3 / 2,8 | 0 | %8 / %15 | 202 |
+| 50 | 3,8 / 6,1 / 7,4 | 0 | %19 / %36 | 220 |
+| 100 | 5,0 / 9,4 / 10,2 | 0 | %26 / %40 | 224 |
+| 200 | 7,4 / 14,2 / 15,3 | 0 | %39 / %55 | 232 |
+| 300 | 15,5 / 28,2 / 29,6 | 0 | %67 / %78 | 243 |
+
+CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacığının dörtte üçünü kullanıyor, yani kapasite sınırına yakın. Önceki HTTP raporlu sürümde aynı 300 bot ortalama %39 CPU kullanıyordu. Hareket başına `world.step()` bu maliyetin büyük kısmı olmalı; ölçülmüş bir profil yok. "Ack → gözlemci" gecikmesi (yaklaşık 40-50 ms, yama aralığını içerir) kaba ve güvenilmez bir ölçüm: aynı x değerlerinin yinelenmesi eşleştirmeyi bozabiliyor ve örnek sayısı küçük, bu yüzden tabloya koymadım. Gerçek ağ, mobil bağlantı, tarayıcı istemcileri ve çok makine ölçülmedi.
+
+### Sınırlar (bilerek)
+
+- Tek süreç: konum defteri, bilet deposu ve oda varlığı bellekte. Çok süreç Redis gerektirir.
+- Hareket mesajlarında istemci saati kullanılmıyor, sunucu kendi saatiyle kovayı yeniliyor. Yüksek gecikmede veya kesintiden sonra biriken mesajlar kova yüzünden atılabilir ve istemci düzeltilir.
+- Eylem isteklerinden önce bekleme en çok 1,5 saniye. Sunucu yanıt vermezse eylem yine gönderilir ve konum denetimi sunucudaki son konuma göre yapılır.
+- Sunucu simülasyonu çarpışmayı yalnızca statik dünya için yapar, oyuncular birbirine çarpmaz.
+- Sohbet ve arkadaşlık yapılmadı (istenmedi).

@@ -27,5 +27,7 @@
 - [x] Yeniden bağlanmada oturum kurtarma (`allowReconnection`) ve bağlantı koparken karakter durumu
 - [x] Görüş alanı filtreleme (StateView)
 - [ ] Bölgeye göre ayrı odalar (`CityChunkRoom`, `InteriorRoom`) ve 300 kişilik oda sınırı sonrası davranış
-- [ ] Girdi tabanlı sunucu hareketi, istemci tahmini ve uzlaştırma
+- [x] Girdi tabanlı sunucu hareketi, istemci tahmini ve uzlaştırma
 - [x] Çok oyunculu yük testi ve gecikme ölçümü (yerel, 300 bota kadar); gerçek ağ ve çok makine ölçümü açık
+- [ ] Çok sayıda hareketli oyuncuda sunucu CPU'su: Rapier adımı başına `world.step()` maliyetini azalt ve 300 kişilik yoğun odada ölç
+- [ ] Rapier simülasyonunun sunucuda çok süreçli dağıtımı (konum defteri ve bilet deposu Redis'te)

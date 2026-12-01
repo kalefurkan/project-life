@@ -15,6 +15,7 @@ docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life 
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/008_barber.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/009_construction.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/010_office.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/011_presence.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/seed-dev.sql
 pnpm dev:server
 ```
@@ -32,3 +33,15 @@ Pages yayın kaynağı GitHub Actions olarak ayarlanır. `Publish GitHub Pages` 
 Üretimde ters vekil `/api` isteklerini HTTP portuna, `/rooms` isteklerini (HTTP ve WebSocket yükseltmesi, önek silinerek) `ROOM_PORT` değerine iletmelidir. Bilet deposu bellekte olduğundan şimdilik tek süreç çalıştırılmalıdır.
 
 `ROOM_RECONNECT_SECONDS` (varsayılan 20) kopan bir bağlantının karakterini şehirde ne kadar tuttuğunu belirler. Oda, sunucu açılırken oluşturulur ve 300 kişide dolar.
+
+## Başka bir ağdaki cihazlarla deneme (geçici tünel)
+
+Tarayıcı yalnızca Vite adresine bağlanır; `/api` ve `/rooms` (WebSocket dahil) Vite vekili üzerinden yerel sunucuya gider. Bu yüzden yalnızca istemci portunu dışarı açmak yeter:
+
+```sh
+pnpm dev:server          # 3001 ve 2567, yalnızca bu makinede
+pnpm dev                 # 5173
+cloudflared tunnel --url http://localhost:5173
+```
+
+Komutun yazdığı `https://….trycloudflare.com` adresini diğer cihazlarda aç. Vite yalnızca `*.trycloudflare.com`, `*.ngrok-free.app` ve `*.ngrok.app` ana bilgisayar adlarına izin verir; başka bir adres için `LIFE_ALLOWED_HOSTS` ayarla. Bu yalnızca geliştirme denemesidir: adresi bilen herkes hesap açabilir, test veritabanını kullan ve işin bitince tüneli kapat. Kalıcı yayın için ters vekil, TLS ve Redis hâlâ yapılmadı.

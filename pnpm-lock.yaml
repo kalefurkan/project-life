@@ -78,6 +78,9 @@ importers:
       '@life/game-config':
         specifier: workspace:*
         version: link:../../packages/game-config
+      '@life/game-engine':
+        specifier: workspace:*
+        version: link:../../packages/game-engine
       '@life/shared':
         specifier: workspace:*
         version: link:../../packages/shared
