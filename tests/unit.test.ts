@@ -51,3 +51,9 @@ test('construction loading and placement points are reachable in both directions
   expect(findPath('district',depot,staging).at(-1)).toEqual(staging);
   expect(findPath('district',staging,depot).at(-1)).toEqual(depot);
 });
+
+test('the office entrance and document desks are reachable',()=>{
+  expect(findPath('district',spawn,portals.office.outside).at(-1)).toEqual(portals.office.outside);
+  expect(findPath('office',portals.office.spawn,{x:0,z:4.8}).at(-1)).toEqual({x:0,z:4.8});
+  expect(walkable('office',{x:-3,z:-1.4})).toBe(false);
+});

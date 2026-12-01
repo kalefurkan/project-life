@@ -4,6 +4,7 @@ import {courierRules} from '@life/game-config';
 import type {CourierDelivery, CourierReceipt, LifeAction, LifeState} from '@life/shared';
 import {courierDestinations} from '@life/world-system';
 import {hasOpenHaircut} from './barber.ts';
+import {hasOpenOffice} from './office.ts';
 import {transfer} from './ledger.ts';
 
 export type DeliveryAction=Extract<LifeAction,{kind:'accept_delivery'|'finish_delivery'}>;
@@ -43,6 +44,7 @@ export async function courierAction(client:PoolClient,character:string,
   if(action.kind==='accept_delivery') {
     if(active) return {code:'DELIVERY_ACTIVE'};
     if(await hasOpenConstruction(client,character)) return {code:'CONSTRUCTION_ACTIVE'};
+    if(await hasOpenOffice(client,character)) return {code:'OFFICE_ACTIVE'};
     if(await hasOpenHaircut(client,character)) return {code:'BARBER_ACTIVE'};
     const shift=await client.query('SELECT 1 FROM market_shifts WHERE character_id=$1 AND completed_at IS NULL',[character]);
     if(shift.rowCount) return {code:'WORK_ACTIVE'};

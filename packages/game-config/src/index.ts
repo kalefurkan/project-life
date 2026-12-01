@@ -53,3 +53,18 @@ export const constructionMaterials = [
   {id:'bricks',name:'Tuğla'},
   {id:'cement',name:'Çimento'},
 ] as const;
+
+export const officeTasks = {
+  sort_mail:{name:'Gelen evrakları sınıflandır',description:'Üç belgeyi doğru klasöre yönlendir.',documents:['invoice','application','notice'],seconds:5,payMinor:2200,xp:12,cost:{fullness:3,hydration:4,energy:4},folders:{invoice:'finance',application:'human-resources',notice:'administration'}},
+  file_records:{name:'Personel kayıtlarını arşivle',description:'Kayıtları doğru arşiv çekmecesine yerleştir.',documents:['attendance','leave','training'],seconds:6,payMinor:2800,xp:16,minXp:12,cost:{fullness:4,hydration:5,energy:5},folders:{attendance:'timekeeping',leave:'personnel',training:'personnel'}},
+} as const;
+export const officeDocuments = [
+  {id:'invoice',name:'Fatura',folder:'finance',folderName:'Mali işler'},
+  {id:'application',name:'İş başvurusu',folder:'human-resources',folderName:'İnsan kaynakları'},
+  {id:'notice',name:'Duyuru',folder:'administration',folderName:'Yönetim'},
+  {id:'attendance',name:'Devam çizelgesi',folder:'timekeeping',folderName:'Puantaj'},
+  {id:'leave',name:'İzin formu',folder:'personnel',folderName:'Personel'},
+  {id:'training',name:'Eğitim kaydı',folder:'personnel',folderName:'Personel'},
+] as const;
+export const officeRanks=[{name:'Ofis stajyeri',minXp:0},{name:'Ofis çalışanı',minXp:12},{name:'Kıdemli ofis çalışanı',minXp:48}] as const;
+export const officeRules={}

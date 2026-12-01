@@ -14,6 +14,7 @@
 - [ ] Kurye için sunucu otoriteli konum ve araç simülasyonu
 - [x] Berber iç mekânı, NPC talebi, üç aşamalı kesim ve hizmet ödülü
 - [x] İnşaat işçisi için ilk malzeme taşıma ve yerleştirme görevi
-- [ ] Ofis çalışanı için ilk görev ve vardiya döngüsü
+- [x] Ofis çalışanı için ilk görev ve vardiya döngüsü
 - [ ] Gerçek cihazlarda FPS, GPU ve bellek ölçümleri
 - [ ] Çoklu mahalle yükleme ve çevrim içi oda protokolü
+- [ ] Restoran çalışanı için ilk görev ve vardiya döngüsü

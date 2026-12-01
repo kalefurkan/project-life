@@ -315,6 +315,30 @@ export function barbershop() {
   return room;
 }
 
+export function officeInterior() {
+  const g=new T.Group();
+  box(g,0x9a9b80,0,-.27,0,11,.52,10.5);
+  for(let i=0;i<11;i++) for(let j=0;j<10;j++) box(g,(i+j)%2?0xe0d7c2:0xd2c9b5,(i-5)*.98,0,(j-4.5)*.98,.96,.025,.96);
+  box(g,0x788d84,0,1.4,-5.2,11.2,2.8,.22);
+  box(g,0x788d84,-5.55,1.4,0,.22,2.8,10.4);
+  box(g,0x788d84,5.55,1.4,0,.22,2.8,10.4);
+  sign(g,'Çınar Ofis',0,2.1,-5.04,'#29453e',4.4);
+  for(const x of [-3,0,3]) {
+    box(g,0x9b7659,x,.82,-1.4,1.85,.18,1.15);
+    box(g,0x62685f,x,.46,-1.16,.11,.7,.11);
+    box(g,0x62685f,x,.46,-1.64,.11,.7,.11);
+    box(g,0xbcc5b4,x,1.02,-1.42,.74,.035,.48);
+    box(g,0x4b645a,x,1.12,-1.4,.36,.16,.22);
+  }
+  for(const x of [-3,0,3]) {
+    box(g,0x82654f,x,.75,1.5,2,.18,.92);
+    for(let y=0;y<3;y++) box(g,0xc1b69f,x,.44+y*.2,1.5,.065,.03,.83);
+    for(let j=0;j<3;j++) box(g,[0xc98962,0x7e9a85,0xd4bd78][j],x-.58+j*.58,1.1,1.5,.34,.24,.36);
+  }
+  box(g,0x40554c,0,.08,4.85,1.4,.07,.55);
+  return g;
+}
+
 export function cargoCrate() {
   const group=new T.Group();
   box(group,0x9d6e42,0,0,0,.55,.41,.38);

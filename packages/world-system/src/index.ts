@@ -18,10 +18,14 @@ export const barberFurniture: Rect[] = [
   {x:-2.35,z:-1.25,w:1.25,d:1.28},{x:1.4,z:-1.25,w:1.25,d:1.28},
   {x:-3.65,z:1.5,w:1,d:2},
 ];
-export const edges: Record<Zone,Point> = {district:{x:23,z:19},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7}};
+export const officeFurniture:Rect[]=[
+  ...[-3,0,3].map(x=>({x,z:-1.4,w:1.85,d:1.15})),
+  ...[-3,0,3].map(x=>({x,z:1.5,w:2,d:.92})),
+];
+export const edges: Record<Zone,Point> = {district:{x:23,z:19},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6}};
 export const solid: Record<Zone,Rect[]> = {
   district:[...buildings,...trees.map(tree=>({...tree,w:.65,d:.65})),fountain],
-  market:shelves,barber:barberFurniture,
+  market:shelves,barber:barberFurniture,office:officeFurniture,
 };
 export const spawn = {x:-4,z:1};
 export const doors = {district:{x:-11,z:-6.5},market:{x:0,z:4.15},barberDistrict:{x:0,z:-7.9},barber:{x:0,z:3.17}};
@@ -29,6 +33,7 @@ export const marketSpawn = {x:0,z:3.3};
 export const portals = {
   market:{outside:doors.district,inside:doors.market,spawn:marketSpawn},
   barber:{outside:doors.barberDistrict,inside:doors.barber,spawn:{x:0,z:2.4}},
+  office:{outside:{x:16,z:5.45},inside:{x:0,z:4.9},spawn:{x:0,z:4.1}},
 };
 export const patrols: Point[][] = [
   [{x:-11,z:-5},{x:7,z:-5},{x:7,z:4},{x:-11,z:4}],

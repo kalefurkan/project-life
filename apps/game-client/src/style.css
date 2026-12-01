@@ -185,3 +185,4 @@ main[data-registered=true] .mission{top:242px}
 .map-travel{margin-top:10px}
 .construction-panel button:disabled{opacity:.5}
 .construction-panel>button+button{margin-left:6px}
+.office-panel button:disabled{opacity:.5}

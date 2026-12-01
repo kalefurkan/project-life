@@ -1,6 +1,6 @@
 import type {PoolClient} from 'pg';
 
-type TransferReason = 'starting_grant'|'market_buy'|'bank_deposit'|'bank_withdraw'|'market_work'|'courier_delivery'|'barber_service'|'construction_work';
+type TransferReason = 'starting_grant'|'market_buy'|'bank_deposit'|'bank_withdraw'|'market_work'|'courier_delivery'|'barber_service'|'construction_work'|'office_work';
 
 export async function transfer(client:PoolClient,to:string,from:string,amount:number,reason:TransferReason) {
   const {rows:[entry]}=await client.query<{id:string}>(

@@ -35,3 +35,9 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 ## 0.9.0 — 1 Aralık 2026
 
 Şantiye deposu ve yerleştirme alanı, üç malzemeli inşaat görevi, görünür yük, taşıma hızı, ücret ve inşaat XP’si.
+
+## 2026-12-01 — Ofis çalışanı
+
+- Ofis iç mekânı, belgeleri doğru klasörlere ayırma ve kıdemde arşiv vardiyası eklendi.
+- Vardiya ilerlemesi, ofis XP'si, ihtiyaç maliyeti ve ücret muhasebesi sunucuya taşındı.
+- `010_office.sql` migration, hata mesajları ve masaüstü/mobil ofis akışı eklendi.

@@ -1,6 +1,6 @@
 export type Point = {x:number; z:number};
 export type Rect = Point & {w:number; d:number};
-export type Zone = 'district' | 'market' | 'barber';
+export type Zone = 'district' | 'market' | 'barber' | 'office';
 export type Intent = {sequence:number} & (
   {kind:'move'; direction:Point; sprint:boolean} | {kind:'navigate'; goal:Point} | {kind:'interact'}
 );
@@ -35,11 +35,17 @@ export type BarberReceipt = {id:string; styleId:string; completedAt:string; xp:n
 
 export type ConstructionJob = {id:string; materials:string[]; placed:number; carryReadyAt:string|null};
 export type ConstructionReceipt = {id:string; completedAt:string; xp:number; payMinor:number};
+export type OfficeTask = 'sort_mail' | 'file_records';
+export type OfficeShift = {id:string; task:OfficeTask; documents:string[]; completed:number; readyAt:string};
+export type OfficeReceipt = {id:string; task:OfficeTask; completedAt:string; xp:number; payMinor:number};
 
 export type LifeState = {
   constructionXp:number;
   constructionJob:ConstructionJob|null;
   constructionReceipt:ConstructionReceipt|null;
+  officeXp:number;
+  officeShift:OfficeShift|null;
+  officeReceipt:OfficeReceipt|null;
   barberXp: number;
   barberService: BarberService | null;
   barberReceipt: BarberReceipt | null;
@@ -70,5 +76,8 @@ export type LifeCommand =
   | {kind:'choose_haircut'|'cut_hair'; serviceId:string;choice:string}
   | {kind:'finish_haircut';serviceId:string}
   | {kind:'start_construction'}
-  | {kind:'pick_material'|'place_material';jobId:string;material:string};
+  | {kind:'pick_material'|'place_material';jobId:string;material:string}
+  | {kind:'start_office';task?:OfficeTask}
+  | {kind:'process_document';shiftId:string;document:string;folder:string}
+  | {kind:'finish_office';shiftId:string};
 export type LifeAction = LifeCommand & {requestId:string};

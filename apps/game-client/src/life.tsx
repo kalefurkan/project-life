@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {bankRules,barberRules,barberStyles,barberTools,constructionMaterials,constructionRules,courierRules,marketProducts,marketRanks,marketShelves,marketTasks} from '@life/game-config';
+import {bankRules,barberRules,barberStyles,barberTools,constructionMaterials,constructionRules,courierRules,marketProducts,marketRanks,marketShelves,marketTasks,officeDocuments,officeRanks,officeTasks} from '@life/game-config';
 import {courierDestinations} from '@life/world-system';
 import type {LifeAction,LifeCommand,LifeState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
@@ -46,11 +46,15 @@ export function useLife(characterId?:string) {
         const entry=next.marketHistory.find(item=>item.id===action.shiftId);
         if(entry) setPayment(`${marketTasks[entry.task].name} tamamlandı. Cüzdanına ₺ ${formatBalance(entry.payMinor)} eklendi. +${entry.xp} XP`);
       }
+      if(action.kind==='finish_office') {
+        const receipt=next.officeReceipt;
+        if(receipt) setPayment(`${officeTasks[receipt.task].name} tamamlandı. Cüzdanına ₺ ${formatBalance(receipt.payMinor)} eklendi. +${receipt.xp} XP`);
+      }
     } catch(error) {
       const uncertain=!(error instanceof AccountError)||error.code==='SERVICE_ERROR';
       if(!uncertain) setPending(undefined);
       setError(uncertain?'İşlemin sonucu alınamadı. Aynı işlemi yeniden deneyebilirsin.':error.message);
-      if(!uncertain && ['ITEM_MISSING','INSUFFICIENT_FUNDS','WORK_ACTIVE','WORK_MISSING','STOCK_CHANGED','STOCK_INCOMPLETE','DELIVERY_ACTIVE','DELIVERY_MISSING','BARBER_ACTIVE','BARBER_MISSING','BARBER_STYLE_SET','BARBER_STEPS_DONE','CONSTRUCTION_ACTIVE','CONSTRUCTION_MISSING','CONSTRUCTION_MATERIAL','CONSTRUCTION_CARRYING'].includes(error.code)) {
+      if(!uncertain && ['ITEM_MISSING','INSUFFICIENT_FUNDS','WORK_ACTIVE','WORK_MISSING','STOCK_CHANGED','STOCK_INCOMPLETE','DELIVERY_ACTIVE','DELIVERY_MISSING','BARBER_ACTIVE','BARBER_MISSING','BARBER_STYLE_SET','BARBER_STEPS_DONE','CONSTRUCTION_ACTIVE','CONSTRUCTION_MISSING','CONSTRUCTION_MATERIAL','CONSTRUCTION_CARRYING','OFFICE_ACTIVE','OFFICE_MISSING','OFFICE_DOCUMENT','OFFICE_FOLDER'].includes(error.code)) {
         const next=await request<LifeState>('life').catch(()=>undefined);
         if(next) setState(previous=>!previous||next.revision>=previous.revision?next:previous);
       }
@@ -80,7 +84,7 @@ export function Needs({state}:{state:LifeState}) {
 }
 
 export function LifePanel({life,view,registered,onWork,onCourier,canWalk,arrived,onRoute,riding,onToggleBike,nearDepot,nearStage,onSiteRoute}:{
-  life:LifeControls;view:'shop'|'bag'|'bank'|'work'|'courier'|'barber'|'construction';registered:boolean;onWork:()=>void;onCourier:()=>void;
+  life:LifeControls;view:'shop'|'bag'|'bank'|'work'|'courier'|'barber'|'construction'|'office';registered:boolean;onWork:()=>void;onCourier:()=>void;
   canWalk:boolean;arrived:boolean;onRoute:()=>void;riding:boolean;onToggleBike:()=>void;
   nearDepot:boolean;nearStage:boolean;onSiteRoute:()=>void;
 }) {
@@ -97,6 +101,7 @@ export function LifePanel({life,view,registered,onWork,onCourier,canWalk,arrived
     {view==='bank'&&<BankForm life={life} state={state}/>}
     {view==='work'&&<WorkForm life={life} state={state}/>}
     {view==='construction'&&<ConstructionPanel life={life} state={state} nearDepot={nearDepot} nearStage={nearStage} onRoute={onSiteRoute}/>}
+    {view==='office'&&<OfficePanel life={life} state={state}/>}
     {view==='barber'&&<BarberPanel life={life} state={state}/>}
     {view==='courier'&&<CourierPanel life={life} state={state} canWalk={canWalk} arrived={arrived} onRoute={onRoute} riding={riding} onToggleBike={onToggleBike}/>}
     {shop&&<div className="market-heading"><p className="account-description">Cüzdan · ₺ {formatBalance(state.balanceMinor)}</p>
@@ -388,5 +393,60 @@ function ConstructionPanel({life,state,nearDepot,nearStage,onRoute}:{
       <button className="account-primary" disabled={blocked||otherWork||!nearDepot}
         onClick={()=>life.act({kind:'start_construction'})}>Şantiye işine başla</button>
     </>}
+  </div>;
+}
+
+function OfficePanel({life,state}:{life:LifeControls;state:LifeState}) {
+  const shift=state.officeShift;
+  const receipt=state.officeReceipt;
+  const blocked=life.busy||Boolean(life.pending);
+  const rank=[...officeRanks].reverse().find(entry=>state.officeXp>=entry.minXp)??officeRanks[0];
+  const nextRank=officeRanks.find(entry=>entry.minXp>state.officeXp);
+  const task=shift?officeTasks[shift.task]:null;
+  const [now,setNow]=useState(Date.now);
+  useEffect(()=>{
+    if(!shift) return;
+    const timer=window.setInterval(()=>setNow(Date.now()),250);
+    return ()=>window.clearInterval(timer);
+  },[shift?.readyAt]);
+  const seconds=shift?Math.max(0,Math.ceil((Date.parse(shift.readyAt)-now)/1000)):0;
+  const document=shift?officeDocuments.find(item=>item.id===shift.documents[shift.completed]):undefined;
+  const otherWork=Boolean(state.marketShift||state.courierDelivery||state.barberService||state.constructionJob);
+  return <div className="office-panel">
+    <div className="shift-summary">
+      <div><strong>{rank.name}</strong><small>{nextRank?`${nextRank.name} için ${nextRank.minXp-state.officeXp} XP kaldı`:'Ofis kariyerinin en yüksek rütbesi'}</small></div>
+      <span aria-label="Ofis deneyimi">{state.officeXp} XP</span>
+    </div>
+    {shift&&task? <>
+      <div className="shift-progress">
+        <label htmlFor="office-progress">Tamamlanan belgeler <strong>{shift.completed}/{shift.documents.length}</strong></label>
+        <progress id="office-progress" max={shift.documents.length} value={shift.completed}/>
+      </div>
+      {document?<>
+        <div className="stock-current"><div><small>{task.name}</small><strong>{document.name}</strong></div><span className="stock-box" aria-hidden="true">▤</span></div>
+        <div className="shelf-buttons" aria-label="Belge klasörleri">
+          {[...new Set(officeDocuments.map(item=>item.folder))].map(folder=>{
+            const folderInfo=officeDocuments.find(item=>item.folder===folder)!;
+            return <button className="account-secondary" key={folder} disabled={blocked}
+              onClick={()=>life.act({kind:'process_document',shiftId:shift.id,document:document.id,folder})}>{folderInfo.folderName}</button>;
+          })}
+        </div>
+      </>:<p role="status">{seconds>0?`Belgeler tamamlandı · ${seconds} sn`:'Belgeler hazır. Vardiyayı tamamlayabilirsin.'}</p>}
+      <button className="account-primary" disabled={blocked||Boolean(document)||seconds>0} onClick={()=>life.act({kind:'finish_office',shiftId:shift.id})}>Vardiyayı tamamla</button>
+    </>:<>
+      {receipt&&<p role="status" className="courier-receipt">Son vardiya: {officeTasks[receipt.task].name} · ₺ {formatBalance(receipt.payMinor)} · +{receipt.xp} XP</p>}
+      <div className="shift-task-list">
+        {(Object.entries(officeTasks) as [keyof typeof officeTasks,(typeof officeTasks)[keyof typeof officeTasks]][]).map(([id,entry])=>{
+          const locked='minXp' in entry&&state.officeXp<entry.minXp;
+          return <div className="shift-task" key={id}>
+            <strong>{entry.name}</strong><small>{entry.description} ₺ {formatBalance(entry.payMinor)} · +{entry.xp} XP</small>
+            <button className={locked?'account-secondary':'account-primary'} disabled={blocked||otherWork||locked}
+              onClick={()=>life.act({kind:'start_office',task:id})}>{locked?`Kıdemli ofis çalışanı gerekir · ${entry.minXp} XP`:'Vardiyaya başla'}</button>
+          </div>;
+        })}
+      </div>
+      {otherWork&&<p className="account-description">Başlamak için açık meslek işini tamamla.</p>}
+    </>}
+    <p className="account-description">Vardiya sonunda tokluk −{task?.cost.fullness??officeTasks.sort_mail.cost.fullness} · Su −{task?.cost.hydration??officeTasks.sort_mail.cost.hydration} · Enerji −{task?.cost.energy??officeTasks.sort_mail.cost.energy}</p>
   </div>;
 }

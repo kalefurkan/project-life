@@ -3,7 +3,7 @@ import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine'
 import {buildings, doors, patrols, portals, spawn} from '@life/world-system';
 import {constructionRules,courierRules,rules} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
-import {barbershop, cargoCrate, district, market, motorcycle, person} from './art';
+import {barbershop, cargoCrate, district, market, motorcycle, officeInterior, person} from './art';
 
 import type {Controls, SceneState} from './scene-state';
 
@@ -29,7 +29,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   sun.castShadow=true;
   scene.add(sun);
   const camera=new T.OrthographicCamera(-15,15,10,-10,.1,160);
-  const outdoor=district(), store=market(), salon=barbershop(), avatar=person(avatarColor);
+  const outdoor=district(), store=market(), salon=barbershop(), office=officeInterior(), avatar=person(avatarColor);
   const bike=motorcycle();
   const crate=cargoCrate();
   crate.position.set(0,1.05,.39);
@@ -58,14 +58,17 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   doorMarker.rotation.x=-Math.PI/2;
   const barberDoorMarker=doorMarker.clone();
   barberDoorMarker.position.set(doors.barberDistrict.x,.132,doors.barberDistrict.z);
+  const officeDoorMarker=doorMarker.clone();
+  officeDoorMarker.position.set(portals.office.outside.x,.132,portals.office.outside.z);
   const courierMarker=new T.Mesh(new T.RingGeometry(.75,.94,32),
     new T.MeshBasicMaterial({color:0xe9a653,side:T.DoubleSide,transparent:true}));
   courierMarker.rotation.x=-Math.PI/2;
   courierMarker.visible=false;
   marker.rotation.x=-Math.PI/2; marker.visible=false;
-  scene.add(outdoor,store,salon,avatar.group,marker,doorMarker,barberDoorMarker,courierMarker);
+  scene.add(outdoor,store,salon,office,avatar.group,marker,doorMarker,barberDoorMarker,officeDoorMarker,courierMarker);
   store.visible=false;
   salon.visible=false;
+  office.visible=false;
   let zone:Zone='district', position={...spawn}, route:Point[]=[], visited=false;
   let physics=createPhysics(zone,position), angle=.72, targetAngle=.72, zoom=1;
   let width=1,height=1;
@@ -146,6 +149,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(zone!=='district') return distance(position,portals[zone].inside)<=1.5?zone:null;
     if(distance(position,portals.market.outside)<=1.5) return 'market';
     if(distance(position,portals.barber.outside)<=1.5) return 'barber';
+    if(distance(position,portals.office.outside)<=1.5) return 'office';
     return null;
   }
   function interact() {
@@ -158,6 +162,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     physics.dispose(); physics=createPhysics(zone,position);
     store.visible=zone==='market';
     salon.visible=zone==='barber';
+    office.visible=zone==='office';
     outdoor.visible=zone==='district';
     route=[];marker.visible=false;
     focus.set(position.x,0,entering?0:position.z);
@@ -236,6 +241,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(shadowElapsed>.12){renderer.shadowMap.needsUpdate=true;shadowElapsed=0;}
     const door=zone==='district'?doors.district:portals[zone].inside;
     barberDoorMarker.visible=zone==='district';
+    officeDoorMarker.visible=zone==='district';
     doorMarker.position.set(door.x,.132,door.z);
     doorMarker.material.opacity=.64+Math.sin(elapsed*3)*.25;
     const courierTarget=controls.courierTarget;
@@ -252,6 +258,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         canvas.dataset.marketDoor = [(projection.x+1)*width/2,(1-projection.y)*height/2].join(',');
         projection.set(doors.barberDistrict.x,0,doors.barberDistrict.z).project(camera);
         canvas.dataset.barberDoor = [(projection.x+1)*width/2,(1-projection.y)*height/2].join(',');
+        projection.set(portals.office.outside.x,0,portals.office.outside.z).project(camera);
+        canvas.dataset.officeDoor = [(projection.x+1)*width/2,(1-projection.y)*height/2].join(',');
       }
       const minutes=(540+Math.floor((now-started)*1440/(rules.minutesPerDay*60_000)))%1440;
       const clock=`${twoDigits(Math.floor(minutes/60))}:${twoDigits(minutes%60)}`;

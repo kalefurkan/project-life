@@ -2,6 +2,7 @@ import type {PoolClient} from 'pg';
 import {constructionMaterials,constructionRules} from '@life/game-config';
 import type {ConstructionJob,ConstructionReceipt,LifeAction,LifeState} from '@life/shared';
 import {transfer} from './ledger.ts';
+import {hasOpenOffice} from './office.ts';
 
 type ConstructionAction=Extract<LifeAction,{kind:'start_construction'|'pick_material'|'place_material'}>;
 type ActiveJob=ConstructionJob & {ready:boolean|null};
@@ -47,6 +48,7 @@ export async function constructionAction(client:PoolClient,id:string,
     if(busy.market) return {code:'WORK_ACTIVE'};
     if(busy.courier) return {code:'DELIVERY_ACTIVE'};
     if(busy.barber) return {code:'BARBER_ACTIVE'};
+    if(await hasOpenOffice(client,id)) return {code:'OFFICE_ACTIVE'};
     if(state.fullness<cost.fullness || state.hydration<cost.hydration || state.energy<cost.energy) return {code:'NEEDS_LOW'};
     await client.query('INSERT INTO construction_jobs(character_id,materials) VALUES ($1,$2)',[
       id,constructionMaterials.map(material=>material.id),

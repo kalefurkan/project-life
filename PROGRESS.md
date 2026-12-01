@@ -90,3 +90,11 @@
 - Üçüncü yerleştirme ₺36 ve 18 inşaat XP’si verir. Sunucu malzeme sırasını, her taşımanın asgari süresini ve tek seferlik ödülü doğrular. Fiziksel yakınlık istemcide denetlenir.
 - `009_construction.sql` yerel geliştirme ve test veritabanlarına uygulandı. Pages derlemesi, 13 Vitest testi ve şantiye için masaüstü ve mobil Playwright geçti. İki tarayıcı profili de ilk yükü yenilemeden sonra taşıyıp üç yerleştirmeyi tamamladı.
 - Pages önizlemesine şantiye rotası ve çevre ayrıntıları girer. Ücretli görev yerel Fastify ve PostgreSQL ile çalışır. Sıradaki meslek dilimi ofis çalışanı.
+
+## Faz 3 — Çınar Ofis vardiyası
+
+- Ofis binası artık haritadan rota çizilerek girilebilen, çalışma masaları ve belge arşivi olan ayrı bir iç mekâna sahip. Masaüstü ve dokunmatik kontrolleri ortak portal akışını kullanıyor.
+- Ofis stajyeri üç gelen evrakı mali işler, insan kaynakları ve yönetim klasörlerine sıralıyor. 12 XP'de personel kayıtları arşivleme vardiyası açılıyor. Her iki iş de belge türü/klasör eşleşmesini, adımları ve asgari vardiya süresini sunucuda denetliyor.
+- Vardiya, ilerleme, rütbe XP'si, ihtiyaç maliyeti ve çift taraflı ücret defteri PostgreSQL'de kalıcı. Aynı istek tekrar ödül vermez; açık bir meslek işi varken ofis vardiyası açılamaz. `010_office.sql` yerel geliştirme ve test veritabanlarına uygulandı.
+- Derleme ve dünya/API kuralları doğrulandı. Sunucu entegrasyon testi yanlış klasör, idempotency, açık iş kilidi, erken bitirme reddi ve rütbe açılmasını kapsıyor. Playwright masaüstü ile mobil Chromium'da ofise giriş, evrak sınıflandırma, ücret/XP ve çıkışı geçti.
+- Sıradaki meslek dilimi restoran çalışanı için ilk görev döngüsü.
