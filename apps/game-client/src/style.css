@@ -181,3 +181,7 @@ main[data-registered=true] .mission{top:242px}
 .barber-order p{margin:4px 0 0;color:#f5ded2;font-size:12px}
 .barber-panel button:disabled{opacity:.52}
 .barber-receipt{color:var(--accent);font-size:13px}
+
+.map-travel{margin-top:10px}
+.construction-panel button:disabled{opacity:.5}
+.construction-panel>button+button{margin-left:6px}

@@ -83,3 +83,10 @@
 
 - Kaynak kodu, SQL migration zinciri, testler ve proje belgeleri yeni GitHub reposu için hazırlandı. GitHub Pages derlemesi hesap ve meslek API çağrıları olmadan mahalle ile dükkân önizlemesini sunar.
 - Statik çıktı ile yerel Fastify ve PostgreSQL geliştirme ortamı aynı kaynak ağacında bulunur.
+
+## Faz 3 — Şantiye malzeme taşıma
+
+- Kayıtlı karakter haritadan depoya yürüyebilir. İş açıkken kereste, tuğla ve çimento sırayla alınır ve şantiyenin işaretli alanında bırakılır. Yük karakterin önünde görünür ve hareket hızı düşer. Açık iş ve yük sayfa yenilemesinden sonra geri yüklenir.
+- Üçüncü yerleştirme ₺36 ve 18 inşaat XP’si verir. Sunucu malzeme sırasını, her taşımanın asgari süresini ve tek seferlik ödülü doğrular. Fiziksel yakınlık istemcide denetlenir.
+- `009_construction.sql` yerel geliştirme ve test veritabanlarına uygulandı. Pages derlemesi, 13 Vitest testi ve şantiye için masaüstü ve mobil Playwright geçti. İki tarayıcı profili de ilk yükü yenilemeden sonra taşıyıp üç yerleştirmeyi tamamladı.
+- Pages önizlemesine şantiye rotası ve çevre ayrıntıları girer. Ücretli görev yerel Fastify ve PostgreSQL ile çalışır. Sıradaki meslek dilimi ofis çalışanı.

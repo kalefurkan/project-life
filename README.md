@@ -35,4 +35,8 @@ Marketin içindeki **Alışveriş → Kurye siparişleri** menüsünden paketi a
 
 Berber tabelalı dükkânın kapısına yaklaş ve **Berbere gir**. İçeride **Müşteri koltuğu → Müşteriyi karşıla** ile talebi aç. İstenen modeli seç, üç kesim aşamasında doğru aletleri kullan ve **Kesimi bitir**. Hizmet ₺28 ve 14 berber XP’si kazandırır. Açık kesime sayfa yenilemesinden sonra dükkâna dönerek devam edebilirsin.
 
+## Şantiye
+
+Kayıtlı karakterle **Harita → Şantiyeye yürü** seçeneğini kullan. Depoya varınca **Şantiye → Şantiye işine başla** düğmesine bas. Kereste, tuğla ve çimentoyu sırayla depodan alıp yerleştirme alanına taşı. Bir malzeme taşırken hareket yavaşlar. Üçüncü yerleştirme **₺36 ve 18 inşaat XP’si** kazandırır. Açık iş ve eldeki malzeme sayfa yenilendiğinde korunur.
+
 Geliştirme sunucusu, testler ve yerel altyapı için [TESTING.md](TESTING.md) ve [DEPLOYMENT.md](DEPLOYMENT.md) dosyalarına bak.

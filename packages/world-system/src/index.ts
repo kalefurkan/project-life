@@ -43,3 +43,9 @@ export const courierDestinations = [
   {id:'home',name:'Apartman önü',point:{x:-15,z:17.8}},
 ] as const;
 export const courierArrivalRadius = 1.35;
+
+export const constructionPoints = {
+  depot:{x:10.25,z:11.5},
+  staging:{x:15,z:17.5},
+  reach:1.5,
+};

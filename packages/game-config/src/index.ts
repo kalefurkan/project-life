@@ -46,3 +46,10 @@ export const barberStyles = [
   {id:'fade',name:'Geçişli kesim',customer:'Aslı',brief:'Yanlarda kısa ve yumuşak bir geçiş istiyorum.',steps:['clipper','scissors','comb']},
   {id:'short',name:'Kısa kesim',customer:'Efe',brief:'Saçım her yerde kısa ve düzenli olsun.',steps:['scissors','clipper','comb']},
 ] as const;
+
+export const constructionRules = {carrySeconds:2,carrySpeed:3.5,payMinor:3600,xp:18,cost:{fullness:5,hydration:8,energy:8}};
+export const constructionMaterials = [
+  {id:'timber',name:'Kereste'},
+  {id:'bricks',name:'Tuğla'},
+  {id:'cement',name:'Çimento'},
+] as const;

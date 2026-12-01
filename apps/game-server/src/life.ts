@@ -1,3 +1,4 @@
+import {constructionAction,constructionStatus,hasOpenConstruction} from './construction.ts';
 import {barberAction,barberStatus,hasOpenHaircut} from './barber.ts';
 import {courierDestinations} from '@life/world-system';
 import {courierAction, courierStatus, type DeliveryAction} from './courier.ts';
@@ -5,15 +6,15 @@ import {transfer} from './ledger.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {bankRules,barberStyles,barberTools,marketProducts,marketShelves,marketTasks,rules,startNeeds} from '@life/game-config';
+import {bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,marketShelves,marketTasks,rules,startNeeds} from '@life/game-config';
 import type {LifeAction,LifeState,MarketShift,MarketShiftHistory,MarketTask} from '@life/shared';
 import {transaction} from './transaction.ts';
 
-type StateRow = Omit<LifeState,'inventory'|'marketShift'|'marketHistory'|'courierDelivery'|'courierReceipt'|'barberService'|'barberReceipt'>;
+type StateRow = Omit<LifeState,'inventory'|'marketShift'|'marketHistory'|'courierDelivery'|'courierReceipt'|'barberService'|'barberReceipt'|'constructionJob'|'constructionReceipt'>;
 type WorkAction = Extract<LifeAction,{kind:'start_work'|'place_stock'|'check_price'|'finish_work'}>;
 type ActionResult = {transferId:string|null} | {code:string};
 const columns=`balance_minor AS "balanceMinor", bank_balance_minor AS "bankBalanceMinor",
-  barber_xp AS "barberXp", courier_xp AS "courierXp", market_xp AS "marketXp", fullness, hydration, energy, revision`;
+  construction_xp AS "constructionXp", barber_xp AS "barberXp", courier_xp AS "courierXp", market_xp AS "marketXp", fullness, hydration, energy, revision`;
 const requestId={type:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'};
 const actionSchema={oneOf:[
   {type:'object',additionalProperties:false,required:['requestId','kind','sku'],properties:{
@@ -55,6 +56,13 @@ const actionSchema={oneOf:[
   {type:'object',additionalProperties:false,required:['requestId','kind','serviceId'],properties:{
     requestId,kind:{const:'finish_haircut'},serviceId:requestId,
   }},
+  {type:'object',additionalProperties:false,required:['requestId','kind'],properties:{
+    requestId,kind:{const:'start_construction'},
+  }},
+  {type:'object',additionalProperties:false,required:['requestId','kind','jobId','material'],properties:{
+    requestId,kind:{enum:['pick_material','place_material']},jobId:requestId,
+    material:{enum:constructionMaterials.map(material=>material.id)},
+  }},
 ]};
 
 async function getCharacter(client:PoolClient,userId:string) {
@@ -92,7 +100,8 @@ async function snapshot(client:PoolClient,id:string):Promise<LifeState> {
   );
   const courier=await courierStatus(client,id);
   const barber=await barberStatus(client,id);
-  return {...state,...courier,...barber,inventory,marketShift:marketShift ? {
+  const construction=await constructionStatus(client,id);
+  return {...state,...courier,...barber,...construction,inventory,marketShift:marketShift ? {
     id:marketShift.id,task:marketShift.task,readyAt:marketShift.readyAt,stock:marketShift.stock,placed:marketShift.placed,
     priceChoices:priceChoices(marketShift),
     priceCatalog:marketShift.referencePrices?.map((priceMinor,index)=>({sku:marketShift.stock[index],priceMinor})) ?? [],
@@ -176,6 +185,7 @@ async function workAction(client:PoolClient,id:string,state:StateRow,action:Work
   const shift=await activeShift(client,id);
   if(action.kind==='start_work') {
     if(shift) return {code:'WORK_ACTIVE'};
+    if(await hasOpenConstruction(client,id)) return {code:'CONSTRUCTION_ACTIVE'};
     if(await hasOpenHaircut(client,id)) return {code:'BARBER_ACTIVE'};
     const openDelivery=await client.query('SELECT 1 FROM courier_deliveries WHERE character_id=$1 AND delivered_at IS NULL',[id]);
     if(openDelivery.rowCount) return {code:'DELIVERY_ACTIVE'};
@@ -256,18 +266,21 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
     const destinationId='destinationId' in action?action.destinationId:null;
     const barberServiceId='serviceId' in action?action.serviceId:null;
     const barberChoice='choice' in action?action.choice:null;
+    const constructionId='jobId' in action?action.jobId:null;
+    const constructionMaterial='material' in action?action.material:null;
     const result=await transaction(db,async client=>{
       const id=await getCharacter(client,user.id);
       if(!id) return {status:404,code:'CHARACTER_REQUIRED'};
       const state=await lockState(client,id);
-      const {rows:[previous]}=await client.query<{kind:string;sku:string|null;amountMinor:number|null;shiftId:string|null;shelf:string|null;task:MarketTask|null;priceMinor:number|null;deliveryId:string|null;destinationId:string|null;barberServiceId:string|null;barberChoice:string|null}>(
-        'SELECT kind,sku,amount_minor AS "amountMinor",shift_id AS "shiftId",shelf,task,price_minor AS "priceMinor",delivery_id AS "deliveryId",destination_id AS "destinationId",barber_service_id AS "barberServiceId",barber_choice AS "barberChoice" FROM life_actions WHERE character_id=$1 AND request_id=$2',[id,requestId]
+      const {rows:[previous]}=await client.query<{kind:string;sku:string|null;amountMinor:number|null;shiftId:string|null;shelf:string|null;task:MarketTask|null;priceMinor:number|null;deliveryId:string|null;destinationId:string|null;barberServiceId:string|null;barberChoice:string|null;constructionId:string|null;constructionMaterial:string|null}>(
+        'SELECT kind,sku,amount_minor AS "amountMinor",shift_id AS "shiftId",shelf,task,price_minor AS "priceMinor",delivery_id AS "deliveryId",destination_id AS "destinationId",barber_service_id AS "barberServiceId",barber_choice AS "barberChoice",construction_id AS "constructionId",construction_material AS "constructionMaterial" FROM life_actions WHERE character_id=$1 AND request_id=$2',[id,requestId]
       );
       if(previous) {
         if(previous.kind!==kind || previous.sku!==sku || previous.amountMinor!==amountMinor || previous.shiftId!==shiftId || previous.shelf!==shelf
           || previous.task!==task || previous.priceMinor!==priceMinor
           || previous.deliveryId!==deliveryId || previous.destinationId!==destinationId
-          || previous.barberServiceId!==barberServiceId || previous.barberChoice!==barberChoice) {
+          || previous.barberServiceId!==barberServiceId || previous.barberChoice!==barberChoice
+          || previous.constructionId!==constructionId || previous.constructionMaterial!==constructionMaterial) {
           return {status:409,code:'ACTION_CONFLICT'};
         }
         return snapshot(client,id);
@@ -281,12 +294,14 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
             ? await courierAction(client,id,state,action satisfies DeliveryAction)
             : action.kind==='accept_haircut'||'serviceId' in action
               ? await barberAction(client,id,state,action)
-              : await workAction(client,id,state,action);
+              : action.kind==='start_construction'||'jobId' in action
+                ? await constructionAction(client,id,state,action)
+                : await workAction(client,id,state,action);
       if('code' in change) return {status:409,code:change.code};
       await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[id]);
       await client.query(
-        'INSERT INTO life_actions(character_id,request_id,kind,sku,amount_minor,transfer_id,shift_id,shelf,task,price_minor,delivery_id,destination_id,barber_service_id,barber_choice) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
-        [id,requestId,kind,sku,amountMinor,change.transferId,shiftId,shelf,task,priceMinor,deliveryId,destinationId,barberServiceId,barberChoice]
+        'INSERT INTO life_actions(character_id,request_id,kind,sku,amount_minor,transfer_id,shift_id,shelf,task,price_minor,delivery_id,destination_id,barber_service_id,barber_choice,construction_id,construction_material) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)',
+        [id,requestId,kind,sku,amountMinor,change.transferId,shiftId,shelf,task,priceMinor,deliveryId,destinationId,barberServiceId,barberChoice,constructionId,constructionMaterial]
       );
       return snapshot(client,id);
     });

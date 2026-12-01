@@ -33,7 +33,13 @@ export type BarberService = {
 };
 export type BarberReceipt = {id:string; styleId:string; completedAt:string; xp:number; payMinor:number};
 
+export type ConstructionJob = {id:string; materials:string[]; placed:number; carryReadyAt:string|null};
+export type ConstructionReceipt = {id:string; completedAt:string; xp:number; payMinor:number};
+
 export type LifeState = {
+  constructionXp:number;
+  constructionJob:ConstructionJob|null;
+  constructionReceipt:ConstructionReceipt|null;
   barberXp: number;
   barberService: BarberService | null;
   barberReceipt: BarberReceipt | null;
@@ -62,5 +68,7 @@ export type LifeCommand =
   | {kind:'finish_delivery';deliveryId:string;destinationId:string}
   | {kind:'accept_haircut'}
   | {kind:'choose_haircut'|'cut_hair'; serviceId:string;choice:string}
-  | {kind:'finish_haircut';serviceId:string};
+  | {kind:'finish_haircut';serviceId:string}
+  | {kind:'start_construction'}
+  | {kind:'pick_material'|'place_material';jobId:string;material:string};
 export type LifeAction = LifeCommand & {requestId:string};

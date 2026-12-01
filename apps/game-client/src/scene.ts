@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
 import {buildings, doors, patrols, portals, spawn} from '@life/world-system';
-import {courierRules,rules} from '@life/game-config';
+import {constructionRules,courierRules,rules} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
-import {barbershop, district, market, motorcycle, person} from './art';
+import {barbershop, cargoCrate, district, market, motorcycle, person} from './art';
 
 import type {Controls, SceneState} from './scene-state';
 
@@ -31,7 +31,9 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const camera=new T.OrthographicCamera(-15,15,10,-10,.1,160);
   const outdoor=district(), store=market(), salon=barbershop(), avatar=person(avatarColor);
   const bike=motorcycle();
-  avatar.group.add(bike.group);
+  const crate=cargoCrate();
+  crate.position.set(0,1.05,.39);
+  avatar.group.add(bike.group,crate);
   const badge=document.createElement('div');
   badge.className='avatar-tag'; badge.textContent='SEN';
   host.append(badge);
@@ -189,12 +191,13 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const manual=Boolean(input.x||input.z);
     if(manual){route=[];marker.visible=false;}
     const riding=zone==='district'&&Boolean(controls.riding);
+    const carrying=Boolean(controls.carrying);
     let traveled=0;
     while(accumulator>=tick) {
       accumulator-=tick;
       const node=route[0], length=Math.hypot(input.x,input.z);
       let x=0,z=0;
-      const stride=(riding?courierRules.rideSpeed:controls.sprint||keys.has('ShiftLeft')?rules.runSpeed:rules.walkSpeed)*tick;
+      const stride=(carrying?constructionRules.carrySpeed:riding?courierRules.rideSpeed:controls.sprint||keys.has('ShiftLeft')?rules.runSpeed:rules.walkSpeed)*tick;
       if(manual) {
         x=(input.x*Math.cos(angle)+input.z*Math.sin(angle))*stride/length;
         z=(input.z*Math.cos(angle)-input.x*Math.sin(angle))*stride/length;
@@ -213,9 +216,10 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       }
     }
     avatar.group.position.set(position.x,.1,position.z);
+    crate.visible=carrying;
     bike.group.visible=riding;
     bike.roll(traveled);
-    avatar.animate(elapsed,traveled>.001||Boolean(route.length),riding);
+    avatar.animate(elapsed,traveled>.001||Boolean(route.length),riding,carrying);
     for(const npc of npcs) if(outdoor.visible) npc.tick(dt,elapsed);
     desiredFocus.set(position.x*.65,0,zone==='district'?position.z*.65:position.z*.38);
     focus.lerp(desiredFocus,1-Math.exp(-dt*4));

@@ -31,3 +31,7 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 ## 0.8.0 — 1 Aralık 2026
 
 Çınar Berberi iç mekânı, üç NPC müşteri talebi, model ve alet seçimine dayalı kesim görevi, hizmet ücreti ve berber XP’si.
+
+## 0.9.0 — 1 Aralık 2026
+
+Şantiye deposu ve yerleştirme alanı, üç malzemeli inşaat görevi, görünür yük, taşıma hızı, ücret ve inşaat XP’si.

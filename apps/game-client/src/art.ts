@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {barberFurniture, buildings, park, trees, shelves, fountain, type Building} from '@life/world-system';
+import {barberFurniture, constructionPoints, buildings, park, trees, shelves, fountain, type Building} from '@life/world-system';
 
 const cube = new T.BoxGeometry(1,1,1);
 const ball = new T.IcosahedronGeometry(1,2);
@@ -147,6 +147,13 @@ export function district() {
       wheel.rotation.x=Math.PI/2;
     }
   }
+  const {depot,staging}=constructionPoints;
+  box(g,0x9d704a,depot.x-.97,.1,depot.z,1.15,.19,1.32);
+  const depotCrate=cargoCrate();
+  depotCrate.position.set(depot.x-.97,.38,depot.z);
+  g.add(depotCrate);
+  box(g,0xbc9a69,staging.x,.045,staging.z,1.78,.1,1.45);
+  for(const dx of [-.83,.83]) box(g,0x815d40,staging.x+dx,.108,staging.z,.08,.045,1.42);
   // Merge repeated static parts into per-material batches.
   g.updateMatrixWorld(true);
   const groups=new Map<string,T.Mesh[]>();
@@ -213,7 +220,7 @@ export function person(shirt:number,npc=false) {
       leg.rotation.x=-1.06;
       arm.rotation.x=-.28;
     }
-  }, animate(time:number,moving:boolean,riding=false) {
+  }, animate(time:number,moving:boolean,riding=false,carrying=false) {
     helmet.visible=riding;
     visor.visible=riding;
     torso.rotation.x=riding?.22:0;
@@ -223,7 +230,7 @@ export function person(shirt:number,npc=false) {
       leg.position.y=riding?1.04:.74;
       leg.rotation.x=riding?-.51:swing;
       leg.rotation.z=riding?side*.31:0;
-      arm.rotation.x=riding?-.93:-swing*.8;
+      arm.rotation.x=carrying?-1.24:riding?-.93:-swing*.8;
     }
   }};
 }
@@ -306,4 +313,12 @@ export function barbershop() {
   guest.seat();
   room.add(guest.group);
   return room;
+}
+
+export function cargoCrate() {
+  const group=new T.Group();
+  box(group,0x9d6e42,0,0,0,.55,.41,.38);
+  for(const y of [-.14,.14]) box(group,0xc69861,0,y,.195,.57,.065,.031);
+  box(group,0xc69861,0,.01,.195,.51,.044,.028).rotation.z=.58;
+  return group;
 }

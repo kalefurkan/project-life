@@ -1,6 +1,6 @@
 import {beforeAll,expect,test} from 'vitest';
 import {findPath,walkable,createPhysics,initPhysics} from '../packages/game-engine/src/index';
-import {courierDestinations,doors,marketSpawn,portals,spawn} from '../packages/world-system/src/index';
+import {constructionPoints,courierDestinations,doors,marketSpawn,portals,spawn} from '../packages/world-system/src/index';
 
 beforeAll(initPhysics);
 
@@ -42,4 +42,12 @@ test('the barber entrance and exit are accessible with the existing routing mode
   expect(findPath('district',spawn,portals.barber.outside).at(-1)).toEqual(portals.barber.outside);
   expect(findPath('barber',portals.barber.spawn,portals.barber.inside).at(-1)).toEqual(portals.barber.inside);
   expect(walkable('barber',{x:-2.35,z:-1.25})).toBe(false);
+});
+
+
+test('construction loading and placement points are reachable in both directions',()=>{
+  const {depot,staging}=constructionPoints;
+  expect(findPath('district',spawn,depot).at(-1)).toEqual(depot);
+  expect(findPath('district',depot,staging).at(-1)).toEqual(staging);
+  expect(findPath('district',staging,depot).at(-1)).toEqual(depot);
 });

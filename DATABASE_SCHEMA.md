@@ -20,3 +20,5 @@
 `007_courier.sql` karaktere bağlı sipariş, atanmış adres, erken teslimat sınırı, teslim zamanı, XP ve muhasebe aktarımı kaydı ekler. Kısmi benzersiz indeks karakter başına tek açık sipariş uygular. Kurye XP’si cüzdan ve ihtiyaç değişimiyle aynı veritabanı işlemi içinde güncellenir.
 
 `008_barber.sql` müşteri talebi, seçilen model, kayıtlı alet sırası, biten adım, sunucu süresi, ücret aktarımı ve berber XP’sini ekler. Karakter başına tek açık kesim vardır.
+
+`009_construction.sql` malzeme sırasını, yerleştirilen adetleri, eldeki yükü, taşıma süresini, bitişi, XP’yi ve ücret aktarımını kaydeder. Karakter başına tek açık şantiye işi vardır.

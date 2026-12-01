@@ -22,6 +22,7 @@ docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_test < infrastructure/migrations/006_market_career.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_test < infrastructure/migrations/007_courier.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_test < infrastructure/migrations/008_barber.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life_test < infrastructure/migrations/009_construction.sql
 export LIFE_TEST_DATABASE_URL=postgresql://life:local_dev_only@127.0.0.1:55432/project_life_test
 pnpm test
 pnpm test:e2e
@@ -42,3 +43,5 @@ Market kariyerinde düşük XP ile fiyat görevi reddedilir. İki raf vardiyası
 Kurye entegrasyon testi sipariş sahipliğini, atanan adresi, erken teslimatı ve yinelenen ödülü denetler. Rota testi her teslimat noktasına marketten ve başlangıç konumundan ulaşır. Playwright açık siparişin yenilemede korunmasını, motosikletle rota izlemeyi, inmeden teslimat engelini ve ücret kaydını masaüstü ve mobil profillerde doğrular.
 
 Berber testi doğru model, doğru alet sırası, erken bitirme, sahiplik ve tekrarlanan tamamlamayı denetler. Playwright iki ekran profilinde dükkâna girme, yanlış model ve aleti reddetme, kesime yenilemeden sonra devam etme ve parayı alma akışını çalıştırır.
+
+Şantiye testi malzeme sırasını, taşıma süresini, taşıma durumunun korunmasını ve yinelenen ücretin engellenmesini doğrular. Playwright iki ekran profilinde depoya gidip üç yükü alır ve yerleştirir. İlk yükün yenileme sonrası karakterde kaldığını doğrular.

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {bankRules,barberRules,barberStyles,barberTools,courierRules,marketProducts,marketRanks,marketShelves,marketTasks} from '@life/game-config';
+import {bankRules,barberRules,barberStyles,barberTools,constructionMaterials,constructionRules,courierRules,marketProducts,marketRanks,marketShelves,marketTasks} from '@life/game-config';
 import {courierDestinations} from '@life/world-system';
 import type {LifeAction,LifeCommand,LifeState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
@@ -50,7 +50,7 @@ export function useLife(characterId?:string) {
       const uncertain=!(error instanceof AccountError)||error.code==='SERVICE_ERROR';
       if(!uncertain) setPending(undefined);
       setError(uncertain?'İşlemin sonucu alınamadı. Aynı işlemi yeniden deneyebilirsin.':error.message);
-      if(!uncertain && ['ITEM_MISSING','INSUFFICIENT_FUNDS','WORK_ACTIVE','WORK_MISSING','STOCK_CHANGED','STOCK_INCOMPLETE','DELIVERY_ACTIVE','DELIVERY_MISSING','BARBER_ACTIVE','BARBER_MISSING','BARBER_STYLE_SET','BARBER_STEPS_DONE'].includes(error.code)) {
+      if(!uncertain && ['ITEM_MISSING','INSUFFICIENT_FUNDS','WORK_ACTIVE','WORK_MISSING','STOCK_CHANGED','STOCK_INCOMPLETE','DELIVERY_ACTIVE','DELIVERY_MISSING','BARBER_ACTIVE','BARBER_MISSING','BARBER_STYLE_SET','BARBER_STEPS_DONE','CONSTRUCTION_ACTIVE','CONSTRUCTION_MISSING','CONSTRUCTION_MATERIAL','CONSTRUCTION_CARRYING'].includes(error.code)) {
         const next=await request<LifeState>('life').catch(()=>undefined);
         if(next) setState(previous=>!previous||next.revision>=previous.revision?next:previous);
       }
@@ -79,9 +79,10 @@ export function Needs({state}:{state:LifeState}) {
   </div>;
 }
 
-export function LifePanel({life,view,registered,onWork,onCourier,canWalk,arrived,onRoute,riding,onToggleBike}:{
-  life:LifeControls;view:'shop'|'bag'|'bank'|'work'|'courier'|'barber';registered:boolean;onWork:()=>void;onCourier:()=>void;
+export function LifePanel({life,view,registered,onWork,onCourier,canWalk,arrived,onRoute,riding,onToggleBike,nearDepot,nearStage,onSiteRoute}:{
+  life:LifeControls;view:'shop'|'bag'|'bank'|'work'|'courier'|'barber'|'construction';registered:boolean;onWork:()=>void;onCourier:()=>void;
   canWalk:boolean;arrived:boolean;onRoute:()=>void;riding:boolean;onToggleBike:()=>void;
+  nearDepot:boolean;nearStage:boolean;onSiteRoute:()=>void;
 }) {
   const shop=view==='shop';
   if(!registered) return <p className="account-description">{import.meta.env.MODE==='pages'?'Bu önizlemede dükkânı gezebilirsin. İşlemler yerel oyun sunucusunu gerektirir.':view==='shop'?'Alışveriş yapmak için Hesap menüsünden bir karakter oluştur.':'Bu işe başlamak için Hesap menüsünden bir karakter oluştur.'}</p>;
@@ -95,6 +96,7 @@ export function LifePanel({life,view,registered,onWork,onCourier,canWalk,arrived
   return <>
     {view==='bank'&&<BankForm life={life} state={state}/>}
     {view==='work'&&<WorkForm life={life} state={state}/>}
+    {view==='construction'&&<ConstructionPanel life={life} state={state} nearDepot={nearDepot} nearStage={nearStage} onRoute={onSiteRoute}/>}
     {view==='barber'&&<BarberPanel life={life} state={state}/>}
     {view==='courier'&&<CourierPanel life={life} state={state} canWalk={canWalk} arrived={arrived} onRoute={onRoute} riding={riding} onToggleBike={onToggleBike}/>}
     {shop&&<div className="market-heading"><p className="account-description">Cüzdan · ₺ {formatBalance(state.balanceMinor)}</p>
@@ -333,6 +335,58 @@ function BarberPanel({life,state}:{life:LifeControls;state:LifeState}) {
       {otherWork&&<p className="account-description">Yeni müşteri almak için açık işini tamamla.</p>}
       <p className="account-description">Tokluk −{barberRules.cost.fullness} · Su −{barberRules.cost.hydration} · Enerji −{barberRules.cost.energy}</p>
       <button className="account-primary" disabled={blocked||otherWork} onClick={()=>life.act({kind:'accept_haircut'})}>Müşteriyi karşıla</button>
+    </>}
+  </div>;
+}
+
+function ConstructionPanel({life,state,nearDepot,nearStage,onRoute}:{
+  life:LifeControls;state:LifeState;nearDepot:boolean;nearStage:boolean;onRoute:()=>void;
+}) {
+  const job=state.constructionJob;
+  const receipt=state.constructionReceipt;
+  const readyAt=job?.carryReadyAt;
+  const picked=Boolean(readyAt);
+  const material=constructionMaterials.find(item=>item.id===job?.materials[job.placed]);
+  const [now,setNow]=useState(Date.now);
+  useEffect(()=>{
+    if(!readyAt) return;
+    const timer=window.setInterval(()=>setNow(Date.now()),200);
+    return ()=>window.clearInterval(timer);
+  },[readyAt]);
+  const waiting=readyAt!==null&&readyAt!==undefined&&Date.parse(readyAt)>now;
+  const nearTarget=picked?nearStage:nearDepot;
+  const blocked=life.busy||Boolean(life.pending);
+  const otherWork=Boolean(state.marketShift||state.courierDelivery||state.barberService);
+
+  return <div className="construction-panel">
+    <div className="shift-summary">
+      <div><strong>İnşaat işçisi</strong><small>₺ {formatBalance(constructionRules.payMinor)} ve {constructionRules.xp} XP / iş</small></div>
+      <span aria-label="İnşaat deneyimi">{state.constructionXp} XP</span>
+    </div>
+    {job ? <>
+      <div className="shift-progress">
+        <label htmlFor="construction-progress">Yerleştirilen malzeme <strong>{job.placed}/{job.materials.length}</strong></label>
+        <progress id="construction-progress" max={job.materials.length} value={job.placed}/>
+      </div>
+      <div className="courier-address">
+        <small>{picked?'Taşıdığın malzeme':'Sıradaki malzeme'}</small>
+        <strong>{material?.name??job.materials[job.placed]}</strong>
+        <small>{picked?'Yerleştirme alanına götür.':'Depodan teslim al.'}</small>
+      </div>
+      <div className="courier-buttons">
+        {!nearTarget&&<button className="account-secondary" onClick={onRoute}>{picked?'Yerleştirme alanına yürü':'Depoya yürü'}</button>}
+        <button className="account-primary" disabled={blocked||!nearTarget||(picked&&waiting)||!material}
+          onClick={()=>{if(material) life.act({kind:picked?'place_material':'pick_material',jobId:job.id,material:material.id});}}>
+          {picked?'Malzemeyi yerleştir':'Malzemeyi al'}
+        </button>
+      </div>
+    </>:<>
+      {receipt&&<p className="courier-receipt" role="status">İş tamamlandı. ₺ {formatBalance(receipt.payMinor)} · +{receipt.xp} XP</p>}
+      <p className="account-description">Kereste, tuğla ve çimentoyu depodan alıp yerleştirme alanına taşı.</p>
+      {otherWork&&<p className="account-description">Başlamak için açık meslek işini tamamla.</p>}
+      {!nearDepot&&<button className="account-secondary" onClick={onRoute}>Depoya yürü</button>}
+      <button className="account-primary" disabled={blocked||otherWork||!nearDepot}
+        onClick={()=>life.act({kind:'start_construction'})}>Şantiye işine başla</button>
     </>}
   </div>;
 }

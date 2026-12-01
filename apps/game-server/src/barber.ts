@@ -1,3 +1,4 @@
+import {hasOpenConstruction} from './construction.ts';
 import type {PoolClient} from 'pg';
 import {barberRules,barberStyles} from '@life/game-config';
 import type {BarberReceipt,BarberService,LifeAction,LifeState} from '@life/shared';
@@ -48,6 +49,7 @@ export async function barberAction(client:PoolClient,character:string,
   const {seconds,payMinor,xp,cost}=barberRules;
   if(action.kind==='accept_haircut') {
     if(service) return {code:'BARBER_ACTIVE'};
+    if(await hasOpenConstruction(client,character)) return {code:'CONSTRUCTION_ACTIVE'};
     const {rows:[busy]}=await client.query<{market:boolean;courier:boolean}>(
       `SELECT EXISTS(SELECT 1 FROM market_shifts WHERE character_id=$1 AND completed_at IS NULL) AS market,
        EXISTS(SELECT 1 FROM courier_deliveries WHERE character_id=$1 AND delivered_at IS NULL) AS courier`,[character]
