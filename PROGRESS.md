@@ -303,3 +303,9 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Pages derlemesi ve masaüstü/mobil karakter önizleme senaryoları geçti. Senaryolar seçim sonrası görüntünün değiştiğini ve kaydedilen önizlemenin sayfa yenilendikten sonra aynı olduğunu doğruluyor.
 
 - Karakter stüdyosu, yüz ve vücut ile başlangıç hikâyesini ayrı gruplarda gösteriyor. Yüz ve tam boy kadrajları, üç yönlü ışık ve sürükleyerek döndürme eklendi. Ortak oyun modelinde yüz, katmanlı saç, ceket, pantolon ve ayakkabı geometrileri ayrıntılandırıldı.
+
+## Görsel tasarım dalı
+
+- Çınar’da konut, kamu binası, ticaret ve ofis için farklı siluet, çatı ve cepheler tasarlandı. Park, meydan, zeminler ve Ihlamur istasyonu özgün 3B parçalarla yeniden işlendi.
+- Yüz geometrisi ve kıyafet siluetleri ortak avatar modelinde ayrıntılandırıldı. Oynanış konumları ve çarpışma verileri mevcut dünya paketinde kalıyor.
+- Çalışma main tabanlı codex/visual-overhaul dalında. Ana akışa birleştirme Claude Code’a ait.
