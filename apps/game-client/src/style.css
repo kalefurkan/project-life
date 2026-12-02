@@ -84,7 +84,7 @@ dialog li{margin-block:8px;font-size:14px}
 .top-info time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media (pointer:coarse),(max-width:700px){.top-info{gap:7px}.top-info time{font-size:10px}}
 
-.account-dialog{--accent:var(--accent);width:min(92vw,410px);padding:22px;box-shadow:0 18px 60px #0e211c5c}
+.account-dialog{width:min(92vw,410px);padding:22px;box-shadow:0 18px 60px #0e211c5c}
 .pwa-status{position:fixed;z-index:8;top:calc(env(safe-area-inset-top,0px) + 72px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 13px;border:1px solid #ffffff30;border-radius:999px;background:#162927ed;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 4px 18px #0e211c45}
 .pwa-status button{border:0;border-radius:999px;padding:7px 10px;background:var(--accent);color:var(--ink);font:inherit;font-weight:700}
 .account-description{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.5}
