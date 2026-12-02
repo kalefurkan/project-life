@@ -3,8 +3,8 @@ import type {CityChatChannel,CityChatMessage,Zone} from '@life/shared';
 import {submitAccount} from './account';
 import type {RoomLike} from './move-net';
 
-export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number};
-type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number};
+export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string};
+type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string};
 
 const endpoint=()=>`${location.protocol}//${location.host}/rooms`;
 const retryMs=[1000,2000,4000,8000];
@@ -33,7 +33,7 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
       };
       callbacks.onAdd('players',(entry,key)=>{
         if(key===mine) return;
-        const remote:Remote={id:key,name:entry.name,outfit:entry.outfit,zone:entry.zone,x:entry.x,z:entry.z};
+        const remote:Remote={id:key,name:entry.name,outfit:entry.outfit,appearance:entry.appearance,zone:entry.zone,x:entry.x,z:entry.z};
         remotes.set(key,remote);
         callbacks.onChange(entry,()=>{remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
       });

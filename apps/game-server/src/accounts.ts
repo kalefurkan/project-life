@@ -1,6 +1,8 @@
+import {portals} from '@life/world-system';
+import {lockState} from './life.ts';
 import type {FastifyInstance,FastifyReply,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {outfits,rules} from '@life/game-config';
+import {characterChoices,outfits,rules} from '@life/game-config';
 import {ageSql} from './age.ts';
 import type {AccountSession,CharacterProfile} from '@life/shared';
 import {transaction} from './transaction.ts';
@@ -11,13 +13,13 @@ import {freshToken,hashPassword,tokenHash,verifyPassword} from './credentials.ts
 
 const sessionAge = 7 * 24 * 60 * 60;
 // The stored age is the starting age; the character grows older with the game calendar.
-const fields = `id, name, ${ageSql} AS age, outfit`;
+const fields = `id, name, ${ageSql} AS age, outfit, customization`;
 const cookieName = 'life_session';
 const windowMs = 60_000;
 type Account = {id:string; email:string; password_hash:string};
 type Identity = {id:string; email:string};
 type PasswordInput = {email:string; password:string};
-type CharacterInput = {name:string; outfit:string};
+type CharacterInput = {name:string; outfit:string; customization?:Record<string,string>};
 
 const credentials = {
   type:'object', additionalProperties:false, required:['email','password'],
@@ -163,6 +165,9 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
       properties:{
         name:{type:'string',maxLength:40},
         outfit:{type:'string',enum:outfits.map(o=>o.id)},
+        customization:{type:'object',additionalProperties:false,properties:Object.fromEntries(
+          Object.entries(characterChoices).map(([key,choice])=>[key,{type:'string',enum:choice.options}])
+        )},
       },
     }}},async(request,reply)=>{
       const user=await identity(request);
@@ -173,11 +178,22 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
       }
       const character=await transaction(db,async client=>{
         const {rows}=await client.query<CharacterProfile>(
-          `INSERT INTO characters(user_id,name,age,outfit) VALUES ($1,$2,$3,$4)
+          `INSERT INTO characters(user_id,name,age,outfit,customization) VALUES ($1,$2,$3,$4,$5)
            ON CONFLICT (user_id) DO NOTHING RETURNING ${fields}`,
-          [user.id,name,rules.startAge,request.body.outfit]
+          [user.id,name,rules.startAge,request.body.outfit, Object.fromEntries(
+            Object.entries(characterChoices).map(([key,choice])=>[key,request.body.customization?.[key]??choice.options[0]])
+          )]
         );
-        if(rows[0]) await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'character_created')",[user.id]);
+        if(rows[0]) {
+          if(rows[0].customization?.hometown==='Ihlamur') {
+            const {x,z}=portals.ihlamur.spawn;
+            await client.query('INSERT INTO character_positions(character_id,zone,x,z) VALUES ($1,$2,$3,$4)',
+              [rows[0].id,'ihlamur',x,z]);
+          }
+          await lockState(client,rows[0].id);
+          await client.query('INSERT INTO ledger_accounts(id) VALUES ($1) ON CONFLICT DO NOTHING',['bank:'+rows[0].id]);
+          await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'character_created')",[user.id]);
+        }
         return rows[0];
       });
       if(!character) return reply.code(409).send({code:'CHARACTER_EXISTS'});

@@ -43,4 +43,10 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Operasyon ve İnsan Kaynakları departmanları, sorumlu atama ve işlem yetkileri
 - [x] Şirket vardiyalarına bağlı kariyer XP’si ve otomatik kıdem terfisi
 - [ ] Şirket şubeleri, şirketi kapatma ve satma
-- [ ] 16-17 yaş için meslek ve etkileşim sınırları
+- [x] 16–17 yaş için mevcut yetişkin işleri ve şirket kurma sınırları
+
+## İçerik sırası
+
+- [x] §6 Karakter oluşturma, 3B görünüm, başlangıç koşulları ve mevcut içerik için yaş kuralları
+- [ ] §7 Karakter ihtiyaçları
+- [ ] §8 Beceriler

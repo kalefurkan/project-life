@@ -5,7 +5,7 @@ import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from '
 import {createRoot} from 'react-dom/client';
 import {create} from 'zustand';
 import {brand,marketTasks,outfits,rules,tr} from '@life/game-config';
-import {buildings,park,doors,portals,constructionPoints,courierArrivalRadius,courierDestinations} from '@life/world-system';
+import {buildings,park,doors,portals,constructionPoints,starterLodging,courierArrivalRadius,courierDestinations} from '@life/world-system';
 import {initial,type Controls,type SceneState} from './scene-state';
 import {AccountDialog,loadAccount,request} from './account';
 import {createPresence,setInputSettle} from './presence';
@@ -23,6 +23,13 @@ const compass=[['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]] as const;
 
 function Map({expanded=false,target}:{expanded?:boolean;target?:Point}) {
   const {position,zone}=useWorld();
+  if(zone==='ihlamur') return <svg viewBox="-7 -6 14 12" role="img" aria-label="Ihlamur haritası" className={expanded?'map large-map':'map'}>
+    <rect x="-7" y="-6" width="14" height="12" fill="#dce3c8"/>
+    <rect x="-5" y="-5" width="10" height="2" rx=".25" fill="#a9bdad"/>
+    <text x="0" y="-3.65" textAnchor="middle" fontSize=".85" fill="#243c34">İstasyon</text>
+    <text x="0" y="5.7" textAnchor="middle" fontSize=".85" fill="#243c34">Çınar bağlantısı</text>
+    <circle cx={position.x} cy={position.z} r=".33" fill="#eea853" stroke="#fff7e8" strokeWidth=".13"/>
+  </svg>;
   return <svg viewBox="-24 -20 48 40" role="img" aria-label={tr.map} className={expanded?'map large-map':'map'}>
     <rect x="-24" y="-20" width="48" height="40" fill="#dce3c8"/>
     <path d="M-24 3H24M8 -20V20" stroke="#a9bdad" strokeWidth="3.7"/>
@@ -32,7 +39,7 @@ function Map({expanded=false,target}:{expanded?:boolean;target?:Point}) {
       {expanded&&<text x={b.x} y={b.z+.55} textAnchor="middle" fontSize="1.55" fill={b.id==='market'?'white':'#243c34'}>{b.name}</text>}
     </g>)}
     {zone==='district'&&<circle cx={position.x} cy={position.z} r="1.05" fill="#eea853" stroke="#fff7e8" strokeWidth=".44"/>}
-    {zone!=='district'&&<circle cx={zone==='market'?doors.district.x:zone==='barber'?doors.barberDistrict.x:portals.office.outside.x} cy={zone==='market'?doors.district.z:zone==='barber'?doors.barberDistrict.z:portals.office.outside.z} r="1.05" fill="#eea853" stroke="#fff7e8" strokeWidth=".44"/>}
+    {zone!=='district'&&<circle cx={zone==='market'?doors.district.x:zone==='barber'?doors.barberDistrict.x:portals[zone].outside.x} cy={zone==='market'?doors.district.z:zone==='barber'?doors.barberDistrict.z:portals[zone].outside.z} r="1.05" fill="#eea853" stroke="#fff7e8" strokeWidth=".44"/>}
     {target&&<path aria-label="Teslimat adresi" d={`M${target.x} ${target.z-1.65}l1.65 1.65-1.65 1.65-1.65-1.65Z`}
       fill="#d88532" stroke="#fff7e8" strokeWidth=".4"/>}
     <text x="19.5" y="-16" textAnchor="middle" fontSize="2.25" fontWeight="bold" fill="#334d42">K</text>
@@ -82,7 +89,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
       const {mountScene}=await import('./scene');
       if(abort.signal.aborted) return;
       await mountScene(canvas.current!,controls.current,state=>useWorld.setState(state),abort.signal,avatarColor,
-        saved&&{zone:saved.zone,x:saved.x,z:saved.z});
+        saved&&{zone:saved.zone,x:saved.x,z:saved.z},character?.customization);
       if(abort.signal.aborted||!online||!saved) return;
       const net=createMoveNet(controls.current);
       // Test hook: lets browser tests check that client prediction and the server's simulation agree.
@@ -155,7 +162,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
     <PwaStatus/>
     <header className="topbar">
       <div className="brand"><span>{brand.mark}</span><div>{brand.name}<small>{pagesPreview?'OYUN ÖNİZLEMESİ':character?'KAYITLI KARAKTER':'MİSAFİR'}</small></div></div>
-      <div className="location"><span className="dot"/> {zone==='district'?brand.district:zone==='market'?'Çınar Market':zone==='barber'?'Çınar Berberi':'Çınar Ofis'}</div>
+      <div className="location"><span className="dot"/> {zone==='district'?brand.district:zone==='market'?'Çınar Market':zone==='barber'?'Çınar Berberi':zone==='ihlamur'?'Ihlamur İstasyon Meydanı':zone==='lodging'?'Geçici konaklama':'Çınar Ofis'}</div>
       <div className="top-info"><time aria-label="Oyun saati">{clock}</time><div className="wallet" aria-label={balance===undefined?'Cüzdan yükleniyor':`${formatBalance(balance)} oyun parası`}>{character
         ? <button className="wallet-button" onClick={()=>setPanel('bank')} aria-label="Bankayı aç"><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</button>
         : <><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</>}</div></div>
@@ -189,7 +196,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
         {zone==='district'&&(nearDepot||nearStage||buildJob)&&<button className="courier-action" onClick={()=>setPanel('construction')}>Şantiye</button>}
         {zone==='office'&&<button className="courier-action" onClick={()=>setPanel('office')}>Ofis vardiyası</button>}
         {!riding&&!carrying&&<button className="run" aria-label="Koş" onPointerDown={e=>{capture(e);controls.current.sprint=true;}} onLostPointerCapture={()=>controls.current.sprint=false}>Koş</button>}
-        <button className="interact" disabled={!nearby} onClick={()=>{controls.current.interact=true;}}><kbd>E</kbd>{nearby?(zone!=='district'?'Dışarı çık':nearbyPortal==='barber'?'Berbere gir':nearbyPortal==='office'?'Ofise gir':'Markete gir'):tr.interact}</button>
+        <button className="interact" disabled={!nearby} onClick={()=>{controls.current.interact=true;}}><kbd>E</kbd>{nearby?(zone==='ihlamur'?'Çınar’a git':zone!=='district'?'Dışarı çık':nearbyPortal==='barber'?'Berbere gir':nearbyPortal==='ihlamur'?'Ihlamur’a git':nearbyPortal==='lodging'?'Konaklamaya gir':nearbyPortal==='office'?'Ofise gir':'Markete gir'):tr.interact}</button>
       </div>
     </div>
     <footer>
@@ -204,7 +211,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
       {panel&&<><div className="dialog-head"><h2>{panel==='map'?tr.map:panel==='bag'?'Çanta':panel==='shop'?'Çınar Market':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye siparişi':panel==='barber'?'Berber hizmeti':panel==='construction'?'Şantiye işi':panel==='office'?'Ofis vardiyası':panel==='chat'?'Sohbet':panel==='company'?'Şirket ve iş ilanları':panel==='work'?(life.state?.marketShift?marketTasks[life.state.marketShift.task].name:'Market kariyeri'):'Kontroller'}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat">×</button></div>
       {panel==='chat'?<ChatPanel messages={chatMessages} connected={chatConnected} error={chatError} send={(channel,phrase)=>{
         setChatError(cityChat.current?.sendChat(channel,phrase)?'':'Şehir odasına bağlantı kesildi.');
-      }}/>:panel==='company'?<CompanyPanel company={company} registered={Boolean(character)}/>:panel==='map'?<><Map expanded target={mapTarget}/>{zone==='district'&&<><button className="account-secondary map-travel" onClick={walkToSite}>{buildJob?'Şantiye hedefine yürü':'Şantiyeye yürü'}</button><button className="account-secondary map-travel" onClick={walkToOffice}>Ofise yürü</button></>}</>:(panel==='shop'||panel==='bank'||panel==='work'||panel==='courier'||panel==='barber'||panel==='construction'||panel==='office'||(panel==='bag'&&character))?<LifePanel life={life} view={panel} registered={Boolean(character)} onWork={()=>setPanel('work')} onCourier={()=>setPanel('courier')} canWalk={zone==='district'} arrived={arrived} onRoute={walkToAddress} riding={riding} onToggleBike={toggleBike} nearDepot={nearDepot} nearStage={nearStage} onSiteRoute={walkToSite}/>:panel==='bag'?<ul><li>Kimlik kartı</li><li>Akıllı telefon</li></ul>:<ul><li>WASD, yön tuşları veya D-pad ile yürü.</li>{pagesPreview&&<li>Bu önizlemede mahalleyi gezebilir ve dükkânlara girebilirsin. Hesap ve meslekler yerel oyun sunucusunu gerektirir.</li>}<li>Varış noktasına tıkla veya dokun.</li><li>E tuşu veya etkileşim düğmesiyle dükkânlara gir ve çık.</li><li>Shift veya Koş düğmesiyle koş.</li><li>Tekerlek, iki parmak veya + / − ile yakınlaştır.</li><li>R veya ↻ ile kamerayı döndür.</li></ul>}</>}
+      }}/>:panel==='company'?<CompanyPanel company={company} registered={Boolean(character)}/>:panel==='map'?<><Map expanded target={mapTarget}/>{zone==='district'&&<>{character&&<button className="account-secondary map-travel" onClick={()=>{controls.current.navigate=starterLodging;setPanel(null);}}>Geçici konaklamaya yürü</button>}<button className="account-secondary map-travel" onClick={()=>{controls.current.navigate=portals.ihlamur.outside;setPanel(null);}}>Ihlamur bağlantısına yürü</button><button className="account-secondary map-travel" onClick={walkToSite}>{buildJob?'Şantiye hedefine yürü':'Şantiyeye yürü'}</button><button className="account-secondary map-travel" onClick={walkToOffice}>Ofise yürü</button></>}</>:(panel==='shop'||panel==='bank'||panel==='work'||panel==='courier'||panel==='barber'||panel==='construction'||panel==='office'||(panel==='bag'&&character))?<LifePanel life={life} view={panel} registered={Boolean(character)} onWork={()=>setPanel('work')} onCourier={()=>setPanel('courier')} canWalk={zone==='district'} arrived={arrived} onRoute={walkToAddress} riding={riding} onToggleBike={toggleBike} nearDepot={nearDepot} nearStage={nearStage} onSiteRoute={walkToSite}/>:panel==='bag'?<ul><li>Kimlik kartı</li><li>Akıllı telefon</li></ul>:<ul><li>WASD, yön tuşları veya D-pad ile yürü.</li>{pagesPreview&&<li>Bu önizlemede mahalleyi gezebilir ve dükkânlara girebilirsin. Hesap ve meslekler yerel oyun sunucusunu gerektirir.</li>}<li>Varış noktasına tıkla veya dokun.</li><li>E tuşu veya etkileşim düğmesiyle dükkânlara gir ve çık.</li><li>Shift veya Koş düğmesiyle koş.</li><li>Tekerlek, iki parmak veya + / − ile yakınlaştır.</li><li>R veya ↻ ile kamerayı döndür.</li></ul>}</>}
     </dialog>
   </main>;
 }

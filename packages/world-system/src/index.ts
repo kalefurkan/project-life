@@ -25,17 +25,21 @@ export const officeFurniture:Rect[]=[
   ...[-3,0,3].map(x=>({x,z:-1.4,w:1.85,d:1.15})),
   ...[-3,0,3].map(x=>({x,z:1.5,w:2,d:.92})),
 ];
-export const edges: Record<Zone,Point> = {district:{x:23,z:19},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6}};
+export const edges: Record<Zone,Point> = {district:{x:23,z:19},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},ihlamur:{x:7,z:6}};
 export const solid: Record<Zone,Rect[]> = {
   district:[...buildings,...trees.map(tree=>({...tree,w:.65,d:.65})),fountain],
-  market:shelves,barber:barberFurniture,office:officeFurniture,
+  ihlamur:[{x:0,z:-4,w:10,d:2},{x:-4,z:-.5,w:1.5,d:1.5}],
+  market:shelves,barber:barberFurniture,office:officeFurniture,lodging:[{x:-1.9,z:-1.8,w:1.4,d:2.2},{x:2,z:-2,w:1.5,d:.8}],
 };
+export const starterLodging = {x:-15,z:17.8};
 export const spawn = {x:-4,z:1};
 export const doors = {district:{x:-11,z:-6.5},market:{x:0,z:4.15},barberDistrict:{x:0,z:-7.9},barber:{x:0,z:3.17}};
 export const marketSpawn = {x:0,z:3.3};
 export const portals = {
   market:{outside:doors.district,inside:doors.market,spawn:marketSpawn},
   barber:{outside:doors.barberDistrict,inside:doors.barber,spawn:{x:0,z:2.4}},
+  ihlamur:{outside:{x:4,z:17.3},inside:{x:0,z:5},spawn:{x:0,z:4}},
+  lodging:{outside:starterLodging,inside:{x:0,z:2.9},spawn:{x:0,z:2.4}},
   office:{outside:{x:16,z:5.45},inside:{x:0,z:4.9},spawn:{x:0,z:4.1}},
 };
 export const patrols: Point[][] = [
@@ -48,7 +52,7 @@ export const patrols: Point[][] = [
 export const courierDestinations = [
   {id:'park',name:'Çınar Parkı girişi',point:{x:-3,z:7}},
   {id:'office',name:'Ofis teslimat noktası',point:{x:16,z:6}},
-  {id:'home',name:'Apartman önü',point:{x:-15,z:17.8}},
+  {id:'home',name:'Apartman önü',point:starterLodging},
 ] as const;
 export const courierArrivalRadius = 1.35;
 

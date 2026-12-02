@@ -9,7 +9,7 @@ import {issueTicket} from './tickets.ts';
 
 type Row = PresenceState & {budget:number; elapsed:number};
 type Claim = {zone:Zone; x:number; z:number; sequence:number};
-const zones:Zone[]=['district','market','barber','office'];
+const zones:Zone[]=['district','market','barber','office','lodging','ihlamur'];
 const portalNames=Object.keys(portals) as PortalName[];
 const number={type:'number',minimum:-100,maximum:100};
 const sequence={type:'integer',minimum:1,maximum:9_007_199_254_740_991};
@@ -96,10 +96,10 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
     if(limited(user.id)) return reply.header('Retry-After','1').code(429).send({code:'TRY_LATER'});
-    const {rows:[character]}=await db.query<{id:string;name:string;outfit:string}>(
-      'SELECT id,name,outfit FROM characters WHERE user_id=$1',[user.id]);
+    const {rows:[character]}=await db.query<{id:string;name:string;outfit:string;customization:Record<string,string>}>(
+      'SELECT id,name,outfit,customization FROM characters WHERE user_id=$1',[user.id]);
     if(!character) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
-    const ticket=issueTicket({characterId:character.id,name:character.name,outfit:character.outfit});
+    const ticket=issueTicket({characterId:character.id,name:character.name,outfit:character.outfit,customization:Object.fromEntries(Object.entries(character.customization).filter(([key])=>key!=='background'&&key!=='hometown'))});
     if(!ticket) return reply.header('Retry-After','5').code(429).send({code:'TRY_LATER'});
     return {ticket};
   });

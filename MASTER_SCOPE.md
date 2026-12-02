@@ -11,7 +11,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 3 | Teknik gereksinimler | Kısmi | PWA manifesti/kurulumu, iOS/Android ikonları ve çevrimdışı misafir dünyası uygulandı; Capacitor paketleme, gerçek cihaz doğrulaması ve üretim altyapısı açık. |
 | 4 | Dosya mimarisi | Kısmi | Henüz uygulanmayan sistemlerin modüllerini geliştikçe ekle. |
 | 5 | Ana oyun döngüsü | Kısmi | Eğitim, mülk, toplum ve kamuyu karakter döngüsüne bağla. |
-| 6 | Karakter ve yaş | Kısmi | Karakter seçeneklerini ve yaşa bağlı kuralları tamamla. |
+| 6 | Karakter ve yaş | Var | Karakter seçenekleri, iki başlangıç bölgesi, başlangıç koşulları ve mevcut işler için yaş sınırları. Siyaset, ileri görevler ve emeklilik kendi içerik aşamalarına bağlı. |
 | 7 | İhtiyaçlar | Kısmi | Kalan ihtiyaçlar ve bunların zaman, eylem ve sonuç ilişkileri. |
 | 8 | Beceriler | Kısmi | Meslek XP’sinin ötesinde ortak beceri modeli. |
 | 9 | Eğitim | Açık | Eğitim yolları, yeterlilik ve iş erişimi. |
@@ -59,6 +59,6 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 
 ## Bir sonraki uygulama dilimi
 
-Öncelik §§1–5: §3 platform ve yayın boşlukları, §4 sistem sınırları ve §1/§5 oyun döngüsü bağımlılıkları giderilecek. §6 karakter oluşturma seçenekleri ilk beş başlığın kabulü sonrasında ele alınır. Arkadaşlık ve engelleme Faz 4 kapsamında açık. Şirket şubeleri §13 kapsamında açık kalır. Gayrimenkul ve diğer büyük fazlar [ROADMAP.md](ROADMAP.md) üzerinden takip edilir.
+Öncelik §6’dan başlayarak oyun içeriğini bölüm sırasıyla tamamlamak: önce karakter oluşturma ve yaş, ardından ihtiyaçlar (§7) ve beceriler (§8). Açık altyapı işleri içerik çalışmasından sonra ele alınır.
 
 Her iş için bölüm numarasını, ilgili alt gereksinimleri, uygulama ve test kanıtını kaydet. Açık veya kısmi işler ile doğrulanmamış kabul koşulları kapanmış sayılmaz. Gerçek ödeme, ücretli hizmet, geri döndürülemez işlem ve üretim dağıtımı için ana prompttaki onay kuralı geçerlidir.

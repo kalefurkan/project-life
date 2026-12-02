@@ -1,6 +1,6 @@
 export type Point = {x:number; z:number};
 export type Rect = Point & {w:number; d:number};
-export type Zone = 'district' | 'market' | 'barber' | 'office';
+export type Zone = 'district' | 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur';
 export type Intent = {sequence:number} & (
   {kind:'move'; direction:Point; sprint:boolean} | {kind:'navigate'; goal:Point} | {kind:'interact'}
 );
@@ -11,6 +11,7 @@ export type CharacterProfile = {
   name: string;
   age: number;
   outfit: string;
+  customization?: Record<string,string>;
 };
 export type AccountSession = {
   email: string;
@@ -84,7 +85,7 @@ export type LifeAction = LifeCommand & {requestId:string};
 
 export type PresenceState = {zone:Zone; x:number; z:number; sequence:number};
 export type PresenceReply = PresenceState & {accepted:boolean; reason?:string};
-export type PortalName = 'market' | 'barber' | 'office';
+export type PortalName = 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur';
 
 export type CompanyKind = 'sole' | 'limited';
 export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};

@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {brand,outfits,rules} from '@life/game-config';
+import {ageMilestones,brand,characterChoices,outfits,rules,starterProfile} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
 
 const messages:Record<string,string>={
@@ -144,8 +144,10 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     setError('');
     const data=new FormData(event.currentTarget);
     const path=session?'character':mode;
-    const body:Record<string,string>=session
-      ? {name:String(data.get('name')),outfit}
+    const body=session
+      ? {name:String(data.get('name')),outfit,customization:Object.fromEntries(
+          Object.keys(characterChoices).map(key=>[key,String(data.get(key))])
+        )}
       : {email:String(data.get('email')).trim(),password:String(data.get('password'))};
     try {
       const next=await submitAccount<AccountSession>(path,body);
@@ -187,11 +189,25 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     {session?.character ? <>
       <p className="account-description">{session.email}</p>
       <p><strong>{session.character.name}</strong> · {session.character.age} yaş</p>
+      <p>{[...ageMilestones].reverse().find(stage=>session.character!.age>=stage.min)?.label}</p>
+      <ul>
+        <li>Başlangıç şehri · {session.character.customization?.hometown??'Çınar'}</li>
+        <li>Geçmiş · {session.character.customization?.background??'Mahalle sakini'}</li>
+        <li>{starterProfile.education}</li>
+        <li>{starterProfile.lodging}</li>
+        {starterProfile.items.map(item=><li key={item}>{item}</li>)}
+        <li>Banka hesabı</li>
+      </ul>
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
     </> : <form key={session?'character':mode} onSubmit={submit}>
       {session ? <>
         <p className="account-description">{brand.district} · {rules.startAge} yaş</p>
         <label>Ad ve soyad<input name="name" autoComplete="off" required minLength={3} maxLength={40} placeholder="Deniz Kaya"/></label>
+        <div className="character-options">
+          {Object.entries(characterChoices).map(([key,choice])=><label key={key}>{choice.label}
+            <select name={key}>{choice.options.map(option=><option key={option}>{option}</option>)}</select>
+          </label>)}
+        </div>
         <fieldset>
           <legend>Başlangıç kıyafeti</legend>
           <div className="outfits">{outfits.map(option=><label key={option.id}>

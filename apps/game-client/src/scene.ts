@@ -3,11 +3,11 @@ import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine'
 import {buildings, doors, patrols, portals, spawn} from '@life/world-system';
 import {brand,outfits,rules,strideSpeed} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
-import {barbershop, cargoCrate, district, market, motorcycle, officeInterior, person} from './art';
+import {barbershop, cargoCrate, district, ihlamurSquare, lodgingInterior, market, motorcycle, officeInterior, person} from './art';
 
 import type {Controls, SceneState} from './scene-state';
 
-export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number}) {
+export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number}, look?:Record<string,string>) {
   await initPhysics();
   if(signal.aborted) return;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -29,7 +29,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   sun.castShadow=true;
   scene.add(sun);
   const camera=new T.OrthographicCamera(-15,15,10,-10,.1,160);
-  const outdoor=district(), store=market(), salon=barbershop(), office=officeInterior(), avatar=person(avatarColor);
+  const outdoor=district(), store=market(), salon=barbershop(), office=officeInterior(), lodging=lodgingInterior(), ihlamur=ihlamurSquare(), avatar=person(avatarColor,false,look);
   const bike=motorcycle();
   const crate=cargoCrate();
   crate.position.set(0,1.05,.39);
@@ -62,7 +62,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     for(const remote of remotes?.values()??[]) {
       let view=views.get(remote.id);
       if(!view) {
-        const model=person(outfits.find(item=>item.id===remote.outfit)?.color??outfits[1].color);
+        const model=person(outfits.find(item=>item.id===remote.outfit)?.color??outfits[1].color,false,remote.appearance?JSON.parse(remote.appearance):undefined);
         const label=document.createElement('div');
         label.className='remote-tag';label.textContent=remote.name;host.append(label);
         scene.add(model.group);
@@ -94,12 +94,14 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   courierMarker.rotation.x=-Math.PI/2;
   courierMarker.visible=false;
   marker.rotation.x=-Math.PI/2; marker.visible=false;
-  scene.add(outdoor,store,salon,office,avatar.group,marker,doorMarker,barberDoorMarker,officeDoorMarker,courierMarker);
+  scene.add(outdoor,store,salon,office,lodging,ihlamur,avatar.group,marker,doorMarker,barberDoorMarker,officeDoorMarker,courierMarker);
   let zone:Zone=start?.zone??'district', position=start?{x:start.x,z:start.z}:{...spawn}, route:Point[]=[], visited=false;
   function showZone() {
     store.visible=zone==='market';
     salon.visible=zone==='barber';
     office.visible=zone==='office';
+    lodging.visible=zone==='lodging';
+    ihlamur.visible=zone==='ihlamur';
     outdoor.visible=zone==='district';
   }
   showZone();
@@ -184,6 +186,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(zone!=='district') return distance(position,portals[zone].inside)<=1.5?zone:null;
     if(distance(position,portals.market.outside)<=1.5) return 'market';
     if(distance(position,portals.barber.outside)<=1.5) return 'barber';
+    if(distance(position,portals.ihlamur.outside)<=1.5) return 'ihlamur';
+    if(distance(position,portals.lodging.outside)<=1.5) return 'lodging';
     if(distance(position,portals.office.outside)<=1.5) return 'office';
     return null;
   }

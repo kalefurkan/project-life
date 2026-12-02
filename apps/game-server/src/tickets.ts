@@ -1,6 +1,6 @@
 import {randomBytes} from 'node:crypto';
 
-export type Ticket = {characterId:string; name:string; outfit:string};
+export type Ticket = {characterId:string; name:string; outfit:string; customization?:Record<string,string>};
 const lifetimeMs=30_000, capacity=10_000;
 const open=new Map<string,Ticket&{expires:number}>();
 
@@ -18,5 +18,5 @@ export function consumeTicket(token:unknown):Ticket|undefined {
   if(typeof token!=='string') return undefined;
   const entry=open.get(token);
   open.delete(token);
-  return entry&&entry.expires>Date.now()?{characterId:entry.characterId,name:entry.name,outfit:entry.outfit}:undefined;
+  return entry&&entry.expires>Date.now()?{characterId:entry.characterId,name:entry.name,outfit:entry.outfit,customization:entry.customization}:undefined;
 }

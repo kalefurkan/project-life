@@ -1,3 +1,4 @@
+import {ageSql} from './age.ts';
 import {constructionAction,constructionStatus,hasOpenConstruction} from './construction.ts';
 import {hasOpenOffice,officeAction,officeStatus} from './office.ts';
 import {barberAction,barberStatus,hasOpenHaircut} from './barber.ts';
@@ -9,7 +10,7 @@ import {presenceBus} from './presence-bus.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,marketShelves,marketTasks,officeDocuments,officeTasks,rules,startNeeds} from '@life/game-config';
+import {ageRequirements,bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,marketShelves,marketTasks,officeDocuments,officeTasks,rules,startNeeds} from '@life/game-config';
 import type {LifeAction,LifeState,MarketShift,MarketShiftHistory,MarketTask,OfficeTask} from '@life/shared';
 import {transaction} from './transaction.ts';
 
@@ -302,6 +303,11 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
           return {status:409,code:'ACTION_CONFLICT'};
         }
         return snapshot(client,id);
+      }
+
+      if(kind==='accept_delivery') {
+        const {rows:[profile]}=await client.query<{age:number}>(`SELECT ${ageSql} AS age FROM characters WHERE id=$1`,[id]);
+        if(!profile||profile.age<ageRequirements.adultWork) return {status:403,code:'TOO_YOUNG'};
       }
 
       const misplaced=await locationGuard(client,id,action);

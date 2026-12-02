@@ -189,16 +189,50 @@ export function market() {
   return g;
 }
 
-export function person(shirt:number,npc=false) {
+export function ihlamurSquare() {
+  const square=new T.Group();
+  box(square,0xb4bea0,0,-.1,0,14.5,.2,12.5);
+  box(square,0xcca476,0,1.45,-4,10,2.9,2);
+  box(square,0x747f65,0,3,-4,10.35,.22,2.3);
+  sign(square,'Ihlamur · İstasyon Meydanı',0,2,-2.97,'#425b4c',4);
+  round(square,0x756249,-4,.65,-.5,.34,1.3,.34);
+  shape(square,ball,0x69895a,-4,1.85,-.5,1.1,1.05,1.1);
+  sign(square,'Çınar bağlantısı',0,1.3,5.35,'#425b4c',2.5);
+  return square;
+}
+
+export function lodgingInterior() {
+  const room=new T.Group();
+  box(room,0xb69b76,0,-.1,0,7.5,.2,7);
+  box(room,0xded3ac,0,1.3,-3.5,7.5,2.6,.18);
+  box(room,0x8e7055,-1.9,.23,-1.8,1.4,.46,2.2);
+  box(room,0x6c8c79,-1.9,.49,-1.8,1.4,.16,2.2);
+  box(room,0xefe0c4,-1.9,.62,-2.55,1,.18,.48);
+  box(room,0x83664d,2,.5,-2,1.5,1,.8);
+  sign(room,'Geçici konaklama',0,1.8,-3.39,'#425b4c',2.8);
+  return room;
+}
+
+export function person(shirt:number,npc=false, look:Record<string,string>={}) {
   const group=new T.Group();
-  const skin=npc?0xbe8967:0xd8a181;
-  const hair=npc?0x543b37:0x383936;
+  const color=(value:string|undefined, colors:Record<string,number>, fallback:number)=>colors[value??'']??fallback;
+  const skin=color(look.skin,{Açık:0xf1c3a4,Buğday:0xd8a181,Esmer:0xa76946,Koyu:0x71452f},npc?0xbe8967:0xd8a181);
+  const hair=color(look.hairColor,{Siyah:0x292321,Kumral:0x71503e,Sarı:0xd6ae58,Bakır:0xa64623},npc?0x543b37:0x383936);
+  const eyes=color(look.eyes,{Kahverengi:0x52352a,Yeşil:0x548740,Mavi:0x408bba,Ela:0x997137},0x352c29);
+  const width=look.build==='İnce'?.9:look.build==='Geniş'?1.12:1;
+  group.scale.set(width,look.height==='Kısa'?.92:look.height==='Uzun'?1.08:1,width);
   const torso=new T.Group(); group.add(torso);
   const ellipsoid=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,ball,c,x,y,z,w,h,d);
   ellipsoid(torso,shirt,0,1.03,0,.3,.39,.185);
-  ellipsoid(torso,skin,0,1.52,.015,.204,.245,.187);
-  ellipsoid(torso,hair,0,1.66,-.037,.213,.159,.18);
-  for(const x of [-.071,.071]) ellipsoid(torso,0x352c29,x,1.548,.18,.022,.022,.017);
+  if(look.face==='Köşeli') box(torso,skin,0,1.52,.015,.36,.39,.33);
+  else ellipsoid(torso,skin,0,1.52,.015,look.face==='Yuvarlak'?.22:.204,look.face==='Yuvarlak'?.215:.245,.187);
+  if(look.hair!=='Tıraşlı') ellipsoid(torso,hair,0,1.66,-.037,.213,.159,.18);
+  if(look.hair==='Topuz') ellipsoid(torso,hair,0,1.74,-.18,.11,.11,.1);
+  if(look.hair==='Dalgalı') for(const x of [-.16,0,.16]) ellipsoid(torso,hair,x,1.71,.06,.105,.09,.12);
+  for(const x of [-.071,.071]) {
+    ellipsoid(torso,eyes,x,1.548,.19,.022,.022,.017);
+    if(look.appearance==='Belirgin') box(torso,hair,x,1.592,.19,.065,.014,.02);
+  }
   ellipsoid(torso,skin,0,1.499,.191,.029,.034,.026);
   const helmet=ellipsoid(torso,0x35534d,0,1.64,-.01,.226,.192,.21);
   const visor=ellipsoid(torso,0xabc5b7,0,1.6,.158,.164,.065,.066);

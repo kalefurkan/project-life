@@ -282,3 +282,17 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Doğrulama: TypeScript ve Pages üretim derlemesi geçti; Vitest 33/33. Masaüstü/mobil Playwright toplam 18/20 ilk koşuda geçti. Şirket vardiyası ve şantiye mobil testleri ayrı tekrar koşusunda 2/2 geçti; tam E2E tek koşuda yeşil olmadı, muhtemel mobil zamanlama kararsızlığı açık gözlem olarak kalıyor.
 - iOS Safari kurulumu için “Paylaş → Ana Ekrana Ekle” yönergesi, `beforeinstallprompt` destekleyen tarayıcılarda uygulama yükleme düğmesi eklendi.
 - Android/iOS paketlemesi ve fiziksel cihaz kurulumu bu işin kapsamı dışında, hâlâ §3’te açık.
+
+## §6 — Karakter oluşturma başlangıcı
+
+- Özelleştirme alanları seçim formuna eklendi. Sunucu seçenekleri doğruluyor ve PostgreSQL’de karakterle saklıyor. Başlangıç şehri mevcut Çınar dünyasıyla sınırlı.
+- 3B görünüm eşlemesi, başlangıç koşullarının eksikleri ve yaş kapıları açık. Sonraki içerik bölümü §7, §6’nın kabulünden sonra başlar.
+- Yerel 3B avatar ten, saç, yüz, göz, boy, vücut ve görünüm seçimlerini gösteriyor. Hesap paneli yaş aşamasını ve başlangıç koşullarını, harita ise geçici konaklama rotasını gösteriyor. Motosikletli kurye işe alımı sunucuda 18 yaşla sınırlandı. Açık teslimatlar tamamlanabilir.
+- Geçici konaklama için girilip çıkılabilen, konumu sunucu tarafından saklanan bir oda eklendi. Çok oyunculu odada avatar görünümü diğer oyunculara aktarılıyor. Başlangıç şehri Çınar ile sınırlı. İleri yaş aşamalarının sonraki içerik sistemlerine bağlanması açık.
+
+## §6 — Başlangıç şehri ve yaş kuralları
+
+- Çınar ve Ihlamur seçilebilir. Ihlamur, ayrı bir istasyon meydanı ve Çınar’a çift yönlü geçiş sunar. Karakterin başlangıç konumu sunucuda kaydedilir.
+- Para, ihtiyaçlar ve banka hesabı karakter oluşturma işleminin parçası olarak hazırlanır. Geçici konaklama, temel eğitim, geçmiş, kimlik ve telefon profil veya oyun arayüzünde görünür.
+- 016 ve 017 yerel geliştirme ile test veritabanına uygulandı. Vitest 33/33 geçti. Hesap testi görünüm doğrulamasını ve Ihlamur başlangıç konumunu, kurye testi 16 yaş engelini ve yetişkin teslimatını kapsıyor.
+- Siyaset ve ileri kariyer görevleri ilgili içerik başlıklarında, emeklilik ve nesil devamı ana promptun öngördüğü sonraki aşamada ele alınır.

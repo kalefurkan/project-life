@@ -12,6 +12,37 @@ export const brand = {
 export const rules = {startAge:16, startCash:250, walkSpeed:5, runSpeed:8, minutesPerDay:120};
 export const tr = {objective:'Mahalleye alış', visit:'Mahalle marketini bul ve içeri gir.', done:'Market ziyaretini tamamladın.', interact:'Etkileşim', map:'Mahalle haritası'};
 
+export const ageRequirements = {
+  adultWork:18,
+  companyOwnership:18,
+  politicalParticipation:18,
+  seniorManagement:25,
+  seniorSpecialist:40,
+  retirement:60,
+} as const;
+
+export const ageMilestones = [
+  {min:16,label:'Eğitim ve çıraklık'},
+  {min:ageRequirements.adultWork,label:'Yetişkin kariyerleri'},
+  {min:ageRequirements.seniorManagement,label:'Üst düzey yönetim'},
+  {min:ageRequirements.seniorSpecialist,label:'Kıdemli uzmanlık'},
+  {min:ageRequirements.retirement,label:'Emeklilik dönemi'},
+] as const;
+export const starterProfile = {education:'Temel eğitim', lodging:'Çınar Apartmanı · geçici konaklama', items:['Akıllı telefon','Kimlik kartı']} as const;
+
+export const characterChoices = {
+  appearance: {label:'Görünüm', options:['Yumuşak','Belirgin']},
+  skin: {label:'Ten rengi', options:['Açık','Buğday','Esmer','Koyu']},
+  hair: {label:'Saç modeli', options:['Kısa','Dalgalı','Topuz','Tıraşlı']},
+  hairColor: {label:'Saç rengi', options:['Siyah','Kumral','Sarı','Bakır']},
+  face: {label:'Yüz şekli', options:['Oval','Yuvarlak','Köşeli']},
+  eyes: {label:'Göz rengi', options:['Kahverengi','Yeşil','Mavi','Ela']},
+  height: {label:'Boy', options:['Orta','Kısa','Uzun']},
+  build: {label:'Vücut', options:['Orta','İnce','Geniş']},
+  hometown: {label:'Başlangıç şehri', options:['Çınar','Ihlamur']},
+  background: {label:'Karakter geçmişi', options:['Mahalle sakini','Yeni taşınan','Çırak adayı']},
+} as const;
+
 export const outfits = [
   {id:'amber', label:'Kehribar', color:0xe9a653},
   {id:'sage', label:'Adaçayı', color:0x779f8a},
@@ -123,7 +154,7 @@ export const characterAge=(startAge:number,createdAtMs:number,nowMs:number)=>sta
 
 /** Companies: founding, hiring and payroll (all amounts in minor units, i.e. kuruş). */
 export const companyRules={
-  minAge:18,
+  minAge:ageRequirements.companyOwnership,
   kinds:{
     sole:{name:'Şahıs işletmesi',capitalMinor:40_000},
     limited:{name:'Limited şirket',capitalMinor:150_000},

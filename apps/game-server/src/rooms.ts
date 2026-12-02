@@ -14,7 +14,7 @@ import {consumeTicket,type Ticket} from './tickets.ts';
 import {transaction} from './transaction.ts';
 
 export const Player=schema({
-  id:t.string(),name:t.string(),outfit:t.string(),zone:t.string(),x:t.number(),z:t.number(),
+  id:t.string(),name:t.string(),outfit:t.string(),appearance:t.string(),zone:t.string(),x:t.number(),z:t.number(),
 },'Player');
 export type Player=SchemaType<typeof Player>;
 // `.view()`: a character reaches a client only when the room adds it to that client's StateView.
@@ -25,7 +25,7 @@ export type CityState=SchemaType<typeof CityState>;
 Encoder.BUFFER_SIZE=64*1024;
 
 const round=(value:number)=>Math.round(value*100)/100;
-const zones=new Set<string>(['district','market','barber','office']);
+const zones=new Set<string>(['district','market','barber','office','lodging','ihlamur']);
 const portalNames=new Set<string>(Object.keys(portals));
 
 type InputMessage = {seq:number; zone:Zone; sprint:boolean; riding:boolean; ticks:Tick[]};
@@ -115,7 +115,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       ]);
       const mover=new Mover(position.zone,position,Date.now());
       const player=new Player();
-      player.id=id;player.name=ticket.name;player.outfit=ticket.outfit;
+      player.id=id;player.name=ticket.name;player.outfit=ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});
       player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
       this.state.players.set(id,player);
       client.view=new StateView();
