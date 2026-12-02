@@ -232,3 +232,10 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Yaş sınırları yalnızca şirket kurma (18) ve ilan başvurusu (16) için uygulanıyor. 16-17 yaş için meslek ve etkileşim sınırları ayrıca yapılmadı.
 - Tek süreç: arka plan bordrosu süreç içi zamanlayıcıdır. Çok süreç için dağıtık kilit gerekir (satır kilitleri çift ödemeyi zaten engeller).
 - Şirket mesajlaşması, iş sözleşmesi şartları (izin, prim) ve iş ilanı öne çıkarma yok.
+
+## Faz 5 — Şirket vardiyası
+
+- Çalışan, şirket panelinde süreli üç kaydı doğru klasöre göndererek oyun günü başına bir vardiya tamamlar. İlerleme veritabanına yazılır ve panel yeniden açıldığında devam eder.
+- Tamamlanan vardiya sözleşmedeki ücreti bir kez bordroya yazar. Bakiye yetersizse ücret alacak kalır. İşten ayrılma ve çıkarılma tamamlanmış ücretleri silmez.
+- 013 migration, mevcut bordroyu korur ve eski sözleşme kapsamında kesinti sırasında henüz kayda geçmemiş aktif çalışan ücretlerini geçiş gününe kadar bordroya ekler. Bu tarihten sonraki ücretler tamamlanan vardiyaya dayanır.
+- Sonraki şirket dilimi, ürün satışı ve üretimden şirket geliri.

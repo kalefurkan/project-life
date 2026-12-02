@@ -124,9 +124,18 @@ export const companyRules={
   maxSlotsPerListing:5,
   maxPendingApplications:5,
   listingMinAge:16,
-  wage:{minMinor:500,maxMinor:10_000},   // per game day
+  wage:{minMinor:500,maxMinor:10_000},   // per completed shift
   reserveDays:3,                          // the company must be able to pay this many days of wages before it hires
-  maxCatchUpDays:30,
   maxTransferMinor:1_000_000,
   sweepSeconds:30,
 };
+
+export const companyShiftRules={
+  secondsPerStep:4,
+  tasks:[
+    {name:'Eksik ürün bildirimi',folder:'stock'},
+    {name:'Müşteri geri bildirimi',folder:'service'},
+    {name:'Gider makbuzu',folder:'finance'},
+  ],
+  folders:{stock:'Stok',service:'Müşteri hizmetleri',finance:'Muhasebe'},
+} as const;

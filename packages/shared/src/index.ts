@@ -90,6 +90,9 @@ export type CompanyKind = 'sole' | 'limited';
 export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
 export type CompanyState = {
   age:number;
+  shift:{id:string; completedSteps:number; readyAt:string}|null;
+  canStartShift:boolean;
+  lastWage:{amountMinor:number; status:'paid'|'unpaid'}|null;
   employment:{staffId:string; companyName:string; position:string; wageMinor:number; hiredAt:string}|null;
   applications:{id:string; listingId:string; title:string; companyName:string; status:'pending'|'hired'|'rejected'|'withdrawn'; createdAt:string}[];
   listings:CompanyListing[];
@@ -111,5 +114,7 @@ export type CompanyCommand =
   | {kind:'withdraw_application'; applicationId:string}
   | {kind:'decide'; applicationId:string; decision:'hire'|'reject'}
   | {kind:'fire'; staffId:string}
-  | {kind:'quit'};
+  | {kind:'quit'}
+  | {kind:'start_shift'}
+  | {kind:'work_shift'; shiftId:string; step:number; choice:string};
 export type CompanyAction = CompanyCommand & {requestId:string};

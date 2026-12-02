@@ -3,6 +3,11 @@ import {brand,outfits,rules} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
 
 const messages:Record<string,string>={
+  SHIFT_ACTIVE:'Zaten açık bir vardiyan var.',
+  SHIFT_DAY_DONE:'Bugünün ücreti zaten bordroya işlendi.',
+  SHIFT_CHANGED:'Vardiya adımı değişti. Paneli kontrol et.',
+  SHIFT_EARLY:'Kayıt henüz hazır değil.',
+  SHIFT_WRONG_FOLDER:'Bu kayıt için başka bir klasör seç.',
   INVALID_INPUT:'Alanları kontrol edip tekrar dene.',
   INVALID_CREDENTIALS:'E-posta veya parola yanlış.',
   EMAIL_IN_USE:'Bu e-posta zaten kayıtlı. Giriş yapabilirsin.',

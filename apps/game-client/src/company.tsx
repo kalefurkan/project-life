@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {companyRules} from '@life/game-config';
+import {companyRules,companyShiftRules} from '@life/game-config';
 import type {CompanyCommand,CompanyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {formatBalance} from './life';
@@ -65,13 +65,14 @@ function Jobs({company,state}:{company:Company;state:CompanyState}) {
   const applied=new Set(state.applications.map(item=>item.listingId));
   return <>
     {state.employment&&<section className="company-card" aria-label="Mevcut iş">
-      <div><strong>{state.employment.position}</strong><small>{state.employment.companyName} · {money(state.employment.wageMinor)} / oyun günü</small></div>
+      <div><strong>{state.employment.position}</strong><small>{state.employment.companyName} · {money(state.employment.wageMinor)} / vardiya</small></div>
       <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'quit'})}>İşten ayrıl</button>
     </section>}
+    <ShiftWork company={company} state={state}/>
     <h3>Açık ilanlar</h3>
     {state.listings.length===0&&<p className="account-description">Şu an açık iş ilanı yok.</p>}
     {state.listings.map(item=><div className="product-row" key={item.id}>
-      <div><strong>{item.title}</strong><small>{item.companyName} · {money(item.wageMinor)} / oyun günü · {item.slotsLeft} kontenjan</small></div>
+      <div><strong>{item.title}</strong><small>{item.companyName} · {money(item.wageMinor)} / vardiya · {item.slotsLeft} kontenjan</small></div>
       <button className="account-primary" disabled={busy||applied.has(item.id)||state.age<item.minAge}
         aria-label={`${item.title} ilanına başvur`} onClick={()=>act({kind:'apply',listingId:item.id})}>
         {pending.has(item.id)?'Başvuruldu':applied.has(item.id)?'Sonuçlandı':'Başvur'}</button>
@@ -82,6 +83,40 @@ function Jobs({company,state}:{company:Company;state:CompanyState}) {
         {item.status==='pending'&&<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'withdraw_application',applicationId:item.id})}>Geri çek</button>}
       </div>)}</>}
   </>;
+}
+
+function ShiftWork({company,state}:{company:Company;state:CompanyState}) {
+  const {shift,employment,lastWage}=state;
+  const [now,setNow]=useState(Date.now);
+  useEffect(()=>{
+    if(!shift) return;
+    const timer=window.setInterval(()=>setNow(Date.now()),200);
+    return ()=>window.clearInterval(timer);
+  },[shift?.id]);
+  const task=shift?companyShiftRules.tasks[shift.completedSteps]:null;
+  const seconds=shift?Math.max(0,Math.ceil((Date.parse(shift.readyAt)-now)/1000)):0;
+  if(!employment&&!lastWage) return null;
+  return <section className="shift-task" aria-label="Şirket vardiyası">
+    {shift&&task ? <>
+      <div className="shift-progress">
+        <label htmlFor="company-shift-progress">Tamamlanan kayıtlar <strong>{shift.completedSteps}/{companyShiftRules.tasks.length}</strong></label>
+        <progress id="company-shift-progress" max={companyShiftRules.tasks.length} value={shift.completedSteps}/>
+      </div>
+      <div className="stock-current"><strong>{task.name}</strong></div>
+      <div className="shelf-buttons" aria-label="Kayıt klasörleri">
+        {Object.entries(companyShiftRules.folders).map(([choice,name])=>
+          <button key={choice} className="account-secondary" disabled={company.busy||seconds>0}
+            onClick={()=>company.act({kind:'work_shift',shiftId:shift.id,step:shift.completedSteps,choice})}>{name}</button>)}
+      </div>
+      <small>{seconds>0?`Kayıt hazırlanıyor · ${seconds} sn`:'Kaydı uygun klasöre gönder.'}</small>
+    </>:employment&&<>
+      <p className="account-description">Vardiyada üç kaydı doğru klasöre gönder. Oyun günü başına bir vardiya çalışabilirsin.</p>
+      <button className="account-primary" disabled={company.busy||!state.canStartShift}
+        onClick={()=>company.act({kind:'start_shift'})}>Vardiyaya başla</button>
+      {!state.canStartShift&&<small>Bir sonraki oyun gününde yeni vardiya açılır.</small>}
+    </>}
+    {lastWage&&<p role="status" className="courier-receipt">Son ücret · {money(lastWage.amountMinor)} · {lastWage.status==='paid'?'Ödendi':'Şirketten alacak'}</p>}
+  </section>;
 }
 
 function Found({company,state}:{company:Company;state:CompanyState}) {
@@ -117,7 +152,7 @@ function Manage({company,state}:{company:Company;state:CompanyState}) {
       <span aria-label="Şirket bakiyesi">{money(mine.balanceMinor)}</span>
     </section>
     <dl className="company-figures">
-      <div><dt>Günlük bordro</dt><dd>{money(mine.dailyPayrollMinor)}</dd></div>
+      <div><dt>Tam vardiya bordrosu</dt><dd>{money(mine.dailyPayrollMinor)}</dd></div>
       <div><dt>Gerekli rezerv</dt><dd>{money(mine.reserveMinor)}</dd></div>
       <div><dt>Çekilebilir</dt><dd>{money(mine.withdrawableMinor)}</dd></div>
       <div><dt>Ödenmemiş ücret</dt><dd className={mine.arrearsMinor?'warn':''}>{money(mine.arrearsMinor)}</dd></div>
@@ -133,20 +168,20 @@ function Manage({company,state}:{company:Company;state:CompanyState}) {
     <h3>İş ilanı yayınla</h3>
     <form className="company-form" onSubmit={event=>{event.preventDefault();void act({kind:'post_listing',title,wageMinor,slots:Number(slots)});}}>
       <label>Pozisyon<input value={title} maxLength={40} placeholder="Örn. Kasiyer" onChange={event=>setTitle(event.target.value)}/></label>
-      <label>Günlük ücret (₺)<input value={wage} inputMode="decimal" maxLength={8} placeholder="0,00" onChange={event=>setWage(event.target.value)}/></label>
+      <label>Vardiya ücreti (₺)<input value={wage} inputMode="decimal" maxLength={8} placeholder="0,00" onChange={event=>setWage(event.target.value)}/></label>
       <label>Kontenjan<input value={slots} inputMode="numeric" maxLength={1} onChange={event=>setSlots(event.target.value)}/></label>
       <button className="account-primary" disabled={busy||title.trim().length<3||wageMinor<companyRules.wage.minMinor||wageMinor>companyRules.wage.maxMinor||!/^[1-5]$/.test(slots)}>İlanı yayınla</button>
-      <p className="account-description">Ücret {money(companyRules.wage.minMinor)} ile {money(companyRules.wage.maxMinor)} arasında olmalı. İşe alırken şirket hesabında {companyRules.reserveDays} günlük ücret rezervi bulunmalı.</p>
+      <p className="account-description">Ücret {money(companyRules.wage.minMinor)} ile {money(companyRules.wage.maxMinor)} arasında olmalı. İşe alırken şirket hesabında {companyRules.reserveDays} vardiyalık ücret rezervi bulunmalı.</p>
     </form>
     {mine.listings.map(item=><div className="product-row" key={item.id}>
-      <div><strong>{item.title}</strong><small>{money(item.wageMinor)} / gün · {item.filled}/{item.slots} dolu · {item.status==='open'?'Açık':'Kapalı'}</small></div>
+      <div><strong>{item.title}</strong><small>{money(item.wageMinor)} / vardiya · {item.filled}/{item.slots} dolu · {item.status==='open'?'Açık':'Kapalı'}</small></div>
       {item.status==='open'&&<button className="account-secondary" disabled={busy} aria-label={`${item.title} ilanını kapat`} onClick={()=>act({kind:'close_listing',listingId:item.id})}>Kapat</button>}
     </div>)}
 
     <h3>Başvurular</h3>
     {mine.applicants.length===0&&<p className="account-description">Bekleyen başvuru yok.</p>}
     {mine.applicants.map(item=><div className="product-row" key={item.id}>
-      <div><strong>{item.name}</strong><small>{item.title} · {item.age} yaş · {money(item.wageMinor)} / gün</small></div>
+      <div><strong>{item.name}</strong><small>{item.title} · {item.age} yaş · {money(item.wageMinor)} / vardiya</small></div>
       <div className="company-buttons">
         <button className="account-primary" disabled={busy} aria-label={`${item.name} adayını işe al`} onClick={()=>act({kind:'decide',applicationId:item.id,decision:'hire'})}>İşe al</button>
         <button className="account-secondary" disabled={busy} aria-label={`${item.name} adayını reddet`} onClick={()=>act({kind:'decide',applicationId:item.id,decision:'reject'})}>Reddet</button>
@@ -156,7 +191,7 @@ function Manage({company,state}:{company:Company;state:CompanyState}) {
     <h3>Çalışanlar</h3>
     {mine.staff.length===0&&<p className="account-description">Henüz çalışanın yok.</p>}
     {mine.staff.map(item=><div className="product-row" key={item.id}>
-      <div><strong>{item.name}</strong><small>{item.position} · {money(item.wageMinor)} / gün</small></div>
+      <div><strong>{item.name}</strong><small>{item.position} · {money(item.wageMinor)} / vardiya</small></div>
       <button className="account-secondary" disabled={busy} aria-label={`${item.name} çalışanını işten çıkar`} onClick={()=>act({kind:'fire',staffId:item.id})}>İşten çıkar</button>
     </div>)}
 

@@ -56,7 +56,7 @@ test('an owner founds a company and hires an applicant through the panels',async
     // A listing is published and appears for job seekers.
     await openPanel(page);
     await dialog.getByLabel('Pozisyon').fill('Kasiyer');
-    await dialog.getByLabel('Günlük ücret (₺)').fill('50');
+    await dialog.getByLabel('Vardiya ücreti (₺)').fill('50');
     await dialog.getByRole('button',{name:'İlanı yayınla'}).click();
     await expect(dialog.locator('.product-row',{hasText:'Kasiyer'}).first()).toContainText('0/1 dolu');
     await page.screenshot({path:info.outputPath('company-owner.png')});
@@ -64,7 +64,7 @@ test('an owner founds a company and hires an applicant through the panels',async
 
     await openPanel(applicant);
     const row=applicant.getByRole('dialog').locator('.product-row',{hasText:market});
-    await expect(row).toContainText('₺ 50 / oyun günü');
+    await expect(row).toContainText('₺ 50 / vardiya');
     await row.getByRole('button',{name:'Kasiyer ilanına başvur'}).click();
     await expect(row.getByRole('button',{name:'Kasiyer ilanına başvur'})).toHaveText('Başvuruldu');
     await closePanel(applicant);
@@ -75,13 +75,20 @@ test('an owner founds a company and hires an applicant through the panels',async
     await expect(candidate).toContainText('16 yaş');
     await candidate.getByRole('button',{name:'Efe Demir adayını işe al'}).click();
     await expect(dialog.getByText('Bekleyen başvuru yok.')).toBeVisible();
-    await expect(dialog.locator('.product-row',{hasText:'Efe Demir'})).toContainText('Kasiyer · ₺ 50 / gün');
+    await expect(dialog.locator('.product-row',{hasText:'Efe Demir'})).toContainText('Kasiyer · ₺ 50 / vardiya');
     await expect(dialog.getByRole('definition').filter({hasText:'₺ 50'}).first()).toBeVisible();
     await page.screenshot({path:info.outputPath('company-hired.png')});
 
     // The new employee sees the job, and the company stops paying when the owner lets them go.
     await openPanel(applicant);
     await expect(applicant.getByRole('region',{name:'Mevcut iş'})).toContainText('Kasiyer');
+    const shift=applicant.getByRole('region',{name:'Şirket vardiyası'});
+    await shift.getByRole('button',{name:'Vardiyaya başla'}).click();
+    for(const folder of ['Stok','Müşteri hizmetleri','Muhasebe']) {
+      await shift.getByRole('button',{name:folder,exact:true}).click({timeout:10000});
+    }
+    await expect(shift.getByRole('status')).toContainText('₺ 50 · Ödendi');
+    await expect(applicant.getByLabel('300 oyun parası')).toBeVisible();
     await closePanel(applicant);
     await dialog.getByRole('button',{name:'Efe Demir çalışanını işten çıkar'}).click();
     await expect(dialog.getByText('Henüz çalışanın yok.')).toBeVisible();

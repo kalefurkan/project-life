@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {companyRules,gameDayIndex} from '@life/game-config';
+import {companyRules,companyShiftRules,gameDayIndex} from '@life/game-config';
 import type {CompanyAction,CompanyKind,CompanyListing,CompanyState} from '@life/shared';
 import {ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
@@ -36,6 +36,9 @@ const actionSchema={oneOf:[
   action('decide',{applicationId:requestId,decision:{enum:['hire','reject']}}),
   action('fire',{staffId:requestId}),
   action('quit'),
+  action('start_shift'),
+  action('work_shift',{shiftId:requestId,step:{type:'integer',minimum:0,maximum:companyShiftRules.tasks.length-1},
+    choice:{enum:Object.keys(companyShiftRules.folders)}}),
 ]};
 
 const clean=(value:string)=>value.normalize('NFC').trim().replace(/ +/g,' ');
@@ -66,33 +69,23 @@ async function money(client:PoolClient,company:Pick<Company,'id'|'balanceMinor'>
   return {dailyPayrollMinor,arrearsMinor,reserveMinor,withdrawableMinor:Math.max(0,company.balanceMinor-reserveMinor)};
 }
 
-/**
- * Creates the wage rows that fell due since the last run and pays what the company can afford, oldest first.
- * Whatever it cannot pay stays as arrears and is settled as soon as the company has money again.
- * The caller holds the company row lock.
- */
-export async function settlePayroll(client:PoolClient,company:Company,now:number) {
-  const today=gameDayIndex(now);
-  const {rows:staff}=await client.query<{id:string;characterId:string;wage:number;last:string}>(
-    `SELECT id,character_id AS "characterId",wage_minor AS wage,last_paid_day AS last FROM company_staff
-     WHERE company_id=$1 AND ended_at IS NULL ORDER BY id`,[company.id]);
-  for(const member of staff) {
-    const last=Number(member.last);
-    for(let day=Math.max(last+1,today-companyRules.maxCatchUpDays+1);day<=today;day++) {
-      await client.query(
-        `INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status) VALUES ($1,$2,$3,$4,$5,'unpaid')
-         ON CONFLICT (staff_id,day) DO NOTHING`,[member.id,company.id,member.characterId,day,member.wage]);
-    }
-    if(today>last) await client.query('UPDATE company_staff SET last_paid_day=$2 WHERE id=$1',[member.id,today]);
-  }
+/** Pays earned wages oldest first while the caller holds the company row lock. */
+export async function settlePayroll(client:PoolClient,company:Company) {
   const {rows:due}=await client.query<{id:string;characterId:string;amount:number}>(
     `SELECT id,character_id AS "characterId",amount_minor AS amount FROM payroll_records
      WHERE company_id=$1 AND status='unpaid' ORDER BY day,id`,[company.id]);
   // Wallets are locked in a fixed order so that two companies paying the same person cannot deadlock.
-  for(const id of [...new Set(due.map(record=>record.characterId))].sort()) await lockState(client,id);
+  const wallets=new Map<string,number>();
+  for(const id of [...new Set(due.map(record=>record.characterId))].sort()) {
+    const state=await lockState(client,id);
+    wallets.set(id,state.balanceMinor+state.bankBalanceMinor);
+  }
   let balance=company.balanceMinor, paid=0;
   for(const record of due) {
     if(balance<record.amount) break;
+    const wallet=wallets.get(record.characterId)!;
+    if(wallet+record.amount>2_000_000_000) continue;
+    wallets.set(record.characterId,wallet+record.amount);
     const transferId=await transfer(client,'wallet:'+record.characterId,company.accountId,record.amount,'payroll');
     await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[record.characterId,record.amount]);
     await client.query("UPDATE payroll_records SET status='paid',transfer_id=$2,paid_at=clock_timestamp() WHERE id=$1",[record.id,transferId]);
@@ -104,17 +97,16 @@ export async function settlePayroll(client:PoolClient,company:Company,now:number
 }
 
 /** Background pass: every company with employees or arrears is settled, even when nobody is online. */
-export async function payrollSweep(db:Pool,now=Date.now(),only?:string[]) {
+export async function payrollSweep(db:Pool,only?:string[]) {
   const {rows}=await db.query<{id:string}>(
     `SELECT DISTINCT c.id FROM companies c WHERE c.closed_at IS NULL AND (
-       EXISTS(SELECT 1 FROM company_staff s WHERE s.company_id=c.id AND s.ended_at IS NULL)
-       OR EXISTS(SELECT 1 FROM payroll_records p WHERE p.company_id=c.id AND p.status='unpaid'))
+       EXISTS(SELECT 1 FROM payroll_records p WHERE p.company_id=c.id AND p.status='unpaid'))
        AND ($1::uuid[] IS NULL OR c.id = ANY($1::uuid[]))`,[only??null]);
   let paid=0;
   for(const {id} of rows) {
     paid+=await transaction(db,async client=>{
       const company=await lockCompany(client,'id',id);
-      return company?settlePayroll(client,company,now):0;
+      return company?settlePayroll(client,company):0;
     });
   }
   return paid;
@@ -153,13 +145,72 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
     mine={id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
       listings:own,applicants,staff,payroll};
   }
-  void now;
-  return {age:me.age,employment:employment??null,applications,listings,company:mine};
+  const staffId=employment?.staffId??null;
+  const shift=staffId?await openShift(client,staffId):undefined;
+  const {rows:[wage]}=await client.query<NonNullable<CompanyState['lastWage']>>(
+    `SELECT amount_minor AS "amountMinor",status FROM payroll_records
+     WHERE character_id=$1 ORDER BY day DESC,created_at DESC,id DESC LIMIT 1`,[characterId]);
+  return {age:me.age,employment:employment??null,applications,listings,company:mine,
+    shift:shift?{id:shift.id,completedSteps:shift.completedSteps,readyAt:shift.readyAt}:null,
+    canStartShift:Boolean(staffId&&!shift&&await dayAvailable(client,staffId,gameDayIndex(now))),lastWage:wage??null};
+}
+
+async function openShift(client:PoolClient,staffId:string) {
+  const {rows:[shift]}=await client.query<NonNullable<CompanyState['shift']>&{day:string; ready:boolean}>(
+    `SELECT id,day,completed_steps AS "completedSteps",ready_at AS "readyAt",ready_at<=clock_timestamp() AS ready
+     FROM company_shifts WHERE staff_id=$1 AND payroll_id IS NULL`,[staffId]);
+  return shift;
+}
+
+async function dayAvailable(client:PoolClient,staffId:string,day:number) {
+  const {rowCount}=await client.query('SELECT 1 FROM payroll_records WHERE staff_id=$1 AND day=$2',[staffId,day]);
+  return !rowCount;
+}
+
+async function workShift(client:PoolClient,characterId:string,body:Extract<CompanyAction,{kind:'start_shift'|'work_shift'}>,now:number) {
+  const {rows:[job]}=await client.query<{companyId:string}>(
+    'SELECT company_id AS "companyId" FROM company_staff WHERE character_id=$1 AND ended_at IS NULL',[characterId]);
+  if(!job) throw reject('NOT_EMPLOYED');
+  const company=await lockCompany(client,'id',job.companyId);
+  if(!company) throw reject('COMPANY_REQUIRED');
+  const {rows:[staff]}=await client.query<{id:string;wage:number}>(
+    'SELECT id,wage_minor AS wage FROM company_staff WHERE character_id=$1 AND company_id=$2 AND ended_at IS NULL',
+    [characterId,company.id]);
+  if(!staff) throw reject('NOT_EMPLOYED');
+
+  const shift=await openShift(client,staff.id);
+  const seconds=companyShiftRules.secondsPerStep;
+  if(body.kind==='start_shift') {
+    if(shift) throw reject('SHIFT_ACTIVE');
+    const day=gameDayIndex(now);
+    if(!await dayAvailable(client,staff.id,day)) throw reject('SHIFT_DAY_DONE');
+    await client.query(
+      "INSERT INTO company_shifts(staff_id,day,ready_at) VALUES ($1,$2,clock_timestamp()+$3 * interval '1 second')",
+      [staff.id,day,seconds]);
+    return;
+  }
+  if(!shift||shift.id!==body.shiftId||shift.completedSteps!==body.step) throw reject('SHIFT_CHANGED');
+  if(!shift.ready) throw reject('SHIFT_EARLY');
+  if(companyShiftRules.tasks[body.step].folder!==body.choice) throw reject('SHIFT_WRONG_FOLDER');
+  if(body.step+1<companyShiftRules.tasks.length) {
+    await client.query(
+      "UPDATE company_shifts SET completed_steps=completed_steps+1,ready_at=clock_timestamp()+$2 * interval '1 second' WHERE id=$1",
+      [shift.id,seconds]);
+    return;
+  }
+  const {rows:[wage]}=await client.query<{id:string}>(
+    `INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status)
+     VALUES ($1,$2,$3,$4,$5,'unpaid') RETURNING id`,[staff.id,company.id,characterId,shift.day,staff.wage]);
+  await client.query('UPDATE company_shifts SET completed_steps=completed_steps+1,payroll_id=$2 WHERE id=$1',[shift.id,wage.id]);
+  await settlePayroll(client,company);
+
 }
 
 async function perform(client:PoolClient,character:{id:string;name:string;age:number},body:CompanyAction,now:number):Promise<void> {
   const id=character.id;
   switch(body.kind) {
+    case 'start_shift': case 'work_shift':
+      return workShift(client,id,body,now);
     case 'found': {
       const name=clean(body.name);
       if(!validName(name)) throw reject('INVALID_NAME',400);
@@ -188,10 +239,10 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
         await transfer(client,company.accountId,'wallet:'+id,body.amountMinor,'company_funding');
         await client.query('UPDATE life_state SET balance_minor=balance_minor-$2 WHERE character_id=$1',[id,body.amountMinor]);
         await client.query('UPDATE companies SET balance_minor=balance_minor+$2 WHERE id=$1',[company.id,body.amountMinor]);
-        await settlePayroll(client,{...company,balanceMinor:company.balanceMinor+body.amountMinor},now);   // arrears first
+        await settlePayroll(client,{...company,balanceMinor:company.balanceMinor+body.amountMinor});   // arrears first
         return;
       }
-      await settlePayroll(client,company,now);
+      await settlePayroll(client,company);
       const funds=await money(client,company);
       if(body.amountMinor>funds.withdrawableMinor) throw reject('RESERVE_REQUIRED');
       await transfer(client,'wallet:'+id,company.accountId,body.amountMinor,'company_withdrawal');
@@ -254,7 +305,7 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
       if((await client.query('SELECT 1 FROM companies WHERE owner_id=$1 AND closed_at IS NULL',[application.characterId])).rowCount) throw reject('APPLICANT_IS_OWNER');
       const {rows:[count]}=await client.query<{count:string}>('SELECT count(*) FROM company_staff WHERE company_id=$1 AND ended_at IS NULL',[company.id]);
       if(Number(count.count)>=companyRules.maxStaff) throw reject('STAFF_LIMIT');
-      await settlePayroll(client,company,now);
+      await settlePayroll(client,company);
       const funds=await money(client,company);
       // Guarantee: wages for the first days must already be in the company account.
       if(company.balanceMinor<funds.reserveMinor+companyRules.reserveDays*application.wage) throw reject('RESERVE_LOW');
@@ -268,17 +319,18 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
     case 'fire': {
       const company=await lockCompany(client,'owner',id);
       if(!company) throw reject('COMPANY_REQUIRED');
-      await settlePayroll(client,company,now);                // what was earned up to now is paid or recorded as arrears
+      await settlePayroll(client,company);                // what was earned up to now is paid or recorded as arrears
       const {rowCount}=await client.query('UPDATE company_staff SET ended_at=clock_timestamp() WHERE id=$1 AND company_id=$2 AND ended_at IS NULL',[body.staffId,company.id]);
       if(!rowCount) throw reject('STAFF_MISSING');
       return;
     }
     case 'quit': {
-      const {rows:[staff]}=await client.query<{companyId:string}>('SELECT company_id AS "companyId" FROM company_staff WHERE character_id=$1 AND ended_at IS NULL',[id]);
+      const {rows:[staff]}=await client.query<{id:string;companyId:string}>('SELECT id,company_id AS "companyId" FROM company_staff WHERE character_id=$1 AND ended_at IS NULL',[id]);
       if(!staff) throw reject('NOT_EMPLOYED');
       const company=await lockCompany(client,'id',staff.companyId);
-      if(company) await settlePayroll(client,company,now);
-      await client.query('UPDATE company_staff SET ended_at=clock_timestamp() WHERE character_id=$1 AND ended_at IS NULL',[id]);
+      if(company) await settlePayroll(client,company);
+      const {rowCount}=await client.query('UPDATE company_staff SET ended_at=clock_timestamp() WHERE id=$1 AND ended_at IS NULL',[staff.id]);
+      if(!rowCount) throw reject('NOT_EMPLOYED');
       return;
     }
   }
@@ -294,10 +346,10 @@ export function registerCompany(api:FastifyInstance,db:Pool,identity:(request:Fa
       const now=Date.now();
       // Wages are settled when someone looks, as well as by the background pass.
       const own=await lockCompany(client,'owner',character.id);
-      if(own) await settlePayroll(client,own,now);
+      if(own) await settlePayroll(client,own);
       const {rows:[job]}=await client.query<{companyId:string}>('SELECT company_id AS "companyId" FROM company_staff WHERE character_id=$1 AND ended_at IS NULL',[character.id]);
       const employer=job?await lockCompany(client,'id',job.companyId):undefined;
-      if(employer&&employer.id!==own?.id) await settlePayroll(client,employer,now);
+      if(employer&&employer.id!==own?.id) await settlePayroll(client,employer);
       return companyState(client,character.id,now);
     });
     if(!state) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
@@ -312,6 +364,7 @@ export function registerCompany(api:FastifyInstance,db:Pool,identity:(request:Fa
       const state=await transaction(db,async client=>{
         const character=await characterOf(client,user.id);
         if(!character) throw reject('CHARACTER_REQUIRED',404);
+        await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[character.id+':'+body.requestId]);
         const sum=digest(body as unknown as Record<string,unknown>);
         const {rows:[seen]}=await client.query<{kind:string;digest:string}>(
           'SELECT kind,digest FROM company_actions WHERE character_id=$1 AND request_id=$2',[character.id,body.requestId]);

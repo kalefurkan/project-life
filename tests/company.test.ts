@@ -1,8 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
-import {companyRules,gameDayIndex,gameDayMs,gameYearSeconds} from '../packages/game-config/src/index';
+import {companyRules,companyShiftRules,gameYearSeconds} from '../packages/game-config/src/index';
 import type {CompanyState} from '../packages/shared/src/index';
-import {payrollSweep} from '../apps/game-server/src/company';
 import {createServer} from '../apps/game-server/src/server';
 import {credit,grow,testDb} from './support';
 
@@ -33,12 +32,6 @@ function rig() {
     },
     async state(who:Who) {return (await server.inject({method:'GET',url:'/api/company',headers:who.headers})).json() as CompanyState;},
     async wallet(who:Who) {return (await server.inject({method:'GET',url:'/api/life',headers:who.headers})).json().balanceMinor as number;},
-    /** Runs the payroll for one owner's company as if it were the middle of game day `today + daysAhead`. */
-    async sweep(this:{state:(who:Who)=>Promise<CompanyState>},daysAhead:number,owner:Who) {
-      const id=(await this.state(owner)).company!.id;
-      const now=(gameDayIndex(Date.now())+daysAhead)*gameDayMs+gameDayMs/2;
-      return payrollSweep(testDb() as unknown as Parameters<typeof payrollSweep>[0],now,[id]);
-    },
   };
   return api;
 }
@@ -156,7 +149,7 @@ run('listings, applications and hiring respect ownership, the wage reserve and o
   } finally {await r.server.close();}
 },60000);
 
-run('payroll pays each game day once, keeps unpaid wages as arrears and settles them when funds arrive',async()=>{
+run('a timed shift pays once and the ledger preserves earned arrears',async()=>{
   const r=rig();
   const market=uniqueMarket();
   try {
@@ -169,23 +162,33 @@ run('payroll pays each game day once, keeps unpaid wages as arrears and settles 
     await r.act(owner,{kind:'decide',applicationId:application,decision:'hire'});
     const start=await r.wallet(worker);
 
-    // Nothing is due on the day of hiring. One game day later the first wage is paid, even by two passes at once.
-    expect(await r.sweep(0,owner)).toBe(0);
-    const paid=await Promise.all([r.sweep(1,owner),r.sweep(1,owner)]);
-    expect(paid.reduce((a,b)=>a+b,0)).toBe(5000);
+    expect((await r.state(owner)).company!.payroll).toEqual([]);
+    expect(await r.wallet(worker)).toBe(start);
+    const shift=(await r.act(worker,{kind:'start_shift'})).body.shift!;
+    expect(await r.act(worker,{kind:'start_shift'})).toMatchObject({status:409,body:{code:'SHIFT_ACTIVE'}});
+    expect((await r.state(worker)).shift?.id).toBe(shift.id);
+    const db=testDb();
+    const ready=()=>db.query("UPDATE company_shifts SET ready_at=clock_timestamp()-interval '1 second' WHERE id=$1",[shift.id]);
+    const work={kind:'work_shift',shiftId:shift.id,step:0,choice:'stock'};
+    expect(await r.act(worker,work)).toMatchObject({status:409,body:{code:'SHIFT_EARLY'}});
+    await ready();
+    expect(await r.act(worker,{...work,choice:'finance'})).toMatchObject({status:409,body:{code:'SHIFT_WRONG_FOLDER'}});
+    for (const [step,task] of companyShiftRules.tasks.entries()) {
+      await ready();
+      const key=randomUUID();
+      const command={...work,step,choice:task.folder};
+      const responses=await Promise.all([r.act(worker,command,key),r.act(worker,command,key)]);
+      expect(responses.map(result=>result.status)).toEqual([200,200]);
+    }
     expect(await r.wallet(worker)).toBe(start+5000);
-    expect((await r.state(owner)).company).toMatchObject({balanceMinor:capital-5000,arrearsMinor:0,payroll:[{name:'Efe Demir',amountMinor:5000,status:'paid'}]});
-    expect(await r.sweep(1,owner)).toBe(0);
+    expect(await r.act(worker,{kind:'start_shift'})).toMatchObject({status:409,body:{code:'SHIFT_DAY_DONE'}});
+    const company=(await r.state(owner)).company!;
+    expect(company).toMatchObject({balanceMinor:capital-5000,arrearsMinor:0,payroll:[{status:'paid',amountMinor:5000}]});
 
-    // The company holds 7 more days of wages; day 9 cannot be paid in full and becomes arrears.
-    await r.sweep(8,owner);
-    expect(await r.wallet(worker)).toBe(start+40000);
-    expect((await r.state(owner)).company).toMatchObject({balanceMinor:0,arrearsMinor:0});
-    await r.sweep(9,owner);
-    expect(await r.wallet(worker)).toBe(start+40000);
-    const poor=(await r.state(owner)).company!;
-    expect(poor).toMatchObject({balanceMinor:0,arrearsMinor:5000});
-    expect(poor.payroll[0]).toMatchObject({status:'unpaid',amountMinor:5000});
+    // A legacy wage can still be collected after the cutover, even when it exceeds the current company balance.
+    await db.query(`INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status)
+      SELECT id,company_id,character_id,last_paid_day-1,$2,'unpaid' FROM company_staff WHERE id=$1`,[company.staff[0].id,capital]);
+    expect((await r.state(owner)).company!.arrearsMinor).toBe(capital);
     expect(await r.act(owner,{kind:'withdraw',amountMinor:1})).toMatchObject({status:409,body:{code:'RESERVE_REQUIRED'}});
 
     // Funding the company settles the arrears first; the rest stays as the company's balance.
@@ -215,14 +218,13 @@ run('firing and quitting stop the wages after settling what was earned',async()=
     expect(fired.body.company!.staff.map(item=>item.name)).toEqual(['Can Aydın']);
     expect((await r.state(worker)).employment).toBeNull();
     expect(await r.act(owner,{kind:'fire',staffId:staff[0].id})).toMatchObject({status:409,body:{code:'STAFF_MISSING'}});
-    await r.sweep(3,owner);
     expect(await r.wallet(worker)).toBe(before);                 // no wages after being let go
-    expect(await r.wallet(next)).toBeGreaterThan(25000);          // the other employee is paid for the days that passed
+    const shift=(await r.act(next,{kind:'start_shift'})).body.shift!;
 
     expect(await r.act(worker,{kind:'quit'})).toMatchObject({status:409,body:{code:'NOT_EMPLOYED'}});
     expect((await r.act(next,{kind:'quit'})).body.employment).toBeNull();
     const after=await r.wallet(next);
-    await r.sweep(6,owner);
+    expect(await r.act(next,{kind:'work_shift',shiftId:shift.id,step:0,choice:'stock'})).toMatchObject({status:409,body:{code:'NOT_EMPLOYED'}});
     expect(await r.wallet(next)).toBe(after);
     expect(await expectLedgerConsistent()).toBe(0);
   } finally {await r.server.close();}
