@@ -321,3 +321,12 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Çınar’da konut, kamu binası, ticaret ve ofis için farklı siluet, çatı ve cepheler tasarlandı. Park, meydan, zeminler ve Ihlamur istasyonu özgün 3B parçalarla yeniden işlendi.
 - Yüz geometrisi ve kıyafet siluetleri ortak avatar modelinde ayrıntılandırıldı. Oynanış konumları ve çarpışma verileri mevcut dünya paketinde kalıyor.
 - Çalışma main tabanlı codex/visual-overhaul dalında. Ana akışa birleştirme Claude Code’a ait.
+
+## §7 — Karakter ihtiyaçları
+
+- Dokuz ihtiyaç: tokluk, su, enerji, sağlık, hijyen, mutluluk, sosyallik, stres, motivasyon. Hepsi sunucuda (`019_needs.sql`), sayılar `game-config` içinde.
+- Faaliyetler: uyku ve duş (konaklama), spor ve bank (park), buluşma (meydan). Yer, süre ve tek ödül sunucuda denetlenir. Buluşmada yakındaki oyuncular bonus verir. Sohbet mesajı sosyalliği artırır (dakikada bir).
+- Çalışma (şirket vardiyası dahil) enerji, hijyen ve motivasyon harcar, stresi artırır. Beş dakika içinde art arda çalışmak stresi daha çok artırır; mutlu karakterde yarıya iner. Motivasyon 85 ve üstünde XP %20 fazladır. Sağlık, hijyen veya stres çok kötüyse işe başlanmaz; hepsinin ücretsiz çözümü vardır.
+- Zaman yalnızca bağlı karakterlerde işler: dakikada bir puan, taban 20. Çevrimdışı hiçbir ihtiyaç değişmez.
+- Giderilen: açık işteyken ihtiyaç sıfırın altına inip ödemeyi engelleyebilirdi; uzayan ihtiyaç kartı görev kartının altında kalıyordu (tek sütun).
+- Doğrulama: son kodla Vitest 42/42, Playwright 26/26 (masaüstü ve mobil).

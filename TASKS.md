@@ -12,7 +12,7 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Market kataloğu, atomik alışveriş ve ürün tüketimi
 - [x] Banka para yatırma ve çekme, zamanlı ilk market işi ve ihtiyaca etkisi
 - [x] Sunucu otoriteli konum doğrulama (hız bütçesi, duvar, kapı, görev konumu); girdiden sunucu simülasyonu Faz 4'te
-- [ ] Kalan ihtiyaçlar ve kalıcı görev ilerlemesi
+- [x] Kalan ihtiyaçlar ve kalıcı görev ilerlemesi
 - [x] Market çalışanı için etkileşimli raf görevi, vardiya ve mesleki deneyim
 - [x] Market kariyer rütbeleri ve açılabilir fiyat etiketi görevi
 - [x] Kurye sipariş alma, motosiklet, adres rotası ve teslimat
@@ -49,7 +49,7 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 
 - [x] §6 Karakter oluşturma, 3B görünüm, başlangıç koşulları ve mevcut içerik için yaş kuralları
 - [x] §6 Canlı 3B yüz ve tam boy önizlemesi, kayıt sonrası görünüm kontrolü
-- [ ] §7 Karakter ihtiyaçları
+- [x] §7 Karakter ihtiyaçları
 - [ ] §8 Beceriler
 
 - [x] §6 denetim açıkları: takvim, başlangıç görevleri, gardırop, eğitim kaydı, çıraklık, yaş eşikleri, 16–17 etkileşim sınırı

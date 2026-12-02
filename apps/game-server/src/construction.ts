@@ -1,3 +1,4 @@
+import {motivatedXp} from './needs.ts';
 import type {PoolClient} from 'pg';
 import {constructionMaterials,constructionRules} from '@life/game-config';
 import type {ConstructionJob,ConstructionReceipt,LifeAction,LifeState} from '@life/shared';
@@ -34,10 +35,10 @@ export async function constructionStatus(client:PoolClient,id:string) {
 }
 
 export async function constructionAction(client:PoolClient,id:string,
-  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'>,action:ConstructionAction)
+  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:ConstructionAction)
   :Promise<{code:string}|{transferId:string|null}> {
   const job=await activeJob(client,id);
-  const {carrySeconds,payMinor,xp,cost}=constructionRules;
+  const {carrySeconds,payMinor,cost}=constructionRules, xp=motivatedXp(constructionRules.xp,state.motivation);
   if(action.kind==='start_construction') {
     if(job) return {code:'CONSTRUCTION_ACTIVE'};
     const {rows:[busy]}=await client.query<{market:boolean;courier:boolean;barber:boolean}>(
@@ -76,7 +77,7 @@ export async function constructionAction(client:PoolClient,id:string,
   const transferId=await transfer(client,'wallet:'+id,'treasury',payMinor,'construction_work');
   await client.query(
     `UPDATE life_state SET balance_minor=balance_minor+$2,construction_xp=construction_xp+$3,
-     fullness=fullness-$4,hydration=hydration-$5,energy=energy-$6 WHERE character_id=$1`,
+     fullness=greatest(0,fullness-$4),hydration=greatest(0,hydration-$5),energy=greatest(0,energy-$6) WHERE character_id=$1`,
     [id,payMinor,xp,cost.fullness,cost.hydration,cost.energy]
   );
   await client.query(

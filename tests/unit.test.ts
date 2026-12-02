@@ -57,3 +57,12 @@ test('the office entrance and document desks are reachable',()=>{
   expect(findPath('office',portals.office.spawn,{x:0,z:4.8}).at(-1)).toEqual({x:0,z:4.8});
   expect(walkable('office',{x:-3,z:-1.4})).toBe(false);
 });
+
+test('every need activity can be reached from its entrance, and the shower blocks walking',async()=>{
+  const {activitySpots,portals,shower,spawn}=await import('../packages/world-system/src/index');
+  for(const spot of Object.values(activitySpots)) {
+    expect(walkable(spot.zone,spot)).toBe(true);
+    expect(findPath(spot.zone,spot.zone==='lodging'?portals.lodging.spawn:spawn,spot).length).toBeGreaterThan(0);
+  }
+  expect(walkable('lodging',shower)).toBe(false);
+});

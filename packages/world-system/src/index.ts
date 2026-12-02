@@ -26,10 +26,11 @@ export const officeFurniture:Rect[]=[
   ...[-3,0,3].map(x=>({x,z:1.5,w:2,d:.92})),
 ];
 export const edges: Record<Zone,Point> = {district:{x:23,z:19},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},ihlamur:{x:7,z:6}};
+export const shower:Rect={x:2.7,z:.4,w:1.1,d:1.1};
 export const solid: Record<Zone,Rect[]> = {
   district:[...buildings,...trees.map(tree=>({...tree,w:.65,d:.65})),fountain],
   ihlamur:[{x:0,z:-4,w:10,d:2},{x:-4,z:-.5,w:1.5,d:1.5}],
-  market:shelves,barber:barberFurniture,office:officeFurniture,lodging:[{x:-1.9,z:-1.8,w:1.4,d:2.2},{x:2,z:-2,w:1.5,d:.8}],
+  market:shelves,barber:barberFurniture,office:officeFurniture,lodging:[{x:-1.9,z:-1.8,w:1.4,d:2.2},{x:2,z:-2,w:1.5,d:.8},shower,],
 };
 export const starterLodging = {x:-15,z:17.8};
 export const spawn = {x:-4,z:1};
@@ -76,3 +77,12 @@ export function lineClear(zone:Zone,a:Point,b:Point) {
   }
   return true;
 }
+
+/** Where each need activity happens. */
+export const activitySpots:Record<'sleep'|'shower'|'sport'|'social'|'rest',Point&{zone:Zone;reach:number}>={
+  sleep:{zone:'lodging',x:-.7,z:-1.6,reach:1.1},
+  shower:{zone:'lodging',x:1.6,z:.4,reach:1.1},
+  sport:{zone:'district',x:0,z:10,reach:1.5},
+  rest:{zone:'district',x:-6.2,z:11,reach:1.5},
+  social:{zone:'district',x:-2.4,z:-2.6,reach:1.6},
+};

@@ -1,3 +1,4 @@
+import {motivatedXp,unfitForWork,workEffects} from './needs.ts';
 import {workPermit} from './permit.ts';
 import {constructionAction,constructionStatus,hasOpenConstruction} from './construction.ts';
 import {hasOpenOffice,officeAction,officeStatus} from './office.ts';
@@ -14,12 +15,12 @@ import {bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,
 import type {LifeAction,LifeState,MarketShift,MarketShiftHistory,MarketTask,OfficeTask} from '@life/shared';
 import {transaction} from './transaction.ts';
 
-type StateRow = Omit<LifeState,'inventory'|'marketShift'|'marketHistory'|'courierDelivery'|'courierReceipt'|'barberService'|'barberReceipt'|'constructionJob'|'constructionReceipt'|'officeShift'|'officeReceipt'>;
+type StateRow = Omit<LifeState,'activity'|'inventory'|'marketShift'|'marketHistory'|'courierDelivery'|'courierReceipt'|'barberService'|'barberReceipt'|'constructionJob'|'constructionReceipt'|'officeShift'|'officeReceipt'>;
 type WorkAction = Extract<LifeAction,{kind:'start_work'|'place_stock'|'check_price'|'finish_work'}>;
 type OfficeCommand = Extract<LifeAction,{kind:'start_office'|'process_document'|'finish_office'}>;
 type ActionResult = {transferId:string|null} | {code:string};
 const columns=`balance_minor AS "balanceMinor", bank_balance_minor AS "bankBalanceMinor",
-  construction_xp AS "constructionXp", barber_xp AS "barberXp", courier_xp AS "courierXp", office_xp AS "officeXp", market_xp AS "marketXp", fullness, hydration, energy, revision`;
+  construction_xp AS "constructionXp", barber_xp AS "barberXp", courier_xp AS "courierXp", office_xp AS "officeXp", market_xp AS "marketXp", fullness, hydration, energy, health, hygiene, happiness, social, stress, motivation, revision`;
 const requestId={type:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'};
 const actionSchema={oneOf:[
   {type:'object',additionalProperties:false,required:['requestId','kind','sku'],properties:{
@@ -97,11 +98,13 @@ export async function lockState(client:PoolClient,id:string) {
   return rows[0];
 }
 
-async function snapshot(client:PoolClient,id:string):Promise<LifeState> {
+export async function snapshot(client:PoolClient,id:string):Promise<LifeState> {
   const {rows:[state]}=await client.query<StateRow>(`SELECT ${columns} FROM life_state WHERE character_id=$1`,[id]);
   const {rows:inventory}=await client.query<LifeState['inventory'][number]>(
     'SELECT sku,quantity FROM inventory_items WHERE character_id=$1 ORDER BY sku',[id]
   );
+  const {rows:[activity]}=await client.query<NonNullable<LifeState['activity']>>(
+    'SELECT id,kind,ready_at AS "readyAt" FROM need_activities WHERE character_id=$1 AND ended_at IS NULL',[id]);
   const marketShift=await activeShift(client,id);
   const {rows:marketHistory}=await client.query<MarketShiftHistory>(
     `SELECT s.id,s.completed_at AS "completedAt",s.task,s.xp_awarded AS xp,t.amount_minor AS "payMinor"
@@ -112,7 +115,7 @@ async function snapshot(client:PoolClient,id:string):Promise<LifeState> {
   const barber=await barberStatus(client,id);
   const construction=await constructionStatus(client,id);
   const office=await officeStatus(client,id);
-  return {...state,...courier,...barber,...construction,...office,inventory,marketShift:marketShift ? {
+  return {...state,...courier,...barber,...construction,...office,inventory,activity:activity??null,marketShift:marketShift ? {
     id:marketShift.id,task:marketShift.task,readyAt:marketShift.readyAt,stock:marketShift.stock,placed:marketShift.placed,
     priceChoices:priceChoices(marketShift),
     priceCatalog:marketShift.referencePrices?.map((priceMinor,index)=>({sku:marketShift.stock[index],priceMinor})) ?? [],
@@ -232,14 +235,14 @@ async function workAction(client:PoolClient,id:string,state:StateRow,action:Work
     return {transferId:null};
   }
 
-  const {payMinor,cost,xp}=marketTasks[shift.task];
+  const {payMinor,cost}=marketTasks[shift.task], xp=motivatedXp(marketTasks[shift.task].xp,state.motivation);
   if(shift.placed!==shift.stock.length) return {code:'STOCK_INCOMPLETE'};
   if(!shift.ready) return {code:'WORK_EARLY'};
   if(state.balanceMinor+state.bankBalanceMinor+payMinor>2_000_000_000) return {code:'WALLET_LIMIT'};
   const transferId=await transfer(client,'wallet:'+id,'treasury',payMinor,'market_work');
   await client.query(
     `UPDATE life_state SET balance_minor=balance_minor+$2,
-     fullness=fullness-$3,hydration=hydration-$4,energy=energy-$5,market_xp=market_xp+$6 WHERE character_id=$1`,
+     fullness=greatest(0,fullness-$3),hydration=greatest(0,hydration-$4),energy=greatest(0,energy-$5),market_xp=market_xp+$6 WHERE character_id=$1`,
     [id,payMinor,cost.fullness,cost.hydration,cost.energy,xp]
   );
   await client.query(
@@ -309,6 +312,8 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
       const refused=trade?await workPermit(client,id,trade):null;
       if(refused) return {status:403,code:refused};
 
+      const unfit=trade?unfitForWork(state):null;
+      if(unfit) return {status:409,code:unfit};
       const misplaced=await locationGuard(client,id,action);
       if(misplaced) return {status:409,code:misplaced.code};
       const change='sku' in action&&action.kind!=='place_stock'&&action.kind!=='check_price'
@@ -325,6 +330,7 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
                   ? await officeAction(client,id,state,action satisfies OfficeCommand)
                   : await workAction(client,id,state,action);
       if('code' in change) return {status:409,code:change.code};
+      if(change.transferId&&['finish_work','finish_delivery','finish_haircut','finish_office','place_material'].includes(kind)) await workEffects(client,id);
       await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[id]);
       await client.query(
         'INSERT INTO life_actions(character_id,request_id,kind,sku,amount_minor,transfer_id,shift_id,shelf,task,price_minor,delivery_id,destination_id,barber_service_id,barber_choice,construction_id,construction_material,office_shift_id,office_document,office_folder,office_task) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)',

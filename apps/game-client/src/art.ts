@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {barberFurniture, constructionPoints, buildings, park, trees, shelves, fountain, type Building} from '@life/world-system';
+import {activitySpots, shower, barberFurniture, constructionPoints, buildings, park, trees, shelves, fountain, type Building} from '@life/world-system';
 
 const cube = new T.BoxGeometry(1,1,1);
 const ball = new T.IcosahedronGeometry(1,2);
@@ -240,6 +240,9 @@ export function district() {
     const angle=i*Math.PI/4;
     round(g,0x8fbbb1,fountain.x+Math.cos(angle)*.62,.565,fountain.z+Math.sin(angle)*.62,.18,.027,.18);
   }
+  // Pull-up frame of the sports corner.
+  for(const side of [-1,1]) box(g,0x4f6a78,activitySpots.sport.x+side*.9,1,activitySpots.sport.z-.9,.12,2,.12);
+  box(g,0x4f6a78,activitySpots.sport.x,1.95,activitySpots.sport.z-.9,1.9,.1,.1);
   box(g,0x6c8c62,park.x,.026,park.z,park.w,.13,park.d);
   box(g,0xc9b58e,park.x,.1,park.z,1.65,.04,park.d);
   box(g,0xc9b58e,park.x,.105,park.z,park.w,.04,1.25);
@@ -360,6 +363,10 @@ export function lodgingInterior() {
   box(room,0x6c8c79,-1.9,.49,-1.8,1.4,.16,2.2);
   box(room,0xefe0c4,-1.9,.62,-2.55,1,.18,.48);
   box(room,0x83664d,2,.5,-2,1.5,1,.8);
+  box(room,0xdfe6e2,shower.x,.06,shower.z,shower.w,.12,shower.d);
+  box(room,0xb9cfcf,shower.x+shower.w/2-.04,1,shower.z,.08,2,shower.d);
+  box(room,0xb9cfcf,shower.x,1,shower.z-shower.d/2+.04,shower.w,2,.08);
+  box(room,0x8d9a9a,shower.x+.3,1.85,shower.z-.3,.3,.06,.3);
   sign(room,'Geçici konaklama',0,1.8,-3.39,'#425b4c',2.8);
   return room;
 }

@@ -246,3 +246,17 @@ main[data-registered=true] .mission{top:242px}
 }
 
 .mission-open{margin-top:6px;border:1px solid #b8cab174;border-radius:7px;background:none;color:inherit;font-size:11px;font-weight:700;padding:4px 8px}
+
+.need-warning span{color:#ffccbd}
+.needs-all{display:grid;gap:6px}
+.needs-all .need{grid-template-columns:86px minmax(0,1fr) 28px;font-size:12px}
+.needs-all .need+.need{margin-top:0}
+
+/* Needs and the current goal share one column, so a longer list never covers the goal card. */
+.status-stack{position:absolute;top:165px;left:24px;display:grid;gap:8px;justify-items:start;pointer-events:none}
+.status-stack>*{pointer-events:auto}
+.status-stack .needs,main .status-stack .mission{position:static}
+@media (pointer:coarse),(max-width:700px){
+  .status-stack{top:auto;left:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 125px)}
+}
+@media (max-height:480px) and (pointer:coarse){.status-stack{top:78px;bottom:auto}}

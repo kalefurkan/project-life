@@ -1,3 +1,4 @@
+import {motivatedXp} from './needs.ts';
 import {hasOpenConstruction} from './construction.ts';
 import type {PoolClient} from 'pg';
 import {courierRules} from '@life/game-config';
@@ -36,11 +37,11 @@ export async function courierStatus(client:PoolClient,character:string) {
 }
 
 export async function courierAction(client:PoolClient,character:string,
-  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'>,action:DeliveryAction)
+  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:DeliveryAction)
   :Promise<{code:string}|{transferId:string|null}> {
   // The caller holds the character's life_state lock for this whole operation.
   const active=await activeDelivery(client,character);
-  const {seconds,payMinor,xp,cost}=courierRules;
+  const {seconds,payMinor,cost}=courierRules, xp=motivatedXp(courierRules.xp,state.motivation);
   if(action.kind==='accept_delivery') {
     if(active) return {code:'DELIVERY_ACTIVE'};
     if(await hasOpenConstruction(client,character)) return {code:'CONSTRUCTION_ACTIVE'};
@@ -68,7 +69,7 @@ export async function courierAction(client:PoolClient,character:string,
   const transferId=await transfer(client,'wallet:'+character,'treasury',payMinor,'courier_delivery');
   await client.query(
     `UPDATE life_state SET balance_minor=balance_minor+$2,courier_xp=courier_xp+$3,
-     fullness=fullness-$4,hydration=hydration-$5,energy=energy-$6 WHERE character_id=$1`,
+     fullness=greatest(0,fullness-$4),hydration=greatest(0,hydration-$5),energy=greatest(0,energy-$6) WHERE character_id=$1`,
     [character,payMinor,xp,cost.fullness,cost.hydration,cost.energy]
   );
   await client.query(

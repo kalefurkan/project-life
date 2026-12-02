@@ -70,3 +70,7 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 ## 2026-12-02 — Karakter temelleri
 
 - §6 açıkları: ortak takvim, başlangıç görevleri, gardırop, çıraklık, yaş hakları, emeklilik, profil paneli. `018_character_foundations.sql`.
+
+## 2026-12-03 — İhtiyaçlar
+
+- §7: altı yeni ihtiyaç, beş faaliyet, zaman kuralı, ihtiyaç paneli. `019_needs.sql`, `/api/life/activity`.

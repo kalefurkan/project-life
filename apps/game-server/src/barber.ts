@@ -1,3 +1,4 @@
+import {motivatedXp} from './needs.ts';
 import {hasOpenConstruction} from './construction.ts';
 import {hasOpenOffice} from './office.ts';
 import type {PoolClient} from 'pg';
@@ -43,11 +44,11 @@ export async function barberStatus(client:PoolClient,character:string) {
 }
 
 export async function barberAction(client:PoolClient,character:string,
-  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'>,action:HaircutAction)
+  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:HaircutAction)
   :Promise<{code:string}|{transferId:string|null}> {
   // The life_state lock serializes all profession actions for this character.
   const service=await activeHaircut(client,character);
-  const {seconds,payMinor,xp,cost}=barberRules;
+  const {seconds,payMinor,cost}=barberRules, xp=motivatedXp(barberRules.xp,state.motivation);
   if(action.kind==='accept_haircut') {
     if(service) return {code:'BARBER_ACTIVE'};
     if(await hasOpenConstruction(client,character)) return {code:'CONSTRUCTION_ACTIVE'};
@@ -91,7 +92,7 @@ export async function barberAction(client:PoolClient,character:string,
   const transferId=await transfer(client,'wallet:'+character,'treasury',payMinor,'barber_service');
   await client.query(
     `UPDATE life_state SET balance_minor=balance_minor+$2,barber_xp=barber_xp+$3,
-     fullness=fullness-$4,hydration=hydration-$5,energy=energy-$6 WHERE character_id=$1`,
+     fullness=greatest(0,fullness-$4),hydration=greatest(0,hydration-$5),energy=greatest(0,energy-$6) WHERE character_id=$1`,
     [character,payMinor,xp,cost.fullness,cost.hydration,cost.energy]
   );
   await client.query(

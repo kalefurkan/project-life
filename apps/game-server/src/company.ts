@@ -1,8 +1,9 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,companyCareerProgress,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,gameDayIndex} from '@life/game-config';
+import {ageRequirements,companyCareerProgress,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,gameDayIndex,needRules} from '@life/game-config';
 import type {CompanyAction,CompanyApplicant,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
+import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
@@ -236,6 +237,10 @@ async function workShift(client:PoolClient,characterId:string,body:Extract<Compa
     if(shift) throw reject('SHIFT_ACTIVE');
     const day=gameDayIndex(now);
     if(!await dayAvailable(client,staff.id,day)) throw reject('SHIFT_DAY_DONE');
+    const state=await lockState(client,characterId);
+    const unfit=unfitForWork(state);
+    if(unfit) throw reject(unfit);
+    if((['fullness','hydration','energy'] as const).some(need=>state[need]<-(needRules.companyShift[need]??0))) throw reject('NEEDS_LOW');
     await client.query(
       "INSERT INTO company_shifts(staff_id,day,ready_at) VALUES ($1,$2,clock_timestamp()+$3 * interval '1 second')",
       [staff.id,day,seconds]);
@@ -255,6 +260,8 @@ async function workShift(client:PoolClient,characterId:string,body:Extract<Compa
      VALUES ($1,$2,$3,$4,$5,'unpaid') RETURNING id`,[staff.id,company.id,characterId,shift.day,staff.wage]);
   await client.query('UPDATE company_shifts SET completed_steps=completed_steps+1,payroll_id=$2 WHERE id=$1',[shift.id,wage.id]);
   await settlePayroll(client,company);
+  await lockState(client,characterId);
+  await workEffects(client,characterId,needRules.companyShift);
 
 }
 

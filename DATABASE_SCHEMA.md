@@ -28,3 +28,5 @@
 `012_companies.sql` şirket tablolarını ekler: `companies` (sahip, ad, tür, sektör, kendi defter hesabı `company:<id>` ve önbellekli bakiye), `job_listings`, `job_applications`, `company_staff` (karakter başına tek açık iş sözleşmesi), `payroll_records` (oyun günü başına bir satır, `unpaid` satırlar alacaktır) ve `company_actions` (istek tekrar koruması). Şirket adı büyük/küçük harf ve Türkçe i/ı farkı gözetilmeden tekildir. Defter neden listesine `company_capital`, `company_funding`, `company_withdrawal` ve `payroll` eklendi.
 
 `018_character_foundations.sql`: `game_calendar`, `character_education`, `character_certificates`, `character_wardrobe`, `character_visits`, `character_quests`, `apprenticeships`, `pension_payments`; `characters.born_year` ve `retired_at`. Yaş `character_age()` ile hesaplanır.
+
+`019_needs.sql`: `life_state` içine sağlık, hijyen, mutluluk, sosyallik, stres, motivasyon ve çalışma serisi; `need_activities` süren ve biten faaliyetler.

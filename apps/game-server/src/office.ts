@@ -1,3 +1,4 @@
+import {motivatedXp} from './needs.ts';
 import type {PoolClient} from 'pg';
 import {officeDocuments,officeTasks} from '@life/game-config';
 import type {LifeAction,LifeState,OfficeReceipt,OfficeShift} from '@life/shared';
@@ -27,7 +28,7 @@ export async function officeStatus(client:PoolClient,character:string) {
   return {officeShift:shift?{id:shift.id,task:shift.task,documents:shift.documents,completed:shift.completed,readyAt:shift.readyAt}:null,officeReceipt:rows[0]??null};
 }
 export async function officeAction(client:PoolClient,character:string,
-  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'officeXp'>,action:OfficeAction)
+  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'|'officeXp'>,action:OfficeAction)
   :Promise<{code:string}|{transferId:string|null}> {
   const shift=await activeShift(client,character);
   if(action.kind==='start_office') {
@@ -64,12 +65,13 @@ export async function officeAction(client:PoolClient,character:string,
   if(shift.completed!==shift.documents.length) return {code:'OFFICE_INCOMPLETE'};
   if(!shift.ready) return {code:'OFFICE_EARLY'};
   if(state.balanceMinor+state.bankBalanceMinor+spec.payMinor>2_000_000_000) return {code:'WALLET_LIMIT'};
+  const xp=motivatedXp(spec.xp,state.motivation);
   const transferId=await transfer(client,'wallet:'+character,'treasury',spec.payMinor,'office_work');
   await client.query(
     `UPDATE life_state SET balance_minor=balance_minor+$2,office_xp=office_xp+$3,
-     fullness=fullness-$4,hydration=hydration-$5,energy=energy-$6 WHERE character_id=$1`,
-    [character,spec.payMinor,spec.xp,spec.cost.fullness,spec.cost.hydration,spec.cost.energy]
+     fullness=greatest(0,fullness-$4),hydration=greatest(0,hydration-$5),energy=greatest(0,energy-$6) WHERE character_id=$1`,
+    [character,spec.payMinor,xp,spec.cost.fullness,spec.cost.hydration,spec.cost.energy]
   );
-  await client.query('UPDATE office_shifts SET completed_at=clock_timestamp(),xp_awarded=$2,transfer_id=$3 WHERE id=$1',[shift.id,spec.xp,transferId]);
+  await client.query('UPDATE office_shifts SET completed_at=clock_timestamp(),xp_awarded=$2,transfer_id=$3 WHERE id=$1',[shift.id,xp,transferId]);
   return {transferId};
 }

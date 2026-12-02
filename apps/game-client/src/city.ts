@@ -13,7 +13,7 @@ const retryMs=[1000,2000,4000,8000];
  * Joins the shared city room and mirrors the other characters. The room is read-only for clients:
  * positions come from the server's own presence checks, never from this connection.
  */
-export type CityHooks = {onRoom?:(room:RoomLike|undefined)=>void;onChat?:(message:CityChatMessage)=>void;onChatError?:(error:string)=>void};
+export type CityHooks = {onNeeds?:()=>void;onRoom?:(room:RoomLike|undefined)=>void;onChat?:(message:CityChatMessage)=>void;onChatError?:(error:string)=>void};
 export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHooks={}) {
   let stopped=false, room:Room|undefined, attempt=0, timer=0;
 
@@ -40,6 +40,7 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
       callbacks.onRemove('players',(_entry,key)=>{remotes.delete(key);});
       hooks.onRoom?.(joined as unknown as RoomLike);
       joined.onLeave(()=>{remotes.clear();room=undefined;hooks.onRoom?.(undefined);if(!stopped) schedule();});
+      joined.onMessage('needs',()=>hooks.onNeeds?.());
       joined.onError(()=>undefined);
     } catch {
       if(!stopped) schedule();

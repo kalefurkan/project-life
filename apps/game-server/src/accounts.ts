@@ -9,6 +9,7 @@ import {transaction} from './transaction.ts';
 import {registerLife} from './life.ts';
 import {registerPresence} from './presence.ts';
 import {registerCompany} from './company.ts';
+import {registerNeeds} from './needs.ts';
 import {grantStart,registerCharacter} from './character.ts';
 import {freshToken,hashPassword,tokenHash,verifyPassword} from './credentials.ts';
 
@@ -105,6 +106,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerPresence(api,db,identity);
     registerCompany(api,db,identity);
     registerCharacter(api,db,identity);
+    registerNeeds(api,db,identity);
 
     api.get('/session',async(request,reply)=>{
       const user=await identity(request);

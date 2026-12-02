@@ -52,6 +52,9 @@ export type OfficeTask = 'sort_mail' | 'file_records';
 export type OfficeShift = {id:string; task:OfficeTask; documents:string[]; completed:number; readyAt:string};
 export type OfficeReceipt = {id:string; task:OfficeTask; completedAt:string; xp:number; payMinor:number};
 
+export type ActivityKind='sleep'|'shower'|'sport'|'social'|'rest';
+export type ActivityCommand={kind:'start';activity:ActivityKind}|{kind:'finish'|'cancel';id:string};
+
 export type LifeState = {
   constructionXp:number;
   constructionJob:ConstructionJob|null;
@@ -71,6 +74,8 @@ export type LifeState = {
   marketShift: MarketShift | null;
   marketHistory: MarketShiftHistory[];
   fullness: number;
+  health:number; hygiene:number; happiness:number; social:number; stress:number; motivation:number;
+  activity:{id:string;kind:ActivityKind;readyAt:string}|null;
   hydration: number;
   energy: number;
   revision: number;

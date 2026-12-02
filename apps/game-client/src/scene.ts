@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
-import {buildings, doors, patrols, portals, spawn} from '@life/world-system';
+import {activitySpots, buildings, doors, patrols, portals, spawn} from '@life/world-system';
 import {brand,rules,strideSpeed,topColor} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
 import {barbershop, cargoCrate, district, ihlamurSquare, lodgingInterior, market, motorcycle, officeInterior, person} from './art';
@@ -97,6 +97,13 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   courierMarker.rotation.x=-Math.PI/2;
   courierMarker.visible=false;
   marker.rotation.x=-Math.PI/2; marker.visible=false;
+  // A flat ring marks every place where a need can be looked after.
+  for(const [kind,spot] of Object.entries(activitySpots)) {
+    const ring=new T.Mesh(new T.RingGeometry(.5,.6,32),new T.MeshBasicMaterial({color:kind==='social'?0xf2c879:0x9fd6e0,side:T.DoubleSide,transparent:true,opacity:.75}));
+    ring.rotation.x=-Math.PI/2;
+    ring.position.set(spot.x,spot.zone==='district'?.19:.03,spot.z);
+    (spot.zone==='lodging'?lodging:outdoor).add(ring);
+  }
   scene.add(outdoor,store,salon,office,lodging,ihlamur,avatar.group,marker,doorMarker,barberDoorMarker,officeDoorMarker,courierMarker);
   let zone:Zone=start?.zone??'district', position=start?{x:start.x,z:start.z}:{...spawn}, route:Point[]=[], visited=false;
   function showZone() {
@@ -236,11 +243,9 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(controls.navigate) {
       const target=controls.navigate;
       controls.navigate=undefined;
-      if(zone==='district') {
-        route=findPath(zone,position,target);
-        marker.visible=route.length>0;
-        marker.position.set(target.x,.115,target.z);
-      }
+      route=findPath(zone,position,target);
+      marker.visible=route.length>0;
+      marker.position.set(target.x,.115,target.z);
     }
     if(controls.rotate) {controls.rotate=false;targetAngle+=Math.PI/2;}
     zoom=T.MathUtils.clamp(zoom+controls.zoom,.75,1.65);controls.zoom=0;

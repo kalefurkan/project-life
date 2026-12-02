@@ -2,12 +2,13 @@ import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseu
 import {WebSocketTransport} from '@colyseus/ws-transport';
 import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
 import {initPhysics} from '@life/game-engine';
-import {cityChatRules,movementRules,presenceRules,roomRules} from '@life/game-config';
+import {cityChatRules,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
 import type {CityChatMessage,PortalName,Zone} from '@life/shared';
 import {distance,portals} from '@life/world-system';
 import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql} from './age.ts';
+import {chatted,passTime} from './needs.ts';
 import {recordVisit} from './character.ts';
 import {presenceBus} from './presence-bus.ts';
 import {lockPosition,movementMode} from './presence.ts';
@@ -87,6 +88,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     #chatSequence=0;
     #pilots=new Map<string,Pilot>();                 // character id -> simulation
     #invalidate=(id:string)=>{const pilot=this.#pilots.get(id);if(pilot) pilot.stale=true;};
+    #needs=(id:string)=>{this.#pilots.get(id)?.client.send('needs',{});};
     #dress=(id:string,outfit:string)=>{const player=this.state.players.get(id);if(player) player.outfit=outfit;};
 
     onUncaughtException(error:Error,method:string) {console.error(`CityRoom.${method} failed:`,error);}
@@ -97,10 +99,12 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.onMessage('input',(client:Seat,message:unknown)=>this.#input(client,message));
       this.onMessage('portal',(client:Seat,message:unknown)=>this.#portal(client,message));
       this.clock.setInterval(()=>void this.#persist(),movementRules.persistSeconds*1000);
+      this.clock.setInterval(()=>void passTime(db,[...this.#pilots.keys()]).catch(error=>console.error('Needs over time failed:',error)),needRules.time.everySeconds*1000);
+      presenceBus.on('needs',this.#needs);
       presenceBus.on('life',this.#invalidate);
       presenceBus.on('outfit',this.#dress);
     }
-    onDispose() {presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);}
+    onDispose() {presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);}
 
     onAuth(_client:Client,options:{ticket?:unknown}) {
       const ticket=consumeTicket(options?.ticket);
@@ -187,14 +191,17 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         }
       }
       const event:CityChatMessage={id:++this.#chatSequence,channel,name:sender.name,text};
+      let heard=0;
       for(const recipient of this.clients) {
         const otherId=recipient.auth?.characterId;
         const other=otherId?this.state.players.get(otherId):undefined;
         if(!other||this.#pilots.get(otherId!)?.client!==recipient) continue;
         if(channel==='general'||(sender.zone===other.zone&&distance(sender,other)<=cityChatRules.radius)) {
           recipient.send('chat',event);
+          if(otherId!==id) heard++;
         }
       }
+      if(heard) await chatted(db,id!).catch(error=>console.error('Chat effect failed:',error));
     }
 
     // ---- input ---------------------------------------------------------------------------------------------

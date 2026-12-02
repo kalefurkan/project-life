@@ -24,7 +24,7 @@ run('market actions debit once, serialize concurrent purchases and persist needs
 
     const action=(kind:string,sku:string,requestId=randomUUID(),extra:Record<string,unknown>={})=>
       server.inject({method:'POST',url:'/api/life/action',headers,payload:{kind,sku,requestId,...extra}});
-    expect((await load()).json()).toEqual({balanceMinor:25000,bankBalanceMinor:0,constructionXp:0,constructionJob:null,constructionReceipt:null,officeXp:0,officeShift:null,officeReceipt:null,barberXp:0,barberService:null,barberReceipt:null,courierXp:0,courierDelivery:null,courierReceipt:null,marketXp:0,marketShift:null,marketHistory:[],fullness:72,hydration:68,energy:84,revision:0,inventory:[]});
+    expect((await load()).json()).toEqual({balanceMinor:25000,bankBalanceMinor:0,constructionXp:0,constructionJob:null,constructionReceipt:null,officeXp:0,officeShift:null,officeReceipt:null,barberXp:0,barberService:null,barberReceipt:null,courierXp:0,courierDelivery:null,courierReceipt:null,marketXp:0,marketShift:null,marketHistory:[],health:90,hygiene:80,happiness:70,social:60,stress:15,motivation:70,activity:null,fullness:72,hydration:68,energy:84,revision:0,inventory:[]});
     await place(headers,spots.street);
     expect((await action('buy','sandwich')).json()).toEqual({code:'WRONG_PLACE'});
     await place(headers,spots.market);

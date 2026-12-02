@@ -249,3 +249,40 @@ export const cityChatRules={
   historyLimit:40,
   phrases:['Merhaba!','Nasılsın?','Teşekkürler!','Yardıma ihtiyacım var.','Birlikte çalışalım mı?','Görüşürüz!'],
 } as const;
+
+/** The nine needs. Stress is the only one where a high value is bad. */
+export const needs={fullness:'Tokluk',hydration:'Su',energy:'Enerji',health:'Sağlık',hygiene:'Hijyen',
+  happiness:'Mutluluk',social:'Sosyallik',stress:'Stres',motivation:'Motivasyon'} as const;
+export type NeedId=keyof typeof needs;
+export const coreNeeds:NeedId[]=['fullness','hydration','energy'];
+/** A need that deserves attention on the main screen. */
+export const needWarning=(need:NeedId,value:number)=>need==='stress'?value>=70:value<30;
+
+/** `main` is the need an activity is for: it is refused when that need is already satisfied. */
+export const needActivities:Record<'sleep'|'shower'|'sport'|'social'|'rest',
+  {name:string;place:string;seconds:number;main:NeedId;effects:Partial<Record<NeedId,number>>}>={
+  sleep:{name:'Uyu',place:'Konaklama · yatak',seconds:20,main:'energy',effects:{energy:60,health:6,stress:-25,motivation:8,happiness:4}},
+  shower:{name:'Duş al',place:'Konaklama · duş',seconds:8,main:'hygiene',effects:{hygiene:60,stress:-5,happiness:3}},
+  sport:{name:'Spor yap',place:'Park · spor alanı',seconds:12,main:'health',effects:{health:12,happiness:6,stress:-10,motivation:6,energy:-15,hydration:-10,hygiene:-12}},
+  social:{name:'Sohbete katıl',place:'Meydan · buluşma noktası',seconds:10,main:'social',effects:{social:25,happiness:12,stress:-6,motivation:4,energy:-3}},
+  rest:{name:'Bankta dinlen',place:'Park · bank',seconds:8,main:'stress',effects:{stress:-18,happiness:4,energy:4}},
+};
+export const needRules={
+  placeSlack:.75,
+  work:{
+    minHealth:15,minHygiene:10,maxStress:90,
+    effects:{hygiene:-4,motivation:-1,social:-1} as Partial<Record<NeedId,number>>,
+    stress:{base:3,perStreak:2,maxStreak:5},   // each piece of work within streakSeconds of the last one weighs more
+    streakSeconds:300,
+    calmFrom:80,                               // a happy character takes half the stress
+    motivatedFrom:85,motivatedFactor:1.2,      // a motivated one learns faster
+  },
+  companyShift:{fullness:-4,hydration:-5,energy:-5} as Partial<Record<NeedId,number>>,
+  time:{
+    everySeconds:60,floor:20,
+    perMinute:{fullness:1,hydration:1,energy:1,hygiene:1,social:1,happiness:1} as Partial<Record<NeedId,number>>,
+    healthyFrom:50,weakBelow:25,calm:1,stressCeiling:80,motivationTarget:1,
+  },
+  chat:{social:3,cooldownSeconds:60},
+  company:{radius:8,perPlayer:3,max:3},
+};

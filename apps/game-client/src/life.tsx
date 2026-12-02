@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {bankRules,barberRules,barberStyles,barberTools,constructionMaterials,constructionRules,courierRules,marketProducts,marketRanks,marketShelves,marketTasks,officeDocuments,officeRanks,officeTasks} from '@life/game-config';
 import {courierDestinations} from '@life/world-system';
-import type {LifeAction,LifeCommand,LifeState} from '@life/shared';
+import type {ActivityCommand,LifeAction,LifeCommand,LifeState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {flushPresence} from './presence';
 
@@ -65,7 +65,23 @@ export function useLife(characterId?:string) {
     }
   }
 
+  async function activity(command:ActivityCommand) {
+    if(busy||pending) return;
+    setBusy(true);
+    setError('');
+    try {
+      await flushPresence();
+      const next=await submitAccount<LifeState>('life/activity',command);
+      setState(previous=>!previous||next.revision>=previous.revision?next:previous);
+    } catch(failure) {
+      setError(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');
+      const next=await request<LifeState>('life').catch(()=>undefined);
+      if(next) setState(previous=>!previous||next.revision>=previous.revision?next:previous);
+    } finally {setBusy(false);}
+  }
+
   return {
+    activity,
     state,error,busy,loading,pending,payment,
     reload:()=>setRefresh(value=>value+1),
     retry:()=>{if(pending) void execute(pending);},
@@ -74,16 +90,6 @@ export function useLife(characterId?:string) {
 }
 
 type LifeControls=ReturnType<typeof useLife>;
-
-export function Needs({state}:{state:LifeState}) {
-  return <div className="needs" aria-label="Karakter ihtiyaçları">
-    {(Object.keys(labels) as (keyof typeof labels)[]).map(key=><div className="need" key={key}>
-      <span>{labels[key]}</span>
-      <meter min="0" max="100" value={state[key]} aria-label={labels[key]}/>
-      <span>{state[key]}</span>
-    </div>)}
-  </div>;
-}
 
 export function LifePanel({life,view,registered,onWork,onCourier,canWalk,arrived,onRoute,riding,onToggleBike,nearDepot,nearStage,onSiteRoute}:{
   life:LifeControls;view:'shop'|'bag'|'bank'|'work'|'courier'|'barber'|'construction'|'office';registered:boolean;onWork:()=>void;onCourier:()=>void;

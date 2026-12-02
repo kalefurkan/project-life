@@ -10,7 +10,7 @@ export function testDb() {
   return pool??=new Pool({connectionString:process.env.LIFE_TEST_DATABASE_URL!,max:6});
 }
 
-export type At = {zone:'district'|'market'|'barber'|'office'; x:number; z:number};
+export type At = {zone:'district'|'market'|'barber'|'office'|'lodging'|'ihlamur'; x:number; z:number};
 export const spots={
   market:{zone:'market',...portals.market.spawn} as At,
   barber:{zone:'barber',...portals.barber.spawn} as At,
