@@ -2,6 +2,8 @@
 
 Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu liste aktif geliştirme dilimlerini gösterir.
 
+- [x] Merkezi marka kimliği ve tarayıcı meta verisi (§1)
+- [x] On referans oyunun özgün tasarım kararlarıyla eşleştirilmesi (§2)
 - [x] Mahalle, park, yedi bina, market iç mekânı ve NPC rotaları
 - [x] Klavye, dokunma, D-pad, kamera, fizik, A* ve kapı geçişi
 - [x] HUD, mini harita ve ilk görev

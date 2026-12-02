@@ -267,3 +267,9 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 
 - Kayıtlı oyuncular şehir odasında genel veya yakınlık kanalına hazır mesaj gönderebilir. Yakınlık aynı bölgedeki 12 birim içindeki oyuncularla sınırlıdır. Gönderen ve konum sunucudan gelir, gönderim aralığı sunucuda denetlenir.
 - İlk sürüm hazır ifadeleri ve oturum içi geçmişi kullanır. Güvenli serbest metin, raporlama, moderasyon, arkadaşlık ve engelleme açık. Ana prompt §33 ve §38 kısmi kalır.
+
+## İlk beş ana başlığın açık işleri
+
+- §1 oyun adı, açıklama, simge, arayüz marka paleti ve tarayıcı meta verileri ortak marka ayarına bağlandı.
+- §2 on referans oyun için özgün tasarım kararları ve kaynaklar oyun tasarım belgesine eklendi.
+- §1 ve §5 için mülk, eğitim ve beceri, oyuncular arası ticaret ve kamu/siyaset akışları açık. §3 için PWA, mobil paketleme, gerçek cihaz ve VPS doğrulaması ile Redis entegrasyonu açık. §4 için bağımsız sistem sınırları açık. §6 çalışması ilk beş başlığın kabulünden sonra gelir.

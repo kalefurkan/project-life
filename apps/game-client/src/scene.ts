@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
 import {buildings, doors, patrols, portals, spawn} from '@life/world-system';
-import {outfits,rules,strideSpeed} from '@life/game-config';
+import {brand,outfits,rules,strideSpeed} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
 import {barbershop, cargoCrate, district, market, motorcycle, officeInterior, person} from './art';
 
@@ -18,7 +18,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   renderer.domElement.setAttribute('aria-label','Üç boyutlu oyun dünyası');
   host.append(renderer.domElement);
   const scene=new T.Scene();
-  scene.background=new T.Color(0xbac8a9);
+  scene.background=new T.Color(brand.palette.background);
   scene.add(new T.HemisphereLight(0xfff6db,0x687a6c,2.15));
   const sun=new T.DirectionalLight(0xffe5bc,2.05);
   sun.position.set(-18,32,17);

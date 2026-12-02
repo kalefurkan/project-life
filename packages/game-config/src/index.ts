@@ -1,4 +1,14 @@
-export const brand = {name:'Project Life', district:'Çınar Mahallesi', mark:'✳', accent:'#d7f4ad'};
+export const brand = {
+  name:'Project Life',
+  description:'Çınar Mahallesi’nde geçen çok oyunculu yaşam simülasyonu.',
+  district:'Çınar Mahallesi',
+  mark:'✳',
+  palette:{
+    accent:'#d7f4ad', ink:'#182f2b', panel:'#1b3430', muted:'#c0d0bb',
+    text:'#fff5e2', background:'#bac8a9', theme:'#162927',
+    header:'#162b27f5', focus:'#ffcb81', field:'#132925',
+  },
+} as const;
 export const rules = {startAge:16, startCash:250, walkSpeed:5, runSpeed:8, minutesPerDay:120};
 export const tr = {objective:'Mahalleye alış', visit:'Mahalle marketini bul ve içeri gir.', done:'Market ziyaretini tamamladın.', interact:'Etkileşim', map:'Mahalle haritası'};
 

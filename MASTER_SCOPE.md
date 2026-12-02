@@ -7,7 +7,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | § | Kapsam | Durum | Kapatmak için kalan ana işler |
 |---|---|---|---|
 | 1 | Rol ve sorumluluk | Süreç | Her teslimi ana prompt ve kabul ölçütlerine bağla. |
-| 2 | Referans oyunlar | Süreç | Mekaniklerden yararlan, özgün tasarım ve varlıklar kullan. |
+| 2 | Referans oyunlar | Süreç | On referansın değerlendirmesi GAME_DESIGN_DOCUMENT.md içinde kayıtlı. Özgünlük ve varlık lisansı her teslimde kontrol edilir. |
 | 3 | Teknik gereksinimler | Kısmi | Üretim altyapısı, mobil paketleme ve gerçek cihaz doğrulaması. |
 | 4 | Dosya mimarisi | Kısmi | Henüz uygulanmayan sistemlerin modüllerini geliştikçe ekle. |
 | 5 | Ana oyun döngüsü | Kısmi | Eğitim, mülk, toplum ve kamuyu karakter döngüsüne bağla. |
@@ -59,6 +59,6 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 
 ## Bir sonraki uygulama dilimi
 
-Faz 4 sosyal sistemlerinde sıradaki dilim arkadaşlık ve engelleme. Şirket şubeleri §13 kapsamında açık kalır. Gayrimenkul ve diğer büyük fazlar [ROADMAP.md](ROADMAP.md) üzerinden takip edilir.
+Öncelik §§1–5: §3 platform ve yayın boşlukları, §4 sistem sınırları ve §1/§5 oyun döngüsü bağımlılıkları giderilecek. §6 karakter oluşturma seçenekleri ilk beş başlığın kabulü sonrasında ele alınır. Arkadaşlık ve engelleme Faz 4 kapsamında açık. Şirket şubeleri §13 kapsamında açık kalır. Gayrimenkul ve diğer büyük fazlar [ROADMAP.md](ROADMAP.md) üzerinden takip edilir.
 
 Her iş için bölüm numarasını, ilgili alt gereksinimleri, uygulama ve test kanıtını kaydet. Açık veya kısmi işler ile doğrulanmamış kabul koşulları kapanmış sayılmaz. Gerçek ödeme, ücretli hizmet, geri döndürülemez işlem ve üretim dağıtımı için ana prompttaki onay kuralı geçerlidir.

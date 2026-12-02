@@ -117,9 +117,6 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
     return ()=>{abort.abort();presence?.stop();city?.stop();cityChat.current=undefined;disposeNet?.();controls.current.remotes=undefined;controls.current.onPortal=undefined;};
   },[avatarColor,character?.id]);
   useEffect(()=>{
-    document.title=brand.name;
-  },[]);
-  useEffect(()=>{
     if(panel) dialog.current?.showModal();
     else dialog.current?.close();
   },[panel]);
@@ -151,7 +148,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
     setPanel(null);
   }
   function capture(event:ReactPointerEvent<HTMLButtonElement>) {event.currentTarget.setPointerCapture(event.pointerId);}
-  return <main style={{'--accent':brand.accent} as React.CSSProperties}
+  return <main
     data-registered={Boolean(character)} data-riding={riding} data-carrying={carrying} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps} data-others={others}>
     <div className="world" ref={canvas}/>
     <header className="topbar">
