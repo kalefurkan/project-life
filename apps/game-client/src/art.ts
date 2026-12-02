@@ -19,6 +19,7 @@ function shape(parent:T.Object3D, geo:T.BufferGeometry, color:number, x:number,y
 }
 const box=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,cube,c,x,y,z,w,h,d);
 const round=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,cylinder,c,x,y,z,w,h,d);
+const fountainRim=new T.TorusGeometry(1.64,.085,8,40);
 const stone=0xc8bba2, glass=0x436464, trim=0xf1dfba;
 export function sign(parent:T.Object3D,label:string,x:number,y:number,z:number, color='#244843', width=4.5) {
   const canvas=document.createElement('canvas');
@@ -32,91 +33,229 @@ export function sign(parent:T.Object3D,label:string,x:number,y:number,z:number, 
   const panel=new T.Mesh(new T.PlaneGeometry(width,width*.203),new T.MeshBasicMaterial({map}));
   panel.position.set(x,y,z); parent.add(panel);
 }
+const facadeStyles:Record<string,{wall:number;frame:number;roof:number;sign:string}> = {
+  market:{wall:0xd9ad72,frame:0x2e6153,roof:0x57776b,sign:'#214e41'},
+  barber:{wall:0xdfb3a1,frame:0x783f49,roof:0x794b53,sign:'#683540'},
+  bank:{wall:0xe2d6b6,frame:0x536055,roof:0x66716b,sign:'#455449'},
+  hall:{wall:0xe5c598,frame:0x745e48,roof:0x944f40,sign:'#624437'},
+  home:{wall:0xb9694c,frame:0x475653,roof:0x53494b,sign:'#584237'},
+  office:{wall:0xa9bdb5,frame:0x344d53,roof:0x526466,sign:'#29474a'},
+};
+const roofGable = new T.ExtrudeGeometry(
+  new T.Shape([new T.Vector2(-.5,0),new T.Vector2(0,1),new T.Vector2(.5,0)]),
+  {depth:1,bevelEnabled:false},
+).translate(0,0,-.5);
+function pitchedRoof(parent:T.Object3D,w:number,d:number,h:number,rise:number,color:number,wall:number) {
+  shape(parent,roofGable,wall,0,h,0,w,rise,d);
+  const angle=Math.atan2(rise,w/2);
+  for(const side of [-1,1]) {
+    const panel=box(parent,color,side*w/4,h+rise/2,0,Math.hypot(w/2,rise)+.31,.15,d+.44);
+    panel.rotation.z=-side*angle;
+    for(let seam=1;seam<=8;seam++) {
+      const rib=box(parent,color,side*w/4,h+rise/2+.082,(seam-4.5)*d/8,Math.hypot(w/2,rise)+.19,.035,.042);
+      rib.rotation.z=-side*angle;
+    }
+  }
+  box(parent,color,0,h+rise+.055,0,.2,.14,d+.47);
+}
+function facadeWindow(parent:T.Object3D,x:number,y:number,z:number,w:number,h:number,frame:number,shade:number) {
+  box(parent,frame,x,y,z,w+.13,h+.14,.12);
+  box(parent,shade,x,y,z+.071,w,h,.047);
+  box(parent,0xaac8c6,x-w*.22,y+h*.08,z+.101,w*.16,h*.77,.012);
+  box(parent,frame,x,y,z+.113,.047,h,.025);
+  box(parent,frame,x,y+h*.18,z+.11,w,.043,.026);
+  box(parent,trim,x,y-h/2-.055,z+.09,w+.22,.08,.25);
+}
 function building(parent:T.Object3D,b:Building) {
   const g=new T.Group(); g.position.set(b.x,0,b.z); parent.add(g);
   const {w,d,h}=b, front=d/2;
-  box(g,stone,0,.06,0,w+1.15,.16,d+1.15);
+  box(g,stone,0,.028,0,w+.5,.095,d+.5);
   if(b.id==='site') {
-    box(g,0x9c7852,0,.14,0,w,.18,d);
-    for(const x of [-3,3]) for(const z of [-2.4,2.4]) box(g,0xb9ada0,x,1.85,z,.32,3.7,.32);
-    for(const z of [-2.4,2.4]) box(g,0xc1b3a2,0,3.6,z,6.5,.25,.32);
-    box(g,0xb1a492,-1.1,2.1,0,4.3,.2,5.2);
-    for(let i=0;i<11;i++) {
-      box(g,i%2?0xd6a43c:0x404744,-3.75+i*.75,.57,front-.1,.62,.67,.12);
+    box(g,0xaa8058,0,.115,0,w,.12,d);
+    for(const floor of [1.78,3.48]) box(g,0xb9aa91,-.65,floor,-.24,5.8,.22,4.3);
+    for(const x of [-3.3,1.95]) for(const z of [-2.1,1.6]) {
+      box(g,0xc7beaa,x,1.79,z,.25,3.57,.25);
+      box(g,0xb3783d,x,3.83,z,.06,.64,.056);
     }
-    for(let i=0;i<5;i++) box(g,0xb77150,2,.3+i*.17,-.8,2,.15,1.25);
-    sign(g,b.name,0,1.28,front+.04,'#725231',3);
+    for(let i=0;i<10;i++) box(g,i%2?0xb87836:0x424e46,-3.54+i*.76,.5,front-.17,.66,.57,.1);
+    for(let i=0;i<7;i++) box(g,0x995b46,2.75,.23+i*.16,-1.55,1.17,.13,1.18);
+    sign(g,'Şantiye',0,1.13,front-.07,'#664933',3);
     return;
   }
-  const shop=h<4.5, tall=h>7;
-  const accent=b.id==='market'?0x45816b:b.id==='barber'?0xa95656:0x656b60;
-  box(g,b.color,0,h/2,0,w,h,d);
-  box(g,trim,0,h-.28,0,w+.16,.16,d+.16);
-  box(g,accent,0,h+.03,0,w+.45,.22,d+.45);
-  box(g,0x827963,0,h+.15,0,w-.16,.08,d-.15);
-  for(const x of [-w/2,w/2]) box(g,accent,x,h+.28,0,.16,.25,d+.26);
-  for(const z of [-front,front]) box(g,accent,0,h+.28,z,w+.22,.25,.16);
-  box(g,0xaaa793,-w*.24,h+.37,-d*.19,1.55,.46,.94);
-  for(let i=0;i<5;i++) box(g,0x656a60,-w*.24-.52+i*.26,h+.607,-d*.19,.11,.025,.6);
-  box(g,trim,0,1.22,front+.07,1.65,2.45,.27);
-  box(g,glass,0,1.12,front+.22,1.32,2.19,.1);
-  box(g,trim,.34,1.04,front+.28,.12,.06,.025);
-  const rows=tall?3:shop?1:2;
-  for(let r=0;r<rows;r++) {
-    const y=1.55+r*2.25;
-    for(const x of [-w*.33,-w*.17,w*.17,w*.33]) {
-      box(g,trim,x,y,front+.04,1.13,1.45,.15);
-      box(g,glass,x,y,front+.13,.92,1.22,.065);
-      box(g,0x8aa5a1,x-.22,y+.22,front+.17,.25,.7,.02);
-      if(b.id==='home' && r>0) box(g,trim,x,y-.68,front+.37,1.24,.12,.69);
+  const style=facadeStyles[b.id]??facadeStyles.home;
+  const shop=b.id==='market'||b.id==='barber';
+  const office=b.id==='office';
+  const home=b.id==='home';
+  const hall=b.id==='hall';
+  const bank=b.id==='bank';
+  const eaves=hall?h-.85:home?h-1.12:shop?h-.46:h-.18;
+  box(g,style.wall,0,eaves/2,0,w,eaves,d);
+  box(g,style.frame,0,.28,front+.015,w,.54,.10);
+  if(office||bank||b.id==='market') {
+    box(g,style.roof,0,eaves+.04,0,w+.22,.20,d+.22);
+    for(const x of [-w/2,w/2]) box(g,style.frame,x,eaves+.24,0,.12,.31,d+.2);
+    for(const z of [-front,front]) box(g,style.frame,0,eaves+.24,z,w+.15,.31,.12);
+    box(g,0x81908a,-w*.21,eaves+.34,-d*.25,1.5,.5,.93);
+    for(let i=0;i<6;i++) box(g,0x526663,-w*.21+(.21*i-.52),eaves+.6,-d*.25,.08,.035,.68);
+    if(office) {
+      box(g,style.frame,w*.26,eaves+.38,d*.19,1.7,.6,1.65);
+      box(g,0xa0a5a1,w*.26,eaves+.71,d*.19,1.85,.1,1.8);
     }
-    for(const z of [-d*.32,0,d*.32]) {
-      box(g,trim,w/2+.02,y,z,.12,1.4,1.35);
-      box(g,glass,w/2+.09,y,z,.08,1.18,1.1);
+  } else pitchedRoof(g,w,d,eaves,h-eaves+.25,style.roof,style.wall);
+  if(office) {
+    const facadeWidth=w*.82;
+    box(g,0x395b63,0,eaves*.52,front+.014,facadeWidth,eaves*.91,.12);
+    for(let bay=0;bay<=8;bay++) {
+      const x=(bay/8-.5)*facadeWidth;
+      box(g,0x65828b,x,eaves*.52,front+.093,.056,eaves*.91,.035);
     }
+    for(const floor of [2.49,4.42,6.35]) box(g,0x8a9e9d,0,floor,front+.105,facadeWidth,.14,.064);
   }
+  if(bank) {
+    for(let row=0;row<9;row++) box(g,0xb4a78d,0,.62+row*.47,front+.014,w-.06,.032,.056);
+    box(g,trim,0,eaves-.32,front+.07,w+.18,.27,.23);
+  }
+  const entryWidth=shop?1.48:1.3;
+  facadeWindow(g,0,1.15,front+.04,entryWidth,2.16,style.frame,0x304c50);
+  box(g,0xccad73,.32,1.06,front+.177,.10,.039,.035);
   if(shop) {
-    for(let i=0;i<16;i++) {
-      const awning=box(g,i%2?trim:accent,-w/2+.25+i*(w-.5)/15,2.52,front+.5,w/16,.12,1.07);
-      awning.rotation.x=.19;
+    for(const side of [-1,1]) {
+      facadeWindow(g,side*w*.277,1.28,front+.035,w*.28,1.59,style.frame,side<0?0x46605b:0x506c66);
+      box(g,0xc69b67,side*w*.277,.7,front+.137,w*.22,.09,.05);
     }
-  } else if(!tall) {
-    for(const x of [-2.6,-1.3,1.3,2.6]) round(g,trim,x,1.65,front+.29,.27,3.2,.27);
-    box(g,trim,0,3.23,front+.32,6,.24,1);
+    for(let i=0;i<12;i++) {
+      const awning=box(g,i%2?trim:style.frame,(i-5.5)*w*.067,2.49,front+.29,w*.067,.08,.67);
+      awning.rotation.x=.18;
+    }
+  } else {
+    const rows=office||home?3:2;
+    const frontage=office?5:4;
+    for(let row=0;row<rows;row++) {
+      const y=1.55+row*1.93;
+      for(let bay=0;bay<frontage;bay++) {
+        if(row===0&&frontage%2===1&&bay===Math.floor(frontage/2)) continue;
+        const x=(bay-(frontage-1)/2)*w*.17+(frontage%2===0?Math.sign(bay-1.5)*w*.074:0);
+        facadeWindow(g,x,y,front+.025,office?.84:.94,office?1.24:1.07,style.frame,
+          (row+bay)%5===0?0x817d64:0x46696b);
+        if(home&&row>0&&(bay===0||bay===3)) {
+          box(g,stone,x,y-.58,front+.18,1.12,.12,.45);
+          box(g,style.frame,x,y-.31,front+.411,1.13,.055,.04);
+          for(const offset of [-.49,-.16,.16,.49]) box(g,style.frame,x+offset,y-.44,front+.41,.034,.29,.038);
+        }
+      }
+      const sideWall=new T.Group();
+      sideWall.position.set(w/2,y,0);sideWall.rotation.y=Math.PI/2;g.add(sideWall);
+      for(const z of [-d*.29,0,d*.29]) facadeWindow(sideWall,z,0,.02,1.07,1.15,style.frame,0x49686a);
+      if(!office) box(g,trim,0,y+.77,front+.016,w+.06,.073,.105);
+    }
+    if(hall||bank) {
+      const capY=hall?3.44:3.0;
+      for(const x of [-1.61,1.61]) {
+        round(g,trim,x,capY/2,front+.24,.24,capY,.24);
+        box(g,stone,x,.109,front+.24,.4,.19,.37);
+      }
+      box(g,trim,0,capY,front+.21,3.76,.21,.51);
+      if(hall) {
+        round(g,style.frame,0,4.56,front+.16,.68,.09,.68).rotation.x=Math.PI/2;
+        box(g,trim,0,4.62,front+.218,.035,.24,.014);
+        box(g,trim,.073,4.56,front+.222,.17,.028,.014);
+      }
+    }
   }
-  sign(g,b.name,0,shop?3.16:tall?2.79:3.85,front+(shop?.23:.42),b.id==='barber'?'#743e42':'#244843',shop?4.55:3.9);
-  if(b.id==='market') {
-    box(g,0xcbe49b,0,.11,front+.65,1.6,.045,.65);
-    round(g,0xc7ef91,0,.12,front+1.03,.76,.045,.76);
+  sign(g,b.name,0,shop?3.02:2.57,front+.22,style.sign,shop?Math.min(4.6,w*.7):2.66);
+}
+const canopy = new T.SphereGeometry(1,12,8);
+function tree(parent:T.Object3D,x:number,z:number,index:number) {
+  const height=1+(index%5)*.09;
+  round(parent,0x695745,x,.91*height,z,.26,1.83*height,.26);
+  const palette=[0x53744a,0x6e8b4f,0x80985a,0x9e8d55];
+  const crowns=[
+    [0,.04,2.37,1.01],[-.65,.17,2.03,.73],[.58,.28,2.18,.8],
+    [.22,-.55,2.52,.81],[-.16,.49,2.69,.82],[.15,.01,3.06,.66],
+  ];
+  for(const [part,[dx,dz,y,r]] of crowns.entries()) {
+    shape(parent,canopy,palette[(index+Math.floor(part/2))%palette.length],x+dx,y*height,z+dz,r,r*.84,r*.89);
   }
 }
-function tree(p:T.Object3D,x:number,z:number,i:number) {
-  round(p,0x695141,x,1.16,z,.31,2.32,.31);
-  const colors=[0x5c875c,0x668b56,0x829d5b,0x76945d];
-  shape(p,ball,colors[i%4],x,2.7,z,1.25,1.52,1.14);
-  shape(p,ball,colors[(i+1)%4],x+.66,2.4,z-.24,.77,.98,.73);
-  shape(p,ball,colors[(i+2)%4],x-.55,2.4,z+.39,.82,.92,.71);
+function groundSurface(parent:T.Object3D,w:number,d:number,x:number,z:number,color:string,grain:string,tile=0,y=.006) {
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=128;
+  const ctx=canvas.getContext('2d')!;
+  ctx.fillStyle=color;
+  ctx.fillRect(0,0,128,128);
+  let seed=81;
+  const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  ctx.fillStyle=grain;
+  for(let i=0;i<1500;i++) {
+    ctx.globalAlpha=.045+noise()*.11;
+    ctx.fillRect(noise()*128,noise()*128,.6+noise()*2,.65+noise()*1.45);
+  }
+  if(tile) {
+    ctx.globalAlpha=.4;
+    for(const pos of [0,64]) {
+      ctx.fillRect(0,pos,128,1.8);
+      ctx.fillRect(pos,0,1.8,128);
+    }
+  }
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.repeat.set(w/(tile||4),d/(tile||4));
+  map.anisotropy=4;
+  const surface=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map,roughness:.97}));
+  surface.rotateX(-Math.PI/2);
+  surface.position.set(x,y,z);
+  surface.receiveShadow=true;
+  parent.add(surface);
 }
 export function district() {
   const g=new T.Group();
   box(g,0x869a74,0,-.57,0,48,1,40);
-  box(g,0x626f6c,0,-.045,3,47,.09,3.5);
-  box(g,0x626f6c,8,-.042,0,3.4,.09,38.5);
+  groundSurface(g,48,40,0,0,'#7d915f','#3e552d',0,-.058);
+  groundSurface(g,47,3.5,0,3,'#515c61','#a7a9a1');
+  groundSurface(g,3.4,38.5,8,0,'#515c61','#a7a9a1',0,.007);
+  for(const offset of [-1.41,1.41]) {
+    box(g,0x9f9a86,0,.013,3+offset,46,.014,.034);
+    box(g,0x9f9a86,8+offset,.015,0,.034,.014,38);
+  }
   for(let x=-21;x<=22;x+=2.4) box(g,0xc8bd98,x,.008,3,1.05,.018,.06);
   for(let z=-17;z<=18;z+=2.4) box(g,0xc8bd98,8,.013,z,.06,.018,1.05);
   for(const z of [1,5]) box(g,stone,0,.033,z,46,.11,.67);
   for(const x of [5.98,10.02]) box(g,stone,x,.035,0,.65,.115,38);
-  for(let i=0;i<6;i++) box(g,trim,12+i*.3,.018,3,.16,.02,2.8);
+  for(const crossing of [-10.8,4.15,11.65]) {
+    for(let i=0;i<7;i++) box(g,0xe5dac1,crossing+i*.24,.026,3,.125,.015,2.62);
+  }
   box(g,stone,-1,.028,-2,14,.12,6.4);
-  for(let i=0;i<10;i++) box(g,0xb5a992,-7+i*1.4,.091,-2,.025,.012,6.3);
-  for(let i=0;i<4;i++) box(g,0xb5a992,-1,.093,-4+i*1.3,14,.012,.026);
+  groundSurface(g,13.96,6.36,-1,-2,'#c9b59c','#7b756a',1.55,.09);
+  for(const x of [-7.5,5.45]) {
+    box(g,0xb19b82,x,.102,-2,.28,.026,5.9);
+  }
   round(g,stone,fountain.x,.28,fountain.z,3.5,.46,3.5);
   round(g,0x529895,fountain.x,.52,fountain.z,3,.055,3);
   round(g,trim,fountain.x,.68,fountain.z,.58,.42,.58);
-  round(g,0x8acac0,fountain.x,1.01,fountain.z,.11,.34,.11);
+  round(g,0xa9d5cb,fountain.x,1.04,fountain.z,.1,.37,.1);
+  const rim=shape(g,fountainRim,0xe5d4af,fountain.x,.54,fountain.z,1,1,1);
+  rim.rotation.x=-Math.PI/2;
+  for(let i=0;i<8;i++) {
+    const angle=i*Math.PI/4;
+    round(g,0x8fbbb1,fountain.x+Math.cos(angle)*.62,.565,fountain.z+Math.sin(angle)*.62,.18,.027,.18);
+  }
   box(g,0x6c8c62,park.x,.026,park.z,park.w,.13,park.d);
   box(g,0xc9b58e,park.x,.1,park.z,1.65,.04,park.d);
   box(g,0xc9b58e,park.x,.105,park.z,park.w,.04,1.25);
+  groundSurface(g,1.63,park.d,park.x,park.z,'#d2ba93','#9d8266',1.2,.132);
+  groundSurface(g,park.w,1.24,park.x,park.z,'#d2ba93','#9d8266',1.2,.134);
+  for(const side of [-1,1]) {
+    const bedZ=park.z+side*3.15;
+    box(g,0x9d8468,park.x,.12,bedZ,4.7,.17,.81);
+    box(g,0x584d38,park.x,.211,bedZ,4.47,.045,.61);
+    for(let i=0;i<14;i++) {
+      const x=park.x-2+i*.31;
+      const z=bedZ+Math.sin(i*2.4)*.19;
+      shape(g,ball,0x62814c,x,.29,z,.135,.1,.13);
+      shape(g,ball,[0xcf8e64,0xc78492,0xe5cc94][i%3],x,.365,z,.069,.046,.061);
+    }
+  }
   for(const x of [-6,-.2]) {
     for(const z of [9.6,13.8]) {
       box(g,0x8b5a3a,x,.48,z,1.45,.13,.54);
@@ -127,6 +266,9 @@ export function district() {
   for(let i=0;i<32;i++) {
     const x=-8.6+(i%16)*.68,z=i<16?7.8:16.2;
     shape(g,ball,i%3?0x759454:0xc19464,x,.19,z,.3,.22,.23);
+  }
+  for(const [x,z,w,d] of [[-11,-4.04,2,5.08],[0,-6.05,1.9,4.2],[16,5.74,1.9,1.82],[-15,18.35,1.75,2.3]]) {
+    groundSurface(g,w,d,x,z,'#b7a68d','#776e64',1.15,.014);
   }
   buildings.forEach(b=>building(g,b));
   trees.forEach(({x,z},i)=>tree(g,x,z,i));
@@ -158,7 +300,7 @@ export function district() {
   g.updateMatrixWorld(true);
   const groups=new Map<string,T.Mesh[]>();
   g.traverse(object=>{
-    if(!(object instanceof T.Mesh) || ![cube,cylinder,ball].includes(object.geometry)) return;
+    if(!(object instanceof T.Mesh) || ![cube,cylinder,ball,canopy,roofGable].includes(object.geometry)) return;
     const key=object.geometry.uuid+object.material.uuid;
     const group=groups.get(key)??[];
     group.push(object); groups.set(key,group);
@@ -191,12 +333,21 @@ export function market() {
 
 export function ihlamurSquare() {
   const square=new T.Group();
-  box(square,0xb4bea0,0,-.1,0,14.5,.2,12.5);
-  box(square,0xcca476,0,1.45,-4,10,2.9,2);
-  box(square,0x747f65,0,3,-4,10.35,.22,2.3);
-  sign(square,'Ihlamur · İstasyon Meydanı',0,2,-2.97,'#425b4c',4);
-  round(square,0x756249,-4,.65,-.5,.34,1.3,.34);
-  shape(square,ball,0x69895a,-4,1.85,-.5,1.1,1.05,1.1);
+  box(square,0x82916b,0,-.1,0,14.5,.2,12.5);
+  groundSurface(square,13.9,11.9,0,0,'#c0b095','#807564',1.45,.01);
+  box(square,0xc09367,0,1.45,-4,10,2.9,2);
+  pitchedRoof(square,10,2,2.91,.68,0x596a5d,0xccab7f);
+  for(const x of [-3.32,-1.72,1.72,3.32]) facadeWindow(square,x,1.34,-2.99,1.02,1.31,0x506656,0x3c605e);
+  facadeWindow(square,0,1.11,-2.99,1.27,1.97,0x455f53,0x37585b);
+  box(square,0x496458,0,2.37,-2.75,9.5,.11,.52);
+  sign(square,'Ihlamur · İstasyon Meydanı',0,2.67,-2.87,'#425b4c',4);
+  tree(square,-4,-.5,3);
+  for(const x of [-5.75,5.75]) {
+    box(square,0x715341,x,.48,1.95,.65,.13,1.8);
+    box(square,0x8b6649,x+Math.sign(x)*.26,.676,1.95,.12,.31,1.8);
+    for(const z of [1.28,2.63]) box(square,0x414f46,x,.23,z,.5,.44,.09);
+  }
+  round(square,0x415149,0,.68,5.35,.078,1.35,.078);
   sign(square,'Çınar bağlantısı',0,1.3,5.35,'#425b4c',2.5);
   return square;
 }
@@ -213,19 +364,23 @@ export function lodgingInterior() {
   return room;
 }
 
+const avatarDetail = new T.SphereGeometry(1,16,10);
 const headMeshes=new Map<string,T.BufferGeometry>();
 function headGeometry(female:boolean,face:string) {
   const key=String(female)+face;
   const cached=headMeshes.get(key);
   if(cached) return cached;
-  const geometry=new T.SphereGeometry(1,24,16);
+  const geometry=new T.SphereGeometry(1,36,24);
   const points=geometry.attributes.position;
   for(let i=0;i<points.count;i++) {
-    const y=points.getY(i);
-    const taper=face==='Köşeli'?.09:face==='Yuvarlak'?.18:female?.36:.24;
-    const lowerFace=T.MathUtils.smoothstep(-y,0,.95);
-    points.setX(i,points.getX(i)*(1-taper*lowerFace));
-    points.setZ(i,points.getZ(i)+lowerFace*(female?.09:.15));
+    const x=points.getX(i),y=points.getY(i),z=points.getZ(i);
+    const taper=face==='Köşeli'?.065:face==='Yuvarlak'?.19:female?.34:.18;
+    const jaw=T.MathUtils.smoothstep(-y,0,.94);
+    const front=T.MathUtils.smoothstep(z,.17,.91);
+    const cheek=Math.exp(-((Math.abs(x)-.58)**2*18+(y+.075)**2*32));
+    const socket=Math.exp(-((Math.abs(x)-.43)**2*49+(y-.14)**2*56));
+    const chin=Math.exp(-(x*x*14+(y+.69)**2*23));
+    points.setXYZ(i,x*(1-taper*jaw),y,z+front*(cheek*.052-socket*.085+chin*(female?.047:.092)));
   }
   geometry.computeVertexNormals();
   headMeshes.set(key,geometry);
@@ -271,15 +426,37 @@ export function person(shirt:number,npc=false, look:Record<string,string>={}) {
   const width=look.build==='İnce'?.9:look.build==='Geniş'?1.12:1;
   group.scale.set(width,look.height==='Kısa'?.92:look.height==='Uzun'?1.08:1,width);
   const torso=new T.Group(); group.add(torso);
-  const ellipsoid=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,ball,c,x,y,z,w,h,d);
+  const ellipsoid=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,avatarDetail,c,x,y,z,w,h,d);
   const clothShade=tint(shirt,.68),clothLight=tint(shirt,1.24);
   const denim=0x384755,denimLight=0x4b5e69,sole=0xd1c6ab;
   shape(torso,jacketMesh,shirt,0,1.03,0,.292,.333,.156);
   round(torso,skin,0,1.352,0,.128,.14,.13);
   ellipsoid(torso,clothShade,0,1.313,0,.145,.042,.124);
   ellipsoid(torso,0x283835,0,1.326,.014,.085,.028,.083);
-  box(torso,clothShade,0,1.006,.158,.019,.47,.014);
-  box(torso,clothLight,0,1.137,.169,.026,.043,.018);
+  const workwear=shirt===0xe9a653, knit=shirt===0x68879e, rose=shirt===0xa76b74;
+  if(knit) {
+    for(const side of [-1,1]) {
+      const neck=box(torso,clothLight,side*.052,1.268,.135,.1,.022,.032);
+      neck.rotation.z=side*.44;
+    }
+    for(const line of [-2,-1,0,1,2]) box(torso,clothLight,line*.041,.76,.128,.007,.053,.012);
+  } else {
+    box(torso,clothShade,0,1.006,.158,.014,.47,.014);
+    box(torso,0xc4b7a3,0,1.137,.169,.019,.032,.018);
+    for(const side of [-1,1]) {
+      const collar=box(torso,clothLight,side*.061,1.284,.125,.085,.061,.045);
+      collar.rotation.z=side*.36;
+    }
+  }
+  if(workwear) {
+    box(torso,clothShade,-.119,1.137,.139,.103,.088,.031);
+    box(torso,0xcaad6c,-.119,1.179,.155,.101,.026,.034);
+    box(torso,0xccc4a9,-.119,1.145,.176,.019,.019,.009);
+  }
+  if(rose) {
+    ellipsoid(torso,clothShade,0,1.249,-.112,.151,.101,.085);
+    for(const x of [-.039,.039]) box(torso,0xe4ccaf,x,1.196,.155,.011,.15,.018);
+  }
   for(const side of [-1,1]) {
     const pocket=box(torso,clothShade,side*.135,.947,.139,.105,.026,.022);
     pocket.rotation.z=side*.34;
@@ -316,15 +493,16 @@ export function person(shirt:number,npc=false, look:Record<string,string>={}) {
   }
   for(const x of [-.079,.079]) {
     ellipsoid(torso,tint(skin,.72),x,1.556,.172,.045,.026,.023);
-    ellipsoid(torso,0xf0e5d6,x,1.553,.183,.036,.016,.015);
+    ellipsoid(torso,0xe8dacc,x,1.553,.177,.032,.015,.021);
     ellipsoid(torso,eyes,x,1.554,.196,.014,.014,.009);
     ellipsoid(torso,0x231c19,x,1.554,.204,.007,.009,.004);
     ellipsoid(torso,0xfff2e5,x-.004,1.56,.207,.003,.003,.002);
     const brow=ellipsoid(torso,hair,x,1.599,.178,.045,look.appearance==='Belirgin'?.013:.007,.012);
     brow.rotation.z=Math.sign(x)*(female?.15:.05);
   }
-  ellipsoid(torso,skin,0,1.518,.182,female?.018:.023,.054,.031);
-  ellipsoid(torso,skin,0,1.487,.214,female?.023:.029,.019,.025);
+  const bridge=ellipsoid(torso,skin,0,1.515,.186,female?.019:.024,.056,.027);
+  bridge.rotation.x=.26;
+  ellipsoid(torso,skin,0,1.486,.205,female?.024:.031,.023,.029);
   for(const x of [-.018,.018]) ellipsoid(torso,tint(skin,.73),x,1.48,.216,.01,.007,.009);
   const lip=tint(skin,female?.58:.72);
   ellipsoid(torso,lip,0,1.438,.186,female?.048:.044,.009,.013);

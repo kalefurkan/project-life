@@ -315,3 +315,9 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - **Giderilen hatalar:** yeniden bağlanan karakterin eski bağlantı kapanırken konum kaydının silinebilmesi, yeni bağlantının birkaç saniye eski konumdan başlaması, şirket panelinde ret nedeninin anında silinmesi.
 - **Doğrulama:** `018_character_foundations.sql` test veritabanında 849 karakterin yaşını değiştirmedi. Vitest 38/38. Playwright son tam turda 24/24. Mobilde alt menünün yön tuşlarını örtmesi de düzeltildi.
 - **Sınır:** şirket günleri (`gameDayIndex`) hâlâ sabit 2 saatlik güne göre hesaplanır; takvim hızı değiştirilirse §11'de aynı takvime bağlanmalı.
+
+## Görsel tasarım dalı
+
+- Çınar’da konut, kamu binası, ticaret ve ofis için farklı siluet, çatı ve cepheler tasarlandı. Park, meydan, zeminler ve Ihlamur istasyonu özgün 3B parçalarla yeniden işlendi.
+- Yüz geometrisi ve kıyafet siluetleri ortak avatar modelinde ayrıntılandırıldı. Oynanış konumları ve çarpışma verileri mevcut dünya paketinde kalıyor.
+- Çalışma main tabanlı codex/visual-overhaul dalında. Ana akışa birleştirme Claude Code’a ait.

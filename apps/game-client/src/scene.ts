@@ -11,6 +11,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   await initPhysics();
   if(signal.aborted) return;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.11;
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
@@ -19,9 +21,9 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   host.append(renderer.domElement);
   const scene=new T.Scene();
   scene.background=new T.Color(brand.palette.background);
-  scene.add(new T.HemisphereLight(0xfff6db,0x687a6c,2.15));
-  const sun=new T.DirectionalLight(0xffe5bc,2.05);
-  sun.position.set(-18,32,17);
+  scene.add(new T.HemisphereLight(0xdcedef,0x7a846a,1.48));
+  const sun=new T.DirectionalLight(0xffe3bd,2.35);
+  sun.position.set(-22,29,14);
   sun.shadow.mapSize.set(2048,2048);
   Object.assign(sun.shadow.camera,{left:-31,right:31,top:28,bottom:-28,near:1,far:85});
   sun.shadow.camera.updateProjectionMatrix();
@@ -335,8 +337,13 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     controls.pose=undefined;
     cancelAnimationFrame(frame); observer.disconnect(); physics.dispose(); renderer.dispose();
     scene.traverse(node=>{
-      if(!(node instanceof T.Mesh) || !(node.material instanceof T.MeshBasicMaterial)) return;
-      node.material.map?.dispose();node.material.dispose();node.geometry.dispose();
+      if(!(node instanceof T.Mesh)) return;
+      const material=node.material;
+      if(material instanceof T.MeshBasicMaterial || (material instanceof T.MeshStandardMaterial&&material.map)) {
+        material.map?.dispose();
+        material.dispose();
+        node.geometry.dispose();
+      }
     });
     host.replaceChildren();
   },{once:true});
