@@ -88,21 +88,32 @@ export type PortalName = 'market' | 'barber' | 'office';
 
 export type CompanyKind = 'sole' | 'limited';
 export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
+export type CompanyDepartment='general'|'operations'|'hr';
+export type CompanyRole='member'|'lead';
+export type CompanyAssignment={department:CompanyDepartment;role:CompanyRole};
+export type CompanyApplicant={id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string};
+export type CompanyTrade={stock:number; demandRemaining:number};
+export type CompanyOwnedListing={id:string; title:string; wageMinor:number; slots:number; filled:number; status:'open'|'closed'};
+export type CompanyManagement=
+  | {department:'operations';trade:CompanyTrade;canProduce:boolean}
+  | {department:'hr';applicants:CompanyApplicant[];listings:CompanyOwnedListing[]};
+
 export type CompanyState = {
   age:number;
   shift:{id:string; completedSteps:number; readyAt:string}|null;
   canStartShift:boolean;
   lastWage:{amountMinor:number; status:'paid'|'unpaid'}|null;
-  employment:{staffId:string; companyName:string; position:string; wageMinor:number; hiredAt:string}|null;
+  management:CompanyManagement|null;
+  employment:(CompanyAssignment&{staffId:string; companyName:string; position:string; wageMinor:number; hiredAt:string})|null;
   applications:{id:string; listingId:string; title:string; companyName:string; status:'pending'|'hired'|'rejected'|'withdrawn'; createdAt:string}[];
   listings:CompanyListing[];
   company:null|{
     id:string; name:string; kind:CompanyKind; sector:string; balanceMinor:number;
-    trade:{stock:number; demandRemaining:number};
+    trade:CompanyTrade;
     arrearsMinor:number; dailyPayrollMinor:number; reserveMinor:number; withdrawableMinor:number;
-    listings:{id:string; title:string; wageMinor:number; slots:number; filled:number; status:'open'|'closed'}[];
-    applicants:{id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string}[];
-    staff:{id:string; name:string; position:string; wageMinor:number; hiredAt:string}[];
+    listings:CompanyOwnedListing[];
+    applicants:CompanyApplicant[];
+    staff:(CompanyAssignment&{id:string; name:string; position:string; wageMinor:number; hiredAt:string})[];
     payroll:{id:string; name:string; day:number; amountMinor:number; status:'paid'|'unpaid'}[];
   };
 };
@@ -114,6 +125,7 @@ export type CompanyCommand =
   | {kind:'apply'; listingId:string}
   | {kind:'withdraw_application'; applicationId:string}
   | {kind:'decide'; applicationId:string; decision:'hire'|'reject'}
+  | (CompanyAssignment&{kind:'assign_staff';staffId:string})
   | {kind:'fire'; staffId:string}
   | {kind:'quit'}
   | {kind:'start_shift'}

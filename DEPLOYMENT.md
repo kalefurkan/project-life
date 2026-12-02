@@ -1,6 +1,6 @@
 # Yerel geliştirme altyapısı
 
-Aşağıdaki migration zinciri yeni bir Docker geliştirme veritabanı içindir. Mevcut bir veritabanında yalnızca henüz uygulanmamış dosyaları sıra ile çalıştır. 013 uygulanmışsa bu sürüm için yalnızca 014 gerekir. 013 öncesinde eski oyun sunucusunu durdur ve ardından yeni sürümü başlat.
+Aşağıdaki migration zinciri yeni bir Docker geliştirme veritabanı içindir. Mevcut bir veritabanında yalnızca henüz uygulanmamış dosyaları sıra ile çalıştır. 014 uygulanmışsa bu sürüm için yalnızca 015 gerekir. 013 öncesinde eski oyun sunucusunu durdur ve ardından yeni sürümü başlat.
 
 ```sh
 cp .env.example .env
@@ -19,6 +19,7 @@ docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life 
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/012_companies.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/013_company_shifts.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/014_company_production.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/015_company_roles.sql
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/seed-dev.sql
 pnpm dev:server
 ```

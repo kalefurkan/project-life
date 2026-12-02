@@ -13,6 +13,8 @@ const messages:Record<string,string>={
   COMPANY_DEMAND_FILLED:'Mahallenin bugünkü talebi karşılandı.',
   PRODUCTION_FUNDS_LOW:'Ücret rezervi ayrıldıktan sonra üretim için yeterli para kalmıyor.',
   COMPANY_BALANCE_LIMIT:'Şirket hesabı bakiye sınırına ulaştı.',
+  COMPANY_FORBIDDEN:'Bu işlem için departman sorumlusu yetkisi gerekiyor.',
+  INVALID_COMPANY_ROLE:'Genel departmana yalnızca çalışan rolü atanabilir.',
   INVALID_INPUT:'Alanları kontrol edip tekrar dene.',
   INVALID_CREDENTIALS:'E-posta veya parola yanlış.',
   EMAIL_IN_USE:'Bu e-posta zaten kayıtlı. Giriş yapabilirsin.',

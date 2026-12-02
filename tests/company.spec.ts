@@ -84,10 +84,22 @@ test('an owner founds a company and hires an applicant through the panels',async
     await expect(dialog.locator('.product-row',{hasText:'Efe Demir'})).toContainText('Kasiyer · ₺ 50 / vardiya');
     await expect(dialog.getByRole('definition').filter({hasText:'₺ 50'}).first()).toBeVisible();
     await page.screenshot({path:info.outputPath('company-hired.png')});
+    const assignment=dialog.getByRole('region',{name:'Efe Demir departman ve rol'});
+    await assignment.getByLabel('Departman').selectOption('operations');
+    await assignment.getByLabel('Rol').selectOption('lead');
+    await assignment.getByRole('button',{name:'Görevi kaydet'}).click();
+    await expect(assignment.getByRole('button',{name:'Görevi kaydet'})).toBeDisabled();
 
     // The new employee sees the job, and the company stops paying when the owner lets them go.
     await openPanel(applicant);
     await expect(applicant.getByRole('region',{name:'Mevcut iş'})).toContainText('Kasiyer');
+    const employeePanel=applicant.getByRole('dialog');
+    await employeePanel.getByRole('tab',{name:'Departmanım'}).click();
+    const operations=employeePanel.getByRole('region',{name:'Üretim ve satış'});
+    await operations.getByRole('button',{name:/Üret/}).click();
+    await expect(operations).toContainText('Stok 3/30');
+    await expect(employeePanel.getByLabel('Şirket bakiyesi')).toHaveCount(0);
+    await employeePanel.getByRole('tab',{name:'İş ilanları'}).click();
     const shift=applicant.getByRole('region',{name:'Şirket vardiyası'});
     await shift.getByRole('button',{name:'Vardiyaya başla'}).click();
     for(const folder of ['Stok','Müşteri hizmetleri','Muhasebe']) {

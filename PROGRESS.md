@@ -245,3 +245,9 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Şirket sahibi, 12 ₺ maliyetle üç mahalle ihtiyaç paketi üretir ve paket başına 6 ₺ karşılığında mahalle talebine satar. Stok kalıcıdır. Depo 30 paket, oyun günü başına talep 9 paketle sınırlıdır.
 - Üretim ücret rezervini kullanamaz. Maliyet ve satış geliri deftere işlenir. Satıştan sonra açık bordro alacakları mevcut ödeme kurallarıyla değerlendirilir.
 - İlk döngü tek ürün ve oyun içi mahalle talebi kullanır. Sektöre özel tarifler ve oyuncular arası satış açık.
+
+## Faz 5 — Şirket departmanları ve yetkiler
+
+- Şirket sahibi çalışanı Genel, Operasyon veya İnsan Kaynakları departmanına atar. Operasyon sorumlusu üretim ve satış yapar. İK sorumlusu ilan açar, kapatır ve başvuruları değerlendirir.
+- Şirket sahibi rol atamalarını, para yatırma ve çekme işlemlerini ve işten çıkarmayı yönetir. Yetkiler, işlemi yapan kişinin aktif sözleşmesi üzerinden sunucuda her işlemde doğrulanır. Atamalar şirket eylemleri denetim kaydına yazılır.
+- 015 migration eski çalışanları Genel departmanında çalışan rolüyle başlatır. Şirket şubeleri ve kariyer ilerlemesi açık.

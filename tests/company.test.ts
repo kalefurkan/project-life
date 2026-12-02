@@ -248,3 +248,43 @@ run('production and sales cap stock and daily demand and audit retries once',asy
     expect(await expectLedgerConsistent()).toBe(0);
   } finally {await r.server.close();}
 },60000);
+
+run('department leads act only within their delegated permissions and lose access after reassignment',async()=>{
+  const r=rig();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:2,cash:capital});
+    const worker=await r.person('Efe Demir');
+    await r.act(owner,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'});
+    const listing={kind:'post_listing',title:'Kasiyer',wageMinor:5000,slots:2};
+    const original=(await r.act(owner,listing)).body.company!.listings[0];
+    await r.act(worker,{kind:'apply',listingId:original.id});
+    const application=(await r.state(owner)).company!.applicants[0].id;
+    const staff=(await r.act(owner,{kind:'decide',applicationId:application,decision:'hire'})).body.company!.staff[0];
+    expect(staff).toMatchObject({department:'general',role:'member'});
+    const assignment={kind:'assign_staff',staffId:staff.id,department:'operations',role:'lead'};
+    expect((await r.act(worker,assignment)).body.code).toBe('COMPANY_REQUIRED');
+    expect((await r.act(worker,{kind:'produce_goods'})).body.code).toBe('COMPANY_FORBIDDEN');
+    expect((await r.act(owner,assignment)).status).toBe(200);
+    expect(await r.state(worker)).toMatchObject({company:null,management:{department:'operations',trade:{stock:0}}});
+    expect((await r.act(worker,{kind:'produce_goods'})).body.management).toMatchObject({trade:{stock:3}});
+    expect((await r.act(worker,listing)).body.code).toBe('COMPANY_FORBIDDEN');
+    expect((await r.act(worker,{kind:'withdraw',amountMinor:1})).body.code).toBe('COMPANY_REQUIRED');
+    expect((await r.act(owner,{...assignment,department:'hr'})).status).toBe(200);
+    expect((await r.act(worker,{kind:'sell_goods'})).body.code).toBe('COMPANY_FORBIDDEN');
+    const posted=await r.act(worker,{...listing,title:'Depo görevlisi'});
+    expect(posted.status).toBe(200);
+    const hr=posted.body.management;
+    expect(hr?.department).toBe('hr');
+    if(hr?.department!=='hr') throw new Error('Expected HR management');
+    const newListing=hr.listings.find(item=>item.title==='Depo görevlisi')!;
+    const candidate=await r.person('Can Aydın');
+    expect((await r.act(candidate,{kind:'apply',listingId:newListing.id})).status).toBe(200);
+    const active=(await r.state(worker)).management;
+    if(active?.department!=='hr') throw new Error('Expected HR applications');
+    expect((await r.act(worker,{kind:'decide',applicationId:active.applicants[0].id,decision:'hire'})).status).toBe(200);
+    expect((await r.act(worker,{kind:'fire',staffId:staff.id})).body.code).toBe('COMPANY_REQUIRED');
+    expect((await r.act(owner,{...assignment,department:'hr',role:'member'})).status).toBe(200);
+    expect((await r.act(worker,{kind:'close_listing',listingId:newListing.id})).body.code).toBe('COMPANY_FORBIDDEN');
+    expect((await r.state(worker)).management).toBeNull();
+  } finally {await r.server.close();}
+},60000);

@@ -148,3 +148,6 @@ export const companyTradeRules={
   stockLimit:30,
   dailyDemand:9,
 } as const;
+
+export const companyDepartments={general:'Genel',operations:'Operasyon',hr:'İnsan Kaynakları'} as const;
+export const companyRoles={member:'Çalışan',lead:'Sorumlu'} as const;

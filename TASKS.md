@@ -34,5 +34,6 @@
 - [x] Şirket kurma, iş ilanı, başvuru, işe alma ve bordro (ilk dilim)
 - [x] Şirket içi vardiya/görev ve ücretin çalışma süresine bağlanması
 - [x] Şirket geliri: ilk ürünün üretimi ve mahalleye satışı
-- [ ] Departmanlar, rol tabanlı yetki, terfi, şube, şirketi kapatma ve satma
+- [x] Operasyon ve İnsan Kaynakları departmanları, sorumlu atama ve işlem yetkileri
+- [ ] Kariyer ilerlemesine bağlı terfi, şube, şirketi kapatma ve satma
 - [ ] 16-17 yaş için meslek ve etkileşim sınırları
