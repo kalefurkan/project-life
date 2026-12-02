@@ -98,6 +98,7 @@ export type CompanyState = {
   listings:CompanyListing[];
   company:null|{
     id:string; name:string; kind:CompanyKind; sector:string; balanceMinor:number;
+    trade:{stock:number; demandRemaining:number};
     arrearsMinor:number; dailyPayrollMinor:number; reserveMinor:number; withdrawableMinor:number;
     listings:{id:string; title:string; wageMinor:number; slots:number; filled:number; status:'open'|'closed'}[];
     applicants:{id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string}[];
@@ -116,5 +117,6 @@ export type CompanyCommand =
   | {kind:'fire'; staffId:string}
   | {kind:'quit'}
   | {kind:'start_shift'}
+  | {kind:'produce_goods'|'sell_goods'}
   | {kind:'work_shift'; shiftId:string; step:number; choice:string};
 export type CompanyAction = CompanyCommand & {requestId:string};

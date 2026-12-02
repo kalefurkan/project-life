@@ -239,3 +239,9 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Tamamlanan vardiya sözleşmedeki ücreti bir kez bordroya yazar. Bakiye yetersizse ücret alacak kalır. İşten ayrılma ve çıkarılma tamamlanmış ücretleri silmez.
 - 013 migration, mevcut bordroyu korur ve eski sözleşme kapsamında kesinti sırasında henüz kayda geçmemiş aktif çalışan ücretlerini geçiş gününe kadar bordroya ekler. Bu tarihten sonraki ücretler tamamlanan vardiyaya dayanır.
 - Sonraki şirket dilimi, ürün satışı ve üretimden şirket geliri.
+
+## Faz 5 — Şirket üretimi ve satışı
+
+- Şirket sahibi, 12 ₺ maliyetle üç mahalle ihtiyaç paketi üretir ve paket başına 6 ₺ karşılığında mahalle talebine satar. Stok kalıcıdır. Depo 30 paket, oyun günü başına talep 9 paketle sınırlıdır.
+- Üretim ücret rezervini kullanamaz. Maliyet ve satış geliri deftere işlenir. Satıştan sonra açık bordro alacakları mevcut ödeme kurallarıyla değerlendirilir.
+- İlk döngü tek ürün ve oyun içi mahalle talebi kullanır. Sektöre özel tarifler ve oyuncular arası satış açık.

@@ -139,3 +139,12 @@ export const companyShiftRules={
   ],
   folders:{stock:'Stok',service:'Müşteri hizmetleri',finance:'Muhasebe'},
 } as const;
+
+export const companyTradeRules={
+  product:'Mahalle ihtiyaç paketi',
+  batchSize:3,
+  batchCostMinor:1200,
+  unitPriceMinor:600,
+  stockLimit:30,
+  dailyDemand:9,
+} as const;

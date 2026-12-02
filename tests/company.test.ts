@@ -229,3 +229,22 @@ run('firing and quitting stop the wages after settling what was earned',async()=
     expect(await expectLedgerConsistent()).toBe(0);
   } finally {await r.server.close();}
 },60000);
+
+run('production and sales cap stock and daily demand and audit retries once',async()=>{
+  const r=rig();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:2,cash:capital});
+    const worker=await r.person('Efe Demir');
+    await r.act(owner,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'});
+    expect((await r.act(worker,{kind:'produce_goods'})).body.code).toBe('COMPANY_REQUIRED');
+    expect((await r.act(owner,{kind:'sell_goods'})).body.code).toBe('COMPANY_STOCK_EMPTY');
+    const requestId=randomUUID();
+    const results=await Promise.all(Array.from({length:2},()=>r.act(owner,{kind:'produce_goods'},requestId)));
+    for(const result of results) expect(result.body.company).toMatchObject({balanceMinor:38800,trade:{stock:3,demandRemaining:9}});
+    for(let i=0;i<9;i++) expect((await r.act(owner,{kind:'produce_goods'})).status).toBe(200);
+    expect((await r.act(owner,{kind:'produce_goods'})).body.code).toBe('COMPANY_STOCK_FULL');
+    expect((await r.act(owner,{kind:'sell_goods'})).body.company).toMatchObject({balanceMinor:33400,trade:{stock:21,demandRemaining:0}});
+    expect((await r.act(owner,{kind:'sell_goods'})).body.code).toBe('COMPANY_DEMAND_FILLED');
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await r.server.close();}
+},60000);

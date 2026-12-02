@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {companyRules,companyShiftRules} from '@life/game-config';
+import {companyRules,companyShiftRules,companyTradeRules} from '@life/game-config';
 import type {CompanyCommand,CompanyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {formatBalance} from './life';
@@ -138,6 +138,24 @@ function Found({company,state}:{company:Company;state:CompanyState}) {
   </form>;
 }
 
+function Production({company,trade,withdrawable}:{company:Company;trade:NonNullable<CompanyState['company']>['trade'];withdrawable:number}) {
+  const {product,batchSize,batchCostMinor,unitPriceMinor,stockLimit}=companyTradeRules;
+  const saleQuantity=Math.min(trade.stock,trade.demandRemaining);
+  const canProduce=trade.stock+batchSize<=stockLimit&&withdrawable>=batchCostMinor;
+  return <section className="shift-task" aria-label="Üretim ve satış">
+    <h3>Üretim ve satış</h3>
+    <strong>{product}</strong>
+    <p className="account-description">Stok {trade.stock}/{stockLimit} · Bugünkü kalan talep {trade.demandRemaining} · Birim fiyat {money(unitPriceMinor)}</p>
+    <div className="company-buttons">
+      <button className="account-secondary" disabled={company.busy||!canProduce}
+        onClick={()=>company.act({kind:'produce_goods'})}>Üret · {batchSize} paket · {money(batchCostMinor)}</button>
+      <button className="account-primary" disabled={company.busy||saleQuantity===0}
+        onClick={()=>company.act({kind:'sell_goods'})}>{saleQuantity>0?`Sat · ${saleQuantity} paket · ${money(saleQuantity*unitPriceMinor)}`:'Sat'}</button>
+    </div>
+    {withdrawable<batchCostMinor&&<small>Üretim için ücret rezervinin üzerinde {money(batchCostMinor)} gerekli.</small>}
+  </section>;
+}
+
 function Manage({company,state}:{company:Company;state:CompanyState}) {
   const {busy,act}=company;
   const mine=state.company!;
@@ -165,6 +183,7 @@ function Manage({company,state}:{company:Company;state:CompanyState}) {
       </div>
     </div>
 
+    <Production company={company} trade={mine.trade} withdrawable={mine.withdrawableMinor}/>
     <h3>İş ilanı yayınla</h3>
     <form className="company-form" onSubmit={event=>{event.preventDefault();void act({kind:'post_listing',title,wageMinor,slots:Number(slots)});}}>
       <label>Pozisyon<input value={title} maxLength={40} placeholder="Örn. Kasiyer" onChange={event=>setTitle(event.target.value)}/></label>

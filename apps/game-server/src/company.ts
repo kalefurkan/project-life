@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {companyRules,companyShiftRules,gameDayIndex} from '@life/game-config';
+import {companyRules,companyShiftRules,companyTradeRules,gameDayIndex} from '@life/game-config';
 import type {CompanyAction,CompanyKind,CompanyListing,CompanyState} from '@life/shared';
 import {ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
@@ -37,6 +37,7 @@ const actionSchema={oneOf:[
   action('fire',{staffId:requestId}),
   action('quit'),
   action('start_shift'),
+  action(['produce_goods','sell_goods']),
   action('work_shift',{shiftId:requestId,step:{type:'integer',minimum:0,maximum:companyShiftRules.tasks.length-1},
     choice:{enum:Object.keys(companyShiftRules.folders)}}),
 ]};
@@ -142,7 +143,8 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
     const {rows:payroll}=await client.query<NonNullable<CompanyState['company']>['payroll'][number]>(
       `SELECT p.id,ch.name,p.day::int,p.amount_minor AS "amountMinor",p.status FROM payroll_records p
        JOIN characters ch ON ch.id=p.character_id WHERE p.company_id=$1 ORDER BY p.day DESC,p.created_at DESC LIMIT 12`,[company.id]);
-    mine={id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
+    const trade=await tradeState(client,company.id,gameDayIndex(now));
+    mine={trade,id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
       listings:own,applicants,staff,payroll};
   }
   const staffId=employment?.staffId??null;
@@ -206,9 +208,52 @@ async function workShift(client:PoolClient,characterId:string,body:Extract<Compa
 
 }
 
+async function tradeState(client:PoolClient,companyId:string,day:number) {
+  const {rows:[row]}=await client.query<{stock:number;sold:number}>(
+    `SELECT coalesce((SELECT quantity FROM company_inventory WHERE company_id=$1),0) AS stock,
+            coalesce((SELECT quantity FROM company_daily_sales WHERE company_id=$1 AND day=$2),0) AS sold`,
+    [companyId,day]);
+  return {stock:row.stock,demandRemaining:companyTradeRules.dailyDemand-row.sold};
+}
+
+async function tradeGoods(client:PoolClient,ownerId:string,kind:'produce_goods'|'sell_goods',now:number) {
+  const company=await lockCompany(client,'owner',ownerId);
+  if(!company) throw reject('COMPANY_REQUIRED');
+  const day=gameDayIndex(now);
+  const {stock,demandRemaining}=await tradeState(client,company.id,day);
+  const {batchSize,batchCostMinor,stockLimit,unitPriceMinor}=companyTradeRules;
+  if(kind==='produce_goods') {
+    if(stock+batchSize>stockLimit) throw reject('COMPANY_STOCK_FULL');
+    const funds=await money(client,company);
+    if(funds.withdrawableMinor<batchCostMinor) throw reject('PRODUCTION_FUNDS_LOW');
+    await transfer(client,'market',company.accountId,batchCostMinor,'company_production');
+    await client.query('UPDATE companies SET balance_minor=balance_minor-$2 WHERE id=$1',[company.id,batchCostMinor]);
+    await client.query(
+      `INSERT INTO company_inventory(company_id,quantity) VALUES($1,$2)
+       ON CONFLICT(company_id) DO UPDATE SET quantity=company_inventory.quantity+excluded.quantity`,[company.id,batchSize]);
+    return;
+  }
+  const quantity=Math.min(stock,demandRemaining);
+  if(!stock) throw reject('COMPANY_STOCK_EMPTY');
+  if(!quantity) throw reject('COMPANY_DEMAND_FILLED');
+  const revenue=quantity*unitPriceMinor;
+  if(company.balanceMinor+revenue>2_000_000_000) throw reject('COMPANY_BALANCE_LIMIT');
+  await transfer(client,company.accountId,'market',revenue,'company_sale');
+  await client.query('UPDATE company_inventory SET quantity=quantity-$2 WHERE company_id=$1',[company.id,quantity]);
+  await client.query(
+    `INSERT INTO company_daily_sales(company_id,day,quantity) VALUES($1,$2,$3)
+     ON CONFLICT(company_id,day) DO UPDATE SET quantity=company_daily_sales.quantity+excluded.quantity`,
+    [company.id,day,quantity]);
+  await client.query('UPDATE companies SET balance_minor=balance_minor+$2 WHERE id=$1',[company.id,revenue]);
+  company.balanceMinor+=revenue;
+  await settlePayroll(client,company);
+}
+
 async function perform(client:PoolClient,character:{id:string;name:string;age:number},body:CompanyAction,now:number):Promise<void> {
   const id=character.id;
   switch(body.kind) {
+    case 'produce_goods': case 'sell_goods':
+      return tradeGoods(client,id,body.kind,now);
     case 'start_shift': case 'work_shift':
       return workShift(client,id,body,now);
     case 'found': {

@@ -50,6 +50,12 @@ test('an owner founds a company and hires an applicant through the panels',async
     await dialog.getByRole('button',{name:/Şirketi kur/}).click();
     await expect(dialog.getByRole('region',{name:'Şirket özeti'})).toContainText(market);
     await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 400');
+    const trade=dialog.getByRole('region',{name:'Üretim ve satış'});
+    await trade.getByRole('button',{name:/Üret/}).click();
+    await expect(trade).toContainText('Stok 3/30');
+    await trade.getByRole('button',{name:/Sat · 3 paket/}).click();
+    await expect(trade).toContainText('kalan talep 6');
+    await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 406');
     await closePanel(page);
     await expect(page.getByLabel('250 oyun parası')).toBeVisible();
 
