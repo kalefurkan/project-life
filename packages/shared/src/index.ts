@@ -134,3 +134,6 @@ export type CompanyCommand =
   | {kind:'produce_goods'|'sell_goods'}
   | {kind:'work_shift'; shiftId:string; step:number; choice:string};
 export type CompanyAction = CompanyCommand & {requestId:string};
+
+export type CityChatChannel='general'|'nearby';
+export type CityChatMessage={id:number;channel:CityChatChannel;name:string;text:string};

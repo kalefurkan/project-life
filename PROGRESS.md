@@ -262,3 +262,8 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 
 - Ana promptun 50 bölümü MASTER_SCOPE.md içinde mevcut durum ve açık kapsamla eşleştirildi. TASKS.md içindeki, tamamlanmış multiplayer maddelerini tekrar eden eski satır kaldırıldı.
 - Bir sonraki uygulama dilimi Faz 4 sosyal sistemleri: genel ve yakınlık sohbeti, ardından arkadaşlık ve engelleme. Şirket şubeleri kapsamda açık kalır.
+
+## Faz 4 — Genel ve yakınlık sohbeti
+
+- Kayıtlı oyuncular şehir odasında genel veya yakınlık kanalına hazır mesaj gönderebilir. Yakınlık aynı bölgedeki 12 birim içindeki oyuncularla sınırlıdır. Gönderen ve konum sunucudan gelir, gönderim aralığı sunucuda denetlenir.
+- İlk sürüm hazır ifadeleri ve oturum içi geçmişi kullanır. Güvenli serbest metin, raporlama, moderasyon, arkadaşlık ve engelleme açık. Ana prompt §33 ve §38 kısmi kalır.

@@ -24,7 +24,9 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] Reddedilen konum raporları için denetim kaydı ve ihlal sınırı
 - [ ] Koltuk, masa ve raf yakınlığı denetimi
 - [x] Colyseus şehir odası, bilet girişi ve iki oyuncunun birbirini görmesi
-- [ ] Sohbet (yakınlık ve genel), arkadaşlık ve engelleme
+- [x] Şehir odasında hazır mesajla genel ve yakınlık sohbeti (§33, §38)
+- [ ] Serbest metin için güvenli iletişim, moderasyon ve raporlama (§33)
+- [ ] Arkadaşlık ve engelleme (§33, §38)
 - [x] Yeniden bağlanmada oturum kurtarma (`allowReconnection`) ve bağlantı koparken karakter durumu
 - [x] Görüş alanı filtreleme (StateView)
 - [ ] Bölgeye göre ayrı odalar (`CityChunkRoom`, `InteriorRoom`) ve 300 kişilik oda sınırı sonrası davranış

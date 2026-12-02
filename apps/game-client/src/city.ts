@@ -1,5 +1,5 @@
 import {Callbacks,Client,type Room} from '@colyseus/sdk';
-import type {Zone} from '@life/shared';
+import type {CityChatChannel,CityChatMessage,Zone} from '@life/shared';
 import {submitAccount} from './account';
 import type {RoomLike} from './move-net';
 
@@ -13,7 +13,7 @@ const retryMs=[1000,2000,4000,8000];
  * Joins the shared city room and mirrors the other characters. The room is read-only for clients:
  * positions come from the server's own presence checks, never from this connection.
  */
-export type CityHooks = {onRoom?:(room:RoomLike|undefined)=>void};
+export type CityHooks = {onRoom?:(room:RoomLike|undefined)=>void;onChat?:(message:CityChatMessage)=>void;onChatError?:(error:string)=>void};
 export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHooks={}) {
   let stopped=false, room:Room|undefined, attempt=0, timer=0;
 
@@ -24,6 +24,8 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
       const joined=await new Client(endpoint()).joinOrCreate('city',{ticket});
       if(stopped) {void joined.leave();return;}
       room=joined;attempt=0;
+      joined.onMessage('chat',(message:CityChatMessage)=>hooks.onChat?.(message));
+      joined.onMessage('chat_error',(error:string)=>hooks.onChatError?.(error));
       const callbacks=Callbacks.get(joined) as unknown as {
         onAdd:(path:string,handler:(entry:Entry,key:string)=>void)=>unknown;
         onRemove:(path:string,handler:(entry:Entry,key:string)=>void)=>unknown;
@@ -51,5 +53,9 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
   const goodbye=()=>{void room?.leave();};
   window.addEventListener('pagehide',goodbye);
   void join();
-  return {stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();hooks.onRoom?.(undefined);void room?.leave();}};
+  return {sendChat(channel:CityChatChannel,phrase:number) {
+    if(!room?.connection.isOpen) return false;
+    room.send('chat',{channel,phrase});
+    return true;
+  },stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();hooks.onRoom?.(undefined);void room?.leave();}};
 }

@@ -2,8 +2,8 @@ import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseu
 import {WebSocketTransport} from '@colyseus/ws-transport';
 import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
 import {initPhysics} from '@life/game-engine';
-import {movementRules,presenceRules,roomRules} from '@life/game-config';
-import type {PortalName,Zone} from '@life/shared';
+import {cityChatRules,movementRules,presenceRules,roomRules} from '@life/game-config';
+import type {CityChatMessage,PortalName,Zone} from '@life/shared';
 import {distance,portals} from '@life/world-system';
 import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
@@ -65,6 +65,7 @@ export function canSee(from:Pick<Player,'zone'|'x'|'z'>,other:Pick<Player,'zone'
 type Seat = Client<{auth:Ticket}>;
 type Pilot = {
   client:Seat; mover:Mover; seen:Set<string>; lastSeq:number; strikes:number; dirty:boolean;
+  lastChatAt?:number;
   mode:{riding:boolean;carrying:boolean};
   stale:boolean;                 // a life action may have changed riding/carrying: read it again before the next step
   chain:Promise<void>;           // messages of one connection are handled strictly in order
@@ -81,6 +82,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     autoDispose=false;
     maxMessagesPerSecond=45;
     state=new CityState();
+    #chatSequence=0;
     #pilots=new Map<string,Pilot>();                 // character id -> simulation
     #invalidate=(id:string)=>{const pilot=this.#pilots.get(id);if(pilot) pilot.stale=true;};
 
@@ -88,6 +90,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
 
     onCreate() {
       this.setPatchRate(100);
+      this.onMessage('chat',(client:Seat,message:unknown)=>this.#chat(client,message));
       this.onMessage('input',(client:Seat,message:unknown)=>this.#input(client,message));
       this.onMessage('portal',(client:Seat,message:unknown)=>this.#portal(client,message));
       this.clock.setInterval(()=>void this.#persist(),movementRules.persistSeconds*1000);
@@ -153,6 +156,32 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       await this.#save(id,pilot);
       seats.delete(id);
       pilot.mover.dispose();
+    }
+
+    #chat(client:Seat,message:unknown) {
+      const {id,pilot}=this.#pilotOf(client);
+      const sender=id?this.state.players.get(id):undefined;
+      if(!sender||pilot?.client!==client) return;
+      const now=performance.now();
+      if(now-(pilot.lastChatAt??-Infinity)<cityChatRules.cooldownMs) {
+        client.send('chat_error','Biraz bekleyip tekrar gönder.');
+        return;
+      }
+      pilot.lastChatAt=now;
+      if(!message||typeof message!=='object') return;
+      const {channel,phrase}=message as Record<string,unknown>;
+      if((channel!=='general'&&channel!=='nearby')||typeof phrase!=='number'||!Number.isInteger(phrase)) return;
+      const text=cityChatRules.phrases[phrase];
+      if(!text) return;
+      const event:CityChatMessage={id:++this.#chatSequence,channel,name:sender.name,text};
+      for(const recipient of this.clients) {
+        const otherId=recipient.auth?.characterId;
+        const other=otherId?this.state.players.get(otherId):undefined;
+        if(!other||this.#pilots.get(otherId!)?.client!==recipient) continue;
+        if(channel==='general'||(sender.zone===other.zone&&distance(sender,other)<=cityChatRules.radius)) {
+          recipient.send('chat',event);
+        }
+      }
     }
 
     // ---- input ---------------------------------------------------------------------------------------------

@@ -22,6 +22,15 @@ test('two players see each other in the street and lose sight of each other behi
     await expect(theirs).toHaveAttribute('data-others','1',{timeout:20000});
     await expect(page.getByText('Efe Demir',{exact:true})).toBeVisible();
     await page.screenshot({path:info.outputPath('two-players.png')});
+    await page.getByRole('button',{name:'Sohbet',exact:true}).click();
+    await other.getByRole('button',{name:'Sohbet',exact:true}).click();
+    const chat=page.getByRole('dialog'), remoteChat=other.getByRole('dialog');
+    await chat.getByLabel('Kanal').selectOption('nearby');
+    await remoteChat.getByLabel('Kanal').selectOption('nearby');
+    await chat.getByRole('button',{name:'Gönder'}).click();
+    await expect(remoteChat.getByRole('log')).toContainText('Ada Yılmaz Merhaba!');
+    await chat.getByRole('button',{name:'Kapat'}).click();
+    await remoteChat.getByRole('button',{name:'Kapat'}).click();
 
     // Walking into the market takes Ada out of Efe's view.
     const canvas=page.locator('canvas');

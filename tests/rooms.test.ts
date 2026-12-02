@@ -5,15 +5,17 @@ import {expect,test} from 'vitest';
 import {parseInput,parsePortal} from '../apps/game-server/src/rooms';
 import {createServer} from '../apps/game-server/src/server';
 import {doors,portals} from '../packages/world-system/src/index';
+import type {CityChatMessage} from '../packages/shared/src/index';
 import {place,spots,testDb,type At} from './support';
 
 type Players = {get(id:string):{name:string;zone:string;x:number;z:number}|undefined; size:number; has(id:string):boolean; keys():Iterable<string>};
 type Joined = {
   state:{players:Players}|undefined; sessionId:string; send:(type:string,message:unknown)=>void;
-  onLeave:(callback:(code:number)=>void)=>unknown; onMessage:(type:string,callback:(message:Ack)=>void)=>unknown;
+  onLeave:(callback:(code:number)=>void)=>unknown; onMessage:<K extends keyof RoomMessages>(type:K,callback:(message:RoomMessages[K])=>void)=>unknown;
   leave:()=>Promise<unknown>;
 };
 type Ack = {seq:number;zone:string;x:number;z:number;dropped:number};
+type RoomMessages={ack:Ack;chat:CityChatMessage;chat_error:string};
 const sdk=createRequire(new URL('../apps/game-client/package.json',import.meta.url))('@colyseus/sdk') as
   {Client:new(endpoint:string)=>{joinOrCreate:(name:string,options:object)=>Promise<Joined>}};
 
@@ -260,3 +262,27 @@ run('a character only receives characters nearby, and a dropped connection keeps
     await r.close();
   }
 },60000);
+
+run('chat validates phrases, throttles sends, and routes proximity by server position',async()=>{
+  const r=rig(2572);
+  try {
+    const ada=await r.join(await r.character('Ada Yılmaz',{zone:'district',x:-4,z:3}));
+    const efe=await r.join(await r.character('Efe Demir',{zone:'district',x:-4,z:5}));
+    const can=await r.join(await r.character('Can Aydın',{zone:'district',x:21,z:16}));
+    const close:string[]=[], distant:string[]=[], errors:string[]=[];
+    efe.room.onMessage('chat',message=>close.push(message.channel+':'+message.text));
+    can.room.onMessage('chat',message=>distant.push(message.channel+':'+message.text));
+    ada.room.onMessage('chat',()=>undefined);
+    ada.room.onMessage('chat_error',error=>errors.push(error));
+    ada.room.send('chat',{channel:'nearby',phrase:0,x:21,z:16});
+    ada.room.send('chat',{channel:'general',phrase:1});
+    await until(()=>close.length===1&&errors.length===1,'nearby delivery and rate limit');
+    await wait(1550);
+    ada.room.send('chat',{channel:'general',phrase:99,text:'invalid'});
+    await wait(1550);
+    ada.room.send('chat',{channel:'general',phrase:2});
+    await until(()=>distant.length===1&&close.length===2,'general delivery');
+    expect(close).toEqual(['nearby:Merhaba!','general:Teşekkürler!']);
+    expect(distant).toEqual(['general:Teşekkürler!']);
+  } finally {await r.close();}
+},15000);

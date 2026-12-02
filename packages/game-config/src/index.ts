@@ -168,3 +168,10 @@ export function companyCareerProgress(completedShifts:number) {
   const current=nextRank?ranks[ranks.indexOf(nextRank)-1]:ranks[ranks.length-1];
   return {xp,completedShifts,rank:current.name,nextRank};
 }
+
+export const cityChatRules={
+  radius:12,
+  cooldownMs:1500,
+  historyLimit:40,
+  phrases:['Merhaba!','Nasılsın?','Teşekkürler!','Yardıma ihtiyacım var.','Birlikte çalışalım mı?','Görüşürüz!'],
+} as const;

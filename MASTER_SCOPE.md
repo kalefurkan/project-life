@@ -38,7 +38,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 30 | Kamera ve kontrol | Var | Cihaz kapsamı, erişilebilirlik ve performans kabulü. |
 | 31 | İç mekânlar | Kısmi | Diğer bina türleri ve düzenlenebilir iç mekânlar. |
 | 32 | Ulaşım ve araç | Kısmi | Motosiklet ötesi ulaşım ve sunucu araç simülasyonu. |
-| 33 | Sosyal yaşam | Açık | Sohbet, arkadaşlık, engelleme ve diğer sosyal akışlar. |
+| 33 | Sosyal yaşam | Kısmi | Genel ve yakınlık hazır mesajları var. Güvenli serbest metin, moderasyon, arkadaşlık, engelleme ve diğer sosyal akışlar açık. |
 | 34 | Akıllı telefon | Kısmi | Envanterde telefon var, uygulama ve etkileşimler açık. |
 | 35 | Kullanıcı arayüzü | Kısmi | Kalan sistem ekranları ve tüm cihazlarda kabul. |
 | 36 | Gelir modeli | Açık | Simüle mağaza, abonelik, doğrulama ve denge. |
@@ -59,6 +59,6 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 
 ## Bir sonraki uygulama dilimi
 
-Faz 4’ün sosyal boşluğunu kapatmaya başla: genel ve yakınlık sohbeti, ardından arkadaşlık ve engelleme. Şirket şubeleri §13 kapsamında açık kalır. Gayrimenkul ve diğer büyük fazlar [ROADMAP.md](ROADMAP.md) üzerinden takip edilir.
+Faz 4 sosyal sistemlerinde sıradaki dilim arkadaşlık ve engelleme. Şirket şubeleri §13 kapsamında açık kalır. Gayrimenkul ve diğer büyük fazlar [ROADMAP.md](ROADMAP.md) üzerinden takip edilir.
 
 Her iş için bölüm numarasını, ilgili alt gereksinimleri, uygulama ve test kanıtını kaydet. Açık veya kısmi işler ile doğrulanmamış kabul koşulları kapanmış sayılmaz. Gerçek ödeme, ücretli hizmet, geri döndürülemez işlem ve üretim dağıtımı için ana prompttaki onay kuralı geçerlidir.
