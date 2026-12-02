@@ -48,5 +48,6 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 ## İçerik sırası
 
 - [x] §6 Karakter oluşturma, 3B görünüm, başlangıç koşulları ve mevcut içerik için yaş kuralları
+- [x] §6 Canlı 3B yüz ve tam boy önizlemesi, kayıt sonrası görünüm kontrolü
 - [ ] §7 Karakter ihtiyaçları
 - [ ] §8 Beceriler

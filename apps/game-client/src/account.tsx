@@ -1,6 +1,9 @@
-import {useEffect,useRef,useState,type FormEvent} from 'react';
+import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,outfits,rules,starterProfile} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
+
+const CharacterPreview=lazy(()=>import('./character-preview'));
+const defaultLook:Record<string,string>=Object.fromEntries(Object.entries(characterChoices).map(([key,choice])=>[key,choice.options[0]]));
 
 const messages:Record<string,string>={
   SHIFT_ACTIVE:'Zaten açık bir vardiyan var.',
@@ -133,6 +136,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [mode,setMode]=useState<'login'|'register'>('login');
   const [outfit,setOutfit]=useState<string>(outfits[0].id);
+  const [look,setLook]=useState(defaultLook);
   const [working,setWorking]=useState(false);
   const [error,setError]=useState('');
   useEffect(()=>{dialog.current?.showModal();},[]);
@@ -145,9 +149,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     const data=new FormData(event.currentTarget);
     const path=session?'character':mode;
     const body=session
-      ? {name:String(data.get('name')),outfit,customization:Object.fromEntries(
-          Object.keys(characterChoices).map(key=>[key,String(data.get(key))])
-        )}
+      ? {name:String(data.get('name')),outfit,customization:look}
       : {email:String(data.get('email')).trim(),password:String(data.get('password'))};
     try {
       const next=await submitAccount<AccountSession>(path,body);
@@ -180,13 +182,17 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
   }
 
   const title=session?.character?'Hesabım':session?'Karakterini oluştur':mode==='login'?'Mahalleye giriş':'Hesap oluştur';
-  return <dialog ref={dialog} className="account-dialog" aria-labelledby="account-title"
+  return <dialog ref={dialog} className={session?'account-dialog character-dialog':'account-dialog'} aria-labelledby="account-title"
     onCancel={event=>{event.preventDefault();if(!working)onDismiss();}}>
     <div className="dialog-head">
       <h2 id="account-title">{title}</h2>
       <button type="button" onClick={onDismiss} disabled={working} aria-label="Kapat">×</button>
     </div>
-    {session?.character ? <>
+    {session?.character ? <div className="character-editor">
+      <Suspense fallback={<p role="status">3B model yükleniyor…</p>}>
+        <CharacterPreview look={session.character.customization??{}} shirt={outfits.find(item=>item.id===session.character?.outfit)?.color??outfits[0].color}/>
+      </Suspense>
+      <div className="character-fields">
       <p className="account-description">{session.email}</p>
       <p><strong>{session.character.name}</strong> · {session.character.age} yaş</p>
       <p>{[...ageMilestones].reverse().find(stage=>session.character!.age>=stage.min)?.label}</p>
@@ -199,13 +205,18 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         <li>Banka hesabı</li>
       </ul>
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
-    </> : <form key={session?'character':mode} onSubmit={submit}>
-      {session ? <>
+      </div>
+    </div> : <form key={session?'character':mode} onSubmit={submit}>
+      {session ? <div className="character-editor">
+        <Suspense fallback={<p role="status">3B model yükleniyor…</p>}>
+          <CharacterPreview look={look} shirt={outfits.find(item=>item.id===outfit)?.color??outfits[0].color}/>
+        </Suspense>
+        <div className="character-fields">
         <p className="account-description">{brand.district} · {rules.startAge} yaş</p>
         <label>Ad ve soyad<input name="name" autoComplete="off" required minLength={3} maxLength={40} placeholder="Deniz Kaya"/></label>
         <div className="character-options">
           {Object.entries(characterChoices).map(([key,choice])=><label key={key}>{choice.label}
-            <select name={key}>{choice.options.map(option=><option key={option}>{option}</option>)}</select>
+            <select name={key} value={look[key]} onChange={event=>setLook({...look,[key]:event.currentTarget.value})}>{choice.options.map(option=><option key={option}>{option}</option>)}</select>
           </label>)}
         </div>
         <fieldset>
@@ -216,7 +227,8 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
             <span>{option.label}</span>
           </label>)}</div>
         </fieldset>
-      </> : <>
+        </div>
+      </div> : <>
         <p className="account-description">Karakterini kaydet ve bir sonraki girişinde mahalleye onunla dön.</p>
         <label>E-posta<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
         <label>Parola<input name="password" type="password" required maxLength={128}

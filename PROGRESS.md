@@ -296,3 +296,8 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Para, ihtiyaçlar ve banka hesabı karakter oluşturma işleminin parçası olarak hazırlanır. Geçici konaklama, temel eğitim, geçmiş, kimlik ve telefon profil veya oyun arayüzünde görünür.
 - 016 ve 017 yerel geliştirme ile test veritabanına uygulandı. Vitest 33/33 geçti. Hesap testi görünüm doğrulamasını ve Ihlamur başlangıç konumunu, kurye testi 16 yaş engelini ve yetişkin teslimatını kapsıyor.
 - Siyaset ve ileri kariyer görevleri ilgili içerik başlıklarında, emeklilik ve nesil devamı ana promptun öngördüğü sonraki aşamada ele alınır.
+
+## §6 — Canlı 3B karakter önizlemesi
+
+- Kadın ve erkek yüz modelleri, yüz şekilleri ve uzun saç seçeneği eklendi. Karakter oluşturma ekranı yakın yüz ve tam boy görünüşleri ile model döndürmeyi sunuyor. Oyun ve kayıtlı hesap önizlemesi aynı 3B model üreticisini kullanıyor.
+- Pages derlemesi ve masaüstü/mobil karakter önizleme senaryoları geçti. Senaryolar seçim sonrası görüntünün değiştiğini ve kaydedilen önizlemenin sayfa yenilendikten sonra aynı olduğunu doğruluyor.

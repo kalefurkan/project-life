@@ -31,9 +31,10 @@ export const ageMilestones = [
 export const starterProfile = {education:'Temel eğitim', lodging:'Çınar Apartmanı · geçici konaklama', items:['Akıllı telefon','Kimlik kartı']} as const;
 
 export const characterChoices = {
+  faceModel: {label:'Yüz modeli', options:['Kadın','Erkek']},
   appearance: {label:'Görünüm', options:['Yumuşak','Belirgin']},
   skin: {label:'Ten rengi', options:['Açık','Buğday','Esmer','Koyu']},
-  hair: {label:'Saç modeli', options:['Kısa','Dalgalı','Topuz','Tıraşlı']},
+  hair: {label:'Saç modeli', options:['Kısa','Dalgalı','Topuz','Tıraşlı','Uzun']},
   hairColor: {label:'Saç rengi', options:['Siyah','Kumral','Sarı','Bakır']},
   face: {label:'Yüz şekli', options:['Oval','Yuvarlak','Köşeli']},
   eyes: {label:'Göz rengi', options:['Kahverengi','Yeşil','Mavi','Ela']},

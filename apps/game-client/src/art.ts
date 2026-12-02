@@ -213,6 +213,25 @@ export function lodgingInterior() {
   return room;
 }
 
+const headMeshes=new Map<string,T.BufferGeometry>();
+function headGeometry(female:boolean,face:string) {
+  const key=String(female)+face;
+  const cached=headMeshes.get(key);
+  if(cached) return cached;
+  const geometry=new T.SphereGeometry(1,24,16);
+  const points=geometry.attributes.position;
+  for(let i=0;i<points.count;i++) {
+    const y=points.getY(i);
+    const taper=face==='Köşeli'?.09:face==='Yuvarlak'?.18:female?.36:.24;
+    const lowerFace=T.MathUtils.smoothstep(-y,0,.95);
+    points.setX(i,points.getX(i)*(1-taper*lowerFace));
+    points.setZ(i,points.getZ(i)+lowerFace*(female?.09:.15));
+  }
+  geometry.computeVertexNormals();
+  headMeshes.set(key,geometry);
+  return geometry;
+}
+
 export function person(shirt:number,npc=false, look:Record<string,string>={}) {
   const group=new T.Group();
   const color=(value:string|undefined, colors:Record<string,number>, fallback:number)=>colors[value??'']??fallback;
@@ -224,16 +243,23 @@ export function person(shirt:number,npc=false, look:Record<string,string>={}) {
   const torso=new T.Group(); group.add(torso);
   const ellipsoid=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,ball,c,x,y,z,w,h,d);
   ellipsoid(torso,shirt,0,1.03,0,.3,.39,.185);
-  if(look.face==='Köşeli') box(torso,skin,0,1.52,.015,.36,.39,.33);
-  else ellipsoid(torso,skin,0,1.52,.015,look.face==='Yuvarlak'?.22:.204,look.face==='Yuvarlak'?.215:.245,.187);
-  if(look.hair!=='Tıraşlı') ellipsoid(torso,hair,0,1.66,-.037,.213,.159,.18);
-  if(look.hair==='Topuz') ellipsoid(torso,hair,0,1.74,-.18,.11,.11,.1);
-  if(look.hair==='Dalgalı') for(const x of [-.16,0,.16]) ellipsoid(torso,hair,x,1.71,.06,.105,.09,.12);
-  for(const x of [-.071,.071]) {
-    ellipsoid(torso,eyes,x,1.548,.19,.022,.022,.017);
-    if(look.appearance==='Belirgin') box(torso,hair,x,1.592,.19,.065,.014,.02);
+  const female=look.faceModel==='Kadın';
+  const roundFace=look.face==='Yuvarlak';
+  const headWidth=roundFace?.23:female?.194:.213;
+  shape(torso,headGeometry(female,look.face??'Oval'),skin,0,1.526,.01,headWidth,roundFace?.215:.235,.181);
+  if(look.hair!=='Tıraşlı') ellipsoid(torso,hair,0,1.69,-.048,headWidth+.018,.133,.182);
+  if(look.hair==='Topuz') ellipsoid(torso,hair,0,1.77,-.18,.11,.11,.1);
+  if(look.hair==='Dalgalı') for(const x of [-.16,0,.16]) ellipsoid(torso,hair,x,1.72,.06,.105,.09,.12);
+  if(look.hair==='Uzun') for(const x of [-headWidth,headWidth]) ellipsoid(torso,hair,x,1.5,-.079,.065,.25,.11);
+  for(const x of [-.079,.079]) {
+    ellipsoid(torso,0xfff1de,x,1.555,.179,.045,.022,.022);
+    ellipsoid(torso,eyes,x,1.555,.196,.018,.019,.012);
+    ellipsoid(torso,0x231c19,x,1.555,.205,.008,.009,.006);
+    const brow=ellipsoid(torso,hair,x,1.599,.178,.045,look.appearance==='Belirgin'?.013:.007,.012);
+    brow.rotation.z=Math.sign(x)*(female?.15:.05);
   }
-  ellipsoid(torso,skin,0,1.499,.191,.029,.034,.026);
+  ellipsoid(torso,skin,0,1.508,.195,female?.026:.034,.036,female?.033:.046);
+  ellipsoid(torso,female?0xa35755:0x875952,0,1.441,.185,female?.053:.049,.012,.012);
   const helmet=ellipsoid(torso,0x35534d,0,1.64,-.01,.226,.192,.21);
   const visor=ellipsoid(torso,0xabc5b7,0,1.6,.158,.164,.065,.066);
   helmet.visible=false;
