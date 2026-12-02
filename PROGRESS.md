@@ -257,3 +257,8 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Tamamlanan her şirket vardiyası 10 XP kazandırır. 30 ve 80 XP’de kariyer derecesi yükselir. Deneyim iş değişikliğinde korunur ve önceki tamamlanmış vardiyaları içerir.
 - XP tamamlanan vardiya kayıtlarından hesaplanır. Henüz ödenmemiş tamamlanmış vardiyalar da sayılır. Eski takvim bordrosu ve yarım kalan vardiyalar XP vermez.
 - Kariyer derecesi ayrı bir ilerleme göstergesidir. Ücret sözleşmede, yönetim yetkisi şirket sahibinin verdiği rolde belirlenir. Sıradaki şirket dilimi şubelerdir.
+
+## Ana prompt kapsam takibi
+
+- Ana promptun 50 bölümü MASTER_SCOPE.md içinde mevcut durum ve açık kapsamla eşleştirildi. TASKS.md içindeki, tamamlanmış multiplayer maddelerini tekrar eden eski satır kaldırıldı.
+- Bir sonraki uygulama dilimi Faz 4 sosyal sistemleri: genel ve yakınlık sohbeti, ardından arkadaşlık ve engelleme. Şirket şubeleri kapsamda açık kalır.

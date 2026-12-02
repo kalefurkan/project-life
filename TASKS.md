@@ -1,5 +1,7 @@
 # Görevler
 
+Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu liste aktif geliştirme dilimlerini gösterir.
+
 - [x] Mahalle, park, yedi bina, market iç mekânı ve NPC rotaları
 - [x] Klavye, dokunma, D-pad, kamera, fizik, A* ve kapı geçişi
 - [x] HUD, mini harita ve ilk görev
@@ -19,7 +21,6 @@
 - [ ] Gerçek cihazlarda FPS, GPU ve bellek ölçümleri
 - [ ] Çoklu mahalle yükleme ve çevrim içi oda protokolü
 - [ ] Restoran çalışanı için ilk görev ve vardiya döngüsü
-- [ ] Colyseus oda iskeleti, girdiyle sunucu hareketi, istemci tahmini ve iki oyuncunun birbirini görmesi
 - [ ] Reddedilen konum raporları için denetim kaydı ve ihlal sınırı
 - [ ] Koltuk, masa ve raf yakınlığı denetimi
 - [x] Colyseus şehir odası, bilet girişi ve iki oyuncunun birbirini görmesi

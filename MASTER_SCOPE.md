@@ -1,0 +1,64 @@
+# Ana prompt kapsam ve kabul kaydı
+
+Kaynak: **PROJECT LIFE — MULTIPLAYER GERÇEK HAYAT SİMÜLASYONU MASTER DEVELOPMENT PROMPT**. Aşağıdaki numaralar kaynak metindeki bölümlerdir. Bu tablo bir kapsam dizinidir. Ayrıntılı kabul koşulları kaynak metinde geçerlidir ve geliştirme sırasında ilgili bölümden tek tek çıkarılır.
+
+Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kısmi** = çalışan bir alt küme mevcut. **Açık** = bu kapsam için henüz doğrulanmış bir oyun akışı yok. **Süreç** = geliştirme ve kabul kuralı. Bölüm sayısından tamamlanma yüzdesi hesaplanmaz.
+
+| § | Kapsam | Durum | Kapatmak için kalan ana işler |
+|---|---|---|---|
+| 1 | Rol ve sorumluluk | Süreç | Her teslimi ana prompt ve kabul ölçütlerine bağla. |
+| 2 | Referans oyunlar | Süreç | Mekaniklerden yararlan, özgün tasarım ve varlıklar kullan. |
+| 3 | Teknik gereksinimler | Kısmi | Üretim altyapısı, mobil paketleme ve gerçek cihaz doğrulaması. |
+| 4 | Dosya mimarisi | Kısmi | Henüz uygulanmayan sistemlerin modüllerini geliştikçe ekle. |
+| 5 | Ana oyun döngüsü | Kısmi | Eğitim, mülk, toplum ve kamuyu karakter döngüsüne bağla. |
+| 6 | Karakter ve yaş | Kısmi | Karakter seçeneklerini ve yaşa bağlı kuralları tamamla. |
+| 7 | İhtiyaçlar | Kısmi | Kalan ihtiyaçlar ve bunların zaman, eylem ve sonuç ilişkileri. |
+| 8 | Beceriler | Kısmi | Meslek XP’sinin ötesinde ortak beceri modeli. |
+| 9 | Eğitim | Açık | Eğitim yolları, yeterlilik ve iş erişimi. |
+| 10 | Meslekler | Kısmi | İlk beş mesleğin kapsam denetimi ve diğer meslek grupları. |
+| 11 | Çalışma ve vardiya | Kısmi | Şirket vardiyasının yanında mesleğe özgü eksik kurallar. |
+| 12 | Kariyer ve terfi | Kısmi | Diğer kariyerlerde gereklilikler, ilerleme ve terfi sonuçları. |
+| 13 | Şirket kurma | Kısmi | Şubeler, şirket yaşam döngüsü ve eksik kuruluş kuralları. |
+| 14 | İlan ve İK | Kısmi | Sözleşme ve personel yönetiminde kalan ayrıntılar. |
+| 15 | Ekonomi | Kısmi | Piyasa, denge, ticaret ve sektörler arası para akışı. |
+| 16 | Bankacılık ve finans | Kısmi | Yatırma ve çekme dışındaki finans işlemleri. |
+| 17 | Gayrimenkul | Açık | Mülk, kira, arsa, iş yeri ve iç mekân düzenleme. |
+| 18 | İnşaat ve müteahhitlik | Kısmi | Proje, sözleşme, iş makineleri ve çok aşamalı inşaat. |
+| 19 | Üretim ve tedarik | Kısmi | Tarifler, girdiler, depolar, lojistik ve oyuncular arası ticaret. |
+| 20 | Devlet ve yönetim | Açık | Kurumlar ve yönetim döngüsü. |
+| 21 | Siyasi partiler | Açık | Kuruluş, üyelik, yönetim ve adaylık. |
+| 22 | Seçimler | Açık | Seçim takvimi, adaylık, oy ve sonuç doğrulama. |
+| 23 | Kamu yöneticileri | Açık | Görevler, yetki ve denetim. |
+| 24 | Yasa, vergi, bütçe | Açık | Mevzuat, gelir ve bütçe işlemleri. |
+| 25 | Polis teşkilatı | Açık | Oyun içi kamu kariyeri, rütbe ve kurallar. |
+| 26 | Askerî kariyer | Açık | Oyun içi kariyer, rütbe ve görev ilerlemesi. |
+| 27 | Şehir ve açık dünya | Kısmi | Yeni bölgeler ve şehir ölçeğinde bağlantılar. |
+| 28 | Görsel tasarım | Kısmi | Sanat yönünün tüm dünya ve arayüzlerde doğrulanması. |
+| 29 | 3B varlık üretimi | Kısmi | Varlık kataloğu, üretim hattı ve performans bütçesi. |
+| 30 | Kamera ve kontrol | Var | Cihaz kapsamı, erişilebilirlik ve performans kabulü. |
+| 31 | İç mekânlar | Kısmi | Diğer bina türleri ve düzenlenebilir iç mekânlar. |
+| 32 | Ulaşım ve araç | Kısmi | Motosiklet ötesi ulaşım ve sunucu araç simülasyonu. |
+| 33 | Sosyal yaşam | Açık | Sohbet, arkadaşlık, engelleme ve diğer sosyal akışlar. |
+| 34 | Akıllı telefon | Kısmi | Envanterde telefon var, uygulama ve etkileşimler açık. |
+| 35 | Kullanıcı arayüzü | Kısmi | Kalan sistem ekranları ve tüm cihazlarda kabul. |
+| 36 | Gelir modeli | Açık | Simüle mağaza, abonelik, doğrulama ve denge. |
+| 37 | NPC ve düşük oyuncu sayısı | Kısmi | Devriyeler dışındaki davranışlar ve düşük nüfus döngüleri. |
+| 38 | Multiplayer | Kısmi | Sosyal katman, bölge odaları, gerçek ağ ve çok süreç doğrulaması. |
+| 39 | Veritabanı | Kısmi | Kalan alanların şemaları, veri ömrü ve işletim doğrulaması. |
+| 40 | Yönetim paneli | Açık | Moderasyon, denetim ve yönetici arayüzü. |
+| 41 | İçerik editörü | Açık | Harita, görev ve içerik üretme araçları. |
+| 42 | Güvenlik ve hile önleme | Kısmi | Kalan yetki ve kötüye kullanım senaryoları, denetim ve testler. |
+| 43 | Mobil performans | Kısmi | Fiziksel iOS/Android cihazlarda ölçüm ve optimizasyon. |
+| 44 | Ses | Açık | Ortam, etkileşim, müzik ve ses ayarları. |
+| 45 | Oyuncu tutundurma | Açık | İlerleme, geri dönüş ve etkinlik döngüleri. |
+| 46 | Fazlar 0–11 | Süreç | Sonraki teslimleri faz bağımlılıklarıyla sırala. |
+| 47 | Çalışma yöntemi | Süreç | Görev, ilerleme, teknik borç ve sonraki adımı güncelle. |
+| 48 | Beceri, MCP, açık kaynak | Süreç | Uygun araçları kullan ve lisansı kaydet. |
+| 49 | Test ve kabul | Süreç | Birim, entegrasyon, gerekli E2E, ekran, güvenlik ve performans kanıtı. |
+| 50 | İlk oturum | Var | Oynanabilir mahalle çekirdeği var, kabul kanıtları ilerleme kayıtlarında. |
+
+## Bir sonraki uygulama dilimi
+
+Faz 4’ün sosyal boşluğunu kapatmaya başla: genel ve yakınlık sohbeti, ardından arkadaşlık ve engelleme. Şirket şubeleri §13 kapsamında açık kalır. Gayrimenkul ve diğer büyük fazlar [ROADMAP.md](ROADMAP.md) üzerinden takip edilir.
+
+Her iş için bölüm numarasını, ilgili alt gereksinimleri, uygulama ve test kanıtını kaydet. Açık veya kısmi işler ile doğrulanmamış kabul koşulları kapanmış sayılmaz. Gerçek ödeme, ücretli hizmet, geri döndürülemez işlem ve üretim dağıtımı için ana prompttaki onay kuralı geçerlidir.
