@@ -232,6 +232,36 @@ function headGeometry(female:boolean,face:string) {
   return geometry;
 }
 
+const jacketMesh=new T.LatheGeometry([
+  new T.Vector2(.01,-1),new T.Vector2(.78,-.98),new T.Vector2(.83,-.8),
+  new T.Vector2(.86,-.35),new T.Vector2(.98,.23),new T.Vector2(1,.55),
+  new T.Vector2(.85,.76),new T.Vector2(.59,.91),new T.Vector2(.33,1),
+],24);
+const sleeveMesh=new T.CylinderGeometry(.45,.39,1,14);
+const pantMesh=new T.CylinderGeometry(.47,.35,1,14);
+const hairMeshes=new Map<string,T.BufferGeometry>();
+function hairGeometry(style:string) {
+  const cached=hairMeshes.get(style);
+  if(cached) return cached;
+  const contours=style==='Uzun'? .56:style==='Dalgalı'?.34:style==='Topuz'?.22:.13;
+  const geometry=new T.SphereGeometry(1,32,18,0,Math.PI*2,0,Math.PI*.66);
+  const points=geometry.attributes.position;
+  for(let index=0;index<points.count;index++) {
+    const x=points.getX(index),y=points.getY(index),z=points.getZ(index);
+    const direction=Math.atan2(x,z);
+    const lower=T.MathUtils.smoothstep(-y,-.25,.5);
+    const back=(1-Math.cos(direction))/2;
+    const strands=1+.025*Math.sin(direction*18+y*8)+.018*Math.sin(direction*31-y*11);
+    points.setXYZ(index,x*strands,y+lower*((1-back)*.57-back*contours),z*strands);
+  }
+  geometry.computeVertexNormals();
+  hairMeshes.set(style,geometry);
+  return geometry;
+}
+function tint(color:number,strength:number) {
+  return new T.Color(color).multiplyScalar(strength).getHex();
+}
+
 export function person(shirt:number,npc=false, look:Record<string,string>={}) {
   const group=new T.Group();
   const color=(value:string|undefined, colors:Record<string,number>, fallback:number)=>colors[value??'']??fallback;
@@ -242,35 +272,82 @@ export function person(shirt:number,npc=false, look:Record<string,string>={}) {
   group.scale.set(width,look.height==='Kısa'?.92:look.height==='Uzun'?1.08:1,width);
   const torso=new T.Group(); group.add(torso);
   const ellipsoid=(p:T.Object3D,c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(p,ball,c,x,y,z,w,h,d);
-  ellipsoid(torso,shirt,0,1.03,0,.3,.39,.185);
+  const clothShade=tint(shirt,.68),clothLight=tint(shirt,1.24);
+  const denim=0x384755,denimLight=0x4b5e69,sole=0xd1c6ab;
+  shape(torso,jacketMesh,shirt,0,1.03,0,.292,.333,.156);
+  round(torso,skin,0,1.352,0,.128,.14,.13);
+  ellipsoid(torso,clothShade,0,1.313,0,.145,.042,.124);
+  ellipsoid(torso,0x283835,0,1.326,.014,.085,.028,.083);
+  box(torso,clothShade,0,1.006,.158,.019,.47,.014);
+  box(torso,clothLight,0,1.137,.169,.026,.043,.018);
+  for(const side of [-1,1]) {
+    const pocket=box(torso,clothShade,side*.135,.947,.139,.105,.026,.022);
+    pocket.rotation.z=side*.34;
+    const stitch=box(torso,clothLight,side*.136,.961,.146,.1,.008,.018);
+    stitch.rotation.z=side*.34;
+  }
+  round(torso,clothShade,0,.717,0,.48,.045,.27);
   const female=look.faceModel==='Kadın';
   const roundFace=look.face==='Yuvarlak';
   const headWidth=roundFace?.23:female?.194:.213;
   shape(torso,headGeometry(female,look.face??'Oval'),skin,0,1.526,.01,headWidth,roundFace?.215:.235,.181);
-  if(look.hair!=='Tıraşlı') ellipsoid(torso,hair,0,1.69,-.048,headWidth+.018,.133,.182);
-  if(look.hair==='Topuz') ellipsoid(torso,hair,0,1.77,-.18,.11,.11,.1);
-  if(look.hair==='Dalgalı') for(const x of [-.16,0,.16]) ellipsoid(torso,hair,x,1.72,.06,.105,.09,.12);
-  if(look.hair==='Uzun') for(const x of [-headWidth,headWidth]) ellipsoid(torso,hair,x,1.5,-.079,.065,.25,.11);
+  const style=look.hair??'Kısa';
+  const hairLight=tint(hair,1.23);
+  if(style!=='Tıraşlı') {
+    shape(torso,hairGeometry(style),hair,0,1.62,-.015,headWidth+.022,.16,.213);
+    for(const [index,x] of [-.115,-.058,0,.056,.11].entries()) {
+      const lock=ellipsoid(torso,index%2?hairLight:hair,x,1.71-Math.abs(x)*.23,.088,.055,.065,.084);
+      lock.rotation.z=-.48+index*.045;
+    }
+    if(style==='Topuz') {
+      ellipsoid(torso,hair,0,1.73,-.187,.118,.106,.104);
+      ellipsoid(torso,hairLight,0,1.775,-.207,.088,.053,.082);
+    }
+    if(style==='Uzun'||style==='Dalgalı') for(const side of [-1,1]) {
+      const lock=ellipsoid(torso,hair,side*(headWidth-.017),1.47,-.065,.072,style==='Uzun'?.275:.15,.127);
+      lock.rotation.z=side*.12;
+      ellipsoid(torso,hairLight,side*headWidth,1.52,.024,.036,.113,.049);
+    }
+  }
+  for(const side of [-1,1]) {
+    const ear=ellipsoid(torso,skin,side*headWidth*.91,1.51,.018,.036,.061,.034);
+    ear.rotation.z=-side*.16;
+    ellipsoid(torso,tint(skin,.72),side*headWidth*1.015,1.515,.042,.013,.033,.013);
+  }
   for(const x of [-.079,.079]) {
-    ellipsoid(torso,0xfff1de,x,1.555,.179,.045,.022,.022);
-    ellipsoid(torso,eyes,x,1.555,.196,.018,.019,.012);
-    ellipsoid(torso,0x231c19,x,1.555,.205,.008,.009,.006);
+    ellipsoid(torso,tint(skin,.72),x,1.556,.172,.045,.026,.023);
+    ellipsoid(torso,0xf0e5d6,x,1.553,.183,.036,.016,.015);
+    ellipsoid(torso,eyes,x,1.554,.196,.014,.014,.009);
+    ellipsoid(torso,0x231c19,x,1.554,.204,.007,.009,.004);
+    ellipsoid(torso,0xfff2e5,x-.004,1.56,.207,.003,.003,.002);
     const brow=ellipsoid(torso,hair,x,1.599,.178,.045,look.appearance==='Belirgin'?.013:.007,.012);
     brow.rotation.z=Math.sign(x)*(female?.15:.05);
   }
-  ellipsoid(torso,skin,0,1.508,.195,female?.026:.034,.036,female?.033:.046);
-  ellipsoid(torso,female?0xa35755:0x875952,0,1.441,.185,female?.053:.049,.012,.012);
+  ellipsoid(torso,skin,0,1.518,.182,female?.018:.023,.054,.031);
+  ellipsoid(torso,skin,0,1.487,.214,female?.023:.029,.019,.025);
+  for(const x of [-.018,.018]) ellipsoid(torso,tint(skin,.73),x,1.48,.216,.01,.007,.009);
+  const lip=tint(skin,female?.58:.72);
+  ellipsoid(torso,lip,0,1.438,.186,female?.048:.044,.009,.013);
+  ellipsoid(torso,tint(skin,.79),0,1.429,.185,.036,.008,.012);
+  ellipsoid(torso,tint(skin,.45),0,1.435,.198,.036,.0025,.003);
   const helmet=ellipsoid(torso,0x35534d,0,1.64,-.01,.226,.192,.21);
   const visor=ellipsoid(torso,0xabc5b7,0,1.6,.158,.164,.065,.066);
   helmet.visible=false;
   visor.visible=false;
   const limbs=[-1,1].map(side=>{
-    const arm=new T.Group(); arm.position.set(side*.28,1.26,0); torso.add(arm);
-    ellipsoid(arm,shirt,0,-.135,0,.109,.207,.108);
-    ellipsoid(arm,skin,0,-.344,0,.074,.12,.075);
+    const arm=new T.Group(); arm.position.set(side*.245,1.24,0); torso.add(arm);
+    ellipsoid(arm,shirt,0,-.057,0,.099,.1,.102);
+    shape(arm,sleeveMesh,shirt,0,-.167,0,.206,.285,.206);
+    round(arm,clothShade,0,-.309,0,.162,.048,.16);
+    ellipsoid(arm,skin,0,-.383,0,.061,.084,.048);
+    ellipsoid(arm,skin,-side*.045,-.362,.016,.025,.045,.026);
     const leg=new T.Group(); leg.position.set(side*.125,.74,0);group.add(leg);
-    ellipsoid(leg,0x39474c,0,-.29,0,.116,.37,.106);
-    ellipsoid(leg,0xece4cf,0,-.64,.057,.125,.105,.19);
+    shape(leg,pantMesh,denim,0,-.282,0,.242,.59,.214);
+    ellipsoid(leg,denimLight,0,-.29,.081,.081,.116,.039);
+    round(leg,denimLight,0,-.573,0,.174,.052,.168);
+    ellipsoid(leg,0x363c3a,0,-.636,.065,.103,.079,.163);
+    ellipsoid(leg,sole,0,-.692,.064,.106,.031,.17);
+    for(let lace=0;lace<3;lace++) box(leg,0xc4bcaa,0,-.57-lace*.011,.085+lace*.027,.091,.009,.015);
     return {arm,leg,side};
   });
   return {group, seat() {

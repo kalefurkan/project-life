@@ -301,3 +301,5 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 
 - Kadın ve erkek yüz modelleri, yüz şekilleri ve uzun saç seçeneği eklendi. Karakter oluşturma ekranı yakın yüz ve tam boy görünüşleri ile model döndürmeyi sunuyor. Oyun ve kayıtlı hesap önizlemesi aynı 3B model üreticisini kullanıyor.
 - Pages derlemesi ve masaüstü/mobil karakter önizleme senaryoları geçti. Senaryolar seçim sonrası görüntünün değiştiğini ve kaydedilen önizlemenin sayfa yenilendikten sonra aynı olduğunu doğruluyor.
+
+- Karakter stüdyosu, yüz ve vücut ile başlangıç hikâyesini ayrı gruplarda gösteriyor. Yüz ve tam boy kadrajları, üç yönlü ışık ve sürükleyerek döndürme eklendi. Ortak oyun modelinde yüz, katmanlı saç, ceket, pantolon ve ayakkabı geometrileri ayrıntılandırıldı.

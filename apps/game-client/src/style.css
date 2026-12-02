@@ -230,3 +230,17 @@ main[data-registered=true] .mission{top:242px}
   .character-editor{grid-template-columns:minmax(0,1fr);gap:14px}
   .character-preview-stage{height:220px}
 }
+
+.character-dialog{width:min(94vw,960px);padding:clamp(16px,3vw,28px);scrollbar-gutter:stable}
+.character-editor{grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:clamp(16px,3vw,32px)}
+.character-preview{position:sticky;top:0}
+.character-preview-stage{height:clamp(330px,51vh,490px);touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse at 50% 40%,#52685a 0%,#2f4940 48%,#182d2a 100%)}
+.character-preview-stage:active{cursor:grabbing}
+.character-dialog .character-section{padding:8px 0 0;border-top:1px solid #a5bd9b45}
+.character-dialog .character-section legend{padding-right:8px;color:var(--accent)}
+.character-options select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media(max-width:650px){
+  .character-editor{grid-template-columns:minmax(0,1fr)}
+  .character-preview{position:static}
+  .character-preview-stage{height:235px}
+}

@@ -214,11 +214,16 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         <div className="character-fields">
         <p className="account-description">{brand.district} · {rules.startAge} yaş</p>
         <label>Ad ve soyad<input name="name" autoComplete="off" required minLength={3} maxLength={40} placeholder="Deniz Kaya"/></label>
-        <div className="character-options">
-          {Object.entries(characterChoices).map(([key,choice])=><label key={key}>{choice.label}
-            <select name={key} value={look[key]} onChange={event=>setLook({...look,[key]:event.currentTarget.value})}>{choice.options.map(option=><option key={option}>{option}</option>)}</select>
-          </label>)}
-        </div>
+        <fieldset className="character-section">
+          <legend>Yüz ve vücut</legend>
+          <div className="character-options">
+            {Object.entries(characterChoices).filter(([key])=>key!=='hometown'&&key!=='background').map(([key,choice])=><label key={key}>{choice.label}
+              <select name={key} value={look[key]} onChange={event=>setLook({...look,[key]:event.currentTarget.value})}>
+                {choice.options.map(option=><option key={option}>{option}</option>)}
+              </select>
+            </label>)}
+          </div>
+        </fieldset>
         <fieldset>
           <legend>Başlangıç kıyafeti</legend>
           <div className="outfits">{outfits.map(option=><label key={option.id}>
@@ -226,6 +231,16 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
             <span className="outfit-swatch" style={{background:'#'+option.color.toString(16)}}/>
             <span>{option.label}</span>
           </label>)}</div>
+        </fieldset>
+        <fieldset className="character-section">
+          <legend>Başlangıç hikâyesi</legend>
+          <div className="character-options">
+            {(['hometown','background'] as const).map(key=><label key={key}>{characterChoices[key].label}
+              <select name={key} value={look[key]} onChange={event=>setLook({...look,[key]:event.currentTarget.value})}>
+                {characterChoices[key].options.map(option=><option key={option}>{option}</option>)}
+              </select>
+            </label>)}
+          </div>
         </fieldset>
         </div>
       </div> : <>
