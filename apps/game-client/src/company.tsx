@@ -14,10 +14,12 @@ const money=(minor:number)=>`₺ ${formatBalance(minor)}`;
 export function useCompany(open:boolean,registered:boolean,onMoney:()=>void) {
   const [state,setState]=useState<CompanyState>();
   const [error,setError]=useState('');
+  // Kept apart from refusals: a background refresh must not wipe the reason an action was refused.
+  const [loadError,setLoadError]=useState('');
   const [busy,setBusy]=useState(false);
   const load=useCallback(async(signal?:AbortSignal)=>{
-    try {setState(await request<CompanyState>('company',{signal}));setError('');}
-    catch(failure) {if(!signal?.aborted) setError(failure instanceof AccountError?failure.message:'Şirket bilgileri alınamadı.');}
+    try {setState(await request<CompanyState>('company',{signal}));setLoadError('');}
+    catch(failure) {if(!signal?.aborted) setLoadError(failure instanceof AccountError?failure.message:'Şirket bilgileri alınamadı.');}
   },[]);
   useEffect(()=>{
     if(!open||!registered) return;
@@ -38,7 +40,7 @@ export function useCompany(open:boolean,registered:boolean,onMoney:()=>void) {
       void load();
     } finally {setBusy(false);}
   }
-  return {state,error,busy,act};
+  return {state,error:error||loadError,busy,act};
 }
 type Company = ReturnType<typeof useCompany>;
 
@@ -54,11 +56,9 @@ export function CompanyPanel({company,registered}:{company:Company;registered:bo
       <button role="tab" aria-selected={tab==='jobs'} onClick={()=>setTab('jobs')}>İş ilanları</button>
       <button role="tab" aria-selected={tab==='mine'} onClick={()=>setTab('mine')}>{state.company?'Şirketim':state.management?'Departmanım':'Şirket kur'}</button>
     </div>
-    {tab==='jobs'?<Jobs company={company} state={state}/>:state.company?<Manage company={company} state={state}/>:state.management?.department==='operations'
-      ?<Production company={company} trade={state.management.trade} hasFunds={state.management.canProduce}/>
-      :state.management?.department==='hr'
-        ?<><ListingForm company={company}/><OwnedListings company={company} items={state.management.listings}/><Applicants company={company} items={state.management.applicants}/></>
-        :<Found company={company} state={state}/>}
+    {tab==='jobs'?<Jobs company={company} state={state}/>:state.company?<Manage company={company} state={state}/>:state.management
+      ?<><Department company={company} view={state.management}/>{state.secondManagement&&<Department company={company} view={state.secondManagement}/>}</>
+      :<Found company={company} state={state}/>}
     {error&&<p className="account-error" role="alert">{error}</p>}
   </div>;
 }
@@ -90,12 +90,18 @@ function Jobs({company,state}:{company:Company;state:CompanyState}) {
   </>;
 }
 
+function Department({company,view}:{company:Company;view:NonNullable<CompanyState['management']>}) {
+  return view.department==='operations'
+    ?<Production company={company} trade={view.trade} hasFunds={view.canProduce}/>
+    :<><ListingForm company={company}/><OwnedListings company={company} items={view.listings}/><Applicants company={company} items={view.applicants}/></>;
+}
+
 function CareerProgress({career}:{career:CompanyState['career']}) {
   const next=career.nextRank;
   return <section className="shift-task shift-progress" aria-label="Şirket kariyeri">
     <strong>{career.rank}</strong>
     <p className="account-description">{career.xp} XP · {career.completedShifts} tamamlanan vardiya · Vardiya başına +{companyCareerRules.xpPerShift} XP</p>
-    {next?<><label htmlFor="company-career-progress">{next.name} için {next.minXp-career.xp} XP kaldı</label>
+    {next?<><label htmlFor="company-career-progress">{next.name} için {Math.max(0,next.minXp-career.xp)} XP kaldı{next.minAge?` · en az ${next.minAge} yaş`:''}</label>
       <progress id="company-career-progress" value={career.xp} max={next.minXp}/></>
       :<small>En yüksek kariyer derecesine ulaştın.</small>}
   </section>;
@@ -273,9 +279,9 @@ function StaffAssignment({company,item}:{company:Company;item:NonNullable<Compan
       }}>
         {Object.entries(companyDepartments).map(([id,name])=><option key={id} value={id}>{name}</option>)}
       </select></label>
-      <label>Rol<select value={role} onChange={event=>setRole(event.target.value==='lead'?'lead':'member')}>
+      <label>Rol<select value={role} onChange={event=>setRole(event.target.value as typeof role)}>
         <option value="member">{companyRoles.member}</option>
-        {department!=='general'&&<option value="lead">{companyRoles.lead}</option>}
+        {department!=='general'&&<><option value="lead">{companyRoles.lead} (18+)</option><option value="director">{companyRoles.director} (25+)</option></>}
       </select></label>
       <button className="account-secondary" disabled={company.busy||(item.department===department&&item.role===role)}>Görevi kaydet</button>
     </form>

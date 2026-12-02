@@ -9,6 +9,7 @@ import {transaction} from './transaction.ts';
 import {registerLife} from './life.ts';
 import {registerPresence} from './presence.ts';
 import {registerCompany} from './company.ts';
+import {grantStart,registerCharacter} from './character.ts';
 import {freshToken,hashPassword,tokenHash,verifyPassword} from './credentials.ts';
 
 const sessionAge = 7 * 24 * 60 * 60;
@@ -103,6 +104,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerLife(api,db,identity);
     registerPresence(api,db,identity);
     registerCompany(api,db,identity);
+    registerCharacter(api,db,identity);
 
     api.get('/session',async(request,reply)=>{
       const user=await identity(request);
@@ -190,6 +192,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
             await client.query('INSERT INTO character_positions(character_id,zone,x,z) VALUES ($1,$2,$3,$4)',
               [rows[0].id,'ihlamur',x,z]);
           }
+          await grantStart(client,rows[0].id,request.body.outfit,rows[0].customization?.hometown==='Ihlamur'?'ihlamur':null);
           await lockState(client,rows[0].id);
           await client.query('INSERT INTO ledger_accounts(id) VALUES ($1) ON CONFLICT DO NOTHING',['bank:'+rows[0].id]);
           await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'character_created')",[user.id]);

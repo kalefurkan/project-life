@@ -13,6 +13,18 @@ export type CharacterProfile = {
   outfit: string;
   customization?: Record<string,string>;
 };
+export type GameCalendar = {day:number; minutesPerDay:number; paused:boolean; year:number};
+export type CharacterProgress = {
+  age:number; outfit:string; retired:boolean; education:string[]; certificates:string[]; wardrobe:string[];
+  quests:{id:string; done:boolean; claimed:boolean}[];
+  apprenticeship:{trade:'market'|'barber'|'office'; progress:number; completed:boolean}|null;
+  pensionReady:boolean; calendar:GameCalendar;
+};
+export type CharacterCommand =
+  | {kind:'equip'; itemId:string}
+  | {kind:'claim_quest'; questId:string}
+  | {kind:'start_apprenticeship'; trade:'market'|'barber'|'office'}
+  | {kind:'finish_apprenticeship'|'retire'|'return_to_work'|'claim_pension'};
 export type AccountSession = {
   email: string;
   character: CharacterProfile | null;
@@ -90,7 +102,7 @@ export type PortalName = 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur';
 export type CompanyKind = 'sole' | 'limited';
 export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
 export type CompanyDepartment='general'|'operations'|'hr';
-export type CompanyRole='member'|'lead';
+export type CompanyRole='member'|'lead'|'director';
 export type CompanyAssignment={department:CompanyDepartment;role:CompanyRole};
 export type CompanyApplicant={id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string};
 export type CompanyTrade={stock:number; demandRemaining:number};
@@ -99,7 +111,7 @@ export type CompanyManagement=
   | {department:'operations';trade:CompanyTrade;canProduce:boolean}
   | {department:'hr';applicants:CompanyApplicant[];listings:CompanyOwnedListing[]};
 
-export type CompanyCareer={xp:number;completedShifts:number;rank:string;nextRank:{name:string;minXp:number}|null};
+export type CompanyCareer={xp:number;completedShifts:number;rank:string;nextRank:{name:string;minXp:number;minAge?:number}|null};
 export type CompanyState = {
   career:CompanyCareer;
   age:number;
@@ -107,6 +119,7 @@ export type CompanyState = {
   canStartShift:boolean;
   lastWage:{amountMinor:number; status:'paid'|'unpaid'}|null;
   management:CompanyManagement|null;
+  secondManagement:CompanyManagement|null;   // a director also runs the other department
   employment:(CompanyAssignment&{staffId:string; companyName:string; position:string; wageMinor:number; hiredAt:string})|null;
   applications:{id:string; listingId:string; title:string; companyName:string; status:'pending'|'hired'|'rejected'|'withdrawn'; createdAt:string}[];
   listings:CompanyListing[];

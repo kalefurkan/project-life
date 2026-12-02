@@ -51,3 +51,6 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §6 Canlı 3B yüz ve tam boy önizlemesi, kayıt sonrası görünüm kontrolü
 - [ ] §7 Karakter ihtiyaçları
 - [ ] §8 Beceriler
+
+- [x] §6 denetim açıkları: takvim, başlangıç görevleri, gardırop, eğitim kaydı, çıraklık, yaş eşikleri, 16–17 etkileşim sınırı
+- [ ] Şirket gününü ortak oyun takvimine bağla (§11)

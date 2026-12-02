@@ -6,7 +6,7 @@ import {parseInput,parsePortal} from '../apps/game-server/src/rooms';
 import {createServer} from '../apps/game-server/src/server';
 import {doors,portals} from '../packages/world-system/src/index';
 import type {CityChatMessage} from '../packages/shared/src/index';
-import {place,spots,testDb,type At} from './support';
+import {grow,place,spots,testDb,type At} from './support';
 
 type Players = {get(id:string):{name:string;zone:string;x:number;z:number}|undefined; size:number; has(id:string):boolean; keys():Iterable<string>};
 type Joined = {
@@ -266,7 +266,8 @@ run('a character only receives characters nearby, and a dropped connection keeps
 run('chat validates phrases, throttles sends, and routes proximity by server position',async()=>{
   const r=rig(2572);
   try {
-    const ada=await r.join(await r.character('Ada Yılmaz',{zone:'district',x:-4,z:3}));
+    const adult=await r.character('Ada Yılmaz',{zone:'district',x:-4,z:3});
+    const ada=await r.join(adult);
     const efe=await r.join(await r.character('Efe Demir',{zone:'district',x:-4,z:5}));
     const can=await r.join(await r.character('Can Aydın',{zone:'district',x:21,z:16}));
     const close:string[]=[], distant:string[]=[], errors:string[]=[];
@@ -277,6 +278,13 @@ run('chat validates phrases, throttles sends, and routes proximity by server pos
     ada.room.send('chat',{channel:'nearby',phrase:0,x:21,z:16});
     ada.room.send('chat',{channel:'general',phrase:1});
     await until(()=>close.length===1&&errors.length===1,'nearby delivery and rate limit');
+    await wait(1550);
+    // A 16 year old can talk to people nearby but not to the whole city.
+    ada.room.send('chat',{channel:'general',phrase:2});
+    await until(()=>errors.length===2,'minor refused in the city channel');
+    expect(errors[1]).toContain('18');
+    expect(distant).toEqual([]);
+    await grow(adult.headers,2);
     await wait(1550);
     ada.room.send('chat',{channel:'general',phrase:99,text:'invalid'});
     await wait(1550);

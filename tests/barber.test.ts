@@ -2,7 +2,6 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import {expect,test} from 'vitest';
 import {createServer} from '../apps/game-server/src/server';
-import {gameYearSeconds} from '../packages/game-config/src/index';
 import {grow,place,spots} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
@@ -18,7 +17,7 @@ run('a barber request verifies the ordered style and tools before granting one r
     const headers={...write,cookie:String(response.headers['set-cookie']).split(';')[0]};
     expect((await server.inject({method:'POST',url:'/api/character',headers,
       payload:{name:'Ece Yıldız',outfit:'indigo'}})).statusCode).toBe(201);
-    await grow(headers,2,gameYearSeconds);
+    await grow(headers,2);
     await place(headers,spots.market);
     return headers;
   }

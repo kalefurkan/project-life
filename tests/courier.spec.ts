@@ -1,7 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 
-import {gameYearSeconds} from '../packages/game-config/src/index';
 import {grow} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
@@ -14,7 +13,7 @@ test('the courier picks up a parcel, rides the motorcycle and delivers after dis
   expect(registration.status()).toBe(201);
   expect((await page.request.post('/api/character',{headers:write,data:{name:'Ece Yıldız',outfit:'sage'}})).status()).toBe(201);
   const cookie=registration.headers()['set-cookie'].split(';')[0];
-  await grow({cookie},2,gameYearSeconds);
+  await grow({cookie},2);
   await page.goto('/');
   await expect(page.getByLabel('250 oyun parası')).toBeVisible();
   const canvas=page.locator('canvas');

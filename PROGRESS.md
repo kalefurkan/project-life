@@ -303,3 +303,15 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Pages derlemesi ve masaüstü/mobil karakter önizleme senaryoları geçti. Senaryolar seçim sonrası görüntünün değiştiğini ve kaydedilen önizlemenin sayfa yenilendikten sonra aynı olduğunu doğruluyor.
 
 - Karakter stüdyosu, yüz ve vücut ile başlangıç hikâyesini ayrı gruplarda gösteriyor. Yüz ve tam boy kadrajları, üç yönlü ışık ve sürükleyerek döndürme eklendi. Ortak oyun modelinde yüz, katmanlı saç, ceket, pantolon ve ayakkabı geometrileri ayrıntılandırıldı.
+
+## §6 — Açık kalan işler kapatıldı
+
+- **Takvim:** `game_calendar` tablosu oyun gününü, yılını, hızını ve duraklatmayı tutar. `set_game_calendar` hızı değiştirirken geçmişi sabitler, ulaşılmış yaşlar değişmez. HUD saati artık ortak takvimden gelir (önceden her açılışta 09:00).
+- **Başlangıç görevleri:** altı görev gerçek kayıtlardan (ziyaret, alışveriş, tüketim, banka, iş) izlenir, ödül bir kez ödenir.
+- **Temel kıyafetler ve eğitim:** gardırop ve `character_education` kalıcı veridir. Üst giysi değişir ve diğer oyunculara yansır. Alt giysi ve ayakkabı şimdilik birer tanedir.
+- **Çıraklık (16–17):** market, berber veya ofis. Beş görev, bir belge, ₺30.
+- **Yaş kuralları:** motosikletli kurye, şantiye ve inşaat/lojistik şirketleri 18. Departman sorumlusu 18, yeni Direktör rolü 25. Kıdemli uzman ve deneyimli yönetici unvanı 40. Emeklilik, günlük maaş ve çalışmaya dönüş 60.
+- **16–17 etkileşim sınırı:** genel sohbete yazamaz, yakındakilerle hazır mesajla konuşur. Sunucu denetler.
+- **Giderilen hatalar:** yeniden bağlanan karakterin eski bağlantı kapanırken konum kaydının silinebilmesi, yeni bağlantının birkaç saniye eski konumdan başlaması, şirket panelinde ret nedeninin anında silinmesi.
+- **Doğrulama:** `018_character_foundations.sql` test veritabanında 849 karakterin yaşını değiştirmedi. Vitest 38/38. Playwright son tam turda 24/24. Mobilde alt menünün yön tuşlarını örtmesi de düzeltildi.
+- **Sınır:** şirket günleri (`gameDayIndex`) hâlâ sabit 2 saatlik güne göre hesaplanır; takvim hızı değiştirilirse §11'de aynı takvime bağlanmalı.

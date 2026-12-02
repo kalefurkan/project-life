@@ -35,7 +35,7 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
         if(key===mine) return;
         const remote:Remote={id:key,name:entry.name,outfit:entry.outfit,appearance:entry.appearance,zone:entry.zone,x:entry.x,z:entry.z};
         remotes.set(key,remote);
-        callbacks.onChange(entry,()=>{remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
+        callbacks.onChange(entry,()=>{remote.outfit=entry.outfit;remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
       });
       callbacks.onRemove('players',(_entry,key)=>{remotes.delete(key);});
       hooks.onRoom?.(joined as unknown as RoomLike);

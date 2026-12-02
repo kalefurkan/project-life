@@ -4,4 +4,6 @@ import {EventEmitter} from 'node:events';
 export const presenceBus = new EventEmitter<{
   /** A life action changed this character's state (riding, carrying...): re-read it before the next move. */
   life:[characterId:string];
+  /** The character changed clothes. */
+  outfit:[characterId:string,outfit:string];
 }>();

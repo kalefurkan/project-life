@@ -28,7 +28,7 @@ export const ageMilestones = [
   {min:ageRequirements.seniorSpecialist,label:'Kıdemli uzmanlık'},
   {min:ageRequirements.retirement,label:'Emeklilik dönemi'},
 ] as const;
-export const starterProfile = {education:'Temel eğitim', lodging:'Çınar Apartmanı · geçici konaklama', items:['Akıllı telefon','Kimlik kartı']} as const;
+export const starterProfile = {lodging:'Çınar Apartmanı · geçici konaklama', items:['Akıllı telefon','Kimlik kartı']} as const;
 
 export const characterChoices = {
   faceModel: {label:'Yüz modeli', options:['Kadın','Erkek']},
@@ -49,6 +49,35 @@ export const outfits = [
   {id:'sage', label:'Adaçayı', color:0x779f8a},
   {id:'indigo', label:'Lacivert', color:0x68879e},
   {id:'rose', label:'Gül kurusu', color:0xa76b74},
+] as const;
+/** Everything wearable. Tops recolour the 3D model; every character starts with one full set and a spare top. */
+export const clothing = [
+  ...outfits.map(item=>({...item,label:`${item.label} ceket`,slot:'top' as const})),
+  {id:'plain',label:'Sade ceket',color:0xc9c4b3,slot:'top' as const},
+  {id:'denim',label:'Koyu pantolon',color:0x384755,slot:'bottom' as const},
+  {id:'sneakers',label:'Günlük ayakkabı',color:0xd1c6ab,slot:'shoes' as const},
+];
+export const starterClothing = ['plain','denim','sneakers'];
+export const topColor=(id:string|undefined)=>clothing.find(item=>item.slot==='top'&&item.id===id)?.color??outfits[0].color;
+export const clothingSlots = {top:'Üst',bottom:'Alt',shoes:'Ayakkabı'} as const;
+
+export const educationLevels = {basic:'Temel eğitim'} as const;
+export type Trade='market'|'barber'|'office'|'courier'|'construction';
+/** Minimum age per job. Riding and site work are for adults; 16–17 year olds get the starter jobs. */
+export const jobMinAge:Record<Trade,number> = {market:16,barber:16,office:16,
+  courier:ageRequirements.adultWork,construction:ageRequirements.adultWork};
+export const apprenticeshipRules = {
+  maxAge:17,tasks:5,rewardMinor:3000,
+  trades:{market:'Market çıraklığı',barber:'Berber çıraklığı',office:'Ofis çıraklığı'},
+} as const;
+export const pensionRules = {dailyMinor:1000};
+export const starterQuests = [
+  {id:'settle',title:'Odana yerleş',hint:'Haritadan geçici konaklamaya yürü ve içeri gir.',rewardMinor:500},
+  {id:'explore',title:'Mahalleye alış',hint:'Mahalle marketini bul ve içeri gir.',rewardMinor:500},
+  {id:'shop',title:'İlk alışveriş',hint:'Marketten bir ürün satın al.',rewardMinor:500},
+  {id:'refresh',title:'Kendine bak',hint:'Çantandan bir ürün tüket.',rewardMinor:500},
+  {id:'save',title:'İlk birikim',hint:'Üstteki bakiyeye dokun ve bankaya para yatır.',rewardMinor:500},
+  {id:'work',title:'İlk iş günü',hint:'Market, berber veya ofiste bir görevi tamamla.',rewardMinor:1500},
 ] as const;
 
 export const startNeeds = {fullness:72,hydration:68,energy:84};
@@ -147,11 +176,9 @@ export const movementRules={
  * `gameDaysPerYear` game days, independently of the player's own age. Defaults: 2 real hours per day, 12 days per
  * year, so a character turns 18 after 48 real hours of existing (offline time counts, nothing is lost by waiting).
  */
-export const calendar={gameDaysPerYear:12};
+export const calendar={gameDaysPerYear:12};   // defaults; the live values are the game_calendar row in the database
 export const gameDayMs=rules.minutesPerDay*60_000;
-export const gameYearSeconds=gameDayMs*calendar.gameDaysPerYear/1000;
 export const gameDayIndex=(epochMs:number)=>Math.floor(epochMs/gameDayMs);
-export const characterAge=(startAge:number,createdAtMs:number,nowMs:number)=>startAge+Math.floor(Math.max(0,nowMs-createdAtMs)/(gameYearSeconds*1000));
 
 /** Companies: founding, hiring and payroll (all amounts in minor units, i.e. kuruş). */
 export const companyRules={
@@ -166,6 +193,7 @@ export const companyRules={
   maxSlotsPerListing:5,
   maxPendingApplications:5,
   listingMinAge:16,
+  adultSectors:['construction','logistics'],   // sites and vehicles: no one under adultWork
   wage:{minMinor:500,maxMinor:10_000},   // per completed shift
   reserveDays:3,                          // the company must be able to pay this many days of wages before it hires
   maxTransferMinor:1_000_000,
@@ -192,7 +220,7 @@ export const companyTradeRules={
 } as const;
 
 export const companyDepartments={general:'Genel',operations:'Operasyon',hr:'İnsan Kaynakları'} as const;
-export const companyRoles={member:'Çalışan',lead:'Sorumlu'} as const;
+export const companyRoles={member:'Çalışan',lead:'Sorumlu',director:'Direktör'} as const;
 
 export const companyCareerRules={
   xpPerShift:10,
@@ -200,20 +228,24 @@ export const companyCareerRules={
     {name:'Yeni çalışan',minXp:0},
     {name:'Deneyimli çalışan',minXp:30},
     {name:'Kıdemli çalışan',minXp:80},
-  ],
-} as const;
+    {name:'Kıdemli uzman',minXp:150,minAge:ageRequirements.seniorSpecialist},
+  ] as {name:string;minXp:number;minAge?:number}[],
+};
 
-export function companyCareerProgress(completedShifts:number) {
+export function companyCareerProgress(completedShifts:number,age:number,role?:string) {
   const xp=completedShifts*companyCareerRules.xpPerShift;
-  const ranks=companyCareerRules.ranks;
-  const nextRank=ranks.find(rank=>rank.minXp>xp)??null;
-  const current=nextRank?ranks[ranks.indexOf(nextRank)-1]:ranks[ranks.length-1];
-  return {xp,completedShifts,rank:current.name,nextRank};
+  const {ranks}=companyCareerRules;
+  const reached=ranks.filter(rank=>xp>=rank.minXp&&age>=(rank.minAge??0));
+  const nextRank=ranks[reached.length]??null;
+  // Management experience is its own title from the senior age on.
+  const veteran=role==='director'&&age>=ageRequirements.seniorSpecialist;
+  return {xp,completedShifts,rank:veteran?'Deneyimli yönetici':reached[reached.length-1].name,nextRank};
 }
 
 export const cityChatRules={
   radius:12,
   cooldownMs:1500,
+  generalMinAge:ageRequirements.adultWork,   // younger characters only talk to people who are near them
   historyLimit:40,
   phrases:['Merhaba!','Nasılsın?','Teşekkürler!','Yardıma ihtiyacım var.','Birlikte çalışalım mı?','Görüşürüz!'],
 } as const;

@@ -67,7 +67,7 @@ dialog li{margin-block:8px;font-size:14px}
   footer button{font-size:10px;padding:5px 7px}
   .action{right:12px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 39px);flex-direction:column;align-items:flex-end}
   .action .run{display:block;touch-action:none}
-  .dpad{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:3px}
+  .dpad{position:absolute;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 37px);left:12px;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:3px}
   .dpad button{touch-action:none;user-select:none;border-radius:8px;background:#213a35e8;border:1px solid #ede8c36b;font-size:19px}
   .dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1;grid-row:2}
   .dpad button:active,.run:active{background:var(--accent);color:var(--ink)}
@@ -76,7 +76,7 @@ dialog li{margin-block:8px;font-size:14px}
   .player{display:none}.mission{top:96px}.map-card{width:68px}.camera-tools{top:78px;right:88px}
 }
 @media (pointer:coarse),(max-width:700px){
-  .mission{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 88px)}
+  .mission{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 125px)}
   .dpad button:nth-child(3){grid-column:2;grid-row:2}
   .dpad button:nth-child(4){grid-column:3;grid-row:2}
 }
@@ -244,3 +244,5 @@ main[data-registered=true] .mission{top:242px}
   .character-preview{position:static}
   .character-preview-stage{height:235px}
 }
+
+.mission-open{margin-top:6px;border:1px solid #b8cab174;border-radius:7px;background:none;color:inherit;font-size:11px;font-weight:700;padding:4px 8px}

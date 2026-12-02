@@ -6,3 +6,10 @@
 - Değişen kuralları Vitest ile, kullanıcı akışlarını gerektiğinde masaüstü ve mobil Playwright ile doğrula. Test edilmemiş hedefleri raporda belirt.
 - Varlıklar özgün veya ticari kullanıma uygun olmalı. Dış model, ses ve doku eklenince lisans ve kaynak bilgilerini ASSET_LICENSES.md dosyasına yaz.
 - Ana geliştirme promptu kapsam ve kabul ölçütlerinde birincil kaynaktır. İşe başlamadan önce ilgili bölüm ve §49 kabul koşullarını kontrol et. Bölüm eşlemesini MASTER_SCOPE.md, uygulama durumunu TASKS.md ve doğrulama kanıtını PROGRESS.md içinde güncelle.
+
+## Claude Code ile çalışma devri
+
+- Codex ve Claude Code aynı proje üzerinde sırayla çalışır. Claude Code aktif olarak bir değişiklik geliştirirken onun değişikliklerine müdahale etme. Kullanıcının devir talebini bekle.
+- Kullanıcı “son commit’i incele” dediğinde önce çalışma ağacını ve GitHub’daki son commit’i kontrol et. Son Codex tesliminden sonraki ilgili commit’leri ve diff’i oku. Bekleyen yerel değişiklikleri koru.
+- Değişiklikleri ana geliştirme promptunun ilgili bölümü, §49 kabul ölçütleri ve MASTER_SCOPE.md ile karşılaştır. Tamamlanan maddeleri, açık gereksinimleri ve doğrulama durumunu belirle. Bu ifadeyi bir geliştirme devri olarak ele al ve sıradaki açık içerik işinden devam et.
+- İçerik sırası §6, §7, §8 ve devamıdır. Aktif başlığın açık içerik işleri kapandıktan sonra sıradaki başlığa geç. Altyapı işleri içerik sonrasında ele alınır.

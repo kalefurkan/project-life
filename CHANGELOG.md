@@ -66,3 +66,7 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 ## 2026-12-01 — Şirketler
 
 - Oyun takvimi ve yaş, şirket kurma, iş ilanı, başvuru, işe alma, bordro (alacak ve rezervle), şirket paneli. `012_companies.sql`, `/api/company` ve `/api/company/action`.
+
+## 2026-12-02 — Karakter temelleri
+
+- §6 açıkları: ortak takvim, başlangıç görevleri, gardırop, çıraklık, yaş hakları, emeklilik, profil paneli. `018_character_foundations.sql`.

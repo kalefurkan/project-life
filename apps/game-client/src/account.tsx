@@ -1,5 +1,5 @@
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
-import {ageMilestones,brand,characterChoices,outfits,rules,starterProfile} from '@life/game-config';
+import {ageMilestones,brand,characterChoices,educationLevels,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
 
 const CharacterPreview=lazy(()=>import('./character-preview'));
@@ -87,6 +87,16 @@ const messages:Record<string,string>={
   STAFF_MISSING:'Bu çalışan artık şirkette değil.',
   NOT_EMPLOYED:'Şu an bir işte çalışmıyorsun.',
   INVALID_TITLE:'Pozisyon adını harf ve rakamlarla yaz.',
+  CLOTHES_MISSING:'Bu kıyafet gardırobunda yok.',
+  QUEST_OPEN:'Bu görev henüz tamamlanmadı.',
+  APPRENTICESHIP_TAKEN:'Zaten bir çıraklık seçtin.',
+  APPRENTICESHIP_MISSING:'Önce bir çıraklık seç.',
+  APPRENTICESHIP_OPEN:'Belge için kalan görevleri tamamla.',
+  TOO_OLD:'Çıraklığa 18 yaşından önce başlanır.',
+  RETIRED:'Emeklisin. Çalışmak için profilinden çalışmaya dön.',
+  RETIRE_BUSY:'Emekli olmadan önce açık işini tamamla ve şirketten ayrıl.',
+  NOT_RETIRED:'Emekli maaşı için önce emekli olmalısın.',
+  STAFF_TOO_YOUNG:'Sorumlu en az 18, direktör en az 25 yaşında olmalı.',
   WALLET_LIMIT:'Cüzdan sınırına ulaştın.',
 };
 
@@ -190,7 +200,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     </div>
     {session?.character ? <div className="character-editor">
       <Suspense fallback={<p role="status">3B model yükleniyor…</p>}>
-        <CharacterPreview look={session.character.customization??{}} shirt={outfits.find(item=>item.id===session.character?.outfit)?.color??outfits[0].color}/>
+        <CharacterPreview look={session.character.customization??{}} shirt={topColor(session.character.outfit)}/>
       </Suspense>
       <div className="character-fields">
       <p className="account-description">{session.email}</p>
@@ -199,7 +209,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
       <ul>
         <li>Başlangıç şehri · {session.character.customization?.hometown??'Çınar'}</li>
         <li>Geçmiş · {session.character.customization?.background??'Mahalle sakini'}</li>
-        <li>{starterProfile.education}</li>
+        <li>{educationLevels.basic}</li>
         <li>{starterProfile.lodging}</li>
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
         <li>Banka hesabı</li>
@@ -209,7 +219,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     </div> : <form key={session?'character':mode} onSubmit={submit}>
       {session ? <div className="character-editor">
         <Suspense fallback={<p role="status">3B model yükleniyor…</p>}>
-          <CharacterPreview look={look} shirt={outfits.find(item=>item.id===outfit)?.color??outfits[0].color}/>
+          <CharacterPreview look={look} shirt={topColor(outfit)}/>
         </Suspense>
         <div className="character-fields">
         <p className="account-description">{brand.district} · {rules.startAge} yaş</p>

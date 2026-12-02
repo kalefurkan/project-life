@@ -44,11 +44,11 @@ export async function setBudget(headers:{cookie:string},budget:number,secondsAgo
 }
 
 /** Test fixture only: makes the character older by whole game years (the calendar counts from creation). */
-export async function grow(headers:{cookie:string},years:number,gameYearSeconds:number) {
+export async function grow(headers:{cookie:string},years:number) {
   await testDb().query(
-    `UPDATE characters SET created_at=created_at-$2*interval '1 second'
+    `UPDATE characters SET born_year=born_year-$2::float8
      WHERE user_id=(SELECT user_id FROM sessions WHERE token_hash=$1)`,
-    [tokenHash(headers.cookie.split('=')[1]),years*gameYearSeconds]
+    [tokenHash(headers.cookie.split('=')[1]),years]
   );
 }
 

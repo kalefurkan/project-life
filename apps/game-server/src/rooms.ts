@@ -7,6 +7,8 @@ import type {CityChatMessage,PortalName,Zone} from '@life/shared';
 import {distance,portals} from '@life/world-system';
 import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
+import {ageSql} from './age.ts';
+import {recordVisit} from './character.ts';
 import {presenceBus} from './presence-bus.ts';
 import {lockPosition,movementMode} from './presence.ts';
 import {seats} from './seats.ts';
@@ -85,6 +87,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     #chatSequence=0;
     #pilots=new Map<string,Pilot>();                 // character id -> simulation
     #invalidate=(id:string)=>{const pilot=this.#pilots.get(id);if(pilot) pilot.stale=true;};
+    #dress=(id:string,outfit:string)=>{const player=this.state.players.get(id);if(player) player.outfit=outfit;};
 
     onUncaughtException(error:Error,method:string) {console.error(`CityRoom.${method} failed:`,error);}
 
@@ -95,8 +98,9 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.onMessage('portal',(client:Seat,message:unknown)=>this.#portal(client,message));
       this.clock.setInterval(()=>void this.#persist(),movementRules.persistSeconds*1000);
       presenceBus.on('life',this.#invalidate);
+      presenceBus.on('outfit',this.#dress);
     }
-    onDispose() {presenceBus.off('life',this.#invalidate);}
+    onDispose() {presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);}
 
     onAuth(_client:Client,options:{ticket?:unknown}) {
       const ticket=consumeTicket(options?.ticket);
@@ -109,10 +113,12 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const id=ticket.characterId;
       // A second window of the same character replaces the first one.
       this.#pilots.get(id)?.client.leave();
-      const [position,mode]=await Promise.all([
+      const [stored,mode]=await Promise.all([
         transaction(db,async connection=>lockPosition(connection,id)),
         movementMode(db,id),
       ]);
+      // A reload can arrive before the old connection has saved: the live position is the newer one.
+      const position=seats.get(id)??stored;
       const mover=new Mover(position.zone,position,Date.now());
       const player=new Player();
       player.id=id;player.name=ticket.name;player.outfit=ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});
@@ -154,11 +160,11 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.state.players.delete(id);
       for(const other of this.#pilots.values()) other.seen.delete(id);
       await this.#save(id,pilot);
-      seats.delete(id);
+      if(!this.#pilots.has(id)) seats.delete(id);          // the character may already be back through a new connection
       pilot.mover.dispose();
     }
 
-    #chat(client:Seat,message:unknown) {
+    async #chat(client:Seat,message:unknown) {
       const {id,pilot}=this.#pilotOf(client);
       const sender=id?this.state.players.get(id):undefined;
       if(!sender||pilot?.client!==client) return;
@@ -173,6 +179,13 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       if((channel!=='general'&&channel!=='nearby')||typeof phrase!=='number'||!Number.isInteger(phrase)) return;
       const text=cityChatRules.phrases[phrase];
       if(!text) return;
+      if(channel==='general') {
+        const {rows:[profile]}=await db.query<{age:number}>(`SELECT ${ageSql} AS age FROM characters WHERE id=$1`,[id]);
+        if(!profile||profile.age<cityChatRules.generalMinAge) {
+          client.send('chat_error','18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.');
+          return;
+        }
+      }
       const event:CityChatMessage={id:++this.#chatSequence,channel,name:sender.name,text};
       for(const recipient of this.clients) {
         const otherId=recipient.auth?.characterId;
@@ -244,6 +257,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         const legal=entering?here.zone==='district':here.zone===request.portal;
         if(legal&&distance(here.position,entering?door.outside:door.inside)<=presenceRules.portalReach) {
           here.enter(entering?request.portal:'district',entering?door.spawn:door.outside);
+          if(entering) void recordVisit(db,id,request.portal).catch(error=>console.error('Saving a visit failed:',error));
           this.#publish(id,pilot);
         }
         this.#ack(client,request.seq,pilot);

@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
-import {companyRules,gameYearSeconds} from '../packages/game-config/src/index';
+import {companyRules} from '../packages/game-config/src/index';
 import {credit,grow} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
@@ -12,7 +12,7 @@ async function person(page:Page,name:string,options:{years?:number;cash?:number}
   expect((await page.request.post('/api/character',{headers:write,data:{name,outfit:'sage'}})).status()).toBe(201);
   await page.request.get('/api/life');
   const cookie=String(registration.headers()['set-cookie']).split(';')[0];
-  if(options.years) await grow({cookie},options.years,gameYearSeconds);
+  if(options.years) await grow({cookie},options.years);
   if(options.cash) await credit({cookie},options.cash);
   await page.goto('/');
   await expect(page.getByLabel(/oyun parası/)).toBeVisible();
@@ -87,6 +87,9 @@ test('an owner founds a company and hires an applicant through the panels',async
     const assignment=dialog.getByRole('region',{name:'Efe Demir departman ve rol'});
     await assignment.getByLabel('Departman').selectOption('operations');
     await assignment.getByLabel('Rol').selectOption('lead');
+    await assignment.getByRole('button',{name:'Görevi kaydet'}).click();
+    await expect(dialog.getByRole('alert')).toContainText('en az 18');
+    await grow({cookie:(await applicant.context().cookies()).filter(item=>item.name==='life_session').map(item=>`life_session=${item.value}`)[0]},2);
     await assignment.getByRole('button',{name:'Görevi kaydet'}).click();
     await expect(assignment.getByRole('button',{name:'Görevi kaydet'})).toBeDisabled();
 

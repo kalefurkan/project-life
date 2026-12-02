@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
 import {buildings, doors, patrols, portals, spawn} from '@life/world-system';
-import {brand,outfits,rules,strideSpeed} from '@life/game-config';
+import {brand,rules,strideSpeed,topColor} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
 import {barbershop, cargoCrate, district, ihlamurSquare, lodgingInterior, market, motorcycle, officeInterior, person} from './art';
 
@@ -53,7 +53,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     }};
   });
   for(const {model} of npcs) outdoor.add(model.group);
-  type View={model:ReturnType<typeof person>;label:HTMLElement;x:number;z:number;zone:Zone};
+  type View={model:ReturnType<typeof person>;label:HTMLElement;x:number;z:number;zone:Zone;outfit:string};
   const views=new Map<string,View>();
   function syncRemotes(dt:number,time:number) {
     const remotes=controls.remotes;
@@ -61,12 +61,13 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     for(const [id,view] of views) if(!remotes?.has(id)) {view.model.group.removeFromParent();view.label.remove();views.delete(id);}
     for(const remote of remotes?.values()??[]) {
       let view=views.get(remote.id);
+      if(view&&view.outfit!==remote.outfit) {view.model.group.removeFromParent();view.label.remove();views.delete(remote.id);view=undefined;}
       if(!view) {
-        const model=person(outfits.find(item=>item.id===remote.outfit)?.color??outfits[1].color,false,remote.appearance?JSON.parse(remote.appearance):undefined);
+        const model=person(topColor(remote.outfit),false,remote.appearance?JSON.parse(remote.appearance):undefined);
         const label=document.createElement('div');
         label.className='remote-tag';label.textContent=remote.name;host.append(label);
         scene.add(model.group);
-        view={model,label,x:remote.x,z:remote.z,zone:remote.zone};
+        view={model,label,x:remote.x,z:remote.z,zone:remote.zone,outfit:remote.outfit};
         views.set(remote.id,view);
       }
       const jump=view.zone!==remote.zone||Math.hypot(remote.x-view.x,remote.z-view.z)>6;

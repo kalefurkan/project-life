@@ -5,6 +5,7 @@ import type {PortalName,PresenceReply,PresenceState,Zone} from '@life/shared';
 import {distance,lineClear,portals,spawn,walkable} from '@life/world-system';
 import {transaction} from './transaction.ts';
 import {seats} from './seats.ts';
+import {recordVisit} from './character.ts';
 import {issueTicket} from './tickets.ts';
 
 type Row = PresenceState & {budget:number; elapsed:number};
@@ -147,6 +148,7 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
       if(entering?row.zone!=='district':row.zone!==portal) return view(row,false,'ZONE');
       if(distance(claim,entering?door.outside:door.inside)>presenceRules.portalReach) return view(row,false,'FAR');
       const target=entering?door.spawn:door.outside;
+      if(entering) await recordVisit(client,id,portal);
       return writeMove(client,id,row,{sequence:claim.sequence,zone:entering?portal:'district',...target},verdict.budget);
     });
     if(!result) return reply.code(404).send({code:'CHARACTER_REQUIRED'});

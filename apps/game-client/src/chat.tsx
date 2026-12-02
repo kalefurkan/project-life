@@ -2,11 +2,12 @@ import {useState} from 'react';
 import {cityChatRules} from '@life/game-config';
 import type {CityChatChannel,CityChatMessage} from '@life/shared';
 
-export function ChatPanel({messages,connected,error,send}:{
+export function ChatPanel({adult,messages,connected,error,send}:{
+  adult:boolean;
   messages:CityChatMessage[];connected:boolean;error:string;
   send:(channel:CityChatChannel,phrase:number)=>void;
 }) {
-  const [channel,setChannel]=useState<CityChatChannel>('general');
+  const [channel,setChannel]=useState<CityChatChannel>(adult?'general':'nearby');
   const [phrase,setPhrase]=useState(0);
   return <div className="company-form">
     <label>Kanal<select value={channel} onChange={event=>setChannel(event.target.value==='nearby'?'nearby':'general')}>
@@ -20,7 +21,8 @@ export function ChatPanel({messages,connected,error,send}:{
       <label>Hazır mesaj<select value={phrase} onChange={event=>setPhrase(Number(event.target.value))}>
         {cityChatRules.phrases.map((text,index)=><option value={index} key={text}>{text}</option>)}
       </select></label>
-      <button className="account-primary" disabled={!connected}>Gönder</button>
+      {channel==='general'&&!adult&&<p>18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.</p>}
+      <button className="account-primary" disabled={!connected||(channel==='general'&&!adult)}>Gönder</button>
     </form>
     {!connected&&<p role="status">Şehir odasına bağlanınca sohbet açılır.</p>}
     {error&&<p role="alert">{error}</p>}

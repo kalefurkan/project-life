@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import {expect,test} from 'vitest';
 import {createServer} from '../apps/game-server/src/server';
-import {place,spots} from './support';
+import {grow,place,spots} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -18,6 +18,8 @@ run('construction enforces the material sequence and credits the final placement
     expect((await server.inject({method:'POST',url:'/api/character',headers,payload:{name:'Ece Yıldız',outfit:'sage'}})).statusCode).toBe(201);
     const command=(body:Record<string,unknown>,requestId:string=randomUUID())=>
       server.inject({method:'POST',url:'/api/life/action',headers,payload:{...body,requestId}});
+    expect((await command({kind:'start_construction'})).json()).toEqual({code:'TOO_YOUNG'});
+    await grow(headers,2);
     await place(headers,spots.street);
     expect((await command({kind:'start_construction'})).json()).toEqual({code:'WRONG_PLACE'});
     await place(headers,spots.depot);

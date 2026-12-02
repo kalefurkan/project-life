@@ -11,7 +11,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 3 | Teknik gereksinimler | Kısmi | PWA manifesti/kurulumu, iOS/Android ikonları ve çevrimdışı misafir dünyası uygulandı; Capacitor paketleme, gerçek cihaz doğrulaması ve üretim altyapısı açık. |
 | 4 | Dosya mimarisi | Kısmi | Henüz uygulanmayan sistemlerin modüllerini geliştikçe ekle. |
 | 5 | Ana oyun döngüsü | Kısmi | Eğitim, mülk, toplum ve kamuyu karakter döngüsüne bağla. |
-| 6 | Karakter ve yaş | Var | Karakter seçenekleri, iki başlangıç bölgesi, başlangıç koşulları ve mevcut işler için yaş sınırları. Siyaset, ileri görevler ve emeklilik kendi içerik aşamalarına bağlı. |
+| 6 | Karakter ve yaş | Var | Bütün satırlar uygulandı. Siyasi katılımın yaş eşiği (18) tanımlı ve profilde görünür, §21–22 geldiğinde oradan denetlenecek. Nesil devamı prompt gereği sonraki aşama. |
 | 7 | İhtiyaçlar | Kısmi | Kalan ihtiyaçlar ve bunların zaman, eylem ve sonuç ilişkileri. |
 | 8 | Beceriler | Kısmi | Meslek XP’sinin ötesinde ortak beceri modeli. |
 | 9 | Eğitim | Açık | Eğitim yolları, yeterlilik ve iş erişimi. |

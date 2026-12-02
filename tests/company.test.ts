@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
-import {companyCareerProgress,companyRules,companyShiftRules,gameYearSeconds} from '../packages/game-config/src/index';
+import {companyCareerProgress,companyRules,companyShiftRules} from '../packages/game-config/src/index';
 import type {CompanyState} from '../packages/shared/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {credit,grow,testDb} from './support';
@@ -22,7 +22,7 @@ function rig() {
       const created=await server.inject({method:'POST',url:'/api/character',headers,payload:{name,outfit:'sage'}});
       expect(created.statusCode).toBe(201);
       await server.inject({method:'GET',url:'/api/life',headers});                // creates the wallet and the starting grant
-      if(options.years) await grow(headers,options.years,gameYearSeconds);
+      if(options.years) await grow(headers,options.years);
       if(options.cash) await credit(headers,options.cash);
       return {headers,id:created.json().character.id,name};
     },
@@ -50,11 +50,15 @@ async function expectLedgerConsistent() {
 const capital=companyRules.kinds.sole.capitalMinor;
 
 test('company career promotes at the configured shift thresholds',()=>{
-  expect(companyCareerProgress(0)).toMatchObject({xp:0,rank:'Yeni çalışan',nextRank:{minXp:30}});
-  expect(companyCareerProgress(2).rank).toBe('Yeni çalışan');
-  expect(companyCareerProgress(3)).toMatchObject({xp:30,rank:'Deneyimli çalışan',nextRank:{minXp:80}});
-  expect(companyCareerProgress(7).rank).toBe('Deneyimli çalışan');
-  expect(companyCareerProgress(8)).toMatchObject({xp:80,rank:'Kıdemli çalışan',nextRank:null});
+  expect(companyCareerProgress(0,16)).toMatchObject({xp:0,rank:'Yeni çalışan',nextRank:{minXp:30}});
+  expect(companyCareerProgress(2,16).rank).toBe('Yeni çalışan');
+  expect(companyCareerProgress(3,16)).toMatchObject({xp:30,rank:'Deneyimli çalışan',nextRank:{minXp:80}});
+  expect(companyCareerProgress(7,16).rank).toBe('Deneyimli çalışan');
+  expect(companyCareerProgress(8,16)).toMatchObject({xp:80,rank:'Kıdemli çalışan',nextRank:{name:'Kıdemli uzman',minAge:40}});
+  expect(companyCareerProgress(20,39).rank).toBe('Kıdemli çalışan');
+  expect(companyCareerProgress(20,40)).toMatchObject({rank:'Kıdemli uzman',nextRank:null});
+  expect(companyCareerProgress(0,39,'director').rank).toBe('Yeni çalışan');
+  expect(companyCareerProgress(0,40,'director').rank).toBe('Deneyimli yönetici');
 });
 
 run('founding needs age, money and a free name; refused requests leave nothing behind and repeats never charge twice',async()=>{
@@ -277,6 +281,17 @@ run('department leads act only within their delegated permissions and lose acces
     const assignment={kind:'assign_staff',staffId:staff.id,department:'operations',role:'lead'};
     expect((await r.act(worker,assignment)).body.code).toBe('COMPANY_REQUIRED');
     expect((await r.act(worker,{kind:'produce_goods'})).body.code).toBe('COMPANY_FORBIDDEN');
+    // Management is for adults, and directing both departments needs age 25.
+    expect((await r.act(owner,assignment)).body.code).toBe('STAFF_TOO_YOUNG');
+    await grow(worker.headers,2);
+    expect((await r.act(owner,{...assignment,role:'director'})).body.code).toBe('STAFF_TOO_YOUNG');
+    await grow(worker.headers,7);
+    expect((await r.act(owner,{...assignment,role:'director'})).status).toBe(200);
+    expect(await r.state(worker)).toMatchObject({management:{department:'operations'},secondManagement:{department:'hr'}});
+    const opened=await r.act(worker,{...listing,title:'Direktör ilanı'});
+    expect(opened.status).toBe(200);
+    const closing=(await r.state(owner)).company!.listings.find(item=>item.title==='Direktör ilanı')!;
+    expect((await r.act(worker,{kind:'close_listing',listingId:closing.id})).status).toBe(200);
     expect((await r.act(owner,assignment)).status).toBe(200);
     expect(await r.state(worker)).toMatchObject({company:null,management:{department:'operations',trade:{stock:0}}});
     expect((await r.act(worker,{kind:'produce_goods'})).body.management).toMatchObject({trade:{stock:3}});
