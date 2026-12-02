@@ -21,6 +21,7 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] İnşaat işçisi için ilk malzeme taşıma ve yerleştirme görevi
 - [x] Ofis çalışanı için ilk görev ve vardiya döngüsü
 - [ ] Gerçek cihazlarda FPS, GPU ve bellek ölçümleri
+- [x] Kurulabilir PWA manifesti, iOS/Android ikonları, çevrimdışı uygulama kabuğu ve yerel misafir dünyası (§3)
 - [ ] Çoklu mahalle yükleme ve çevrim içi oda protokolü
 - [ ] Restoran çalışanı için ilk görev ve vardiya döngüsü
 - [ ] Reddedilen konum raporları için denetim kaydı ve ihlal sınırı

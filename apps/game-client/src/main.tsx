@@ -15,6 +15,7 @@ import {formatBalance,LifePanel,Needs,useLife} from './life';
 import {CompanyPanel,useCompany} from './company';
 import type {AccountSession,CharacterProfile,Point,PresenceReply} from '@life/shared';
 import './style.css';
+import {PwaStatus} from './pwa';
 
 const pagesPreview=import.meta.env.MODE==='pages';
 const useWorld=create<SceneState>(()=>initial);
@@ -151,6 +152,7 @@ function Game({character,onAccount}:{character:CharacterProfile|null;onAccount:(
   return <main
     data-registered={Boolean(character)} data-riding={riding} data-carrying={carrying} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps} data-others={others}>
     <div className="world" ref={canvas}/>
+    <PwaStatus/>
     <header className="topbar">
       <div className="brand"><span>{brand.mark}</span><div>{brand.name}<small>{pagesPreview?'OYUN ÖNİZLEMESİ':character?'KAYITLI KARAKTER':'MİSAFİR'}</small></div></div>
       <div className="location"><span className="dot"/> {zone==='district'?brand.district:zone==='market'?'Çınar Market':zone==='barber'?'Çınar Berberi':'Çınar Ofis'}</div>

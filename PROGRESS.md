@@ -272,4 +272,13 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 
 - §1 oyun adı, açıklama, simge, arayüz marka paleti ve tarayıcı meta verileri ortak marka ayarına bağlandı.
 - §2 on referans oyun için özgün tasarım kararları ve kaynaklar oyun tasarım belgesine eklendi.
-- §1 ve §5 için mülk, eğitim ve beceri, oyuncular arası ticaret ve kamu/siyaset akışları açık. §3 için PWA, mobil paketleme, gerçek cihaz ve VPS doğrulaması ile Redis entegrasyonu açık. §4 için bağımsız sistem sınırları açık. §6 çalışması ilk beş başlığın kabulünden sonra gelir.
+- §1 ve §5 için mülk, eğitim ve beceri, oyuncular arası ticaret ve kamu/siyaset akışları açık. §3 için Capacitor mobil paketleme, gerçek cihaz doğrulaması, VPS/üretim altyapısı ve Redis entegrasyonu açık. Kurulabilir PWA ve çevrimdışı misafir dünyası bu teslimde tamamlandı. §4 için bağımsız sistem sınırları açık. §6 çalışması ilk beş başlığın kabulünden sonra gelir.
+
+## Faz 0 — Kurulabilir PWA ve çevrimdışı misafir dünyası (§3)
+
+- Build sırasında marka renklerinden 192×192 ve 512×512 PNG uygulama ikonları, Apple touch icon, `manifest.webmanifest` ve service worker üretilir. Manifest, uygulamanın build base yolunu kullanır; GitHub Pages `/project-life/` alt yolunu kapsar.
+- Service worker üretim çıktısındaki HTML, CSS, JS sahnesi, manifest ve ikonları kurulumda cache’ler. Aynı origin dışı istekler, `/api/` ve `/rooms/` cache dışıdır. Navigasyon ağdan yüklenir, ağ yoksa önbellekli uygulama kabuğuna döner. Önemli depolama için izin istenir; UI kurulum/çevrimdışı durumunu Türkçe bildirir.
+- Pages üretim çıktısı yerel HTTPS-güvenli Chrome origin’inde, gerçek `/project-life/` alt yoluyla doğrulandı: manifestte hata yok, service worker kapsamı ve manifest ikon boyutları doğru, 8 statik kaynak cache’lendi, API cache’lenmedi. Ağ kapalıyken sayfa yenilendi; 3B mahalle ve harita paneli yüklendi, çevrimdışı misafir bildirimi görüldü. Tarayıcı konsolunda sayfa hatası yok.
+- Doğrulama: TypeScript ve Pages üretim derlemesi geçti; Vitest 33/33. Masaüstü/mobil Playwright toplam 18/20 ilk koşuda geçti. Şirket vardiyası ve şantiye mobil testleri ayrı tekrar koşusunda 2/2 geçti; tam E2E tek koşuda yeşil olmadı, muhtemel mobil zamanlama kararsızlığı açık gözlem olarak kalıyor.
+- iOS Safari kurulumu için “Paylaş → Ana Ekrana Ekle” yönergesi, `beforeinstallprompt` destekleyen tarayıcılarda uygulama yükleme düğmesi eklendi.
+- Android/iOS paketlemesi ve fiziksel cihaz kurulumu bu işin kapsamı dışında, hâlâ §3’te açık.

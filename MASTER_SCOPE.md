@@ -8,7 +8,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 |---|---|---|---|
 | 1 | Rol ve sorumluluk | Süreç | Her teslimi ana prompt ve kabul ölçütlerine bağla. |
 | 2 | Referans oyunlar | Süreç | On referansın değerlendirmesi GAME_DESIGN_DOCUMENT.md içinde kayıtlı. Özgünlük ve varlık lisansı her teslimde kontrol edilir. |
-| 3 | Teknik gereksinimler | Kısmi | Üretim altyapısı, mobil paketleme ve gerçek cihaz doğrulaması. |
+| 3 | Teknik gereksinimler | Kısmi | PWA manifesti/kurulumu, iOS/Android ikonları ve çevrimdışı misafir dünyası uygulandı; Capacitor paketleme, gerçek cihaz doğrulaması ve üretim altyapısı açık. |
 | 4 | Dosya mimarisi | Kısmi | Henüz uygulanmayan sistemlerin modüllerini geliştikçe ekle. |
 | 5 | Ana oyun döngüsü | Kısmi | Eğitim, mülk, toplum ve kamuyu karakter döngüsüne bağla. |
 | 6 | Karakter ve yaş | Kısmi | Karakter seçeneklerini ve yaşa bağlı kuralları tamamla. |
