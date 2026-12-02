@@ -106,6 +106,9 @@ test('an owner founds a company and hires an applicant through the panels',async
       await shift.getByRole('button',{name:folder,exact:true}).click({timeout:10000});
     }
     await expect(shift.getByRole('status')).toContainText('₺ 50 · Ödendi');
+    const career=employeePanel.getByRole('region',{name:'Şirket kariyeri'});
+    await expect(career).toContainText('10 XP · 1 tamamlanan vardiya');
+    await expect(career).toContainText('Deneyimli çalışan için 20 XP kaldı');
     await expect(applicant.getByLabel('300 oyun parası')).toBeVisible();
     await closePanel(applicant);
     await dialog.getByRole('button',{name:'Efe Demir çalışanını işten çıkar'}).click();

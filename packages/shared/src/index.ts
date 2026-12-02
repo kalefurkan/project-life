@@ -98,7 +98,9 @@ export type CompanyManagement=
   | {department:'operations';trade:CompanyTrade;canProduce:boolean}
   | {department:'hr';applicants:CompanyApplicant[];listings:CompanyOwnedListing[]};
 
+export type CompanyCareer={xp:number;completedShifts:number;rank:string;nextRank:{name:string;minXp:number}|null};
 export type CompanyState = {
+  career:CompanyCareer;
   age:number;
   shift:{id:string; completedSteps:number; readyAt:string}|null;
   canStartShift:boolean;
@@ -113,7 +115,7 @@ export type CompanyState = {
     arrearsMinor:number; dailyPayrollMinor:number; reserveMinor:number; withdrawableMinor:number;
     listings:CompanyOwnedListing[];
     applicants:CompanyApplicant[];
-    staff:(CompanyAssignment&{id:string; name:string; position:string; wageMinor:number; hiredAt:string})[];
+    staff:(CompanyAssignment&{career:CompanyCareer;id:string; name:string; position:string; wageMinor:number; hiredAt:string})[];
     payroll:{id:string; name:string; day:number; amountMinor:number; status:'paid'|'unpaid'}[];
   };
 };

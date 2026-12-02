@@ -251,3 +251,9 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Şirket sahibi çalışanı Genel, Operasyon veya İnsan Kaynakları departmanına atar. Operasyon sorumlusu üretim ve satış yapar. İK sorumlusu ilan açar, kapatır ve başvuruları değerlendirir.
 - Şirket sahibi rol atamalarını, para yatırma ve çekme işlemlerini ve işten çıkarmayı yönetir. Yetkiler, işlemi yapan kişinin aktif sözleşmesi üzerinden sunucuda her işlemde doğrulanır. Atamalar şirket eylemleri denetim kaydına yazılır.
 - 015 migration eski çalışanları Genel departmanında çalışan rolüyle başlatır. Şirket şubeleri ve kariyer ilerlemesi açık.
+
+## Faz 5 — Şirket kariyeri
+
+- Tamamlanan her şirket vardiyası 10 XP kazandırır. 30 ve 80 XP’de kariyer derecesi yükselir. Deneyim iş değişikliğinde korunur ve önceki tamamlanmış vardiyaları içerir.
+- XP tamamlanan vardiya kayıtlarından hesaplanır. Henüz ödenmemiş tamamlanmış vardiyalar da sayılır. Eski takvim bordrosu ve yarım kalan vardiyalar XP vermez.
+- Kariyer derecesi ayrı bir ilerleme göstergesidir. Ücret sözleşmede, yönetim yetkisi şirket sahibinin verdiği rolde belirlenir. Sıradaki şirket dilimi şubelerdir.

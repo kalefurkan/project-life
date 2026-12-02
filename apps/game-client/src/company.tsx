@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules} from '@life/game-config';
+import {companyCareerRules,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules} from '@life/game-config';
 import type {CompanyApplicant,CompanyCommand,CompanyDepartment,CompanyOwnedListing,CompanyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {formatBalance} from './life';
@@ -72,6 +72,7 @@ function Jobs({company,state}:{company:Company;state:CompanyState}) {
       <div><strong>{state.employment.position}</strong><small>{state.employment.companyName} · {companyDepartments[state.employment.department]} · {companyRoles[state.employment.role]} · {money(state.employment.wageMinor)} / vardiya</small></div>
       <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'quit'})}>İşten ayrıl</button>
     </section>}
+    {(state.employment||state.career.completedShifts>0)&&<CareerProgress career={state.career}/>}
     <ShiftWork company={company} state={state}/>
     <h3>Açık ilanlar</h3>
     {state.listings.length===0&&<p className="account-description">Şu an açık iş ilanı yok.</p>}
@@ -87,6 +88,17 @@ function Jobs({company,state}:{company:Company;state:CompanyState}) {
         {item.status==='pending'&&<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'withdraw_application',applicationId:item.id})}>Geri çek</button>}
       </div>)}</>}
   </>;
+}
+
+function CareerProgress({career}:{career:CompanyState['career']}) {
+  const next=career.nextRank;
+  return <section className="shift-task shift-progress" aria-label="Şirket kariyeri">
+    <strong>{career.rank}</strong>
+    <p className="account-description">{career.xp} XP · {career.completedShifts} tamamlanan vardiya · Vardiya başına +{companyCareerRules.xpPerShift} XP</p>
+    {next?<><label htmlFor="company-career-progress">{next.name} için {next.minXp-career.xp} XP kaldı</label>
+      <progress id="company-career-progress" value={career.xp} max={next.minXp}/></>
+      :<small>En yüksek kariyer derecesine ulaştın.</small>}
+  </section>;
 }
 
 function ShiftWork({company,state}:{company:Company;state:CompanyState}) {
@@ -249,7 +261,7 @@ function StaffAssignment({company,item}:{company:Company;item:NonNullable<Compan
   useEffect(()=>{setDepartment(item.department);setRole(item.role);},[item.department,item.role]);
   return <section className="shift-task" aria-label={`${item.name} departman ve rol`}>
     <div className="product-row">
-      <div><strong>{item.name}</strong><small>{item.position} · {money(item.wageMinor)} / vardiya</small></div>
+      <div><strong>{item.name}</strong><small>{item.position} · {money(item.wageMinor)} / vardiya</small><small>{item.career.rank} · {item.career.xp} XP</small></div>
       <button className="account-secondary" disabled={company.busy} aria-label={`${item.name} çalışanını işten çıkar`}
         onClick={()=>company.act({kind:'fire',staffId:item.id})}>İşten çıkar</button>
     </div>

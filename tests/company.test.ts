@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
-import {companyRules,companyShiftRules,gameYearSeconds} from '../packages/game-config/src/index';
+import {companyCareerProgress,companyRules,companyShiftRules,gameYearSeconds} from '../packages/game-config/src/index';
 import type {CompanyState} from '../packages/shared/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {credit,grow,testDb} from './support';
@@ -48,6 +48,14 @@ async function expectLedgerConsistent() {
   return wallets.rows[0].n as number;
 }
 const capital=companyRules.kinds.sole.capitalMinor;
+
+test('company career promotes at the configured shift thresholds',()=>{
+  expect(companyCareerProgress(0)).toMatchObject({xp:0,rank:'Yeni çalışan',nextRank:{minXp:30}});
+  expect(companyCareerProgress(2).rank).toBe('Yeni çalışan');
+  expect(companyCareerProgress(3)).toMatchObject({xp:30,rank:'Deneyimli çalışan',nextRank:{minXp:80}});
+  expect(companyCareerProgress(7).rank).toBe('Deneyimli çalışan');
+  expect(companyCareerProgress(8)).toMatchObject({xp:80,rank:'Kıdemli çalışan',nextRank:null});
+});
 
 run('founding needs age, money and a free name; refused requests leave nothing behind and repeats never charge twice',async()=>{
   const r=rig();
@@ -179,6 +187,9 @@ run('a timed shift pays once and the ledger preserves earned arrears',async()=>{
       const command={...work,step,choice:task.folder};
       const responses=await Promise.all([r.act(worker,command,key),r.act(worker,command,key)]);
       expect(responses.map(result=>result.status)).toEqual([200,200]);
+      for(const response of responses) {
+        expect(response.body.career.xp).toBe(step===companyShiftRules.tasks.length-1?10:0);
+      }
     }
     expect(await r.wallet(worker)).toBe(start+5000);
     expect(await r.act(worker,{kind:'start_shift'})).toMatchObject({status:409,body:{code:'SHIFT_DAY_DONE'}});
@@ -195,6 +206,8 @@ run('a timed shift pays once and the ledger preserves earned arrears',async()=>{
     const funded=await r.act(owner,{kind:'fund',amountMinor:12000});
     expect(funded.status).toBe(200);
     expect(await r.wallet(worker)).toBe(start+45000);
+    expect((await r.state(owner)).company!.staff[0].career).toMatchObject({xp:10,completedShifts:1});
+    expect((await r.act(worker,{kind:'quit'})).body).toMatchObject({employment:null,career:{xp:10,completedShifts:1}});
     expect(funded.body.company).toMatchObject({balanceMinor:7000,arrearsMinor:0});
     expect(await expectLedgerConsistent()).toBe(0);
   } finally {await r.server.close();}

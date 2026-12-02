@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,gameDayIndex} from '@life/game-config';
+import {companyCareerProgress,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,gameDayIndex} from '@life/game-config';
 import type {CompanyAction,CompanyApplicant,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
 import {ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
@@ -144,6 +144,16 @@ async function lockManagedCompany(client:PoolClient,characterId:string,departmen
   return company;
 }
 
+async function completedCompanyShifts(client:PoolClient,characterIds:string[]) {
+  if(characterIds.length===0) return new Map<string,number>();
+  const {rows}=await client.query<{characterId:string;count:number}>(
+    `SELECT staff.character_id AS "characterId", count(*)::int AS count
+     FROM company_staff staff JOIN company_shifts shift ON shift.staff_id=staff.id
+     WHERE staff.character_id=ANY($1::uuid[]) AND shift.payroll_id IS NOT NULL
+     GROUP BY staff.character_id`,[characterIds]);
+  return new Map(rows.map(row=>[row.characterId,row.count]));
+}
+
 export async function companyState(client:PoolClient,characterId:string,now:number):Promise<CompanyState> {
   const {rows:[me]}=await client.query<{age:number}>(`SELECT ${ageSql} AS age FROM characters WHERE id=$1`,[characterId]);
   const {rows:[job]}=await client.query<{companyId:string}>(
@@ -166,15 +176,16 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
     const funds=await money(client,company);
     const own=await ownedListings(client,company.id);
     const applicants=await pendingApplicants(client,company.id);
-    const {rows:staff}=await client.query<NonNullable<CompanyState['company']>['staff'][number]>(
-      `SELECT s.id,ch.name,s.position,s.department,s.role,s.wage_minor AS "wageMinor",s.hired_at AS "hiredAt"
+    const {rows:staff}=await client.query<Omit<NonNullable<CompanyState['company']>['staff'][number],'career'>&{characterId:string}>(
+      `SELECT s.id,s.character_id AS "characterId",ch.name,s.position,s.department,s.role,s.wage_minor AS "wageMinor",s.hired_at AS "hiredAt"
        FROM company_staff s JOIN characters ch ON ch.id=s.character_id WHERE s.company_id=$1 AND s.ended_at IS NULL ORDER BY s.hired_at`,[company.id]);
     const {rows:payroll}=await client.query<NonNullable<CompanyState['company']>['payroll'][number]>(
       `SELECT p.id,ch.name,p.day::int,p.amount_minor AS "amountMinor",p.status FROM payroll_records p
        JOIN characters ch ON ch.id=p.character_id WHERE p.company_id=$1 ORDER BY p.day DESC,p.created_at DESC LIMIT 12`,[company.id]);
     const trade=await tradeState(client,company.id,gameDayIndex(now));
+    const staffProgress=await completedCompanyShifts(client,staff.map(item=>item.characterId));
     mine={trade,id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
-      listings:own,applicants,staff,payroll};
+      listings:own,applicants,staff:staff.map(({characterId,...item})=>({...item,career:companyCareerProgress(staffProgress.get(characterId)??0)})),payroll};
   }
   let management:CompanyManagement|null=null;
   if(employer&&employment?.role==='lead'&&employment.department!=='general') {
@@ -191,7 +202,8 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
   const {rows:[wage]}=await client.query<NonNullable<CompanyState['lastWage']>>(
     `SELECT amount_minor AS "amountMinor",status FROM payroll_records
      WHERE character_id=$1 ORDER BY day DESC,created_at DESC,id DESC LIMIT 1`,[characterId]);
-  return {age:me.age,management,employment:employment??null,applications,listings,company:mine,
+  const progress=await completedCompanyShifts(client,[characterId]);
+  return {age:me.age,career:companyCareerProgress(progress.get(characterId)??0),management,employment:employment??null,applications,listings,company:mine,
     shift:shift?{id:shift.id,completedSteps:shift.completedSteps,readyAt:shift.readyAt}:null,
     canStartShift:Boolean(staffId&&!shift&&await dayAvailable(client,staffId,gameDayIndex(now))),lastWage:wage??null};
 }

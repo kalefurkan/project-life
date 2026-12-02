@@ -35,5 +35,6 @@
 - [x] Şirket içi vardiya/görev ve ücretin çalışma süresine bağlanması
 - [x] Şirket geliri: ilk ürünün üretimi ve mahalleye satışı
 - [x] Operasyon ve İnsan Kaynakları departmanları, sorumlu atama ve işlem yetkileri
-- [ ] Kariyer ilerlemesine bağlı terfi, şube, şirketi kapatma ve satma
+- [x] Şirket vardiyalarına bağlı kariyer XP’si ve otomatik kıdem terfisi
+- [ ] Şirket şubeleri, şirketi kapatma ve satma
 - [ ] 16-17 yaş için meslek ve etkileşim sınırları

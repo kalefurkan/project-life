@@ -151,3 +151,20 @@ export const companyTradeRules={
 
 export const companyDepartments={general:'Genel',operations:'Operasyon',hr:'İnsan Kaynakları'} as const;
 export const companyRoles={member:'Çalışan',lead:'Sorumlu'} as const;
+
+export const companyCareerRules={
+  xpPerShift:10,
+  ranks:[
+    {name:'Yeni çalışan',minXp:0},
+    {name:'Deneyimli çalışan',minXp:30},
+    {name:'Kıdemli çalışan',minXp:80},
+  ],
+} as const;
+
+export function companyCareerProgress(completedShifts:number) {
+  const xp=completedShifts*companyCareerRules.xpPerShift;
+  const ranks=companyCareerRules.ranks;
+  const nextRank=ranks.find(rank=>rank.minXp>xp)??null;
+  const current=nextRank?ranks[ranks.indexOf(nextRank)-1]:ranks[ranks.length-1];
+  return {xp,completedShifts,rank:current.name,nextRank};
+}
