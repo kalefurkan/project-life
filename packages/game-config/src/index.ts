@@ -380,3 +380,4 @@ export const promotionChance=(title:{competence:number;base:number},points:numbe
 
 export * from './gestures.ts';
 export const stepSeconds={eat:4,drink:3,buy:1.5,stock:2,price:1.5,greet:1.5,cut:2.5,document:2,pick:1.5,place:2,parcel:1.5,deliver:2,bank:2,companyStart:1.5,company:2,produce:3,sell:2,sign:1.5};
+export * from './shifts.ts';

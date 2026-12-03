@@ -64,4 +64,4 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 
 - [x] Meslek sistemi: veri, iş yerleri, başvuru, görev, terfi, emeklilik (§10)
 - [ ] Seçim ve atamayla gelinen görevlere giriş (§20–21)
-- [ ] İş sözleşmesi, vardiya ve mesleğe özel mini görevler (§11)
+- [x] İş sözleşmesi, vardiya ve mesleğe özel mini görevler (§11)

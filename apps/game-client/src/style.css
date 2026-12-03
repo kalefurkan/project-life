@@ -332,3 +332,21 @@ summary{cursor:pointer;font-weight:700}
 .job-filter{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .job-filter button{width:auto;margin:0;padding:8px 12px}
 .job-filter [aria-pressed=true]{background:#1f5f58;color:#fff}
+
+.mini{display:grid;gap:12px}
+.mini strong{font-size:17px}
+.mini-text{font-size:17px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;margin:6px 0 12px}
+.mini-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-options button,.mini-code button{width:100%;margin:0;min-height:48px}
+.mini-code{display:grid;gap:4px}
+.mini-code button{font-family:ui-monospace,monospace;text-align:left;white-space:pre}
+.mini-order{min-height:40px;margin:0 0 10px;padding-left:22px;line-height:1.7}
+.mini-grid{display:grid;gap:8px;max-width:400px;margin:10px auto;align-items:center;font-size:13px;text-align:center}
+.mini-grid button{aspect-ratio:1;border:2px solid #cfc4ad;border-radius:12px;background:#fbf7ee;font:700 18px inherit;color:#1f3a36;padding:0;min-width:0}
+.mini-grid button[data-lit=true]{background:#13806a;color:#fff;border-color:#13806a}
+.job-shift,.admin label{display:grid;gap:6px;font-weight:700;font-size:13px;margin:8px 0}
+.job-shift select,.admin input[type=number]{padding:10px;border:1px solid #cfc4ad;border-radius:10px;font:inherit;background:#fff}
+.admin .admin-check{display:flex;align-items:center}
+.mini .mini-grid button{font-size:20px;font-weight:700}
+.admin .admin-check{grid-auto-flow:column;justify-content:start;gap:8px}
+.admin .admin-check input{width:20px;height:20px;min-height:0;margin:0;padding:0}

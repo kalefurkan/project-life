@@ -42,3 +42,7 @@
 ## 022_professions
 
 `profession_progress` (meslek başına XP, görev ve unvan), `profession_employments` (karakter başına tek açık iş), `profession_duties` (adımlı görev, oyun günü, ödeme transferi; karakter başına tek açık görev). Deftere `profession_work` nedeni, konumlara `w_` ile başlayan iş yerleri eklendi.
+
+## 023_shifts
+
+`profession_employments` sözleşme alanları (maaş, vardiya, prim, izin); `work_shifts` (gün başına tek vardiya veya izin, işlenen süre, ödeme); `profession_duties` vardiyaya bağlanır ve mini görevi saklar; `work_flags`, `mini_times` (denetim), `users.is_admin`, `admin_audit`. Deftere `paid_leave` nedeni eklendi.

@@ -1,12 +1,13 @@
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,competence,dayPay,lacking,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
-import type {WorkCommand,WorkState,Zone} from '@life/shared';
-import {distance,workplaces} from '@life/world-system';
+import {shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
+import type {ShiftState,WorkCommand,WorkState,Zone} from '@life/shared';
+import {distance,spotOf,workplaces} from '@life/world-system';
 import {ageSql} from './age.ts';
 import {documentsOf} from './documents.ts';
 import {transfer} from './ledger.ts';
+import {makeMini,solves,type MiniTask} from './minis.ts';
 import {lockState} from './life.ts';
 import {motivatedXp,unfitForWork,workEffects} from './needs.ts';
 import {presenceBus} from './presence-bus.ts';
@@ -19,16 +20,20 @@ class Refused extends Error {
   constructor(code:string) {super(code);this.code=code;}
 }
 const id={type:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'};
-const only=(kind:string[],extra:Record<string,unknown>)=>({type:'object',additionalProperties:false,required:['kind',...Object.keys(extra)],properties:{kind:{enum:kind},...extra}});
+const shift={type:'string',maxLength:12};
+const only=(kind:string[],extra:Record<string,unknown>,optional:string[]=[])=>({type:'object',additionalProperties:false,required:['kind',...Object.keys(extra).filter(key=>!optional.includes(key))],properties:{kind:{enum:kind},...extra}});
 const schema={oneOf:[
-  only(['apply'],{profession:{enum:Object.keys(professions)}}),
-  only(['resign','start_duty','promote'],{}),
-  only(['do_step'],{id,step:{type:'integer',minimum:0,maximum:20}}),
-  only(['cancel_duty'],{id}),
+  only(['apply'],{profession:{enum:Object.keys(professions)},shift},['shift']),
+  only(['set_shift'],{shift}),
+  only(['resign','start_shift','end_shift','take_leave','start_duty','promote'],{}),
+  only(['do_step'],{id,step:{type:'integer',minimum:0,maximum:20},answer:{type:'array',maxItems:40,items:{type:'integer',minimum:0,maximum:1000}}},['answer']),
+  only(['cancel_duty','open_mini'],{id}),
 ]};
 type Db=Pick<PoolClient,'query'>;
+type Job={id:string;profession:string;hiredAt:string;salaryMinor:number|null;shift:string|null;bonusPercent:number;leaveDays:number};
+type Open={id:string;employmentId:string;startDay:number;endDay:number;markDay:number;worked:number;duties:number;failed:number;flags:number};
 type Progress={xp:number;tasks:number;rank:number};
-type Duty={id:string;profession:string;task:number;step:number;readyAt:string;ready:boolean};
+type Duty={id:string;profession:string;task:number;step:number;readyAt:string;ready:boolean;shiftId:string|null;mini:MiniTask|null;miniMs:number|null;tries:number};
 const skillName=(skill:SkillId)=>skills[skill].name;
 
 async function progressOf(client:Db,character:string):Promise<Record<string,Progress>> {
@@ -36,23 +41,58 @@ async function progressOf(client:Db,character:string):Promise<Record<string,Prog
   return Object.fromEntries(rows.map(({profession,...row})=>[profession,row]));
 }
 async function profile(client:Db,character:string) {
-  const {rows:[me]}=await client.query<{age:number;retired:boolean;hour:number;day:number}>(
-    `SELECT ${ageSql} AS age,retired_at IS NOT NULL AS retired,(game_days_now()-floor(game_days_now()))*24 AS hour,floor(game_days_now())::float8 AS day FROM characters WHERE id=$1`,[character]);
+  const {rows:[me]}=await client.query<{age:number;retired:boolean;hour:number;day:number;now:number;year:number;name:string}>(
+    `SELECT ${ageSql} AS age,retired_at IS NOT NULL AS retired,(game_days_now()-floor(game_days_now()))*24 AS hour,floor(game_days_now())::float8 AS day,game_days_now() AS now,floor(game_years_now())::float8 AS year,name FROM characters WHERE id=$1`,[character]);
   const progress=await progressOf(client,character), level=levelsOf(await skillXp(client,character));
   return {...me,progress,level,documents:await documentsOf(client,character),xp:Object.fromEntries(Object.entries(progress).map(([key,row])=>[key,row.xp]))};
 }
 type Profile=Awaited<ReturnType<typeof profile>>;
 async function employmentOf(client:Db,character:string) {
-  const {rows:[row]}=await client.query<{profession:string;hiredAt:string}>('SELECT profession,hired_at AS "hiredAt" FROM profession_employments WHERE character_id=$1 AND ended_at IS NULL',[character]);
+  const {rows:[row]}=await client.query<Job>('SELECT id,profession,hired_at AS "hiredAt",salary_minor AS "salaryMinor",shift,bonus_percent AS "bonusPercent",leave_days AS "leaveDays" FROM profession_employments WHERE character_id=$1 AND ended_at IS NULL',[character]);
   return row&&professions[row.profession]?row:undefined;
 }
 async function dutyOf(client:Db,character:string) {
   const {rows:[row]}=await client.query<Duty>(
-    `SELECT id,profession,task,step,ready_at AS "readyAt",ready_at<=clock_timestamp() AS ready FROM profession_duties
+    `SELECT id,profession,task,step,ready_at AS "readyAt",ready_at<=clock_timestamp() AS ready,shift_id AS "shiftId",mini,tries,extract(epoch FROM clock_timestamp()-mini_at)::float8*1000 AS "miniMs" FROM profession_duties
      WHERE character_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL`,[character]);
   return row;
 }
-export async function hasOpenDuty(client:Db,character:string) {return Boolean(await dutyOf(client,character));}
+export async function openShift(client:Db,character:string) {
+  const {rows:[row]}=await client.query<Open>(`SELECT id,employment_id AS "employmentId",start_day AS "startDay",end_day AS "endDay",mark_day AS "markDay",worked_hours AS worked,duties,failed,flags
+    FROM work_shifts WHERE character_id=$1 AND ended_at IS NULL`,[character]);
+  return row;
+}
+/** Nobody works two jobs at the same moment: an open shift keeps the other work closed. */
+export async function hasOpenDuty(client:Db,character:string) {
+  const open=await openShift(client,character);
+  if(!open) return Boolean(await dutyOf(client,character));
+  const {rows:[{now}]}=await client.query<{now:number}>('SELECT game_days_now() AS now');
+  return now<open.endDay;
+}
+/** Work since the last mark counts only while the player keeps taking duties. */
+const credit=(open:Open,now:number)=>Math.max(0,Math.min(shiftRules.hours-open.worked,shiftRules.windowHours,(Math.min(now,open.endDay)-open.markDay)*24));
+/** Closes the shift and pays for the hours worked, as the contract says. */
+async function settle(client:PoolClient,character:string,open:Open,job:Job,state:{balanceMinor:number;bankBalanceMinor:number;motivation:number},now:number,reason:'done'|'left'|'review') {
+  const p=professions[job.profession], worked=reason!=='review'&&open.duties?Math.min(shiftRules.hours,open.worked+credit(open,now)):open.worked;
+  const pay=Math.round((job.salaryMinor??p.salary.start)*worked/shiftRules.hours);
+  const bonus=reason!=='review'&&worked>=shiftRules.bonusHours&&open.duties>=shiftRules.bonusDuties&&!open.failed&&!open.flags&&state.motivation>=professionRules.lowMotivation?Math.round(pay*job.bonusPercent/100):0;
+  if(state.balanceMinor+state.bankBalanceMinor+pay+bonus>2_000_000_000) throw new Refused('WALLET_LIMIT');
+  const paid=pay+bonus>0?await transfer(client,'wallet:'+character,'treasury',pay+bonus,'profession_work'):null;
+  if(paid) await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[character,pay+bonus]);
+  await client.query('UPDATE profession_duties SET cancelled_at=clock_timestamp() WHERE shift_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL',[open.id]);
+  await client.query('UPDATE work_shifts SET ended_at=clock_timestamp(),end_reason=$2,worked_hours=$3,pay_minor=$4,bonus_minor=$5,transfer_id=$6 WHERE id=$1',[open.id,reason,worked,pay,bonus,paid]);
+  await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[character]);
+}
+/** A shift whose time is over closes by itself the next time anything about work is asked. */
+async function settleDue(client:PoolClient,character:string) {
+  const open=await openShift(client,character);
+  if(!open) return;
+  const state=await lockState(client,character);
+  const current=await openShift(client,character), {rows:[{now}]}=await client.query<{now:number}>('SELECT game_days_now() AS now');
+  if(!current||now<current.endDay) return;
+  const job=await employmentOf(client,character);
+  if(job) await settle(client,character,current,job,state,now,'done').catch(error=>{if(!(error instanceof Refused)) throw error;});
+}
 const doneToday=async(client:Db,character:string,day:number)=>(await client.query<{n:number}>(
   'SELECT count(*)::int AS n FROM profession_duties WHERE character_id=$1 AND day=$2 AND completed_at IS NOT NULL',[character,day])).rows[0].n;
 
@@ -63,8 +103,8 @@ export async function hasAuthority(client:Db,character:string,authority:string) 
 }
 /** The uniform shown to others while a duty is open. */
 export async function uniformOf(client:Db,character:string) {
-  const duty=await dutyOf(client,character);
-  return duty&&professions[duty.profession]?'uniform:'+professions[duty.profession].uniform:undefined;
+  const [open,job]=[await openShift(client,character),await employmentOf(client,character)];
+  return open&&job?'uniform:'+professions[job.profession].uniform:undefined;
 }
 /** Retirement terms come from the professions served long enough: an earlier age and a better pension. */
 export async function retirementTerms(client:Db,character:string) {
@@ -90,15 +130,27 @@ function promotionLacking(p:Profession,row:Progress,points:number,me:Profile) {
 const none:Progress={xp:0,tasks:0,rank:0};
 
 async function workState(client:PoolClient,character:string):Promise<WorkState> {
-  const me=await profile(client,character), job=await employmentOf(client,character), duty=await dutyOf(client,character);
-  const {rows:[state]}=await client.query<{motivation:number}>('SELECT motivation FROM life_state WHERE character_id=$1',[character]);
+  const me=await profile(client,character), job=await employmentOf(client,character), duty=await dutyOf(client,character), open=await openShift(client,character);
   const {rows:[receipt]}=await client.query<NonNullable<WorkState['receipt']>>(
-    `SELECT d.id,d.profession,d.task,d.xp_awarded AS xp,t.amount_minor AS "payMinor",d.completed_at AS "completedAt" FROM profession_duties d
-     JOIN ledger_transfers t ON t.id=d.transfer_id WHERE d.character_id=$1 ORDER BY d.completed_at DESC LIMIT 1`,[character]);
+    `SELECT s.id,e.profession,s.worked_hours AS hours,s.duties,s.pay_minor AS "payMinor",s.bonus_minor AS "bonusMinor",s.end_reason AS reason,s.ended_at AS "endedAt"
+     FROM work_shifts s JOIN profession_employments e ON e.id=s.employment_id WHERE s.character_id=$1 AND s.ended_at IS NOT NULL ORDER BY s.ended_at DESC LIMIT 1`,[character]);
+  const {rows:[lastDuty]}=await client.query<NonNullable<WorkState['lastDuty']>>(
+    'SELECT id,xp_awarded AS xp,completed_at IS NOT NULL AS passed FROM profession_duties WHERE character_id=$1 AND (completed_at IS NOT NULL OR cancelled_at IS NOT NULL) ORDER BY greatest(completed_at,cancelled_at) DESC LIMIT 1',[character]);
+  const {rows:[today]}=await client.query<{kind:string}>('SELECT kind FROM work_shifts WHERE character_id=$1 AND day=$2',[character,me.day]);
+  const {rows:[calendar]}=await client.query<{minutes:number}>('SELECT real_minutes_per_day AS minutes FROM game_calendar');
   const p=job&&professions[job.profession], row=job?me.progress[job.profession]??none:none, points=p?competence(p.weights,me.level):0;
-  return {employment:job??null,duty:duty?{id:duty.id,profession:duty.profession,task:duty.task,step:duty.step,readyAt:duty.readyAt}:null,progress:me.progress,
+  const {rows:[{used,worked}]}=job?await client.query<{used:number;worked:number}>(
+    "SELECT count(*) FILTER (WHERE kind='leave' AND year=$2)::int AS used,count(*) FILTER (WHERE kind='work' AND worked_hours>=$3)::int AS worked FROM work_shifts WHERE employment_id=$1",[job.id,me.year,shiftRules.hours/2]):{rows:[{used:0,worked:0}]};
+  const real=(day:number)=>new Date(Date.now()+(day-me.now)*calendar.minutes*60_000).toISOString();
+  const shift:ShiftState|null=open?{id:open.id,startHour:open.startDay%1*24,endHour:(open.endDay-Math.floor(open.startDay))*24,worked:open.worked,duties:open.duties,failed:open.failed,flags:open.flags,
+    nextDutyAt:open.duties+open.failed?real(open.markDay+shiftRules.gapHours/24):null,attendUntil:real(Math.min(open.endDay,open.markDay+shiftRules.windowHours/24))}:null;
+  return {employment:job?{profession:job.profession,hiredAt:job.hiredAt}:null,
+    contract:p&&job?{employer:employerOf(p,workplaces[p.workplace].name),employee:me.name,position:p.career[row.rank].name,salaryMinor:job.salaryMinor??p.salary.start,shiftHours:shiftRules.hours,shift:shiftOf(p,job.shift).id,
+      bonusPercent:job.bonusPercent,bonusDuties:shiftRules.bonusDuties,hiredAt:job.hiredAt,leaveDays:job.leaveDays,leaveUsed:used,leaveReady:worked>=shiftRules.leaveAfter&&used<job.leaveDays&&!today,status:today?.kind==='leave'?'on_leave':'active'}:null,
+    shift,shiftToday:Boolean(today),lastDuty:lastDuty??null,
+    duty:duty?{id:duty.id,profession:duty.profession,task:duty.task,step:duty.step,readyAt:duty.readyAt,mini:duty.mini?.view??null,tries:duty.tries}:null,progress:me.progress,
     today:await doneToday(client,character,me.day),statuses:await statusesOf(client,character,me.retired,job?.profession),hour:me.hour,competence:points,
-    payMinor:p?dayPay(p,row.rank,points,state?.motivation??100):0,promotion:p?promotionLacking(p,row,points,me):[],receipt:receipt??null,
+    payMinor:p&&job?job.salaryMinor??p.salary.start:0,promotion:p?promotionLacking(p,row,points,me):[],receipt:receipt??null,
     lacking:Object.fromEntries(Object.values(professions).map(item=>[item.id,lacking(item,me,skillName)] as const).filter(([,list])=>list.length))};
 }
 
@@ -107,9 +159,11 @@ async function hereOf(client:Db,character:string) {
   return seats.get(character)??stored;
 }
 async function requireSpot(client:Db,character:string,p:Profession,task:number,step:number) {
-  const here=await hereOf(client,character), place=workplaces[p.workplace], spot=place.spots[p.duties[task].steps[step].spot];
-  if(here?.zone!==place.zone||distance(here,spot.stand)>professionRules.reach+presenceRules.actionSlack) throw new Refused('WRONG_PLACE');
+  const here=await hereOf(client,character), place=spotOf(p.workplace,p.duties[task].steps[step].spot);
+  if(here?.zone!==place.zone||distance(here,place.spot.stand)>professionRules.reach+presenceRules.actionSlack) throw new Refused('WRONG_PLACE');
 }
+const miniFor=(p:Profession,task:number,step:number)=>miniOf(p,task,step,key=>spotOf(p.workplace,key).spot.kind);
+const flag=(client:Db,character:string,shift:string|null,kind:string,detail:string)=>client.query('INSERT INTO work_flags(character_id,shift_id,kind,detail) VALUES ($1,$2,$3,$4)',[character,shift,kind,detail]);
 async function busyWith(client:Db,character:string) {
   const {rows:[busy]}=await client.query<Record<string,boolean>>(
     `SELECT EXISTS(SELECT 1 FROM market_shifts WHERE character_id=$1 AND completed_at IS NULL) AS "WORK_ACTIVE",
@@ -126,7 +180,7 @@ async function busyWith(client:Db,character:string) {
 async function perform(client:PoolClient,character:string,body:WorkCommand) {
   // The wallet row lock keeps every command of one character in a row, together with all other work.
   const state=await lockState(client,character);
-  const me=await profile(client,character), job=await employmentOf(client,character), duty=await dutyOf(client,character);
+  const me=await profile(client,character), job=await employmentOf(client,character), duty=await dutyOf(client,character), open=await openShift(client,character);
   const touch=()=>client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[character]);
   if(body.kind==='apply') {
     const p=professions[body.profession];
@@ -137,16 +191,20 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     if(job) throw new Refused('JOB_EXISTS');
     if(me.age<p.minAge) throw new Refused('TOO_YOUNG');
     if(lacking(p,me,skillName).length) throw new Refused('JOB_NEEDS');
-    await client.query('INSERT INTO profession_employments(character_id,profession) VALUES ($1,$2)',[character,p.id]);
+    if(body.shift&&!shiftsOf(p).some(item=>item.id===body.shift)) throw new Refused('SHIFT_UNKNOWN');
+    await client.query('INSERT INTO profession_employments(character_id,profession,salary_minor,shift,bonus_percent,leave_days) VALUES ($1,$2,$3,$4,$5,$6)',
+      [character,p.id,dayPay(p,me.progress[p.id]?.rank??0,competence(p.weights,me.level),100),shiftOf(p,body.shift).id,shiftRules.bonusPercent,shiftRules.leaveDays]);
     await client.query('INSERT INTO profession_progress(character_id,profession) VALUES ($1,$2) ON CONFLICT DO NOTHING',[character,p.id]);
     await touch();
     return;
   }
   if(body.kind==='cancel_duty') {
+    // Dropping a duty spends the pause too, so a nicer one cannot be fished for.
+    if(duty?.id===body.id&&duty.shiftId) await client.query('UPDATE work_shifts SET failed=failed+1,worked_hours=$2,mark_day=$3 WHERE id=$1',[duty.shiftId,...(open?[open.worked,me.now]:[0,me.now])]);
     await client.query('UPDATE profession_duties SET cancelled_at=clock_timestamp() WHERE id=$1 AND character_id=$2 AND completed_at IS NULL AND cancelled_at IS NULL',[body.id,character]);
     return;
   }
-  if(body.kind==='do_step'&&duty?.id!==body.id) {
+  if((body.kind==='do_step'||body.kind==='open_mini')&&duty?.id!==body.id) {
     // The last step of a finished duty may be asked for again; it never pays twice.
     if((await client.query('SELECT 1 FROM profession_duties WHERE id=$1 AND character_id=$2 AND completed_at IS NOT NULL',[body.id,character])).rowCount) return;
     throw new Refused('DUTY_MISSING');
@@ -155,6 +213,7 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
   const p=professions[job.profession], row=me.progress[p.id]??none, points=competence(p.weights,me.level);
   if(body.kind==='resign') {
     if(duty) throw new Refused('DUTY_ACTIVE');
+    if(open) await settle(client,character,open,job,state,me.now,'left');
     await client.query('UPDATE profession_employments SET ended_at=clock_timestamp() WHERE character_id=$1 AND ended_at IS NULL',[character]);
     await touch();
     return;
@@ -165,41 +224,114 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     if(!p.career[row.rank+1]) throw new Refused('PROMOTION_TOP');
     if(promotionLacking(p,row,points,me).length) throw new Refused('PROMOTION_UNQUALIFIED');
     await client.query('UPDATE profession_progress SET rank=rank+1 WHERE character_id=$1 AND profession=$2',[character,p.id]);
+    // A promotion renews the contract with the pay of the new position.
+    await client.query('UPDATE profession_employments SET salary_minor=$2 WHERE id=$1',[job.id,dayPay(p,row.rank+1,points,100)]);
     await touch();
     return;
   }
   const seconds=professionRules.stepSeconds*(1-(Math.floor(points)-1)*skillRules.timePerLevel);
   const cost={fullness:Math.round(3*p.effort),hydration:Math.round(4*p.effort),energy:Math.round(4*p.effort)};
+  const times=shiftOf(p,job.shift);
+  if(body.kind==='set_shift') {
+    if(!shiftsOf(p).some(item=>item.id===body.shift)) throw new Refused('SHIFT_UNKNOWN');
+    if(open) throw new Refused('SHIFT_OPEN');
+    await client.query('UPDATE profession_employments SET shift=$2 WHERE id=$1',[job.id,body.shift]);
+    return;
+  }
+  if(body.kind==='take_leave') {
+    const {contract}=await workState(client,character);
+    if(!contract?.leaveReady) throw new Refused('LEAVE_NOT_READY');
+    if(state.balanceMinor+state.bankBalanceMinor+contract.salaryMinor>2_000_000_000) throw new Refused('WALLET_LIMIT');
+    const paid=await transfer(client,'wallet:'+character,'treasury',contract.salaryMinor,'paid_leave');
+    await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[character,contract.salaryMinor]);
+    await client.query(`INSERT INTO work_shifts(character_id,employment_id,kind,day,year,start_day,end_day,mark_day,pay_minor,transfer_id,ended_at,end_reason) VALUES ($1,$2,'leave',$3,$4,$5,$5,$5,$6,$7,clock_timestamp(),'leave')`,
+      [character,job.id,me.day,me.year,me.now,contract.salaryMinor,paid]);
+    await touch();
+    return;
+  }
+  if(body.kind==='start_shift') {
+    if(open) return;
+    const busy=await busyWith(client,character);
+    if(busy) throw new Refused(busy);
+    if((await client.query('SELECT 1 FROM work_shifts WHERE character_id=$1 AND day=$2',[character,me.day])).rowCount) throw new Refused('SHIFT_DONE');
+    if(me.hour<times.from||me.hour>times.to-shiftRules.lastStart) throw new Refused('OFF_HOURS');
+    const unfit=unfitForWork(state);
+    if(unfit) throw new Refused(unfit);
+    if((await hereOf(client,character))?.zone!==workplaces[p.workplace].zone) throw new Refused('WRONG_PLACE');
+    await client.query('INSERT INTO work_shifts(character_id,employment_id,day,year,start_day,end_day,mark_day) VALUES ($1,$2,$3,$4,$5,least($6::float8,$5::float8+$7::float8),$5)',
+      [character,job.id,me.day,me.year,me.now,me.day+times.to/24,shiftRules.hours/24]);
+    await touch();
+    return;
+  }
+  if(!open) throw new Refused('SHIFT_CLOSED');
+  if(body.kind==='end_shift') {
+    if(duty) throw new Refused('DUTY_ACTIVE');
+    await settle(client,character,open,job,state,me.now,'left');
+    return;
+  }
   if(body.kind==='start_duty') {
     if(duty) return;
     const busy=await busyWith(client,character);
     if(busy) throw new Refused(busy);
-    const hours=workHours[p.hours];
-    if(me.hour<hours.from||me.hour>=hours.to) throw new Refused('OFF_HOURS');
-    if(await doneToday(client,character,me.day)>=professionRules.dutiesPerDay) throw new Refused('DUTY_DAY_FULL');
+    if(open.duties+open.failed>=professionRules.dutiesPerDay) throw new Refused('DUTY_DAY_FULL');
+    if(open.duties+open.failed&&(me.now-open.markDay)*24<shiftRules.gapHours) throw new Refused('DUTY_PAUSE');
     const unfit=unfitForWork(state);
     if(unfit) throw new Refused(unfit);
     if(state.fullness<cost.fullness||state.hydration<cost.hydration||state.energy<cost.energy) throw new Refused('NEEDS_LOW');
     if((await hereOf(client,character))?.zone!==workplaces[p.workplace].zone) throw new Refused('WRONG_PLACE');
-    await client.query("INSERT INTO profession_duties(character_id,profession,task,day,ready_at) VALUES ($1,$2,$3,$4,clock_timestamp()+$5*interval '1 second')",
-      [character,p.id,randomInt(p.duties.length),me.day,seconds]);
+    await client.query("INSERT INTO profession_duties(character_id,profession,task,day,ready_at,shift_id) VALUES ($1,$2,$3,$4,clock_timestamp()+$5*interval '1 second',$6)",
+      [character,p.id,randomInt(p.duties.length),me.day,seconds,open.id]);
     return;
   }
-  if(body.kind!=='do_step') return;
-  if(body.step<duty!.step) return;
-  const steps=professions[duty!.profession].duties[duty!.task].steps;
-  if(body.step!==duty!.step) throw new Refused('DUTY_ORDER');
-  if(!duty!.ready) throw new Refused('DUTY_EARLY');
-  await requireSpot(client,character,p,duty!.task,duty!.step);
+  if(body.kind!=='do_step'&&body.kind!=='open_mini') return;
+  const now=duty!, steps=p.duties[now.task].steps, mini=miniFor(p,now.task,now.step);
+  if(body.kind==='do_step') {
+    if(body.step<now.step) return;
+    if(body.step!==now.step) throw new Refused('DUTY_ORDER');
+  }
+  if(!now.ready) throw new Refused('DUTY_EARLY');
+  await requireSpot(client,character,p,now.task,now.step);
+  const ask=()=>client.query('UPDATE profession_duties SET mini=$2,mini_at=clock_timestamp() WHERE id=$1',[now.id,JSON.stringify(makeMini(mini!))]);
+  if(body.kind==='open_mini') {
+    if(mini&&!now.mini) await ask();
+    return;
+  }
+  if(mini) {
+    const task=now.mini, ms=Math.round(now.miniMs??0);
+    if(!task) throw new Refused('MINI_MISSING');
+    const fast=ms<task.minMs, right=!fast&&solves(task,body.answer??[]);
+    let odd=fast;
+    if(fast) await flag(client,character,open.id,'too_fast',`${task.kind} ${ms} ms`);
+    if(right) {
+      await client.query('INSERT INTO mini_times(character_id,kind,ms) VALUES ($1,$2,$3)',[character,task.kind,ms]);
+      const {rows}=await client.query<{ms:number}>('SELECT ms FROM mini_times WHERE character_id=$1 ORDER BY id DESC LIMIT $2',[character,shiftRules.regularCount]);
+      const list=rows.map(item=>item.ms);
+      if(list.length===shiftRules.regularCount&&Math.max(...list)-Math.min(...list)<shiftRules.regularSpreadMs) {odd=true;await flag(client,character,open.id,'too_regular',list.join(','));}
+    }
+    if(odd) {
+      await client.query('UPDATE work_shifts SET flags=flags+1 WHERE id=$1',[open.id]);
+      // Answers no person could give end the shift: hours already earned are paid, nothing more.
+      if(open.flags+1>=shiftRules.maxFlags) {await settle(client,character,open,job,state,me.now,'review');return;}
+    }
+    if(!right) {
+      if(now.tries+1<shiftRules.tries) {
+        await client.query('UPDATE profession_duties SET tries=tries+1 WHERE id=$1',[now.id]);
+        await ask();
+        return;
+      }
+      await flag(client,character,open.id,'wrong_answers',task.kind);
+      await client.query('UPDATE profession_duties SET tries=tries+1,cancelled_at=clock_timestamp() WHERE id=$1',[now.id]);
+      await client.query('UPDATE work_shifts SET failed=failed+1,mark_day=$2 WHERE id=$1',[open.id,me.now]);
+      return;
+    }
+  }
   if(duty!.step+1<steps.length) {
-    await client.query("UPDATE profession_duties SET step=step+1,ready_at=clock_timestamp()+$2*interval '1 second' WHERE id=$1",[duty!.id,seconds]);
+    await client.query("UPDATE profession_duties SET step=step+1,mini=NULL,mini_at=NULL,tries=0,ready_at=clock_timestamp()+$2*interval '1 second' WHERE id=$1",[duty!.id,seconds]);
     return;
   }
-  const payMinor=Math.round(dayPay(p,row.rank,points,state.motivation)/professionRules.dutiesPerDay), xp=motivatedXp(professionRules.xpPerDuty,state.motivation);
-  if(state.balanceMinor+state.bankBalanceMinor+payMinor>2_000_000_000) throw new Refused('WALLET_LIMIT');
-  const paid=await transfer(client,'wallet:'+character,'treasury',payMinor,'profession_work');
-  await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[character,payMinor]);
-  await client.query('UPDATE profession_duties SET completed_at=clock_timestamp(),transfer_id=$2,xp_awarded=$3 WHERE id=$1',[duty!.id,paid,xp]);
+  const xp=motivatedXp(professionRules.xpPerDuty,state.motivation);
+  await client.query('UPDATE profession_duties SET completed_at=clock_timestamp(),xp_awarded=$2 WHERE id=$1',[duty!.id,xp]);
+  await client.query('UPDATE work_shifts SET duties=duties+1,worked_hours=worked_hours+$2,mark_day=$3 WHERE id=$1',[open.id,credit(open,me.now),me.now]);
   await client.query(
     `INSERT INTO profession_progress(character_id,profession,xp,tasks) VALUES ($1,$2,$3,1)
      ON CONFLICT (character_id,profession) DO UPDATE SET xp=profession_progress.xp+excluded.xp,tasks=profession_progress.tasks+1`,[character,p.id,xp]);
@@ -215,6 +347,7 @@ export function registerProfessions(api:FastifyInstance,db:Pool,identity:(reques
       const result=await transaction(db,async client=>{
         const {rows:[character]}=await client.query<{id:string;outfit:string}>('SELECT id,outfit FROM characters WHERE user_id=$1',[user.id]);
         if(!character) throw new Refused('CHARACTER_REQUIRED');
+        await settleDue(client,character.id);
         if(body) await perform(client,character.id,body);
         return {...character,state:await workState(client,character.id),uniform:await uniformOf(client,character.id)};
       });

@@ -1,9 +1,10 @@
 import {randomUUID} from 'node:crypto';
 import {beforeAll,describe,expect,it,test} from 'vitest';
-import {authorities,documentNames,equipment,gestures,professionClasses,professionGroups,professionRules,professions,props,skills,uniforms,workHours,lacking,dayPay} from '../packages/game-config/src/index';
-import {portals,spawn,walkable,workRooms,workplaces,furniture} from '../packages/world-system/src/index';
+import {miniNames,miniOf,shiftOf,shiftsOf,shiftRules,employerOf,type Mini,authorities,documentNames,equipment,gestures,professionClasses,professionGroups,professionRules,professions,props,skills,uniforms,workHours,lacking,dayPay} from '../packages/game-config/src/index';
+import {spotOf,portals,spawn,walkable,workRooms,workplaces,furniture} from '../packages/world-system/src/index';
 import {findPath,initPhysics} from '../packages/game-engine/src/index';
 import {createServer} from '../apps/game-server/src/server';
+import {makeMini,solves} from '../apps/game-server/src/minis';
 import {stepLook} from '../apps/game-client/src/work';
 import type {WorkState,WorkZone} from '../packages/shared/src/index';
 import {certify,grow,place,teach,testDb,type At} from './support';
@@ -41,7 +42,7 @@ describe('professions',()=>{
       expect(p.equipment.length,at).toBeGreaterThan(0);
       for(const id of p.equipment) {expect(id in equipment,at+id).toBe(true);if(equipment[id].prop) expect(props).toContain(equipment[id].prop);}
       for(const duty of p.duties) for(const step of duty.steps) {
-        const spot=workplaces[p.workplace]?.spots[step.spot];
+        const spot=spotOf(p.workplace,step.spot).spot;
         expect(spot,at+step.spot).toBeTruthy();expect(step.label,at).toBeTruthy();
         expect(gestures).toContain(stepLook(p,spot.kind).pose);
       }
@@ -93,16 +94,46 @@ async function rig() {
   const act=async(body:object)=>{const r=await server.inject({method:'POST',url:'/api/work/action',headers,payload:body});return {status:r.statusCode,body:r.json() as WorkState&{code?:string}};};
   const ready=()=>testDb().query('UPDATE profession_duties SET ready_at=clock_timestamp() WHERE character_id=$1',[id]);
   const stand=(state:WorkState)=>{
-    const p=professions[state.duty!.profession], work=workplaces[p.workplace], spot=work.spots[p.duties[state.duty!.task].steps[state.duty!.step].spot];
-    return place(headers,{zone:work.zone as At['zone'],...spot.stand});
+    const p=professions[state.duty!.profession], {zone,spot}=spotOf(p.workplace,p.duties[state.duty!.task].steps[state.duty!.step].spot);
+    return place(headers,{zone:zone as At['zone'],...spot.stand});
+  };
+  const db=testDb();
+  /** Opens the mini task of the current step as a person would, with time to think. */
+  const think=async(state:WorkState)=>{
+    const d=state.duty!, p=professions[d.profession];
+    if(!miniOf(p,d.task,d.step,key=>spotOf(p.workplace,key).spot.kind)) return undefined;
+    await act({kind:'open_mini',id:d.id});
+    await db.query("UPDATE profession_duties SET mini_at=clock_timestamp()-($2::float8*interval '1 second') WHERE id=$1",[d.id,4+Math.random()*9]);
+    return key(d.id);
+  };
+  const key=async(duty:string)=>{
+    const mini=(await db.query('SELECT mini FROM profession_duties WHERE id=$1',[duty])).rows[0].mini as {view:{type:string;notes:number[]};answer:number[]};
+    if(mini.view.type!=='cash') return mini.answer;
+    let left=mini.answer[0];const list:number[]=[];
+    for(const note of mini.view.notes) while(left>=note) {list.push(note);left-=note;}
+    return list;
+  };
+  const step=async(state:WorkState)=>{
+    await ready();await stand(state);
+    const answer=await think(state);
+    return (await act({kind:'do_step',id:state.duty!.id,step:state.duty!.step,...answer?{answer}:{}})).body;
+  };
+  /** Time passes inside the open shift. */
+  const pass=(hours:number)=>db.query("UPDATE work_shifts SET start_day=start_day-$2::float8/24,mark_day=mark_day-$2::float8/24,end_day=end_day WHERE character_id=$1 AND ended_at IS NULL",[id,hours]);
+  const clockIn=async()=>{
+    const state=await act({kind:'start_shift'});
+    if(state.body.code!=='OFF_HOURS') return state.body;
+    await db.query(`INSERT INTO work_shifts(character_id,employment_id,day,year,start_day,end_day,mark_day) SELECT $1,id,floor(game_days_now())::bigint,floor(game_years_now())::bigint,game_days_now(),game_days_now()+8.0/24,game_days_now()
+      FROM profession_employments WHERE character_id=$1 AND ended_at IS NULL`,[id]);
+    return (await act({kind:'promote'}),(await server.inject({method:'GET',url:'/api/work',headers})).json()) as WorkState;
   };
   const finish=async()=>{
     let state=(await act({kind:'start_duty'})).body;
     expect(state.code).toBeUndefined();
-    while(state.duty) {await ready();await stand(state);state=(await act({kind:'do_step',id:state.duty.id,step:state.duty.step})).body;expect(state.code).toBeUndefined();}
+    while(state.duty) {state=await step(state);expect(state.code).toBeUndefined();}
     return state;
   };
-  return {server,headers,id,act,ready,stand,finish,get:async()=>(await server.inject({method:'GET',url:'/api/work',headers})).json() as WorkState,
+  return {server,headers,id,act,ready,stand,step,think,key,pass,clockIn,finish,get:async()=>(await server.inject({method:'GET',url:'/api/work',headers})).json() as WorkState,
     full:()=>testDb().query('UPDATE life_state SET fullness=100,hydration=100,energy=100,motivation=80,health=100 WHERE character_id=$1',[id])};
 }
 const street={zone:'district' as const,x:-5,z:-3};
@@ -121,13 +152,19 @@ run('a job is applied for in person, its duties go step by step and the pay is a
     expect((await r.act({kind:'apply',profession:doctor.id})).body.code).toBe('JOB_NEEDS');
     expect((await r.act({kind:'apply',profession:mayor.id})).body.code).toBe('ELECTION_REQUIRED');
     expect((await r.act({kind:'apply',profession:governor.id})).body.code).toBe('APPOINTMENT_REQUIRED');
-    const hired=await r.act({kind:'apply',profession:'cleaner'});
+    const hour=(await r.get()).hour, shift=shiftsOf(professions.cleaner).find(item=>hour>=item.from&&hour<item.to)!.id;
+    expect((await r.act({kind:'apply',profession:'cleaner',shift:'noon'})).body.code).toBe('SHIFT_UNKNOWN');
+    const hired=await r.act({kind:'apply',profession:'cleaner',shift});
+    expect(hired.body.contract).toMatchObject({employee:'Ece Yıldız',position:'Temizlik görevlisi adayı',salaryMinor:15000,shiftHours:8,shift,bonusPercent:10,leaveDays:2,leaveUsed:0,status:'active'});
+    expect(hired.body.contract!.employer).toContain('Mahalle');expect(Date.parse(hired.body.contract!.hiredAt)).toBeGreaterThan(0);
     expect(hired.body.employment?.profession).toBe('cleaner');
     expect(hired.body.statuses).toEqual(['employee']);
     expect((await r.act({kind:'apply',profession:'parking'})).body.code).toBe('JOB_EXISTS');
-    expect((await r.act({kind:'start_duty'})).body.code).toBe('WRONG_PLACE');
+    expect((await r.act({kind:'start_duty'})).body.code).toBe('SHIFT_CLOSED');
     await place(r.headers,street);
     await r.full();
+    const on=await r.clockIn();
+    expect(on.shift).toMatchObject({worked:0,duties:0});
     const open=(await r.act({kind:'start_duty'})).body, duty=open.duty!;
     expect(open.payMinor).toBeGreaterThanOrEqual(professions.cleaner.salary.min);
     expect((await r.act({kind:'do_step',id:duty.id,step:1})).body.code).toBe('DUTY_ORDER');
@@ -136,21 +173,28 @@ run('a job is applied for in person, its duties go step by step and the pay is a
     await place(r.headers,{zone:'district',x:-4,z:1});
     expect((await r.act({kind:'do_step',id:duty.id,step:0})).body.code).toBe('WRONG_PLACE');
     expect((await r.act({kind:'resign'})).body.code).toBe('DUTY_ACTIVE');
-    await r.stand(open);
-    let state=(await r.act({kind:'do_step',id:duty.id,step:0})).body;
+    let state=await r.step(open);
     expect(state.duty?.step).toBe(1);
     expect((await r.act({kind:'do_step',id:duty.id,step:0})).body.duty?.step).toBe(1);
-    while(state.duty) {await r.ready();await r.stand(state);state=(await r.act({kind:'do_step',id:state.duty.id,step:state.duty.step})).body;}
+    await r.pass(1);
+    while(state.duty) state=await r.step(state);
     expect(state.progress.cleaner.tasks).toBe(1);
     expect(state.today).toBe(1);
-    const again=await r.act({kind:'do_step',id:duty.id,step:2});
-    expect(again.status).toBe(200);
-    const paid=(await testDb().query("SELECT amount_minor AS a FROM ledger_transfers WHERE reason='profession_work' AND debit_account=$1",['wallet:'+r.id])).rows;
-    expect(paid).toHaveLength(1);
-    expect(Number(paid[0].a)).toBe(Math.round(state.payMinor/professionRules.dutiesPerDay));
+    expect((await r.act({kind:'do_step',id:duty.id,step:2})).status).toBe(200);
+    const paid=async()=>(await testDb().query("SELECT amount_minor AS a FROM ledger_transfers WHERE reason='profession_work' AND debit_account=$1",['wallet:'+r.id])).rows;
+    // A duty pays nothing by itself; the shift does.
+    expect(await paid()).toHaveLength(0);
+    expect((await r.act({kind:'start_duty'})).body.code).toBe('DUTY_PAUSE');
+    await r.pass(1);
     const next=(await r.act({kind:'start_duty'})).body;
     expect((await r.act({kind:'cancel_duty',id:next.duty!.id})).body.duty).toBeNull();
-    expect((await r.act({kind:'resign'})).body.employment).toBeNull();
+    const left=(await r.act({kind:'resign'})).body;
+    expect(left.employment).toBeNull();
+    const rows=await paid();
+    expect(rows).toHaveLength(1);
+    expect(Number(rows[0].a)).toBe(left.receipt!.payMinor);
+    expect(left.receipt!.payMinor).toBeCloseTo(15000*left.receipt!.hours/8,-1);
+    expect(left.receipt!.hours).toBeLessThan(2.2);
     expect((await r.act({kind:'start_duty'})).body.code).toBe('JOB_MISSING');
   } finally {await r.server.close();}
 });
@@ -158,7 +202,8 @@ run('a day has eight duties, promotion is earned at work and the post shapes ret
   const r=await rig();
   try {
     await place(r.headers,at('jobs'));await r.act({kind:'apply',profession:'cleaner'});await place(r.headers,street);
-    for(let i=0;i<professionRules.dutiesPerDay;i++) {await r.full();await place(r.headers,street);await r.finish();}
+    await r.full();await r.clockIn();
+    for(let i=0;i<professionRules.dutiesPerDay;i++) {await r.full();await r.pass(1);await place(r.headers,street);await r.finish();}
     await r.full();
     expect((await r.act({kind:'start_duty'})).body.code).toBe('DUTY_DAY_FULL');
     const start=(await r.get()).payMinor;
@@ -169,10 +214,17 @@ run('a day has eight duties, promotion is earned at work and the post shapes ret
     for(const rank of [1,2,3]) expect((await r.act({kind:'promote'})).body.progress.cleaner.rank).toBe(rank);
     expect((await r.act({kind:'promote'})).body.code).toBe('PROMOTION_TOP');
     expect((await r.get()).payMinor).toBeGreaterThan(start);
-    await testDb().query('UPDATE profession_duties SET day=day-1 WHERE character_id=$1',[r.id]);
+    const before=(await r.get()).shift!;
+    expect(before.worked).toBeGreaterThan(7.4);
+    await r.full();
+    const done=(await r.act({kind:'end_shift'})).body;
+    expect(done.receipt!.hours).toBeLessThanOrEqual(8);
+    expect(done.receipt!.bonusMinor).toBe(Math.round(done.receipt!.payMinor*.1));
+    expect((await r.act({kind:'start_shift'})).body.code).toBe('SHIFT_DONE');
+    await testDb().query('UPDATE profession_duties SET day=day-1 WHERE character_id=$1',[r.id]);await testDb().query('UPDATE work_shifts SET day=day-1 WHERE character_id=$1',[r.id]);
     await testDb().query('UPDATE life_state SET energy=1 WHERE character_id=$1',[r.id]);
     expect((await r.act({kind:'start_duty'})).status).toBe(409);
-    await r.full();
+    await r.full();await r.clockIn();
     const open=(await r.act({kind:'start_duty'})).body;
     expect(open.duty).toBeTruthy();
     const trade=await r.server.inject({method:'POST',url:'/api/life/action',headers:r.headers,payload:{requestId:randomUUID(),kind:'start_shift'}});
@@ -191,5 +243,126 @@ run('papers, skills and experience open a qualified post',async()=>{
     for(const id of Object.keys(p.experience)) await testDb().query('INSERT INTO profession_progress(character_id,profession,xp,tasks) VALUES ($1,$2,5000,400)',[r.id,id]);
     expect((await r.get()).lacking[p.id]).toBeUndefined();
     expect((await r.act({kind:'apply',profession:p.id})).body.employment?.profession).toBe(p.id);
+  } finally {await r.server.close();}
+});
+
+describe('shifts and mini tasks',()=>{
+  it('gives every profession shifts of eight hours inside its working hours and an employer',()=>{
+    for(const p of all) {
+      for(const shift of shiftsOf(p)) {expect(shift.to-shift.from).toBe(shiftRules.hours);expect(shift.from>=workHours[p.hours].from&&shift.to<=workHours[p.hours].to,p.id).toBe(true);}
+      expect(shiftOf(p,'x')).toEqual(shiftsOf(p)[0]);
+      expect(employerOf(p,'Yer').length).toBeGreaterThan(3);
+      // Every duty of every profession has a mini task.
+      p.duties.forEach((duty,task)=>expect(duty.steps.some((_,i)=>miniOf(p,task,i,key=>spotOf(p.workplace,key).spot.kind)),p.id+task).toBe(true));
+    }
+  });
+  it('has the mini tasks named for the six example professions',()=>{
+    const of=(id:string)=>professions[id].duties.flatMap(duty=>duty.steps.map(step=>step.mini));
+    expect(of('barber')).toEqual(expect.arrayContaining(['greet','hair','cut','cash']));
+    expect(of('market')).toEqual(expect.arrayContaining(['sort','stock','cash','count']));
+    expect(of('courier')).toEqual(expect.arrayContaining(['map']));
+    expect(of('construction')).toEqual(expect.arrayContaining(['wall','project','path']));
+    expect(of('developer')).toEqual(expect.arrayContaining(['logic','bug','project']));
+    expect(of('police')).toEqual(expect.arrayContaining(['incident','report','traffic','map']));
+  });
+  it('makes solvable tasks and refuses wrong answers',()=>{
+    for(const kind of Object.keys(miniNames) as Mini[]) for(let i=0;i<60;i++) {
+      const task=makeMini(kind);
+      if(task.view.type==='cash') {
+        expect(task.answer[0]).toBeGreaterThan(0);
+        expect(solves(task,Array(task.answer[0]).fill(1))).toBe(true);expect(solves(task,[1])&&task.answer[0]!==1).toBe(false);expect(solves(task,[task.answer[0]])).toBe(task.view.notes.includes(task.answer[0]));
+        continue;
+      }
+      expect(solves(task,task.answer),kind).toBe(true);
+      expect(solves(task,[]),kind).toBe(false);
+      expect(solves(task,task.answer.map(v=>v+1)),kind).toBe(false);
+      if(task.view.type==='pick') task.view.rounds.forEach((round,n)=>{expect(task.answer[n]).toBeGreaterThanOrEqual(0);expect(round.options.length).toBeGreaterThanOrEqual(3);if(!round.code) expect(new Set(round.options).size).toBe(round.options.length);});
+    }
+  });
+});
+run('standing idle earns nothing more, and the shift closes by itself',async()=>{
+  const r=await rig();
+  try {
+    await place(r.headers,at('jobs'));await r.act({kind:'apply',profession:'cleaner'});await place(r.headers,street);await r.full();await r.clockIn();
+    await r.pass(1);await r.finish();
+    // Six hours away: only the window after the last duty counts.
+    await testDb().query('UPDATE work_shifts SET start_day=start_day-.3,mark_day=mark_day-.3,end_day=game_days_now() WHERE character_id=$1',[r.id]);
+    const state=await r.get();
+    expect(state.shift).toBeNull();
+    expect(state.receipt!.reason).toBe('done');
+    expect(state.receipt!.hours).toBeGreaterThan(2.9);expect(state.receipt!.hours).toBeLessThan(3.2);
+    expect(state.receipt!.bonusMinor).toBe(0);
+    await r.get();
+    expect((await testDb().query("SELECT 1 FROM ledger_transfers WHERE reason='profession_work' AND debit_account=$1",['wallet:'+r.id])).rows).toHaveLength(1);
+    // A shift without a single duty pays nothing.
+    await testDb().query('UPDATE work_shifts SET day=day-1 WHERE character_id=$1',[r.id]);
+    await r.full();await r.clockIn();
+    await testDb().query('UPDATE work_shifts SET start_day=start_day-.4,mark_day=mark_day-.4,end_day=game_days_now() WHERE character_id=$1 AND ended_at IS NULL',[r.id]);
+    expect((await r.get()).receipt).toMatchObject({hours:0,payMinor:0});
+  } finally {await r.server.close();}
+});
+run('mini answers are checked on the server; wrong, instant and machine-like answers do not pay',async()=>{
+  const r=await rig();
+  try {
+    await place(r.headers,at('jobs'));await r.act({kind:'apply',profession:'cleaner'});await place(r.headers,street);await r.full();await r.clockIn();
+    const reach=async()=>{
+      let state=(await r.act({kind:'start_duty'})).body;
+      expect(state.code).toBeUndefined();
+      const p=professions.cleaner;
+      while(!miniOf(p,state.duty!.task,state.duty!.step,key=>spotOf(p.workplace,key).spot.kind)) state=await r.step(state);
+      await r.ready();await r.stand(state);
+      return state.duty!;
+    };
+    let duty=await reach();
+    expect((await r.act({kind:'do_step',id:duty.id,step:duty.step,answer:[0]})).body.code).toBe('MINI_MISSING');
+    const opened=(await r.act({kind:'open_mini',id:duty.id})).body;
+    expect(opened.duty!.mini!.title).toBeTruthy();
+    expect(JSON.stringify(opened)).not.toContain('"answer"');
+    // The right answer, but faster than anyone can read: refused and noted.
+    expect((await r.act({kind:'do_step',id:duty.id,step:duty.step,answer:await r.key(duty.id)})).body.shift!.flags).toBe(1);
+    const slow=()=>testDb().query("UPDATE profession_duties SET mini_at=clock_timestamp()-interval '8 seconds' WHERE id=$1",[duty.id]);
+    await slow();expect((await r.act({kind:'do_step',id:duty.id,step:duty.step,answer:[999]})).body.duty!.tries).toBe(2);
+    await slow();
+    const failed=(await r.act({kind:'do_step',id:duty.id,step:duty.step,answer:[999]})).body;
+    expect(failed.duty).toBeNull();expect(failed.shift).toMatchObject({duties:0,failed:1});expect(failed.lastDuty!.passed).toBe(false);
+    await r.pass(1);await r.full();
+    duty=await reach();
+    for(let i=0;i<2;i++) {await r.act({kind:'open_mini',id:duty.id});await r.act({kind:'do_step',id:duty.id,step:duty.step,answer:await r.key(duty.id)});}
+    const closed=await r.get();
+    expect(closed.shift).toBeNull();
+    expect(closed.receipt).toMatchObject({reason:'review',payMinor:0});
+    expect((await testDb().query('SELECT kind FROM work_flags WHERE character_id=$1',[r.id])).rows.map(row=>row.kind).sort()).toEqual(['too_fast','too_fast','too_fast','wrong_answers']);
+  } finally {await r.server.close();}
+});
+run('paid leave opens after three shifts and is used up; promotions renew the contract',async()=>{
+  const r=await rig();
+  try {
+    await place(r.headers,at('jobs'));await r.act({kind:'apply',profession:'cleaner'});await place(r.headers,street);
+    expect((await r.act({kind:'take_leave'})).body.code).toBe('LEAVE_NOT_READY');
+    await testDb().query(`INSERT INTO work_shifts(character_id,employment_id,day,year,start_day,end_day,mark_day,worked_hours,ended_at,end_reason)
+      SELECT $1,id,d,floor(game_years_now())::bigint,d,d,d,8,clock_timestamp(),'done' FROM profession_employments,generate_series(1,3) d WHERE character_id=$1`,[r.id]);
+    const leave=(await r.act({kind:'take_leave'})).body;
+    expect(leave.contract).toMatchObject({leaveUsed:1,status:'on_leave'});
+    expect((await r.act({kind:'start_shift'})).body.code).toBe('SHIFT_DONE');
+    expect((await r.act({kind:'take_leave'})).body.code).toBe('LEAVE_NOT_READY');
+    expect((await testDb().query("SELECT amount_minor AS a FROM ledger_transfers WHERE reason='paid_leave' AND debit_account=$1",['wallet:'+r.id])).rows.map(row=>Number(row.a))).toEqual([15000]);
+    expect((await r.act({kind:'set_shift',shift:'evening'})).body.contract!.shift).toBe('evening');
+    await testDb().query('UPDATE profession_progress SET xp=400,tasks=40 WHERE character_id=$1',[r.id]);
+    await teach(r.headers,Object.fromEntries(Object.keys(professions.cleaner.weights).map(id=>[id,5000])));
+    expect((await r.act({kind:'promote'})).body.contract!.salaryMinor).toBeGreaterThan(15000);
+  } finally {await r.server.close();}
+});
+run('only managers see and change the game time, and every change is kept',async()=>{
+  const r=await rig();
+  try {
+    const get=()=>r.server.inject({method:'GET',url:'/api/admin/calendar',headers:r.headers});
+    const set=(body:object)=>r.server.inject({method:'POST',url:'/api/admin/calendar',headers:r.headers,payload:body});
+    expect((await get()).statusCode).toBe(404);expect((await set({minutesPerDay:120,paused:false})).statusCode).toBe(404);
+    await testDb().query('UPDATE users SET is_admin=true WHERE id=(SELECT user_id FROM characters WHERE id=$1)',[r.id]);
+    const now=(await get()).json();
+    expect((await set({minutesPerDay:5,paused:false})).statusCode).toBe(400);
+    // The same value again: other test files share this clock.
+    expect((await set({minutesPerDay:now.minutesPerDay,paused:now.paused})).json().minutesPerDay).toBe(now.minutesPerDay);
+    expect((await testDb().query("SELECT 1 FROM admin_audit WHERE event='calendar' AND user_id=(SELECT user_id FROM characters WHERE id=$1)",[r.id])).rows).toHaveLength(1);
   } finally {await r.server.close();}
 });

@@ -38,8 +38,8 @@ export function recordVisit(db:Pick<PoolClient,'query'>|Pick<Pool,'query'>,id:st
   return (db as Pick<PoolClient,'query'>).query('INSERT INTO character_visits(character_id,zone) VALUES ($1,$2) ON CONFLICT DO NOTHING',[id,zone]);
 }
 
-async function readCalendar(client:Pick<PoolClient,'query'>):Promise<GameCalendar> {
-  const {rows:[row]}=await client.query<GameCalendar>(
+export async function readCalendar(client:Pick<PoolClient,'query'>|Pick<Pool,'query'>):Promise<GameCalendar> {
+  const {rows:[row]}=await (client as Pick<PoolClient,'query'>).query<GameCalendar>(
     'SELECT game_days_now() AS day,game_years_now() AS year,real_minutes_per_day AS "minutesPerDay",paused FROM game_calendar');
   return row;
 }
@@ -132,6 +132,7 @@ async function perform(client:PoolClient,id:string,body:CharacterCommand) {
       const {rows:[busy]}=await client.query<{busy:boolean}>(
         `SELECT EXISTS(SELECT 1 FROM company_staff WHERE character_id=$1 AND ended_at IS NULL)
          OR EXISTS(SELECT 1 FROM profession_duties WHERE character_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL)
+         OR EXISTS(SELECT 1 FROM work_shifts WHERE character_id=$1 AND ended_at IS NULL)
          OR EXISTS(SELECT 1 FROM market_shifts WHERE character_id=$1 AND completed_at IS NULL)
          OR EXISTS(SELECT 1 FROM barber_services WHERE character_id=$1 AND completed_at IS NULL)
          OR EXISTS(SELECT 1 FROM office_shifts WHERE character_id=$1 AND completed_at IS NULL)

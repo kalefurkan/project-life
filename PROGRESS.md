@@ -381,3 +381,12 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Bilinen sınırlar: seçim ve atama gerektiren görevlere girilemez; `hasAuthority` hazır ama yetkilerin kullanımı sonraki başlıklarda; araç, uçak ve gemiler iş istasyonudur, sürülmez; eski beş iş ayrı gündelik iş olarak durur.
 - Düzeltilen hata: mahalle kapılarına yaklaşınca arayüzün çökmesi (bu dilimde eklenmişti, yayınlanmadı).
 - Doğrulama: `tsc` temiz, 67 Vitest, 38 Playwright (masaüstü ve mobil), iki derleme. Görev akışı uçtan uca yalnızca temizlik görevlisiyle tarayıcıda denendi; diğer mesleklerin verisi, noktaları ve yolları testle denetlendi.
+
+## §11 — Çalışma ve vardiya sistemi (3 Aralık 2026)
+
+- İşe girişte sözleşme imzalanır. Maaş sözleşmede sabittir, terfide yenilenir. Vardiya seçilir; iş yerinde başlatılır.
+- Süre yalnızca tamamlanan görevle işlenir, her görevden sonra en fazla iki oyun saati sayılır. Görevler arası en az yarım oyun saati. Maaş vardiya sonunda çalışılan süreye göre tek transferdir. Bir oyun gününde tek vardiya veya izin.
+- Mini görevlerin sorusu ve cevabı sunucuda. Çok hızlı veya aşırı düzenli cevaplar `work_flags` tablosuna yazılır; üçüncü işarette vardiya kapanır ve yalnızca işlenmiş saat ödenir.
+- Yönetim paneli `users.is_admin` ister; oyun içinden verilemez. Değişiklikler `admin_audit` tablosunda.
+- Bilinen sınırlar: NPC olayı ve trafik soru ekranıdır; mini görevler meslekler arasında paylaşılır; deterministik bir bot yavaş ve değişken cevap verirse yakalanmaz; işveren oyuncu değil, maaş hazineden ödenir.
+- Doğrulama: `tsc` temiz, 74 Vitest, 42 Playwright (masaüstü ve mobil), iki derleme. Bütün mini görev türleri tarayıcıda oynandı; tam vardiya akışı yalnızca temizlik görevlisiyle denendi.

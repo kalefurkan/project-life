@@ -1,6 +1,7 @@
 import type {Gate} from './education.ts';
 import {documentNames} from './education.ts';
 import type {SkillId,SkillWeights} from './index.ts';
+import type {Mini} from './shifts.ts';
 import type {Prop} from './gestures.ts';
 
 /** Professions are data only: the server engine and the client know none of them by name. A new one is a new `add` line here. */
@@ -65,7 +66,8 @@ export const authorities:Record<string,string>={
   district:'İlçe yönetimi',province:'İl yönetimi',city:'Belediye yönetimi',law:'Kanun önerme ve oylama',ministry:'Bakanlık yönetimi',state:'Devlet yönetimi',
 };
 
-export type DutyStep={spot:string;label:string};
+/** A spot written as `place.spot` lies in another workplace. */
+export type DutyStep={spot:string;label:string;mini?:Mini};
 export type DutyType={name:string;steps:DutyStep[]};
 export type CareerStep={name:string;minXp:number;tasks:number;competence:number};
 export type Profession={
@@ -94,7 +96,7 @@ const groupsOf=(text:string)=>text?text.split('+').map(group=>group.split('/')):
 const weigh=(text:string):SkillWeights=>Object.fromEntries(list(text).map(part=>{const [,skill,value]=part.match(/^([a-z]+)([\d.]+)$/)!;return [skill,Number(value)];}));
 const duty=(text:string):DutyType=>{
   const [name,steps]=text.split(': ');
-  return {name,steps:steps.split(' > ').map(step=>{const [spot,label]=step.split('=');return {spot,label};})};
+  return {name,steps:steps.split(' > ').map(step=>{const [spot,text]=step.split('='), [label,mini]=text.split('~');return mini?{spot,label,mini:mini as Mini}:{spot,label};})};
 };
 type Short={a?:number;edu?:string;cert?:string;skill?:string;after?:Record<string,number>;pay:[number,number];h?:WorkHours;u:string;eq:string;at:string;career:string;old?:[number,number];
   can:string;w:string;effort?:number;self?:boolean;entry?:Profession['entry'];also?:ProfessionGroup};
@@ -109,7 +111,7 @@ function add(id:string,name:string,s:Short,...duties:string[]) {
 
 // ————— Service
 add('market','Market çalışanı',{a:16,pay:[160,260],h:'shop',u:'apron',eq:'box,paper',at:'market',career:'Market çırağı|Reyon görevlisi|Kıdemli reyon görevlisi|Reyon sorumlusu',can:'serve,stock',w:'trade5,communication3,stamina2'},
-  'Reyon düzeni: shelf=Rafı kontrol et > checkout=Koliyi al > shelf=Ürünleri diz','Sabah sayımı: fridge=Dolabı say > shelf=Rafı say > checkout=Listeyi bırak');
+  'Reyon düzeni: shelf=Rafı kontrol et > shelf=Ürünleri diz~sort > checkout=Listeyi bırak','Ürün stoklama: fridge=Dolabı kontrol et > shelf=Eksik ürünü yerleştir~stock > fridge=Dolabı kapat','Kasa işlemleri: checkout=Kasayı aç > checkout=Para üstünü ver~cash > checkout=Fişi ver','Depo kontrolü: fridge=Depoya bak > fridge=Kolileri say~count > checkout=Sayımı yaz');
 add('cashier','Kasiyer',{a:16,skill:'finance1',pay:[165,270],h:'shop',u:'apron',eq:'register,paper',at:'market',career:'Kasiyer adayı|Kasiyer|Kıdemli kasiyer|Kasa sorumlusu',can:'cash,serve',w:'finance5,communication3,trade2'},
   'Kasa hizmeti: checkout=Kasayı aç > checkout=Ürünleri okut > checkout=Ödemeyi al','Kasa kapanışı: checkout=Parayı say > checkout=Fişleri topla > shelf=Bırakılan ürünü yerine koy');
 add('waiter','Garson',{a:16,cert:'service',pay:[170,290],h:'shop',u:'apron',eq:'tray,paper',at:'restaurant',career:'Garson adayı|Garson|Kıdemli garson|Şef garson',can:'serve',w:'communication5,stamina3,persuasion2'},
@@ -121,7 +123,7 @@ add('barista','Barista',{a:16,cert:'service',pay:[170,290],h:'shop',u:'apron',eq
 add('cleaner','Temizlik görevlisi',{a:16,pay:[150,230],h:'always',u:'cleaner',eq:'broom,bucket',at:'street',career:'Temizlik görevlisi adayı|Temizlik görevlisi|Kıdemli temizlik görevlisi|Temizlik sorumlusu',can:'clean',w:'stamina6,handcraft4',effort:1.3},
   'Meydan temizliği: square=Meydanı süpür > market=Kaldırımı süpür > park=Çöpleri topla','Park temizliği: park=Yaprakları süpür > garden=Çöp kutusunu boşalt > square=Yeri yıka');
 add('courier','Kurye',{cert:'driving_b',pay:[200,330],h:'shop',u:'courier',eq:'bike,box,phone',at:'depot',career:'Kurye adayı|Kurye|Kıdemli kurye|Kurye şefi',can:'cargo',w:'driving6,stamina4',effort:1.2},
-  'Gönderi turu: desk=Adres listesini al > parcels=Paketi al > van=Aracı yükle','İade turu: van=İadeleri indir > parcels=Paketleri ayır > desk=Kaydı kapat');
+  'Park teslimatı: parcels=Teslimatı al~count > desk=Adresi haritada bul~map > street.park=Paketi teslim et','Meydan teslimatı: parcels=Teslimatı al~count > desk=Adresi haritada bul~map > street.square=Paketi teslim et','Market teslimatı: parcels=Teslimatı al~count > desk=Adresi haritada bul~map > street.market=Paketi teslim et');
 add('warehouse','Depo çalışanı',{pay:[175,290],h:'always',u:'overall',eq:'box,forklift',at:'depot',career:'Depo yardımcısı|Depo çalışanı|Kıdemli depo çalışanı|Depo sorumlusu',can:'stock',w:'strength4,stamina3,management3',effort:1.4},
   'Mal kabul: van=Koliyi indir > shelf=Rafa yerleştir > desk=Kaydı gir','Sipariş toplama: desk=Listeyi al > shelf=Ürünü bul > parcels=Paketi hazırla');
 add('parking','Otopark görevlisi',{a:16,pay:[150,230],h:'always',u:'guard',eq:'radio,keys',at:'street',career:'Otopark yardımcısı|Otopark görevlisi|Kıdemli otopark görevlisi|Otopark sorumlusu',can:'guard,cash',w:'communication5,problem3,driving2'},
@@ -165,7 +167,7 @@ add('hvac','Klima teknisyeni',{cert:'tech_electric',skill:'technical2',pay:[260,
 add('furniture','Mobilya ustası',{skill:'handcraft3,creativity2',after:{carpenter:60},pay:[300,540],u:'overall',eq:'hammer,brush',at:'workshop',career:'Mobilya kalfası|Mobilya ustası|Kıdemli usta|Atölye şefi',can:'repair,design',w:'handcraft6,creativity4',self:true},
   'Koltuk yapımı: saw=İskeleti kes > bench=İskeleti kur > sewing=Kumaşı geçir','Vernik: bench=Yüzeyi hazırla > paint=Verniği sür > bench=Parlat');
 add('barber','Berber',{a:16,pay:[200,380],h:'shop',u:'apron',eq:'comb,scissors,clipper',at:'barber',career:'Berber çırağı|Berber kalfası|Berber|Usta berber',can:'serve,cash',w:'handcraft5,creativity3,persuasion2',self:true},
-  'Saç kesimi: chair=Müşteriyi karşıla > chair=Saçı kes > chair=Saçı toparla','Salon düzeni: mirror=Aynayı sil > waiting=Randevuyu yaz > mirror=Aletleri temizle');
+  'Saç kesimi: waiting=Müşteriyi karşıla~greet > chair=Saç modelini seç~hair > chair=Saçı kes~cut > waiting=Hizmet bedelini al~cash','Salon düzeni: mirror=Aynayı sil > waiting=Randevuyu yaz~report > mirror=Aletleri temizle');
 add('hairdresser','Kuaför',{a:16,skill:'creativity2',pay:[210,400],h:'shop',u:'apron',eq:'comb,scissors',at:'barber',career:'Kuaför çırağı|Kuaför kalfası|Kuaför|Usta kuaför',can:'serve,cash',w:'creativity5,handcraft3,communication2',self:true},
   'Saç şekillendirme: chair2=Modeli seç > chair2=Saçı tara > chair2=Fön çek','Saç boyama: mirror=Boyayı hazırla > chair2=Boyayı sür > chair2=Saçı yıka');
 add('cook','Aşçı',{cert:'service',skill:'handcraft2',pay:[240,460],h:'shop',u:'chef',eq:'pan,paper',at:'restaurant',career:'Aşçı çırağı|Aşçı yardımcısı|Aşçı|Aşçıbaşı',can:'food,serve',w:'handcraft5,creativity3,stamina2'},
@@ -178,7 +180,7 @@ add('tailor','Terzi',{a:16,skill:'handcraft2',pay:[210,400],u:'casual',eq:'sciss
 // ————— Construction
 group='construction';
 add('construction','İnşaat işçisi',{cert:'safety',pay:[210,340],u:'helmet',eq:'shovel,box',at:'site',career:'Şantiye işçisi|İnşaat işçisi|Kıdemli işçi|Ekip başı',can:'build',w:'strength5,stamina3,building2',effort:1.6,old:[58,24]},
-  'Malzeme taşıma: materials=Çimentoyu al > mixer=Harca dök > wall=Harcı taşı','Temizlik: formwork=Molozu topla > materials=Keresteyi istifle > truck=Molozu yükle');
+  'Malzeme taşıma: materials=Malzemeyi al~count > mixer=Harca dök > wall=Harcı taşı','Duvar örme: materials=Tuğlayı al > wall=Duvarı ör~wall > wall=Duvarı kontrol et','Ekip işi: plans=Görevi sırala~project > formwork=Kalıbı tut > rebar=Demiri bağla~path');
 add('formwork','Kalıp ustası',{cert:'tech_building+safety',skill:'building2',pay:[270,480],u:'helmet',eq:'hammer,plan',at:'site',career:'Kalıpçı çırağı|Kalıpçı kalfası|Kalıp ustası|Baş kalıpçı',can:'build',w:'building5,handcraft3,strength2',effort:1.4,old:[58,24]},
   'Kolon kalıbı: plans=Ölçüyü oku > formwork=Kalıbı kur > formwork=Kalıbı çak','Kalıp sökme: formwork=Çivileri sök > materials=Tahtayı istifle > plans=Kaydı gir');
 add('rebar','Demir ustası',{cert:'tech_building+safety',skill:'building2',pay:[270,480],u:'helmet',eq:'hammer,wrench',at:'site',career:'Demirci çırağı|Demirci kalfası|Demir ustası|Baş demirci',can:'build',w:'building4,strength4,handcraft2',effort:1.5,old:[58,24]},
@@ -212,7 +214,7 @@ group='office';
 add('accountant','Muhasebeci',{a:21,edu:'uni_business',skill:'finance2',pay:[360,660],u:'casual',eq:'computer,paper',at:'plaza',career:'Stajyer muhasebeci|Muhasebeci|Kıdemli muhasebeci|Mali müşavir',can:'accounts',w:'finance6,computer3,law1',self:true},
   'Fatura kaydı: archive=Faturaları al > computer=Kaydı gir > archive=Dosyayı kaldır','Ay sonu: computer=Hesabı kapat > meeting=Sonucu anlat > archive=Raporu kaldır');
 add('developer','Yazılım geliştiricisi',{edu:'uni_computer',skill:'computer3,problem2',pay:[440,900],u:'casual',eq:'computer,phone',at:'plaza',career:'Junior geliştirici|Geliştirici|Kıdemli geliştirici|Teknik lider',can:'code',w:'computer6,problem3,intelligence1'},
-  'Hata çözme: computer=Hatayı incele > computer=Kodu düzelt > server=Yayına al','Yeni özellik: meeting=İhtiyacı dinle > computer=Kodu yaz > server=Testi çalıştır');
+  'Mantık bulmacası: meeting=İhtiyacı dinle > computer=Bulmacayı çöz~logic > server=Sonucu kaydet','Hata çözme: computer=Hatayı incele > computer=Hatalı satırı bul~bug > server=Yayına al','Proje tamamlama: meeting=İhtiyacı dinle > computer=Projeyi sırala~project > server=Parçaları bağla~path');
 add('designer','Grafik tasarımcı',{a:16,skill:'creativity3,computer2',pay:[320,620],u:'casual',eq:'computer,paper',at:'plaza',career:'Stajyer tasarımcı|Grafik tasarımcı|Kıdemli tasarımcı|Sanat yönetmeni',can:'design',w:'creativity6,computer4',self:true},
   'Afiş tasarımı: drawing=Eskiz çiz > computer=Afişi hazırla > meeting=Sunumu yap','Logo: meeting=İsteği dinle > drawing=Seçenek çiz > computer=Dosyayı hazırla');
 add('hr','İnsan kaynakları uzmanı',{a:21,edu:'uni_business/uni_public',skill:'communication2',pay:[360,660],u:'casual',eq:'computer,paper',at:'plaza',career:'İK stajyeri|İK uzmanı|Kıdemli İK uzmanı|İK müdürü',can:'hire',w:'communication5,persuasion3,management2'},
@@ -298,7 +300,7 @@ add('municipal','Belediye çalışanı',{edu:school,pay:[250,420],u:'cleaner',eq
 add('zabita','Zabıta',{edu:school,skill:'law2',pay:[300,500],u:'guard',eq:'radio,paper',at:'street',career:'Aday zabıta|Zabıta memuru|Kıdemli zabıta|Zabıta amiri',can:'inspect,fine',w:'law4,communication4,stamina2'},
   'Esnaf denetimi: market=Tezgâhı kontrol et > square=Esnafla konuş > market=Tutanak yaz','Düzen turu: park=Parkı gez > booth=Otoparkı kontrol et > square=Raporu yaz');
 add('police','Polis',{a:20,cert:'police',skill:'law2,strength2',pay:[360,640],h:'always',u:'police',eq:'radio,patrol',at:'station',career:'Aday polis|Polis memuru|Başpolis|Komiser',can:'arrest,fine,inspect',w:'law4,strength3,communication3',effort:1.2,old:[55,22]},
-  'Devriye: radio=Görevi al > patrol=Araca bin > patrol=Devriyeyi bitir','Olay raporu: desk=Şikâyeti dinle > archive=Kaydı aç > desk=Raporu yaz');
+  'Devriye: radio=Devriye yerini bul~map > street.square=Meydanı gez > street.park=Parkı gez','Olaya müdahale: radio=Anonsu dinle > street.market=Olaya müdahale et~incident > desk=Kaydı aç','Olay raporu: desk=Şikâyeti dinle > archive=Kaydı aç > desk=Raporu yaz~report','Trafik düzenleme: radio=Görevi al > street.square=Trafiği yönet~traffic > desk=Sonucu yaz');
 add('soldier','Asker',{a:20,cert:'military',skill:'military2,strength2',pay:[350,640],h:'always',u:'army',eq:'radio,paper',at:'barracks',career:'Teğmen|Üsteğmen|Yüzbaşı|Binbaşı',can:'defence',w:'military5,strength3,leadership2',effort:1.4,old:[50,20]},
   'Nöbet: gate=Nöbeti devral > radio=Telsizi dene > gate=Nöbeti devret','Eğitim: flag=İçtimaya katıl > course=Parkuru geç > map=Haritayı oku');
 add('firefighter','İtfaiyeci',{a:20,edu:school,cert:'safety',skill:'strength2,stamina2',pay:[340,600],h:'always',u:'fire',eq:'hose,radio',at:'fire',career:'Aday itfaiyeci|İtfaiyeci|İtfaiye çavuşu|İtfaiye amiri',can:'rescue',w:'strength4,stamina4,problem2',effort:1.5,old:[55,22]},

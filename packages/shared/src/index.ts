@@ -58,14 +58,21 @@ export type OfficeReceipt = {id:string; task:OfficeTask; completedAt:string; xp:
 export type ActivityKind='sleep'|'shower'|'sport'|'social'|'rest';
 export type ActivityCommand={kind:'start';activity:ActivityKind}|{kind:'finish'|'cancel';id:string};
 
-export type DutyState={id:string;profession:string;task:number;step:number;readyAt:string};
+export type DutyState={id:string;profession:string;task:number;step:number;readyAt:string;mini:MiniView|null;tries:number};
+export type MiniView={title:string}&({type:'pick';rounds:{text:string;options:string[];code?:boolean}[]}|{type:'order';items:string[]}|
+  {type:'grid';size:number;mode:'path'|'copy'|'find';cells:number[];rows?:string[];cols?:string[]}|{type:'cash';notes:number[]});
+export type ContractState={employer:string;employee:string;position:string;salaryMinor:number;shiftHours:number;shift:string;bonusPercent:number;bonusDuties:number;
+  hiredAt:string;leaveDays:number;leaveUsed:number;leaveReady:boolean;status:'active'|'on_leave'|'ended'};
+export type ShiftState={id:string;startHour:number;endHour:number;worked:number;duties:number;failed:number;flags:number;nextDutyAt:string|null;attendUntil:string};
 export type WorkState={
   employment:{profession:string;hiredAt:string}|null;duty:DutyState|null;
   progress:Record<string,{xp:number;tasks:number;rank:number}>;today:number;statuses:string[];hour:number;
   competence:number;payMinor:number;lacking:Record<string,string[]>;promotion:string[];
-  receipt:{id:string;profession:string;task:number;xp:number;payMinor:number;completedAt:string}|null;
+  contract:ContractState|null;shift:ShiftState|null;shiftToday:boolean;
+  lastDuty:{id:string;xp:number;passed:boolean}|null;
+  receipt:{id:string;profession:string;hours:number;duties:number;payMinor:number;bonusMinor:number;reason:string;endedAt:string}|null;
 };
-export type WorkCommand={kind:'apply';profession:string}|{kind:'resign'|'start_duty'|'promote'}|{kind:'do_step';id:string;step:number}|{kind:'cancel_duty';id:string};
+export type WorkCommand={kind:'apply';profession:string;shift?:string}|{kind:'set_shift';shift:string}|{kind:'resign'|'start_shift'|'end_shift'|'take_leave'|'start_duty'|'promote'}|{kind:'open_mini';id:string}|{kind:'do_step';id:string;step:number;answer?:number[]}|{kind:'cancel_duty';id:string};
 
 export type LifeState = {
   constructionXp:number;

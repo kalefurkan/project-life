@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {authorities,documentNames,equipment,professionClasses,professionGroups,professionRules,professions,skills,uniforms,workHours,workStatuses,type Gesture,type Profession,type ProfessionClass,type Prop,type SkillId} from '@life/game-config';
+import {contractStatuses,shiftOf,shiftRules,shiftsOf,authorities,documentNames,equipment,professionClasses,professionGroups,professionRules,professions,skills,uniforms,workHours,workStatuses,type Gesture,type Profession,type ProfessionClass,type Prop,type SkillId} from '@life/game-config';
 import type {WorkCommand,WorkState,Zone} from '@life/shared';
 import {workplaces} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
@@ -61,10 +61,11 @@ const groups=(list:string[][])=>list.map(group=>group.map(id=>documentNames[id])
 export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof useWork>;zone:Zone;age:number;onWalk:(workplace:string)=>void;onJobs:()=>void}) {
   const {state,error,busy,act,load}=work;
   const [cls,setClass]=useState<ProfessionClass|'all'|'fit'>('all');
+  const [shift,setShift]=useState<string>();
   const [chosen,setChosen]=useState<string>();
   useEffect(()=>{void load();},[load]);
   if(!state) return error?<p className="account-error" role="alert">{error}</p>:<p role="status" className="account-description">Meslekler yükleniyor…</p>;
-  const mine=state.employment&&professions[state.employment.profession], progress=mine&&state.progress[mine.id];
+  const mine=state.employment&&professions[state.employment.profession], progress=mine&&state.progress[mine.id], deal=state.contract;
   const local=Object.keys(workplaces).filter(id=>workplaces[id].zone===zone&&zone!=='district');
   const pick=professions[chosen??'']??mine??Object.values(professions).find(p=>local.includes(p.workplace))??professions.market;
   const lack=state.lacking[pick.id]??[], here=zone==='jobs';
@@ -87,12 +88,19 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
     <p className="account-description">Durumun: {state.statuses.map(id=>workStatuses[id as keyof typeof workStatuses]).join(', ')}</p>
     {mine&&progress&&<section className="shift-task" aria-label="Mesleğim">
       <strong>{mine.name} · {mine.career[progress.rank].name}</strong>
-      <small>Günlük maaş ₺ {formatBalance(state.payMinor)} · görev başına ₺ {formatBalance(Math.round(state.payMinor/professionRules.dutiesPerDay))} · bugün {state.today}/{professionRules.dutiesPerDay} görev</small>
-      <small>{progress.xp} XP · {progress.tasks} görev · yeterlilik {state.competence.toLocaleString('tr-TR')} · çalışma saatleri {workHours[mine.hours].name}</small>
+      {deal&&<dl className="job-facts" aria-label="İş sözleşmesi">{([['İşveren',deal.employer],['Çalışan',deal.employee],['Meslek',mine.name],['Pozisyon',deal.position],['Maaş',`Günde ₺ ${formatBalance(deal.salaryMinor)}`],
+        ['Çalışma süresi',`${deal.shiftHours} oyun saati`],['Vardiya',shiftOf(mine,deal.shift).name],['Prim',`En az ${deal.bonusDuties} görev, ${shiftRules.bonusHours.toLocaleString('tr-TR')} saat ve hatasız vardiyaya %${deal.bonusPercent}`],
+        ['İşe giriş',new Date(deal.hiredAt).toLocaleDateString('tr-TR')],['İzin hakkı',`Oyun yılında ${deal.leaveDays} gün · kullanılan ${deal.leaveUsed}`],['Sözleşme durumu',contractStatuses[deal.status]]] as const)
+        .map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+      {state.shift&&<small role="status">Vardiyadasın: {state.shift.worked.toLocaleString('tr-TR',{maximumFractionDigits:1})}/{shiftRules.hours} saat işlendi · {state.shift.duties} görev. Her görevden sonra en fazla {shiftRules.windowHours} oyun saati sayılır.</small>}
+      {state.receipt?.profession===mine.id&&<small>Son vardiya: {state.receipt.hours.toLocaleString('tr-TR',{maximumFractionDigits:1})} saat · maaş ₺ {formatBalance(state.receipt.payMinor)}{state.receipt.bonusMinor>0&&` · prim ₺ ${formatBalance(state.receipt.bonusMinor)}`}{state.receipt.reason==='review'&&' · inceleme nedeniyle kapandı'}</small>}
+      {!state.shift&&shiftsOf(mine).length>1&&<label className="job-shift">Vardiyam<select value={deal?.shift} disabled={busy} onChange={event=>void act({kind:'set_shift',shift:event.target.value})}>{shiftsOf(mine).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
+      <small>{progress.xp} XP · {progress.tasks} görev · yeterlilik {state.competence.toLocaleString('tr-TR')} </small>
       {next&&<small role="status">{state.promotion.length?`${next.name} olmak için: ${state.promotion.join(' · ')}`:`${next.name} unvanını alabilirsin.`}</small>}
       <div className="company-buttons">
         {zone===workplaces[mine.workplace].zone?next&&<button className="account-primary" disabled={busy||state.promotion.length>0} onClick={()=>act({kind:'promote'})}>Terfi al</button>
           :<button className="account-primary" disabled={zone!=='district'} onClick={()=>onWalk(mine.workplace)}>{zone==='district'?'İş yerine yürü':'Önce dışarı çık'}</button>}
+        {!state.shift&&<button className="account-secondary" disabled={busy||!deal?.leaveReady} onClick={()=>act({kind:'take_leave'})}>Ücretli izin kullan</button>}
         {state.duty?<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'cancel_duty',id:state.duty!.id})}>Görevi bırak</button>
           :<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'resign'})}>İşten ayrıl</button>}
       </div>
@@ -104,7 +112,8 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
       {pick.entry!=='open'?<small role="status">{pick.entry==='election'?'Bu göreve seçimle gelinir. Seçimler henüz oyunda değil.':'Bu göreve atamayla gelinir. Atamalar henüz oyunda değil.'}</small>
         :mine?.id===pick.id?<small role="status">Bu işte çalışıyorsun.</small>
         :!here?<button className="account-secondary" disabled={zone!=='district'} onClick={onJobs}>{zone==='district'?'Başvuru için İş Bulma Merkezi’ne yürü':'Başvuru yeri: İş Bulma Merkezi'}</button>
-        :<button className="account-primary" disabled={busy||lack.length>0||Boolean(mine)} onClick={()=>act({kind:'apply',profession:pick.id})}>{mine?'Önce işinden ayrıl':'Başvur ve işe gir'}</button>}
+        :<>{!mine&&shiftsOf(pick).length>1&&<label className="job-shift">Vardiya seç<select value={shiftOf(pick,shift).id} onChange={event=>setShift(event.target.value)}>{shiftsOf(pick).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
+          <button className="account-primary" disabled={busy||lack.length>0||Boolean(mine)} onClick={()=>act({kind:'apply',profession:pick.id,shift:shiftOf(pick,shift).id})}>{mine?'Önce işinden ayrıl':'Sözleşmeyi imzala ve işe gir'}</button></>}
     </section>
     {error&&<p className="account-error" role="alert">{error}</p>}
     <div className="job-filter" role="group" aria-label="Meslek süzgeci">{([['all','Hepsi'],['fit','Bana uygun'],...Object.entries(professionClasses)] as [typeof cls,string][]).map(([id,label])=>

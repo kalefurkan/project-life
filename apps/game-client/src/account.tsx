@@ -1,3 +1,4 @@
+import {AdminPanel} from './admin';
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
@@ -91,7 +92,9 @@ const messages:Record<string,string>={
   JOB_EXISTS:'Önce şimdiki işinden ayrıl.',JOB_NEEDS:'Bu mesleğin koşulları henüz tamam değil.',JOB_MISSING:'Önce bir işe girmelisin.',
   ELECTION_REQUIRED:'Bu göreve yalnızca seçimle gelinir.',APPOINTMENT_REQUIRED:'Bu göreve yalnızca atamayla gelinir.',
   DUTY_ACTIVE:'Önce süren meslek görevini bitir veya bırak.',DUTY_MISSING:'Bu görev artık sürmüyor.',DUTY_ORDER:'Görevin adımlarını sırayla yap.',DUTY_EARLY:'Bu adım henüz bitmedi.',
-  DUTY_DAY_FULL:'Bugünkü görevlerini bitirdin. Yarın yeniden gel.',OFF_HOURS:'Şu an çalışma saati değil. Saatleri meslek sayfasında görebilirsin.',
+  SHIFT_OPEN:'Önce vardiyanı bitir.',SHIFT_DONE:'Bugünkü vardiyanı yaptın veya izin kullandın. Yarın yeniden gel.',SHIFT_CLOSED:'Önce vardiyaya başla.',SHIFT_UNKNOWN:'Bu meslekte böyle bir vardiya yok.',
+  LEAVE_NOT_READY:'İzin hakkın şu an kullanılamaz.',DUTY_PAUSE:'Kısa bir mola ver. Sıradaki görev birazdan gelir.',MINI_MISSING:'Önce görevi aç.',
+  DUTY_DAY_FULL:'Bu vardiyanın görevlerini bitirdin.',OFF_HOURS:'Şu an çalışma saati değil. Saatleri meslek sayfasında görebilirsin.',
   WRONG_PLACE:'Bu işlem için görevin geçtiği yerde olmalısın.',
   TOO_YOUNG:'Karakterinin yaşı bunun için yetmiyor.',
   COMPANY_EXISTS:'Zaten bir şirketin var.',
@@ -259,7 +262,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
       </ul>
       </div><div className="character-actions">
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
-      </div>{error&&<p className="account-error" role="alert">{error}</p>}</div>
+      </div><AdminPanel/>{error&&<p className="account-error" role="alert">{error}</p>}</div>
     </div> : session ? <form key="character" className="character-editor" onSubmit={submit}>
       <Suspense fallback={<p role="status" className="character-preview">3B model yükleniyor…</p>}>
         <CharacterPreview look={look} shirt={topColor(outfit)} focus={tab==='face'||tab==='hair'?'face':'body'} onRandom={shuffle}/>

@@ -1,6 +1,6 @@
-import {professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
+import {miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,CharacterProfile,EducationState,LifeState,Point,WorkZone,Zone} from '@life/shared';
-import {workplaces,workRooms,activitySpots,constructionPoints,courierArrivalRadius,distance,portals} from '@life/world-system';
+import {spotOf,workplaces,workRooms,activitySpots,constructionPoints,courierArrivalRadius,distance,portals} from '@life/world-system';
 import type {Hotspot,Option} from './hotspots';
 import {eating,formatBalance,itemName,type JobView,type Perform,type Step,type useLife} from './life';
 import type {useCompany} from './company';
@@ -27,7 +27,7 @@ const nearDistrict=4.5;
 export type World={
   zone:Zone;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
-  open:(panel:JobView|'skills'|'education'|'jobs')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
+  open:(panel:JobView|'skills'|'education'|'jobs'|'mini')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
 };
 
 /** Everything that can be used where the character is now. */
@@ -140,18 +140,31 @@ export function hotspotsFor(w:World):Hotspot[] {
   if(zone==='jobs') list.push({id:'jobs',at:{x:5,z:-3.6},stand:{x:3.9,z:-3.6},options:[{id:'go',label:'Meslekler',run:()=>w.open('jobs')}]});
   // Professions: the engine only reads data, so every post works the same way.
   const post=w.work.state, mine=post?.employment&&professions[post.employment.profession], place=mine&&workplaces[mine.workplace];
-  if(post&&mine&&place?.zone===zone) {
-    const duty=post.duty, type=duty&&mine.duties[duty.task], now=type?.steps[duty!.step];
-    if(duty&&type&&now) {
-      const spot=place.spots[now.spot], wait=Math.max(0,(Date.parse(duty.readyAt)-Date.now())/1000), last=duty.step===type.steps.length-1;
-      list.push({id:'duty',at:spot.at,stand:spot.stand,reach:professionRules.reach,guide:true,title:`${type.name} · ${duty.step+1}/${type.steps.length}`,options:[{id:'go',label:now.label,disabled:w.work.busy,
-        run:()=>perform({label:now.label,seconds:Math.max(professionRules.stepSeconds,wait+.3),...stepLook(mine,spot.kind),at:spot.at,face:spot.at,run:()=>w.work.act({kind:'do_step',id:duty.id,step:duty.step}),
-          done:()=>last?lastPay(w.work.latest()?.receipt,type.name+' tamamlandı'):'Sıradaki adıma geç'})}]});
-    } else {
-      const spot=place.spots[mine.duties[0].steps[0].spot];
-      if(near(spot.stand)) list.push({id:'duty',at:spot.at,stand:spot.stand,reach:professionRules.reach,title:mine.career[post.progress[mine.id]?.rank??0].name,options:[{id:'go',label:post.today>=professionRules.dutiesPerDay?'Bugünkü görevler bitti':`Göreve başla · ${post.today}/${professionRules.dutiesPerDay}`,
-        disabled:w.work.busy||post.today>=professionRules.dutiesPerDay,run:()=>perform({label:'Görev alınıyor',seconds:1.5,pose:'read',prop:'paper',at:spot.at,face:spot.at,run:()=>w.work.act({kind:'start_duty'}),done:'Görev başladı'})}]});
-    }
+  const duty=post?.duty, type=duty&&mine?.duties[duty.task], now=type?.steps[duty!.step], target=now&&mine&&spotOf(mine.workplace,now.spot);
+  if(post&&mine&&duty&&type&&now&&target?.zone===zone) {
+    const spot=target.spot, wait=Math.max(0,(Date.parse(duty.readyAt)-Date.now())/1000), last=duty.step===type.steps.length-1;
+    const mini=miniOf(mine,duty.task,duty.step,key=>spotOf(mine.workplace,key).spot.kind);
+    list.push({id:'duty',at:spot.at,stand:spot.stand,reach:professionRules.reach,guide:true,title:`${type.name} · ${duty.step+1}/${type.steps.length}`,options:[{id:'go',label:now.label,disabled:w.work.busy,
+      run:()=>perform({label:now.label,seconds:Math.max(professionRules.stepSeconds,wait+.3),...stepLook(mine,spot.kind),at:spot.at,face:spot.at,
+        run:async()=>{
+          if(!mini) return w.work.act({kind:'do_step',id:duty.id,step:duty.step});
+          const problem=await w.work.act({kind:'open_mini',id:duty.id});
+          if(!problem) w.open('mini');
+          return problem;
+        },done:()=>{const done=w.work.latest()?.lastDuty;return mini?miniNames[mini]:last&&done?`${type.name} tamamlandı · +${done.xp} XP`:'Sıradaki adıma geç';}})}]});
+  } else if(post&&mine&&place?.zone===zone&&!duty) {
+    const spot=place.spots[mine.duties[0].steps[0].spot], shift=post.shift, over=shift&&shift.duties+shift.failed>=professionRules.dutiesPerDay;
+    const pause=shift?.nextDutyAt?Math.max(0,Math.ceil((Date.parse(shift.nextDutyAt)-Date.now())/1000)):0;
+    const times=shiftOf(mine,post.contract?.shift), open=post.hour>=times.from&&post.hour<=times.to-shiftRules.lastStart;
+    if(near(spot.stand)) list.push({id:'duty',at:spot.at,stand:spot.stand,reach:professionRules.reach,title:shift?`Vardiya · ${shift.worked.toLocaleString('tr-TR',{maximumFractionDigits:1})}/${shiftRules.hours} saat`:mine.career[post.progress[mine.id]?.rank??0].name,
+      options:shift?[
+        {id:'go',label:over?'Görevler bitti':pause?`Sıradaki görev · ${pause} sn`:`Görev al · ${shift.duties+shift.failed}/${professionRules.dutiesPerDay}`,disabled:w.work.busy||Boolean(over)||pause>0,
+          run:()=>perform({label:'Görev alınıyor',seconds:1.5,pose:'read',prop:'paper',at:spot.at,face:spot.at,run:()=>w.work.act({kind:'start_duty'}),done:'Görev başladı'})},
+        {id:'end',label:'Vardiyayı bitir',disabled:w.work.busy,run:()=>perform({label:'Vardiya kapanıyor',seconds:1.5,pose:'hand',prop:'paper',at:spot.at,face:spot.at,run:()=>w.work.act({kind:'end_shift'}),
+          done:()=>{const r=w.work.latest()?.receipt;return r?`Maaş ödendi · ₺ ${formatBalance(r.payMinor+r.bonusMinor)}`:'Vardiya bitti';}})},
+      ]:[{id:'go',label:post.shiftToday?'Bugünkü vardiya bitti':open?'Vardiyaya başla':`Vardiya: ${times.name}`,disabled:w.work.busy||post.shiftToday,
+          run:()=>perform({label:'Vardiya başlıyor',seconds:2,pose:'read',prop:'paper',at:spot.at,face:spot.at,run:()=>w.work.act({kind:'start_shift'}),done:'Vardiya başladı'})},
+        {id:'info',label:'İş sözleşmesi',run:()=>w.open('jobs')}]});
   } else if(zone in workRooms) {
     const first=Object.values(workRooms[zone as WorkZone].spots)[1];
     list.push({id:'posts',at:first.at,stand:first.stand,reach:1.3,options:[{id:'go',label:'Buradaki meslekler',run:()=>w.open('jobs')}]});

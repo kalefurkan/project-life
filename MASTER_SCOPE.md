@@ -16,7 +16,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 8 | Beceriler | Var | Yirmi beceri; eğitim, çalışma, görev ve deneyimle gelişir; yeterlilik, performans ve terfi olasılığını etkiler. Hukuk, siyaset, askerlik ve sağlık mesleklerini açan başlıklar kendi ağırlıklarını ekler; okul eğitimi §9. |
 | 9 | Eğitim | Var | On bir kurum, ders, sınav ve belge; mevcut işler belge veya deneyim ister. Yeni mesleklerin kendisi §10. |
 | 10 | Meslekler | Kısmi | Listedeki bütün meslekler on sekiz alanıyla veri olarak tanımlı; başvuru, görev, maaş, terfi ve emeklilik tek motorla çalışır. Seçimle veya atamayla gelinen görevlere giriş §20–21’i, yetkilerin oyun içi etkisi ilgili başlıkları bekler. Sözleşme ve vardiya §11, kariyer ağacı görünümü §12. |
-| 11 | Çalışma ve vardiya | Kısmi | Şirket vardiyasının yanında mesleğe özgü eksik kurallar. |
+| 11 | Çalışma ve vardiya | Var | On bir alanlı sözleşme, sekiz oyun saatlik vardiya, etkin görev ve pasif süre, on yedi mini görev, süreye göre maaş, prim, ücretli izin, sunucu denetimi ve oyun zamanı için yönetim paneli. NPC olayları soru olarak oynanır; sahnede NPC olayı ve gerçek trafik yönetimi yok. Oyuncu işveren sözleşmeleri şirket başlıklarında. |
 | 12 | Kariyer ve terfi | Kısmi | Diğer kariyerlerde gereklilikler, ilerleme ve terfi sonuçları. |
 | 13 | Şirket kurma | Kısmi | Şubeler, şirket yaşam döngüsü ve eksik kuruluş kuralları. |
 | 14 | İlan ve İK | Kısmi | Sözleşme ve personel yönetiminde kalan ayrıntılar. |
