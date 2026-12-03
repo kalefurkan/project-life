@@ -4,6 +4,7 @@ import {needActivities,needRules,needs,type NeedId} from '@life/game-config';
 import type {ActivityCommand,ActivityKind,LifeState,Zone} from '@life/shared';
 import {activitySpots,distance} from '@life/world-system';
 import {lockState,snapshot} from './life.ts';
+import {gainExperience} from './skills.ts';
 import {presenceBus} from './presence-bus.ts';
 import {seats} from './seats.ts';
 import {transaction} from './transaction.ts';
@@ -74,7 +75,9 @@ export async function chatted(db:Pick<Pool,'query'>,character:string) {
     `UPDATE life_state SET social=least(100,social+$2),happiness=least(100,happiness+1),last_chat_at=now(),revision=revision+1
      WHERE character_id=$1 AND (last_chat_at IS NULL OR last_chat_at<now()-$3*interval '1 second')`,
     [character,needRules.chat.social,needRules.chat.cooldownSeconds]);
-  if(rowCount) presenceBus.emit('needs',character);
+  if(!rowCount) return;
+  await gainExperience(db as Pick<PoolClient,'query'>,character,'chat');
+  presenceBus.emit('needs',character);
 }
 
 async function whereIs(client:PoolClient,character:string) {
@@ -93,6 +96,7 @@ async function perform(client:PoolClient,character:string,body:ActivityCommand) 
     'SELECT id,kind,ready_at<=clock_timestamp() AS ready FROM need_activities WHERE character_id=$1 AND ended_at IS NULL',[character]);
   if(body.kind==='start') {
     if(open) throw new Refused('ACTIVITY_ACTIVE');
+    if((await client.query('SELECT 1 FROM study_sessions WHERE character_id=$1 AND ended_at IS NULL',[character])).rowCount) throw new Refused('STUDY_ACTIVE');
     const rule=needActivities[body.activity];
     await requirePlace(client,character,body.activity);
     if(state[rule.main]===(rule.main==='stress'?0:100)) throw new Refused('NEEDS_FULL');
@@ -118,6 +122,7 @@ async function perform(client:PoolClient,character:string,body:ActivityCommand) 
       effects.social=(effects.social??0)+bonus;effects.happiness=(effects.happiness??0)+bonus;
     }
     await changeNeeds(client,character,effects);
+    if(open.kind==='sport'||open.kind==='social') await gainExperience(client,character,open.kind);
   }
   await client.query('UPDATE need_activities SET ended_at=clock_timestamp(),completed=$2 WHERE id=$1',[open.id,body.kind==='finish']);
   await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[character]);

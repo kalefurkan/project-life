@@ -251,7 +251,7 @@ function Applicants({company,items}:{company:Company;items:CompanyApplicant[]}) 
     <h3>Başvurular</h3>
     {items.length===0&&<p className="account-description">Bekleyen başvuru yok.</p>}
     {items.map(item=><div className="product-row" key={item.id}>
-      <div><strong>{item.name}</strong><small>{item.title} · {item.age} yaş · {money(item.wageMinor)} / vardiya</small></div>
+      <div><strong>{item.name}</strong><small>{item.title} · {item.age} yaş · yeterlilik {item.competence.toLocaleString('tr-TR')} · {money(item.wageMinor)} / vardiya</small></div>
       <div className="company-buttons">
         <button className="account-primary" disabled={busy} aria-label={`${item.name} adayını işe al`} onClick={()=>act({kind:'decide',applicationId:item.id,decision:'hire'})}>İşe al</button>
         <button className="account-secondary" disabled={busy} aria-label={`${item.name} adayını reddet`} onClick={()=>act({kind:'decide',applicationId:item.id,decision:'reject'})}>Reddet</button>
@@ -267,7 +267,7 @@ function StaffAssignment({company,item}:{company:Company;item:NonNullable<Compan
   useEffect(()=>{setDepartment(item.department);setRole(item.role);},[item.department,item.role]);
   return <section className="shift-task" aria-label={`${item.name} departman ve rol`}>
     <div className="product-row">
-      <div><strong>{item.name}</strong><small>{item.position} · {money(item.wageMinor)} / vardiya</small><small>{item.career.rank} · {item.career.xp} XP</small></div>
+      <div><strong>{item.name}</strong><small>{item.position} · {money(item.wageMinor)} / vardiya</small><small>{item.career.rank} · {item.career.xp} XP · yeterlilik {item.competence.toLocaleString('tr-TR')}</small></div>
       <button className="account-secondary" disabled={company.busy} aria-label={`${item.name} çalışanını işten çıkar`}
         onClick={()=>company.act({kind:'fire',staffId:item.id})}>İşten çıkar</button>
     </div>

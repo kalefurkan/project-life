@@ -1,3 +1,4 @@
+import {gainExperience,learnFromWork,lifeSkills,performance,type Performance} from './skills.ts';
 import {motivatedXp,unfitForWork,workEffects} from './needs.ts';
 import {workPermit} from './permit.ts';
 import {constructionAction,constructionStatus,hasOpenConstruction} from './construction.ts';
@@ -11,11 +12,11 @@ import {presenceBus} from './presence-bus.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,marketShelves,marketTasks,officeDocuments,officeTasks,rules,startNeeds} from '@life/game-config';
+import {bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,marketShelves,marketTasks,officeDocuments,taskSkill,officeTasks,rules,startNeeds} from '@life/game-config';
 import type {LifeAction,LifeState,MarketShift,MarketShiftHistory,MarketTask,OfficeTask} from '@life/shared';
 import {transaction} from './transaction.ts';
 
-type StateRow = Omit<LifeState,'activity'|'inventory'|'marketShift'|'marketHistory'|'courierDelivery'|'courierReceipt'|'barberService'|'barberReceipt'|'constructionJob'|'constructionReceipt'|'officeShift'|'officeReceipt'>;
+type StateRow = Omit<LifeState,'ranks'|'taskLevels'|'activity'|'inventory'|'marketShift'|'marketHistory'|'courierDelivery'|'courierReceipt'|'barberService'|'barberReceipt'|'constructionJob'|'constructionReceipt'|'officeShift'|'officeReceipt'>;
 type WorkAction = Extract<LifeAction,{kind:'start_work'|'place_stock'|'check_price'|'finish_work'}>;
 type OfficeCommand = Extract<LifeAction,{kind:'start_office'|'process_document'|'finish_office'}>;
 type ActionResult = {transferId:string|null} | {code:string};
@@ -115,7 +116,8 @@ export async function snapshot(client:PoolClient,id:string):Promise<LifeState> {
   const barber=await barberStatus(client,id);
   const construction=await constructionStatus(client,id);
   const office=await officeStatus(client,id);
-  return {...state,...courier,...barber,...construction,...office,inventory,activity:activity??null,marketShift:marketShift ? {
+  const learned=await lifeSkills(client,id);
+  return {...state,...learned,...courier,...barber,...construction,...office,inventory,activity:activity??null,marketShift:marketShift ? {
     id:marketShift.id,task:marketShift.task,readyAt:marketShift.readyAt,stock:marketShift.stock,placed:marketShift.placed,
     priceChoices:priceChoices(marketShift),
     priceCatalog:marketShift.referencePrices?.map((priceMinor,index)=>({sku:marketShift.stock[index],priceMinor})) ?? [],
@@ -195,7 +197,7 @@ function shuffleStock() {
   return stock;
 }
 
-async function workAction(client:PoolClient,id:string,state:StateRow,action:WorkAction):Promise<ActionResult> {
+async function workAction(client:PoolClient,id:string,state:StateRow,action:WorkAction,skill:Performance):Promise<ActionResult> {
   const shift=await activeShift(client,id);
   if(action.kind==='start_work') {
     if(shift) return {code:'WORK_ACTIVE'};
@@ -207,6 +209,7 @@ async function workAction(client:PoolClient,id:string,state:StateRow,action:Work
     const task=action.task ?? 'shelf_stock';
     const {seconds,cost,minXp}=marketTasks[task];
     if(state.marketXp<minXp) return {code:'WORK_RANK_REQUIRED'};
+    if(task==='price_check'&&skill.level(taskSkill.price_check.skill)<taskSkill.price_check.level) return {code:'SKILL_REQUIRED'};
     if(state.fullness<cost.fullness || state.hydration<cost.hydration || state.energy<cost.energy) return {code:'NEEDS_LOW'};
     const stock=shuffleStock();
     const referencePrices=task==='price_check'
@@ -215,7 +218,7 @@ async function workAction(client:PoolClient,id:string,state:StateRow,action:Work
     await client.query(
       `INSERT INTO market_shifts(character_id,started_at,ready_at,stock,task,reference_prices)
        SELECT $1,t,t+$2 * interval '1 second',$3,$4,$5 FROM (SELECT clock_timestamp() AS t) now`,
-      [id,seconds,stock,task,referencePrices]
+      [id,skill.seconds(seconds),stock,task,referencePrices]
     );
     return {transferId:null};
   }
@@ -235,7 +238,7 @@ async function workAction(client:PoolClient,id:string,state:StateRow,action:Work
     return {transferId:null};
   }
 
-  const {payMinor,cost}=marketTasks[shift.task], xp=motivatedXp(marketTasks[shift.task].xp,state.motivation);
+  const {cost}=marketTasks[shift.task], payMinor=skill.pay(marketTasks[shift.task].payMinor), xp=motivatedXp(marketTasks[shift.task].xp,state.motivation);
   if(shift.placed!==shift.stock.length) return {code:'STOCK_INCOMPLETE'};
   if(!shift.ready) return {code:'WORK_EARLY'};
   if(state.balanceMinor+state.bankBalanceMinor+payMinor>2_000_000_000) return {code:'WALLET_LIMIT'};
@@ -316,21 +319,32 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
       if(unfit) return {status:409,code:unfit};
       const misplaced=await locationGuard(client,id,action);
       if(misplaced) return {status:409,code:misplaced.code};
+      // Which job this action belongs to, if any.
+      const job=action.kind==='place_stock'||action.kind==='check_price'||action.kind==='start_work'||action.kind==='finish_work'?'market'
+        :action.kind==='accept_delivery'||action.kind==='finish_delivery'?'courier'
+        :action.kind==='accept_haircut'||'serviceId' in action?'barber'
+        :action.kind==='start_construction'||'jobId' in action?'construction'
+        :action.kind==='start_office'||action.kind==='process_document'||action.kind==='finish_office'?'office':null;
+      const skill=job?await performance(client,id,job):null;
       const change='sku' in action&&action.kind!=='place_stock'&&action.kind!=='check_price'
         ? await marketAction(client,id,state,action.kind,action.sku)
         : 'amountMinor' in action
           ? await bankAction(client,id,state,action.kind,action.amountMinor)
           : action.kind==='accept_delivery'||action.kind==='finish_delivery'
-            ? await courierAction(client,id,state,action satisfies DeliveryAction)
+            ? await courierAction(client,id,state,action satisfies DeliveryAction,skill!)
             : action.kind==='accept_haircut'||'serviceId' in action
-              ? await barberAction(client,id,state,action)
+              ? await barberAction(client,id,state,action,skill!)
               : action.kind==='start_construction'||'jobId' in action
-                ? await constructionAction(client,id,state,action)
+                ? await constructionAction(client,id,state,action,skill!)
                 : action.kind==='start_office'||action.kind==='process_document'||action.kind==='finish_office'
-                  ? await officeAction(client,id,state,action satisfies OfficeCommand)
-                  : await workAction(client,id,state,action);
+                  ? await officeAction(client,id,state,action satisfies OfficeCommand,skill!)
+                  : await workAction(client,id,state,action,skill!);
       if('code' in change) return {status:409,code:change.code};
-      if(change.transferId&&['finish_work','finish_delivery','finish_haircut','finish_office','place_material'].includes(kind)) await workEffects(client,id);
+      if(change.transferId&&['finish_work','finish_delivery','finish_haircut','finish_office','place_material'].includes(kind)) {
+        await workEffects(client,id);
+        await learnFromWork(client,id,job!,state.motivation);
+      }
+      if(kind==='deposit') await gainExperience(client,id,'deposit');
       await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[id]);
       await client.query(
         'INSERT INTO life_actions(character_id,request_id,kind,sku,amount_minor,transfer_id,shift_id,shelf,task,price_minor,delivery_id,destination_id,barber_service_id,barber_choice,construction_id,construction_material,office_shift_id,office_document,office_folder,office_task) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)',

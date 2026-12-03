@@ -1,12 +1,13 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,companyCareerProgress,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,gameDayIndex,needRules} from '@life/game-config';
+import {ageRequirements,companyCareerProgress,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,competence,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
 import type {CompanyAction,CompanyApplicant,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
 import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
+import {competenceOf,gainExperience,gainSkills,levelsOf,skillXp} from './skills.ts';
 import {transaction} from './transaction.ts';
 
 /** A refused request. It is thrown so the whole database transaction rolls back: nothing a refused request started survives. */
@@ -122,12 +123,21 @@ async function ownedListings(client:PoolClient,companyId:string) {
   return rows;
 }
 
+/** How suitable people are for a sector, read in one query. */
+async function competences(client:PoolClient,ids:string[],sector:string|undefined) {
+  const {rows}=ids.length?await client.query<{id:string;skill:string;xp:number}>(
+    'SELECT character_id AS id,skill,xp FROM character_skills WHERE character_id=ANY($1::uuid[])',[ids]):{rows:[]};
+  return new Map(ids.map(id=>[id,competence(sectorSkills[sector as keyof typeof sectorSkills]??{},
+    levelsOf(Object.fromEntries(rows.filter(row=>row.id===id).map(row=>[row.skill,row.xp]))))]));
+}
+
 async function pendingApplicants(client:PoolClient,companyId:string) {
-  const {rows}=await client.query<CompanyApplicant>(
-      `SELECT a.id,a.listing_id AS "listingId",l.title,ch.name,${ageOf('ch.')} AS age,l.wage_minor AS "wageMinor",a.created_at AS "createdAt"
-       FROM job_applications a JOIN job_listings l ON l.id=a.listing_id JOIN characters ch ON ch.id=a.character_id
+  const {rows}=await client.query<Omit<CompanyApplicant,'competence'>&{sector:string;characterId:string}>(
+      `SELECT c.sector,a.character_id AS "characterId",a.id,a.listing_id AS "listingId",l.title,ch.name,${ageOf('ch.')} AS age,l.wage_minor AS "wageMinor",a.created_at AS "createdAt"
+       FROM job_applications a JOIN job_listings l ON l.id=a.listing_id JOIN companies c ON c.id=l.company_id JOIN characters ch ON ch.id=a.character_id
        WHERE l.company_id=$1 AND a.status='pending' ORDER BY a.created_at LIMIT 50`,[companyId]);
-  return rows;
+  const points=await competences(client,rows.map(row=>row.characterId),rows[0]?.sector);
+  return rows.map(({sector:_sector,characterId,...row})=>({...row,competence:points.get(characterId)!}));
 }
 
 async function lockManagedCompany(client:PoolClient,characterId:string,department:'operations'|'hr') {
@@ -177,7 +187,7 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
     const funds=await money(client,company);
     const own=await ownedListings(client,company.id);
     const applicants=await pendingApplicants(client,company.id);
-    const {rows:staff}=await client.query<Omit<NonNullable<CompanyState['company']>['staff'][number],'career'>&{characterId:string;age:number}>(
+    const {rows:staff}=await client.query<Omit<NonNullable<CompanyState['company']>['staff'][number],'career'|'competence'>&{characterId:string;age:number}>(
       `SELECT ${ageOf('ch.')} AS age,s.id,s.character_id AS "characterId",ch.name,s.position,s.department,s.role,s.wage_minor AS "wageMinor",s.hired_at AS "hiredAt"
        FROM company_staff s JOIN characters ch ON ch.id=s.character_id WHERE s.company_id=$1 AND s.ended_at IS NULL ORDER BY s.hired_at`,[company.id]);
     const {rows:payroll}=await client.query<NonNullable<CompanyState['company']>['payroll'][number]>(
@@ -185,8 +195,9 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
        JOIN characters ch ON ch.id=p.character_id WHERE p.company_id=$1 ORDER BY p.day DESC,p.created_at DESC LIMIT 12`,[company.id]);
     const trade=await tradeState(client,company.id,gameDayIndex(now));
     const staffProgress=await completedCompanyShifts(client,staff.map(item=>item.characterId));
+    const points=await competences(client,staff.map(item=>item.characterId),company.sector);
     mine={trade,id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
-      listings:own,applicants,staff:staff.map(({characterId,age,...item})=>({...item,career:companyCareerProgress(staffProgress.get(characterId)??0,age,item.role)})),payroll};
+      listings:own,applicants,staff:staff.map(({characterId,age,...item})=>({...item,competence:points.get(characterId)!,career:companyCareerProgress(staffProgress.get(characterId)??0,age,item.role)})),payroll};
   }
   let management:CompanyManagement|null=null, secondManagement:CompanyManagement|null=null;
   if(employer&&employment&&employment.role!=='member'&&employment.department!=='general') {
@@ -232,7 +243,9 @@ async function workShift(client:PoolClient,characterId:string,body:Extract<Compa
   if(!staff) throw reject('NOT_EMPLOYED');
 
   const shift=await openShift(client,staff.id);
-  const seconds=companyShiftRules.secondsPerStep;
+  const weights=sectorSkills[company.sector as keyof typeof sectorSkills];
+  const skilled=Math.floor(await competenceOf(client,characterId,weights))-1;
+  const seconds=Math.round(companyShiftRules.secondsPerStep*(1-skilled*skillRules.timePerLevel)*100)/100;
   if(body.kind==='start_shift') {
     if(shift) throw reject('SHIFT_ACTIVE');
     const day=gameDayIndex(now);
@@ -262,6 +275,7 @@ async function workShift(client:PoolClient,characterId:string,body:Extract<Compa
   await settlePayroll(client,company);
   await lockState(client,characterId);
   await workEffects(client,characterId,needRules.companyShift);
+  await gainSkills(client,characterId,skillGains(weights,skillRules.companyShiftXp));
 
 }
 
@@ -314,7 +328,8 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
   const id=character.id;
   switch(body.kind) {
     case 'produce_goods': case 'sell_goods':
-      return tradeGoods(client,id,body.kind,now);
+      await tradeGoods(client,id,body.kind,now);
+      return gainExperience(client,id,body.kind==='produce_goods'?'produce':'sell');
     case 'start_shift': case 'work_shift':
       return workShift(client,id,body,now);
     case 'found': {
@@ -334,6 +349,7 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
       if(!rowCount) throw reject('NAME_TAKEN');
       await transfer(client,account,'wallet:'+id,capital,'company_capital');
       await client.query('UPDATE life_state SET balance_minor=balance_minor-$2 WHERE character_id=$1',[id,capital]);
+      await gainExperience(client,id,'found');
       return;
     }
     case 'fund': case 'withdraw': {
@@ -364,6 +380,7 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
       if(Number(open.count)>=companyRules.maxListings) throw reject('LISTING_LIMIT');
       await client.query('INSERT INTO job_listings(company_id,title,wage_minor,slots,min_age) VALUES ($1,$2,$3,$4,$5)',
         [company.id,title,body.wageMinor,body.slots,companyRules.adultSectors.includes(company.sector)?ageRequirements.adultWork:companyRules.listingMinAge]);
+      await gainExperience(client,id,'post_listing');
       return;
     }
     case 'close_listing': {
@@ -420,22 +437,27 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
         [company.id,application.characterId,application.listingId,application.title,application.wage,gameDayIndex(now)]);
       await client.query('UPDATE job_listings SET filled=filled+1,status=CASE WHEN filled+1>=slots THEN $2 ELSE status END WHERE id=$1',[application.listingId,'closed']);
       await client.query("UPDATE job_applications SET status='hired',decided_at=clock_timestamp() WHERE id=$1",[body.applicationId]);
+      await gainExperience(client,id,'decide');
       return;
     }
     case 'assign_staff': {
       const company=await lockCompany(client,'owner',id);
       if(!company) throw reject('COMPANY_REQUIRED');
       if(body.department==='general'&&body.role!=='member') throw reject('INVALID_COMPANY_ROLE');
-      const {rows:[person]}=await client.query<{age:number}>(
-        `SELECT ${ageOf('ch.')} AS age FROM company_staff s JOIN characters ch ON ch.id=s.character_id WHERE s.id=$1 AND s.company_id=$2 AND s.ended_at IS NULL`,
+      const {rows:[person]}=await client.query<{age:number;character:string;role:string;department:string}>(
+        `SELECT ${ageOf('ch.')} AS age,ch.id AS character,s.role,s.department FROM company_staff s JOIN characters ch ON ch.id=s.character_id WHERE s.id=$1 AND s.company_id=$2 AND s.ended_at IS NULL`,
         [body.staffId,company.id]);
       if(!person) throw reject('STAFF_MISSING');
       if(body.role==='lead'&&person.age<ageRequirements.adultWork) throw reject('STAFF_TOO_YOUNG');
       if(body.role==='director'&&person.age<ageRequirements.seniorManagement) throw reject('STAFF_TOO_YOUNG');
+      const needed=body.role==='director'?roleSkills.director:body.role==='lead'?roleSkills[body.department+'_lead']:{};
+      const level=levelsOf(await skillXp(client,person.character));
+      if(Object.entries(needed??{}).some(([skill,min])=>level(skill as SkillId)<min)) throw reject('STAFF_SKILL');
       const {rowCount}=await client.query(
         'UPDATE company_staff SET department=$3,role=$4 WHERE id=$1 AND company_id=$2 AND ended_at IS NULL',
         [body.staffId,company.id,body.department,body.role]);
       if(!rowCount) throw reject('STAFF_MISSING');
+      if(person.role!==body.role||person.department!==body.department) await gainExperience(client,id,'assign');
       return;
     }
     case 'fire': {

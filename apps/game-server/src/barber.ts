@@ -1,3 +1,4 @@
+import type {Performance} from './skills.ts';
 import {motivatedXp} from './needs.ts';
 import {hasOpenConstruction} from './construction.ts';
 import {hasOpenOffice} from './office.ts';
@@ -44,11 +45,11 @@ export async function barberStatus(client:PoolClient,character:string) {
 }
 
 export async function barberAction(client:PoolClient,character:string,
-  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:HaircutAction)
+  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:HaircutAction,skill:Performance)
   :Promise<{code:string}|{transferId:string|null}> {
   // The life_state lock serializes all profession actions for this character.
   const service=await activeHaircut(client,character);
-  const {seconds,payMinor,cost}=barberRules, xp=motivatedXp(barberRules.xp,state.motivation);
+  const {cost}=barberRules, seconds=skill.seconds(barberRules.seconds), payMinor=skill.pay(barberRules.payMinor), xp=motivatedXp(barberRules.xp,state.motivation);
   if(action.kind==='accept_haircut') {
     if(service) return {code:'BARBER_ACTIVE'};
     if(await hasOpenConstruction(client,character)) return {code:'CONSTRUCTION_ACTIVE'};

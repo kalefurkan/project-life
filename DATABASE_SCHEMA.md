@@ -30,3 +30,7 @@
 `018_character_foundations.sql`: `game_calendar`, `character_education`, `character_certificates`, `character_wardrobe`, `character_visits`, `character_quests`, `apprenticeships`, `pension_payments`; `characters.born_year` ve `retired_at`. Yaş `character_age()` ile hesaplanır.
 
 `019_needs.sql`: `life_state` içine sağlık, hijyen, mutluluk, sosyallik, stres, motivasyon ve çalışma serisi; `need_activities` süren ve biten faaliyetler.
+
+## 020_skills
+
+`character_skills` (beceri XP’si), `skill_source_days` (iş dışı kazançların oyun günü sınırı), `study_sessions` (süren ve biten çalışmalar), `character_careers` (unvan, iş sayısı, son terfi başvurusu). Eski meslek XP’si becerilere, ulaşılmış market ve ofis unvanları kariyer kaydına aktarılır.

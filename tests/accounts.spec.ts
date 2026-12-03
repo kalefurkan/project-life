@@ -106,6 +106,14 @@ test('register, choose a character, and return after logout',async({page},info)=
   }
   await expect(finish).toBeEnabled({timeout:12000});
   await finish.click();
+  // A new title is asked for: the first one is certain once experience and competence are there.
+  await dialog.getByRole('button',{name:'Kapat'}).click();
+  await page.getByRole('button',{name:'Beceriler',exact:true}).click();
+  await dialog.getByRole('button',{name:'Market terfisine başvur'}).click();
+  await expect(dialog.getByText('Market · Market görevlisi',{exact:true})).toBeVisible();
+  await dialog.getByRole('button',{name:'Kapat'}).click();
+  await page.getByRole('button',{name:'Alışveriş'}).click();
+  await dialog.getByRole('button',{name:'Market görevleri'}).click();
   await expect(dialog.getByText('Market görevlisi',{exact:true})).toBeVisible();
   await expect(priceTask).toBeEnabled();
   await page.screenshot({path:info.outputPath('market-career.png')});
@@ -128,11 +136,12 @@ test('register, choose a character, and return after logout',async({page},info)=
   await expect(finish).toBeEnabled({timeout:12000});
   await finish.click();
   await expect(dialog.getByLabel('Market deneyimi')).toHaveText('35 XP');
-  await expect(dialog.getByText('₺ 20 · +15 XP',{exact:true})).toBeVisible();
+  await dialog.getByText('Son vardiyalar',{exact:true}).click();
+  await expect(dialog.getByText('₺ 21,6 · +15 XP',{exact:true})).toBeVisible();
   await dialog.getByRole('button',{name:'Kapat'}).click();
 
   await page.reload();
-  await expect(page.getByLabel('252 oyun parası')).toBeVisible();
+  await expect(page.getByLabel('253,6 oyun parası')).toBeVisible();
   await expect(page.getByRole('meter',{name:'Su',exact:true})).toHaveAttribute('value',/^(70|69)$/);
   await expect(page.getByRole('meter',{name:'Enerji',exact:true})).toHaveAttribute('value',/^(74|73)$/);
   await page.getByRole('button',{name:'Bankayı aç'}).click();

@@ -288,3 +288,10 @@ summary{cursor:pointer;font-weight:700}
 
 .replaced{z-index:60}.replaced span{font-weight:500;color:var(--muted)}
 .replaced-button{border:0;border-radius:14px;padding:13px 26px;background:var(--accent);color:var(--ink);font:inherit;cursor:pointer}
+
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.skill{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden;text-align:left;min-height:46px;padding:9px 12px 12px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--raised);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.skill[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.skill b{color:var(--accent);font-size:15px}
+.skill i{position:absolute;left:0;bottom:0;height:4px;background:var(--accent)}
+.skills-panel .shift-task{display:grid;gap:6px}.skills-panel .product-row small{display:block}

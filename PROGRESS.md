@@ -345,3 +345,14 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - **Sıradaki:** §8, yalnızca kullanıcı onayıyla.
 
 - **Aynı karakter iki pencerede:** pencereler birbirinin bağlantısını koparıyor, karakter geri atılıyordu. Artık yeni pencere devralır, eskisi durur ve "Burada oyna" düğmesi gösterir. Karakter oda hazır olana kadar (en çok 4 sn) bekler. `rooms.spec.ts` içinde testi var.
+
+## §8 — Karakter becerileri
+
+- Yirmi beceri, 1–10 seviye (`game-config`). Veriler sunucuda (`020_skills.sql`).
+- **Gelişme:** eğitim (odada çalışma, 3. seviyeye kadar; çıraklık belgesi), çalışma (beş meslek ve şirket vardiyası), görev ödülleri, deneyim (spor, buluşma, sohbet, banka, şirket yönetimi). İş dışı kazançlar oyun günü başına sınırlıdır.
+- **Yeterlilik:** mesleğin becerilerinin ağırlıklı seviyesi. Fiyat kontrolü Ticaret 2, kayıt arşivi Bilgisayar 2, şirket sorumluluğu ve direktörlük ilgili becerileri ister.
+- **Performans:** yeterliliğin her tam seviyesi kazanca %3 ekler, süreyi %4 kısaltır. Şirket vardiyası da kısalır.
+- **Terfi:** beş meslekte üçer unvan. Başvuru olasılığı yeterliliğe bağlıdır; ilk terfi koşullar sağlanınca kesindir. Ret sonrası üç iş gerekir. Her unvan kazanca %5 ekler.
+- **Tek beceri avantajı yok:** hiçbir beceri beş meslekten ikiden fazlasında, beş sektörden ikiden fazlasında yer almaz; tek başına payı en çok %60. Testle denetlenir.
+- Hukuk, siyasi, askerî ve sağlık bilgisi çalışarak gelişir; meslekleri ilgili başlıklarda açılır.
+- Şirket sahibi adayların ve çalışanların yeterliliğini görür. Ücret sözleşmeyle sabit olduğundan performans şirkette süreyi etkiler.

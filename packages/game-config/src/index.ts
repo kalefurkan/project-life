@@ -94,11 +94,6 @@ export const marketTasks = {
   shelf_stock:{name:'Raf düzenleme',minXp:0,seconds:6,payMinor:1500,xp:10,cost:{fullness:6,hydration:8,energy:3}},
   price_check:{name:'Fiyat etiketi kontrolü',minXp:20,seconds:6,payMinor:2000,xp:15,cost:{fullness:5,hydration:6,energy:4}},
 };
-export const marketRanks = [
-  {name:'Market çırağı',minXp:0},
-  {name:'Market görevlisi',minXp:marketTasks.price_check.minXp},
-  {name:'Kıdemli market görevlisi',minXp:60},
-];
 
 export const marketShelves = [
   {id:'drinks',name:'İçecek rafı',sku:'water'},
@@ -139,7 +134,6 @@ export const officeDocuments = [
   {id:'leave',name:'İzin formu',folder:'personnel',folderName:'Personel'},
   {id:'training',name:'Eğitim kaydı',folder:'personnel',folderName:'Personel'},
 ] as const;
-export const officeRanks=[{name:'Ofis stajyeri',minXp:0},{name:'Ofis çalışanı',minXp:12},{name:'Kıdemli ofis çalışanı',minXp:48}] as const;
 export const officeRules={}
 
 /** Server-side movement validation. The budget is a leaky bucket measured in world units. */
@@ -288,3 +282,97 @@ export const needRules={
   chat:{social:3,cooldownSeconds:60},
   company:{radius:8,perPlayer:3,max:3},
 };
+
+/** The twenty skills. Everyone starts each of them at level 1. */
+export const skills={
+  strength:{name:'Fiziksel güç',group:'Beden'},stamina:{name:'Dayanıklılık',group:'Beden'},
+  intelligence:{name:'Zekâ',group:'Zihin'},creativity:{name:'Yaratıcılık',group:'Zihin'},problem:{name:'Problem çözme',group:'Zihin'},
+  communication:{name:'İletişim',group:'İnsan'},persuasion:{name:'İkna kabiliyeti',group:'İnsan'},
+  leadership:{name:'Liderlik',group:'İnsan'},management:{name:'Yönetim',group:'İnsan'},
+  finance:{name:'Finans',group:'İş'},trade:{name:'Ticaret',group:'İş'},
+  technical:{name:'Teknik bilgi',group:'Uygulama'},handcraft:{name:'El becerisi',group:'Uygulama'},computer:{name:'Bilgisayar kullanımı',group:'Uygulama'},
+  driving:{name:'Araç kullanımı',group:'Uygulama'},building:{name:'İnşaat bilgisi',group:'Uygulama'},
+  law:{name:'Hukuk bilgisi',group:'Uzmanlık'},politics:{name:'Siyasi bilgi',group:'Uzmanlık'},
+  military:{name:'Askerî bilgi',group:'Uzmanlık'},medicine:{name:'Sağlık bilgisi',group:'Uzmanlık'},
+} as const;
+export type SkillId=keyof typeof skills;
+export const skillGroups=['Beden','Zihin','İnsan','İş','Uygulama','Uzmanlık'] as const;
+export const maxSkillLevel=10;
+/** Experience a level starts at: 0, 12, 36, 72, 120 … 540. */
+export const skillLevelXp=(level:number)=>6*(level-1)*level;
+export function skillLevel(xp:number) {
+  let level=1;
+  while(level<maxSkillLevel&&xp>=skillLevelXp(level+1)) level++;
+  return level;
+}
+
+export type SkillWeights=Partial<Record<SkillId,number>>;
+/** How much each skill counts in a job (shares of 1). No skill appears in every job, and none decides a job alone. */
+export const tradeSkills:Record<Trade,SkillWeights>={
+  market:{trade:.5,communication:.3,finance:.2},
+  barber:{handcraft:.5,creativity:.3,persuasion:.2},
+  office:{computer:.5,problem:.3,intelligence:.2},
+  courier:{driving:.6,stamina:.4},
+  construction:{building:.5,strength:.3,stamina:.2},
+};
+export const sectorSkills:Record<keyof typeof companyRules.sectors,SkillWeights>={
+  retail:{trade:.5,persuasion:.3,finance:.2},
+  services:{communication:.5,problem:.3,creativity:.2},
+  construction:{building:.5,strength:.3,technical:.2},
+  logistics:{driving:.5,management:.3,stamina:.2},
+  technology:{technical:.5,computer:.3,intelligence:.2},
+};
+/** Weighted level of the skills one job uses: the professional competence, from 1 to 10. */
+export const competence=(weights:SkillWeights,levelOf:(skill:SkillId)=>number)=>
+  Math.round((Object.entries(weights) as [SkillId,number][]).reduce((sum,[skill,share])=>sum+share*levelOf(skill),0)*10)/10;
+/** The main skill of a job gains `amount`, its helpers a share of it. */
+export const skillGains=(weights:SkillWeights,amount:number):SkillWeights=>{
+  const top=Math.max(...Object.values(weights));
+  return Object.fromEntries(Object.entries(weights).map(([skill,share])=>[skill,Math.max(1,Math.round(amount*share/top))]));
+};
+
+export const skillRules={
+  workXp:12,companyShiftXp:12,apprenticeshipXp:24,
+  /** Extra pay and less time per whole level of competence above the first, plus extra pay per title. */
+  payPerLevel:.03,payPerRank:.05,timePerLevel:.04,
+  study:{seconds:15,energy:8,xp:8,maxLevel:3},     // deeper knowledge needs a school (§9) or real work
+  /** Gains outside work. `perDay` is how many times one game day counts. */
+  experience:{
+    sport:{gains:{strength:5,stamina:5},perDay:4},
+    social:{gains:{communication:4},perDay:4},
+    chat:{gains:{communication:2,persuasion:1},perDay:4},
+    deposit:{gains:{finance:4},perDay:1},
+    found:{gains:{leadership:12,management:12},perDay:1},
+    produce:{gains:{management:4,technical:2},perDay:3},
+    sell:{gains:{trade:4,persuasion:2},perDay:3},
+    decide:{gains:{leadership:5,communication:2},perDay:3},
+    post_listing:{gains:{persuasion:4},perDay:2},
+    assign:{gains:{leadership:4,management:2},perDay:2},
+  } as Record<string,{gains:SkillWeights;perDay:number}>,
+  quests:{settle:{problem:6},explore:{communication:6},shop:{trade:6},refresh:{medicine:6},save:{finance:6},work:{stamina:6}} as Record<string,SkillWeights>,
+};
+/** Skill needed for harder tasks, on top of the job's own experience. */
+export const taskSkill={
+  price_check:{skill:'trade',level:2},
+  file_records:{skill:'computer',level:2},
+} as const;
+/** Company posts need the right people skills. */
+export const roleSkills={
+  operations_lead:{management:2},hr_lead:{communication:2},director:{leadership:3,management:3},
+} as Record<string,SkillWeights>;
+
+/**
+ * Job titles. Reaching a title needs the job's experience and enough competence; the review then succeeds with `base`
+ * percent plus `perPoint` for every point of competence above the minimum. A refused review can be repeated after more work.
+ */
+export const promotionRules={perPoint:25,tasksBetween:3,
+  titles:{
+    market:[{name:'Market çırağı',minXp:0,competence:0,base:0},{name:'Market görevlisi',minXp:20,competence:1.5,base:100},{name:'Kıdemli market görevlisi',minXp:60,competence:2.5,base:50}],
+    barber:[{name:'Berber çırağı',minXp:0,competence:0,base:0},{name:'Berber',minXp:28,competence:1.5,base:100},{name:'Usta berber',minXp:84,competence:2.5,base:50}],
+    office:[{name:'Ofis stajyeri',minXp:0,competence:0,base:0},{name:'Ofis çalışanı',minXp:12,competence:1.5,base:100},{name:'Kıdemli ofis çalışanı',minXp:48,competence:2.5,base:50}],
+    courier:[{name:'Kurye adayı',minXp:0,competence:0,base:0},{name:'Kurye',minXp:24,competence:1.5,base:100},{name:'Kıdemli kurye',minXp:72,competence:2.5,base:50}],
+    construction:[{name:'Şantiye işçisi',minXp:0,competence:0,base:0},{name:'İnşaat ustası',minXp:36,competence:1.5,base:100},{name:'Ustabaşı',minXp:108,competence:2.5,base:50}],
+  } as Record<Trade,{name:string;minXp:number;competence:number;base:number}[]>,
+};
+export const promotionChance=(title:{competence:number;base:number},points:number)=>
+  points<title.competence?0:Math.min(100,Math.round(title.base+promotionRules.perPoint*(points-title.competence)));

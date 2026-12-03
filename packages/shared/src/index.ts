@@ -78,6 +78,9 @@ export type LifeState = {
   activity:{id:string;kind:ActivityKind;readyAt:string}|null;
   hydration: number;
   energy: number;
+  ranks:Record<TradeName,number>;
+  /** Level of the skills that open harder tasks. */
+  taskLevels:{trade:number;computer:number};
   revision: number;
   inventory: {sku:string; quantity:number}[];
 };
@@ -109,7 +112,7 @@ export type CompanyListing = {id:string; companyId:string; companyName:string; t
 export type CompanyDepartment='general'|'operations'|'hr';
 export type CompanyRole='member'|'lead'|'director';
 export type CompanyAssignment={department:CompanyDepartment;role:CompanyRole};
-export type CompanyApplicant={id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string};
+export type CompanyApplicant={id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string; competence:number};
 export type CompanyTrade={stock:number; demandRemaining:number};
 export type CompanyOwnedListing={id:string; title:string; wageMinor:number; slots:number; filled:number; status:'open'|'closed'};
 export type CompanyManagement=
@@ -134,7 +137,7 @@ export type CompanyState = {
     arrearsMinor:number; dailyPayrollMinor:number; reserveMinor:number; withdrawableMinor:number;
     listings:CompanyOwnedListing[];
     applicants:CompanyApplicant[];
-    staff:(CompanyAssignment&{career:CompanyCareer;id:string; name:string; position:string; wageMinor:number; hiredAt:string})[];
+    staff:(CompanyAssignment&{career:CompanyCareer;competence:number;id:string; name:string; position:string; wageMinor:number; hiredAt:string})[];
     payroll:{id:string; name:string; day:number; amountMinor:number; status:'paid'|'unpaid'}[];
   };
 };
@@ -156,3 +159,11 @@ export type CompanyAction = CompanyCommand & {requestId:string};
 
 export type CityChatChannel='general'|'nearby';
 export type CityChatMessage={id:number;channel:CityChatChannel;name:string;text:string};
+
+export type TradeName='market'|'barber'|'office'|'courier'|'construction';
+export type SkillState={
+  skills:Record<string,number>;                 // experience per skill; missing means none
+  study:{id:string;skill:string;readyAt:string}|null;
+  careers:Record<TradeName,{rank:number;xp:number;competence:number;chance:number;tasksToWait:number;lastResult:'promoted'|'refused'|null}>;
+};
+export type SkillCommand={kind:'start_study';skill:string}|{kind:'finish_study'|'cancel_study';id:string}|{kind:'promote';trade:TradeName};

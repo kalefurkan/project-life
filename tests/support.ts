@@ -61,3 +61,10 @@ export async function credit(headers:{cookie:string},amountMinor:number) {
   await db.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[id,amountMinor]);
   await db.query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) VALUES ($1,'treasury',$2,'starting_grant')",['wallet:'+id,amountMinor]);
 }
+
+/** Test fixture only: gives a character the experience of a skill. */
+export async function teach(headers:{cookie:string},xp:Record<string,number>) {
+  for(const [skill,value] of Object.entries(xp)) await testDb().query(
+    `INSERT INTO character_skills(character_id,skill,xp) SELECT c.id,$2,$3 FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1
+     ON CONFLICT (character_id,skill) DO UPDATE SET xp=$3`,[tokenHash(headers.cookie.split('=')[1]),skill,value]);
+}

@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 import {companyRules} from '../packages/game-config/src/index';
-import {credit,grow} from './support';
+import {credit,grow,teach} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -89,7 +89,11 @@ test('an owner founds a company and hires an applicant through the panels',async
     await assignment.getByLabel('Rol').selectOption('lead');
     await assignment.getByRole('button',{name:'Görevi kaydet'}).click();
     await expect(dialog.getByRole('alert')).toContainText('en az 18');
-    await grow({cookie:(await applicant.context().cookies()).filter(item=>item.name==='life_session').map(item=>`life_session=${item.value}`)[0]},2);
+    const worker={cookie:(await applicant.context().cookies()).filter(item=>item.name==='life_session').map(item=>`life_session=${item.value}`)[0]};
+    await grow(worker,2);
+    await assignment.getByRole('button',{name:'Görevi kaydet'}).click();
+    await expect(dialog.getByRole('alert')).toContainText('becerileri');
+    await teach(worker,{management:12});
     await assignment.getByRole('button',{name:'Görevi kaydet'}).click();
     await expect(assignment.getByRole('button',{name:'Görevi kaydet'})).toBeDisabled();
 

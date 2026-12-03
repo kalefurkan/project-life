@@ -1,3 +1,4 @@
+import type {Performance} from './skills.ts';
 import {motivatedXp} from './needs.ts';
 import type {PoolClient} from 'pg';
 import {constructionMaterials,constructionRules} from '@life/game-config';
@@ -35,10 +36,10 @@ export async function constructionStatus(client:PoolClient,id:string) {
 }
 
 export async function constructionAction(client:PoolClient,id:string,
-  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:ConstructionAction)
+  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:ConstructionAction,skill:Performance)
   :Promise<{code:string}|{transferId:string|null}> {
   const job=await activeJob(client,id);
-  const {carrySeconds,payMinor,cost}=constructionRules, xp=motivatedXp(constructionRules.xp,state.motivation);
+  const {cost}=constructionRules, carrySeconds=skill.seconds(constructionRules.carrySeconds), payMinor=skill.pay(constructionRules.payMinor), xp=motivatedXp(constructionRules.xp,state.motivation);
   if(action.kind==='start_construction') {
     if(job) return {code:'CONSTRUCTION_ACTIVE'};
     const {rows:[busy]}=await client.query<{market:boolean;courier:boolean;barber:boolean}>(

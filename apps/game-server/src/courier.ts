@@ -1,3 +1,4 @@
+import type {Performance} from './skills.ts';
 import {motivatedXp} from './needs.ts';
 import {hasOpenConstruction} from './construction.ts';
 import type {PoolClient} from 'pg';
@@ -37,11 +38,11 @@ export async function courierStatus(client:PoolClient,character:string) {
 }
 
 export async function courierAction(client:PoolClient,character:string,
-  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:DeliveryAction)
+  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:DeliveryAction,skill:Performance)
   :Promise<{code:string}|{transferId:string|null}> {
   // The caller holds the character's life_state lock for this whole operation.
   const active=await activeDelivery(client,character);
-  const {seconds,payMinor,cost}=courierRules, xp=motivatedXp(courierRules.xp,state.motivation);
+  const {cost}=courierRules, seconds=skill.seconds(courierRules.seconds), payMinor=skill.pay(courierRules.payMinor), xp=motivatedXp(courierRules.xp,state.motivation);
   if(action.kind==='accept_delivery') {
     if(active) return {code:'DELIVERY_ACTIVE'};
     if(await hasOpenConstruction(client,character)) return {code:'CONSTRUCTION_ACTIVE'};

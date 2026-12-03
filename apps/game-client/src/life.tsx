@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {bankRules,barberRules,barberStyles,barberTools,constructionMaterials,constructionRules,courierRules,marketProducts,marketRanks,marketShelves,marketTasks,officeDocuments,officeRanks,officeTasks} from '@life/game-config';
+import {bankRules,barberRules,barberStyles,barberTools,constructionMaterials,constructionRules,courierRules,marketProducts,marketShelves,marketTasks,officeDocuments,officeTasks,promotionRules,taskSkill} from '@life/game-config';
 import {courierDestinations} from '@life/world-system';
 import type {ActivityCommand,LifeAction,LifeCommand,LifeState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
@@ -175,15 +175,14 @@ function WorkForm({life,state}:{life:LifeControls;state:LifeState}) {
   const seconds=readyAt?Math.max(0,Math.ceil((Date.parse(readyAt)-now)/1000)):0;
   const blocked=life.busy||Boolean(life.pending);
   const nextSku=shift?.stock[shift.placed];
-  const rank=[...marketRanks].reverse().find(entry=>state.marketXp>=entry.minXp) ?? marketRanks[0];
-  const nextRank=marketRanks.find(entry=>entry.minXp>state.marketXp);
+  const rank=promotionRules.titles.market[state.ranks.market], nextRank=promotionRules.titles.market[state.ranks.market+1];
   const priceCheck=shift?.task==='price_check';
   const priceUnlock=marketTasks.price_check.minXp;
-  const canCheckPrices=state.marketXp>=priceUnlock;
+  const canCheckPrices=state.marketXp>=priceUnlock&&state.taskLevels.trade>=taskSkill.price_check.level;
 
   return <div className="work-form">
     <div className="shift-summary">
-      <div><strong>{rank.name}</strong><small>{nextRank?`${nextRank.name} için ${nextRank.minXp-state.marketXp} XP kaldı`:'Market kariyerinin en yüksek rütbesi'}</small></div>
+      <div><strong>{rank.name}</strong><small>{nextRank?`Sıradaki unvan: ${nextRank.name} · Beceriler ekranından başvur`:'Market kariyerinin en yüksek rütbesi'}</small></div>
       <span aria-label="Market deneyimi">{state.marketXp} XP</span>
     </div>
     {!shift?<>
@@ -196,7 +195,7 @@ function WorkForm({life,state}:{life:LifeControls;state:LifeState}) {
         </div>
         <div className="shift-task">
           <strong>{marketTasks.price_check.name}</strong>
-          <small>{canCheckPrices?`Etiketleri katalogla karşılaştır. ₺ ${formatBalance(marketTasks.price_check.payMinor)} · +${marketTasks.price_check.xp} XP`:`Market görevlisi rütbesi gerekir · ${priceUnlock} XP`}</small>
+          <small>{canCheckPrices?`Etiketleri katalogla karşılaştır. ₺ ${formatBalance(marketTasks.price_check.payMinor)} · +${marketTasks.price_check.xp} XP`:`${priceUnlock} XP ve Ticaret seviye ${taskSkill.price_check.level} gerekir`}</small>
           <button className="account-secondary" disabled={blocked||!canCheckPrices} onClick={()=>life.act({kind:'start_work',task:'price_check'})}>Fiyat kontrolüne başla</button>
         </div>
       </div>
@@ -408,8 +407,7 @@ function OfficePanel({life,state}:{life:LifeControls;state:LifeState}) {
   const shift=state.officeShift;
   const receipt=state.officeReceipt;
   const blocked=life.busy||Boolean(life.pending);
-  const rank=[...officeRanks].reverse().find(entry=>state.officeXp>=entry.minXp)??officeRanks[0];
-  const nextRank=officeRanks.find(entry=>entry.minXp>state.officeXp);
+  const rank=promotionRules.titles.office[state.ranks.office], nextRank=promotionRules.titles.office[state.ranks.office+1];
   const task=shift?officeTasks[shift.task]:null;
   const [now,setNow]=useState(Date.now);
   useEffect(()=>{
@@ -422,7 +420,7 @@ function OfficePanel({life,state}:{life:LifeControls;state:LifeState}) {
   const otherWork=Boolean(state.marketShift||state.courierDelivery||state.barberService||state.constructionJob);
   return <div className="office-panel">
     <div className="shift-summary">
-      <div><strong>{rank.name}</strong><small>{nextRank?`${nextRank.name} için ${nextRank.minXp-state.officeXp} XP kaldı`:'Ofis kariyerinin en yüksek rütbesi'}</small></div>
+      <div><strong>{rank.name}</strong><small>{nextRank?`Sıradaki unvan: ${nextRank.name} · Beceriler ekranından başvur`:'Ofis kariyerinin en yüksek rütbesi'}</small></div>
       <span aria-label="Ofis deneyimi">{state.officeXp} XP</span>
     </div>
     {shift&&task? <>
@@ -445,11 +443,11 @@ function OfficePanel({life,state}:{life:LifeControls;state:LifeState}) {
       {receipt&&<p role="status" className="courier-receipt">Son vardiya: {officeTasks[receipt.task].name} · ₺ {formatBalance(receipt.payMinor)} · +{receipt.xp} XP</p>}
       <div className="shift-task-list">
         {(Object.entries(officeTasks) as [keyof typeof officeTasks,(typeof officeTasks)[keyof typeof officeTasks]][]).map(([id,entry])=>{
-          const locked='minXp' in entry&&state.officeXp<entry.minXp;
+          const locked='minXp' in entry&&(state.officeXp<entry.minXp||state.taskLevels.computer<taskSkill.file_records.level);
           return <div className="shift-task" key={id}>
             <strong>{entry.name}</strong><small>{entry.description} ₺ {formatBalance(entry.payMinor)} · +{entry.xp} XP</small>
             <button className={locked?'account-secondary':'account-primary'} disabled={blocked||otherWork||locked}
-              onClick={()=>life.act({kind:'start_office',task:id})}>{locked?`Kıdemli ofis çalışanı gerekir · ${entry.minXp} XP`:'Vardiyaya başla'}</button>
+              onClick={()=>life.act({kind:'start_office',task:id})}>{locked?`${entry.minXp} XP ve Bilgisayar seviye ${taskSkill.file_records.level} gerekir`:'Vardiyaya başla'}</button>
           </div>;
         })}
       </div>

@@ -1,6 +1,7 @@
+import type {Performance} from './skills.ts';
 import {motivatedXp} from './needs.ts';
 import type {PoolClient} from 'pg';
-import {officeDocuments,officeTasks} from '@life/game-config';
+import {officeTasks,taskSkill} from '@life/game-config';
 import type {LifeAction,LifeState,OfficeReceipt,OfficeShift} from '@life/shared';
 import {transfer} from './ledger.ts';
 
@@ -28,7 +29,7 @@ export async function officeStatus(client:PoolClient,character:string) {
   return {officeShift:shift?{id:shift.id,task:shift.task,documents:shift.documents,completed:shift.completed,readyAt:shift.readyAt}:null,officeReceipt:rows[0]??null};
 }
 export async function officeAction(client:PoolClient,character:string,
-  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'|'officeXp'>,action:OfficeAction)
+  state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'|'officeXp'>,action:OfficeAction,skill:Performance)
   :Promise<{code:string}|{transferId:string|null}> {
   const shift=await activeShift(client,character);
   if(action.kind==='start_office') {
@@ -43,13 +44,14 @@ export async function officeAction(client:PoolClient,character:string,
     const task=action.task??'sort_mail';
     const spec=officeTasks[task];
     if('minXp' in spec && state.officeXp<spec.minXp) return {code:'OFFICE_RANK_REQUIRED'};
+    if(task==='file_records'&&skill.level(taskSkill.file_records.skill)<taskSkill.file_records.level) return {code:'SKILL_REQUIRED'};
     if(state.fullness<spec.cost.fullness||state.hydration<spec.cost.hydration||state.energy<spec.cost.energy) return {code:'NEEDS_LOW'};
     const documents=[...spec.documents];
     for(let i=documents.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[documents[i],documents[j]]=[documents[j],documents[i]];}
     await client.query(
       `INSERT INTO office_shifts(character_id,task,documents,started_at,ready_at)
        SELECT $1,$2,$3,t,t+$4 * interval '1 second' FROM (SELECT clock_timestamp() t) stamp`,
-      [character,task,documents,spec.seconds]
+      [character,task,documents,skill.seconds(spec.seconds)]
     );
     return {transferId:null};
   }
@@ -64,13 +66,14 @@ export async function officeAction(client:PoolClient,character:string,
   }
   if(shift.completed!==shift.documents.length) return {code:'OFFICE_INCOMPLETE'};
   if(!shift.ready) return {code:'OFFICE_EARLY'};
-  if(state.balanceMinor+state.bankBalanceMinor+spec.payMinor>2_000_000_000) return {code:'WALLET_LIMIT'};
+  const payMinor=skill.pay(spec.payMinor);
+  if(state.balanceMinor+state.bankBalanceMinor+payMinor>2_000_000_000) return {code:'WALLET_LIMIT'};
   const xp=motivatedXp(spec.xp,state.motivation);
-  const transferId=await transfer(client,'wallet:'+character,'treasury',spec.payMinor,'office_work');
+  const transferId=await transfer(client,'wallet:'+character,'treasury',payMinor,'office_work');
   await client.query(
     `UPDATE life_state SET balance_minor=balance_minor+$2,office_xp=office_xp+$3,
      fullness=greatest(0,fullness-$4),hydration=greatest(0,hydration-$5),energy=greatest(0,energy-$6) WHERE character_id=$1`,
-    [character,spec.payMinor,xp,spec.cost.fullness,spec.cost.hydration,spec.cost.energy]
+    [character,payMinor,xp,spec.cost.fullness,spec.cost.hydration,spec.cost.energy]
   );
   await client.query('UPDATE office_shifts SET completed_at=clock_timestamp(),xp_awarded=$2,transfer_id=$3 WHERE id=$1',[shift.id,xp,transferId]);
   return {transferId};

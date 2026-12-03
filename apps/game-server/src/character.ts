@@ -1,11 +1,12 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,apprenticeshipRules,clothing,jobMinAge,pensionRules,starterClothing,starterQuests} from '@life/game-config';
+import {ageRequirements,apprenticeshipRules,clothing,jobMinAge,pensionRules,skillGains,skillRules,starterClothing,starterQuests,tradeSkills} from '@life/game-config';
 import type {CharacterCommand,CharacterProgress,GameCalendar} from '@life/shared';
 import {ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
 import {presenceBus} from './presence-bus.ts';
+import {gainSkills} from './skills.ts';
 import {transaction} from './transaction.ts';
 
 type Trade = keyof typeof apprenticeshipRules.trades;
@@ -104,6 +105,7 @@ async function perform(client:PoolClient,id:string,body:CharacterCommand) {
       if(!quest.done) throw new Refused('QUEST_OPEN');
       const transferId=await pay(client,id,starterQuests.find(entry=>entry.id===quest.id)!.rewardMinor,'starter_quest');
       await client.query('INSERT INTO character_quests(character_id,quest_id,transfer_id) VALUES ($1,$2,$3)',[id,quest.id,transferId]);
+      await gainSkills(client,id,skillRules.quests[quest.id]??{});
       return;
     }
     case 'start_apprenticeship':
@@ -120,6 +122,7 @@ async function perform(client:PoolClient,id:string,body:CharacterCommand) {
       const transferId=await pay(client,id,apprenticeshipRules.rewardMinor,'apprenticeship');
       await client.query('UPDATE apprenticeships SET completed_at=clock_timestamp(),transfer_id=$2 WHERE character_id=$1',[id,transferId]);
       await client.query('INSERT INTO character_certificates(character_id,certificate) VALUES ($1,$2)',[id,'apprentice_'+training.trade]);
+      await gainSkills(client,id,skillGains(tradeSkills[training.trade],skillRules.apprenticeshipXp));
       return;
     }
     case 'retire': {

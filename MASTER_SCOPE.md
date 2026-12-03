@@ -13,7 +13,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 5 | Ana oyun döngüsü | Kısmi | Eğitim, mülk, toplum ve kamuyu karakter döngüsüne bağla. |
 | 6 | Karakter ve yaş | Var | Bütün satırlar uygulandı. Siyasi katılımın yaş eşiği (18) tanımlı ve profilde görünür, §21–22 geldiğinde oradan denetlenecek. Nesil devamı prompt gereği sonraki aşama. |
 | 7 | İhtiyaçlar | Var | Dokuz ihtiyaç, yedi örnek etki, zaman ve çevrimdışı kuralları uygulandı. Spor salonu, kafe gibi yeni mekânlar §31 ve §33 ile genişler. |
-| 8 | Beceriler | Kısmi | Meslek XP’sinin ötesinde ortak beceri modeli. |
+| 8 | Beceriler | Var | Yirmi beceri; eğitim, çalışma, görev ve deneyimle gelişir; yeterlilik, performans ve terfi olasılığını etkiler. Hukuk, siyaset, askerlik ve sağlık mesleklerini açan başlıklar kendi ağırlıklarını ekler; okul eğitimi §9. |
 | 9 | Eğitim | Açık | Eğitim yolları, yeterlilik ve iş erişimi. |
 | 10 | Meslekler | Kısmi | İlk beş mesleğin kapsam denetimi ve diğer meslek grupları. |
 | 11 | Çalışma ve vardiya | Kısmi | Şirket vardiyasının yanında mesleğe özgü eksik kurallar. |
