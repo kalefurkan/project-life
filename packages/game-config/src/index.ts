@@ -40,9 +40,11 @@ export const characterChoices = {
   eyes: {label:'Göz rengi', options:['Kahverengi','Yeşil','Mavi','Ela','Gri']},
   beard: {label:'Sakal', options:['Yok','Kirli sakal','Bıyık','Sakal']},
   glasses: {label:'Gözlük', options:['Yok','İnce','Güneş']},
+  hat: {label:'Şapka', options:['Yok','Bere','Kasket','Hasır şapka','Fötr']},
+  bag: {label:'Çanta', options:['Yok','Sırt çantası','Omuz çantası']},
+  accessory: {label:'Aksesuar', options:['Yok','Atkı','Kulaklık','Kolye','Papyon']},
   height: {label:'Boy', options:['Orta','Kısa','Uzun']},
   build: {label:'Vücut', options:['Orta','İnce','Geniş']},
-  hometown: {label:'Başlangıç şehri', options:['Çınar','Ihlamur']},
   background: {label:'Karakter geçmişi', options:['Mahalle sakini','Yeni taşınan','Çırak adayı']},
 } as const;
 
@@ -363,3 +365,4 @@ export * from './gestures.ts';
 export const stepSeconds={eat:4,drink:3,buy:1.5,stock:2,price:1.5,greet:1.5,cut:2.5,document:2,pick:1.5,place:2,parcel:1.5,deliver:2,bank:2,companyStart:1.5,company:2,produce:3,sell:2,sign:1.5,found:5,paper:2.5};
 export * from './shifts.ts';
 export * from './business.ts';
+export * from './vehicles.ts';

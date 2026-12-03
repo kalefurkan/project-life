@@ -1,3 +1,4 @@
+import {isOutdoor} from '@life/world-system';
 import {useCallback,useEffect,useState} from 'react';
 import {educationRules,maxSkillLevel,studyLimit,promotionRules,roleSkills,sectorSkills,companyRules,skillGroups,skillLevel,skillLevelXp,skillRules,skills,tradeSkills,
   type SkillId,type SkillWeights,type Trade} from '@life/game-config';
@@ -79,7 +80,7 @@ export function SkillsPanel({data,zone,onWalk,onStarted}:{data:ReturnType<typeof
         </div>
       </>:level>=limit?<small>Kendi kendine çalışma {limit}. seviyede biter. {limit<educationRules.studyLimitWithDocument?'Bu beceriyi öğreten bir eğitimi bitirince sınır yükselir.':'Daha ilerisi için bu beceriyi kullanan bir işte çalış.'}</small>
         :atHome?<button className="account-primary" disabled={busy} onClick={async()=>{if(!await act({kind:'start_study',skill:chosen})) onStarted();}}>Çalış · {rule.seconds} sn · +{rule.xp} XP · {rule.energy} enerji</button>
-        :<button className="account-secondary" disabled={zone!=='district'} onClick={onWalk}>Çalışmak için odana yürü</button>}
+        :<button className="account-secondary" disabled={!isOutdoor(zone)} onClick={onWalk}>Çalışmak için odana yürü</button>}
     </section>
 
     {skillGroups.map(group=><section key={group} aria-label={group}>

@@ -1,6 +1,6 @@
 import {companyTradeRules,companyVehicles,type VehicleId,miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
-import type {ActivityKind,CharacterProfile,EducationState,LifeState,Point,WorkZone,Zone} from '@life/shared';
-import {spotOf,workplaces,workRooms,activitySpots,constructionPoints,courierArrivalRadius,distance,portals} from '@life/world-system';
+import type {ActivityKind,CharacterProfile,EducationState,HoodZone,LifeState,Passage,Point,RoomZone,WorkZone,Zone} from '@life/shared';
+import {spotOf,workplaces,workRooms,activityAt,activitySpots,constructionPoints,courierArrivalRadius,distance,doorsOf,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
 import type {Hotspot,Option} from './hotspots';
 import {eating,formatBalance,itemName,type JobView,type Perform,type Step,type useLife} from './life';
 import type {useCompany} from './company';
@@ -21,29 +21,36 @@ const teacher:Place={at:{x:0,z:-3.5},stand:{x:0,z:-2.6}};
 const study:Place={at:{x:.35,z:-3},stand:{x:.35,z:-2.2}};
 const kitchen:Place={at:{x:-3.05,z:1.2},stand:{x:-2.15,z:1.2}};
 
-const doorNames:Partial<Record<Zone,string>>={market:'Markete gir',barber:'Berbere gir',ihlamur:'Ihlamur’a git',lodging:'Konaklamaya gir',office:'Ofise gir'};
+const doorNames:Partial<Record<Zone,string>>={market:'Markete gir',barber:'Berbere gir',lodging:'Konaklamaya gir',office:'Ofise gir'};
 const nearDistrict=4.5;
 
 export type World={
-  zone:Zone;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
+  zone:Zone;origin:HoodZone;travel:(way:Passage)=>void;metro:()=>void;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
   open:(panel:JobView|'skills'|'education'|'jobs'|'career'|'mini'|'company')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
 };
 
+/** The roads that lead into the next neighbourhoods; they work on foot and in a vehicle. */
+export function borderSpots(zone:HoodZone,position:Point,travel:(way:Passage)=>void,driving=false):Hotspot[] {
+  return gatesOf(zone).filter(gate=>distance(position,gate.at)<(driving?9:7)).map(gate=>({id:'gate-'+gate.to,at:gate.at,stand:gate.at,reach:travelRules.gateReach+(driving?1.8:0),y:3,
+    options:[{id:'go',label:`${specOf[gate.to].name} mahallesine geç`,run:()=>travel({kind:'gate',to:gate.to})}]}));
+}
 /** Everything that can be used where the character is now. */
 export function hotspotsFor(w:World):Hotspot[] {
   const {zone,position,life,perform}=w, state=life.state, list:Hotspot[]=[];
-  const near=(point:Point,range=nearDistrict)=>zone!=='district'||distance(position,point)<=range;
+  const near=(point:Point,range=nearDistrict)=>!isOutdoor(zone)||distance(position,point)<=range;
   const blocked=life.busy||Boolean(life.pending);
   const step=(label:string,seconds:number,pose:Gesture,place:Place|undefined,run:()=>Promise<string>,done:Step['done'],prop?:Prop)=>()=>
     perform({label,seconds,pose,prop,at:place?.at,face:place?.at,run,done});
   const info=(view:JobView,label:string):Option=>({id:'info',label,run:()=>w.open(view)});
 
-  // Doors.
-  if(zone==='district') for(const name of Object.keys(portals) as (keyof typeof portals)[]) {
-    const stand=portals[name].outside;
-    if(near(stand)) list.push({id:'door-'+name,at:stand,stand,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[name]??(name in campuses?`${campuses[name as CampusId].name}: içeri gir`:(room=>room.shuttle?`${room.name}: servise bin`:`${room.name}: içeri gir`)(workRooms[name as WorkZone])),run:w.enter}]});
-  } else list.push({id:'door',at:portals[zone].inside,stand:portals[zone].inside,reach:1.5,y:1.6,options:[{id:'go',label:zone in workRooms&&workRooms[zone as WorkZone].shuttle?'Servisle Çınar’a dön':zone==='ihlamur'?'Çınar’a git':'Dışarı çık',run:w.enter}]});
+  // Doors, borders and the metro.
+  if(isOutdoor(zone)) {
+    for(const {room,at} of doorsOf(zone)) if(near(at)) list.push({id:'door-'+room,at,stand:at,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[room]??(room in campuses?`${campuses[room as CampusId].name}: içeri gir`:`${workRooms[room as WorkZone].name}: içeri gir`),run:w.enter}]});
+    list.push(...borderSpots(zone,position,w.travel));
+    const stop=stationOf(zone);
+    if(near(stop,6)) list.push({id:'metro',at:stop,stand:stop,reach:travelRules.stationReach,y:3.6,options:[{id:'go',label:`Metroya bin · ₺ ${formatBalance(travelRules.metroMinor)}`,run:w.metro}]});
+  } else list.push({id:'door',at:portals[zone as RoomZone].inside,stand:portals[zone as RoomZone].inside,reach:1.5,y:1.6,options:[{id:'go',label:'Dışarı çık',run:w.enter}]});
 
   if(!w.character) {
     if(zone==='market') list.push({id:'guest',...checkout,options:[{id:'go',label:'Alışveriş için hesap aç',run:w.account}]});
@@ -55,8 +62,8 @@ export function hotspotsFor(w:World):Hotspot[] {
   if(life.pending&&life.error&&!life.busy) list.push({id:'retry',y:3.2,options:[{id:'go',label:'İşlemi yeniden dene',run:()=>void life.retry().then(w.note)}]});
 
   for(const kind of Object.keys(activitySpots) as ActivityKind[]) {
-    const spot=activitySpots[kind];
-    if(spot.zone===zone&&near(spot)) list.push({id:'need-'+kind,at:spot,stand:spot,reach:spot.reach,y:2.4,options:[{id:'go',label:needActivities[kind].name,disabled:blocked,run:()=>void life.activity({kind:'start',activity:kind}).then(w.note)}]});
+    const spot=activityAt(kind,zone);
+    if(spot&&near(spot)) list.push({id:'need-'+kind,at:spot,stand:spot,reach:spot.reach,y:2.4,options:[{id:'go',label:needActivities[kind].name,disabled:blocked,run:()=>void life.activity({kind:'start',activity:kind}).then(w.note)}]});
   }
   const lastPay=(receipt:{payMinor:number;xp:number}|null|undefined,label:string)=>receipt?`${label} · ₺ ${formatBalance(receipt.payMinor)} · +${receipt.xp} XP`:label;
 
@@ -154,7 +161,7 @@ export function hotspotsFor(w:World):Hotspot[] {
           return problem;
         },done:()=>{const done=w.work.latest()?.lastDuty;return mini?miniNames[mini]:last&&done?`${type.name} tamamlandı · +${done.xp} XP`:'Sıradaki adıma geç';}})}]});
   } else if(post&&mine&&place?.zone===zone&&!duty) {
-    const spot=place.spots[mine.duties[0].steps[0].spot], shift=post.shift, over=shift&&shift.duties+shift.failed>=professionRules.dutiesPerDay;
+    const first=place.spots[mine.duties[0].steps[0].spot], spot=first&&(first.zone??zone)===zone?first:Object.values(place.spots).find(s=>(s.zone??zone)===zone)!, shift=post.shift, over=shift&&shift.duties+shift.failed>=professionRules.dutiesPerDay;
     const pause=shift?.nextDutyAt?Math.max(0,Math.ceil((Date.parse(shift.nextDutyAt)-Date.now())/1000)):0;
     const times=shiftOf(mine,post.contract?.shift), open=post.hour>=times.from&&post.hour<=times.to-shiftRules.lastStart;
     const career=post.career, next=career&&mine.career[career.rank+1], ready=next?.mode==='employer'&&!career?.pending&&career!.criteria.every(item=>item.ok);

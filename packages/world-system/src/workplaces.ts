@@ -1,4 +1,5 @@
-import type {Point,Rect,WorkZone,Zone} from '@life/shared';
+import type {HoodZone,Point,Rect,WorkZone,Zone} from '@life/shared';
+import {hood} from './hoods.ts';
 
 /** Furniture of the work rooms: how much floor it takes. Flat things (0) can be walked over. */
 export const furniture:Record<string,[w:number,d:number]>={
@@ -9,16 +10,17 @@ export const furniture:Record<string,[w:number,d:number]>={
   bus:[3.9,1.8],wash:[2,.5],train:[4,1.8],signal:[.5,.5],track:[0,0],plane:[3.8,2.2],ship:[3.8,1.9],containers:[2.4,1.4],boat:[3,1.4],field:[0,0],seedlings:[2.2,.9],tractor:[2.6,1.5],animals:[2.2,1.4],
   lamp:[1.6,.5],seam:[2.4,.8],cart:[2,1.2],timber:[2.2,.8],tools:[2.2,.6],planter:[2,.9],radio:[1.6,.8],patrol:[3.3,1.6],flag:[.5,.5],course:[2.6,.6],map:[2,.4],engine:[3.8,1.8],hose:[1.2,.6],ladder:[1,.6],podium:[1.2,.7],
 };
-export type WorkSpot={kind:string;at:Point;stand:Point};
+/** `zone` is set when the work happens out in a neighbourhood instead of in the work room. */
+export type WorkSpot={kind:string;at:Point;stand:Point;zone?:Zone};
 export type Look='shop'|'kitchen'|'office'|'clinic'|'hall'|'yard'|'garage'|'mine';
-export type WorkRoom={name:string;outside:Point;shuttle?:boolean;look:Look;outdoor?:boolean;edge:Point;spots:Record<string,WorkSpot>};
+export type WorkRoom={name:string;outside:Point;look:Look;outdoor?:boolean;edge:Point;spots:Record<string,WorkSpot>};
 
 const cols=[-4.4,0,4.4], pitch=3.8;
 /** Rooms are laid out from a list of furniture: three in a row, each with its own place to stand. */
-function room(name:string,outside:Point,look:Look,items:string,extra:{shuttle?:boolean}={}):WorkRoom {
+function room(name:string,outside:Point,look:Look,items:string):WorkRoom {
   const list=items.split(' ').map(item=>{const [key,kind=key]=item.split(':');return {key,kind};});
   const rows=Math.ceil(list.length/3), edge={x:7.3,z:(rows*pitch+2.6)/2};
-  return {name,outside,look,edge,outdoor:look==='yard'||look==='mine',...extra,spots:Object.fromEntries(list.map(({key,kind},i)=>{
+  return {name,outside,look,edge,outdoor:look==='yard'||look==='mine',spots:Object.fromEntries(list.map(({key,kind},i)=>{
     const at={x:cols[i%3],z:-edge.z+1.5+Math.floor(i/3)*pitch}, d=furniture[kind][1];
     return [key,{kind,at,stand:{x:at.x,z:at.z+(d?d/2+.75:0)}}];
   }))};
@@ -30,30 +32,32 @@ export const workRooms:Record<WorkZone,WorkRoom>={
   w_hotel:room('Çınar Oteli',{x:19,z:-24.6},'hall','keys computer phone:desk room:bed room2:bed luggage reception:counter'),
   w_hospital:room('Hastane',{x:-38,z:-24.5},'clinic','pharmacy lab exam:bed ward:bed ward2:bed desk:computer'),
   w_bank:room('Banka',{x:11,z:-7.5},'office','safe archive:shelf cameras:computer teller:counter desk meeting entrance:gate'),
-  w_hall:room('Belediye',{x:-16,z:6.5},'hall','archive:shelf tools desk:computer meeting planter counter'),
+  w_hall:room('Belediye',{x:-16.8,z:0},'hall','archive:shelf tools desk:computer meeting planter counter'),
   w_site:room('Şantiye sahası',{x:17.8,z:17.5},'yard','crane excavator truck materials mixer wall plans rebar formwork'),
   w_gallery:room('Araç Galerisi ve servis',{x:29.5,z:-9},'garage','lift tyres parts:shelf showroom:car desk:computer showroom2:car'),
   w_government:room('Kamu Yönetimi',{x:30.5,z:13},'hall','archive:shelf podium desk counter meeting'),
   w_court:room('Adliye',{x:30.5,z:17},'hall','library:shelf bench:court archive:shelf lectern desk'),
   w_factory:room('Fabrika',{x:38,z:26.5},'garage','panel control:computer press conveyor crates forklift'),
-  w_farm:room('Çiftlik',{x:-41,z:29.6},'yard','animals tractor seedlings crates field lab desk'),
+  w_farm:room('Çiftlik',{x:-41,z:29.6},'yard','seedlings crates lab desk'),
   w_station:room('Polis karakolu',{x:-30,z:-12.4},'office','archive:shelf radio desk:computer patrol'),
-  w_plaza:room('Çınar Plaza',{x:18.8,z:6},'office','archive:shelf server drawing computer meeting phone:desk'),
-  w_workshop:room('Sanayi atölyesi',south(-16.3),'garage','panel pipes hvac bench saw weld sewing desk paint',{shuttle:true}),
-  w_bakery:room('Fırın',south(-9.7),'kitchen','dough oven stove counter shelf',{shuttle:true}),
-  w_depot:room('Kargo ve depo',south(-3.1),'garage','van truck shelf parcels desk:computer',{shuttle:true}),
-  w_garage:room('Taksi ve otobüs garajı',south(10.1),'garage','bus taxi wash desk',{shuttle:true}),
-  w_rail:room('Tren garı',south(16.7),'yard','train signal track desk',{shuttle:true}),
-  w_airport:room('Havaalanı',north(-16.3),'yard','plane tower:computer desk',{shuttle:true}),
-  w_port:room('Liman',north(-9.7),'yard','ship boat crane containers desk',{shuttle:true}),
-  w_mine:room('Maden',north(-3.1),'mine','seam timber cart lamp',{shuttle:true}),
-  w_fire:room('İtfaiye',north(3.5),'garage','engine hose ladder radio',{shuttle:true}),
-  w_barracks:room('Kışla',north(16.7),'yard','flag course map radio gate',{shuttle:true}),
+  w_plaza:room('Çınar Plaza',{x:19.8,z:-.2},'office','archive:shelf server drawing computer meeting phone:desk'),
+  w_workshop:room('Sanayi atölyesi',south(-16.3),'garage','panel pipes hvac bench saw weld sewing desk paint'),
+  w_bakery:room('Fırın',south(-9.7),'kitchen','dough oven stove counter shelf'),
+  w_depot:room('Kargo ve depo',south(-3.1),'garage','van truck shelf parcels desk:computer'),
+  w_garage:room('Taksi ve otobüs garajı',south(10.1),'garage','bus taxi wash desk'),
+  w_rail:room('Tren garı',south(16.7),'yard','desk radio tools'),
+  w_airport:room('Havaalanı',north(-16.3),'yard','tower:computer desk radio'),
+  w_port:room('Liman',north(-9.7),'yard','desk radio crates'),
+  w_mine:room('Maden',north(-3.1),'mine','seam lamp tools'),
+  w_fire:room('İtfaiye',north(3.5),'garage','engine hose ladder radio'),
+  w_barracks:room('Kışla',north(16.7),'yard','flag course map radio gate'),
 };
+const out=(id:HoodZone,keys:string):Record<string,WorkSpot>=>Object.fromEntries(keys.split(' ').map(key=>[key,{...hood(id).spots[key],zone:id}]));
+const outside:Record<string,Record<string,WorkSpot>>={airport:out('n_gokkapi','plane gatejob'),port:out('n_liman','crane ship containers boat'),mine:out('n_maden','cart timber'),rail:out('ihlamur','train signal track'),farm:out('n_harman','tractor animals field')};
 const spot=(kind:string,x:number,z:number,sx:number,sz:number):WorkSpot=>({kind,at:{x,z},stand:{x:sx,z:sz}});
 /** Work also happens in places that already exist: the market, the barber, the school and the streets. */
 export const workplaces:Record<string,{name:string;zone:Zone;spots:Record<string,WorkSpot>}>={
-  ...Object.fromEntries((Object.keys(workRooms) as WorkZone[]).map(zone=>[zone.slice(2),{name:workRooms[zone].name,zone,spots:workRooms[zone].spots}])),
+  ...Object.fromEntries((Object.keys(workRooms) as WorkZone[]).map(zone=>[zone.slice(2),{name:workRooms[zone].name,zone,spots:{...workRooms[zone].spots,...outside[zone.slice(2)]}}])),
   market:{name:'Çınar Market',zone:'market',spots:{shelf:spot('shelf',0,-2,0,.3),checkout:spot('counter',4,3,2.4,3),fridge:spot('shelf',1.75,-4.1,1.75,-3.4)}},
   barber:{name:'Çınar Berberi',zone:'barber',spots:{chair:spot('chair',-2.35,-1.25,-1.2,-1.25),chair2:spot('chair',1.4,-1.25,.3,-1.25),mirror:spot('mirror',1.4,-2.9,2.6,-2.1),waiting:spot('desk',-3.65,1.5,-2.6,1.5)}},
   school:{name:'Okul',zone:'school',spots:{lectern:spot('lectern',0,-3.5,0,-2.6),board:spot('board',2.2,-4.8,2.2,-3.6),pupils:spot('table',0,-.9,0,-1.75)}},
@@ -62,6 +66,7 @@ export const workplaces:Record<string,{name:string;zone:Zone;spots:Record<string
 /** Where a duty step is done: in the workplace itself, or in another one for `place.spot`. */
 export function spotOf(workplace:string,key:string) {
   const [place,name]=key.includes('.')?key.split('.'):[workplace,key];
-  return {zone:workplaces[place].zone,spot:workplaces[place].spots[name]};
+  const spot=workplaces[place].spots[name];
+  return {zone:spot.zone??workplaces[place].zone,spot};
 }
 export const roomSolid=(zone:WorkZone):Rect[]=>Object.values(workRooms[zone].spots).map(({kind,at})=>({...at,w:furniture[kind][0],d:furniture[kind][1]})).filter(item=>item.w>0);

@@ -3,7 +3,10 @@ export type Rect = Point & {w:number; d:number};
 export type Campus = 'school' | 'university' | 'police' | 'jobs';
 /** Work rooms are data (world-system/workplaces); their zones all start with w_. */
 export type WorkZone = `w_${string}`;
-export type Zone = WorkZone | 'district' | 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur' | Campus;
+/** The neighbourhoods of the city. */
+export type HoodZone = 'district' | 'ihlamur' | `n_${string}`;
+export type RoomZone = WorkZone | 'market' | 'barber' | 'office' | 'lodging' | Campus;
+export type Zone = HoodZone | RoomZone;
 export type Intent = {sequence:number} & (
   {kind:'move'; direction:Point; sprint:boolean} | {kind:'navigate'; goal:Point} | {kind:'interact'}
 );
@@ -126,9 +129,12 @@ export type LifeCommand =
   | {kind:'finish_office';shiftId:string};
 export type LifeAction = LifeCommand & {requestId:string};
 
-export type PresenceState = {zone:Zone; x:number; z:number; sequence:number};
+/** `origin` is the neighbourhood a room was entered from. */
+export type PresenceState = {zone:Zone; x:number; z:number; sequence:number; origin?:HoodZone};
 export type PresenceReply = PresenceState & {accepted:boolean; reason?:string};
-export type PortalName = Exclude<Zone,'district'>;
+export type PortalName = RoomZone;
+/** Doors, the road to the next neighbourhood, or a paid ride to any of them. */
+export type Passage = {kind:'enter';room:RoomZone}|{kind:'exit';room:RoomZone}|{kind:'gate';to:HoodZone}|{kind:'metro';to:HoodZone}|{kind:'taxi';to:HoodZone};
 
 export type CompanyKind = 'sole'|'limited'|'joint'|'holding'|'construction'|'technology'|'logistics'|'retail'|'production'|'services'|'restaurant'|'hotel'|'realestate'|'agriculture';
 export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
@@ -243,3 +249,6 @@ export type EducationState={
 };
 export type EducationCommand={kind:'enroll'|'start_lesson'|'start_exam';course:string}|{kind:'finish_lesson'|'cancel_lesson';id:string}|{kind:'submit_exam';id:string;answers:number[]};
 export type SkillCommand={kind:'start_study';skill:string}|{kind:'finish_study'|'cancel_study';id:string}|{kind:'promote';trade:TradeName};
+
+/** What a character may drive: vehicles of their company and the driving licences they hold. */
+export type GarageState={company:{id:string;model:'scooter'|'van'|'truck';companyId:string;company:string}[];documents:string[]};

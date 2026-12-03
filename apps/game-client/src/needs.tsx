@@ -1,12 +1,12 @@
 import {useEffect,useState} from 'react';
 import {coreNeeds,needActivities,needRules,needWarning,needs,type NeedId} from '@life/game-config';
-import {activitySpots,distance} from '@life/world-system';
+import {activityAt,activitySpots,distance,isOutdoor} from '@life/world-system';
 import type {ActivityKind,LifeState,Point,Zone} from '@life/shared';
 import type {useLife} from './life';
 
 const all=Object.keys(needs) as NeedId[];
 export function nearActivity(zone:Zone,position:Point):ActivityKind|undefined {
-  return (Object.keys(activitySpots) as ActivityKind[]).find(kind=>activitySpots[kind].zone===zone&&distance(position,activitySpots[kind])<=activitySpots[kind].reach);
+  return (Object.keys(activitySpots) as ActivityKind[]).find(kind=>{const spot=activityAt(kind,zone);return spot&&distance(position,spot)<=spot.reach;});
 }
 
 function Meter({need,value}:{need:NeedId;value:number}) {
@@ -58,7 +58,7 @@ export function NeedsPanel({life,near,zone,onWalk,onStarted}:{life:ReturnType<ty
       return <div className="product-row" key={kind}>
         <div><strong>{rule.name}</strong><small>{rule.place} · {effectText(rule.effects)}</small></div>
         {here?<button className="account-primary" disabled={busy||Boolean(open)} onClick={async()=>{if(!await life.activity({kind:'start',activity:kind})) onStarted();}}>Başla</button>
-          :<button className="account-secondary" aria-label={`${rule.place} konumuna yürü`} disabled={zone!==activitySpots[kind].zone&&zone!=='district'} onClick={()=>onWalk(kind)}>Yürü</button>}
+          :<button className="account-secondary" aria-label={`${rule.place} konumuna yürü`} disabled={!activityAt(kind,zone)&&!isOutdoor(zone)} onClick={()=>onWalk(kind)}>Yürü</button>}
       </div>;
     })}
     <p className="account-description">Yemek ve içecek marketten, arkadaşlarla yazışmak sosyalliği biraz artırır. Art arda çalışmak stresi daha çok yükseltir.</p>

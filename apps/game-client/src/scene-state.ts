@@ -1,10 +1,11 @@
 import type {Gesture,Prop} from '@life/game-config';
-import type {ActivityKind, Point, PortalName, Zone} from '@life/shared';
-import type {Remote} from './city';
-import {portals,spawn} from '@life/world-system';
+import type {ActivityKind,HoodZone,Passage,Point,RoomZone,Zone} from '@life/shared';
+import type {Remote,RoomVehicle} from './city';
+import type {Drive} from '@life/game-engine';
+import {spawn} from '@life/world-system';
 
-export type SceneState = {zone:Zone; position:Point; nearby:boolean; nearbyPortal:keyof typeof portals | null; visited:boolean; ready:boolean; fps:number; clock:string; others:number};
-export const initial:SceneState = {zone:'district',position:spawn,nearby:false,nearbyPortal:null,visited:false,ready:false,fps:0,clock:'09:00',others:0};
+export type SceneState = {zone:Zone; origin:HoodZone; position:Point; nearby:boolean; nearbyPortal:RoomZone|null; visited:boolean; ready:boolean; fps:number; clock:string; others:number; speed:number};
+export const initial:SceneState = {zone:'district',origin:'district',position:spawn,nearby:false,nearbyPortal:null,visited:false,ready:false,fps:0,clock:'09:00',others:0,speed:0};
 export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:number; rotate:boolean; navigate?:Point; courierTarget?:Point; riding?:boolean; carrying?:boolean;
   /** The need activity the character is busy with, and whether a job shift is open. */
   activity?:ActivityKind;
@@ -35,15 +36,21 @@ export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:
   /** Minute of the shared game day; the scene falls back to its own clock without it. */
   minutes?:number;
   /** Installed by the scene: the character's current simulated pose. */
-  pose?:()=>{zone:Zone; position:Point};
+  pose?:()=>{zone:Zone; origin:HoodZone; position:Point};
   /** Set by the server reconciliation: snap the character to this authoritative position, then replay the steps the server has not seen yet. */
   correction?:Correction;
   /** Called after every simulated 1/60 s step that moved the character (input stream for the server). */
   onTick?:(tick:StepRecord)=>void;
+  /** The vehicle the character drives; the server decides when someone gets in or out. */
+  driving?:{id:string}&Drive;
+  /** Gas (1) or brake (-1) held on the touch pedals. */
+  pedal?:number;
+  /** Every vehicle in the streets, filled by the room connection. */
+  vehicles?:Map<string,RoomVehicle>;
   /** Other characters in the city room, filled by the room connection. */
   remotes?:Map<string,Remote>;
-  onPortal?:(portal:PortalName,direction:'enter'|'exit',before:{zone:Zone; position:Point},after:{zone:Zone; position:Point})=>void};
+  onPortal?:(way:Passage,before:{zone:Zone; position:Point},after:{zone:Zone; position:Point})=>void};
 
-export type Correction = {zone:Zone; x:number; z:number; replay?:{dx:number; dz:number}[]};
-/** One simulated step: the displacement applied, the mode it was applied in and where it ended. */
-export type StepRecord = {dx:number; dz:number; reach:number; sprint:boolean; riding:boolean; zone:Zone; x:number; z:number};
+export type Correction = {zone:Zone; origin?:HoodZone; x:number; z:number; replay?:{dx:number; dz:number}[]; drive?:{id:string; h:number; v:number}};
+/** One simulated step: the displacement applied (gas and steering in a vehicle), the mode it was applied in and where it ended. */
+export type StepRecord = {dx:number; dz:number; reach:number; sprint:boolean; riding:boolean; zone:Zone; x:number; z:number; drive?:boolean; h?:number; v?:number};

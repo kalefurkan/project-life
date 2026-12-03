@@ -1,0 +1,51 @@
+import {useCallback,useEffect,useState} from 'react';
+import {driveModels,driveRules,rentalModels,type DriveModelId} from '@life/game-config';
+import {vehicleDistance} from '@life/game-engine';
+import type {CharacterProfile,GarageState,Point,Zone} from '@life/shared';
+import {distance,garagesOf,isOutdoor} from '@life/world-system';
+import {request} from './account';
+import type {RoomVehicle} from './city';
+import type {Hotspot,Option} from './hotspots';
+import {formatBalance} from './life';
+import type {VehicleRequest} from './move-net';
+
+const problems:Record<string,string>={
+  LICENCE_REQUIRED:'Bu aracı sürmek için ehliyetin yok. Ehliyeti sürücü kursundan alabilirsin.',INSUFFICIENT_FUNDS:'Kiralamak için paran yetmiyor.',VEHICLE_FOREIGN:'Bu araç başkasının.',
+  VEHICLE_OUT:'Bu araç şu an dışarıda.',VEHICLE_TAKEN:'Bu araçta başka biri var.',VEHICLE_GONE:'Araç otoparka çekilmiş.',GARAGE_FULL:'Otoparkta boş yer yok, biraz sonra dene.',
+  VEHICLE_MOVING:'İnmek için önce dur.',NO_ROOM:'Kapıyı açacak yer yok, aracı biraz ilerlet.',HANDS_FULL:'Önce taşıdığın malzemeyi bırak.',BUSY:'Önce süren işi bitir.',FAR:'Araca yaklaş.',WRONG_PLACE:'Araçlar yalnızca mahallede sürülür.',
+};
+export const vehicleProblem=(code:string)=>code&&(problems[code]??'Araç işlemi tamamlanamadı.');
+
+export function useGarage(character:string|undefined,near:boolean) {
+  const [state,setState]=useState<GarageState>();
+  const load=useCallback(()=>request<GarageState>('garage').then(setState).catch(()=>undefined),[]);
+  useEffect(()=>{if(character) void load();},[character,near,load]);
+  return {state};
+}
+
+type World={zone:Zone;position:Point;character:CharacterProfile|null;garage?:GarageState;vehicles?:Map<string,RoomVehicle>;driving?:string;balance?:number;busy:boolean;act:(request:VehicleRequest)=>void};
+export const nearGarage=(zone:Zone,position:Point)=>isOutdoor(zone)?garagesOf(zone).find(g=>distance(g.stand,position)<6):undefined;
+
+/** The buttons of vehicles and car parks. */
+export function vehicleSpots(w:World):Hotspot[] {
+  if(!w.character||!isOutdoor(w.zone)) return [];
+  if(w.driving) return [{id:'leave-vehicle',at:undefined,stand:w.position,y:3.1,options:[{id:'go',label:'Araçtan in',disabled:w.busy,run:()=>w.act({action:'leave'})}]}];
+  const list:Hotspot[]=[], mine=(v:RoomVehicle)=>v.owner===w.character!.id||Boolean(w.garage?.company.some(item=>item.id===v.id));
+  for(const v of w.vehicles?.values()??[]) {
+    const model=driveModels[v.model as DriveModelId], body={x:v.x,z:v.z,h:v.h,length:model.length,width:model.width};
+    if(v.zone!==w.zone||v.driver||!mine(v)||vehicleDistance(body,w.position)>5) continue;
+    // The door is where the character walks to; the bodywork itself is not in the way of people.
+    list.push({id:'vehicle-'+v.id,at:{x:v.x,z:v.z},y:2.2,stand:{x:v.x,z:v.z},reach:model.length/2+driveRules.boardReach,title:v.label||undefined,
+      options:[{id:'go',label:`${model.name}: bin`,disabled:w.busy,run:()=>w.act({action:'enter',vehicleId:v.id})}]});
+  }
+  const garage=nearGarage(w.zone,w.position);
+  if(garage&&w.garage) {
+    const allowed=(id:DriveModelId)=>{const {document}=driveModels[id];return !document||w.garage!.documents.includes(document);};
+    const options:Option[]=rentalModels.map(id=>({id,label:`${driveModels[id].name} · ${driveModels[id].feeMinor?'₺ '+formatBalance(driveModels[id].feeMinor):'ücretsiz'}${allowed(id)?'':' · ehliyet gerekli'}`,
+      disabled:w.busy||!allowed(id)||(w.balance??0)<driveModels[id].feeMinor,run:()=>w.act({action:'take',model:id,garage:garage.id})}));
+    for(const item of w.garage.company) if(!w.vehicles?.has(item.id)) options.push({id:item.id,label:`${driveModels[item.model].name} · ${item.company}${allowed(item.model)?'':' · ehliyet gerekli'}`,
+      disabled:w.busy||!allowed(item.model),run:()=>w.act({action:'take',vehicleId:item.id,garage:garage.id})});
+    list.push({id:'garage',at:garage.stand,stand:garage.stand,reach:1.8,y:2.8,title:garage.name,options});
+  }
+  return list;
+}

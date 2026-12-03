@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {driveModels,type DriveModelId} from '@life/game-config';
+import {vehicle} from './city/machines';
 import {crate} from './props';
 import {Kit} from './kit';
 
@@ -19,4 +21,29 @@ export function motorcycle() {
   });
   group.visible=false;
   return {group,roll(distance:number){if(group.visible) for(const wheel of wheels) wheel.rotation.x+=distance/.32;}};
+}
+
+function bicycle(color:number) {
+  const k=new Kit(99), dark=0x23292d, bar=(x:number,y:number,z:number,length:number,rx:number)=>k.box(color,x,y,z,.06,.06,length,{rx,bevel:.02});
+  bar(0,.62,.12,.85,-.12);bar(0,.5,.1,.8,.5);bar(0,.5,-.28,.6,-.95);bar(0,.42,-.42,.5,0);
+  k.box(dark,0,.86,-.28,.2,.08,.32,{bevel:.03}).box(0xaab4b9,0,.95,.5,.56,.05,.05).box(color,0,.64,.58,.05,.66,.05,{rx:-.3}).box(0x8d6a45,0,.82,.78,.36,.22,.26,{bevel:.04}).box(0xfff0c8,0,.66,.88,.1,.1,.06,{pat:'lamp'});
+  const group=new T.Group();group.add(k.build());
+  const wheels=[-.6,.66].map(z=>{
+    const q=new Kit(99);q.add(new T.TorusGeometry(.3,.035,8,24).rotateY(Math.PI/2),dark,0,0,0,1,1,1);
+    for(let i=0;i<4;i++) q.box(0xaab4b9,0,0,0,.02,.56,.02,{rx:i*Math.PI/4,bevel:0});
+    const wheel=new T.Group();wheel.add(q.build());wheel.position.set(0,.33,z);group.add(wheel);
+    return wheel;
+  });
+  return {group,roll(distance:number){for(const wheel of wheels) wheel.rotation.x+=distance/.33;}};
+}
+export type Driveable={group:T.Group;roll:(distance:number)=>void;dispose:()=>void};
+/** A vehicle that looks along +x when it is not turned. */
+export function driveable(model:DriveModelId):Driveable {
+  const group=new T.Group();
+  let roll=(_distance:number)=>{};
+  if(model==='scooter'||model==='bicycle') {
+    const two=model==='scooter'?motorcycle():bicycle(driveModels.bicycle.color);
+    two.group.visible=true;two.group.rotation.y=Math.PI/2;group.add(two.group);roll=two.roll;
+  } else {const k=new Kit(99);vehicle(k,driveModels[model].color,model);group.add(k.build());}
+  return {group,roll,dispose() {group.removeFromParent();group.traverse(node=>{if(node instanceof T.Mesh) node.geometry.dispose();});}};
 }

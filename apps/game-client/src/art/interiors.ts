@@ -1,7 +1,6 @@
 import * as T from 'three';
 import {activitySpots,barberFurniture,classDecor,classDesks,classSeats,decor,edges,officeFurniture,shelves,shower} from '@life/world-system';
 import {dice,Kit,type Pattern} from './kit';
-import {bench,bush,busStop,bin,flowers,lamp,tree} from './props';
 
 /** A room whose walls step aside when they would stand between the camera and the player. */
 export type Room={group:T.Group;size:[number,number];face:(toCamera:T.Vector3)=>void;outdoor?:boolean};
@@ -186,36 +185,6 @@ export function lodgingInterior():Room {
     east(k){k.box(0xd7e8ea,-.45,1.2,.1,1.9,2.2,.04,{pat:'check'});k.cyl(0x8d6a48,1.8,1.7,.12,.36,.05,{rx:Math.PI/2,seg:24}).cyl(0xcfe1e8,1.8,1.7,.16,.31,.03,{rx:Math.PI/2,seg:24,pat:'glass'});}});
 }
 
-export function ihlamurSquare():Room {
-  const k=new Kit(), {x:ex,z:ez}=edges.ihlamur;
-  for(const x of [-1,1]) for(const z of [-1,1]) k.flat(0x7fa556,x*16,-.02,z*14,32,28,{pat:'grass'});
-  k.flat(0xcbb898,0,.03,.4,ex*2+1,ez*2-1,{pat:'slabs'}).flat(0xa57f5f,0,.035,2,4.4,.4,{pat:'slabs'}).cyl(0xb98f72,0,.01,2,2.2,.03,{seg:30}).cyl(0xdfcfb1,0,.02,2,1.8,.03,{seg:30});
-  // Station hall with a clock gable and a long platform roof.
-  k.block(0xb9674b,0,0,-4,10,2.9,2,{pat:'brick'}).block(0xf0e4cd,0,0,-4,10.1,.5,2.1,{pat:'stone'}).block(0xf0e4cd,0,2.75,-4,10.3,.22,2.3);
-  k.at(0,0,-4,Math.PI/2,()=>{k.gable(0xb9674b,0,2.95,0,2.2,1.2,10,{pat:'brick'});for(const s of [-1,1]) k.box(0x4b5f66,s*.72,3.42,0,1.9,.14,10.7,{rz:-s*.83,pat:'tiles'});});
-  k.block(0xf0e4cd,0,0,-2.95,2.6,3.7,.3).gable(0xf0e4cd,0,3.7,-2.95,2.9,.9,.4).cyl(0x3b4a50,0,3.3,-2.76,.42,.06,{rx:Math.PI/2,seg:24}).cyl(0xfff7e6,0,3.3,-2.72,.36,.06,{rx:Math.PI/2,seg:24,pat:'lamp'});
-  for(const x of [-3.9,-2.4,2.4,3.9]) k.box(0xf0e4cd,x,1.45,-2.98,1,1.7,.1).box(0x7fa9bd,x,1.45,-2.94,.8,1.5,.1,{pat:'glass'});
-  k.box(0x33463f,0,1.15,-2.78,1.4,2.2,.1).box(0x7fa9bd,0,1.35,-2.74,1.1,1.5,.08,{pat:'glass'});k.sign('Ihlamur İstasyonu',0,2.6,-2.76,2.5,.4,'#33463f');
-  for(const x of [-4.4,-1.6,1.6,4.4]) k.cyl(0x33463f,x,0,-1.9,.07,2.5,{seg:8});k.block(0x4b5f66,0,2.5,-2.3,10.4,.12,1.4,{pat:'sheet'});
-  // Rails behind the hall.
-  k.flat(0x8b857a,0,.02,-7.4,44,2.4,{pat:'asphalt'});for(let i=0;i<44;i++) k.block(0x5f4a38,-21.5+i,.02,-7.4,.26,.08,1.9);for(const z of [-.55,.55]) k.block(0x8f999e,0,.1,-7.4+z,44,.1,.09,{pat:'metal'});
-  k.cyl(0x8a7f6c,-4,0,-.5,1,.36,{seg:20}).cyl(0x4d3d2e,-4,.3,-.5,.9,.08,{seg:20,pat:'soil'});tree(k,-4,-.5,1);
-  const kiosk=decor.ihlamur[0];
-  k.block(0x2f7f78,kiosk.x,0,kiosk.z,kiosk.w,1.1,kiosk.d,{pat:'planks'}).block(0xf0e4cd,kiosk.x,1.1,kiosk.z,kiosk.w+.2,.08,kiosk.d+.2);for(const a of [-.7,.7]) for(const b of [-.5,.5]) k.block(0xf0e4cd,kiosk.x+a,1.1,kiosk.z+b,.08,1.2,.08);
-  k.block(0xc9803c,kiosk.x,2.3,kiosk.z,kiosk.w+.6,.14,kiosk.d+.6).sign('Büfe',kiosk.x,2.1,kiosk.z+.66,1,.3,'#c9803c');
-  for(const [i,c] of [0xd8503f,0xe9a93b,0x4f9a63].entries()) k.block(c,kiosk.x-.4+i*.4,1.18,kiosk.z+.3,.24,.2,.2);
-  bench(k,-6.1,2.2,Math.PI/2);bench(k,6.1,2.2,-Math.PI/2);bench(k,-2.2,-1.4,0);bin(k,6,.6);
-  flowers(k,-6,4.9,1.4,.9,9);flowers(k,6,4.9,1.4,.9,12);lamp(k,-6.3,.4,0);lamp(k,6.3,3.6,Math.PI);busStop(k,0,7.4,Math.PI,'Çınar Hattı');
-  const roll=dice(21);
-  for(let i=0;i<60;i++) {const a=roll()*6.28,r=10+roll()*16,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;if(Math.abs(z+7.4)<2||Math.abs(x)<8&&Math.abs(z)<7.6) continue;if(i%3) tree(k,x,z,i+40); else bush(k,x,z,i);}
-  // Houses beyond the square.
-  for(const [x,z,c] of [[-13,-2,0xe2b77a],[-13,5,0x8fb3a8],[13.4,-2.4,0xd8938a],[13.4,5,0xe7ddd0]] as const) {
-    k.block(c,x,0,z,4.4,3,4.6).at(x,0,z,0,()=>{k.gable(c,0,3,0,4.4,1.6,4.5);for(const s of [-1,1]) k.box(0x9c4c3b,s*1.22,3.82,0,2.9,.15,5.2,{rz:-s*.63,pat:'tiles'});
-      for(const [ry,out] of [[0,2.3],[Math.PI/2,2.2],[-Math.PI/2,2.2],[Math.PI,2.3]]) k.at(0,0,0,ry,()=>{for(const px of [-1.1,1.1]) k.box(0xfaf4e6,px,1.6,out,1,1.2,.1).box(0x7fa9bd,px,1.6,out+.04,.8,1,.1,{pat:'glass'});});});
-  }
-  const group=new T.Group();group.add(k.build());
-  return {group,size:[80,70],outdoor:true,face(){/* open air */}};
-}
 /** Where the body rests during an indoor or outdoor activity: seat height and facing. */
 export const restPoses={
   sleep:{x:-1.9,y:.62,z:-1.75,ry:0},shower:{x:shower.x,y:.12,z:shower.z,ry:-Math.PI/2},

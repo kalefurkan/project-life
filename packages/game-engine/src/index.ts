@@ -3,6 +3,7 @@ import {distance,edges,radius,solid,walkable} from '@life/world-system';
 import type {Point, Zone} from '@life/shared';
 
 export {distance,radius,walkable};
+export * from './drive.ts';
 
 const offsets = [[0.5,0],[-0.5,0],[0,0.5],[0,-0.5]];
 export function findPath(zone:Zone,start:Point,goal:Point): Point[] {

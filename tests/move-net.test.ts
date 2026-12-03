@@ -13,7 +13,7 @@ function setup() {
   const sent:Sent[]=[];
   let ack:((message:{seq:number;zone:string;x:number;z:number;dropped:number})=>void)|undefined;
   const room:RoomLike={send:(type,message)=>{sent.push({type,message:message as Sent['message']});},
-    onMessage:(_type,callback)=>{ack=callback as typeof ack;}};
+    onMessage:(type,callback)=>{if(type==='ack') ack=callback as typeof ack;}};
   const controls={} as Controls;
   const net=createMoveNet(controls);
   net.attach(room);
@@ -61,7 +61,7 @@ test('an answer that matches the prediction changes nothing; one that differs sn
 test('a refused zone change is corrected and nothing after it is replayed',()=>{
   const {sent,controls,ack,net,step}=setup();
   controls.onTick!(step({x:.5}));
-  net.portal('market','enter',{zone:'district'},{zone:'market',position:{x:0,z:3.3}});
+  net.portal({kind:'enter',room:'market'},{zone:'district'},{zone:'market',position:{x:0,z:3.3}});
   expect(sent.map(entry=>entry.type)).toEqual(['input','portal']);
   controls.onTick!(step({zone:'market',x:.1,z:3.3}));
   ack({seq:1,zone:'district',x:.5,z:0});

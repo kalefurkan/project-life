@@ -378,3 +378,17 @@ summary{cursor:pointer;font-weight:700}
 .company-pick{display:flex;flex-wrap:wrap;gap:6px}.company-pick button{width:auto;min-height:0;margin:0;padding:3px;border:2px solid transparent;border-radius:13px;background:none}.company-pick button[aria-checked=true]{border-color:var(--focus)}
 .company-pick .company-logo{width:34px;height:34px;border-radius:9px}.company-pick .company-logo .icon{width:19px;height:19px}.company-pick i{display:block;width:34px;height:34px;border-radius:50%}
 .company-parts button{font-size:12px;padding:0 4px;min-width:0}.company-go{display:grid;gap:8px}.link{border:0;background:none;padding:0;color:var(--accent-deep);font-weight:800;text-decoration:underline}
+
+.speed{display:grid;place-items:center;min-height:48px;padding:0 16px;border-radius:16px;background:var(--panel);color:var(--text);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;border:1px solid #fff;box-shadow:0 6px 18px #1b273326}
+.drive-help{padding:6px 10px;border-radius:10px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600}
+@media (max-width:760px),(pointer:coarse){.drive-help{display:none}.speed{min-height:40px;font-size:14px}}
+
+.map-title{margin:14px 0 8px;font-size:15px}
+.city-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.city-grid button{display:flex;flex-direction:column;gap:1px;min-width:0;min-height:48px;padding:6px 7px;border:2px solid transparent;border-radius:10px;color:#fff;text-align:left;cursor:pointer;text-shadow:0 1px 2px #0007}
+.city-grid b,.city-grid small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city-grid b{font-size:12px}.city-grid small{font-size:10px;opacity:.92}
+.city-grid [aria-pressed=true]{border-color:#16231f;outline:2px solid #fff}
+.city-grid .here{box-shadow:0 0 0 3px #f0642f}.city-grid .goal{box-shadow:0 0 0 3px #f0a22f}
+.city-info{display:flex;flex-direction:column;gap:5px;margin-top:10px;font-size:13px}
+@media(max-width:560px){.city-grid{gap:4px}.city-grid button{padding:5px 4px}.city-grid b{font-size:9px;white-space:normal;line-height:1.15}.city-grid small{display:none}}

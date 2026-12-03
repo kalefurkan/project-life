@@ -1,0 +1,220 @@
+import type {HoodZone,Point,Rect,WorkZone} from '@life/shared';
+
+/** The city: one big grid of neighbourhoods. Çınar is drawn by hand, all others are built here from a short plan. */
+export type Face=0|1|2|3;
+export type Item=Rect&{kind:string;h:number;face:Face;seed:number;flat?:boolean;name?:string;room?:string};
+export type Road={x:number;z:number;length:number;width:number;along:'x'|'z'};
+export type Gate={to:HoodZone;side:Face;at:Point;spawn:Point;h:number};
+export type Garage={id:string;name:string;stand:Point;sign:Point;bays:{x:number;z:number;h:number}[]};
+export type Spec={id:HoodZone;name:string;theme:string;about:string;col:number;row:number;roadsX:number[];roadsZ:number[];plan:string[];sea?:boolean;cutNorth?:boolean;rooms?:string[];ground?:'grass'|'sand'|'paving'|'dry';woods?:'leafy'|'pine'|'few'};
+export type Hood=Spec&{items:Item[];roads:Road[];trees:Point[];lamps:[number,number,number][];cars:{x:number;z:number;ry:number;color:number;kind:string}[];hub:Point;station:Point;garage:Garage;
+  doors:{room:string;at:Point}[];gates:Gate[];walks:Point[][];spots:Record<string,{kind:string;at:Point;stand:Point}>;places:Record<'sport'|'social'|'rest',Point>;solids:Rect[]};
+
+export const hoodEdge={x:46,z:38};
+export const seaStart=17;
+const dice=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+const grid=[-23,0,23], lines=[-19,0,19], shore=[-20,2];
+const n=(id:string)=>`n_${id}` as HoodZone;
+/** Capital letters fill a block with buildings, small letters are landmarks; H is the hub with station and car park. */
+export const specs:Spec[]=[
+  // North: hills, fields and energy.
+  {id:n('karacam'),name:'Karaçam',theme:'Orman',about:'Çam ormanı, ahşap kulübeler ve patikalar',col:0,row:0,roadsX:[0],roadsZ:[0,19],plan:['KN','KH','KS'],woods:'pine'},
+  {id:n('maden'),name:'Kömürtepe',theme:'Maden',about:'Maden ocağı, kuyu kulesi ve işçi evleri',col:1,row:0,roadsX:[-23,0,23],roadsZ:lines,plan:['mmFF','RRFF','RSHW','CCRR'],rooms:['w_mine'],ground:'dry',woods:'few'},
+  {id:n('baraj'),name:'Baraj',theme:'Enerji',about:'Baraj, türbinler ve rüzgâr tarlası',col:2,row:0,roadsX:[0],roadsZ:[6,24],cutNorth:true,plan:['d','eH','SV']},
+  {id:n('goknar'),name:'Göknar',theme:'Dağ',about:'Dağ otelleri ve seyir terasları',col:3,row:0,roadsX:[-23,0,23],roadsZ:[0],plan:['GKKN','KSHG'],woods:'pine'},
+  {id:n('baglar'),name:'Bağlar',theme:'Bağ',about:'Üzüm bağları ve taş evler',col:4,row:0,roadsX:[0],roadsZ:lines,plan:['XX','OO','XH','OX']},
+  {id:n('harman'),name:'Harmanlı',theme:'Tarım',about:'Tarlalar, seralar ve ahırlar',col:5,row:0,roadsX:[-23,23],roadsZ:[0],plan:['fXJ','CHJ'],rooms:['w_farm'],ground:'dry'},
+  // Second row: learning, homes and industry.
+  {id:n('bilgi'),name:'Bilgi Tepesi',theme:'Kampüs',about:'Üniversite kampüsü, yurtlar ve kütüphane',col:0,row:1,roadsX:grid,roadsZ:lines,plan:['UUPA','UQLA','SAHS','AAPA']},
+  {id:n('yesilvadi'),name:'Yeşilvadi',theme:'Banliyö',about:'Bahçeli villalar ve göletler',col:1,row:1,roadsX:grid,roadsZ:lines,plan:['VVVV','VLPV','VVHS','VVVV']},
+  {id:'ihlamur',name:'Ihlamur',theme:'İstasyon',about:'Eski tren istasyonu, tuğla evler ve pazar',col:2,row:1,roadsX:grid,roadsZ:[0,19],cutNorth:true,plan:['r','ORHS','RROP'],rooms:['w_rail']},
+  {id:n('demirkoy'),name:'Demirköy',theme:'Sanayi',about:'Fabrikalar, bacalar ve atölyeler',col:3,row:1,roadsX:grid,roadsZ:lines,plan:['FFWF','FWFF','WSHW','RRAF'],rooms:['w_workshop','w_bakery'],ground:'dry',woods:'few'},
+  {id:n('hangar'),name:'Ambarlı',theme:'Lojistik',about:'Depolar, tır parkı ve kargo merkezi',col:4,row:1,roadsX:grid,roadsZ:lines,plan:['WWYW','WYWW','SWHW','YWWR'],rooms:['w_depot','w_garage'],ground:'dry',woods:'few'},
+  {id:n('gokkapi'),name:'Gökkapı',theme:'Havaalanı',about:'Pist, terminal, kule ve hangarlar',col:5,row:1,roadsX:[0],roadsZ:[9.6,26.2],cutNorth:true,plan:['a','tH','GS'],rooms:['w_airport'],woods:'few'},
+  // Middle: the centre.
+  {id:n('devre'),name:'Devre',theme:'Teknopark',about:'Cam ofisler, laboratuvarlar ve veri merkezi',col:0,row:2,roadsX:grid,roadsZ:lines,plan:['BBTB','BPQB','BBHS','AABB'],ground:'grass'},
+  {id:n('cumhuriyet'),name:'Cumhuriyet',theme:'Kamu',about:'Geniş meydan, kamu binaları ve anıt',col:1,row:2,roadsX:grid,roadsZ:lines,plan:['IIAA','IQQI','SIHI','AAPS'],ground:'paving'},
+  {id:'district',name:'Çınar',theme:'Merkez mahalle',about:'Çarşı, park, okul ve belediye',col:2,row:2,roadsX:[],roadsZ:[],plan:[]},
+  {id:n('kuleler'),name:'Kuleler',theme:'Metropol',about:'Gökdelenler, alışveriş merkezi ve ışıklı caddeler',col:3,row:2,roadsX:grid,roadsZ:lines,plan:['TTTT','TQMT','TTHT','MTTT'],ground:'paving',woods:'few'},
+  {id:n('altinkopru'),name:'Altınköprü',theme:'Metropol',about:'Finans kuleleri ve iş merkezleri',col:4,row:2,roadsX:grid,roadsZ:lines,plan:['TBTT','BTTQ','TTHB','GTBT'],ground:'paving',woods:'few'},
+  {id:n('zafer'),name:'Zafer',theme:'Spor',about:'Stadyum, spor salonları ve koşu yolu',col:5,row:2,roadsX:[0,23],roadsZ:[0,19],plan:['sPA','SHA','ASP'],rooms:['w_fire']},
+  // Fourth row: old town, health, high life.
+  {id:n('tashan'),name:'Taşhan',theme:'Eski şehir',about:'Taş evler, kapalı çarşı ve dar sokaklar',col:0,row:3,roadsX:grid,roadsZ:lines,plan:['OOOO','OzQO','OSHz','OOPO'],ground:'paving'},
+  {id:n('sifa'),name:'Şifa',theme:'Sağlık',about:'Hastane kampüsü, helikopter pisti ve eczaneler',col:1,row:3,roadsX:grid,roadsZ:lines,plan:['EEPA','EhLA','SAHE','AASA']},
+  {id:n('yildiz'),name:'Yıldız',theme:'Metropol',about:'Konut kuleleri ve asma bahçeler',col:2,row:3,roadsX:grid,roadsZ:lines,plan:['AATA','TPLT','ATHS','TAAT'],ground:'grass'},
+  {id:n('isiklar'),name:'Işıklar',theme:'Metropol',about:'Tabelalar, sinemalar, oteller ve gece hayatı',col:3,row:3,roadsX:grid,roadsZ:lines,plan:['MGST','TMQG','SGHM','TSGT'],ground:'paving',woods:'few'},
+  {id:n('nobettepe'),name:'Nöbettepe',theme:'Askerî',about:'Kışla, tören alanı ve garnizon evleri',col:4,row:3,roadsX:grid,roadsZ:lines,plan:['DDWN','DQDN','SRHD','RRNN'],rooms:['w_barracks'],woods:'pine',ground:'dry'},
+  {id:n('perde'),name:'Perde',theme:'Kültür',about:'Müze, tiyatro, lunapark ve dönme dolap',col:5,row:3,roadsX:grid,roadsZ:lines,plan:['ZPAZ','lQZS','SZHA','APZS'],ground:'paving'},
+  // South: the sea.
+  {id:n('marti'),name:'Martı',theme:'Balıkçı',about:'Balıkçı barınağı, ağlar ve renkli evler',col:0,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['CCOC','CSHC','CbbC']},
+  {id:n('kumsal'),name:'Kumsal',theme:'Plaj',about:'Plaj, şemsiyeler ve yazlık evler',col:1,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['VGVG','VSHV','kkkk'],ground:'sand'},
+  {id:n('yelken'),name:'Yelken',theme:'Marina',about:'Yatlar, iskeleler ve kordon',col:2,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['AGTA','GSHA','yyyS'],ground:'paving'},
+  {id:n('liman'),name:'Demirliman',theme:'Liman',about:'Konteyner limanı, vinçler ve yük gemileri',col:3,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['WWYW','WSHW','pppp'],rooms:['w_port'],ground:'dry',woods:'few'},
+  {id:n('pruva'),name:'Pruva',theme:'Tersane',about:'Kuru havuz, kızaklar ve gemi vinçleri',col:4,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['FWWF','RSHF','gggW'],ground:'dry',woods:'few'},
+  {id:n('burun'),name:'Fenerburnu',theme:'Burun',about:'Deniz feneri, kayalıklar ve taş evler',col:5,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['NOCN','OSHN','NcNN']},
+];
+export const hoodIds=specs.map(spec=>spec.id);
+export const specOf=Object.fromEntries(specs.map(spec=>[spec.id,spec])) as Record<HoodZone,Spec>;
+export const isOutdoor=(zone:string):zone is HoodZone=>Object.hasOwn(specOf,zone);
+
+type Size={w:[number,number];d:[number,number];h:[number,number]};
+/** Every building model: how much ground it takes and how tall it gets. */
+export const buildingKinds:Record<string,Size>={
+  tower:{w:[8,10],d:[7,8.2],h:[15,24]},twin:{w:[10,12],d:[6.5,8],h:[14,22]},spire:{w:[7,8.5],d:[7,8.2],h:[16,27]},
+  slab:{w:[10,14],d:[6,7.5],h:[11,16]},flats:{w:[7,9],d:[6.5,8],h:[8,12]},row:{w:[5,6.5],d:[6,7],h:[5.5,7]},villa:{w:[7,9],d:[6,7.5],h:[5,6.4]},
+  cottage:{w:[5,6.5],d:[5,6],h:[3.8,4.8]},stone:{w:[4.5,6.5],d:[5.5,7],h:[5,8]},cabin:{w:[5,6.5],d:[5,6],h:[4,5]},shop:{w:[6,8],d:[5.5,7],h:[4.2,6.2]},
+  mall:{w:[12,16],d:[7.5,9],h:[7,9]},office:{w:[8,11],d:[6.5,8],h:[8,14]},lab:{w:[9,12],d:[7,8.5],h:[6,8]},hotel:{w:[8,11],d:[7,8.2],h:[12,18]},
+  warehouse:{w:[10,14],d:[7.5,9],h:[5.5,7]},works:{w:[10,14],d:[7.5,9],h:[6,8]},silo:{w:[6,7],d:[6,7],h:[8,11]},barn:{w:[7,9],d:[6,7],h:[5,6]},greenhouse:{w:[8,11],d:[5,6],h:[3,3.4]},
+  faculty:{w:[11,15],d:[7.5,9],h:[7,9]},civic:{w:[11,15],d:[7.5,9],h:[7,9]},clinic:{w:[11,15],d:[7.5,9],h:[8,12]},hall:{w:[11,15],d:[7.5,9],h:[6.5,8.5]},barracks:{w:[11,15],d:[6,7],h:[4.5,5.5]},
+};
+const fills:Record<string,string[]>={T:['tower','twin','spire','tower'],A:['flats','slab','flats'],R:['row'],V:['villa'],C:['cottage'],O:['stone'],K:['cabin'],S:['shop'],M:['mall'],B:['office','lab'],G:['hotel'],
+  W:['warehouse'],F:['works','silo','works'],J:['barn','greenhouse'],U:['faculty'],I:['civic'],E:['clinic'],Z:['hall'],D:['barracks']};
+const names:Record<string,string[]>={shop:['Fırın','Manav','Kitabevi','Eczane','Kasap','Çiçekçi','Terzi','Kafe','Lokanta','Kırtasiye'],mall:['Alışveriş Merkezi','Çarşı','Pasaj'],hotel:['Otel','Palas'],faculty:['Fakülte','Kütüphane','Laboratuvar'],
+  civic:['Adliye','Vergi Dairesi','Nüfus Dairesi','Bakanlık'],clinic:['Poliklinik','Acil','Tıp Merkezi'],hall:['Müze','Tiyatro','Sinema','Konser Salonu'],lab:['Veri Merkezi','Ar-Ge'],warehouse:['Depo'],works:['Fabrika'],barracks:['Koğuş','Yemekhane']};
+
+function build(spec:Spec,index:number):Hood {
+  const roll=dice(index*7919+17), {x:ex,z:ez}=hoodEdge, {roadsX,roadsZ}=spec;
+  const items:Item[]=[],trees:Point[]=[],solids:Rect[]=[],cars:Hood['cars']=[],spots:Hood['spots']={};
+  const top=spec.cutNorth?roadsZ[0]:-ez, bottom=spec.sea?roadsZ[roadsZ.length-1]:ez;
+  const roads:Road[]=[...roadsZ.map(z=>({x:0,z,length:ex*2,width:4.4,along:'x' as const})),...roadsX.map(x=>({x,z:(top+bottom)/2,length:bottom-top,width:4.4,along:'z' as const}))];
+  const between=(a:number,b:number)=>a+(b-a)*roll(), pickOne=<T>(list:readonly T[])=>list[Math.floor(roll()*list.length)];
+  const put=(kind:string,x:number,z:number,w:number,d:number,h:number,face:Face=0,extra:Partial<Item>={})=>{const item={kind,x,z,w,d,h,face,seed:Math.floor(roll()*1e6),...extra};items.push(item);return item;};
+  const tree=(x:number,z:number)=>{if(items.every(i=>i.flat||Math.abs(i.x-x)>i.w/2+.9||Math.abs(i.z-z)>i.d/2+.9)) trees.push({x,z});};
+  let hubCell:Rect={x:0,z:0,w:12,d:8};
+  const north=spec.cutNorth?0:-1;
+  const bounds=(list:number[],low:number,high:number)=>[low,...list,high];
+  const zs=bounds(roadsZ,-ez,spec.sea?seaStart:ez);
+  spec.plan.forEach((line,row)=>{
+    const xs=row===0&&spec.cutNorth?[-ex,ex]:bounds(roadsX,-ex,ex), roadNorth=row>0, roadSouth=row<roadsZ.length;
+    for(let col=0;col<xs.length-1;col++) {
+      const letter=line[col]??'N', inX=(v:number)=>roadsX.includes(v)&&!(row===0&&north===0)?5.2:2;
+      const x0=xs[col]+inX(xs[col]),x1=xs[col+1]-inX(xs[col+1]),z0=zs[row]+(roadNorth?5.2:2),z1=zs[row+1]-(roadSouth?5.2:2);
+      const cell={x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0};
+      if(letter==='H') {hubCell=cell;continue;}
+      const scatter=(count:number,margin=.6)=>{for(let i=0;i<count;i++) tree(x0+margin+roll()*(cell.w-margin*2),z0+margin+roll()*(cell.d-margin*2));};
+      if(fills[letter]) {
+        const deep=cell.d>=19&&roadNorth&&roadSouth, sides:Face[]=deep?[0,2]:[roadSouth&&(row>=1?roll()>.35||!roadNorth:true)?0:roadNorth?2:0];
+        for(const face of sides) {
+          const avail=deep?cell.d/2-1:cell.d;
+          for(let x=x0;;) {
+            const kind=pickOne(fills[letter]),size=buildingKinds[kind];
+            const left=x1-x, w=Math.min(between(...size.w),left);
+            if(w<Math.min(size.w[0]*.8,5)) break;
+            const d=Math.min(between(...size.d),avail),h=between(...size.h);
+            const z=face===0?z1-.2-d/2:z0+.2+d/2;
+            put(kind,x+w/2,z,Math.round(w*10)/10,Math.round(d*10)/10,Math.round(h*10)/10,face,names[kind]?{name:pickOne(names[kind])}:{});
+            // Gardens behind and a gap beside every building.
+            if(avail-d>2.4) tree(x+w/2+between(-1,1),face===0?z0+between(.6,1.4):z1-between(.6,1.4));
+            x+=w+(letter==='O'||letter==='R'?.1:letter==='T'?2.2:1.9);
+          }
+        }
+        if(!deep&&cell.d>14) scatter(Math.round(cell.w*cell.d/(spec.woods==='few'?60:30)));
+      } else if(letter==='N') scatter(Math.round(cell.w*cell.d/(spec.woods==='pine'?9:14)));
+      else if(letter==='P') {put('park',cell.x,cell.z,cell.w,cell.d,0,0,{flat:true});for(const sx of [-1,1]) for(const sz of [-1,1]) {tree(cell.x+sx*(cell.w/2-1),cell.z+sz*(cell.d/2-1));tree(cell.x+sx*(cell.w/4),cell.z+sz*(cell.d/2-1.1));}}
+      else if(letter==='Q') {put('square',cell.x,cell.z,cell.w,cell.d,0,0,{flat:true});put(spec.theme==='Kamu'||spec.theme==='Askerî'?'monument':'fountain',cell.x,cell.z,3.4,3.4,4.6);for(const sx of [-1,1]) for(const sz of [-1,1]) tree(cell.x+sx*(cell.w/2-1.2),cell.z+sz*(cell.d/2-1.2));}
+      else if(letter==='L') {put('lake',cell.x,cell.z,cell.w-2.4,cell.d-2.4,0);for(const sx of [-1,1]) for(const sz of [-1,1]) trees.push({x:cell.x+sx*(cell.w/2-.5),z:cell.z+sz*(cell.d/2-.5)});}
+      else if(letter==='Y') {
+        put('parking',cell.x,cell.z,cell.w,cell.d,0,0,{flat:true});
+        for(let x=x0+2;x<x1-1;x+=3) if(roll()>.35) cars.push({x,z:z0+2.6,ry:Math.PI/2,color:pickOne([0xb8483c,0xe9e4da,0x2f78b0,0x55685f,0x3a3f46,0xd9a441]),kind:pickOne(['truck','van','car','car','pickup'])});
+      } else if(letter==='X') {
+        const rows=Math.max(1,Math.floor(cell.d/9)),cols=Math.max(1,Math.floor(cell.w/12));
+        for(let a=0;a<cols;a++) for(let b=0;b<rows;b++) put(spec.theme==='Bağ'?'vineyard':'field',x0+cell.w*(a+.5)/cols,z0+cell.d*(b+.5)/rows,cell.w/cols-1.6,cell.d/rows-1.6,0,0,{flat:true});
+      } else landmark(letter,cell);
+    }
+  });
+  /** A landmark keeps its parts in fixed places inside its block. */
+  function landmark(letter:string,c:Rect) {
+    const left=c.x-c.w/2,up=c.z-c.d/2;
+    const spot=(key:string,kind:string,x:number,z:number,sx:number,sz:number)=>{spots[key]??={kind,at:{x,z},stand:{x:sx,z:sz}};};
+    if(letter==='a') {
+      put('runway',0,-29,90,9,0,0,{flat:true});put('apron',0,-13,90,18,0,0,{flat:true});
+      put('terminal',-2,2.6,34,6,7.5,2);put('controltower',24,1.6,5,5,17);put('hangarhall',-37,-1,13,10,8,2);put('hangarhall',37,-1,13,10,8,2);
+      put('airliner',-18,-11,13,12,4.6,2);put('airliner',10,-11,13,12,4.6,2);put('propplane',30,-13,7,7,2.6,2);put('helicopter',-34,-14,6,3,3);
+      for(const x of [-9,0,20]) put('baggage',x,-6.4,4.2,1.4,1.2);put('fueltruck',-26.5,-11,2,5,2.4);
+      spot('plane','plane',-18,-11,-9.6,-11);spot('gatejob','plane',10,-11,18.6,-11);
+    } else if(letter==='t') {put('parking',c.x,c.z,c.w,c.d,0,0,{flat:true});for(let x=left+2;x<left+c.w-1;x+=3) cars.push({x,z:c.z,ry:Math.PI/2,color:pickOne([0xb8483c,0xe9e4da,0x2f78b0,0x3a3f46]),kind:pickOne(['car','suv','taxi','car'])});}
+    else if(letter==='m') {
+      if(items.some(i=>i.kind==='headframe')) {put('spoil',c.x,c.z,c.w-3,c.d-4,4.5);return;}
+      put('headframe',c.x-3,c.z-1,4,4,12);put('conveyor',c.x+4,c.z-2.5,7,1.6,3.4);put('minecart',c.x-2,c.z+c.d/2-1,2.4,1.4,1.2);
+      spot('cart','cart',c.x-2,c.z+c.d/2-1,c.x+.2,c.z+c.d/2-1);spot('timber','timber',c.x-3,c.z-1,c.x-3,c.z+1.9);
+    } else if(letter==='d') {put('reservoir',0,-28,91,18,0);put('damwall',0,-16.5,91,5,7.5);put('powerhouse',-14,-8,16,6,5,0);put('substation',14,-8,14,6,4);}
+    else if(letter==='e') {for(const [x,z] of [[left+6,up+3],[c.x,up+c.d-3],[left+c.w-6,up+3]]) put('windmill',x,z,2,2,16);put('solar',left+c.w*.72,up+c.d-3.4,12,5,1.6);}
+    else if(letter==='f') {
+      put('field',c.x,up+6,c.w-2,10,0,0,{flat:true});put('field',c.x,up+18,c.w-2,10,0,0,{flat:true});put('tractor',c.x-2,up+25.6,3.4,2,2);put('pen',c.x+4.6,up+26,6,3.6,1);
+      spot('tractor','tractor',c.x-2,up+25.6,c.x-2,up+27.6);spot('animals','animals',c.x+4.6,up+26,c.x+4.6,up+28.7);spot('field','field',c.x,up+18,c.x,up+18);
+    } else if(letter==='r') {
+      put('rails',0,-31,91,6,0);put('platform',0,-25.6,60,4,.4);put('stationhall',0,-15,20,7,7,0);put('watertower',-30,-15,4,4,9);put('signalbox',28,-15,4,4,6);put('square',0,-7.6,40,6,0,0,{flat:true});
+      put('trainstop',0,-21.5,14,1.2,2.6);
+      spot('train','train',0,-25.6,0,-22.9);spot('signal','signal',28,-15,28,-12.2);spot('track','track',10,-22.6,10,-22.6);
+      for(const x of [-18,-13,13,18]) trees.push({x,z:-12});
+    } else if(letter==='s') {put('stadium',c.x,c.z,c.w-3,c.d-3,9,0);}
+    else if(letter==='z') {put('bazaar',c.x,c.z,c.w-.6,c.d-1,5.6,0);}
+    else if(letter==='h') {put('helipad',c.x,c.z,c.w-2,c.d-.6,0,0,{flat:true});put('helicopter',c.x,c.z,6,3,3);}
+    else if(letter==='l') {put('ferris',c.x-3,c.z-.5,9,3,13);put('carousel',c.x+5,c.z,4.6,4.6,4);}
+    else if(letter==='b') {put('pier',c.x,seaStart+6,3,14,0);put('fishboat',c.x-4.2,seaStart+4,2.4,5.4,3);put('fishboat',c.x+4.4,seaStart+7,2.4,5.4,3);put('nets',c.x-4,c.z+1,4,1.6,1.4);put('icehouse',c.x+3.6,c.z-1,5,4,3.6,2);}
+    else if(letter==='k') {for(let x=left+1.6;x<left+c.w;x+=3.4) {put('sunbed',x,c.z-1.5+(Math.round(x)%2),1.8,1.2,2.4);}put('sand',c.x,c.z+1,c.w+6,c.d+2,0,0,{flat:true});if(c.x<0&&c.x>-20) put('beachbar',c.x,up+1.6,5,2.4,3.2,0);}
+    else if(letter==='y') {put('pier',c.x,seaStart+7,2.4,15,0);for(const [dx,dz] of [[-3.4,4],[-3.4,10],[3.4,4],[3.4,10]]) put('yacht',c.x+dx,seaStart+dz,2.6,5,8);put('promenade',c.x,c.z,c.w,c.d,0,0,{flat:true});for(const t of [-1,1]) tree(c.x+t*4,up+1.2);}
+    else if(letter==='p') {
+      const lane=Math.round(c.x/23);
+      put('quaycrane',c.x,c.z+3.4,7,3,16);for(let a=0;a<3;a++) for(let b=0;b<2;b++) put('containers',left+2.2+a*(c.w-4.4)/2,up+1.4+b*2.1,4,1.8,[2.4,4.8,7.2][(a+b)%3]);
+      if(lane===-1||c.x<-20&&!items.some(i=>i.kind==='cargoship')) put('cargoship',c.x+12,seaStart+8,40,8,9);
+      if(c.x>20) put('tanker',c.x-2,seaStart+10,22,7,6);
+      spot('crane','crane',c.x,c.z+3.4,c.x,c.z+1.2);spot('ship','ship',c.x+8,seaStart+4,c.x+5.4,c.z+4.6);spot('containers','containers',left+2.2,up+3.5,left+2.2,up+5.2);spot('boat','boat',c.x-6,seaStart+2,c.x-5.6,c.z+4.6);
+    } else if(letter==='g') {if(c.x<-20) {put('hull',c.x+11,seaStart+8,24,7,8);}put('gantry',c.x,c.z+1,9,3,14);put('plates',c.x-4,up+1.2,3,1.6,1);}
+    else if(letter==='c') {put('lighthouse',c.x,c.z+1,5,5,17);put('rocks',c.x+6,c.z+2,4,3,1.6);put('rocks',c.x-6,c.z+2.4,4,3,1.6);}
+  }
+  // The hub: station, car park and a corner for sport and rest.
+  const hx=hubCell.x-hubCell.w/2,hz=hubCell.z-hubCell.d/2;
+  const station={x:hx+2,z:hz+.2};
+  put('station',hx+2,hz+2.4,3.6,2.4,3.4,2);
+  const garage:Garage={id:spec.id,name:`${spec.name} Otoparkı`,stand:{x:hx+8.2,z:hz+.1},sign:{x:hx+8.2,z:hz+3},bays:[{x:hx+6.4,z:hz+1.7,h:0},{x:hx+11.3,z:hz+1.7,h:0}]};
+  const places={sport:{x:hx+2,z:hz+6.3},social:{x:hx+6.4,z:hz+6.2},rest:{x:hx+10.4,z:hz+6.3}};
+  // Services nobody should live without, then the workplaces of this neighbourhood, in the houses closest to the hub.
+  const doors:Hood['doors']=[];
+  const front=(i:Item)=>{const dz=i.face===0?1:-1;return {x:i.x,z:i.z+dz*(i.d/2+1)};};
+  const free=items.filter(i=>buildingKinds[i.kind]&&i.w>=4.4).sort((a,b)=>Math.hypot(a.x-hubCell.x,a.z-hubCell.z)-Math.hypot(b.x-hubCell.x,b.z-hubCell.z));
+  const serve=(room:string,want:string[],name:string)=>{const item=free.find(i=>!i.room&&want.includes(i.kind))??free.find(i=>!i.room);if(!item) throw new Error(`No building for ${room} in ${spec.id}`);item.room=room;item.name=name;doors.push({room,at:front(item)});};
+  serve('market',['shop','stone','mall'],`${spec.name} Market`);
+  serve('lodging',['flats','slab','hotel','row','villa','cabin','cottage','stone'],'Konaklama');
+  for(const room of spec.rooms??[]) {
+    const own=room==='w_airport'?items.find(i=>i.kind==='terminal'):room==='w_rail'?items.find(i=>i.kind==='stationhall'):undefined;
+    if(own) {own.room=room;const at={x:own.x,z:own.z+own.d/2+1};own.face=0;doors.push({room,at});}
+    else serve(room,['works','warehouse','barracks','barn','office','hall'],'');
+  }
+  const gates:Gate[]=[];
+  const mainZ=[...roadsZ].sort((a,b)=>Math.abs(a)-Math.abs(b))[0],mainX=[...roadsX].sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
+  const at=(col:number,row:number)=>specs.find(s=>s.col===col&&s.row===row);
+  const gate=(to:Spec|undefined,side:Face,p:Point,s:Point,h:number)=>{if(to) gates.push({to:to.id,side,at:p,spawn:s,h});};
+  if(!at(spec.col,spec.row+1)?.cutNorth) gate(at(spec.col,spec.row+1),0,{x:mainX,z:ez-1},{x:mainX,z:ez-4.4},Math.PI/2);
+  gate(at(spec.col+1,spec.row),1,{x:ex-1,z:mainZ},{x:ex-4.4,z:mainZ},Math.PI);
+  if(!spec.cutNorth) gate(at(spec.col,spec.row-1),2,{x:mainX,z:-ez+1},{x:mainX,z:-ez+4.4},-Math.PI/2);
+  gate(at(spec.col-1,spec.row),3,{x:-ex+1,z:mainZ},{x:-ex+4.4,z:mainZ},0);
+  const lamps:Hood['lamps']=[];
+  for(const r of roads) for(let o=-r.length/2+5;o<r.length/2-3;o+=9.5) for(const s of [-1,1]) {
+    const x=r.along==='x'?r.x+o+(s>0?4:0):r.x+s*3.9,z=r.along==='x'?r.z+s*3.9:r.z+o+(s>0?4:0);
+    if(roads.some(q=>q!==r&&(q.along==='x'?Math.abs(z-q.z)<4.6&&Math.abs(x-q.x)<q.length/2+2:Math.abs(x-q.x)<4.6&&Math.abs(z-q.z)<q.length/2+2))) continue;
+    if(doors.some(d=>Math.hypot(d.at.x-x,d.at.z-z)<1.4)||Math.hypot(x-garage.stand.x,z-garage.stand.z)<1.2) continue;
+    lamps.push([x,z,r.along==='x'?(s>0?Math.PI/2:-Math.PI/2):(s>0?Math.PI:0)]);
+  }
+  if(spec.sea) solids.push({x:0,z:(seaStart+ez)/2+.5,w:ex*2,d:ez-seaStart+1});
+  solids.push(...items.filter(i=>!i.flat&&!(i.kind==='pier')).map(i=>i.kind==='sunbed'?{x:i.x,z:i.z,w:.5,d:.5}:{x:i.x,z:i.z,w:i.w,d:i.d}));
+  const open=trees.filter(t=>doors.every(d=>Math.hypot(d.at.x-t.x,d.at.z-t.z)>1.6)&&Object.values(spots).every(s=>Math.hypot(s.stand.x-t.x,s.stand.z-t.z)>1.4));
+  solids.push(...open.map(t=>({...t,w:.65,d:.65})),...cars.map(c=>({x:c.x,z:c.z,w:1.9,d:c.kind==='truck'?4.6:3.4})));
+  // People walk along the pavements.
+  const walks:Point[][]=[];
+  for(const r of roads) for(const s of [-1,1]) if(walks.length<9) {
+    const half=r.length/2-6;
+    walks.push(r.along==='x'?[{x:-half,z:r.z+s*2.95},{x:half,z:r.z+s*2.95}]:[{x:r.x+s*2.95,z:r.z-half},{x:r.x+s*2.95,z:r.z+half}]);
+  }
+  if(spec.sea) walks.push([{x:-40,z:seaStart-.7},{x:40,z:seaStart-.7}]);
+  return {...spec,items,roads,trees:open,lamps,cars,hub:{x:hubCell.x,z:hubCell.z},station,garage,doors,gates,walks,spots,places,solids};
+}
+const made=new Map<HoodZone,Hood>();
+/** Çınar is not in here; it has its own hand-made map. */
+export function hood(id:HoodZone) {
+  let value=made.get(id);
+  if(!value) made.set(id,value=build(specOf[id],specs.findIndex(s=>s.id===id)));
+  return value;
+}
+export const builtHoods=specs.filter(s=>s.id!=='district').map(s=>hood(s.id));
+export const roomHosts=Object.fromEntries(builtHoods.flatMap(h=>(h.rooms??[]).map(room=>[room,h.id]))) as Partial<Record<WorkZone,HoodZone>>;

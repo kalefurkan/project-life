@@ -54,3 +54,11 @@
 ## 025_business
 
 `companies`: logo, kayıt numarası, ürün fiyatı, satış fiyatı, yönetilen şirket ve kapanış nedeni. Yeni tablolar: `company_licences`, `company_sites`, `company_vehicles`, `company_adverts`, `company_units`, `company_positions`, `company_deals`, `tenders`, `tender_bids`. `wage_guarantee` ve `tender_bonds` hesapları güvence fonunu ve ihale teminatlarını tutar.
+
+## 026_vehicles
+
+Defter neden listesine `vehicle_rental` eklendi. Araçların sokaktaki yeri yalnız oda belleğindedir.
+
+## 027_neighbourhoods
+
+`character_positions.zone` artık 30 mahalleyi kabul eder; `origin` iç mekâna hangi mahalleden girildiğini saklar. Yeri değişen odalardaki ve eski Ihlamur meydanındaki karakterler Çınar'a taşınır. Defter neden listesine `transit_fare` eklendi.

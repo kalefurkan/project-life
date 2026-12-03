@@ -215,7 +215,7 @@ run('every campus is a door the server accepts, and a lesson blocks other activi
     for(const campus of Object.keys(campuses) as (keyof typeof campuses)[]) {
       await place(r.headers,{zone:'district',...portals[campus].outside});
       const {rows:[row]}=await testDb().query('SELECT sequence::int AS s FROM character_positions WHERE character_id=$1',[r.id]);
-      const entered=await r.server.inject({method:'POST',url:'/api/presence/portal',headers:r.headers,payload:{portal:campus,direction:'enter',sequence:Number(row.s)+1,zone:'district',...portals[campus].outside}});
+      const entered=await r.server.inject({method:'POST',url:'/api/presence/portal',headers:r.headers,payload:{way:{kind:'enter',room:campus},sequence:Number(row.s)+1,zone:'district',...portals[campus].outside}});
       expect(entered.json()).toMatchObject({accepted:true,zone:campus});
     }
     await place(r.headers,at('school'));

@@ -410,3 +410,19 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Migration 025 geliştirme ve test veritabanına uygulandı. Eski şirketlere sektör lisansı ve Çınar Plaza verildi.
 - Bilinen sınırlar: şirket vardiyası hâlâ ofisteki masada; araçlar sürülmez, müşteri sayısını artırır; ürünler sektöre göre adlanır ama ekonomileri aynıdır; anlaşmalar toptan mal satışıdır; iş yerleri paylaşılır, kira alınmaz.
 - Doğrulama: `tsc` temiz, 84 Vitest, 46 Playwright (masaüstü ve mobil), iki derleme. Holding, şirket devri, toptan anlaşma kabulü, ihale teslimi ve iflas yalnızca sunucu testlerinde denendi.
+
+## Ara dilim — Mahalle düzeltmesi, vinç ve sürülebilir araçlar (3 Aralık 2026)
+
+- Yola taşan Belediye, Ofis, Okul, Sıra Evler ve Bahçeli Ev taşındı; süs havuzu, park hâlindeki araçlar, çitler ve NPC yolları düzeltildi. `tests/district.test.ts` artık katı nesnelerin ve kapıların yola taşmadığını ve binaların iç içe girmediğini denetler.
+- Şantiye vinci 24 saniyelik döngüyle aralıksız yük taşır (`art/crane.ts`). Yalnız görüntüdür.
+- Bisiklet, motosiklet, otomobil, panelvan ve kamyon sürülebilir. Üç otopark vardır. Bisiklet ücretsizdir; motosiklet ₺10, otomobil ₺25 (`driving_b`); panelvan ve kamyon yalnız şirket aracıdır (kamyon `driving_c`). Şirket araçlarını sahip ve çalışanlar kullanır.
+- Sürüşü sunucu hesaplar; istemci aynı `driveStep` koduyla tahmin eder. Boş araç beş dakika sonra otoparka çekilir; araç konumları veritabanına yazılmaz.
+- Sınırlar: yayalar dışarıdaki oyuncu araçlarının içinden geçebilir. NPC trafiği her istemcide ayrıdır; araç onlar için otomatik frenler. Yakıt, hasar, kişisel araç alımı ve yolcu taşıma §32'ye kaldı. Şirket aracı otoparktan alma ekranda denenmedi.
+
+## Otuz mahalleli kent ve varlık paketi — 3 Aralık 2026
+
+- Kent 30 mahalleden oluşur. Tasarım [CITY_DESIGN.md](CITY_DESIGN.md), varlıklar [ASSET_CATALOGUE.md](ASSET_CATALOGUE.md) içindedir.
+- Yeni karakter rastgele mahallede başlar. Mahalleler arasında yürüyerek, araçla, metroyla ve taksiyle gidilir. Ücreti ve konumu sunucu denetler.
+- Havaalanı, liman, tersane, marina, maden, baraj, tren istasyonu, çiftlik ve diğer niş alanların modelleri ve hareketleri eklendi.
+- Dört yeni sürülen araç, şapka, çanta ve aksesuarlar ile meslek başlıkları eklendi.
+- Açık kalanlar: uçak, gemi ve trene binmek, binaların çoğunun içi, aksesuarı sonradan değiştirmek.

@@ -32,9 +32,9 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 24 | Yasa, vergi, bütçe | Açık | Mevzuat, gelir ve bütçe işlemleri. |
 | 25 | Polis teşkilatı | Açık | Oyun içi kamu kariyeri, rütbe ve kurallar. |
 | 26 | Askerî kariyer | Açık | Oyun içi kariyer, rütbe ve görev ilerlemesi. |
-| 27 | Şehir ve açık dünya | Kısmi | Mahalle 100 × 84 birime büyüdü, 23 bina var. Yeni bölgeler ve şehir ölçeğinde bağlantılar açık. |
+| 27 | Şehir ve açık dünya | Kısmi | 30 mahalleli kent, sınır kapıları, metro, taksi ve rastgele başlangıç çalışır ([CITY_DESIGN.md](CITY_DESIGN.md)). Binaların çoğunun içi açık. |
 | 28 | Görsel tasarım | Kısmi | Yeni sanat yönü mahalle, iç mekân, karakter ve arayüze uygulandı. Yeni dış binaların içi ilgili başlıklarla. |
-| 29 | 3B varlık üretimi | Kısmi | Varlık kataloğu, üretim hattı ve performans bütçesi. |
+| 29 | 3B varlık üretimi | Kısmi | Özgün varlık paketi ve [kataloğu](ASSET_CATALOGUE.md) var. Katalogdaki eksikler ve performans bütçesi açık. |
 | 30 | Kamera ve kontrol | Var | Cihaz kapsamı, erişilebilirlik ve performans kabulü. |
 | 31 | İç mekânlar | Kısmi | Diğer bina türleri ve düzenlenebilir iç mekânlar. |
 | 32 | Ulaşım ve araç | Kısmi | Motosiklet ötesi ulaşım ve sunucu araç simülasyonu. |
@@ -62,3 +62,5 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 Öncelik §6’dan başlayarak oyun içeriğini bölüm sırasıyla tamamlamak: önce karakter oluşturma ve yaş, ardından ihtiyaçlar (§7) ve beceriler (§8). Açık altyapı işleri içerik çalışmasından sonra ele alınır.
 
 Her iş için bölüm numarasını, ilgili alt gereksinimleri, uygulama ve test kanıtını kaydet. Açık veya kısmi işler ile doğrulanmamış kabul koşulları kapanmış sayılmaz. Gerçek ödeme, ücretli hizmet, geri döndürülemez işlem ve üretim dağıtımı için ana prompttaki onay kuralı geçerlidir.
+
+- §32 ön dilimi: sürüş, otopark, kiralama ve şirket aracı kullanımı var; yakıt, hasar, satın alma, toplu taşıma açık.

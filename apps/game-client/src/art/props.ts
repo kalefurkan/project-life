@@ -95,6 +95,11 @@ export function car(k:Kit,color:number,kind='car') {
     if(kind==='ambulance') {k.box(0xd23c3c,-.7,1.2,0,3.02,.28,1.83).box(0xd23c3c,-.7,1.75,.92,.2,.6,.02).box(0xd23c3c,-.7,1.75,.92,.6,.2,.02).box(0x3d73e0,1.2,2,0,.3,.18,1.1,{pat:'lamp'});}
     else for(let i=0;i<5;i++) k.box(0xffffff,-1.9+i*.6,1.4,.91,.05,1.5,.03);
     wheels([-1.4,1.4],.82,.38);
+  } else if(kind==='van') {
+    k.block(dark,0,.3,0,3.9,.2,1.6).block(color,-.35,.42,0,3.1,1.55,1.7,{bevel:.14}).block(color,1.35,.42,0,1.2,.8,1.64,{bevel:.14});
+    k.box(glass,1.42,1.42,0,.7,.62,1.5,{pat:'glass',rz:.5}).box(glass,.85,1.5,0,.7,.45,1.73,{pat:'glass'}).box(0x2f7f78,-.7,1,0,2.2,.16,1.73);
+    for(const z of [-.55,.55]) {k.box(0xfff3cf,1.94,.75,z,.08,.2,.3,{pat:'lamp'});k.box(0xc4352f,-1.9,.8,z,.08,.3,.16);}
+    wheels([-1.2,1.2],.76,.36);
   } else if(kind==='bus') {
     k.block(color,0,.4,0,6.4,2.1,2,{bevel:.16}).block(0xf6f0e2,0,2.35,0,6,.22,1.8,{bevel:.1}).block(0xf6f0e2,0,.85,0,6.43,.2,2.03);
     for(let i=0;i<5;i++) k.box(glass,-2.4+i*1.15,1.75,0,1,.85,2.04,{pat:'glass'});k.box(glass,3.16,1.65,0,.14,1.1,1.7,{pat:'glass'});

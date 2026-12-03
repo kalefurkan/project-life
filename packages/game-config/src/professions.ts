@@ -21,28 +21,30 @@ export const workHours={
 } as const;
 export type WorkHours=keyof typeof workHours;
 
+/** Headwear and gear that come with a uniform. */
+export type UniformRole='worker'|'office'|'police'|'nurse'|'pilot'|'captain'|'soldier'|'fire'|'chef'|'farmer'|'guard'|'cap';
 /** What a uniform looks like on the character. */
-export const uniforms:Record<string,{name:string;top:number;bottom:number;shoes:number;role?:'worker'|'office'|'police'|'nurse'}>={
+export const uniforms:Record<string,{name:string;top:number;bottom:number;shoes:number;role?:UniformRole}>={
   apron:{name:'Servis önlüğü',top:0x2b8a67,bottom:0x2f363b,shoes:0x22262a},
-  chef:{name:'Beyaz mutfak kıyafeti',top:0xf3f1ea,bottom:0x3b4046,shoes:0x22262a},
-  cleaner:{name:'Temizlik tulumu',top:0x3a86a8,bottom:0x2c6480,shoes:0x30363a},
-  courier:{name:'Kurye montu',top:0xd9833f,bottom:0x2f363b,shoes:0x22262a},
+  chef:{name:'Beyaz mutfak kıyafeti',top:0xf3f1ea,bottom:0x3b4046,shoes:0x22262a,role:'chef'},
+  cleaner:{name:'Temizlik tulumu',top:0x3a86a8,bottom:0x2c6480,shoes:0x30363a,role:'cap'},
+  courier:{name:'Kurye montu',top:0xd9833f,bottom:0x2f363b,shoes:0x22262a,role:'cap'},
   hotel:{name:'Otel üniforması',top:0x7a2f3d,bottom:0x2b2326,shoes:0x1c1a1a,role:'office'},
-  guard:{name:'Güvenlik üniforması',top:0x3b4652,bottom:0x262d34,shoes:0x17191b},
-  garden:{name:'Bahçe kıyafeti',top:0x5f8f4a,bottom:0x5a4a38,shoes:0x3d3228},
-  overall:{name:'İş tulumu',top:0x35597f,bottom:0x2c4868,shoes:0x3a2f26},
+  guard:{name:'Güvenlik üniforması',top:0x3b4652,bottom:0x262d34,shoes:0x17191b,role:'guard'},
+  garden:{name:'Bahçe kıyafeti',top:0x5f8f4a,bottom:0x5a4a38,shoes:0x3d3228,role:'farmer'},
+  overall:{name:'İş tulumu',top:0x35597f,bottom:0x2c4868,shoes:0x3a2f26,role:'cap'},
   helmet:{name:'Baret ve yelek',top:0xe07f2d,bottom:0x46525a,shoes:0x8a5a34,role:'worker'},
   suit:{name:'Takım elbise',top:0x2f4a66,bottom:0x22303c,shoes:0x2a211b,role:'office'},
   robe:{name:'Cübbe',top:0x2a2430,bottom:0x221d27,shoes:0x17151a,role:'office'},
   casual:{name:'Ofis kıyafeti',top:0x6a7fa0,bottom:0x3b4453,shoes:0x2d2a28},
   medical:{name:'Sağlık kıyafeti',top:0xf1f4f3,bottom:0x7fb0b8,shoes:0xe9eeee,role:'nurse'},
-  driver:{name:'Sürücü kıyafeti',top:0x4a6076,bottom:0x2c333b,shoes:0x25211e},
-  pilot:{name:'Uçuş üniforması',top:0x22324c,bottom:0x1b2538,shoes:0x17171a,role:'office'},
-  sea:{name:'Denizci kıyafeti',top:0x27517a,bottom:0xe6e4da,shoes:0x2a2f33},
-  farm:{name:'Çiftçi kıyafeti',top:0x9a6a3c,bottom:0x3f5a77,shoes:0x4a3a2a},
+  driver:{name:'Sürücü kıyafeti',top:0x4a6076,bottom:0x2c333b,shoes:0x25211e,role:'cap'},
+  pilot:{name:'Uçuş üniforması',top:0x22324c,bottom:0x1b2538,shoes:0x17171a,role:'pilot'},
+  sea:{name:'Denizci kıyafeti',top:0x27517a,bottom:0xe6e4da,shoes:0x2a2f33,role:'captain'},
+  farm:{name:'Çiftçi kıyafeti',top:0x9a6a3c,bottom:0x3f5a77,shoes:0x4a3a2a,role:'farmer'},
   police:{name:'Polis üniforması',top:0x2b477d,bottom:0x1f2f52,shoes:0x1b1b1d,role:'police'},
-  army:{name:'Asker üniforması',top:0x5b6a42,bottom:0x4b5838,shoes:0x2d2a20},
-  fire:{name:'İtfaiye kıyafeti',top:0x8f2f27,bottom:0x3a2f2c,shoes:0x211d1b,role:'worker'},
+  army:{name:'Asker üniforması',top:0x5b6a42,bottom:0x4b5838,shoes:0x2d2a20,role:'soldier'},
+  fire:{name:'İtfaiye kıyafeti',top:0x8f2f27,bottom:0x3a2f2c,shoes:0x211d1b,role:'fire'},
 };
 /** Tools a profession may use; `prop` is what the character is seen holding. */
 export const equipment:Record<string,{name:string;prop?:Prop}>={

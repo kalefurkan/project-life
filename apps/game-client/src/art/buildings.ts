@@ -1,7 +1,7 @@
 import type {Building} from '@life/world-system';
 import type {Kit,Pattern} from './kit';
 
-type Style={wall:number;pat:Pattern;trim:number;frame:number;roof:number;sign:string;plinth?:number};
+export type Style={wall:number;pat:Pattern;trim:number;frame:number;roof:number;sign:string;plinth?:number};
 const styles:Record<string,Style>={
   market:{wall:0xf0dfc0,pat:'plain',trim:0xffffff,frame:0x1f5f4c,roof:0x8d9794,sign:'#1f6b52'},
   barber:{wall:0x8fb0c4,pat:'planks',trim:0xfaf4e8,frame:0x27455c,roof:0x3f5268,sign:'#9d2f3a'},
@@ -27,7 +27,7 @@ const styles:Record<string,Style>={
 };
 const glass=0x7fa9bd, dark=0x2d3940;
 
-function windowAt(k:Kit,s:Style,x:number,y:number,z:number,w:number,h:number,ry=0,sill=true) {
+export function windowAt(k:Kit,s:Style,x:number,y:number,z:number,w:number,h:number,ry=0,sill=true) {
   k.at(x,y,z,ry,()=>{
     k.box(s.trim,0,0,0,w+.2,h+.2,.1,{bevel:.02});
     k.box(glass,0,0,.03,w,h,.1,{pat:'glass',bevel:.005});
@@ -36,14 +36,14 @@ function windowAt(k:Kit,s:Style,x:number,y:number,z:number,w:number,h:number,ry=
     if(sill) k.box(s.trim,0,-h/2-.1,.1,w+.3,.09,.28);
   });
 }
-function door(k:Kit,s:Style,z:number,w=1.25,h=2.15) {
+export function door(k:Kit,s:Style,z:number,w=1.25,h=2.15) {
   k.block(s.trim,0,0,z,w+.34,h+.2,.16);
   k.block(s.frame,0,.04,z+.05,w,h,.1);
   for(const x of [-w/4,w/4]) k.box(glass,x,1.32,z+.1,w*.34,1.2,.04,{pat:'glass',bevel:.005});
   k.box(0xd2ac62,.06,1.05,z+.15,.05,.3,.05);
   k.block(0xb9b2a4,0,0,z+.45,w+.8,.09,.8,{pat:'slabs'});
 }
-function awning(k:Kit,x:number,y:number,z:number,w:number,a:number,b:number,deep=.95) {
+export function awning(k:Kit,x:number,y:number,z:number,w:number,a:number,b:number,deep=.95) {
   const n=Math.max(5,Math.round(w/.36));
   for(let i=0;i<n;i++) {
     const c=i%2?a:b, px=x+(i-(n-1)/2)*w/n;
@@ -51,7 +51,7 @@ function awning(k:Kit,x:number,y:number,z:number,w:number,a:number,b:number,deep
     k.box(c,px,y-.27,z+deep*.95,w/n*.96,.2,.04,{bevel:.01});
   }
 }
-function flatRoof(k:Kit,s:Style,w:number,d:number,h:number,gear=true) {
+export function flatRoof(k:Kit,s:Style,w:number,d:number,h:number,gear=true) {
   k.block(s.roof,0,h-.04,0,w-.3,.12,d-.3,{pat:'asphalt'});
   for(const x of [-1,1]) k.block(s.trim,x*(w/2-.02),h-.1,0,.3,.46,d+.26);
   for(const z of [-1,1]) k.block(s.trim,0,h-.1,z*(d/2-.02),w+.26,.46,.3);
@@ -61,7 +61,7 @@ function flatRoof(k:Kit,s:Style,w:number,d:number,h:number,gear=true) {
   k.cyl(0xc5ccd0,w*.3,h,d*.14,.16,.7).cyl(0x9aa4a9,w*.3,h+.7,d*.14,.24,.1);
   k.block(0x9aa4a9,0,h,d*.1,.16,.16,d*.5,{pat:'metal'});
 }
-function pitched(k:Kit,s:Style,w:number,d:number,h:number,rise:number,alongX=true) {
+export function pitched(k:Kit,s:Style,w:number,d:number,h:number,rise:number,alongX=true) {
   // The ridge runs along x; gable ends are closed with wall.
   const span=alongX?d:w, length=alongX?w:d;
   k.at(0,0,0,alongX?Math.PI/2:0,()=>{
@@ -74,17 +74,17 @@ function pitched(k:Kit,s:Style,w:number,d:number,h:number,rise:number,alongX=tru
     k.box(s.roof,0,h+rise+.16,0,.34,.16,length+.74,{bevel:.06});
   });
 }
-function chimney(k:Kit,x:number,y:number,z:number) {
+export function chimney(k:Kit,x:number,y:number,z:number) {
   k.block(0x8f4f3e,x,y,z,.6,1.5,.6,{pat:'brick'}).block(0xd8d0c2,x,y+1.45,z,.76,.14,.76).cyl(0xa65b44,x,y+1.58,z,.14,.3);
 }
-function balcony(k:Kit,s:Style,x:number,y:number,z:number,w:number,plant:boolean) {
+export function balcony(k:Kit,s:Style,x:number,y:number,z:number,w:number,plant:boolean) {
   k.block(s.trim,x,y-.12,z+.46,w,.14,.95);
   k.box(dark,x,y+.82,z+.9,w,.06,.06);
   for(let i=0;i<=6;i++) k.box(dark,x-w/2+.06+i*(w-.12)/6,y+.4,z+.9,.035,.8,.035,{bevel:0});
   for(const side of [-1,1]) k.box(dark,x+side*(w/2-.03),y+.82,z+.46,.05,.06,.9);
   if(plant) {k.block(0x9c5a3c,x-w*.2,y+.02,z+.74,w*.45,.2,.2);for(let i=0;i<4;i++) k.ball(i%2?0x5f8f4e:0xd97f8a,x-w*.38+i*w*.12,y+.3,z+.74,.13,.13,.13,{pat:'leaves'});}
 }
-function rows(k:Kit,s:Style,w:number,d:number,floors:number[],every:number,size:[number,number],skipDoor=true) {
+export function rows(k:Kit,s:Style,w:number,d:number,floors:number[],every:number,size:[number,number],skipDoor=true) {
   const faces:[number,number,number,number][]=[[w,d/2,0,0],[w,d/2,Math.PI,1],[d,w/2,Math.PI/2,2],[d,w/2,-Math.PI/2,3]];
   for(const [length,out,ry,side] of faces) k.at(0,0,0,ry,()=>{
     const n=Math.max(1,Math.floor((length-.9)/every));
@@ -95,10 +95,10 @@ function rows(k:Kit,s:Style,w:number,d:number,floors:number[],every:number,size:
     }});
   });
 }
-function columns(k:Kit,color:number,xs:number[],z:number,h:number,r=.24) {
+export function columns(k:Kit,color:number,xs:number[],z:number,h:number,r=.24) {
   for(const x of xs) {k.cyl(color,x,.3,z,r,h-.55,{top:.86,seg:14}).block(color,x,0,z,r*2.7,.32,r*2.7).block(color,x,h-.28,z,r*2.6,.28,r*2.6);}
 }
-function shopfront(k:Kit,s:Style,w:number,z:number,h=1.9) {
+export function shopfront(k:Kit,s:Style,w:number,z:number,h=1.9) {
   k.block(s.frame,0,0,z+.04,w-.3,.5,.16);
   k.block(s.frame,0,.5,z+.02,w-.3,h,.1);
   const bay=(w-.4)/2-.95;
@@ -109,16 +109,16 @@ function shopfront(k:Kit,s:Style,w:number,z:number,h=1.9) {
   }
   door(k,s,z+.03,1.15,2.2);
 }
-function planter(k:Kit,x:number,z:number,w=.8) {
+export function planter(k:Kit,x:number,z:number,w=.8) {
   k.block(0x6b5a4b,x,0,z,w,.42,.46,{pat:'planks'});
   for(let i=0;i<3;i++) k.ball(i===1?0x6f9a52:0x557f45,x+(i-1)*w*.3,.52,z,.24,.22,.22,{pat:'leaves'});
   k.ball(0xe58a6a,x+.1,.7,z+.1,.08).ball(0xf2cf74,x-.18,.68,z-.04,.07);
 }
-function flag(k:Kit,x:number,y:number,z:number,h:number) {
+export function flag(k:Kit,x:number,y:number,z:number,h:number) {
   k.cyl(0xd7dde0,x,y,z,.05,h,{seg:8}).ball(0xd2ac62,x,y+h,z,.09);
   k.box(0x2f7f78,x+.62,y+h-.42,z,1.2,.7,.02,{pat:'flag',bevel:0}).box(0xf6f0df,x+.62,y+h-.42,z+.015,1.2,.16,.01,{pat:'flag',bevel:0});
 }
-function cafeTable(k:Kit,x:number,z:number,color:number) {
+export function cafeTable(k:Kit,x:number,z:number,color:number) {
   k.cyl(0xe9e2d4,x,.72,z,.42,.05,{seg:18}).cyl(dark,x,0,z,.05,.72,{seg:8}).cyl(dark,x,0,z,.25,.04);
   for(const a of [0,2.1,4.2]) {const cx=x+Math.cos(a)*.72,cz=z+Math.sin(a)*.72;k.block(color,cx,.4,cz,.36,.06,.36,{ry:-a}).box(color,cx+Math.cos(a)*.17,.64,cz+Math.sin(a)*.17,.05,.42,.36,{ry:-a});
     for(const q of [.6,2.5,4]) k.cyl(dark,cx+Math.cos(q)*.14,0,cz+Math.sin(q)*.14,.02,.4,{seg:5});}
@@ -333,10 +333,8 @@ function site(k:Kit,w:number,d:number) {
   k.box(0xe0a12d,2.6,.55,2.3,.6,.2,.8).ball(0xe07f2d,2.6,1,2.3,.42,.42,.5).cyl(0x32393d,2.3,.1,2.3,.2,.1,{rz:Math.PI/2}).cyl(0x32393d,3,.1,2.3,.2,.1,{rz:Math.PI/2});
   // Tower crane.
   const y=0xe6b32e;
-  for(const x of [-.35,.35]) for(const z of [-.35,.35]) k.box(y,3.2+x,4.6,-2.7+z,.09,9.2,.09);
-  for(let i=0;i<9;i++) for(const z of [-.35,.35]) k.box(y,3.2,.6+i,-2.7+z,1.18,.05,.05,{rz:i%2?.75:-.75});
-  k.box(y,.2,9.2,-2.7,9.5,.14,.14).box(y,.2,9.9,-2.7,8.8,.08,.08);for(let i=0;i<12;i++) k.box(y,-4.2+i*.75,9.55,-2.7,.06,.7,.06,{rz:i%2?.5:-.5});
-  k.block(0x4a5459,4.7,8.6,-2.7,1,.9,.8).block(y,3.2,8.9,-2.7,.9,1,.9).box(0x2c3236,-3,7.2,-2.7,.03,4,.03,{bevel:0}).block(0xc7beae,-3,4.9,-2.7,1.3,.2,.5);
+  for(const x of [-.35,.35]) for(const z of [-.35,.35]) k.box(y,2.6+x,4.6,-2.3+z,.09,9.2,.09);
+  for(let i=0;i<9;i++) for(const z of [-.35,.35]) k.box(y,2.6,.6+i,-2.3+z,1.18,.05,.05,{rz:i%2?.75:-.75});
   k.sign('Şantiye',0,1.2,d/2+.02,2.6,.6,'#e8872e');
 }
 function greenhouse(k:Kit,w:number,d:number,h:number) {

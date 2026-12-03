@@ -1,10 +1,11 @@
 import {Callbacks,Client,type Room} from '@colyseus/sdk';
-import type {ActivityKind,CityChatChannel,CityChatMessage,Zone} from '@life/shared';
+import type {ActivityKind,CityChatChannel,CityChatMessage,HoodZone,Zone} from '@life/shared';
 import {submitAccount} from './account';
 import type {RoomLike} from './move-net';
 
-export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; gesture?:string; activity?:ActivityKind|'lesson'};
-type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; gesture?:string; activity?:ActivityKind|'lesson'|''};
+export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; gesture?:string; vehicle?:string; activity?:ActivityKind|'lesson'};
+export type RoomVehicle = {id:string; model:string; owner:string; label:string; driver:string; zone:HoodZone; x:number; z:number; h:number; v:number};
+type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; gesture?:string; vehicle?:string; activity?:ActivityKind|'lesson'|''};
 
 const endpoint=()=>`${location.protocol}//${location.host}/rooms`;
 const retryMs=[1000,2000,4000,8000];
@@ -14,7 +15,7 @@ const retryMs=[1000,2000,4000,8000];
  * positions come from the server's own presence checks, never from this connection.
  */
 export type CityHooks = {onNeeds?:()=>void;onRoom?:(room:RoomLike|undefined)=>void;onChat?:(message:CityChatMessage)=>void;onChatError?:(error:string)=>void;onReplaced?:()=>void};
-export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHooks={}) {
+export function connectCity(mine:string,remotes:Map<string,Remote>,vehicles:Map<string,RoomVehicle>,hooks:CityHooks={}) {
   let stopped=false, room:Room|undefined, attempt=0, timer=0;
 
   async function join() {
@@ -27,19 +28,26 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
       joined.onMessage('chat',(message:CityChatMessage)=>hooks.onChat?.(message));
       joined.onMessage('chat_error',(error:string)=>hooks.onChatError?.(error));
       const callbacks=Callbacks.get(joined) as unknown as {
-        onAdd:(path:string,handler:(entry:Entry,key:string)=>void)=>unknown;
+        onAdd:<E=Entry>(path:string,handler:(entry:E,key:string)=>void)=>unknown;
         onRemove:(path:string,handler:(entry:Entry,key:string)=>void)=>unknown;
-        onChange:(entry:Entry,handler:()=>void)=>unknown;
+        onChange:(entry:unknown,handler:()=>void)=>unknown;
       };
       callbacks.onAdd('players',(entry,key)=>{
         if(key===mine) return;
-        const remote:Remote={id:key,name:entry.name,outfit:entry.outfit,appearance:entry.appearance,activity:entry.activity||undefined,gesture:entry.gesture||undefined,zone:entry.zone,x:entry.x,z:entry.z};
+        const remote:Remote={id:key,name:entry.name,outfit:entry.outfit,appearance:entry.appearance,activity:entry.activity||undefined,gesture:entry.gesture||undefined,vehicle:entry.vehicle||undefined,zone:entry.zone,x:entry.x,z:entry.z};
         remotes.set(key,remote);
-        callbacks.onChange(entry,()=>{remote.outfit=entry.outfit;remote.activity=entry.activity||undefined;remote.gesture=entry.gesture||undefined;remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
+        callbacks.onChange(entry,()=>{remote.outfit=entry.outfit;remote.activity=entry.activity||undefined;remote.gesture=entry.gesture||undefined;remote.vehicle=entry.vehicle||undefined;remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
       });
+      const copy=(e:RoomVehicle):RoomVehicle=>({id:e.id,model:e.model,owner:e.owner,label:e.label,driver:e.driver,zone:e.zone,x:e.x,z:e.z,h:e.h,v:e.v});
+      callbacks.onAdd<RoomVehicle>('vehicles',(entry,key)=>{
+        const vehicle=copy(entry);
+        vehicles.set(key,vehicle);
+        callbacks.onChange(entry,()=>{Object.assign(vehicle,copy(entry));});
+      });
+      callbacks.onRemove('vehicles',(_entry,key)=>{vehicles.delete(key);});
       callbacks.onRemove('players',(_entry,key)=>{remotes.delete(key);});
       hooks.onRoom?.(joined as unknown as RoomLike);
-      joined.onLeave(()=>{remotes.clear();room=undefined;hooks.onRoom?.(undefined);if(!stopped) schedule();});
+      joined.onLeave(()=>{remotes.clear();vehicles.clear();room=undefined;hooks.onRoom?.(undefined);if(!stopped) schedule();});
       // The character was opened in another window: this one stays out instead of fighting over it.
       joined.onMessage('replaced',()=>{stopped=true;joined.reconnection.enabled=false;hooks.onReplaced?.();});
       joined.onMessage('needs',()=>hooks.onNeeds?.());
@@ -60,5 +68,5 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
     if(!room?.connection.isOpen) return false;
     room.send('chat',{channel,phrase});
     return true;
-  },gesture(text:string) {if(room?.connection.isOpen) room.send('gesture',text);},stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();hooks.onRoom?.(undefined);void room?.leave();}};
+  },gesture(text:string) {if(room?.connection.isOpen) room.send('gesture',text);},stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();vehicles.clear();hooks.onRoom?.(undefined);void room?.leave();}};
 }

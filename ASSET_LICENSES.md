@@ -1,6 +1,6 @@
 # Varlık kaynakları
 
-Mahalle, tabelalar, mobilyalar, karakter parçaları ve animasyonlar bu depo için kodla üretildi. Dış model, doku, ikon, müzik veya ses dosyası kullanılmadı.
+30 mahallenin binaları, yolları, araçları, uçakları, gemileri, trenleri ve karakter aksesuarları dahil mahalle, tabelalar, mobilyalar, karakter parçaları ve animasyonlar bu depo için kodla üretildi. Dış model, doku, ikon, müzik veya ses dosyası kullanılmadı.
 
 | Varlık | Kaynak | Lisans |
 |---|---|---|

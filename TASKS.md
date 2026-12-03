@@ -22,7 +22,9 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Ofis çalışanı için ilk görev ve vardiya döngüsü
 - [ ] Gerçek cihazlarda FPS, GPU ve bellek ölçümleri
 - [x] Kurulabilir PWA manifesti, iOS/Android ikonları, çevrimdışı uygulama kabuğu ve yerel misafir dünyası (§3)
-- [ ] Çoklu mahalle yükleme ve çevrim içi oda protokolü
+- [x] Çoklu mahalle yükleme ve çevrim içi oda protokolü (30 mahalle)
+- [ ] Uçak, gemi ve tren için oyuncu kullanımı
+- [ ] Karakter yaratıldıktan sonra aksesuar değiştirme
 - [ ] Restoran çalışanı için ilk görev ve vardiya döngüsü
 - [ ] Reddedilen konum raporları için denetim kaydı ve ihlal sınırı
 - [ ] Koltuk, masa ve raf yakınlığı denetimi
@@ -68,3 +70,4 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Kariyer ağaçları, terfi ölçütleri, otomatik ve onaylı terfi (§12)
 - [x] Şirket türleri, kuruluş, yönetim, ihale, devir ve iflas (§13)
 - [ ] Zincir işletme için gerçek şubeler; oyuncunun meslek işvereni olması
+- [x] Yola taşan binalar, çalışan vinç ve sunucu otoriteli sürülebilir araçlar (yakıt, hasar ve kişisel araç §32)

@@ -56,7 +56,7 @@ run('starter quests follow real actions and pay each reward exactly once',async(
       const at=portals[portal].outside;
       await place(r.headers,{zone:'district',...at});
       const entered=await r.server.inject({method:'POST',url:'/api/presence/portal',headers:r.headers,
-        payload:{sequence:index+1,zone:'district',x:at.x,z:at.z,portal,direction:'enter'}});
+        payload:{sequence:index+1,zone:'district',x:at.x,z:at.z,way:{kind:'enter',room:portal}}});
       expect(entered.json()).toMatchObject({accepted:true,zone:portal});
     }
     expect((await r.life({kind:'buy',sku:'water'})).status).toBe(200);

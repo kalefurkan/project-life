@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {workRooms,activitySpots,buildings,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,portals,roads,starterLodging,trees,edges} from '@life/world-system';
+import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,doorsOf,gatesOf,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
 import {bakeShade,dice,Kit} from './kit';
 import {building,parasol} from './buildings';
 import {bench,bin,busStop,bush,car,crate,fence,flowers,hedge,hydrant,lamp,roadSign,trafficLight,tree} from './props';
@@ -48,14 +48,14 @@ export function district() {
   k.flat(0xd9c7a9,-1,.055,-2,14.5,6.6,{pat:'slabs'}).flat(0xb98f72,-1,.06,-2,14.5,.5,{pat:'slabs'}).flat(0xb98f72,-1,.061,-2,.5,6.6,{pat:'slabs'});
   for(const s of [-1,1]) k.flat(0xb98f72,-1,.062,-2+s*3.05,14.5,.4,{pat:'slabs'}).flat(0xb98f72,-1+s*7.05,.063,-2,.4,6.6,{pat:'slabs'});
   k.flat(walk,8.2,.05,-3.4,4.2,9,{pat:'slabs'}).flat(walk,0,.045,-6.9,24,3.6,{pat:'slabs'}).flat(walk,-11,.047,-3.2,3,8,{pat:'slabs'});
-  for(const [x,z,w,d] of [[16,5.9,3,1.6],[-15,18.4,3,2.6],[-16,6,3,1.6],[4,18.3,2.4,3],[15,17.7,3,2],[10.2,11.5,1.8,2],[13,-7,2.4,3.2]]) k.flat(walk,x,.044,z,w,d,{pat:'slabs'});
+  for(const [x,z,w,d] of [[17,-.6,3,.9],[-15,18.4,3,2.6],[-16.8,-.6,3,.9],[4,18.3,2.4,3],[15,17.7,3,2],[10.35,11.5,1.4,2],[13,-7,2.4,3.2]]) k.flat(walk,x,.044,z,w,d,{pat:'slabs'});
   // Fountain: basin, two bowls and a rim.
   const {x:fx,z:fz}=fountain;
   k.cyl(0xcfc4af,fx,0,fz,1.8,.16,{seg:32}).cyl(0xe6dcc8,fx,.1,fz,1.62,.46,{seg:32,top:1.03}).cyl(0x58b1c0,fx,.5,fz,1.42,.08,{seg:32,pat:'water'});
   k.cyl(0xe6dcc8,fx,.4,fz,.26,.9,{seg:16}).cyl(0xe6dcc8,fx,1.15,fz,.3,.22,{seg:24,top:2.7}).cyl(0x6fc3d0,fx,1.34,fz,.74,.05,{seg:24,pat:'water'}).cyl(0xe6dcc8,fx,1.3,fz,.12,.5,{seg:12}).ball(0xe6dcc8,fx,1.86,fz,.17);
   for(const [x,z] of [[-6.6,-4.4],[-6.6,.4],[4.9,-4.4]]) flowers(k,x,z,1.5,.9,x*3+z*7+90);
   for(const [x,z,ry] of [[-4.6,-4.6,0],[-.2,-4.6,0],[-5.6,.6,Math.PI],[5.2,-1.6,-Math.PI/2]] as const) bench(k,x,z,ry);
-  for(const [x,z] of [[-3.4,-4.6],[5.5,1],[-8.6,5.5],[12,5.6],[-28.2,0],[30,0]]) bin(k,x,z);
+  for(const [x,z] of [[-3.4,-4.6],[5.5,.4],[-8.6,5.5],[21.4,5.6],[-28.2,0],[30,0]]) bin(k,x,z);
   // Social corner: two tables under parasols and a notice board.
   const so=activitySpots.social;
   parasol(k,so.x-1.1,so.z-.9,0x2f7f78);k.cyl(0xe9e2d4,so.x-1.1,.7,so.z-.9,.5,.06,{seg:18});
@@ -79,25 +79,30 @@ export function district() {
   k.flat(0xe6cf9a,-6.4,.035,16.2,3.4,1.6,{pat:'plain'});
   // Depot and staging of the construction job.
   const {depot,staging}=constructionPoints;
-  k.block(0x8d6a45,depot.x-.97,0,depot.z,1.3,.14,1.5,{pat:'planks'});crate(k,depot.x-.97,.14,depot.z-.3);crate(k,depot.x-1,.14,depot.z+.25);crate(k,depot.x-.97,.56,depot.z-.05);
+  k.block(0x8d6a45,depot.x+.15,0,depot.z-1.7,.9,.14,1.5,{pat:'planks'});crate(k,depot.x+.15,.14,depot.z-2.05);crate(k,depot.x+.12,.14,depot.z-1.45);crate(k,depot.x+.15,.56,depot.z-1.75);
   k.flat(0xe8b13a,staging.x,.06,staging.z,1.9,1.6,{pat:'flat'}).flat(0x4d565c,staging.x,.065,staging.z,1.7,1.4,{pat:'asphalt'});
   // Garden strips, fences and private yards.
-  hedge(k,-11.2,-15.2,7,'x');hedge(k,11,-16.4,8,'x');hedge(k,20.6,1,7,'z');hedge(k,-21.2,1,8,'z');
-  fence(k,-34.6,22.2-.9,8,'x');fence(k,-39.2,18,6.4,'z');fence(k,-34.6,14.6,8,'x');
-  for(const [x,z] of [[-19.9,9.4],[-10.2,17.8],[-20,17.8],[19.8,6.2],[12.2,6.2],[-12,6],[-20,6],[-5,-8.4],[4.6,-8.4],[-16.2,-6.8],[16.2,-7.8]]) bush(k,x,z,Math.abs(Math.round(x*7+z*3)));
+  hedge(k,-11.2,-15.2,7,'x');hedge(k,11,-16.4,8,'x');hedge(k,21.3,-4.2,6,'z');hedge(k,-21.5,-4,6,'z');
+  fence(k,-34.6,19.5,8,'x');fence(k,-39.2,17,5,'z');fence(k,-34.6,14.2,8,'x');k.flat(0x586167,-41,.04,10,2.4,4.2,{pat:'asphalt'}).flat(0x586167,-46.2,.04,-29,2.6,5.4,{pat:'asphalt'});
+  for(const [x,z] of [[-19.9,9.4],[-10.2,17.8],[-20,17.8],[-5,-8.4],[4.6,-8.4],[-18,-7.6],[18.4,-8]]) bush(k,x,z,Math.abs(Math.round(x*7+z*3)));
   buildings.forEach(b=>building(k,b));
   trees.forEach(({x,z},i)=>tree(k,x,z,i));
   lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
-  // A bus stop is the visible end of the Ihlamur link; more stops stand on the avenues.
-  for(const {name,outside,shuttle} of Object.values(workRooms)) if(shuttle) {const s=outside.z>0?1:-1;k.cyl(0x33463f,outside.x,0,outside.z-s*1.1,.06,2.4,{seg:8}).at(outside.x,0,outside.z-s*1.1,0,()=>{k.sign(name,0,2.2,.08,2.1,.4,'#2f7f78');}).at(outside.x,0,outside.z-s*1.1,Math.PI,()=>{k.sign(name,0,2.2,.08,2.1,.4,'#2f7f78');});}
-  busStop(k,4,19.4,Math.PI,'Ihlamur Hattı');busStop(k,-9,-18.4,0,'Okul Durağı');busStop(k,33,20.4,Math.PI,'Kamu Yönetimi');busStop(k,-34,-24.6,Math.PI,'Hastane');
+  // The metro stop of Çınar; bus stops stand on the avenues.
+  busStop(k,4,19.4,Math.PI,'M · Çınar');busStop(k,-9,-18.4,0,'Okul Durağı');busStop(k,33,20.4,Math.PI,'Kamu Yönetimi');busStop(k,-34,-24.6,Math.PI,'Hastane');
   for(const [x,z,ry] of [[-23.4,.6,0],[24.4,.6,0],[-23.4,-18.6,0],[24.4,-18.6,0],[-23.4,20,Math.PI],[24.4,20,Math.PI]] as const) trafficLight(k,x,z,ry);
   roadSign(k,10.4,5.2,Math.PI/2,'stop');roadSign(k,-9.4,5.3,0,'walk');roadSign(k,13.8,5.3,0,'walk');roadSign(k,30.4,-12,Math.PI/2,'park');roadSign(k,5.8,18.4,0,'walk');
   for(const [x,z] of [[-21.6,5.4],[21.4,5.4],[-29.2,-16],[29.9,8]]) hydrant(k,x,z);
   // Car parks with bays.
-  for(const [x,z,w,d] of [[33,-9.6+.2,0,0],[31.4,-9.4,6,16]]) if(w) {k.flat(0x586167,x,.04,z,w,d,{pat:'asphalt'});for(let i=0;i<7;i++) k.flat(0xf1e6c8,x-1,.05,z-d/2+1+i*2.3,3.6,.09,{pat:'flat'});}
-  k.flat(0x586167,24,.04,34.4,4,9,{pat:'asphalt'});k.flat(0x586167,38,.04,26.2,16,3.4,{pat:'asphalt'});
+  for(const [x,z,w,d] of [[31.2,-14.8,3.6,2.4],[31.2,-3.3,3.6,2.4]]) {k.flat(0x586167,x,.04,z,w,d,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,x,.05,z+s*(d/2-.1),w,.09,{pat:'flat'});}
+  k.flat(0x586167,23.9,.04,34.4,2.1,9,{pat:'asphalt'});k.flat(0x586167,38,.04,26.2,16,3.4,{pat:'asphalt'});
   parkedCars.forEach(c=>k.at(c.x,.06,c.z,c.ry,()=>car(k,c.color,c.kind)));
+  for(const g of garages) {
+    for(const b of g.bays) {k.flat(0x586167,b.x,.052,b.z,5.2,2.5,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.5,.056,b.z,.09,2.4,{pat:'flat'});}
+    k.flat(walk,g.stand.x,.05,(g.stand.z+g.sign.z)/2,1.4,Math.abs(g.sign.z-g.stand.z)+1,{pat:'slabs'});
+    k.cyl(0x33463f,g.sign.x,0,g.sign.z,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z-.3,.6,1.1,.4,{bevel:.06}).box(0xdfeef5,g.sign.x,.85,g.sign.z-.51,.4,.28,.03,{pat:'screen'});
+    for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,2.5,.42,'#2a5fa8');});
+  }
   // Lake park.
   k.flat(0x7fab54,-11,.02,33,22,14,{pat:'grass'});
   const shore=dice(44);
@@ -129,7 +134,7 @@ export function district() {
   k.cyl(0x9fb0b8,47.4,0,29.5,1,3.2,{seg:18,pat:'metal'}).ball(0x9fb0b8,47.4,3.2,29.5,1,.5,1);
   // Scattered planting, never on paths people use.
   const roll=dice(7);
-  const taken=[...Object.values(portals).map(p=>p.outside),starterLodging,...courierDestinations.map(c=>c.point)];
+  const taken=[...doorsOf('district').map(d=>d.at),starterLodging,...courierDestinations.map(c=>c.point),...garages.flatMap(g=>[g.stand,g.sign,...g.bays])];
   for(let i=0;i<170;i++) {
     const x=(roll()-.5)*96,z=(roll()-.5)*80;
     if(Math.abs(x)<23&&Math.abs(z)<18||buildings.some(b=>Math.abs(x-b.x)<b.w/2+1&&Math.abs(z-b.z)<b.d/2+1)||roads.some(r=>r.along==='x'?Math.abs(z-r.z)<r.width/2+2.2:Math.abs(x-r.x)<r.width/2+2.2)
@@ -143,13 +148,18 @@ export function district() {
     if(roads.some(r=>r.along==='x'?Math.abs(z-r.z)<3.5:Math.abs(x-r.x)<3.5&&r.x!==8)) continue;
     tree(k,x,z,i+300);
   }
+  for(const gate of gatesOf('district')) {
+    const across=gate.side%2===0,{x,z}=gate.at;
+    for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.2:0),0,z+(across?0:s*3.2),.12,4.6,{seg:8});
+    k.box(0x46525a,x,4.5,z,across?6.6:.2,.2,across?.2:6.6).at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
+  }
   const group=k.build();
   const shade=bakeShade([...buildings.map(b=>({...b,soft:2.6})),...trees.map(t=>({...t,w:.9,d:.9,soft:1.6})),...parkedCars.map(c=>({x:c.x,z:c.z,w:c.ry?1.4:3,d:c.ry?3:1.4,soft:.8})),{...fountain,soft:1},...lamps.map(([x,z])=>({x,z,w:.25,d:.25,soft:.5}))],112,96);
-  group.add(glowPools());
+  group.add(glowPools(lamps));
   return {group,shade};
 }
 /** Warm pools of light under the street lamps; they fade in with the night. */
-function glowPools() {
+export function glowPools(lamps:[number,number,number][]) {
   const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
   const ctx=canvas.getContext('2d')!,fill=ctx.createRadialGradient(32,32,2,32,32,32);
   fill.addColorStop(0,'rgba(255,180,80,.8)');fill.addColorStop(.5,'rgba(255,180,90,.22)');fill.addColorStop(1,'rgba(255,170,80,0)');

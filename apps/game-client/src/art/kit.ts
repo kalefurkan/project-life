@@ -97,7 +97,7 @@ if(uReveal>.5) {
   vec3 off=vWorld-uFocus; float along=dot(off,uToCamera);
   if(along>.9&&vWorld.y>.75) {
     float away=length(off-along*uToCamera);
-    float keep=smoothstep(1.25,2.5,away);
+    float keep=smoothstep(1.25*uReveal,2.5*uReveal,away);
     vec2 cell=mod(floor(gl_FragCoord.xy),4.); float threshold=fract(dot(cell,vec2(.5,.25))+floor(cell.y*.5)*.125+.06);
     if(keep<threshold) discard;
   }

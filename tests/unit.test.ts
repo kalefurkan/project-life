@@ -5,8 +5,8 @@ import {constructionPoints,courierDestinations,doors,marketSpawn,portals,spawn} 
 beforeAll(initPhysics);
 
 test('a route goes around the fountain and ends on the other side',()=>{
-  const goal={x:5,z:0};
-  const route=findPath('district',{x:-2,z:0},goal);
+  const goal={x:5,z:-2.2};
+  const route=findPath('district',{x:-2,z:-2.2},goal);
   expect(route.length).toBeGreaterThan(2);
   expect(route.at(-1)).toEqual(goal);
   expect(route.every(point=>walkable('district',point))).toBe(true);

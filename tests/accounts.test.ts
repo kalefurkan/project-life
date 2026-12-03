@@ -22,7 +22,7 @@ run('a durable account owns one character and revokes its session on logout',asy
     expect(setCookie).toMatch(/HttpOnly; SameSite=Strict; Max-Age=604800; Secure/);
     expect(registered.headers['cache-control']).toBe('no-store');
     const cookie=setCookie.split(';')[0];
-    const options={method:'POST' as const,url:'/api/character',headers:{...headers,cookie},payload:{name:'Çağla Işık',outfit:'sage',customization:{hometown:'Ihlamur',skin:'Esmer'}}};
+    const options={method:'POST' as const,url:'/api/character',headers:{...headers,cookie},payload:{name:'Çağla Işık',outfit:'sage',customization:{hat:'Bere',skin:'Esmer'}}};
     const anonymousCreate=await server.inject({...options,headers});
     expect(anonymousCreate.statusCode).toBe(401);
     const extraField=await server.inject({...options,payload:{...options.payload,age:40}});
@@ -32,9 +32,9 @@ run('a durable account owns one character and revokes its session on logout',asy
     expect(results.map(response=>response.statusCode).sort()).toEqual([201,409]);
     const saved=results.find(response=>response.statusCode===201)!.json().character;
     expect(saved).toMatchObject({name:'Çağla Işık',age:16,outfit:'sage'});
-    expect(saved.customization).toMatchObject({hometown:'Ihlamur',skin:'Esmer'});
+    expect(saved.customization).toMatchObject({hat:'Bere',skin:'Esmer'});
     const location=await server.inject({method:'GET',url:'/api/presence',headers:{cookie}});
-    expect(location.json()).toMatchObject({zone:'ihlamur'});
+    expect(location.json()).toMatchObject({zone:'district'});
     const logout=await server.inject({method:'POST',url:'/api/logout',headers:{...headers,cookie}});
     expect(logout.statusCode).toBe(204);
     expect(await server.inject({method:'GET',url:'/api/session',headers:{cookie}})).toHaveProperty('statusCode',401);

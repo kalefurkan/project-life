@@ -2,11 +2,11 @@ import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {setTimeout as wait} from 'node:timers/promises';
 import {expect,test} from 'vitest';
-import {parseInput,parsePortal} from '../apps/game-server/src/rooms';
+import {parseInput,parsePortal,parseVehicle} from '../apps/game-server/src/rooms';
 import {createServer} from '../apps/game-server/src/server';
-import {doors,portals} from '../packages/world-system/src/index';
+import {doors,garages,portals} from '../packages/world-system/src/index';
 import type {CityChatMessage} from '../packages/shared/src/index';
-import {grow,place,spots,testDb,type At} from './support';
+import {certify,grow,place,spots,testDb,type At} from './support';
 
 type Players = {get(id:string):{name:string;zone:string;x:number;z:number}|undefined; size:number; has(id:string):boolean; keys():Iterable<string>};
 type Joined = {
@@ -14,8 +14,9 @@ type Joined = {
   onLeave:(callback:(code:number)=>void)=>unknown; onMessage:<K extends keyof RoomMessages>(type:K,callback:(message:RoomMessages[K])=>void)=>unknown;
   leave:()=>Promise<unknown>;
 };
-type Ack = {seq:number;zone:string;x:number;z:number;dropped:number};
-type RoomMessages={ack:Ack;chat:CityChatMessage;chat_error:string};
+type Ack = {seq:number;zone:string;x:number;z:number;dropped:number;drive?:{id:string;h:number;v:number}};
+type Cars={size:number;get(id:string):{model:string;driver:string;x:number;v:number}|undefined;keys():Iterable<string>};
+type RoomMessages={ack:Ack;chat:CityChatMessage;chat_error:string;vehicle:{seq:number;problem:string}};
 const sdk=createRequire(new URL('../apps/game-client/package.json',import.meta.url))('@colyseus/sdk') as
   {Client:new(endpoint:string)=>{joinOrCreate:(name:string,options:object)=>Promise<Joined>}};
 
@@ -36,9 +37,9 @@ test('input messages are checked structurally before they reach the simulation',
   for(const bad of [null,'x',{},{...good,seq:0},{...good,seq:1.5},{...good,zone:'moon'},{...good,sprint:1},{...good,ticks:'no'},
     {...good,ticks:Array.from({length:13},()=>[0,0])},{...good,ticks:[[1]]},{...good,ticks:[[1,'0']]},{...good,ticks:[[NaN,0]]},
     {...good,ticks:[[Infinity,0]]},{...good,ticks:[[9,0]]}]) expect(parseInput(bad)).toBeUndefined();
-  expect(parsePortal({seq:2,zone:'district',portal:'market',direction:'enter'})).toBeTruthy();
-  expect(parsePortal({seq:2,zone:'district',portal:'bank',direction:'enter'})).toBeUndefined();
-  expect(parsePortal({seq:2,zone:'district',portal:'market',direction:'sideways'})).toBeUndefined();
+  expect(parsePortal({seq:2,zone:'district',way:{kind:'enter',room:'market'}})).toBeTruthy();
+  expect(parsePortal({seq:2,zone:'district',way:{kind:'enter',room:'bank'}})).toBeUndefined();
+  expect(parsePortal({seq:2,zone:'district',way:{kind:'sideways',room:'market'}})).toBeUndefined();
 });
 
 /** Test rig: accounts, a room client per character and a paced "walk" helper. */
@@ -183,16 +184,16 @@ run('walls, doors, persistence and task rules all follow the room\'s own positio
     expect((await buy()).json()).toEqual({code:'WRONG_PLACE'});
 
     // Doors: far away does nothing, at the door the room places the character inside.
-    a.room.send('portal',{seq:++a.seq.n,zone:'district',portal:'market',direction:'enter'});
+    a.room.send('portal',{seq:++a.seq.n,zone:'district',way:{kind:'enter',room:'market'}});
     await until(()=>a.acks.length>0&&last(a).seq===a.seq.n,'far portal answered');
     expect(last(a)).toMatchObject({zone:'district'});
 
     const efe=await r.character('Efe Demir',{zone:'district',x:doors.district.x,z:doors.district.z+.8});
     const e=await r.join(efe);
-    e.room.send('portal',{seq:++e.seq.n,zone:'district',portal:'barber',direction:'enter'});   // wrong door
+    e.room.send('portal',{seq:++e.seq.n,zone:'district',way:{kind:'enter',room:'barber'}});   // wrong door
     await until(()=>e.acks.length>0,'wrong portal answered');
     expect(last(e)).toMatchObject({zone:'district'});
-    e.room.send('portal',{seq:++e.seq.n,zone:'district',portal:'market',direction:'enter'});
+    e.room.send('portal',{seq:++e.seq.n,zone:'district',way:{kind:'enter',room:'market'}});
     await until(()=>last(e).zone==='market','entered market');
     expect(last(e)).toMatchObject({x:portals.market.spawn.x,z:portals.market.spawn.z});
     expect((await buy(efe)).statusCode).toBe(200);                       // now they are in the market
@@ -294,3 +295,59 @@ run('chat validates phrases, throttles sends, and routes proximity by server pos
     expect(distant).toEqual(['general:Teşekkürler!']);
   } finally {await r.close();}
 },15000);
+
+run('vehicles are taken with the right papers, driven by the server and shared with everyone',async()=>{
+  expect(parseVehicle({seq:1,action:'take',model:'car',garage:'west'})).toBeTruthy();
+  for(const bad of [null,{seq:1,action:'steal'},{seq:0,action:'leave'},{seq:1,action:'take',model:'tank'},{seq:1,action:'enter',vehicleId:'x'}]) expect(parseVehicle(bad)).toBeUndefined();
+  const r=rig(2574);
+  try {
+    const garage=garages[0], at:At={zone:'district',...garage.stand};
+    const ada=await r.character('Ada Sürücü',at), efe=await r.character('Efe Yolcu',at);
+    const a=await r.join(ada), e=await r.join(efe);
+    const cars=(bot:Bot)=>(bot.room.state as unknown as {vehicles:Cars}|undefined)?.vehicles;
+    const answers=new Map<Bot,{seq:number;problem:string}[]>();
+    for(const bot of [a,e]) {const list:{seq:number;problem:string}[]=[];answers.set(bot,list);bot.room.onMessage('vehicle',reply=>list.push(reply));}
+    const ask=async(bot:Bot,order:object)=>{
+      const seq=++bot.seq.n;bot.room.send('vehicle',{seq,...order});
+      await until(()=>answers.get(bot)!.some(reply=>reply.seq===seq),'vehicle answer');
+      return answers.get(bot)!.find(reply=>reply.seq===seq)!.problem;
+    };
+    const drive=async(bot:Bot,gas:number,steer:number,ticks:number)=>{
+      for(let left=ticks;left>0;left-=6) {bot.room.send('input',{seq:++bot.seq.n,zone:'district',sprint:false,riding:false,drive:true,ticks:Array.from({length:6},()=>[gas,steer])});await wait(100);}
+      await wait(100);
+    };
+    expect(await ask(a,{action:'take',model:'car',garage:garage.id})).toBe('LICENCE_REQUIRED');
+    expect(await ask(a,{action:'take',model:'truck',garage:garage.id})).toBe('VEHICLE_FOREIGN');
+    expect(await ask(a,{action:'take',model:'bicycle',garage:'east'})).toBe('FAR');
+    await certify(ada.headers,'driving_b');
+    const money=async()=>(await testDb().query('SELECT balance_minor AS v FROM life_state WHERE character_id=$1',[ada.id])).rows[0].v as number;
+    // The first life request opens the wallet.
+    await r.server.inject({method:'GET',url:'/api/life',headers:ada.headers});
+    const before=await money();
+    expect(await ask(a,{action:'take',model:'car',garage:garage.id})).toBe('');
+    expect(before-await money()).toBe(2500);
+    expect(last(a).drive).toMatchObject({v:0});
+    const id=last(a).drive!.id;
+    await until(()=>cars(e)?.get(id)?.driver===ada.id,'efe sees the car');
+    expect(await ask(a,{action:'take',model:'bicycle',garage:garage.id})).toBe('ALREADY_DRIVING');
+    expect(await ask(e,{action:'enter',vehicleId:id})).toBe('VEHICLE_TAKEN');
+    // Walking steps and doors do nothing inside a vehicle.
+    const x=last(a).x;
+    await walk(a,1,0,12);
+    expect(last(a).x).toBe(x);
+    await drive(a,1,0,36);
+    expect(last(a).x-x).toBeGreaterThan(.5);expect(last(a).drive!.v).toBeGreaterThan(1.5);
+    await until(()=>Math.abs((cars(e)?.get(id)?.x??0)-last(a).x)<.1,'efe sees the drive');
+    expect(await ask(a,{action:'leave'})).toBe('VEHICLE_MOVING');
+    await drive(a,0,0,120);
+    expect(last(a).drive!.v).toBe(0);
+    expect(await ask(a,{action:'leave'})).toBe('');
+    expect(last(a).drive).toBeUndefined();
+    await until(()=>cars(e)?.get(id)?.driver==='','the car is free');
+    // Somebody else's rental stays closed; its driver may get back in. Leaving the game puts the car down.
+    expect(await ask(e,{action:'enter',vehicleId:id})).not.toBe('');
+    expect(await ask(a,{action:'enter',vehicleId:id})).toBe('');
+    await a.room.leave();
+    await until(()=>cars(e)?.get(id)?.driver==='','the car was left behind');
+  } finally {await r.close();}
+},30_000);

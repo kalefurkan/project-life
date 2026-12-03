@@ -1,6 +1,7 @@
 import {createRequire} from 'node:module';
 import {tokenHash} from '../apps/game-server/src/credentials';
-import {courierDestinations,constructionPoints,portals} from '../packages/world-system/src/index';
+import type {Zone} from '../packages/shared/src/index';
+import {courierDestinations,constructionPoints,isOutdoor,portals} from '../packages/world-system/src/index';
 
 type Db = {query:(sql:string,values?:unknown[])=>Promise<{rows:Record<string,unknown>[]}>; end:()=>Promise<void>};
 const require=createRequire(new URL('../apps/game-server/package.json',import.meta.url));
@@ -10,7 +11,7 @@ export function testDb() {
   return pool??=new Pool({connectionString:process.env.LIFE_TEST_DATABASE_URL!,max:6});
 }
 
-export type At = {zone:'district'|keyof typeof portals; x:number; z:number};
+export type At = {zone:Zone; x:number; z:number};
 export const spots={
   market:{zone:'market',...portals.market.spawn} as At,
   barber:{zone:'barber',...portals.barber.spawn} as At,
@@ -27,11 +28,11 @@ export const spots={
 export async function place(headers:{cookie:string},at:At) {
   const token=headers.cookie.split('=')[1];
   const result=await testDb().query(
-    `INSERT INTO character_positions(character_id,zone,x,z)
-     SELECT c.id,$2,$3,$4 FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1
-     ON CONFLICT (character_id) DO UPDATE SET zone=EXCLUDED.zone,x=EXCLUDED.x,z=EXCLUDED.z,sequence=character_positions.sequence,
+    `INSERT INTO character_positions(character_id,zone,origin,x,z)
+     SELECT c.id,$2,$5,$3,$4 FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1
+     ON CONFLICT (character_id) DO UPDATE SET zone=EXCLUDED.zone,origin=EXCLUDED.origin,x=EXCLUDED.x,z=EXCLUDED.z,sequence=character_positions.sequence,
        budget=4,moved_at=clock_timestamp() RETURNING character_id`,
-    [tokenHash(token),at.zone,at.x,at.z]
+    [tokenHash(token),at.zone,at.x,at.z,isOutdoor(at.zone)?at.zone:portals[at.zone].host]
   );
   if(result.rows.length!==1) throw new Error('No character for this session');
 }

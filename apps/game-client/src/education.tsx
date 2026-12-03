@@ -1,3 +1,4 @@
+import {isOutdoor} from '@life/world-system';
 import {useCallback,useEffect,useState} from 'react';
 import {campuses,courses,documentKinds,documentNames,educationRules,futureGates,institutions,missing,openGates,professionGates,opens,skills,type CampusId,type SkillId} from '@life/game-config';
 import type {EducationCommand,EducationState,Zone} from '@life/shared';
@@ -65,7 +66,7 @@ export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:Retu
   const finished=Boolean(mine&&mine.lessons>=course.lessons&&!mine.failed);
   const seconds=state.lesson?Math.max(0,Math.ceil((Date.parse(state.lesson.readyAt)-now)/1000)):0;
   const exam=state.exam;
-  const walk=<button className="account-secondary" disabled={zone!=='district'} onClick={()=>onWalk(campus)}>{campuses[campus].name} binasına yürü</button>;
+  const walk=<button className="account-secondary" disabled={!isOutdoor(zone)} onClick={()=>onWalk(campus)}>{campuses[campus].name} binasına yürü</button>;
   const open=opens(id,[...openGates,...professionGates]), later=opens(id,futureGates);
   return <div className="company-panel skills-panel">
     {exam?<section className="shift-task" aria-label="Sınav">

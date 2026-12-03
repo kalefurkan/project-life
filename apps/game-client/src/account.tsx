@@ -11,8 +11,8 @@ const tabs:{id:string;label:string;icon:IconName;keys:readonly ChoiceKey[]}[]=[
   {id:'face',label:'Yüz',icon:'face',keys:['faceModel','face','skin','eyes','appearance','glasses']},
   {id:'hair',label:'Saç',icon:'hair',keys:['hair','hairColor','beard']},
   {id:'body',label:'Vücut',icon:'body',keys:['height','build']},
-  {id:'outfit',label:'Kıyafet',icon:'shirt',keys:[]},
-  {id:'story',label:'Hikâye',icon:'story',keys:['hometown','background']},
+  {id:'outfit',label:'Kıyafet',icon:'shirt',keys:['hat','bag','accessory']},
+  {id:'story',label:'Hikâye',icon:'story',keys:['background']},
 ];
 const defaultLook:Record<string,string>=Object.fromEntries(Object.entries(characterChoices).map(([key,choice])=>[key,choice.options[0]]));
 
@@ -199,7 +199,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     const pick=<T,>(list:readonly T[])=>list[Math.floor(Math.random()*list.length)];
     const next=Object.fromEntries(Object.entries(characterChoices).map(([key,choice])=>[key,pick<string>(choice.options)]));
     if(next.faceModel==='Kadın') next.beard='Yok';
-    setLook(current=>({...next,hometown:current.hometown,background:current.background}));
+    setLook(current=>({...next,background:current.background}));
     setOutfit(pick(outfits).id);
   }
   const [working,setWorking]=useState(false);
@@ -265,7 +265,6 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
       <p className="character-name"><strong>{session.character.name}</strong> · {session.character.age} yaş</p>
       <p>{[...ageMilestones].reverse().find(stage=>session.character!.age>=stage.min)?.label}</p>
       <ul className="fact-list">
-        <li>Başlangıç şehri · {session.character.customization?.hometown??'Çınar'}</li>
         <li>Geçmiş · {session.character.customization?.background??'Mahalle sakini'}</li>
         <li>{documentNames.basic}</li>
         <li>{starterProfile.lodging}</li>
@@ -288,12 +287,12 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
           {tabs.map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id} onClick={()=>setTab(item.id)}><Icon name={item.icon}/><span>{item.label}</span></button>)}
         </div>
         <div className="character-fields" role="tabpanel" aria-label={tabs.find(item=>item.id===tab)!.label}>
-          {tab==='outfit'?<fieldset className="choice"><legend>Başlangıç kıyafeti</legend>
+          {tab==='outfit'&&<fieldset className="choice"><legend>Başlangıç kıyafeti</legend>
             <div className="choice-grid outfits">{outfits.map(option=><label key={option.id} className="choice-card">
               <input type="radio" name="outfit" value={option.id} checked={outfit===option.id} onChange={()=>setOutfit(option.id)}/>
               <span className="outfit-art" style={{color:'#'+option.color.toString(16)}}><Icon name="shirt"/></span><span>{option.label}</span>
-            </label>)}</div></fieldset>
-            :options(tabs.find(item=>item.id===tab)!.keys)}
+            </label>)}</div></fieldset>}
+          {options(tabs.find(item=>item.id===tab)!.keys)}
         </div>
         {error&&<p className="account-error" role="alert">{error}</p>}
         <div className="character-actions">

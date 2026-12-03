@@ -1,4 +1,5 @@
-import {portals} from '@life/world-system';
+import {randomInt} from 'node:crypto';
+import {arrivalOf,hoodIds,isOutdoor} from '@life/world-system';
 import {lockState} from './life.ts';
 import type {FastifyInstance,FastifyReply,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
@@ -12,9 +13,11 @@ import {registerCompany} from './company.ts';
 import {registerEducation} from './education.ts';
 import {registerAdmin} from './admin.ts';
 import {registerProfessions} from './professions.ts';
+import {registerVehicles} from './vehicles.ts';
 import {registerSkills} from './skills.ts';
 import {registerNeeds} from './needs.ts';
 import {grantStart,registerCharacter} from './character.ts';
+import type {HoodZone} from '@life/shared';
 import {freshToken,hashPassword,tokenHash,verifyPassword} from './credentials.ts';
 
 const sessionAge = 7 * 24 * 60 * 60;
@@ -38,6 +41,12 @@ const credentials = {
 function readToken(request:FastifyRequest) {
   return request.headers.cookie?.split(/;\s*/).find(part=>part.startsWith(cookieName+'='))
     ?.slice(cookieName.length+1).match(/^[a-f0-9]{64}$/)?.[0];
+}
+
+/** Where a new character begins. Tests fix it with LIFE_START_HOOD. */
+function startHood():HoodZone {
+  const fixed=process.env.LIFE_START_HOOD;
+  return fixed&&isOutdoor(fixed)?fixed:hoodIds[randomInt(hoodIds.length)];
 }
 
 export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean) {
@@ -115,6 +124,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerEducation(api,db,identity);
     registerAdmin(api,db,identity);
     registerProfessions(api,db,identity);
+    registerVehicles(api,db,identity);
 
     api.get('/session',async(request,reply)=>{
       const user=await identity(request);
@@ -197,12 +207,10 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
           )]
         );
         if(rows[0]) {
-          if(rows[0].customization?.hometown==='Ihlamur') {
-            const {x,z}=portals.ihlamur.spawn;
-            await client.query('INSERT INTO character_positions(character_id,zone,x,z) VALUES ($1,$2,$3,$4)',
-              [rows[0].id,'ihlamur',x,z]);
-          }
-          await grantStart(client,rows[0].id,request.body.outfit,rows[0].customization?.hometown==='Ihlamur'?'ihlamur':null);
+          // Everyone starts in a random neighbourhood of the city.
+          const home=startHood(), {x,z}=arrivalOf(home);
+          await client.query('INSERT INTO character_positions(character_id,zone,origin,x,z) VALUES ($1,$2,$2,$3,$4)',[rows[0].id,home,x,z]);
+          await grantStart(client,rows[0].id,request.body.outfit,home==='district'?null:home);
           await lockState(client,rows[0].id);
           await client.query('INSERT INTO ledger_accounts(id) VALUES ($1) ON CONFLICT DO NOTHING',['bank:'+rows[0].id]);
           await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'character_created')",[user.id]);

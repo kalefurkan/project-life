@@ -1,15 +1,17 @@
 import * as T from 'three';
-import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
-import {workRooms,activitySpots, buildings, doors, fountain, patrols, portals, spawn} from '@life/world-system';
+import {createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
+import {workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,passage,patrols,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
-import {professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
-import type {WorkZone,Point, Zone} from '@life/shared';
+import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
+import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {person,residents,type Pose} from './art/character';
 import {district} from './art/district';
-import {barbershop,classroom,ihlamurSquare,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
+import {neighbourhood} from './art/city/hood';
+import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
 import {solidMaterial,shadeOff,world as shading} from './art/kit';
 import {traffic} from './art/traffic';
-import {cargoCrate,motorcycle} from './art/vehicles';
+import {crane} from './art/crane';
+import {cargoCrate,driveable,motorcycle,type Driveable} from './art/vehicles';
 import type {Controls, SceneState} from './scene-state';
 
 const birdWing=new T.BufferGeometry();
@@ -22,7 +24,7 @@ function inClothes(outfit:string|undefined,color:number,look?:Record<string,stri
   return uniform?person(uniform.top,false,look,{bottom:uniform.bottom,shoes:uniform.shoes,role:uniform.role}):person(color,false,look);
 }
 
-export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number}, look?:Record<string,string>) {
+export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number;origin?:HoodZone}, look?:Record<string,string>) {
   await initPhysics();
   if(signal.aborted) return;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -55,16 +57,14 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   sun.castShadow=true;
   scene.add(sun,sun.target);
   const camera=new T.OrthographicCamera(-15,15,10,-10,.1,200);
-  const {group:outdoor,shade}=district(), cars=traffic(), mine=()=>inClothes(controls.uniform?'uniform:'+controls.uniform:undefined,avatarColor,look);
+  const mine=()=>inClothes(controls.uniform?'uniform:'+controls.uniform:undefined,avatarColor,look);
   let avatar=mine(), worn=controls.uniform;
-  outdoor.add(cars.group);
-  const glow=outdoor.getObjectByName('glow') as T.InstancedMesh<T.PlaneGeometry,T.MeshBasicMaterial>;
   // Rooms are built when someone first walks in.
-  const makers:Partial<Record<Zone,()=>Room>>={market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,ihlamur:ihlamurSquare,
+  const makers:Partial<Record<Zone,()=>Room>>={market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,
     school:()=>classroom('school'),university:()=>classroom('university'),police:()=>classroom('police'),jobs:()=>classroom('jobs')};
   const rooms=new Map<Zone,Room>();
   function roomFor(name:Zone) {
-    if(name==='district') return undefined;
+    if(isOutdoor(name)) return undefined;
     let room=rooms.get(name);
     if(!room) {
       rooms.set(name,room=name.startsWith('w_')?workRoom(name as WorkZone):makers[name]!());
@@ -135,34 +135,18 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const dropMaterial=new T.MeshBasicMaterial({color:0xd9f3fa,transparent:true,opacity:.75});
   const drops=new T.InstancedMesh(new T.SphereGeometry(.045,6,5),dropMaterial,72);
   drops.frustumCulled=false;scene.add(drops);
-  const birds=Array.from({length:7},(_,i)=>{
-    const bird=new T.Group();
-    for(const s of [-1,1]) {const wing=new T.Mesh(birdWing,birdMaterial);wing.scale.x=s;bird.add(wing);}
-    outdoor.add(bird);return {bird,phase:i*2.1,r:9+i*2.6,h:11+(i%3)*1.6};
-  });
   const badge=document.createElement('div');
   badge.className='avatar-tag'; badge.textContent='SEN';
   host.append(badge);
-  const npcs=patrols.map((route,index)=>{
-    const who=residents[index%residents.length], model=person(who.top,true,who.look,who.extra);
-    const label=document.createElement('div');
-    label.className='npc-tag'; label.textContent='NPC'; host.append(label);
-    let node=1, position={...route[0]};
-    return {model,label,tick(dt:number,time:number) {
-      const next=route[node], remaining=distance(position,next), pace=Math.min(remaining,dt*(1.7+index*.17));
-      if(remaining>.02) {
-        position={x:position.x+(next.x-position.x)*pace/remaining,z:position.z+(next.z-position.z)*pace/remaining};
-        model.group.rotation.y=Math.atan2(next.x-position.x,next.z-position.z);
-      } else node=(node+1)%route.length;
-      model.group.position.set(position.x,.06,position.z);
-      if(near(model.group)) model.animate(time+index,{speed:1.9});
-    }};
-  });
-  for(const {model} of npcs) outdoor.add(model.group);
   // Far characters are not animated; the camera cannot see them.
   const near=(object:T.Object3D)=>Math.abs(object.position.x-focus.x)+Math.abs(object.position.z-focus.z)<46;
   type View={model:ReturnType<typeof person>;label:HTMLElement;x:number;z:number;zone:Zone;outfit:string};
   const views=new Map<string,View>();
+  /** Where a resting body lies; the corners of other neighbourhoods copy the one in Çınar. */
+  function poseOf(kind:ActivityKind,at:Zone) {
+    const pose=restPoses[kind], base=activitySpots[kind], spot=activityAt(kind,at)??base;
+    return {...pose,x:pose.x+spot.x-base.x,z:pose.z+spot.z-base.z};
+  }
   function syncRemotes(dt:number,time:number) {
     const remotes=controls.remotes;
     let here=0;
@@ -186,42 +170,112 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       if(step>.003) view.model.group.rotation.y=Math.atan2(view.x-before.x,view.z-before.z);
       const [gesture,prop]=remote.gesture?.split(':')??[];
       const lesson=remote.activity==='lesson'&&remote.zone in campuses;
-      const doing=remote.activity&&remote.activity!=='lesson'?restPoses[remote.activity]:undefined;
+      const doing=remote.activity&&remote.activity!=='lesson'?poseOf(remote.activity,remote.zone):undefined;
       if(doing&&step<.003) {view.model.group.position.set(doing.x,doing.y,doing.z);view.model.group.rotation.y=doing.ry;}
       else if(lesson&&step<.003) {view.model.group.position.set(view.x,.02,view.z);view.model.group.rotation.y=Math.PI;}
       else view.model.group.position.set(view.x,floorOf(remote.zone),view.z);
-      view.model.group.visible=remote.zone===zone;
-      view.model.animate(time+view.x,{speed:jump||dt<=0?0:step/dt,pose:doing?remote.activity as Pose:lesson?'rest':gesture?gesture as Gesture:'none',prop:prop as Prop|undefined});
-      if(view.model.group.visible) here++;
+      const ride=remote.vehicle?controls.vehicles?.get(remote.vehicle):undefined, shown=ride&&fleet.get(ride.id);
+      const openRide=ride&&'open' in driveModels[ride.model as DriveModelId];
+      if(shown) {view.x=shown.x;view.z=shown.z;view.model.group.position.set(shown.x,.06,shown.z);view.model.group.rotation.y=shown.h+Math.PI/2;}
+      view.model.group.visible=remote.zone===zone&&(!ride||Boolean(openRide));
+      view.model.animate(time+view.x,{speed:jump||dt<=0||ride?0:step/dt,riding:Boolean(openRide),pose:doing?remote.activity as Pose:lesson?'rest':gesture?gesture as Gesture:'none',prop:prop as Prop|undefined});
+      if(remote.zone===zone) here++;
     }
     return here;
+  }
+  // Vehicles in the streets: the one being driven follows the local simulation, the others glide to what the room says.
+  const fleet=new Map<string,{look:Driveable;zone:Zone;x:number;z:number;h:number}>();
+  const bodyOf=(v:{model:string;x:number;z:number;h:number}):Body=>{const {length,width}=driveModels[v.model as DriveModelId];return {x:v.x,z:v.z,h:v.h,length,width};};
+  const blockers=(except:string)=>[...controls.vehicles?.values()??[]].filter(v=>v.id!==except&&v.zone===zone).map(bodyOf);
+  function syncFleet(dt:number) {
+    const list=controls.vehicles;
+    for(const [id,item] of fleet) if(!list?.has(id)) {item.look.dispose();fleet.delete(id);}
+    for(const vehicle of list?.values()??[]) {
+      let item=fleet.get(vehicle.id);
+      if(!item) {item={look:driveable(vehicle.model as DriveModelId),zone:vehicle.zone,x:vehicle.x,z:vehicle.z,h:vehicle.h};fleet.set(vehicle.id,item);scene.add(item.look.group);}
+      const own=controls.driving?.id===vehicle.id?controls.driving:undefined, before={x:item.x,z:item.z};
+      if(own) Object.assign(item,{x:own.x,z:own.z,h:own.h});
+      else {
+        const far=vehicle.zone!==item.zone||Math.hypot(vehicle.x-item.x,vehicle.z-item.z)>8, k=far?1:1-Math.exp(-dt*9), turn=vehicle.h-item.h;
+        item.x+=(vehicle.x-item.x)*k;item.z+=(vehicle.z-item.z)*k;item.h+=Math.atan2(Math.sin(turn),Math.cos(turn))*k;
+      }
+      item.zone=vehicle.zone;item.look.group.visible=own?isOutdoor(zone):item.zone===zone;
+      item.look.group.position.set(item.x,.06,item.z);item.look.group.rotation.y=item.h;
+      item.look.roll(Math.hypot(item.x-before.x,item.z-before.z)*(vehicle.v<0?-1:1));
+    }
   }
   const marker=new T.Mesh(new T.RingGeometry(.29,.38,24),new T.MeshBasicMaterial({color:0xeafdc6,side:T.DoubleSide}));
   const doorMarker=new T.Mesh(new T.RingGeometry(.54,.62,32),new T.MeshBasicMaterial({color:0xe9febb,side:T.DoubleSide,transparent:true}));
   doorMarker.rotation.x=-Math.PI/2;
-  const barberDoorMarker=doorMarker.clone();
-  barberDoorMarker.position.set(doors.barberDistrict.x,.132,doors.barberDistrict.z);
-  const officeDoorMarker=doorMarker.clone();
-  officeDoorMarker.position.set(portals.office.outside.x,.132,portals.office.outside.z);
-  for(const name of [...Object.keys(campuses),...Object.keys(workRooms)] as Exclude<Zone,'district'>[]) {const mark=doorMarker.clone();mark.position.set(portals[name].outside.x,.132,portals[name].outside.z);outdoor.add(mark);}
   const courierMarker=new T.Mesh(new T.RingGeometry(.75,.94,32),
     new T.MeshBasicMaterial({color:0xe9a653,side:T.DoubleSide,transparent:true}));
   courierMarker.rotation.x=-Math.PI/2;
   courierMarker.visible=false;
   marker.rotation.x=-Math.PI/2; marker.visible=false;
-  // A flat ring marks every place where a need can be looked after.
-  for(const [kind,spot] of Object.entries(activitySpots)) if(spot.zone==='district') ring(outdoor,kind,spot,.14);
-  scene.add(outdoor,avatar.group,marker,doorMarker,barberDoorMarker,officeDoorMarker,courierMarker);
-  let zone:Zone=start?.zone??'district', position=start?{x:start.x,z:start.z}:{...spawn}, route:Point[]=[], visited=false;
-  const floorOf=(name:Zone)=>name==='district'||name==='ihlamur'?.06:.02;
+  scene.add(avatar.group,marker,doorMarker,courierMarker);
+  let zone:Zone=start?.zone??'district', origin:HoodZone=start?.origin??(isOutdoor(zone)?zone:'district');
+  /** The streets of one neighbourhood with everything that lives in them. Only one is kept at a time. */
+  function streets(id:HoodZone) {
+    const own=id==='district', plan=own?undefined:hood(id), drawn=own?{...district(),tick:undefined}:neighbourhood(id), group=drawn.group;
+    const cars=traffic(plan), tower=own?crane():undefined;
+    group.add(cars.group);if(tower) group.add(tower.group);
+    const glow=group.getObjectByName('glow') as T.InstancedMesh<T.PlaneGeometry,T.MeshBasicMaterial>;
+    const birds=Array.from({length:7},(_,i)=>{
+      const bird=new T.Group();
+      for(const s of [-1,1]) {const wing=new T.Mesh(birdWing,birdMaterial);wing.scale.x=s;bird.add(wing);}
+      group.add(bird);return {bird,phase:i*2.1,r:9+i*2.6,h:11+(i%3)*1.6};
+    });
+    const shift=plan?plan.col*3+plan.row*5:0;
+    const npcs=(plan?.walks??patrols).map((path,index)=>{
+      const who=residents[(index+shift)%residents.length], model=person(who.top,true,who.look,who.extra);
+      const label=document.createElement('div');
+      label.className='npc-tag';label.textContent='NPC';host.append(label);group.add(model.group);
+      const from=path[0], to=path[1], lead=plan?(index*.37)%1:0;
+      let node=1, position={x:from.x+(to.x-from.x)*lead,z:from.z+(to.z-from.z)*lead};
+      return {model,label,tick(dt:number,time:number) {
+        const next=path[node], remaining=distance(position,next), pace=Math.min(remaining,dt*(1.7+index%10*.17));
+        if(remaining>.02) {
+          position={x:position.x+(next.x-position.x)*pace/remaining,z:position.z+(next.z-position.z)*pace/remaining};
+          model.group.rotation.y=Math.atan2(next.x-position.x,next.z-position.z);
+        } else node=(node+1)%path.length;
+        model.group.position.set(position.x,.06,position.z);
+        if(near(model.group)) model.animate(time+index,{speed:1.9});
+      }};
+    });
+    for(const {at} of doorsOf(id)) {const mark=doorMarker.clone();mark.position.set(at.x,.132,at.z);group.add(mark);}
+    for(const at of [stationOf(id),...gatesOf(id).map(gate=>gate.at)]) {const mark=doorMarker.clone();mark.scale.setScalar(1.8);mark.position.set(at.x,.132,at.z);group.add(mark);}
+    for(const kind of Object.keys(activitySpots) as ActivityKind[]) {const spot=activityAt(kind,id);if(spot) ring(group,kind,spot,.14);}
+    const volumes=(plan?plan.items.filter(item=>!item.flat&&item.h>2):buildings).map(b=>new T.Box3(
+      new T.Vector3(b.x-b.w/2,0,b.z-b.d/2),new T.Vector3(b.x+b.w/2,b.h+.3,b.z+b.d/2)));
+    scene.add(group);
+    return {id,group,shade:drawn.shade,glow,npcs,cars,volumes,
+      tick(dt:number,time:number) {
+        for(const npc of npcs) npc.tick(dt,time);
+        tower?.tick(time);drawn.tick?.(time,dt);
+        for(const {bird,phase,r,h} of birds) {
+          const a=time*.22+phase;bird.position.set(Math.cos(a)*r*1.6,h,Math.sin(a)*r);bird.rotation.y=-a;
+          const flap=Math.sin(time*9+phase)*.5;bird.children[0].rotation.z=-flap;bird.children[1].rotation.z=flap;
+        }
+      },
+      dispose() {
+        for(const {model,label} of npcs) {model.dispose();label.remove();}
+        group.removeFromParent();
+        group.traverse(node=>{if(node instanceof T.Mesh&&node.geometry!==birdWing&&node.geometry!==ringShape&&node.geometry!==doorMarker.geometry) node.geometry.dispose();});
+        glow.material.map?.dispose();glow.material.dispose();drawn.shade.dispose();
+      }};
+  }
+  let town:ReturnType<typeof streets>;
+  const metro=(id:HoodZone)=>['Metropol','Teknopark'].includes(specOf[id].theme);
+  let position=start?{x:start.x,z:start.z}:{...spawn}, route:Point[]=[], visited=false;
+  const floorOf=(name:Zone)=>isOutdoor(name)?.06:.02;
   function showZone() {
-    const current=roomFor(zone);
+    const current=roomFor(zone), out=isOutdoor(zone);
     for(const room of rooms.values()) room.group.visible=room===current;
-    outdoor.visible=zone==='district';
-    const open=!current||Boolean(current.outdoor);
-    shading.uOutdoor.value=open?1:0;
-    shading.uReveal.value=zone==='district'?1:0;
-    shading.uShade.value=zone==='district'?shade:shadeOff;
+    if(town?.id!==origin) {town?.dispose();town=streets(origin);}
+    town.group.visible=out;
+    shading.uOutdoor.value=out?1:0;
+    shading.uReveal.value=out?1:0;
+    shading.uShade.value=out?town.shade:shadeOff;
     if(current) shading.uShadeSize.value.set(...current.size); else shading.uShadeSize.value.set(112,96);
     shadowElapsed=1;
   }
@@ -231,7 +285,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   let width=1,height=1;
   // The view trails the character a little in the centre and follows closely further out.
   function followed(at:Zone,p:Point) {
-    if(at!=='district') return new T.Vector3(p.x*.4,0,p.z*.38);
+    if(!isOutdoor(at)) return new T.Vector3(p.x*.4,0,p.z*.38);
     return new T.Vector3(p.x-T.MathUtils.clamp(p.x*.85,-4,4),0,p.z-T.MathUtils.clamp(p.z*.85,-3.5,3.5));
   }
   // Start framed on the character, so the picture does not drift while the player is already clicking.
@@ -239,7 +293,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   function resize() {
     width=Math.max(1,host.clientWidth); height=Math.max(1,host.clientHeight);
     renderer.setSize(width,height);
-    const view=zone==='district' ? (width/height<.8?15:14.5) : (width/height<.8?(zone==='ihlamur'?13:zone.startsWith('w_')?10.4:9.2):(zone==='ihlamur'?9:zone.startsWith('w_')?7.8:6.6));
+    const view=isOutdoor(zone)?(width/height<.8?15:14.5):width/height<.8?(zone.startsWith('w_')?10.4:9.2):zone.startsWith('w_')?7.8:6.6;
     camera.top=view; camera.bottom=-view;
     camera.left=-view*width/height; camera.right=-camera.left;
     camera.updateProjectionMatrix();
@@ -287,6 +341,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/width*2-1,1-(e.clientY-rect.top)/height*2),camera);
     if(!ray.ray.intersectPlane(ground,hit)) return;
     controls.onManual?.();
+    if(controls.driving) return;
     route=findPath(zone,position,hit);
     marker.visible=route.length>0;
     marker.position.set(hit.x,.115,hit.z);
@@ -296,36 +351,47 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const visibilityRay=new T.Ray();
   const viewDirection=new T.Vector3();
   const rooftop=new T.Vector3();
-  const buildingVolumes=buildings.map(b=>new T.Box3(
-    new T.Vector3(b.x-b.w/2,0,b.z-b.d/2),
-    new T.Vector3(b.x+b.w/2,b.h+.3,b.z+b.d/2)
-  ));
   function visible(object:T.Object3D) {
     visibilityRay.origin.copy(object.position).y+=1.7;
     visibilityRay.direction.copy(viewDirection);
-    return !buildingVolumes.some(box=>visibilityRay.intersectBox(box,rooftop));
+    return !town.volumes.some(box=>visibilityRay.intersectBox(box,rooftop));
   }
   function placeLabel(label:HTMLElement,object:T.Object3D,offset:number) {
     projection.copy(object.position); projection.y+=offset; projection.project(camera);
     label.style.transform=`translate(${(projection.x+1)*width/2}px,${(1-projection.y)*height/2}px) translate(-50%, -100%)`;
   }
-  function nearbyPortal():keyof typeof portals|null {
-    if(zone!=='district') return distance(position,portals[zone].inside)<=1.5?zone:null;
-    let best:keyof typeof portals|null=null, least=1.5;
-    for(const name of Object.keys(portals) as (keyof typeof portals)[]) {const away=distance(position,portals[name].outside);if(away<=least) {best=name;least=away;}}
+  function nearbyPortal():RoomZone|null {
+    if(!isOutdoor(zone)) return distance(position,portals[zone].inside)<=1.5?zone:null;
+    let best:RoomZone|null=null, least=1.5;
+    for(const {room,at} of doorsOf(zone)) {const away=distance(position,at);if(away<=least) {best=room;least=away;}}
     return best;
   }
   function interact() {
-    const portal=nearbyPortal();
-    if(!portal) return;
-    const entering=zone==='district';
-    const before={zone,position:{...position}};
-    moveTo(entering?portal:'district',entering?portals[portal].spawn:portals[portal].outside);
+    if(controls.driving) return;
+    const room=nearbyPortal();
+    if(!room) return;
+    const way:Passage={kind:isOutdoor(zone)?'enter':'exit',room}, before={zone,position:{...position}};
+    const passed=passage({zone,origin,...position},way);
+    if('reason' in passed) return;
+    moveTo(passed.zone,passed,passed.origin);
     focus.copy(followed(zone,position));
-    controls.onPortal?.(portal,entering?'enter':'exit',before,{zone,position:{...position}});
+    controls.onPortal?.(way,before,{zone,position:{...position}});
   }
-  function moveTo(next:Zone,at:Point) {
-    zone=next;
+  /** Free metres in front of the vehicle before the next person or car of the street traffic. */
+  function clearAhead(d:Drive,length:number) {
+    const fx=Math.cos(d.h),fz=-Math.sin(d.h);
+    let clear=99;
+    const look=(p:Point,half:number,wide:number)=>{
+      const along=(p.x-d.x)*fx+(p.z-d.z)*fz,side=Math.abs((p.x-d.x)*fz-(p.z-d.z)*fx);
+      if(along>0&&side<wide) clear=Math.min(clear,Math.max(0,along-length/2-half));
+    };
+    for(const npc of town.npcs) look(npc.model.group.position,.35,1.15);
+    for(const [id,view] of views) if(view.zone===zone&&!controls.remotes?.get(id)?.vehicle) look(view,.35,1.15);
+    for(const car of town.cars.places()) look(car,car.half,1.5);
+    return clear;
+  }
+  function moveTo(next:Zone,at:Point,from:HoodZone=origin) {
+    zone=next;origin=hoodOf(next,from);
     visited ||= zone==='market';
     position={...at};
     physics.dispose(); physics=createPhysics(zone,position);
@@ -333,7 +399,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     route=[];marker.visible=false;
     resize();
   }
-  controls.pose=()=>({zone,position:{...position}});
+  controls.pose=()=>({zone,origin,position:{...position}});
   let last=performance.now(), report=last, frames=0, frame=0, elapsed=0;
   let lastStep=controls.step;
   let accumulator=0, walking=0, slow=0;
@@ -367,7 +433,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     hemi.color.setHex(0xdcecf7).lerp(moon,night*.75);
     scene.environmentIntensity=inside?.8:T.MathUtils.lerp(.2,.42,day);
     renderer.toneMappingExposure=inside?.98:T.MathUtils.lerp(1.02,.9,day);
-    glow.material.opacity=night*.55;glow.visible=night>.03;
+    town.glow.material.opacity=night*.55;town.glow.visible=night>.03;
     background.copy(nightFog).lerp(dayFog,day);
     if(inside) background.setHex(0x1d262c);
     const height=inside?30:Math.max(18,34-low*14);
@@ -388,14 +454,22 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       controls.correction=undefined;
       // A small correction inside the same zone must not cancel the walk the player asked for.
       const keepRoute=fix.zone===zone&&distance(position,fix)<1.5?route:undefined;
-      moveTo(fix.zone,{x:fix.x,z:fix.z});
+      moveTo(fix.zone,{x:fix.x,z:fix.z},fix.origin);
+      let drive:Drive|undefined=fix.drive&&{x:fix.x,z:fix.z,h:fix.drive.h,v:fix.drive.v};
+      const ride=fix.drive&&controls.vehicles?.get(fix.drive.id);
       // Steps the server has not answered yet are played again on top of its position.
-      for(const step of fix.replay??[]) position=physics.move({x:step.dx,z:step.dz});
+      for(const step of fix.replay??[]) {
+        if(drive) drive=ride&&isOutdoor(zone)?driveStep(zone,drive,step.dx,step.dz,driveModels[ride.model as DriveModelId],blockers(ride.id),tick):drive;
+        else position=physics.move({x:step.dx,z:step.dz});
+      }
+      if(drive) position={x:drive.x,z:drive.z};
+      controls.driving=drive&&{id:fix.drive!.id,...drive};
       // The way is planned again from the corrected place: the old corner points may now lie behind a wall.
       if(keepRoute?.length) {const goal=keepRoute[keepRoute.length-1];route=findPath(zone,position,goal);marker.visible=route.length>0;marker.position.set(goal.x,.115,goal.z);}
       if(!keepRoute) focus.copy(followed(fix.zone,fix));
     }
     if(controls.interact) {controls.interact=false;interact();}
+    if(controls.driving) controls.navigate=undefined;
     if(controls.navigate) {
       const target=controls.navigate;
       controls.navigate=undefined;
@@ -413,12 +487,31 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const manual=Boolean(input.x||input.z);
     if(manual) controls.onManual?.();
     if(manual){route=[];marker.visible=false;}
-    const riding=zone==='district'&&Boolean(controls.riding);
+    const own=controls.driving&&controls.vehicles?.get(controls.driving.id), model=own&&driveModels[own.model as DriveModelId];
+    const inTheWay=own?blockers(own.id):[];
+    let ahead=99;
+    if(own&&controls.driving) ahead=clearAhead(controls.driving,model!.length);
+    const riding=isOutdoor(zone)&&Boolean(controls.riding)&&!own;
     const carrying=Boolean(controls.carrying);
     let traveled=0;
     while(accumulator>=tick) {
       accumulator-=tick;
-      if(controls.hold||controls.waiting) continue;
+      if(controls.hold||controls.waiting||controls.driving&&!own) continue;
+      if(own&&controls.driving&&isOutdoor(zone)) {
+        const now=controls.driving, steer=Math.sign(input.x);
+        let gas=Math.sign(-input.z||controls.pedal||0);
+        if(keys.has('Space')) gas=now.v>0?-1:0;
+        // The vehicle brakes by itself for people and traffic in front of it.
+        if(now.v>=0&&gas>=0&&ahead<.6+now.v*now.v/(2*model!.brake)*1.25) gas=now.v>0?-1:0;
+        if(!gas&&!steer&&!now.v) continue;
+        if(!gas&&!now.v) continue;
+        const next=driveStep(zone,now,gas,steer,model!,inTheWay,tick);
+        traveled+=Math.hypot(next.x-now.x,next.z-now.z);
+        controls.driving={id:now.id,...next};
+        position={x:next.x,z:next.z};
+        controls.onTick?.({dx:gas,dz:steer,reach:1,sprint:false,riding:false,zone,drive:true,x:next.x,z:next.z,h:next.h,v:next.v});
+        continue;
+      }
       const node=route[0], length=Math.hypot(input.x,input.z);
       let x=0,z=0;
       const sprint=Boolean(controls.sprint||keys.has('ShiftLeft'));
@@ -451,36 +544,37 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(step&&step!==lastStep) {route=[];marker.visible=false;}
     lastStep=step;
     walking+=((dt>0?traveled/dt:0)-walking)*Math.min(1,dt*14);
-    const still=walking<.25&&!route.length, spot=controls.activity&&activitySpots[controls.activity];
-    const doing=controls.activity&&spot&&spot.zone===zone&&distance(spot,position)<=spot.reach+.4&&still?controls.activity:undefined;
+    const still=walking<.25&&!route.length, spot=controls.activity&&activityAt(controls.activity,zone);
+    const doing=controls.activity&&spot&&distance(spot,position)<=spot.reach+.4&&still?controls.activity:undefined;
     const seated=controls.lesson&&zone in campuses&&still&&distance(controls.lesson,position)<.4;
     if(seated) {avatar.group.position.set(controls.lesson!.x,.02,controls.lesson!.z);avatar.group.rotation.y=Math.PI;}
-    else if(doing) {const at=restPoses[doing];avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
+    else if(doing) {const at=poseOf(doing,zone);avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
     else avatar.group.position.set(position.x,floorOf(zone),position.z);
-    if(step?.face&&still) {const turn=Math.atan2(step.face.x-position.x,step.face.z-position.z)-avatar.group.rotation.y;avatar.group.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9);}
+    const openRide=Boolean(model&&'open' in model);
+    if(own&&controls.driving) avatar.group.rotation.y=controls.driving.h+Math.PI/2;
+    avatar.group.visible=!own||openRide;
+    if(step?.face&&still&&!own) {const turn=Math.atan2(step.face.x-position.x,step.face.z-position.z)-avatar.group.rotation.y;avatar.group.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9);}
     crate.visible=carrying&&step?.pose!=='pick';
     bike.group.visible=riding;
     bike.roll(traveled);
-    avatar.animate(elapsed,{speed:walking,riding,carrying,pose:seated?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
-    if(outdoor.visible) {
-      for(const npc of npcs) npc.tick(dt,elapsed);
-      cars.tick(dt,[position,...npcs.map(npc=>npc.model.group.position),...[...views.values()].filter(view=>view.zone==='district')]);
-      for(const {bird,phase,r,h} of birds) {
-        const a=elapsed*.22+phase;bird.position.set(Math.cos(a)*r*1.6,h,Math.sin(a)*r);bird.rotation.y=-a;
-        const flap=Math.sin(elapsed*9+phase)*.5;bird.children[0].rotation.z=-flap;bird.children[1].rotation.z=flap;
-      }
+    avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide,carrying,pose:seated?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
+    if(town.group.visible) {
+      town.tick(dt,elapsed);
+      town.cars.tick(dt,[position,...[...fleet.values()].filter(item=>item.zone===zone),...town.npcs.map(npc=>npc.model.group.position),...[...views.values()].filter(view=>view.zone===zone)]);
     }
+    syncFleet(dt);
     splash(doing);
     const others=syncRemotes(dt,elapsed);
     // Something that takes time is watched from close to the middle of the screen.
-    if(controls.anchor?.follow&&controls.anchor.zone===zone) desiredFocus.set(position.x,0,position.z);
+    if(own&&controls.driving) desiredFocus.set(position.x+Math.cos(controls.driving.h)*controls.driving.v*.22,0,position.z-Math.sin(controls.driving.h)*controls.driving.v*.22);
+    else if(controls.anchor?.follow&&controls.anchor.zone===zone) desiredFocus.set(position.x,0,position.z);
     else desiredFocus.copy(followed(zone,position));
     focus.lerp(desiredFocus,1-Math.exp(-dt*4));
     camera.position.set(focus.x+Math.sin(angle)*48,42.7,focus.z+Math.cos(angle)*48);
     camera.lookAt(focus);
     if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
     // Draw the tag above rooftops when the character passes behind a building.
-    placeLabel(badge,avatar.group,riding?2.55:doing==='sleep'?.75:doing==='sport'?2.75:2.1);
+    placeLabel(badge,avatar.group,riding||own?2.55:doing==='sleep'?.75:doing==='sport'?2.75:2.1);
     const anchor=controls.anchor;
     if(anchor) {
       anchor.element.hidden=anchor.zone!==zone;
@@ -493,7 +587,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       projection.set(spot.x??position.x,spot.y,spot.z??position.z).project(camera);
       let px=(projection.x+1)*width/2, py=(1-projection.y)*height/2;
       const outside=px<10||px>width-10||py<70||py>height-70;
-      spot.element.hidden=spot.zone!==zone||outside&&!spot.guide&&zone==='district';
+      spot.element.hidden=spot.zone!==zone||outside&&!spot.guide&&isOutdoor(zone);
       if(spot.element.hidden) continue;
       const half=spot.element.offsetWidth/2+6, tall=spot.element.offsetHeight;
       py=T.MathUtils.clamp(py,tall+(width<600?162:84),height-(width<600?150:96));
@@ -505,29 +599,28 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       spot.element.style.transform=`translate(${Math.round(px)}px,${Math.round(py)}px) translate(-50%, -100%)`;
     }
     camera.getWorldDirection(viewDirection).negate();
-    for(const {label,model} of npcs) {
-      label.hidden=!outdoor.visible||!visible(model.group);
+    for(const {label,model} of town.npcs) {
+      label.hidden=!town.group.visible||!visible(model.group);
       if(!label.hidden) placeLabel(label,model.group,1.95);
     }
     for(const view of views.values()) {
-      view.label.hidden=!view.model.group.visible||(zone==='district'&&!visible(view.model.group));
+      view.label.hidden=view.zone!==zone||(isOutdoor(zone)&&!visible(view.model.group));
       if(!view.label.hidden) placeLabel(view.label,view.model.group,1.95);
     }
     light();
     if(shadowElapsed>(handheld?.066:.033)){renderer.shadowMap.needsUpdate=true;shadowElapsed=0;}
-    const door=zone==='district'?doors.district:portals[zone].inside;
-    barberDoorMarker.visible=zone==='district';
-    officeDoorMarker.visible=zone==='district';
-    doorMarker.position.set(door.x,.132,door.z);
+    const door=isOutdoor(zone)?undefined:portals[zone].inside;
+    doorMarker.visible=Boolean(door);
+    if(door) doorMarker.position.set(door.x,.132,door.z);
     doorMarker.material.opacity=.64+Math.sin(elapsed*3)*.25;
     const courierTarget=controls.courierTarget;
-    courierMarker.visible=zone==='district' && Boolean(courierTarget);
+    courierMarker.visible=isOutdoor(zone)&& Boolean(courierTarget);
     if(courierTarget) {
       courierMarker.position.set(courierTarget.x,.16,courierTarget.z);
       courierMarker.material.opacity=.76+Math.sin(elapsed*3)*.2;
     }
     shading.uTime.value=elapsed;
-    shading.uReveal.value=zone==='district'&&doing!=='sport'?1:0;
+    shading.uReveal.value=isOutdoor(zone)&&doing!=='sport'?metro(zone)?1.6:1:0;
     shading.uFocus.value.copy(avatar.group.position).setY(.9);
     shading.uToCamera.value.copy(viewDirection);
     rooms.get(zone)?.face(viewDirection);
@@ -550,7 +643,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const minutes=(540+Math.floor((now-started)*1440/(rules.minutesPerDay*60_000)))%1440;
       const clock=`${twoDigits(Math.floor(minutes/60))}:${twoDigits(minutes%60)}`;
       const portal=nearbyPortal();
-      update({zone,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,others,fps:Math.round(frames*1000/(now-report))});
+      update({zone,origin,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,others,speed:controls.driving?Math.abs(controls.driving.v):0,fps:Math.round(frames*1000/(now-report))});
       frames=0;report=now;
     }
     frame=requestAnimationFrame(draw);

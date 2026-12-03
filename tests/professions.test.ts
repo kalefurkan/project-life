@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {beforeAll,describe,expect,it,test} from 'vitest';
 import {branchesOf,careerCriteria,performanceOf,ratingOf,miniNames,miniOf,shiftOf,shiftsOf,shiftRules,employerOf,type Mini,authorities,documentNames,equipment,gestures,professionClasses,professionGroups,professionRules,professions,props,skills,uniforms,workHours,lacking,dayPay} from '../packages/game-config/src/index';
-import {spotOf,portals,spawn,walkable,workRooms,workplaces,furniture} from '../packages/world-system/src/index';
+import {arrivalOf,isOutdoor,spotOf,portals,spawn,walkable,workRooms,workplaces,furniture} from '../packages/world-system/src/index';
 import {findPath,initPhysics} from '../packages/game-engine/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {makeMini,solves} from '../apps/game-server/src/minis';
@@ -69,9 +69,10 @@ describe('professions',()=>{
   });
   it('lets a player reach every work place on foot',()=>{
     for(const [id,work] of Object.entries(workplaces)) for(const [key,spot] of Object.entries(work.spots)) {
-      expect(walkable(work.zone,spot.stand),id+key).toBe(true);
-      const from=work.zone==='district'?spawn:portals[work.zone].spawn;
-      expect(Math.hypot(from.x-spot.stand.x,from.z-spot.stand.z)<.3||findPath(work.zone,from,spot.stand).length>0,id+key).toBe(true);
+      const zone=spot.zone??work.zone;
+      expect(walkable(zone,spot.stand),id+key).toBe(true);
+      const from=isOutdoor(zone)?arrivalOf(zone):portals[zone].spawn;
+      expect(Math.hypot(from.x-spot.stand.x,from.z-spot.stand.z)<.3||findPath(zone,from,spot.stand).length>0,id+key).toBe(true);
     }
     for(const zone of Object.keys(workRooms) as WorkZone[]) for(const spot of Object.values(workRooms[zone].spots)) expect(spot.kind in furniture).toBe(true);
   });

@@ -2,7 +2,7 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {needActivities,needRules,needs,type NeedId} from '@life/game-config';
 import type {ActivityCommand,ActivityKind,LifeState,Zone} from '@life/shared';
-import {activitySpots,distance} from '@life/world-system';
+import {activityAt,distance} from '@life/world-system';
 import {lockState,snapshot} from './life.ts';
 import {gainExperience} from './skills.ts';
 import {presenceBus} from './presence-bus.ts';
@@ -85,8 +85,8 @@ async function whereIs(client:PoolClient,character:string) {
   return seats.get(character)??stored;
 }
 async function requirePlace(client:PoolClient,character:string,kind:ActivityKind) {
-  const here=await whereIs(client,character), spot=activitySpots[kind];
-  if(!here||here.zone!==spot.zone||distance(here,spot)>spot.reach+needRules.placeSlack) throw new Refused('WRONG_PLACE');
+  const here=await whereIs(client,character), spot=activityAt(kind,here?.zone??'district');
+  if(!here||!spot||distance(here,spot)>spot.reach+needRules.placeSlack) throw new Refused('WRONG_PLACE');
   return here;
 }
 

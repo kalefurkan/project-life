@@ -1,5 +1,5 @@
 import * as T from 'three';
-import type {Gesture,Prop} from '@life/game-config';
+import type {UniformRole,Gesture,Prop} from '@life/game-config';
 import type {ActivityKind} from '@life/shared';
 import {hairs,irises,skins} from './look';
 
@@ -136,7 +136,7 @@ function jacket(g:CanvasRenderingContext2D,S:number,{top,role}:Outfit) {
   const shape=(fill:string,pts:[number,number][],stroke?:string)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke();}};
   const line=(color:string,width:number,pts:[number,number][],dash:number[]=[])=>{g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);g.lineJoin='round';g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);};
   const shirt='#f4f1ea';
-  if(role==='office') {
+  if(role==='office'||role==='pilot') {
     shape(shirt,[[-.06,1.45],[.06,1.45],[0,1.12]]);shape('#8f2f35',[[-.012,1.41],[.012,1.41],[.02,1.2],[0,1.16],[-.02,1.2]]);
     for(const q of [-1,1]) shape(light,[[q*.05,1.45],[q*.1,1.42],[q*.088,1.33],[q*.066,1.3],[0,1.1],[q*.02,1.25]],dark);
     line(dark,3,[[0,1.1],[0,.86]]);g.fillStyle=dark;for(const y of [1.07,1]) {g.beginPath();g.arc(X(.012),Y(y),4,0,7);g.fill();}
@@ -245,13 +245,42 @@ function hair(b:Body,style:string,color:number) {
   b.ball(color,-.02,HY+.135,.03,.115,.06,.11,w,[-.15,0,-.12]);
 }
 
-export type Outfit={top:number;bottom?:number;shoes?:number;role?:'worker'|'office'|'police'|'nurse'};
+/** Headwear, bags and small things; the headwear of a uniform replaces one's own. */
+function gear(b:Body,look:Record<string,string>,{role,top}:Outfit,bust:number) {
+  const w:Weight=[['head',1]], c:Weight=[['chest',1]], spine:Weight=[['chest',.7],['spine',.3]];
+  const crown=(color:number,list:[number,number,number][],z=0)=>b.tube(list.map(([y,rx,rz])=>({y:HY+y,rx,rz,z,color,w})),18);
+  const cap=(color:number,badge?:number)=>{crown(color,[[.07,.155,.172],[.13,.152,.168],[.18,.12,.13],[.205,.03,.04]]);b.ball(shade(color,.8),0,HY+.078,.19,.11,.012,.1,w,[.12,0,0]);if(badge) b.ball(badge,0,HY+.135,.165,.03,.026,.01,w);};
+  const peaked=(band:number,top2:number)=>{crown(band,[[.07,.153,.17],[.12,.155,.172]]);crown(top2,[[.12,.158,.175],[.165,.19,.205],[.195,.12,.14],[.2,.02,.02]]);b.ball(0x15181b,0,HY+.075,.18,.12,.012,.075,w,[.25,0,0]);b.ball(0xd9b447,0,HY+.118,.178,.03,.026,.01,w);};
+  const brim=(color:number,band:number,wide:number,high:number)=>{crown(color,[[.075,wide,wide],[.088,wide*.98,wide*.98],[.09,.16,.175]]);crown(band,[[.085,.158,.174],[.125,.157,.172]]);crown(color,[[.12,.155,.17],[high,.135,.15],[high+.02,.02,.03]]);};
+  if(role==='pilot') peaked(0x1b2538,0x22324c);
+  else if(role==='captain') peaked(0x1b2b45,0xf4f3ee);
+  else if(role==='soldier') {cap(0x5b6a42);for(const s of [-1,1]) b.box(0x46523a,s*.1,1.17,.125,.075,.07,.04,spine);}
+  else if(role==='guard') cap(0x22272d,0xd9b447);
+  else if(role==='cap') cap(shade(top,.85));
+  else if(role==='farmer') brim(0xd9b866,0x8a5a34,.29,.19);
+  else if(role==='chef') {crown(0xf6f4ee,[[.07,.155,.172],[.17,.158,.174]]);for(let i=0;i<9;i++) {const a=i*.698;b.ball(0xf6f4ee,Math.cos(a)*.1,HY+.22,Math.sin(a)*.11,.085,.075,.085,w);}b.ball(0xf6f4ee,0,HY+.25,0,.12,.06,.12,w);}
+  else if(role==='fire') {crown(0xc93a2f,[[.06,.21,.25],[.08,.165,.185],[.15,.155,.17],[.21,.09,.1],[.222,.02,.02]]);b.box(0xe8b13a,0,HY+.14,.168,.07,.08,.02,w);b.ball(0x9aa5aa,0,1.22,-.2,.06,.17,.06,c);b.ball(0x9aa5aa,.1,1.22,-.2,.05,.15,.05,c);}
+  else if(!role||role==='nurse') {
+    if(look.hat==='Bere') {crown(0x9c3f4a,[[.06,.16,.178],[.11,.162,.18],[.17,.14,.155],[.22,.07,.08],[.235,.01,.01]]);crown(0x7f2f3a,[[.058,.165,.183],[.1,.166,.184]]);b.ball(0xe9dcc4,0,HY+.25,0,.04,.04,.04,w);}
+    if(look.hat==='Kasket') cap(0x2f5f7c);
+    if(look.hat==='Hasır şapka') brim(0xe2c67e,0xb2453f,.3,.19);
+    if(look.hat==='Fötr') brim(0x5a4a3c,0x2a2320,.235,.21);
+  }
+  const back=-.185;
+  if(look.bag==='Sırt çantası') {b.box(0x3f7f78,0,1.17,back-.02,.3,.36,.15,spine);b.box(0x2f625c,0,1.08,back-.11,.22,.16,.06,spine);b.ball(0x3f7f78,0,1.34,back,.14,.06,.08,c);for(const s of [-1,1]) {b.box(0x2f625c,s*.11,1.25,.104+bust,.04,.26,.03,spine,[-.12,0,0]);b.box(0x2f625c,s*.11,1.385,-.03,.04,.02,.26,c,[-.1,0,0]);}}
+  if(look.bag==='Omuz çantası') {b.box(0x8a5a34,.23,.93,.02,.09,.2,.26,[['hips',.8],['spine',.2]]);b.box(0x6b4526,.28,.97,.02,.02,.08,.27,[['hips',.8],['spine',.2]]);for(let i=0;i<40;i++) {const t=i/39;b.box(0x6b4526,-.12+t*.34,1.4-t*.42,.1+bust+Math.sin(t*3.14)*.055,.05,.05,.02,spine,[0,0,.85]);}}
+  if(look.accessory==='Atkı') {b.tube([{y:1.385,rx:.105,rz:.098,z:-.005,color:0xc9533f,w:c},{y:1.42,rx:.115,rz:.108,z:-.003,color:0xc9533f,w:[['chest',.6],['neck',.4]]},{y:1.465,rx:.09,rz:.088,color:0xd9775f,w:[['neck',1]]}],18);b.box(0xc9533f,.045,1.28,.131+bust,.075,.24,.025,c,[-.1,0,0]);b.box(0xe9d6b8,.045,1.19,.143+bust,.077,.03,.027,c);}
+  if(look.accessory==='Kulaklık') {for(let i=0;i<15;i++) {const a=i/14*Math.PI;b.ball(0x2a2f34,Math.cos(a)*.17,HY+.02+Math.sin(a)*.19,-.01,.016,.016,.016,w);}for(const s of [-1,1]) b.ball(0xe86a4a,s*.168,HY-.01,-.005,.03,.05,.05,w);}
+  if(look.accessory==='Kolye') {for(let i=0;i<11;i++) {const a=(i/10-.5)*2.2;b.ball(0xd9b447,Math.sin(a)*.085,1.37-Math.cos(a)*.07,.085+Math.cos(a)*.05+bust,.008,.008,.008,c);}b.ball(0x3f8fae,0,1.285,.145+bust,.018,.024,.012,c);}
+  if(look.accessory==='Papyon') {for(const s of [-1,1]) b.ball(0x9c2f3a,s*.035,1.39,.085+bust,.035,.026,.014,c);b.ball(0x7f2530,0,1.39,.092+bust,.013,.015,.014,c);}
+}
+export type Outfit={top:number;bottom?:number;shoes?:number;role?:UniformRole};
 function build(look:Record<string,string>,outfit:Outfit,age=16) {
   const skin=skins[look.skin]??skins.Buğday, hairColor=age>=60?hairs.Kır:hairs[look.hairColor]??hairs.Kumral, iris=irises[look.eyes]??irises.Kahverengi;
   const b=new Body(), female=look.faceModel!=='Erkek', top=outfit.top, inner=0xf2efe8, trim=shade(top,.72), light=mix(top,0xffffff,.2);
   const pants=outfit.bottom??0x34465a, shoe=outfit.shoes??0xe4ddcf;
   const sh=female?.172:.198, waist=female?.122:.142, hip=female?.163:.15, bust=female?.012:0;
-  const suit=outfit.role==='office';
+  const suit=outfit.role==='office'||outfit.role==='pilot';
   // Trunk: trousers up to the belt, then the jacket.
   b.tube([
     {y:.8,rx:.05,rz:.05,color:pants,w:[['hips',1]]},{y:.86,rx:hip,rz:.122,color:pants,w:[['hips',1]]},{y:.93,rx:hip*.98,rz:.12,color:pants,w:[['hips',.85],['spine',.15]]},
@@ -265,7 +294,7 @@ function build(look:Record<string,string>,outfit:Outfit,age=16) {
   ],24,true);
   b.tube([{y:1.385,rx:.088,rz:.08,z:-.012,color:light,w:[['chest',1]]},{y:1.425,rx:.079,rz:.074,z:-.012,color:light,w:[['chest',.8],['neck',.2]]},{y:1.445,rx:.07,rz:.067,z:-.012,color:trim,w:[['chest',.5],['neck',.5]]}],18);
   b.tube([{y:1.36,rx:.062,rz:.06,z:-.012,color:skin,w:[['chest',.5],['neck',.5]]},{y:1.44,rx:.052,rz:.054,z:-.006,color:skin,w:[['neck',1]]},{y:1.53,rx:.056,rz:.06,color:shade(skin,.86),w:[['head',1]]}],12);
-  if(outfit.role==='police') for(const s of [-1,1]) b.box(0xd9b447,s*.15,1.388,0,.08,.014,.06,[['chest',1]],[0,0,-s*.35]);
+  if(outfit.role==='police'||outfit.role==='pilot'||outfit.role==='captain') for(const s of [-1,1]) b.box(0xd9b447,s*.15,1.388,0,.08,.014,.06,[['chest',1]],[0,0,-s*.35]);
   for(const s of [1,-1] as const) {
     const L=s>0?'L':'R', arm=`arm${L}` as Bone,fore=`fore${L}` as Bone,hand=`hand${L}` as Bone,leg=`leg${L}` as Bone,shin=`shin${L}` as Bone,foot=`foot${L}` as Bone;
     const ax=(y:number)=>s*((female?.19:.215)+(1.35-y)*.1);
@@ -294,7 +323,16 @@ function build(look:Record<string,string>,outfit:Outfit,age=16) {
   }
   head(b,look);
   for(const s of [-1,1]) {b.ball(skin,s*HR*.97,HY-.01,-.005,.02,.04,.03,[['head',1]],[0,s*.35,s*.1]);b.ball(shade(skin,.75),s*(HR*.97+.012),HY-.008,.004,.008,.024,.016,[['head',1]]);if(female&&look.earring!=='') b.ball(0xd9b447,s*(HR+.004),HY-.054,.0,.008,.008,.008,[['head',1]]);}
+  const beforeHair=b.position.length;
   hair(b,look.hair??'Kısa',hairColor);
+  // Headwear presses the hair flat, so nothing sticks out through it.
+  if(outfit.role&&['pilot','captain','soldier','guard','cap','farmer','chef','fire'].includes(outfit.role)||(!outfit.role||outfit.role==='nurse')&&look.hat&&look.hat!=='Yok') for(let i=beforeHair;i<b.position.length;i+=3) {
+    const y=b.position[i+1]-HY;
+    if(y<.05) continue;
+    const limit=y>.16?.72:y>.12?.88:.97, reach=Math.hypot(b.position[i]/.15,b.position[i+2]/.166);
+    if(reach>limit) {b.position[i]*=limit/reach;b.position[i+2]*=limit/reach;}
+    b.position[i+1]=HY+Math.min(y,.172);
+  }
   if(look.glasses&&look.glasses!=='Yok') {
     const frame=look.glasses==='Güneş'?0x15181b:0x2b2f34,w:Weight=[['head',1]];
     for(const s of [-1,1]) {
@@ -305,6 +343,7 @@ function build(look:Record<string,string>,outfit:Outfit,age=16) {
     b.box(frame,0,HY+.018,.17,.034,.008,.008,w);
   }
   const role=outfit.role;
+  gear(b,look,outfit,bust);
   if(role==='worker') {b.tube([{y:HY+.07,rx:.185,rz:.2,color:0xf0b62f,w:[['head',1]]},{y:HY+.085,rx:.16,rz:.175,color:0xf0b62f,w:[['head',1]]},{y:HY+.15,rx:.15,rz:.165,color:0xf0b62f,w:[['head',1]]},{y:HY+.215,rx:.09,rz:.1,color:0xf0b62f,w:[['head',1]]},{y:HY+.23,rx:.02,rz:.02,color:0xf0b62f,w:[['head',1]]}],18);}
   if(role==='police') {b.tube([{y:HY+.085,rx:.152,rz:.17,color:0x1b2f57,w:[['head',1]]},{y:HY+.14,rx:.155,rz:.172,color:0x1b2f57,w:[['head',1]]},{y:HY+.175,rx:.185,rz:.2,color:0x223a69,w:[['head',1]]},{y:HY+.205,rx:.12,rz:.14,color:0x223a69,w:[['head',1]]}],18);b.box(0x111a2c,0,HY+.085,.18,.2,.014,.1,[['head',1]],[.25,0,0]);b.ball(0xd9b447,0,HY+.135,.172,.02,.024,.008,[['head',1]]);}
   return {geometry:b.geometry(),map:paint(look,skin,hairColor,iris,outfit)};
@@ -316,7 +355,7 @@ export type Motion={speed?:number;riding?:boolean;carrying?:boolean;pose?:Pose;p
 
 export function person(top:number,npc=false,look:Record<string,string>={},extra:Omit<Outfit,'top'>&{age?:number}={}) {
   const {age,...clothes}=extra, outfit={top,...clothes};
-  const key=JSON.stringify([look.faceModel,look.appearance,look.skin,look.hair,look.hairColor,look.face,look.eyes,look.beard,look.glasses,outfit,(age??0)>=60]);
+  const key=JSON.stringify([look.hat,look.bag,look.accessory,look.faceModel,look.appearance,look.skin,look.hair,look.hairColor,look.face,look.eyes,look.beard,look.glasses,outfit,(age??0)>=60]);
   let shared=cache.get(key);
   if(!shared) {
     const {geometry,map}=build(look,outfit,age);
@@ -476,14 +515,18 @@ const visorMaterial=new T.MeshStandardMaterial({color:0x1f2a30,roughness:.1});
 
 /** Stand-in residents: varied looks, clothes and jobs. */
 export const residents:{look:Record<string,string>;extra:Omit<Outfit,'top'>&{age?:number};top:number}[]=[
-  {look:{faceModel:'Kadın',hair:'Uzun',hairColor:'Kumral',skin:'Açık',eyes:'Yeşil'},top:0xc05a6b,extra:{bottom:0x3b3f55}},
+  {look:{faceModel:'Kadın',hair:'Uzun',hairColor:'Kumral',skin:'Açık',eyes:'Yeşil',bag:'Omuz çantası'},top:0xc05a6b,extra:{bottom:0x3b3f55}},
   {look:{faceModel:'Erkek',hair:'Kısa',hairColor:'Siyah',skin:'Buğday',beard:'Kirli sakal',face:'Köşeli'},top:0x2f4a66,extra:{bottom:0x22303c,shoes:0x2a211b,role:'office'}},
   {look:{faceModel:'Kadın',hair:'Topuz',hairColor:'Siyah',skin:'Esmer'},top:0x4f8f88,extra:{bottom:0x6b5a4b}},
   {look:{faceModel:'Erkek',hair:'Kıvırcık',hairColor:'Kahve',skin:'Koyu',build:'Geniş'},top:0xe07f2d,extra:{bottom:0x46525a,shoes:0x8a5a34,role:'worker'}},
   {look:{faceModel:'Erkek',hair:'Kısa',hairColor:'Kumral',skin:'Buğday',face:'Köşeli'},top:0x2b477d,extra:{bottom:0x1f2f52,shoes:0x1b1b1d,role:'police'}},
-  {look:{faceModel:'Kadın',hair:'At kuyruğu',hairColor:'Bakır',skin:'Açık',eyes:'Mavi',glasses:'İnce'},top:0xe9c15e,extra:{bottom:0x2f5f7c}},
+  {look:{faceModel:'Kadın',hair:'At kuyruğu',hairColor:'Bakır',skin:'Açık',eyes:'Mavi',glasses:'İnce',bag:'Sırt çantası',accessory:'Kulaklık'},top:0xe9c15e,extra:{bottom:0x2f5f7c}},
   {look:{faceModel:'Kadın',hair:'Kâkül',hairColor:'Siyah',skin:'Porselen'},top:0xf1f4f3,extra:{bottom:0x7fb0b8,role:'nurse'}},
-  {look:{faceModel:'Erkek',hair:'Kısa',hairColor:'Kır',skin:'Açık',glasses:'İnce',beard:'Bıyık'},top:0x7a6a55,extra:{bottom:0x4b463f,age:63}},
-  {look:{faceModel:'Kadın',hair:'Dalgalı',hairColor:'Sarı',skin:'Açık',build:'İnce'},top:0x8c6fb0,extra:{bottom:0x2d2f3a}},
-  {look:{faceModel:'Erkek',hair:'Dalgalı',hairColor:'Kahve',skin:'Bronz',beard:'Sakal'},top:0x5d7f4a,extra:{bottom:0x6d5b43}},
+  {look:{faceModel:'Erkek',hair:'Kısa',hairColor:'Kır',skin:'Açık',glasses:'İnce',beard:'Bıyık',hat:'Fötr'},top:0x7a6a55,extra:{bottom:0x4b463f,age:63}},
+  {look:{faceModel:'Kadın',hair:'Dalgalı',hairColor:'Sarı',skin:'Açık',build:'İnce',hat:'Hasır şapka'},top:0x8c6fb0,extra:{bottom:0x2d2f3a}},
+  {look:{faceModel:'Kadın',hair:'Topuz',hairColor:'Siyah',skin:'Buğday'},top:0x22324c,extra:{bottom:0x1b2538,shoes:0x17171a,role:'pilot'}},
+  {look:{faceModel:'Erkek',hair:'Kısa',hairColor:'Kır',skin:'Bronz',beard:'Sakal'},top:0x27517a,extra:{bottom:0xe6e4da,role:'captain'}},
+  {look:{faceModel:'Erkek',hair:'Tıraşlı',hairColor:'Siyah',skin:'Esmer'},top:0x5b6a42,extra:{bottom:0x4b5838,shoes:0x2d2a20,role:'soldier'}},
+  {look:{faceModel:'Kadın',hair:'At kuyruğu',hairColor:'Kahve',skin:'Açık'},top:0x9a6a3c,extra:{bottom:0x3f5a77,role:'farmer'}},
+  {look:{faceModel:'Erkek',hair:'Dalgalı',hairColor:'Kahve',skin:'Bronz',beard:'Sakal',hat:'Bere',accessory:'Atkı'},top:0x5d7f4a,extra:{bottom:0x6d5b43}},
 ];

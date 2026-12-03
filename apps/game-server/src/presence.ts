@@ -1,17 +1,19 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {constructionRules,courierRules,presenceRules,rules} from '@life/game-config';
-import type {PortalName,PresenceReply,PresenceState,Zone} from '@life/shared';
-import {distance,lineClear,portals,spawn,walkable} from '@life/world-system';
+import type {HoodZone,Passage,PresenceReply,PresenceState,RoomZone,Zone} from '@life/shared';
+import {distance,hoodIds,isOutdoor,lineClear,passage,portals,spawn,walkable} from '@life/world-system';
 import {transaction} from './transaction.ts';
 import {seats} from './seats.ts';
 import {recordVisit} from './character.ts';
 import {issueTicket} from './tickets.ts';
+import {transfer} from './ledger.ts';
+import {lockState} from './life.ts';
 
-type Row = PresenceState & {budget:number; elapsed:number};
+type Row = PresenceState & {origin:HoodZone; budget:number; elapsed:number};
 type Claim = {zone:Zone; x:number; z:number; sequence:number};
-const zones:Zone[]=['district',...Object.keys(portals) as PortalName[]];
-const portalNames=Object.keys(portals) as PortalName[];
+const roomNames=Object.keys(portals) as RoomZone[];
+export const zones:Zone[]=[...hoodIds,...roomNames];
 const number={type:'number',minimum:-100,maximum:100};
 const sequence={type:'integer',minimum:1,maximum:9_007_199_254_740_991};
 // The client physics keeps the capsule centre about .38 from solids; the server accepts anything beyond .25.
@@ -23,7 +25,7 @@ export async function lockPosition(client:PoolClient,id:string):Promise<Row> {
     [id,spawn.x,spawn.z]
   );
   const {rows}=await client.query<Row>(
-    `SELECT zone,x,z,sequence::float8 AS sequence,budget,extract(epoch FROM clock_timestamp()-moved_at)::float8 AS elapsed
+    `SELECT zone,origin,x,z,sequence::float8 AS sequence,budget,extract(epoch FROM clock_timestamp()-moved_at)::float8 AS elapsed
      FROM character_positions WHERE character_id=$1 FOR UPDATE`,[id]
   );
   return rows[0];
@@ -41,11 +43,20 @@ export async function movementMode(db:Pick<Pool,'query'>,id:string) {
 async function topSpeed(client:PoolClient,id:string,zone:Zone) {
   const mode=await movementMode(client,id);
   if(mode.carrying) return constructionRules.carrySpeed;
-  return zone==='district'&&mode.riding?courierRules.rideSpeed:rules.runSpeed;
+  return isOutdoor(zone)&&mode.riding?courierRules.rideSpeed:rules.runSpeed;
+}
+
+/** Metro and taxi rides go to the city; false when the wallet is too empty. */
+export async function payFare(client:PoolClient,id:string,fareMinor:number) {
+  const state=await lockState(client,id);
+  if(state.balanceMinor<fareMinor) return false;
+  await transfer(client,'treasury','wallet:'+id,fareMinor,'transit_fare');
+  await client.query('UPDATE life_state SET balance_minor=balance_minor-$2,revision=revision+1 WHERE character_id=$1',[id,fareMinor]);
+  return true;
 }
 
 const view=(row:Row,accepted:boolean,reason?:string):PresenceReply=>
-  ({zone:row.zone,x:row.x,z:row.z,sequence:row.sequence,accepted,...(reason?{reason}:{})});
+  ({zone:row.zone,origin:row.origin,x:row.x,z:row.z,sequence:row.sequence,accepted,...(reason?{reason}:{})});
 
 /** Pure movement rules: returns a rejection reason or the distance moved. */
 export function judgeMove(row:Row,claim:Claim,speed:number):{reason:string}|{moved:number;budget:number} {
@@ -60,12 +71,13 @@ export function judgeMove(row:Row,claim:Claim,speed:number):{reason:string}|{mov
   return {moved,budget:budget-moved};
 }
 
-async function writeMove(client:PoolClient,id:string,row:Row,next:Claim,budget:number) {
+async function writeMove(client:PoolClient,id:string,row:Row,next:Claim&{origin?:HoodZone},budget:number) {
+  const origin=next.origin??row.origin;
   await client.query(
-    `UPDATE character_positions SET zone=$2,x=$3,z=$4,sequence=$5,budget=$6,moved_at=clock_timestamp() WHERE character_id=$1`,
-    [id,next.zone,next.x,next.z,next.sequence,budget]
+    `UPDATE character_positions SET zone=$2,x=$3,z=$4,sequence=$5,budget=$6,origin=$7,moved_at=clock_timestamp() WHERE character_id=$1`,
+    [id,next.zone,next.x,next.z,next.sequence,budget,origin]
   );
-  return view({...row,...next,budget},true);
+  return view({...row,...next,origin,budget},true);
 }
 
 export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {
@@ -127,29 +139,29 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
     return result;
   });
 
-  api.post<{Body:Claim&{portal:PortalName;direction:'enter'|'exit'}}>('/presence/portal',{schema:{body:{
-    type:'object',additionalProperties:false,required:['sequence','zone','x','z','portal','direction'],
-    properties:{sequence,zone:{enum:zones},x:number,z:number,portal:{enum:portalNames},direction:{enum:['enter','exit']}},
+  api.post<{Body:Claim&{way:Passage}}>('/presence/portal',{schema:{body:{
+    type:'object',additionalProperties:false,required:['sequence','zone','x','z','way'],
+    properties:{sequence,zone:{enum:zones},x:number,z:number,way:{type:'object',additionalProperties:false,required:['kind'],
+      properties:{kind:{enum:['enter','exit','gate','metro','taxi']},room:{enum:roomNames},to:{enum:hoodIds}}}},
   }}},async(request,reply)=>{
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
     if(limited(user.id)) return reply.header('Retry-After','1').code(429).send({code:'TRY_LATER'});
+    const {way,...claim}=request.body;
+    if(way.kind==='enter'||way.kind==='exit'?!way.room:!way.to) return reply.code(400).send({code:'INVALID_WAY'});
     const result=await transaction(db,async client=>{
       const id=await characterOf(client,user.id);
       if(!id) return undefined;
       const row=await lockPosition(client,id);
       if(seats.has(id)) return view({...row,...seats.get(id)!},false,'ROOM');
-      const {portal,direction,...claim}=request.body;
       // The player must first legitimately stand where the client says it stands.
       const verdict=judgeMove(row,claim,await topSpeed(client,id,row.zone));
       if('reason' in verdict) return view(row,false,verdict.reason);
-      const door=portals[portal];
-      const entering=direction==='enter';
-      if(entering?row.zone!=='district':row.zone!==portal) return view(row,false,'ZONE');
-      if(distance(claim,entering?door.outside:door.inside)>presenceRules.portalReach) return view(row,false,'FAR');
-      const target=entering?door.spawn:door.outside;
-      if(entering) await recordVisit(client,id,portal);
-      return writeMove(client,id,row,{sequence:claim.sequence,zone:entering?portal:'district',...target},verdict.budget);
+      const passed=passage({...claim,origin:row.origin},way);
+      if('reason' in passed) return view(row,false,passed.reason);
+      if(passed.fareMinor&&!await payFare(client,id,passed.fareMinor)) return view(row,false,'INSUFFICIENT_FUNDS');
+      await recordVisit(client,id,passed.zone);
+      return writeMove(client,id,row,{sequence:claim.sequence,zone:passed.zone,x:passed.x,z:passed.z,origin:passed.origin},verdict.budget);
     });
     if(!result) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
     return result;
