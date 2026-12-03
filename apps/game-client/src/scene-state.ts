@@ -9,6 +9,8 @@ export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:
   activity?:ActivityKind; busy?:boolean;
   /** A life action is being answered: the character waits, because the answer may change the walking speed. */
   hold?:boolean;
+  /** The city room is not ready yet, or another window has taken the character over: the character stands still. */
+  waiting?:boolean;
   /** Receives a small picture of the player's own face once the scene is ready. */
   onPortrait?:(url:string)=>void;
   /** Minute of the shared game day; the scene falls back to its own clock without it. */

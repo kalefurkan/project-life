@@ -61,6 +61,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const company=useCompany(panel==='company',Boolean(character),life.reload);
   const [error,setError]=useState(false);
   const [portrait,setPortrait]=useState<string>();
+  const [replaced,setReplaced]=useState(false);
   const [mounted,setMounted]=useState(false);
   const riding=mounted&&Boolean(delivery)&&zone==='district';
   const dialog=useRef<HTMLDialogElement>(null);
@@ -82,6 +83,11 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
         saved&&{zone:saved.zone,x:saved.x,z:saved.z},character?.customization);
       if(abort.signal.aborted||!online||!saved) return;
       const net=createMoveNet(controls.current);
+      // Steps taken before the room listens would be undone by its first answer, so the character waits for it (briefly).
+      controls.current.waiting=true;
+      const ready=()=>{if(!taken) controls.current.waiting=false;};
+      let taken=false;
+      const giveUp=window.setTimeout(ready,4000);
       // Test hook: lets browser tests check that client prediction and the server's simulation agree.
       if(import.meta.env.DEV) Object.assign(window,{__moveNet:net.stats,__controls:controls.current});
       if(character) {
@@ -96,12 +102,12 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
           if(abort.signal.aborted) return;
           setChatConnected(Boolean(room));
           setChatMessages([]);
-          if(room) {net.attach(room);setInputSettle(net.settle);}
+          if(room) {net.attach(room);setInputSettle(net.settle);ready();}
           else {net.detach();setInputSettle(undefined);}
         },onChat:message=>setChatMessages(current=>[...current,message].slice(-cityChatRules.historyLimit)),
-          onNeeds:()=>reloadLife.current(),onChatError:setChatError});
+          onNeeds:()=>reloadLife.current(),onReplaced:()=>{taken=true;controls.current.waiting=true;presence?.stop();setReplaced(true);},onChatError:setChatError});
         cityChat.current=city;
-        disposeNet=()=>{net.detach();setInputSettle(undefined);controls.current.onTick=undefined;};
+        disposeNet=()=>{window.clearTimeout(giveUp);controls.current.waiting=false;net.detach();setInputSettle(undefined);controls.current.onTick=undefined;};
       }
       controls.current.onPortal=(portal,direction,before,after)=>{
         if(net.attached) net.portal(portal,direction,before,after);
@@ -165,6 +171,11 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     data-registered={Boolean(character)} data-riding={riding} data-carrying={carrying} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps} data-others={others}>
     <div className="world" ref={canvas}/>
     <PwaStatus/>
+    {replaced&&<div className="loading replaced" role="alertdialog" aria-label="Oyun başka bir pencerede açık">
+      <strong>Oyun başka bir pencerede açıldı</strong>
+      <span>Karakterin aynı anda yalnızca bir pencerede oynayabilir.</span>
+      <button className="replaced-button" autoFocus onClick={()=>location.reload()}>Burada oyna</button>
+    </div>}
     <header className="topbar">
       <section className="player" aria-label="Karakter profili">
         <div className="portrait" aria-hidden="true" style={{background:'#'+avatarColor.toString(16).padStart(6,'0')}}>{portrait?<img src={portrait} alt=""/>:name.slice(0,1).toLocaleUpperCase('tr')}</div>

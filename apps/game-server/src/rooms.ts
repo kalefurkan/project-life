@@ -117,8 +117,11 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     async onJoin(client:Seat) {
       const ticket=client.auth as Ticket;
       const id=ticket.characterId;
-      // A second window of the same character replaces the first one.
-      this.#pilots.get(id)?.client.leave();
+      // A second window of the same character replaces the first one. The first is told why, so it does not come back
+      // and throw this one out in turn.
+      const previous=this.#pilots.get(id)?.client;
+      previous?.send('replaced',{});
+      previous?.leave();
       const [stored,mode,doing]=await Promise.all([
         transaction(db,async connection=>lockPosition(connection,id)),
         movementMode(db,id),

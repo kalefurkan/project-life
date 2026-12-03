@@ -343,3 +343,5 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - **Testler:** `tests/district.test.ts` eklendi (NPC yolları ve bütün hedeflere ulaşım). İhtiyaçlar dakikada bir azaldığı için hesap ve kurye testlerindeki ihtiyaç değerleri bir puan eksiği de kabul eder.
 - **Doğrulama:** son kodla Vitest 44/44, Playwright 26/26.
 - **Sıradaki:** §8, yalnızca kullanıcı onayıyla.
+
+- **Aynı karakter iki pencerede:** pencereler birbirinin bağlantısını koparıyor, karakter geri atılıyordu. Artık yeni pencere devralır, eskisi durur ve "Burada oyna" düğmesi gösterir. Karakter oda hazır olana kadar (en çok 4 sn) bekler. `rooms.spec.ts` içinde testi var.

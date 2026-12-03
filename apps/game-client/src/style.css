@@ -285,3 +285,6 @@ summary{cursor:pointer;font-weight:700}
   .account-dialog .character-editor{grid-template-columns:1fr 1fr;grid-template-rows:none}
 }
 @media (prefers-reduced-motion:reduce){*,::after{animation:none!important}}
+
+.replaced{z-index:60}.replaced span{font-weight:500;color:var(--muted)}
+.replaced-button{border:0;border-radius:14px;padding:13px 26px;background:var(--accent);color:var(--ink);font:inherit;cursor:pointer}

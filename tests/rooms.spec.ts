@@ -54,3 +54,18 @@ test('two players see each other in the street and lose sight of each other behi
     await second.close();
   }
 });
+
+test('a second window takes the character over and the first one stays out',async({page,context})=>{
+  await signIn(page,'Ada Yılmaz');
+  await expect.poll(()=>page.evaluate(()=>(window as unknown as {__controls?:{waiting?:boolean}}).__controls?.waiting)).toBe(false);
+  const second=await context.newPage();
+  await second.goto('/');
+  const notice=page.getByRole('alertdialog');
+  await expect(notice).toBeVisible({timeout:15000});
+  await page.waitForTimeout(4000);                        // longer than the reconnect delay
+  await expect(second.getByRole('alertdialog')).toHaveCount(0);
+  // The choice is the player's: taking it back stops the other window.
+  await notice.getByRole('button',{name:'Burada oyna'}).click();
+  await expect(second.getByRole('alertdialog')).toBeVisible({timeout:15000});
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+});

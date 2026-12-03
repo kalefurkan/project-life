@@ -391,7 +391,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     let traveled=0;
     while(accumulator>=tick) {
       accumulator-=tick;
-      if(controls.hold) continue;
+      if(controls.hold||controls.waiting) continue;
       const node=route[0], length=Math.hypot(input.x,input.z);
       let x=0,z=0;
       const sprint=Boolean(controls.sprint||keys.has('ShiftLeft'));
