@@ -1,8 +1,8 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {directorGate,missing,ageRequirements,companyCareerProgress,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,competence,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
-import type {CompanyAction,CompanyApplicant,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
+import {directorGate,missing,ageRequirements,companyCareerRules,companyCriteria,companyPerformance,careerRules,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,competence,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
+import type {CompanyAction,CompanyApplicant,CompanyCareer,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
 import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
@@ -17,6 +17,11 @@ class Rejected extends Error {
   status:number;
   // No parameter properties: the server runs with Node's type stripping, which does not support them.
   constructor(code:string,status=409) {super(code);this.code=code;this.status=status;}
+}
+/** A wrong folder changes nothing but the mark of the shift. */
+class WrongFolder extends Rejected {
+  shift:string;
+  constructor(shift:string) {super('SHIFT_WRONG_FOLDER');this.shift=shift;}
 }
 const reject=(code:string,status=409)=>new Rejected(code,status);
 type Company = {id:string; ownerId:string; name:string; kind:CompanyKind; sector:string; accountId:string; balanceMinor:number};
@@ -39,6 +44,10 @@ const actionSchema={oneOf:[
   action('decide',{applicationId:requestId,decision:{enum:['hire','reject']}}),
   action('assign_staff',{staffId:requestId,department:{enum:Object.keys(companyDepartments)},role:{enum:Object.keys(companyRoles)}}),
   action('fire',{staffId:requestId}),
+  action('review_staff',{staffId:requestId,score:{type:'integer',minimum:1,maximum:5}}),
+  action(['request_promotion','withdraw_promotion']),
+  action('decide_promotion',{promotionId:requestId,decision:{enum:['approve','refuse']}}),
+  action('set_auto_promotions',{enabled:{type:'boolean'}}),
   action('quit'),
   action('start_shift'),
   action(['produce_goods','sell_goods']),
@@ -166,6 +175,66 @@ async function completedCompanyShifts(client:PoolClient,characterIds:string[]) {
   return new Map(rows.map(row=>[row.characterId,row.count]));
 }
 
+type Person={staffId:string;characterId:string;companyId:string;rank:number;role:string;wage:number;age:number;sector:string;auto:boolean;position:string};
+async function personOf(client:PoolClient,staffId:string) {
+  const {rows:[row]}=await client.query<Person>(
+    `SELECT s.id AS "staffId",s.character_id AS "characterId",s.company_id AS "companyId",s.rank,s.role,s.wage_minor AS wage,s.position,${ageOf('ch.')} AS age,c.sector,c.auto_promotions AS auto
+     FROM company_staff s JOIN characters ch ON ch.id=s.character_id JOIN companies c ON c.id=s.company_id WHERE s.id=$1`,[staffId]);
+  return row;
+}
+/** The title ladder of one employee, with what the next title still asks for. */
+async function careerOf(client:PoolClient,characterId:string,staffId:string|null,age:number,day:number,points?:number):Promise<CompanyCareer> {
+  const completedShifts=(await completedCompanyShifts(client,[characterId])).get(characterId)??0, xp=completedShifts*companyCareerRules.xpPerShift, {ranks}=companyCareerRules;
+  const person=staffId?await personOf(client,staffId):undefined;
+  if(!person) {
+    const {rows:[past]}=await client.query<{rank:number}>('SELECT rank FROM company_staff WHERE character_id=$1 ORDER BY hired_at DESC LIMIT 1',[characterId]);
+    const level=past?.rank??0;
+    return {xp,completedShifts,level,rank:ranks[level].name,badge:null,nextRank:null,criteria:[],performance:0,rating:null,pending:null,last:null,canRequest:false,reviewedToday:false};
+  }
+  const {rows:marks}=await client.query<{mistakes:number}>('SELECT mistakes FROM company_shifts WHERE staff_id=$1 AND payroll_id IS NOT NULL ORDER BY day DESC LIMIT $2',[staffId,careerRules.shifts]);
+  const {rows:[own]}=await client.query<{records:number;rating:number|null;reviewed:boolean;seats:number}>(
+    `SELECT (SELECT coalesce(sum(completed_steps),0)::int FROM company_shifts WHERE staff_id=$1) AS records,
+       (SELECT avg(score)::float8 FROM (SELECT score FROM staff_reviews WHERE staff_id=$1 ORDER BY day DESC LIMIT 5) r) AS rating,
+       EXISTS(SELECT 1 FROM staff_reviews WHERE staff_id=$1 AND day=$2) AS reviewed,
+       (SELECT count(*)::int FROM company_staff WHERE company_id=$3 AND ended_at IS NULL AND id<>$1 AND rank=$4) AS seats`,[staffId,day,person.companyId,person.rank+1]);
+  const performance=companyPerformance(marks.map(row=>row.mistakes)), rating=own.rating===null?null:Math.round(own.rating*10)/10;
+  const criteria=companyCriteria(person.rank,{xp,records:own.records,performance,rating,age,role:person.role,seatsTaken:own.seats,documents:await documentsOf(client,characterId),
+    competence:points??await competenceOf(client,characterId,sectorSkills[person.sector as keyof typeof sectorSkills])});
+  const {rows:[pending]}=await client.query<{id:string;rank:number}>("SELECT id,to_rank AS rank FROM company_promotions WHERE staff_id=$1 AND status='pending'",[staffId]);
+  const {rows:[last]}=await client.query<{rank:number;status:'approved'|'refused';automatic:boolean;day:string}>(
+    "SELECT to_rank AS rank,status,automatic,day FROM company_promotions WHERE staff_id=$1 AND status IN ('approved','refused') ORDER BY decided_at DESC LIMIT 1",[staffId]);
+  const next=ranks[person.rank+1];
+  return {xp,completedShifts,level:person.rank,rank:ranks[person.rank].name,badge:person.role==='director'&&age>=ageRequirements.seniorSpecialist?'Deneyimli yönetici':null,
+    nextRank:next?{name:next.name,minXp:next.minXp,mode:next.mode==='auto'&&person.auto?'auto':'employer'}:null,criteria,performance,rating,
+    pending:pending?{id:pending.id,name:ranks[pending.rank].name}:null,last:last?{name:ranks[last.rank].name,status:last.status,automatic:last.automatic}:null,
+    canRequest:Boolean(next&&!pending&&criteria.every(item=>item.ok)&&!(last?.status==='refused'&&Number(last.day)>=day)),reviewedToday:own.reviewed};
+}
+/** The title and the raise that comes with it, while the caller holds the company row. */
+async function giveTitle(client:PoolClient,person:Person,rank:number) {
+  const wage=raisedWage(person.wage);
+  await client.query('UPDATE company_staff SET rank=$2,wage_minor=$3 WHERE id=$1',[person.staffId,rank,wage]);
+  return wage;
+}
+const raisedWage=(wage:number)=>Math.max(wage,Math.min(companyRules.wage.maxMinor,Math.round(wage*(1+companyCareerRules.raisePercent/100))));
+/** The wage reserve must also cover the raise. */
+async function affords(client:PoolClient,company:Company,person:Person) {
+  const funds=await money(client,company);
+  return company.balanceMinor>=funds.reserveMinor+companyRules.reserveDays*(raisedWage(person.wage)-person.wage);
+}
+/** After a finished shift: titles the company gives by itself, as long as it can pay for them. */
+async function autoPromote(client:PoolClient,company:Company,staffId:string,day:number) {
+  const person=(await personOf(client,staffId))!;
+  if(!person.auto) return;
+  const career=await careerOf(client,person.characterId,staffId,person.age,day);
+  if(career.nextRank?.mode!=='auto'||career.pending||career.criteria.some(item=>!item.ok)) return;
+  if(!await affords(client,company,person)) {
+    await client.query("INSERT INTO company_promotions(staff_id,to_rank,status,day) VALUES ($1,$2,'pending',$3)",[staffId,person.rank+1,day]);
+    return;
+  }
+  const wage=await giveTitle(client,person,person.rank+1);
+  await client.query("INSERT INTO company_promotions(staff_id,to_rank,automatic,status,day,wage_minor,decided_at) VALUES ($1,$2,true,'approved',$3,$4,clock_timestamp())",[staffId,person.rank+1,day,wage]);
+}
+
 export async function companyState(client:PoolClient,characterId:string,now:number):Promise<CompanyState> {
   const {rows:[me]}=await client.query<{age:number}>(`SELECT ${ageSql} AS age FROM characters WHERE id=$1`,[characterId]);
   const {rows:[job]}=await client.query<{companyId:string}>(
@@ -195,10 +264,12 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
       `SELECT p.id,ch.name,p.day::int,p.amount_minor AS "amountMinor",p.status FROM payroll_records p
        JOIN characters ch ON ch.id=p.character_id WHERE p.company_id=$1 ORDER BY p.day DESC,p.created_at DESC LIMIT 12`,[company.id]);
     const trade=await tradeState(client,company.id,gameDayIndex(now));
-    const staffProgress=await completedCompanyShifts(client,staff.map(item=>item.characterId));
+    const {rows:[settings]}=await client.query<{auto:boolean}>('SELECT auto_promotions AS auto FROM companies WHERE id=$1',[company.id]);
     const points=await competences(client,staff.map(item=>item.characterId),company.sector);
-    mine={trade,id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
-      listings:own,applicants,staff:staff.map(({characterId,age,...item})=>({...item,competence:points.get(characterId)!,career:companyCareerProgress(staffProgress.get(characterId)??0,age,item.role)})),payroll};
+    const people:NonNullable<CompanyState['company']>['staff']=[];
+    for(const {characterId:person,age,...item} of staff) people.push({...item,competence:points.get(person)!,career:await careerOf(client,person,item.id,age,gameDayIndex(now),points.get(person))});
+    mine={trade,autoPromotions:settings.auto,id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
+      listings:own,applicants,staff:people,payroll};
   }
   let management:CompanyManagement|null=null, secondManagement:CompanyManagement|null=null;
   if(employer&&employment&&employment.role!=='member'&&employment.department!=='general') {
@@ -214,8 +285,7 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
   const {rows:[wage]}=await client.query<NonNullable<CompanyState['lastWage']>>(
     `SELECT amount_minor AS "amountMinor",status FROM payroll_records
      WHERE character_id=$1 ORDER BY day DESC,created_at DESC,id DESC LIMIT 1`,[characterId]);
-  const progress=await completedCompanyShifts(client,[characterId]);
-  return {age:me.age,career:companyCareerProgress(progress.get(characterId)??0,me.age,employment?.role),management,secondManagement,employment:employment??null,applications,listings,company:mine,
+  return {age:me.age,career:await careerOf(client,characterId,staffId,me.age,gameDayIndex(now)),management,secondManagement,employment:employment??null,applications,listings,company:mine,
     shift:shift?{id:shift.id,completedSteps:shift.completedSteps,readyAt:shift.readyAt}:null,
     canStartShift:Boolean(staffId&&!shift&&await dayAvailable(client,staffId,gameDayIndex(now))),lastWage:wage??null};
 }
@@ -262,7 +332,7 @@ async function workShift(client:PoolClient,characterId:string,body:Extract<Compa
   }
   if(!shift||shift.id!==body.shiftId||shift.completedSteps!==body.step) throw reject('SHIFT_CHANGED');
   if(!shift.ready) throw reject('SHIFT_EARLY');
-  if(companyShiftRules.tasks[body.step].folder!==body.choice) throw reject('SHIFT_WRONG_FOLDER');
+  if(companyShiftRules.tasks[body.step].folder!==body.choice) throw new WrongFolder(shift.id);
   if(body.step+1<companyShiftRules.tasks.length) {
     await client.query(
       "UPDATE company_shifts SET completed_steps=completed_steps+1,ready_at=clock_timestamp()+$2 * interval '1 second' WHERE id=$1",
@@ -277,7 +347,7 @@ async function workShift(client:PoolClient,characterId:string,body:Extract<Compa
   await lockState(client,characterId);
   await workEffects(client,characterId,needRules.companyShift);
   await gainSkills(client,characterId,skillGains(weights,skillRules.companyShiftXp));
-
+  await autoPromote(client,company,staff.id,gameDayIndex(now));
 }
 
 async function tradeState(client:PoolClient,companyId:string,day:number) {
@@ -434,8 +504,9 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
       // Guarantee: wages for the first days must already be in the company account.
       if(company.balanceMinor<funds.reserveMinor+companyRules.reserveDays*application.wage) throw reject('RESERVE_LOW');
       await client.query(
-        'INSERT INTO company_staff(company_id,character_id,listing_id,position,wage_minor,last_paid_day) VALUES ($1,$2,$3,$4,$5,$6)',
-        [company.id,application.characterId,application.listingId,application.title,application.wage,gameDayIndex(now)]);
+        `INSERT INTO company_staff(company_id,character_id,listing_id,position,wage_minor,last_paid_day,rank)
+         VALUES ($1,$2,$3,$4,$5,$6,coalesce((SELECT least(rank,$7) FROM company_staff WHERE character_id=$2 ORDER BY hired_at DESC LIMIT 1),0))`,
+        [company.id,application.characterId,application.listingId,application.title,application.wage,gameDayIndex(now),companyCareerRules.carriedRank]);
       await client.query('UPDATE job_listings SET filled=filled+1,status=CASE WHEN filled+1>=slots THEN $2 ELSE status END WHERE id=$1',[application.listingId,'closed']);
       await client.query("UPDATE job_applications SET status='hired',decided_at=clock_timestamp() WHERE id=$1",[body.applicationId]);
       await gainExperience(client,id,'decide');
@@ -459,7 +530,63 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
         'UPDATE company_staff SET department=$3,role=$4 WHERE id=$1 AND company_id=$2 AND ended_at IS NULL',
         [body.staffId,company.id,body.department,body.role]);
       if(!rowCount) throw reject('STAFF_MISSING');
+      // A title above the post does not outlive it.
+      const top=body.role==='director'?8:body.role==='lead'?5:3;
+      await client.query('UPDATE company_staff SET rank=least(rank,$2) WHERE id=$1',[body.staffId,top]);
+      if(body.role!==person.role) await client.query("UPDATE company_promotions SET status='withdrawn',decided_at=clock_timestamp() WHERE staff_id=$1 AND status='pending'",[body.staffId]);
       if(person.role!==body.role||person.department!==body.department) await gainExperience(client,id,'assign');
+      return;
+    }
+    case 'set_auto_promotions': {
+      const company=await lockCompany(client,'owner',id);
+      if(!company) throw reject('COMPANY_REQUIRED');
+      await client.query('UPDATE companies SET auto_promotions=$2 WHERE id=$1',[company.id,body.enabled]);
+      return;
+    }
+    case 'review_staff': {
+      const company=await lockCompany(client,'owner',id);
+      if(!company) throw reject('COMPANY_REQUIRED');
+      const {rowCount}=await client.query('SELECT 1 FROM company_staff WHERE id=$1 AND company_id=$2 AND ended_at IS NULL',[body.staffId,company.id]);
+      if(!rowCount) throw reject('STAFF_MISSING');
+      // A mark needs work to judge.
+      if(!(await client.query('SELECT 1 FROM company_shifts WHERE staff_id=$1 AND payroll_id IS NOT NULL',[body.staffId])).rowCount) throw reject('REVIEW_NO_WORK');
+      await client.query('INSERT INTO staff_reviews(staff_id,reviewer_id,day,score) VALUES ($1,$2,$3,$4)',[body.staffId,id,gameDayIndex(now),body.score]);
+      return;
+    }
+    case 'request_promotion': case 'withdraw_promotion': {
+      const {rows:[job]}=await client.query<{id:string;companyId:string}>('SELECT id,company_id AS "companyId" FROM company_staff WHERE character_id=$1 AND ended_at IS NULL',[id]);
+      if(!job||!await lockCompany(client,'id',job.companyId)) throw reject('NOT_EMPLOYED');
+      if(body.kind==='withdraw_promotion') {
+        await client.query("UPDATE company_promotions SET status='withdrawn',decided_at=clock_timestamp() WHERE staff_id=$1 AND status='pending'",[job.id]);
+        return;
+      }
+      await refuseRetired(client,id);
+      const day=gameDayIndex(now), career=await careerOf(client,id,job.id,character.age,day);
+      if(!career.nextRank) throw reject('PROMOTION_TOP');
+      if(career.pending) throw reject('PROMOTION_PENDING');
+      if(career.criteria.some(item=>!item.ok)) throw reject('PROMOTION_UNQUALIFIED');
+      if(!career.canRequest) throw reject('PROMOTION_TOMORROW');
+      await client.query("INSERT INTO company_promotions(staff_id,to_rank,status,day) VALUES ($1,$2,'pending',$3)",[job.id,career.level+1,day]);
+      return;
+    }
+    case 'decide_promotion': {
+      const company=await lockCompany(client,'owner',id);
+      if(!company) throw reject('COMPANY_REQUIRED');
+      const {rows:[ask]}=await client.query<{staffId:string;rank:number}>(
+        `SELECT p.staff_id AS "staffId",p.to_rank AS rank FROM company_promotions p JOIN company_staff s ON s.id=p.staff_id
+         WHERE p.id=$1 AND s.company_id=$2 AND s.ended_at IS NULL AND p.status='pending' FOR UPDATE OF p`,[body.promotionId,company.id]);
+      if(!ask) throw reject('PROMOTION_MISSING');
+      const day=gameDayIndex(now), person=(await personOf(client,ask.staffId))!;
+      let wage:number|null=null;
+      if(body.decision==='approve') {
+        const career=await careerOf(client,person.characterId,ask.staffId,person.age,day);
+        if(career.level+1!==ask.rank||career.criteria.some(item=>!item.ok)) throw reject('PROMOTION_UNQUALIFIED');
+        await settlePayroll(client,company);
+        if(!await affords(client,company,person)) throw reject('RESERVE_LOW');
+        wage=await giveTitle(client,person,ask.rank);
+      }
+      await client.query('UPDATE company_promotions SET status=$2,day=$3,wage_minor=$4,decided_by=$5,decided_at=clock_timestamp() WHERE id=$1',
+        [body.promotionId,body.decision==='approve'?'approved':'refused',day,wage,id]);
       return;
     }
     case 'fire': {
@@ -525,10 +652,12 @@ export function registerCompany(api:FastifyInstance,db:Pool,identity:(request:Fa
       });
       return state;
     } catch(error) {
+      if(error instanceof WrongFolder) await db.query('UPDATE company_shifts SET mistakes=mistakes+1 WHERE id=$1 AND payroll_id IS NULL',[error.shift]);
       if(error instanceof Rejected) return reply.code(error.status).send({code:error.code});
       // A race on one of the uniqueness rules (same name, second company, second job) is an ordinary refusal.
       const violation=error as {code?:string;constraint?:string};
       if(violation.code==='23505') {
+        if(violation.constraint==='staff_reviews_staff_id_day_key') return reply.code(409).send({code:'REVIEW_DONE'});
         const code=violation.constraint==='companies_name_open'?'NAME_TAKEN':violation.constraint==='companies_one_per_owner'?'COMPANY_EXISTS'
           :violation.constraint==='company_staff_one_job'?'ALREADY_EMPLOYED':'ACTION_CONFLICT';
         return reply.code(409).send({code});

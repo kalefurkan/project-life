@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
-import {companyCareerProgress,companyRules,companyShiftRules} from '../packages/game-config/src/index';
+import {companyCareerRules,companyCriteria,companyPerformance,companyRules,companyShiftRules} from '../packages/game-config/src/index';
 import type {CompanyState} from '../packages/shared/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {certify,credit,grow,testDb,teach} from './support';
@@ -49,16 +49,21 @@ async function expectLedgerConsistent() {
 }
 const capital=companyRules.kinds.sole.capitalMinor;
 
-test('company career promotes at the configured shift thresholds',()=>{
-  expect(companyCareerProgress(0,16)).toMatchObject({xp:0,rank:'Yeni çalışan',nextRank:{minXp:30}});
-  expect(companyCareerProgress(2,16).rank).toBe('Yeni çalışan');
-  expect(companyCareerProgress(3,16)).toMatchObject({xp:30,rank:'Deneyimli çalışan',nextRank:{minXp:80}});
-  expect(companyCareerProgress(7,16).rank).toBe('Deneyimli çalışan');
-  expect(companyCareerProgress(8,16)).toMatchObject({xp:80,rank:'Kıdemli çalışan',nextRank:{name:'Kıdemli uzman',minAge:40}});
-  expect(companyCareerProgress(20,39).rank).toBe('Kıdemli çalışan');
-  expect(companyCareerProgress(20,40)).toMatchObject({rank:'Kıdemli uzman',nextRank:null});
-  expect(companyCareerProgress(0,39,'director').rank).toBe('Yeni çalışan');
-  expect(companyCareerProgress(0,40,'director').rank).toBe('Deneyimli yönetici');
+test('the company ladder has nine titles and every criterion counts',()=>{
+  const {ranks}=companyCareerRules;
+  expect(ranks.map(rank=>rank.name)).toEqual(['Stajyer','Junior Çalışan','Uzman','Kıdemli Uzman','Takım Lideri','Müdür','Direktör','Genel Müdür','CEO']);
+  ranks.slice(1).forEach((rank,i)=>expect(rank.minXp>ranks[i].minXp&&rank.records>ranks[i].records&&rank.performance>ranks[i].performance-1).toBe(true));
+  const best={xp:9999,records:999,competence:10,performance:100,rating:5,age:60,documents:['uni_business','management'],role:'director',seatsTaken:0};
+  for(let rank=0;rank<8;rank++) {expect(companyCriteria(rank,best)).toHaveLength(7);expect(companyCriteria(rank,best).every(item=>item.ok)).toBe(true);}
+  expect(companyCriteria(8,best)).toEqual([]);
+  const fails=(rank:number,change:object)=>companyCriteria(rank,{...best,...change}).filter(item=>!item.ok).map(item=>item.key);
+  expect(fails(4,{xp:0})).toEqual(['experience']);expect(fails(4,{records:0})).toEqual(['tasks']);expect(fails(4,{competence:1})).toEqual(['skill']);
+  expect(fails(4,{documents:[]})).toEqual(['education']);expect(fails(4,{performance:10})).toEqual(['performance']);expect(fails(4,{rating:null})).toEqual(['rating']);
+  for(const change of [{role:'member'},{seatsTaken:2}]) expect(fails(4,change)).toEqual(['position']);
+  expect(fails(5,{role:'lead'})).toEqual(['position']);expect(fails(5,{age:24})).toEqual(['position']);
+  expect(fails(2,{age:39,documents:[]})).toEqual(['education']);expect(fails(2,{age:20})).toEqual([]);
+  expect(fails(0,{rating:null})).toEqual([]);expect(fails(0,{rating:2})).toEqual(['rating']);
+  expect(companyPerformance([0,0])).toBe(100);expect(companyPerformance([5,9])).toBe(0);expect(companyPerformance([])).toBe(0);
 });
 
 run('founding needs age, money and a free name; refused requests leave nothing behind and repeats never charge twice',async()=>{
@@ -320,5 +325,74 @@ run('department leads act only within their delegated permissions and lose acces
     expect((await r.act(owner,{...assignment,department:'hr',role:'member'})).status).toBe(200);
     expect((await r.act(worker,{kind:'close_listing',listingId:newListing.id})).body.code).toBe('COMPANY_FORBIDDEN');
     expect((await r.state(worker)).management).toBeNull();
+  } finally {await r.server.close();}
+},60000);
+
+run('titles come by themselves or from the owner, who also marks the work',async()=>{
+  const r=rig(), db=testDb();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:2,cash:capital*2}), worker=await r.person('Efe Demir',{years:3}), rival=await r.person('Can Aydın',{years:2,cash:capital});
+    await r.act(owner,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'});
+    await r.act(rival,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'});
+    const listing=(await r.act(owner,{kind:'post_listing',title:'Kasiyer',wageMinor:5000,slots:1})).body.company!.listings[0].id;
+    await r.act(worker,{kind:'apply',listingId:listing});
+    const staff=(await r.act(owner,{kind:'decide',applicationId:(await r.state(owner)).company!.applicants[0].id,decision:'hire'})).body.company!.staff[0];
+    expect(staff.career).toMatchObject({level:0,rank:'Stajyer',nextRank:{name:'Junior Çalışan',mode:'auto'}});
+    expect((await r.act(owner,{kind:'review_staff',staffId:staff.id,score:5})).body.code).toBe('REVIEW_NO_WORK');
+    /** Finished shifts on earlier days. */
+    const past=async(count:number,from:number)=>{for(let i=0;i<count;i++) await db.query(
+      `WITH pay AS (INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status) SELECT id,company_id,character_id,$2,1,'unpaid' FROM company_staff WHERE id=$1 RETURNING id)
+       INSERT INTO company_shifts(staff_id,day,completed_steps,ready_at,payroll_id) SELECT $1,$2,3,now(),id FROM pay`,[staff.id,from+i]);};
+    const work=async(mistake=false)=>{
+      await db.query('UPDATE payroll_records SET day=day-100000 WHERE staff_id=$1 AND day>100000',[staff.id]);await db.query('UPDATE company_shifts SET day=day-100000 WHERE staff_id=$1 AND day>100000',[staff.id]);
+      await db.query('UPDATE life_state SET fullness=100,hydration=100,energy=100,health=100 WHERE character_id=$1',[worker.id]);
+      let last=await r.act(worker,{kind:'start_shift'});expect(last.status).toBe(200);
+      const id=last.body.shift!.id;
+      for(const [step,task] of companyShiftRules.tasks.entries()) {
+        await db.query("UPDATE company_shifts SET ready_at=now()-interval '1 second' WHERE id=$1",[id]);
+        if(mistake) expect((await r.act(worker,{kind:'work_shift',shiftId:id,step,choice:task.folder==='stock'?'finance':'stock'})).body.code).toBe('SHIFT_WRONG_FOLDER');
+        last=await r.act(worker,{kind:'work_shift',shiftId:id,step,choice:task.folder});
+      }
+      expect(last.status).toBe(200);
+      return last.body.career;
+    };
+    await past(2,1);
+    // A wrong folder lowers the mark of that shift, and the third shift still promotes by itself, with a raise.
+    const first=await work(true);
+    expect(first).toMatchObject({level:1,rank:'Junior Çalışan',completedShifts:3,performance:80,last:{name:'Junior Çalışan',status:'approved',automatic:true}});
+    expect((await r.state(worker)).employment!.wageMinor).toBe(5400);
+    expect((await r.act(worker,{kind:'request_promotion'})).body.code).toBe('PROMOTION_UNQUALIFIED');
+    // Marks: one a day, only from the own boss.
+    expect((await r.act(rival,{kind:'review_staff',staffId:staff.id,score:1})).body.code).toBe('STAFF_MISSING');
+    expect((await r.act(owner,{kind:'review_staff',staffId:staff.id,score:6})).status).toBe(400);
+    expect((await r.act(owner,{kind:'review_staff',staffId:staff.id,score:4})).body.company!.staff[0].career).toMatchObject({rating:4,reviewedToday:true});
+    expect((await r.act(owner,{kind:'review_staff',staffId:staff.id,score:5})).body.code).toBe('REVIEW_DONE');
+    // With automatic titles off, the same step needs a request and an answer.
+    expect((await r.act(owner,{kind:'set_auto_promotions',enabled:false})).body.company!.autoPromotions).toBe(false);
+    await past(6,10);await teach(worker.headers,{trade:5000,communication:5000,persuasion:5000,finance:5000,management:5000,leadership:5000,computer:5000,technical:5000,stamina:5000,handcraft:5000,creativity:5000});
+    const waiting=await work();
+    expect(waiting).toMatchObject({level:1,canRequest:true,nextRank:{mode:'employer'}});
+    const asked=await r.act(worker,{kind:'request_promotion'});
+    expect(asked.body.career.pending).toMatchObject({name:'Uzman'});
+    expect((await r.act(worker,{kind:'request_promotion'})).body.code).toBe('PROMOTION_PENDING');
+    const id=asked.body.career.pending!.id;
+    expect((await r.act(rival,{kind:'decide_promotion',promotionId:id,decision:'approve'})).body.code).toBe('PROMOTION_MISSING');
+    expect((await r.act(worker,{kind:'decide_promotion',promotionId:id,decision:'approve'})).body.code).toBe('COMPANY_REQUIRED');
+    expect((await r.act(owner,{kind:'decide_promotion',promotionId:id,decision:'refuse'})).status).toBe(200);
+    expect((await r.state(worker)).career).toMatchObject({level:1,pending:null,canRequest:false,last:{status:'refused'}});
+    expect((await r.act(worker,{kind:'request_promotion'})).body.code).toBe('PROMOTION_TOMORROW');
+    await db.query('UPDATE company_promotions SET day=day-1 WHERE staff_id=$1',[staff.id]);
+    const again=(await r.act(worker,{kind:'request_promotion'})).body.career.pending!.id;
+    expect((await r.act(owner,{kind:'decide_promotion',promotionId:again,decision:'approve'})).body.company!.staff[0]).toMatchObject({wageMinor:5832,career:{level:2,rank:'Uzman'}});
+    // A leading title needs the owner's mark, the role and a free post.
+    await db.query('UPDATE company_staff SET rank=3 WHERE id=$1',[staff.id]);await past(13,30);
+    expect((await r.state(worker)).career.criteria.filter(item=>!item.ok).map(item=>item.key)).toEqual(['position']);
+    expect((await r.act(owner,{kind:'assign_staff',staffId:staff.id,department:'operations',role:'lead'})).status).toBe(200);
+    const lead=(await r.act(worker,{kind:'request_promotion'})).body.career.pending!;
+    expect(lead.name).toBe('Takım Lideri');
+    expect((await r.act(owner,{kind:'decide_promotion',promotionId:lead.id,decision:'approve'})).body.company!.staff[0].career.rank).toBe('Takım Lideri');
+    // Losing the role takes the title back to the specialist post.
+    expect((await r.act(owner,{kind:'assign_staff',staffId:staff.id,department:'general',role:'member'})).body.company!.staff[0].career.rank).toBe('Kıdemli Uzman');
+    expect(await r.act(worker,{kind:'quit'})).toMatchObject({body:{career:{level:3,nextRank:null}}});
   } finally {await r.server.close();}
 },60000);

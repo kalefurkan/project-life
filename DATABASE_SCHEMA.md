@@ -46,3 +46,7 @@
 ## 023_shifts
 
 `profession_employments` sözleşme alanları (maaş, vardiya, prim, izin); `work_shifts` (gün başına tek vardiya veya izin, işlenen süre, ödeme); `profession_duties` vardiyaya bağlanır ve mini görevi saklar; `work_flags`, `mini_times` (denetim), `users.is_admin`, `admin_audit`. Deftere `paid_leave` nedeni eklendi.
+
+## 024_careers
+
+`profession_promotions` (terfi isteği, yöntem, işveren cevabı, gerekçe); `company_staff.rank`, `companies.auto_promotions`, `company_shifts.mistakes`, `staff_reviews` (günde tek not), `company_promotions` (istek, karar, yeni ücret). Mevcut çalışanların unvanı deneyimlerine göre taşınır.

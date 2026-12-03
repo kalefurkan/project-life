@@ -87,6 +87,8 @@ const messages:Record<string,string>={
   STAFF_SKILL:'Bu kişinin becerileri bu görev için yeterli değil. Operasyon sorumlusu: Yönetim 2, İK sorumlusu: İletişim 2, direktör: Liderlik 3 ve Yönetim 3.',
   STUDY_ACTIVE:'Önce süren beceri çalışmasını bitir.',STUDY_LIMIT:'Bu beceriyi kendi kendine daha ileri götüremezsin.',
   STUDY_TIRED:'Çalışmak için daha fazla enerji gerekiyor.',STUDY_MISSING:'Bu çalışma artık sürmüyor.',STUDY_EARLY:'Çalışma henüz bitmedi.',
+  PROMOTION_AUTO:'Bu unvan koşullar tamamlanınca kendiliğinden verilir.',PROMOTION_PENDING:'Terfi isteğin zaten değerlendiriliyor.',PROMOTION_MISSING:'Bu terfi isteği artık yok.',PROMOTION_TOMORROW:'İsteğin reddedildi. Bir sonraki oyun gününde yeniden isteyebilirsin.',
+  REVIEW_DONE:'Bu çalışanı bugün zaten değerlendirdin.',REVIEW_NO_WORK:'Değerlendirme için çalışanın en az bir vardiya tamamlaması gerekir.',
   PROMOTION_TOP:'Bu meslekte en yüksek unvandasın.',PROMOTION_WAIT:'Yeniden başvurmak için birkaç iş daha tamamla.',PROMOTION_UNQUALIFIED:'Terfi için deneyimin veya yeterliliğin henüz yetmiyor.',
   NEEDS_LOW:'Bu işe başlamak için daha fazla tokluk, su veya enerji gerekiyor.',
   JOB_EXISTS:'Önce şimdiki işinden ayrıl.',JOB_NEEDS:'Bu mesleğin koşulları henüz tamam değil.',JOB_MISSING:'Önce bir işe girmelisin.',

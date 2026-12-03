@@ -69,7 +69,9 @@ export const authorities:Record<string,string>={
 /** A spot written as `place.spot` lies in another workplace. */
 export type DutyStep={spot:string;label:string;mini?:Mini};
 export type DutyType={name:string;steps:DutyStep[]};
-export type CareerStep={name:string;minXp:number;tasks:number;competence:number};
+export type CareerStep={name:string;minXp:number;tasks:number;competence:number;performance:number;rating:number;shifts:number;
+  /** Titles come by themselves, from the employer, or with a business of one's own. */
+  mode:'auto'|'employer'|'owner';documents:string[][];business?:{sector:string;chain:boolean}};
 export type Profession={
   id:string;name:string;class:ProfessionClass;groups:ProfessionGroup[];minAge:number;
   education:string[][];certificates:string[][];skills:SkillWeights;
@@ -85,7 +87,13 @@ export type Profession={
 };
 export const professionRules={
   dutiesPerDay:8,xpPerDuty:12,stepSeconds:3,reach:1.3,
-  career:[{minXp:0,tasks:0,competence:0},{minXp:60,tasks:5,competence:1.8},{minXp:160,tasks:13,competence:2.6},{minXp:320,tasks:26,competence:3.4}],
+  career:[
+    {minXp:0,tasks:0,competence:0,performance:0,rating:0,shifts:0},{minXp:60,tasks:5,competence:1.8,performance:40,rating:2,shifts:1},
+    {minXp:160,tasks:13,competence:2.6,performance:50,rating:3,shifts:2},{minXp:320,tasks:26,competence:3.4,performance:60,rating:3,shifts:3},
+    {minXp:520,tasks:42,competence:3.8,performance:70,rating:4,shifts:5},{minXp:780,tasks:62,competence:4.2,performance:75,rating:4,shifts:7},
+    {minXp:1100,tasks:88,competence:4.6,performance:80,rating:4,shifts:9}],
+  /** The first four titles share the pay range of the post; every title above adds this much. */
+  payRanks:3,payAbove:.15,
   /** Tired minds earn less, but never below the minimum of the post. */
   lowMotivation:30,lowFactor:.9,payPerLevel:.02,
 };
@@ -100,12 +108,110 @@ const duty=(text:string):DutyType=>{
 };
 type Short={a?:number;edu?:string;cert?:string;skill?:string;after?:Record<string,number>;pay:[number,number];h?:WorkHours;u:string;eq:string;at:string;career:string;old?:[number,number];
   can:string;w:string;effort?:number;self?:boolean;entry?:Profession['entry'];also?:ProfessionGroup};
+/** Titles above the first four. A plain one is a post the employer gives, `+` is a business of one's own, `++` a chain of them. */
+const higher:Record<string,string>={
+  market:'Mağaza müdürü|+Market sahibi|++Market zinciri sahibi',
+  cashier:'Mağaza müdür yardımcısı|Mağaza müdürü',
+  waiter:'Restoran müdürü|+Restoran sahibi|++Restoran zinciri sahibi',
+  busser:'Salon şefi|Restoran müdür yardımcısı',
+  barista:'Kafe müdürü|+Kafe sahibi|++Kafe zinciri sahibi',
+  cleaner:'Bölge temizlik amiri|+Temizlik şirketi sahibi|++Temizlik grubu sahibi',
+  courier:'Dağıtım müdürü|+Kurye şirketi sahibi|++Kurye ağı sahibi',
+  warehouse:'Depo müdürü|Lojistik merkezi müdürü',
+  parking:'Otopark müdürü|+Otopark işletmecisi|++Otopark zinciri sahibi',
+  receptionist:'Otel müdür yardımcısı|Otel müdürü',
+  security:'Güvenlik müdürü|+Güvenlik şirketi sahibi',
+  gardener:'Park ve bahçeler müdürü|+Peyzaj şirketi sahibi',
+  sales:'Mağaza müdürü|Bölge müdürü',
+  hotel:'Otel müdür yardımcısı|Otel müdürü',
+  operator:'Üretim şefi|Üretim müdürü',
+  factory:'Üretim şefi|Üretim müdürü',
+  technician:'Bakım müdürü|Teknik direktör',
+  welder:'Kaynak atölyesi yöneticisi|+Kaynak atölyesi sahibi',
+  furniture:'Üretim yöneticisi|+Mobilya atölyesi sahibi|++Mobilya markası sahibi',
+  barber:'Salon Yöneticisi|+Salon Sahibi|++Zincir İşletme Sahibi',
+  hairdresser:'Salon yöneticisi|+Kuaför salonu sahibi|++Kuaför zinciri sahibi',
+  cook:'Mutfak müdürü|+Restoran sahibi|++Restoran zinciri sahibi',
+  baker:'Fırın yöneticisi|+Fırın sahibi|++Fırın zinciri sahibi',
+  tailor:'Atölye yöneticisi|+Terzi dükkânı sahibi|++Giyim markası sahibi',
+  construction:'Saha sorumlusu|+Taşeron firma sahibi',
+  formwork:'Kalıp ekipleri sorumlusu|+Kalıp firması sahibi',
+  rebar:'Demir ekipleri sorumlusu|+Demir firması sahibi',
+  mason:'Duvar ekipleri sorumlusu|+Duvar firması sahibi',
+  excavator:'Hafriyat sorumlusu|+Hafriyat firması sahibi',
+  crane:'Vinç sorumlusu|+Vinç firması sahibi',
+  mixer:'Beton sevkiyat sorumlusu|Beton santrali müdürü',
+  truck:'Nakliye müdürü|+Nakliye firması sahibi|++Nakliye filosu sahibi',
+  machinist:'Servis müdürü|+Makine servisi sahibi',
+  sitechief:'Bölge şantiye müdürü|İnşaat direktörü',
+  engineer_civil:'Proje müdürü|Teknik direktör',
+  architect:'Tasarım direktörü|+Mimarlık bürosu sahibi',
+  contractor:'Proje geliştirme yöneticisi|+İnşaat şirketi sahibi|++Yapı grubu sahibi',
+  safety:'İş güvenliği müdürü|+İş güvenliği firması sahibi',
+  accountant:'Mali işler müdürü|+Muhasebe bürosu sahibi',
+  developer:'Yazılım müdürü|Teknoloji direktörü|+Yazılım şirketi sahibi',
+  designer:'Kreatif direktör|+Tasarım ajansı sahibi',
+  hr:'İK direktörü|İnsan kaynakları genel müdür yardımcısı',
+  finance:'Finans direktörü|Mali işler genel müdür yardımcısı',
+  banker:'Bölge müdürü|Bankacılık direktörü',
+  lawyer:'Kıdemli ortak|+Hukuk bürosu sahibi',
+  engineer:'Mühendislik müdürü|Teknik direktör',
+  teacher:'Müdür yardımcısı|Okul müdürü',
+  doctor:'Klinik direktörü|Hastane genel direktörü',
+  nurse:'Hemşirelik hizmetleri müdürü|Bakım hizmetleri direktörü',
+  pharmacist:'Eczane yöneticisi|+Eczane sahibi',
+  marketing:'Pazarlama direktörü|Pazarlama genel müdür yardımcısı',
+  salesmanager:'Satış genel müdür yardımcısı|Ticaret direktörü',
+  projectmanager:'Portföy direktörü|Operasyon direktörü',
+  businessmanager:'İşletme genel müdür yardımcısı|Genel müdür adayı',
+  generalmanager:'Yönetim kurulu üyesi|Yönetim kurulu başkan yardımcısı',
+  ceo:'Yönetim kurulu üyesi|Yönetim kurulu başkanı',
+  taxi:'Durak yöneticisi|+Taksi işletmesi sahibi|++Taksi filosu sahibi',
+  busdriver:'Hareket müdürü|Ulaşım müdürü',
+  cargo:'Bölge müdürü|+Kargo şirketi sahibi',
+  logistics:'Tedarik zinciri direktörü|+Lojistik şirketi sahibi',
+  traindriver:'Depo müdürü|Demiryolu işletme müdürü',
+  pilot:'Filo şefi|Uçuş direktörü',
+  port:'Liman şefi|Liman müdürü',
+  captain:'Filo kaptanı|Filo müdürü',
+  farmer:'Çiftlik yöneticisi|+Tarım işletmesi sahibi|++Tarım grubu sahibi',
+  livestock:'Çiftlik yöneticisi|+Hayvancılık şirketi sahibi',
+  fisher:'Filo yöneticisi|+Balıkçılık şirketi sahibi',
+  foodmaker:'Üretim müdürü|+Gıda şirketi sahibi|++Gıda markası sahibi',
+  miner:'Ocak şefi|Maden işletme müdürü',
+  agronomist:'Tarım danışma müdürü|Tarım direktörü',
+  factorymanager:'Üretim grup direktörü|Sanayi genel müdürü',
+  clerk:'Şube müdürü|Daire müdürü',
+  municipal:'Müdür yardımcısı|Birim müdürü',
+  zabita:'Zabıta şube müdürü|Zabıta müdürü',
+  police:'Başkomiser|Emniyet amiri|Emniyet müdürü',
+  soldier:'Yarbay|Albay|Tuğgeneral',
+  firefighter:'İtfaiye şube müdürü|İtfaiye müdürü',
+  judge:'Yüksek mahkeme üyesi|Yüksek mahkeme daire başkanı',
+  prosecutor:'Bölge başsavcı vekili|Bölge başsavcısı',
+  taxofficer:'Vergi grup müdürü|Vergi dairesi başkanı',
+  publicmanager:'Genel müdür|Müsteşar',
+  electrician:'Ekip yöneticisi|+Elektrik işletmesi sahibi|++Elektrik zinciri sahibi',
+  plumber:'Ekip yöneticisi|+Tesisat işletmesi sahibi|++Tesisat zinciri sahibi',
+  carpenter:'Ekip yöneticisi|+Marangoz işletmesi sahibi|++Marangoz zinciri sahibi',
+  painter:'Ekip yöneticisi|+Boya işletmesi sahibi|++Boya zinciri sahibi',
+  mechanic:'Ekip yöneticisi|+Oto servis işletmesi sahibi|++Oto servis zinciri sahibi',
+  tyre:'Ekip yöneticisi|+Lastik servisi işletmesi sahibi|++Lastik servisi zinciri sahibi',
+  hvac:'Ekip yöneticisi|+Klima servisi işletmesi sahibi|++Klima servisi zinciri sahibi',
+};
+const sectorAt:Record<string,string>={market:'retail',gallery:'retail',site:'construction',depot:'logistics',garage:'logistics',port:'logistics'};
+const stepsOf=(id:string,s:Short):CareerStep[]=>[...s.career.split('|'),...(higher[id]??'').split('|').filter(Boolean)].map((title,i)=>{
+  const marks=title.match(/^\+*/)![0].length;
+  return {name:title.slice(marks),...professionRules.career[i],mode:marks?'owner':i>3||i===3&&!s.self?'employer':'auto',
+    documents:i>3&&!marks&&cls!=='public'?[['management','uni_business']]:[],
+    ...(marks?{business:{sector:id==='developer'||id==='designer'?'technology':sectorAt[s.at]??'services',chain:marks>1}}:{})};
+});
 let group:ProfessionGroup='service', cls:ProfessionClass='worker';
 function add(id:string,name:string,s:Short,...duties:string[]) {
   const start=s.pay[0]*100, [age,tasks]=s.old??[60,24];
   professions[id]={id,name,class:cls,groups:s.also?[group,s.also]:[group],minAge:s.a??18,education:groupsOf(s.edu??''),certificates:groupsOf(s.cert??''),skills:weigh(s.skill??''),experience:s.after??{},
     salary:{start,min:Math.round(start*.85/100)*100,max:s.pay[1]*100},hours:s.h??'day',duties:duties.map(duty),uniform:s.u,equipment:list(s.eq),workplace:s.at,
-    career:s.career.split('|').map((title,i)=>({name:title,...professionRules.career[i]})),retirement:{age,tasks,dailyMinor:Math.round(start*.12/100)*100},
+    career:stepsOf(id,s),retirement:{age,tasks,dailyMinor:Math.round(start*.12/100)*100},
     authorities:list(s.can),weights:Object.fromEntries(Object.entries(weigh(s.w)).map(([skill,share])=>[skill,share/10])),effort:s.effort??1,selfEmployed:s.self??false,entry:s.entry??'open'};
 }
 
@@ -166,7 +272,7 @@ add('hvac','Klima teknisyeni',{cert:'tech_electric',skill:'technical2',pay:[260,
   'Klima montajı: hvac=Yeri işaretle > hvac=Cihazı as > panel=Hattı bağla','Klima bakımı: hvac=Filtreyi temizle > hvac=Gazı ölç > desk=Formu yaz');
 add('furniture','Mobilya ustası',{skill:'handcraft3,creativity2',after:{carpenter:60},pay:[300,540],u:'overall',eq:'hammer,brush',at:'workshop',career:'Mobilya kalfası|Mobilya ustası|Kıdemli usta|Atölye şefi',can:'repair,design',w:'handcraft6,creativity4',self:true},
   'Koltuk yapımı: saw=İskeleti kes > bench=İskeleti kur > sewing=Kumaşı geçir','Vernik: bench=Yüzeyi hazırla > paint=Verniği sür > bench=Parlat');
-add('barber','Berber',{a:16,pay:[200,380],h:'shop',u:'apron',eq:'comb,scissors,clipper',at:'barber',career:'Berber çırağı|Berber kalfası|Berber|Usta berber',can:'serve,cash',w:'handcraft5,creativity3,persuasion2',self:true},
+add('barber','Berber',{a:16,pay:[200,380],h:'shop',u:'apron',eq:'comb,scissors,clipper',at:'barber',career:'Çırak|Kalfa|Berber|Usta Berber',can:'serve,cash',w:'handcraft5,creativity3,persuasion2',self:true},
   'Saç kesimi: waiting=Müşteriyi karşıla~greet > chair=Saç modelini seç~hair > chair=Saçı kes~cut > waiting=Hizmet bedelini al~cash','Salon düzeni: mirror=Aynayı sil > waiting=Randevuyu yaz~report > mirror=Aletleri temizle');
 add('hairdresser','Kuaför',{a:16,skill:'creativity2',pay:[210,400],h:'shop',u:'apron',eq:'comb,scissors',at:'barber',career:'Kuaför çırağı|Kuaför kalfası|Kuaför|Usta kuaför',can:'serve,cash',w:'creativity5,handcraft3,communication2',self:true},
   'Saç şekillendirme: chair2=Modeli seç > chair2=Saçı tara > chair2=Fön çek','Saç boyama: mirror=Boyayı hazırla > chair2=Boyayı sür > chair2=Saçı yıka');
@@ -338,8 +444,8 @@ export function lacking(p:Profession,me:{age:number;documents:readonly string[];
 }
 /** Pay for a game day: it grows with the title and, a little, with skill, inside the limits of the post. */
 export function dayPay(p:Profession,rank:number,competence:number,motivation:number) {
-  const {start,min,max}=p.salary;
-  const grown=(start+(max-start)*rank/(p.career.length-1))*(1+Math.floor(competence-1)*professionRules.payPerLevel);
+  const {start,min}=p.salary, top=professionRules.payRanks, max=Math.round(p.salary.max*(1+professionRules.payAbove*Math.max(0,rank-top)));
+  const grown=(start+(p.salary.max-start)*Math.min(1,rank/top))*(1+professionRules.payAbove*Math.max(0,rank-top))*(1+Math.floor(competence-1)*professionRules.payPerLevel);
   return Math.round(Math.min(max,Math.max(min,grown*(motivation<professionRules.lowMotivation?professionRules.lowFactor:1))));
 }
 const gate=(p:Profession):Gate=>({name:p.name,by:p.education.length?'diploma':p.certificates.some(group=>group.some(id=>/licence|driving|police|military|safety_expert/.test(id)))?'licence':'certificate',anyOf:[...p.education,...p.certificates]});

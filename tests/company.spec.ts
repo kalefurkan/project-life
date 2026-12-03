@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 import {companyRules} from '../packages/game-config/src/index';
-import {credit,grow,teach} from './support';
+import {credit,grow,teach,testDb} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -129,9 +129,32 @@ test('an owner founds a company and hires an applicant through the panels',async
     await expect(shift.getByRole('status')).toContainText('₺ 50 · Ödendi');
     const career=employeePanel.getByRole('region',{name:'Şirket kariyeri'});
     await expect(career).toContainText('10 XP · 1 tamamlanan vardiya');
-    await expect(career).toContainText('Deneyimli çalışan için 20 XP kaldı');
+    await expect(career).toContainText('Junior Çalışan için 20 XP kaldı');
+    await expect(employeePanel.getByRole('region',{name:'Şirket kariyer ağacı'}).getByRole('button',{name:/CEO/})).toBeVisible();
+    await employeePanel.getByRole('region',{name:'Şirket kariyer ağacı'}).scrollIntoViewIfNeeded();
+    await applicant.screenshot({path:info.outputPath('company-tree.png')});
     await expect(applicant.getByLabel('300 oyun parası')).toBeVisible();
     await closePanel(applicant);
+    // The owner marks the work, and a request that only the owner may grant waits at the employee.
+    const {rows:[staff]}=await testDb().query('SELECT id FROM company_staff ORDER BY hired_at DESC LIMIT 1');
+    await testDb().query(`WITH days AS (INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status) SELECT s.id,s.company_id,s.character_id,n,1,'unpaid' FROM company_staff s,generate_series(1,2) n WHERE s.id=$1 RETURNING id,day)
+      INSERT INTO company_shifts(staff_id,day,completed_steps,ready_at,payroll_id) SELECT $1,day,3,now(),id FROM days`,[staff.id]);
+    await dialog.getByRole('checkbox',{name:/terfiler otomatik/}).click();
+    await expect(dialog.getByRole('checkbox',{name:/terfiler otomatik/})).not.toBeChecked();
+    const desk2=applicant.locator('[data-spot=company]');
+    await desk2.getByRole('button',{name:'Terfi iste · Junior Çalışan'}).click({timeout:20000});
+    await expect(applicant.locator('.spot-note')).toContainText('İstek şirket sahibine iletildi',{timeout:15000});
+    const request=dialog.getByRole('group',{name:'Efe Demir terfi isteği'});
+    await expect(request).toBeVisible({timeout:15000});
+    await dialog.getByRole('button',{name:'4 yıldız ver'}).click();
+    await expect(dialog.getByRole('group',{name:'Efe Demir değerlendirmesi'})).toContainText('Bugünkü notu verdin.');
+    await request.scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('company-request.png')});
+    await request.getByRole('button',{name:'Onayla'}).click();
+    await expect(page.locator('.spot-note')).toContainText('Terfi onaylandı',{timeout:10000});
+    await openPanel(page);
+    await expect(assignment).toContainText('Junior Çalışan');
+    await expect(assignment).toContainText('₺ 54 / vardiya');
     await dialog.getByRole('button',{name:'Efe Demir çalışanını işten çıkar'}).click();
     await expect(dialog.getByText('Henüz çalışanın yok.')).toBeVisible();
     await openPanel(applicant).catch(()=>undefined);

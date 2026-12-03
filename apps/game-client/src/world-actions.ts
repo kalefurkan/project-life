@@ -27,7 +27,7 @@ const nearDistrict=4.5;
 export type World={
   zone:Zone;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
-  open:(panel:JobView|'skills'|'education'|'jobs'|'mini')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
+  open:(panel:JobView|'skills'|'education'|'jobs'|'career'|'mini')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
 };
 
 /** Everything that can be used where the character is now. */
@@ -116,7 +116,8 @@ export function hotspotsFor(w:World):Hotspot[] {
       list.push({id:'company',...companyDesk,title:task?task.name:'Şirket masası',options:task
         ?Object.entries(companyShiftRules.folders).map(([choice,name])=>({id:choice,label:name,disabled:w.company.busy,
           run:step('Kayıt hazırlanıyor',Math.max(stepSeconds.company,wait+.3),'type',companyDesk,()=>w.company.act({kind:'work_shift',shiftId:open!.id,step:open!.completedSteps,choice}),'Kayıt gönderildi')}))
-        :[{id:'start',label:work.canStartShift?'Şirket vardiyasına başla':'Yeni vardiya sonraki oyun gününde',disabled:w.company.busy||!work.canStartShift,
+        :[...(work.career.canRequest?[{id:'promote',label:`Terfi iste · ${work.career.nextRank!.name}`,disabled:w.company.busy,run:step('Terfi görüşmesi',4,'talk',companyDesk,()=>w.company.act({kind:'request_promotion'}),'İstek şirket sahibine iletildi')}]:[]),
+          {id:'start',label:work.canStartShift?'Şirket vardiyasına başla':'Yeni vardiya sonraki oyun gününde',disabled:w.company.busy||!work.canStartShift,
           run:step('Bilgisayar açılıyor',stepSeconds.companyStart,'type',companyDesk,()=>w.company.act({kind:'start_shift'}),'Kayıtları doğru klasöre gönder')}]});
     }
   }
@@ -156,6 +157,10 @@ export function hotspotsFor(w:World):Hotspot[] {
     const spot=place.spots[mine.duties[0].steps[0].spot], shift=post.shift, over=shift&&shift.duties+shift.failed>=professionRules.dutiesPerDay;
     const pause=shift?.nextDutyAt?Math.max(0,Math.ceil((Date.parse(shift.nextDutyAt)-Date.now())/1000)):0;
     const times=shiftOf(mine,post.contract?.shift), open=post.hour>=times.from&&post.hour<=times.to-shiftRules.lastStart;
+    const career=post.career, next=career&&mine.career[career.rank+1], ready=next?.mode==='employer'&&!career?.pending&&career!.criteria.every(item=>item.ok);
+    const promotion=[...(ready?[{id:'promote',label:`Terfi iste · ${next!.name}`,disabled:w.work.busy,
+      run:()=>perform({label:'Terfi görüşmesi',seconds:4,pose:'talk',prop:'paper',at:spot.at,face:spot.at,run:()=>w.work.act({kind:'promote'}),done:'İstek işverene iletildi'})}]:[]),
+      {id:'career',label:career?.pending?'Terfi isteği inceleniyor':'Kariyer ağacı',run:()=>w.open('career')}];
     if(near(spot.stand)) list.push({id:'duty',at:spot.at,stand:spot.stand,reach:professionRules.reach,title:shift?`Vardiya · ${shift.worked.toLocaleString('tr-TR',{maximumFractionDigits:1})}/${shiftRules.hours} saat`:mine.career[post.progress[mine.id]?.rank??0].name,
       options:shift?[
         {id:'go',label:over?'Görevler bitti':pause?`Sıradaki görev · ${pause} sn`:`Görev al · ${shift.duties+shift.failed}/${professionRules.dutiesPerDay}`,disabled:w.work.busy||Boolean(over)||pause>0,
@@ -164,7 +169,7 @@ export function hotspotsFor(w:World):Hotspot[] {
           done:()=>{const r=w.work.latest()?.receipt;return r?`Maaş ödendi · ₺ ${formatBalance(r.payMinor+r.bonusMinor)}`:'Vardiya bitti';}})},
       ]:[{id:'go',label:post.shiftToday?'Bugünkü vardiya bitti':open?'Vardiyaya başla':`Vardiya: ${times.name}`,disabled:w.work.busy||post.shiftToday,
           run:()=>perform({label:'Vardiya başlıyor',seconds:2,pose:'read',prop:'paper',at:spot.at,face:spot.at,run:()=>w.work.act({kind:'start_shift'}),done:'Vardiya başladı'})},
-        {id:'info',label:'İş sözleşmesi',run:()=>w.open('jobs')}]});
+        ...promotion,{id:'info',label:'İş sözleşmesi',run:()=>w.open('jobs')}]});
   } else if(zone in workRooms) {
     const first=Object.values(workRooms[zone as WorkZone].spots)[1];
     list.push({id:'posts',at:first.at,stand:first.stand,reach:1.3,options:[{id:'go',label:'Buradaki meslekler',run:()=>w.open('jobs')}]});

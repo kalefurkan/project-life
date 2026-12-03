@@ -219,25 +219,7 @@ export const companyTradeRules={
 export const companyDepartments={general:'Genel',operations:'Operasyon',hr:'İnsan Kaynakları'} as const;
 export const companyRoles={member:'Çalışan',lead:'Sorumlu',director:'Direktör'} as const;
 
-export const companyCareerRules={
-  xpPerShift:10,
-  ranks:[
-    {name:'Yeni çalışan',minXp:0},
-    {name:'Deneyimli çalışan',minXp:30},
-    {name:'Kıdemli çalışan',minXp:80},
-    {name:'Kıdemli uzman',minXp:150,minAge:ageRequirements.seniorSpecialist},
-  ] as {name:string;minXp:number;minAge?:number}[],
-};
-
-export function companyCareerProgress(completedShifts:number,age:number,role?:string) {
-  const xp=completedShifts*companyCareerRules.xpPerShift;
-  const {ranks}=companyCareerRules;
-  const reached=ranks.filter(rank=>xp>=rank.minXp&&age>=(rank.minAge??0));
-  const nextRank=ranks[reached.length]??null;
-  // Management experience is its own title from the senior age on.
-  const veteran=role==='director'&&age>=ageRequirements.seniorSpecialist;
-  return {xp,completedShifts,rank:veteran?'Deneyimli yönetici':reached[reached.length-1].name,nextRank};
-}
+export * from './careers.ts';
 
 export const cityChatRules={
   radius:12,

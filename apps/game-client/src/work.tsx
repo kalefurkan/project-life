@@ -3,6 +3,7 @@ import {contractStatuses,shiftOf,shiftRules,shiftsOf,authorities,documentNames,e
 import type {WorkCommand,WorkState,Zone} from '@life/shared';
 import {workplaces} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
+import {ProfessionCareer,Promotion} from './career';
 import {formatBalance} from './life';
 import {flushPresence} from './presence';
 
@@ -70,7 +71,6 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
   const pick=professions[chosen??'']??mine??Object.values(professions).find(p=>local.includes(p.workplace))??professions.market;
   const lack=state.lacking[pick.id]??[], here=zone==='jobs';
   const fits=(p:Profession)=>cls==='all'||(cls==='fit'?p.entry==='open'&&!state.lacking[p.id]:p.class===cls);
-  const next=mine&&progress&&mine.career[progress.rank+1];
   const rows:[string,string][]=[
     ['Sınıf',professionClasses[pick.class]+(pick.selfEmployed?' · serbest çalışılabilir':'')],['Alan',pick.groups.map(id=>professionGroups[id]).join(' · ')],
     ['En az yaş',String(pick.minAge)],['Eğitim',groups(pick.education)||'Gerekmez'],['Sertifika ve lisans',groups(pick.certificates)||'Gerekmez'],
@@ -79,8 +79,6 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
     ['Günlük maaş',`Başlangıç ₺ ${formatBalance(pick.salary.start)} · en az ₺ ${formatBalance(pick.salary.min)} · en çok ₺ ${formatBalance(pick.salary.max)}`],
     ['Çalışma saatleri',workHours[pick.hours].name],['Görevler',pick.duties.map(duty=>duty.name).join(', ')],['Üniforma',uniforms[pick.uniform].name],
     ['Ekipman',pick.equipment.map(id=>equipment[id].name).join(', ')],['Çalışma alanı',workplaces[pick.workplace].name],
-    ['Kariyer basamakları',pick.career.map(step=>step.name).join(' → ')],
-    ['Terfi koşulları',pick.career.slice(1).map(step=>`${step.name}: ${step.minXp} XP, ${step.tasks} görev, yeterlilik ${step.competence}`).join(' · ')],
     ['Emeklilik',`${pick.retirement.tasks} görevden sonra ${pick.retirement.age} yaşında · günlük ₺ ${formatBalance(Math.max(1000,pick.retirement.dailyMinor))}`],
     ['Yetkiler',pick.authorities.map(id=>authorities[id]).join(', ')],
   ];
@@ -96,15 +94,14 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
       {state.receipt?.profession===mine.id&&<small>Son vardiya: {state.receipt.hours.toLocaleString('tr-TR',{maximumFractionDigits:1})} saat · maaş ₺ {formatBalance(state.receipt.payMinor)}{state.receipt.bonusMinor>0&&` · prim ₺ ${formatBalance(state.receipt.bonusMinor)}`}{state.receipt.reason==='review'&&' · inceleme nedeniyle kapandı'}</small>}
       {!state.shift&&shiftsOf(mine).length>1&&<label className="job-shift">Vardiyam<select value={deal?.shift} disabled={busy} onChange={event=>void act({kind:'set_shift',shift:event.target.value})}>{shiftsOf(mine).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
       <small>{progress.xp} XP · {progress.tasks} görev · yeterlilik {state.competence.toLocaleString('tr-TR')} </small>
-      {next&&<small role="status">{state.promotion.length?`${next.name} olmak için: ${state.promotion.join(' · ')}`:`${next.name} unvanını alabilirsin.`}</small>}
       <div className="company-buttons">
-        {zone===workplaces[mine.workplace].zone?next&&<button className="account-primary" disabled={busy||state.promotion.length>0} onClick={()=>act({kind:'promote'})}>Terfi al</button>
-          :<button className="account-primary" disabled={zone!=='district'} onClick={()=>onWalk(mine.workplace)}>{zone==='district'?'İş yerine yürü':'Önce dışarı çık'}</button>}
+        {zone!==workplaces[mine.workplace].zone&&<button className="account-primary" disabled={zone!=='district'} onClick={()=>onWalk(mine.workplace)}>{zone==='district'?'İş yerine yürü':'Önce dışarı çık'}</button>}
         {!state.shift&&<button className="account-secondary" disabled={busy||!deal?.leaveReady} onClick={()=>act({kind:'take_leave'})}>Ücretli izin kullan</button>}
         {state.duty?<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'cancel_duty',id:state.duty!.id})}>Görevi bırak</button>
           :<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'resign'})}>İşten ayrıl</button>}
       </div>
     </section>}
+    {mine&&<Promotion p={mine} state={state} work={work} here={zone===workplaces[mine.workplace].zone}/>}
     <section className="shift-task" aria-label="Seçili meslek">
       <strong>{pick.name}</strong>
       <dl className="job-facts">{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
@@ -115,6 +112,8 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
         :<>{!mine&&shiftsOf(pick).length>1&&<label className="job-shift">Vardiya seç<select value={shiftOf(pick,shift).id} onChange={event=>setShift(event.target.value)}>{shiftsOf(pick).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
           <button className="account-primary" disabled={busy||lack.length>0||Boolean(mine)} onClick={()=>act({kind:'apply',profession:pick.id,shift:shiftOf(pick,shift).id})}>{mine?'Önce işinden ayrıl':'Sözleşmeyi imzala ve işe gir'}</button></>}
     </section>
+    <h3>{pick.name} kariyer ağacı</h3>
+    <ProfessionCareer p={pick} state={state}/>
     {error&&<p className="account-error" role="alert">{error}</p>}
     <div className="job-filter" role="group" aria-label="Meslek süzgeci">{([['all','Hepsi'],['fit','Bana uygun'],...Object.entries(professionClasses)] as [typeof cls,string][]).map(([id,label])=>
       <button key={id} className="account-secondary" aria-pressed={cls===id} onClick={()=>setClass(id)}>{label}</button>)}</div>
@@ -129,4 +128,13 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
       </section>;
     })}
   </div>;
+}
+
+/** The career of the current job, opened from the work place. */
+export function CareerPanel({work,zone}:{work:ReturnType<typeof useWork>;zone:Zone}) {
+  const {state,load}=work;
+  useEffect(()=>{void load();},[load]);
+  const mine=state?.employment&&professions[state.employment.profession];
+  if(!state||!mine) return <p className="account-description">Kariyerini görmek için önce bir meslekte işe gir.</p>;
+  return <div className="company-panel skills-panel"><ProfessionCareer p={mine} state={state}/><Promotion p={mine} state={state} work={work} here={zone===workplaces[mine.workplace].zone}/></div>;
 }

@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {beforeAll,describe,expect,it,test} from 'vitest';
-import {miniNames,miniOf,shiftOf,shiftsOf,shiftRules,employerOf,type Mini,authorities,documentNames,equipment,gestures,professionClasses,professionGroups,professionRules,professions,props,skills,uniforms,workHours,lacking,dayPay} from '../packages/game-config/src/index';
+import {branchesOf,careerCriteria,performanceOf,ratingOf,miniNames,miniOf,shiftOf,shiftsOf,shiftRules,employerOf,type Mini,authorities,documentNames,equipment,gestures,professionClasses,professionGroups,professionRules,professions,props,skills,uniforms,workHours,lacking,dayPay} from '../packages/game-config/src/index';
 import {spotOf,portals,spawn,walkable,workRooms,workplaces,furniture} from '../packages/world-system/src/index';
 import {findPath,initPhysics} from '../packages/game-engine/src/index';
 import {createServer} from '../apps/game-server/src/server';
@@ -46,7 +46,8 @@ describe('professions',()=>{
         expect(spot,at+step.spot).toBeTruthy();expect(step.label,at).toBeTruthy();
         expect(gestures).toContain(stepLook(p,spot.kind).pose);
       }
-      expect(p.career.length,at).toBe(4);
+      expect(p.career.length,at).toBeGreaterThanOrEqual(p.entry==='open'?6:4);expect(new Set(p.career.map(step=>step.name)).size,at).toBe(p.career.length);
+      for(const step of p.career) for(const group of step.documents) for(const id of group) expect(id in documentNames,at+id).toBe(true);
       p.career.slice(1).forEach((step,i)=>expect(step.minXp>p.career[i].minXp&&step.tasks>p.career[i].tasks,at).toBe(true));
       expect(p.retirement.age>=40&&p.retirement.tasks>0&&p.retirement.dailyMinor>=0,at).toBe(true);
       expect(p.authorities.length,at).toBeGreaterThan(0);
@@ -208,12 +209,10 @@ run('a day has eight duties, promotion is earned at work and the post shapes ret
     expect((await r.act({kind:'start_duty'})).body.code).toBe('DUTY_DAY_FULL');
     const start=(await r.get()).payMinor;
     await testDb().query('UPDATE profession_progress SET xp=0 WHERE character_id=$1',[r.id]);
-    expect((await r.act({kind:'promote'})).body.code).toBe('PROMOTION_UNQUALIFIED');
     await testDb().query('UPDATE profession_progress SET xp=400,tasks=40 WHERE character_id=$1',[r.id]);
     await teach(r.headers,Object.fromEntries(Object.keys(professions.cleaner.weights).map(id=>[id,5000])));
-    for(const rank of [1,2,3]) expect((await r.act({kind:'promote'})).body.progress.cleaner.rank).toBe(rank);
-    expect((await r.act({kind:'promote'})).body.code).toBe('PROMOTION_TOP');
-    expect((await r.get()).payMinor).toBeGreaterThan(start);
+    // The first titles come by themselves, but not in the middle of a shift.
+    expect((await r.act({kind:'promote'})).body.code).toBe('PROMOTION_AUTO');
     const before=(await r.get()).shift!;
     expect(before.worked).toBeGreaterThan(7.4);
     await r.full();
@@ -221,6 +220,34 @@ run('a day has eight duties, promotion is earned at work and the post shapes ret
     expect(done.receipt!.hours).toBeLessThanOrEqual(8);
     expect(done.receipt!.bonusMinor).toBe(Math.round(done.receipt!.payMinor*.1));
     expect((await r.act({kind:'start_shift'})).body.code).toBe('SHIFT_DONE');
+    const rise=await r.get();
+    expect(rise.progress.cleaner.rank).toBe(1);expect(rise.payMinor).toBeGreaterThan(start);
+    expect(rise.career).toMatchObject({rank:1,mode:'auto',performance:100,rating:5,shifts:1,last:{status:'approved',mode:'auto'}});
+    expect(rise.career!.criteria.filter(item=>!item.ok).map(item=>item.key)).toEqual(['performance']);
+    // Two more good shifts: the second title by itself, then the chief's post, which the employer gives.
+    const copy=(n:number)=>testDb().query(`INSERT INTO work_shifts(character_id,employment_id,day,year,start_day,end_day,mark_day,worked_hours,duties,ended_at,end_reason)
+      SELECT character_id,employment_id,n,year,start_day,end_day,mark_day,8,6,clock_timestamp(),'done' FROM (SELECT * FROM work_shifts WHERE character_id=$1 ORDER BY ended_at DESC LIMIT 1) s,generate_series(1,$2::int) n`,[r.id,n]);
+    await copy(2);
+    expect((await r.get()).progress.cleaner.rank).toBe(2);
+    await place(r.headers,at('jobs'));expect((await r.act({kind:'promote'})).body.code).toBe('WRONG_PLACE');await place(r.headers,street);
+    await testDb().query('UPDATE profession_progress SET tasks=0 WHERE character_id=$1',[r.id]);
+    expect((await r.act({kind:'promote'})).body.code).toBe('PROMOTION_UNQUALIFIED');
+    await testDb().query('UPDATE profession_progress SET tasks=40 WHERE character_id=$1',[r.id]);
+    const others="UPDATE profession_progress SET rank=0 WHERE profession='cleaner' AND rank>2";
+    await testDb().query(others);
+    const asked=(await r.act({kind:'promote'})).body;
+    expect(asked.career!.pending!.name).toBe(professions.cleaner.career[3].name);expect(asked.progress.cleaner.rank).toBe(2);
+    expect((await r.act({kind:'promote'})).body.code).toBe('PROMOTION_PENDING');
+    expect((await r.act({kind:'withdraw_promotion'})).body.career!.pending).toBeNull();
+    const due=()=>testDb().query('UPDATE profession_promotions SET answer_day=game_days_now() WHERE character_id=$1',[r.id]);
+    // Bad work in the meantime is a refusal with its reason.
+    await r.act({kind:'promote'});await testDb().query('UPDATE work_shifts SET flags=9 WHERE character_id=$1',[r.id]);await due();
+    expect((await r.get()).career!.last).toMatchObject({status:'refused',reason:'Çalışma performansı'});
+    await testDb().query('UPDATE work_shifts SET flags=0 WHERE character_id=$1',[r.id]);
+    await r.act({kind:'promote'});await due();
+    const chief=await r.get();
+    expect(chief.progress.cleaner.rank).toBe(3);expect(chief.career!.last).toMatchObject({status:'approved',mode:'employer'});
+    await testDb().query('DELETE FROM work_shifts WHERE character_id=$1 AND day<100',[r.id]);
     await testDb().query('UPDATE profession_duties SET day=day-1 WHERE character_id=$1',[r.id]);await testDb().query('UPDATE work_shifts SET day=day-1 WHERE character_id=$1',[r.id]);
     await testDb().query('UPDATE life_state SET energy=1 WHERE character_id=$1',[r.id]);
     expect((await r.act({kind:'start_duty'})).status).toBe(409);
@@ -349,7 +376,7 @@ run('paid leave opens after three shifts and is used up; promotions renew the co
     expect((await r.act({kind:'set_shift',shift:'evening'})).body.contract!.shift).toBe('evening');
     await testDb().query('UPDATE profession_progress SET xp=400,tasks=40 WHERE character_id=$1',[r.id]);
     await teach(r.headers,Object.fromEntries(Object.keys(professions.cleaner.weights).map(id=>[id,5000])));
-    expect((await r.act({kind:'promote'})).body.contract!.salaryMinor).toBeGreaterThan(15000);
+    expect((await r.get()).contract!.salaryMinor).toBeGreaterThan(15000);
   } finally {await r.server.close();}
 });
 run('only managers see and change the game time, and every change is kept',async()=>{
@@ -366,3 +393,44 @@ run('only managers see and change the game time, and every change is kept',async
     expect((await testDb().query("SELECT 1 FROM admin_audit WHERE event='calendar' AND user_id=(SELECT user_id FROM characters WHERE id=$1)",[r.id])).rows).toHaveLength(1);
   } finally {await r.server.close();}
 });
+
+describe('career trees',()=>{
+  it('has the asked barber path and a way to the top in every profession',()=>{
+    expect(professions.barber.career.map(step=>step.name)).toEqual(['Çırak','Kalfa','Berber','Usta Berber','Salon Yöneticisi','Salon Sahibi','Zincir İşletme Sahibi']);
+    expect(professions.barber.career.map(step=>step.mode)).toEqual(['auto','auto','auto','auto','employer','owner','owner']);
+    for(const p of all) for(const [i,step] of p.career.entries()) expect(step.performance>=(p.career[i-1]?.performance??0)&&step.rating<=5&&step.competence<10,p.id).toBe(true);
+    expect(all.some(p=>branchesOf(p.id).length>0)).toBe(true);
+  });
+  it('judges the seven criteria one by one, and a business for owners',()=>{
+    const p=professions.barber, good={xp:9999,tasks:999,competence:9,performance:100,rating:5,shifts:99,seatsTaken:0,workers:0,documents:Object.keys(documentNames),level:()=>10,xpOf:{},company:{sector:'services',limited:true,staff:4}};
+    const fails=(rank:number,change:object)=>careerCriteria(p,rank,{...good,...change},String).filter(item=>!item.ok).map(item=>item.key);
+    for(let rank=0;rank<6;rank++) {expect(careerCriteria(p,rank,good,String)).toHaveLength(7);expect(fails(rank,{})).toEqual([]);}
+    expect(careerCriteria(p,6,good,String)).toEqual([]);
+    for(const [change,key] of [[{xp:1},'experience'],[{tasks:1},'tasks'],[{competence:1},'skill'],[{documents:['basic']},'education'],[{performance:1},'performance'],[{rating:1},'rating'],[{seatsTaken:5},'position']] as const) expect(fails(3,change)).toEqual([key]);
+    expect(fails(3,{seatsTaken:5,workers:21})).toEqual([]);expect(fails(4,{company:null})).toEqual(['position']);expect(fails(4,{company:{sector:'retail',limited:true,staff:9}})).toEqual(['position']);
+    expect(fails(4,{company:{sector:'services',limited:false,staff:0}})).toEqual([]);expect(fails(5,{company:{sector:'services',limited:false,staff:9}})).toEqual(['position']);
+    expect(performanceOf([])).toBe(0);expect(ratingOf([])).toBe(0);
+    expect(ratingOf([{worked:1,duties:0,failed:3,flags:3,reason:'review'}])).toBe(1);
+    expect(performanceOf([{worked:8,duties:3,failed:3,flags:0,reason:'done'}])).toBe(70);
+  });
+});
+run('a shop owner becomes salon owner, and a chain owner with a limited company of four',async()=>{
+  const r=await rig(), db=testDb();
+  try {
+    await grow(r.headers,14);await place(r.headers,at('jobs'));
+    const p=professions.barber;
+    await certify(r.headers,'management',...[...p.education,...p.certificates].map(group=>group[0]));await teach(r.headers,Object.fromEntries([...Object.keys(p.weights),...Object.keys(p.skills)].map(id=>[id,5000])));
+    expect((await r.act({kind:'apply',profession:'barber'})).body.employment?.profession).toBe('barber');
+    await db.query('UPDATE profession_progress SET xp=5000,tasks=500,rank=4 WHERE character_id=$1',[r.id]);
+    await db.query(`INSERT INTO work_shifts(character_id,employment_id,day,year,start_day,end_day,mark_day,worked_hours,duties,ended_at,end_reason) SELECT $1,id,n,1,1,1,1,8,6,clock_timestamp(),'done' FROM profession_employments,generate_series(1,9) n WHERE character_id=$1 AND ended_at IS NULL`,[r.id]);
+    let state=await r.get();
+    expect(state.progress.barber.rank).toBe(4);expect(state.career!.criteria.filter(item=>!item.ok).map(item=>item.key)).toEqual(['position']);
+    const account='company:'+randomUUID();
+    await db.query('INSERT INTO ledger_accounts(id) VALUES ($1)',[account]);
+    await db.query("INSERT INTO companies(owner_id,name,kind,sector,account_id) VALUES ($1,$2,'sole','services',$3)",[r.id,'Salon '+randomUUID().slice(0,8),account]);
+    state=await r.get();
+    expect(state.progress.barber.rank).toBe(5);expect(state.contract!.position).toBe('Salon Sahibi');
+    expect(state.payMinor).toBeGreaterThan(p.salary.max);
+    expect(state.career).toMatchObject({mode:'owner'});
+  } finally {await r.server.close();}
+},40000);

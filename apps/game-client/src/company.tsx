@@ -2,6 +2,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {companyCareerRules,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,stepSeconds} from '@life/game-config';
 import type {CompanyApplicant,CompanyCommand,CompanyDepartment,CompanyOwnedListing,CompanyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
+import {CompanyTree,Criteria,stars} from './career';
 import {formatBalance,type Perform} from './life';
 
 const sectorName=(id:string)=>(companyRules.sectors as Record<string,string>)[id]??id;
@@ -75,7 +76,7 @@ function Jobs({company,state,onDesk}:{company:Company;state:CompanyState;onDesk:
       <div><strong>{state.employment.position}</strong><small>{state.employment.companyName} · {companyDepartments[state.employment.department]} · {companyRoles[state.employment.role]} · {money(state.employment.wageMinor)} / vardiya</small></div>
       <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'quit'})}>İşten ayrıl</button>
     </section>}
-    {(state.employment||state.career.completedShifts>0)&&<CareerProgress career={state.career}/>}
+    {(state.employment||state.career.completedShifts>0)&&<CareerProgress career={state.career} company={company} employed={Boolean(state.employment)}/>}
     <ShiftWork state={state} onDesk={onDesk}/>
     <h3>Açık ilanlar</h3>
     {state.listings.length===0&&<p className="account-description">Şu an açık iş ilanı yok.</p>}
@@ -99,15 +100,24 @@ function Department({company,view,perform}:{company:Company;perform:Perform;view
     :<><ListingForm company={company}/><OwnedListings company={company} items={view.listings}/><Applicants company={company} items={view.applicants}/></>;
 }
 
-function CareerProgress({career}:{career:CompanyState['career']}) {
+function CareerProgress({career,company,employed}:{career:CompanyState['career'];company:Company;employed:boolean}) {
   const next=career.nextRank;
-  return <section className="shift-task shift-progress" aria-label="Şirket kariyeri">
-    <strong>{career.rank}</strong>
-    <p className="account-description">{career.xp} XP · {career.completedShifts} tamamlanan vardiya · Vardiya başına +{companyCareerRules.xpPerShift} XP</p>
-    {next?<><label htmlFor="company-career-progress">{next.name} için {Math.max(0,next.minXp-career.xp)} XP kaldı{next.minAge?` · en az ${next.minAge} yaş`:''}</label>
-      <progress id="company-career-progress" value={career.xp} max={next.minXp}/></>
-      :<small>En yüksek kariyer derecesine ulaştın.</small>}
-  </section>;
+  return <>
+    <section className="shift-task shift-progress" aria-label="Şirket kariyeri">
+      <strong>{career.rank}{career.badge&&` · ${career.badge}`}</strong>
+      <p className="account-description">{career.xp} XP · {career.completedShifts} tamamlanan vardiya · Vardiya başına +{companyCareerRules.xpPerShift} XP</p>
+      {employed&&<small>Performans %{career.performance} · işveren notu {stars(career.rating)}</small>}
+      {next?<><label htmlFor="company-career-progress">{next.name} için {Math.max(0,next.minXp-career.xp)} XP kaldı · {next.mode==='auto'?'otomatik terfi':'şirket sahibi onaylar'}</label>
+        <progress id="company-career-progress" value={career.xp} max={next.minXp}/>
+        <Criteria list={career.criteria} name={next.name}/></>
+        :employed&&<small>En yüksek kariyer derecesine ulaştın.</small>}
+      {career.pending?<><small role="status">{career.pending.name} isteğin şirket sahibinin onayını bekliyor.</small>
+        <button className="account-secondary" disabled={company.busy} onClick={()=>company.act({kind:'withdraw_promotion'})}>İsteği geri çek</button></>
+        :career.canRequest&&<small role="status">Koşullar tamam. Ofisteki şirket masasından terfi iste.</small>}
+      {career.last&&<small role="status">{career.last.status==='approved'?`Son terfi: ${career.last.name}${career.last.automatic?' · otomatik':' · şirket sahibi onayladı'}`:`${career.last.name} isteğin reddedildi.`}</small>}
+    </section>
+    <CompanyTree career={career} employed={employed}/>
+  </>;
 }
 
 function ShiftWork({state,onDesk}:{state:CompanyState;onDesk:()=>void}) {
@@ -191,8 +201,10 @@ function Manage({company,state,perform}:{company:Company;state:CompanyState;perf
     <Applicants company={company} items={mine.applicants}/>
 
     <h3>Çalışanlar</h3>
+    <label className="review-switch"><input type="checkbox" checked={mine.autoPromotions} disabled={busy} onChange={event=>void act({kind:'set_auto_promotions',enabled:event.target.checked})}/>Kıdemli Uzman’a kadar terfiler otomatik olsun</label>
+    <p className="account-description">Takım Lideri ve üstü her zaman senin onayını ister. Koşullarda verdiğin notlar da sayılır.</p>
     {mine.staff.length===0&&<p className="account-description">Henüz çalışanın yok.</p>}
-    {mine.staff.map(item=><StaffAssignment key={item.id} company={company} item={item}/>)}
+    {mine.staff.map(item=><StaffAssignment key={item.id} perform={perform} company={company} item={item}/>)}
 
     {mine.payroll.length>0&&<><h3>Son ücret ödemeleri</h3>
       <ul className="company-payroll">{mine.payroll.map(item=><li key={item.id}>{item.name} · gün {item.day} · {money(item.amountMinor)} · {item.status==='paid'?'ödendi':'ödenmedi'}</li>)}</ul></>}
@@ -244,16 +256,28 @@ function Applicants({company,items}:{company:Company;items:CompanyApplicant[]}) 
   </>;
 }
 
-function StaffAssignment({company,item}:{company:Company;item:NonNullable<CompanyState['company']>['staff'][number]}) {
+function StaffAssignment({company,item,perform}:{company:Company;perform:Perform;item:NonNullable<CompanyState['company']>['staff'][number]}) {
   const [department,setDepartment]=useState(item.department);
   const [role,setRole]=useState(item.role);
   useEffect(()=>{setDepartment(item.department);setRole(item.role);},[item.department,item.role]);
   return <section className="shift-task" aria-label={`${item.name} departman ve rol`}>
     <div className="product-row">
-      <div><strong>{item.name}</strong><small>{item.position} · {money(item.wageMinor)} / vardiya</small><small>{item.career.rank} · {item.career.xp} XP · yeterlilik {item.competence.toLocaleString('tr-TR')}</small></div>
+      <div><strong>{item.name}</strong><small>{item.position} · {money(item.wageMinor)} / vardiya</small><small>{item.career.rank} · {item.career.xp} XP · yeterlilik {item.competence.toLocaleString('tr-TR')}</small><small>Performans %{item.career.performance} · notun {stars(item.career.rating)}</small></div>
       <button className="account-secondary" disabled={company.busy} aria-label={`${item.name} çalışanını işten çıkar`}
         onClick={()=>company.act({kind:'fire',staffId:item.id})}>İşten çıkar</button>
     </div>
+    {item.career.pending&&<div className="product-row" role="group" aria-label={`${item.name} terfi isteği`}>
+      <div><strong>Terfi isteği: {item.career.pending.name}</strong><small>Onaylarsan ücreti %{companyCareerRules.raisePercent} artar.</small></div>
+      <div className="company-buttons">
+        <button className="account-primary" disabled={company.busy} onClick={()=>perform({label:'Terfi imzalanıyor',seconds:stepSeconds.sign,pose:'hand',prop:'paper',run:()=>company.act({kind:'decide_promotion',promotionId:item.career.pending!.id,decision:'approve'}),done:'Terfi onaylandı'})}>Onayla</button>
+        <button className="account-secondary" disabled={company.busy} onClick={()=>company.act({kind:'decide_promotion',promotionId:item.career.pending!.id,decision:'refuse'})}>Reddet</button>
+      </div>
+    </div>}
+    {item.career.completedShifts>0&&<div className="review" role="group" aria-label={`${item.name} değerlendirmesi`}>
+      <small>{item.career.reviewedToday?'Bugünkü notu verdin.':'Bugünkü notu ver:'}</small>
+      {[1,2,3,4,5].map(score=><button key={score} className="account-secondary" disabled={company.busy||item.career.reviewedToday} aria-label={`${score} yıldız ver`} onClick={()=>company.act({kind:'review_staff',staffId:item.id,score})}>{score}★</button>)}
+    </div>}
+    {item.career.nextRank&&<details><summary>{item.career.nextRank.name} koşulları</summary><Criteria list={item.career.criteria} name={item.career.nextRank.name}/></details>}
     <form className="company-form" onSubmit={event=>{event.preventDefault();void company.act({kind:'assign_staff',staffId:item.id,department,role});}}>
       <label>Departman<select value={department} onChange={event=>{
         const next=event.target.value as CompanyDepartment;

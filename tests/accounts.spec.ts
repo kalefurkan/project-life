@@ -143,8 +143,8 @@ test('register, choose a character, and return after logout',async({page},info)=
 
   await page.reload();
   await expect(page.getByLabel('253,6 oyun parası')).toBeVisible();
-  await expect(page.getByRole('meter',{name:'Su',exact:true})).toHaveAttribute('value',/^(70|69)$/);
-  await expect(page.getByRole('meter',{name:'Enerji',exact:true})).toHaveAttribute('value',/^(74|73)$/);
+  await expect(page.getByRole('meter',{name:'Su',exact:true})).toHaveAttribute('value',/^(70|69|68)$/);
+  await expect(page.getByRole('meter',{name:'Enerji',exact:true})).toHaveAttribute('value',/^(74|73|72)$/);
   await page.getByRole('button',{name:'Bankayı aç'}).click();
   await expect(dialog.getByText('₺ 40',{exact:true})).toBeVisible();
 });

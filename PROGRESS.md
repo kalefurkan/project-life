@@ -390,3 +390,13 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Yönetim paneli `users.is_admin` ister; oyun içinden verilemez. Değişiklikler `admin_audit` tablosunda.
 - Bilinen sınırlar: NPC olayı ve trafik soru ekranıdır; mini görevler meslekler arasında paylaşılır; deterministik bir bot yavaş ve değişken cevap verirse yakalanmaz; işveren oyuncu değil, maaş hazineden ödenir.
 - Doğrulama: `tsc` temiz, 74 Vitest, 42 Playwright (masaüstü ve mobil), iki derleme. Bütün mini görev türleri tarayıcıda oynandı; tam vardiya akışı yalnızca temizlik görevlisiyle denendi.
+
+## §12 — Kariyer ve terfi sistemi (3 Aralık 2026)
+
+- Kurallar `careers.ts` içinde. Başvuruyla girilen her meslekte 6–7 basamak; seçim ve atamayla gelinen altı görevde dört basamak kaldı.
+- Yedi ölçüt sunucuda denetlenir. Meslek işlerinde işveren oyundur; performans ve not son sekiz vardiyadan hesaplanır. İstek üç oyun saati sonra yanıtlanır.
+- Üst kadrolar sınırlıdır. Son on iki oyun gününde çalışmayan kişi kadroyu boşaltır.
+- Şirketlerde sahibi günde bir not verir. İlk üç terfi otomatik veya onaylı, Takım Lideri ve üstü hep onaylıdır. Terfi ücreti %8 artırır; ücret rezervi aranır.
+- Kıdemli Uzman için 40 yaş veya üniversite diploması gerekir (önceden yalnızca 40 yaş).
+- Bilinen sınırlar: salon sahibinin meslek maaşı hâlâ hazineden gelir; zincirde gerçek şube yok; unvan şirket kapansa da kalır.
+- Doğrulama: `tsc` temiz, 78 Vitest, iki derleme. Tam Playwright çalışmasında 44 testten 43’ü geçti; `accounts.spec.ts` (mobil) su değerini 70/69 yerine 68 okudu, testin sürdüğü 1,4 dakikada su azaldığı için aralık genişletildi ve test yeniden çalıştırıldı; tam paket baştan koşulmadı.

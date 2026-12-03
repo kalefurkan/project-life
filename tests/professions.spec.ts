@@ -3,7 +3,7 @@ import {expect,test} from '@playwright/test';
 import {portals,spotOf,workRooms,workplaces} from '../packages/world-system/src/index';
 import {miniNames,miniOf,professions,shiftsOf,type Mini} from '../packages/game-config/src/index';
 import {makeMini} from '../apps/game-server/src/minis';
-import {place,testDb} from './support';
+import {place,teach,testDb} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 async function enter(page:import('@playwright/test').Page,at:Parameters<typeof place>[1]) {
@@ -152,4 +152,39 @@ test('every work room can be entered and drawn',async({page},info)=>{
     await page.screenshot({path:info.outputPath(zone+'.png')});
   }
   expect(errors).toEqual([]);
+});
+
+test('the career tree is drawn, a promotion is asked for at the work place and answered',async({page},info)=>{
+  test.setTimeout(120000);
+  const headers=await enter(page,{zone:'jobs',x:3.9,z:-3.6}), dialog=page.getByRole('dialog'), p=professions.cleaner;
+  await page.getByRole('button',{name:'Meslekler',exact:true}).click();
+  await dialog.getByRole('button',{name:'Berber ayrıntıları'}).first().click();
+  const tree=dialog.getByRole('region',{name:'Berber kariyer ağacı'});
+  for(const title of ['Çırak','Kalfa','Berber','Usta Berber','Salon Yöneticisi','Salon Sahibi','Zincir İşletme Sahibi']) await expect(tree.getByRole('button',{name:new RegExp(title)}).first()).toBeVisible();
+  await tree.getByRole('button',{name:/Zincir İşletme Sahibi/}).click();
+  await expect(tree).toContainText('en az 4 çalışanı olan limited şirket');
+  await tree.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('tree-barber.png')});
+  await page.request.post('/api/work/action',{headers:{'X-Life-Request':'1'},data:{kind:'apply',profession:'cleaner'}});
+  const {rows:[me]}=await testDb().query('SELECT character_id AS id,id AS job FROM profession_employments ORDER BY hired_at DESC LIMIT 1');
+  await teach(headers,Object.fromEntries(Object.keys(p.weights).map(id=>[id,5000])));
+  await testDb().query("UPDATE profession_progress SET rank=0 WHERE profession='cleaner' AND rank>2");
+  await testDb().query('UPDATE profession_progress SET xp=400,tasks=40,rank=2 WHERE character_id=$1',[me.id]);
+  await testDb().query("INSERT INTO work_shifts(character_id,employment_id,day,year,start_day,end_day,mark_day,worked_hours,duties,ended_at,end_reason) SELECT $1,$2,n,1,1,1,1,8,6,clock_timestamp(),'done' FROM generate_series(1,3) n",[me.id,me.job]);
+  await move(page,headers,{zone:'district',...workplaces.street.spots.square.stand});
+  const ask=page.getByRole('button',{name:'Terfi iste · '+p.career[3].name});
+  await expect(ask).toBeVisible({timeout:20000});
+  await page.screenshot({path:info.outputPath('ask.png')});
+  await ask.click();
+  await expect(page.getByRole('progressbar',{name:'Terfi görüşmesi'})).toBeVisible();
+  await page.getByRole('button',{name:'Terfi isteği inceleniyor'}).click({timeout:15000});
+  await expect(dialog.getByRole('region',{name:'Terfi durumu'})).toContainText('isteğini değerlendiriyor');
+  await page.screenshot({path:info.outputPath('tree-pending.png')});
+  await dialog.getByRole('region',{name:'Terfi durumu'}).scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('promotion.png')});
+  await testDb().query('UPDATE profession_promotions SET answer_day=game_days_now() WHERE character_id=$1',[me.id]);
+  await dialog.getByRole('button',{name:'Kapat'}).click();
+  await page.getByRole('button',{name:'Terfi isteği inceleniyor'}).click();
+  await expect(dialog.locator('[data-state=now]')).toContainText(p.career[3].name,{timeout:10000});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

@@ -68,11 +68,15 @@ export type WorkState={
   employment:{profession:string;hiredAt:string}|null;duty:DutyState|null;
   progress:Record<string,{xp:number;tasks:number;rank:number}>;today:number;statuses:string[];hour:number;
   competence:number;payMinor:number;lacking:Record<string,string[]>;promotion:string[];
+  career:ProfessionCareer|null;
   contract:ContractState|null;shift:ShiftState|null;shiftToday:boolean;
   lastDuty:{id:string;xp:number;passed:boolean}|null;
   receipt:{id:string;profession:string;hours:number;duties:number;payMinor:number;bonusMinor:number;reason:string;endedAt:string}|null;
 };
-export type WorkCommand={kind:'apply';profession:string;shift?:string}|{kind:'set_shift';shift:string}|{kind:'resign'|'start_shift'|'end_shift'|'take_leave'|'start_duty'|'promote'}|{kind:'open_mini';id:string}|{kind:'do_step';id:string;step:number;answer?:number[]}|{kind:'cancel_duty';id:string};
+export type CareerCriterion={key:string;name:string;need:string;have:string;ok:boolean};
+export type ProfessionCareer={rank:number;mode:'auto'|'employer'|'owner'|null;criteria:CareerCriterion[];performance:number;rating:number;shifts:number;
+  pending:{id:string;name:string;answerAt:string}|null;last:{id:string;name:string;status:'approved'|'refused';mode:string;reason:string|null;at:string}|null};
+export type WorkCommand={kind:'apply';profession:string;shift?:string}|{kind:'set_shift';shift:string}|{kind:'resign'|'start_shift'|'end_shift'|'take_leave'|'start_duty'|'promote'|'withdraw_promotion'}|{kind:'open_mini';id:string}|{kind:'do_step';id:string;step:number;answer?:number[]}|{kind:'cancel_duty';id:string};
 
 export type LifeState = {
   constructionXp:number;
@@ -138,7 +142,8 @@ export type CompanyManagement=
   | {department:'operations';trade:CompanyTrade;canProduce:boolean}
   | {department:'hr';applicants:CompanyApplicant[];listings:CompanyOwnedListing[]};
 
-export type CompanyCareer={xp:number;completedShifts:number;rank:string;nextRank:{name:string;minXp:number;minAge?:number}|null};
+export type CompanyCareer={xp:number;completedShifts:number;level:number;rank:string;badge:string|null;nextRank:{name:string;minXp:number;mode:'auto'|'employer'}|null;
+  criteria:CareerCriterion[];performance:number;rating:number|null;pending:{id:string;name:string}|null;last:{name:string;status:'approved'|'refused';automatic:boolean}|null;canRequest:boolean;reviewedToday:boolean};
 export type CompanyState = {
   career:CompanyCareer;
   age:number;
@@ -153,6 +158,7 @@ export type CompanyState = {
   company:null|{
     id:string; name:string; kind:CompanyKind; sector:string; balanceMinor:number;
     trade:CompanyTrade;
+    autoPromotions:boolean;
     arrearsMinor:number; dailyPayrollMinor:number; reserveMinor:number; withdrawableMinor:number;
     listings:CompanyOwnedListing[];
     applicants:CompanyApplicant[];
@@ -169,6 +175,10 @@ export type CompanyCommand =
   | {kind:'withdraw_application'; applicationId:string}
   | {kind:'decide'; applicationId:string; decision:'hire'|'reject'}
   | (CompanyAssignment&{kind:'assign_staff';staffId:string})
+  | {kind:'review_staff';staffId:string;score:number}
+  | {kind:'request_promotion'|'withdraw_promotion'}
+  | {kind:'decide_promotion';promotionId:string;decision:'approve'|'refuse'}
+  | {kind:'set_auto_promotions';enabled:boolean}
   | {kind:'fire'; staffId:string}
   | {kind:'quit'}
   | {kind:'start_shift'}

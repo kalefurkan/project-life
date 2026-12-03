@@ -350,3 +350,25 @@ summary{cursor:pointer;font-weight:700}
 .mini .mini-grid button{font-size:20px;font-weight:700}
 .admin .admin-check{grid-auto-flow:column;justify-content:start;gap:8px}
 .admin .admin-check input{width:20px;height:20px;min-height:0;margin:0;padding:0}
+
+/* Career tree: the path climbs from the first title at the bottom. */
+.career{display:grid;gap:10px;margin:8px 0 14px}
+.career-tree{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse}
+.career-tree li{position:relative;padding:5px 0 5px 4px}
+.career-tree li:not(:last-child)::before{content:'';position:absolute;left:29px;bottom:calc(50% + 14px);height:calc(100% - 14px);width:4px;background:#d8ceb9;z-index:0}
+.career-tree li[data-state=done]:not(:last-child)::before{background:#0f7a66}
+.career-tree button{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:6px 8px;border:2px solid transparent;border-radius:16px;background:none;color:#1b2733;font:inherit;text-align:left;cursor:pointer}
+.career-tree button[aria-pressed=true]{border-color:#0f7a66;background:#eef5f1}
+.career-tree b{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e6dfd0;color:#5d6a74;font-size:15px;border:3px solid #fffdf8}
+.career-tree [data-state=done] b{background:#0f7a66;color:#fff}
+.career-tree [data-state=now] b{background:#e07f2d;color:#fff;box-shadow:0 0 0 4px #e07f2d40}
+.career-tree [data-state=next] b{background:#fffdf8;color:#0f7a66;border-color:#0f7a66}
+.career-tree span{font-weight:700}.career-tree small{display:block;font-weight:500;color:#5d6a74}
+.career-needs{display:grid;gap:8px;padding:12px;border-radius:14px;background:#f4f0e7;color:#1b2733}
+.career-branches{display:flex;flex-wrap:wrap;gap:6px}.career-branches small{width:100%}
+.career-branches span{padding:5px 11px;border-radius:99px;background:#e3ecf2;color:#1b2733;font-size:13px;font-weight:600}
+.career-criteria{list-style:none;margin:4px 0;padding:0;display:grid;gap:5px}
+.career-criteria li{display:flex;gap:8px;font-size:13px}.career-criteria small{display:block;color:#5d6a74}
+.career-criteria b{width:16px;color:#b4552b}.career-criteria [data-ok=true] b{color:#0f7a66}
+.review{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.review small{width:100%}.review button{width:auto;min-width:46px;margin:0;padding:8px}
+.review-switch{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px}.review-switch input{width:20px;height:20px;margin:0}
