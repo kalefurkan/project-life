@@ -4,9 +4,9 @@ export const brand = {
   district:'Çınar Mahallesi',
   mark:'✳',
   palette:{
-    accent:'#d7f4ad', ink:'#182f2b', panel:'#1b3430', muted:'#c0d0bb',
-    text:'#fff5e2', background:'#bac8a9', theme:'#162927',
-    header:'#162b27f5', focus:'#ffcb81', field:'#132925',
+    accent:'#0f7a66', ink:'#ffffff', panel:'#fffdf8', muted:'#5d6a74',
+    text:'#1b2733', background:'#a9c48f', theme:'#0f6b5a',
+    header:'#fffdf8f2', focus:'#e8912b', field:'#f4f0e7',
   },
 } as const;
 export const rules = {startAge:16, startCash:250, walkSpeed:5, runSpeed:8, minutesPerDay:120};
@@ -33,11 +33,13 @@ export const starterProfile = {lodging:'Çınar Apartmanı · geçici konaklama'
 export const characterChoices = {
   faceModel: {label:'Yüz modeli', options:['Kadın','Erkek']},
   appearance: {label:'Görünüm', options:['Yumuşak','Belirgin']},
-  skin: {label:'Ten rengi', options:['Açık','Buğday','Esmer','Koyu']},
-  hair: {label:'Saç modeli', options:['Kısa','Dalgalı','Topuz','Tıraşlı','Uzun']},
-  hairColor: {label:'Saç rengi', options:['Siyah','Kumral','Sarı','Bakır']},
+  skin: {label:'Ten rengi', options:['Açık','Buğday','Esmer','Koyu','Porselen','Bronz']},
+  hair: {label:'Saç modeli', options:['Kısa','Dalgalı','Topuz','Tıraşlı','Uzun','Kâkül','Kıvırcık','At kuyruğu']},
+  hairColor: {label:'Saç rengi', options:['Siyah','Kumral','Sarı','Bakır','Kahve','Kır']},
   face: {label:'Yüz şekli', options:['Oval','Yuvarlak','Köşeli']},
-  eyes: {label:'Göz rengi', options:['Kahverengi','Yeşil','Mavi','Ela']},
+  eyes: {label:'Göz rengi', options:['Kahverengi','Yeşil','Mavi','Ela','Gri']},
+  beard: {label:'Sakal', options:['Yok','Kirli sakal','Bıyık','Sakal']},
+  glasses: {label:'Gözlük', options:['Yok','İnce','Güneş']},
   height: {label:'Boy', options:['Orta','Kısa','Uzun']},
   build: {label:'Vücut', options:['Orta','İnce','Geniş']},
   hometown: {label:'Başlangıç şehri', options:['Çınar','Ihlamur']},

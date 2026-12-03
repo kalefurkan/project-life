@@ -11,6 +11,8 @@ test('character preview updates and the saved model survives reload',async({page
   const profile=page.getByRole('region',{name:'Karakter profili'});
   const dialog=page.getByRole('dialog');
 
+  // The preview stands still for reduced motion, so its pixels can be compared.
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
   await accountButton.click();
   await expect(dialog.getByRole('heading',{name:'Mahalleye giriş'})).toBeVisible();
@@ -20,15 +22,19 @@ test('character preview updates and the saved model survives reload',async({page
   await dialog.getByRole('button',{name:'Kayıt ol'}).click();
   await expect(dialog.getByRole('heading',{name:'Karakterini oluştur'})).toBeVisible();
   await dialog.getByLabel('Ad ve soyad').fill('Çağla Işık');
-  await page.addStyleTag({content:'.character-preview-stage{width:240px;height:235px}'});
+  await page.addStyleTag({content:'.character-preview-stage{inset:auto!important;width:240px!important;height:235px!important}'});
   const preview=dialog.getByRole('img',{name:'Canlı 3B karakter önizlemesi'});
   await expect(preview).toBeVisible();
   const before=await preview.screenshot();
-  await dialog.getByLabel('Yüz modeli').selectOption('Erkek');
+  await dialog.getByRole('radio',{name:'Erkek'}).check();
   expect((await preview.screenshot()).equals(before)).toBe(false);
-  await dialog.getByLabel('Yüz şekli').selectOption('Köşeli');
-  await dialog.getByLabel('Saç modeli').selectOption('Uzun');
+  await dialog.getByRole('radio',{name:'Köşeli'}).check();
+  await dialog.getByRole('tab',{name:'Saç'}).click();
+  await dialog.getByRole('group',{name:'Saç modeli'}).getByRole('radio',{name:'Uzun'}).check();
+  await dialog.getByRole('radio',{name:'Bıyık'}).check();
+  await dialog.getByRole('tab',{name:'Kıyafet'}).click();
   await dialog.getByRole('radio',{name:'Adaçayı'}).check();
+  await dialog.getByRole('button',{name:'Yüz',exact:true}).click();
   const selected=await preview.screenshot();
   expect(selected.equals(before)).toBe(false);
   await page.screenshot({path:test.info().outputPath('character.png')});
@@ -37,7 +43,7 @@ test('character preview updates and the saved model survives reload',async({page
   await expect(dialog).toHaveCount(0);
 
   await page.reload();
-  await page.addStyleTag({content:'.character-preview-stage{width:240px;height:235px}'});
+  await page.addStyleTag({content:'.character-preview-stage{inset:auto!important;width:240px!important;height:235px!important}'});
   await expect(profile.getByText('Çağla Işık')).toBeVisible();
   await page.getByRole('button',{name:'Hesabım'}).click();
   await expect(preview).toBeVisible();
@@ -62,6 +68,6 @@ test('character preview updates and the saved model survives reload',async({page
   expect(difference).toBeLessThan(.02);
   const saved=await page.request.get('/api/session');
   expect((await saved.json()).character).toMatchObject({
-    outfit:'sage',customization:{faceModel:'Erkek',face:'Köşeli',hair:'Uzun'},
+    outfit:'sage',customization:{faceModel:'Erkek',face:'Köşeli',hair:'Uzun',beard:'Bıyık'},
   });
 });

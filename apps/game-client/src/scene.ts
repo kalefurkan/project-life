@@ -1,46 +1,127 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
-import {activitySpots, buildings, doors, patrols, portals, spawn} from '@life/world-system';
+import {activitySpots, buildings, doors, fountain, patrols, portals, spawn} from '@life/world-system';
 import {brand,rules,strideSpeed,topColor} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
-import {barbershop, cargoCrate, district, ihlamurSquare, lodgingInterior, market, motorcycle, officeInterior, person} from './art';
-
+import {person,residents,type Pose} from './art/character';
+import {district} from './art/district';
+import {barbershop,ihlamurSquare,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
+import {solidMaterial,shadeOff,world as shading} from './art/kit';
+import {traffic} from './art/traffic';
+import {cargoCrate,motorcycle} from './art/vehicles';
 import type {Controls, SceneState} from './scene-state';
+
+const birdWing=new T.BufferGeometry();
+birdWing.setAttribute('position',new T.Float32BufferAttribute([0,0,.08,0,0,-.07,.36,.05,-.05],3));birdWing.computeVertexNormals();
+const birdMaterial=new T.MeshBasicMaterial({color:0xf2f1ea,side:T.DoubleSide});
 
 export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number}, look?:Record<string,string>) {
   await initPhysics();
   if(signal.aborted) return;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.toneMapping=T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.11;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  const handheld=matchMedia('(pointer:coarse)').matches;
+  let ratio=Math.min(devicePixelRatio,handheld?1.4:1.5);
+  renderer.setPixelRatio(ratio);
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
   renderer.shadowMap.autoUpdate=false;
   renderer.domElement.setAttribute('aria-label','Üç boyutlu oyun dünyası');
   host.append(renderer.domElement);
   const scene=new T.Scene();
-  scene.background=new T.Color(brand.palette.background);
-  scene.add(new T.HemisphereLight(0xdcedef,0x7a846a,1.48));
-  const sun=new T.DirectionalLight(0xffe3bd,2.35);
-  sun.position.set(-22,29,14);
-  sun.shadow.mapSize.set(2048,2048);
-  Object.assign(sun.shadow.camera,{left:-31,right:31,top:28,bottom:-28,near:1,far:85});
+  const background=scene.background=new T.Color(0x9fb6a4);
+  // Glass, water and metal reflect a small generated sky.
+  const skyScene=new T.Scene();
+  skyScene.add(new T.Mesh(new T.SphereGeometry(10,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 d;void main(){vec3 c=mix(vec3(.46,.5,.42),vec3(.78,.88,.95),smoothstep(-.1,.15,d.y));c=mix(c,vec3(.3,.55,.85),smoothstep(.1,.8,d.y));c+=vec3(1.4,1.1,.7)*smoothstep(.97,1.,dot(normalize(d),normalize(vec3(-.5,.6,.5))));gl_FragColor=vec4(c,1.);}'})));
+  const pmrem=new T.PMREMGenerator(renderer);
+  const skyMap=pmrem.fromScene(skyScene,.03);
+  scene.environment=skyMap.texture;
+  const hemi=new T.HemisphereLight(0xdcecf7,0x8d8465,1.2);
+  scene.add(hemi);
+  const sun=new T.DirectionalLight(0xfff0d6,2.6);
+  const shadowSize=handheld?1024:2048;
+  sun.shadow.mapSize.set(shadowSize,shadowSize);
+  Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:110});
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias=.035;
+  sun.shadow.normalBias=.05;sun.shadow.bias=-.0004;sun.shadow.radius=2.4;
   sun.castShadow=true;
-  scene.add(sun);
-  const camera=new T.OrthographicCamera(-15,15,10,-10,.1,160);
-  const outdoor=district(), store=market(), salon=barbershop(), office=officeInterior(), lodging=lodgingInterior(), ihlamur=ihlamurSquare(), avatar=person(avatarColor,false,look);
+  scene.add(sun,sun.target);
+  const camera=new T.OrthographicCamera(-15,15,10,-10,.1,200);
+  const {group:outdoor,shade}=district(), cars=traffic(), avatar=person(avatarColor,false,look);
+  outdoor.add(cars.group);
+  const glow=outdoor.getObjectByName('glow') as T.InstancedMesh<T.PlaneGeometry,T.MeshBasicMaterial>;
+  // Rooms are built when someone first walks in.
+  const makers:Record<Exclude<Zone,'district'>,()=>Room>={market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,ihlamur:ihlamurSquare};
+  const rooms=new Map<Zone,Room>();
+  function roomFor(name:Zone) {
+    if(name==='district') return undefined;
+    let room=rooms.get(name);
+    if(!room) {
+      rooms.set(name,room=makers[name]());
+      scene.add(room.group);
+      if(name==='barber') {
+        const guest=person(0x77958d,true,residents[3].look);
+        guest.group.position.set(-2.35,.3,-1.2);guest.animate(0,{pose:'rest'});guest.group.rotation.y=Math.PI;
+        for(let i=1;i<40;i++) guest.animate(i*.1,{pose:'rest'});
+        room.group.add(guest.group);
+      }
+      if(name==='market'||name==='office') {
+        const clerk=person(name==='market'?0x2b8a67:0x3a5068,true,residents[name==='market'?2:5].look,name==='office'?{role:'office'}:{});
+        clerk.group.position.set(name==='market'?4:-3,0,name==='market'?2.1:-.35);clerk.group.rotation.y=name==='market'?0:Math.PI;
+        for(let i=1;i<40;i++) clerk.animate(i*.1,{pose:name==='market'?'none':'rest'});
+        room.group.add(clerk.group);
+      }
+      for(const [kind,spot] of Object.entries(activitySpots)) if(spot.zone===name) ring(room.group,kind,spot,.05);
+    }
+    return room;
+  }
+  function ring(parent:T.Object3D,kind:string,spot:Point,y:number) {
+    const mesh=new T.Mesh(ringShape,kind==='social'?socialRing:needRing);
+    mesh.rotation.x=-Math.PI/2;mesh.position.set(spot.x,y,spot.z);parent.add(mesh);
+  }
+  const ringShape=new T.RingGeometry(.5,.58,32);
+  const needRing=new T.MeshBasicMaterial({color:0x8fe3f0,transparent:true,opacity:.7,depthWrite:false});
+  const socialRing=new T.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.7,depthWrite:false});
+  function portrait() {
+    const size=128, stage=new T.Scene(), eye=new T.PerspectiveCamera(22,1,.1,10), target=new T.WebGLRenderTarget(size,size,{samples:4,colorSpace:T.SRGBColorSpace});
+    const model=person(avatarColor,false,look), key=new T.DirectionalLight(0xfff0dc,2.6);
+    key.position.set(-2,3,4);stage.add(model.group,key,new T.HemisphereLight(0xffffff,0xa08f7c,1.7));
+    model.group.rotation.y=.3;model.animate(1,{blink:false});
+    const tall=model.group.scale.y;eye.position.set(0,1.62*tall,1.75);eye.lookAt(0,1.54*tall,0);
+    renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.render(stage,eye);
+    const raw=new Uint8Array(size*size*4);renderer.readRenderTargetPixels(target,0,0,size,size,raw);
+    renderer.setRenderTarget(null);
+    const canvas2d=document.createElement('canvas');canvas2d.width=canvas2d.height=size;
+    const picture=new ImageData(size,size);
+    // Rows come bottom-up.
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) for(let c=0;c<4;c++) {
+      const value=raw[((size-1-y)*size+x)*4+c];
+      picture.data[(y*size+x)*4+c]=value;
+    }
+    canvas2d.getContext('2d')!.putImageData(picture,0,0);
+    controls.onPortrait?.(canvas2d.toDataURL());
+    model.dispose();target.dispose();
+  }
+  portrait();
   const bike=motorcycle();
   const crate=cargoCrate();
-  crate.position.set(0,1.05,.39);
+  crate.position.set(0,1.05,.42);
   avatar.group.add(bike.group,crate);
+  // Fountain drops, birds and shower water share one small particle mesh.
+  const dropMaterial=new T.MeshBasicMaterial({color:0xd9f3fa,transparent:true,opacity:.75});
+  const drops=new T.InstancedMesh(new T.SphereGeometry(.045,6,5),dropMaterial,72);
+  drops.frustumCulled=false;scene.add(drops);
+  const birds=Array.from({length:7},(_,i)=>{
+    const bird=new T.Group();
+    for(const s of [-1,1]) {const wing=new T.Mesh(birdWing,birdMaterial);wing.scale.x=s;bird.add(wing);}
+    outdoor.add(bird);return {bird,phase:i*2.1,r:9+i*2.6,h:11+(i%3)*1.6};
+  });
   const badge=document.createElement('div');
   badge.className='avatar-tag'; badge.textContent='SEN';
   host.append(badge);
   const npcs=patrols.map((route,index)=>{
-    const model=person([0x779f8a,0xa76b74,0x68879e,0xa59455][index],true);
+    const who=residents[index%residents.length], model=person(who.top,true,who.look,who.extra);
     const label=document.createElement('div');
     label.className='npc-tag'; label.textContent='NPC'; host.append(label);
     let node=1, position={...route[0]};
@@ -50,20 +131,22 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         position={x:position.x+(next.x-position.x)*pace/remaining,z:position.z+(next.z-position.z)*pace/remaining};
         model.group.rotation.y=Math.atan2(next.x-position.x,next.z-position.z);
       } else node=(node+1)%route.length;
-      model.group.position.set(position.x,.1,position.z);
-      model.animate(time+index,true);
+      model.group.position.set(position.x,.06,position.z);
+      if(near(model.group)) model.animate(time+index,{speed:1.9});
     }};
   });
   for(const {model} of npcs) outdoor.add(model.group);
+  // Far characters are not animated; the camera cannot see them.
+  const near=(object:T.Object3D)=>Math.abs(object.position.x-focus.x)+Math.abs(object.position.z-focus.z)<46;
   type View={model:ReturnType<typeof person>;label:HTMLElement;x:number;z:number;zone:Zone;outfit:string};
   const views=new Map<string,View>();
   function syncRemotes(dt:number,time:number) {
     const remotes=controls.remotes;
     let here=0;
-    for(const [id,view] of views) if(!remotes?.has(id)) {view.model.group.removeFromParent();view.label.remove();views.delete(id);}
+    for(const [id,view] of views) if(!remotes?.has(id)) {view.model.dispose();view.label.remove();views.delete(id);}
     for(const remote of remotes?.values()??[]) {
       let view=views.get(remote.id);
-      if(view&&view.outfit!==remote.outfit) {view.model.group.removeFromParent();view.label.remove();views.delete(remote.id);view=undefined;}
+      if(view&&view.outfit!==remote.outfit) {view.model.dispose();view.label.remove();views.delete(remote.id);view=undefined;}
       if(!view) {
         const model=person(topColor(remote.outfit),false,remote.appearance?JSON.parse(remote.appearance):undefined);
         const label=document.createElement('div');
@@ -78,9 +161,11 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       else {const k=1-Math.exp(-dt*9);view.x+=(remote.x-view.x)*k;view.z+=(remote.z-view.z)*k;}
       const step=Math.hypot(view.x-before.x,view.z-before.z);
       if(step>.003) view.model.group.rotation.y=Math.atan2(view.x-before.x,view.z-before.z);
-      view.model.group.position.set(view.x,.1,view.z);
+      const doing=remote.activity?restPoses[remote.activity]:undefined;
+      if(doing&&step<.003) {view.model.group.position.set(doing.x,doing.y,doing.z);view.model.group.rotation.y=doing.ry;}
+      else view.model.group.position.set(view.x,floorOf(remote.zone),view.z);
       view.model.group.visible=remote.zone===zone;
-      view.model.animate(time+view.x,step>.003&&!jump);
+      view.model.animate(time+view.x,{speed:jump||dt<=0?0:step/dt,pose:doing?remote.activity as Pose:'none'});
       if(view.model.group.visible) here++;
     }
     return here;
@@ -98,32 +183,36 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   courierMarker.visible=false;
   marker.rotation.x=-Math.PI/2; marker.visible=false;
   // A flat ring marks every place where a need can be looked after.
-  for(const [kind,spot] of Object.entries(activitySpots)) {
-    const ring=new T.Mesh(new T.RingGeometry(.5,.6,32),new T.MeshBasicMaterial({color:kind==='social'?0xf2c879:0x9fd6e0,side:T.DoubleSide,transparent:true,opacity:.75}));
-    ring.rotation.x=-Math.PI/2;
-    ring.position.set(spot.x,spot.zone==='district'?.19:.03,spot.z);
-    (spot.zone==='lodging'?lodging:outdoor).add(ring);
-  }
-  scene.add(outdoor,store,salon,office,lodging,ihlamur,avatar.group,marker,doorMarker,barberDoorMarker,officeDoorMarker,courierMarker);
+  for(const [kind,spot] of Object.entries(activitySpots)) if(spot.zone==='district') ring(outdoor,kind,spot,.14);
+  scene.add(outdoor,avatar.group,marker,doorMarker,barberDoorMarker,officeDoorMarker,courierMarker);
   let zone:Zone=start?.zone??'district', position=start?{x:start.x,z:start.z}:{...spawn}, route:Point[]=[], visited=false;
+  const floorOf=(name:Zone)=>name==='district'||name==='ihlamur'?.06:.02;
   function showZone() {
-    store.visible=zone==='market';
-    salon.visible=zone==='barber';
-    office.visible=zone==='office';
-    lodging.visible=zone==='lodging';
-    ihlamur.visible=zone==='ihlamur';
+    const current=roomFor(zone);
+    for(const room of rooms.values()) room.group.visible=room===current;
     outdoor.visible=zone==='district';
+    const open=!current||Boolean(current.outdoor);
+    shading.uOutdoor.value=open?1:0;
+    shading.uReveal.value=zone==='district'?1:0;
+    shading.uShade.value=zone==='district'?shade:shadeOff;
+    if(current) shading.uShadeSize.value.set(...current.size); else shading.uShadeSize.value.set(112,96);
+    shadowElapsed=1;
   }
+  let shadowElapsed=1;
   showZone();
   let physics=createPhysics(zone,position), angle=.72, targetAngle=.72, zoom=1;
   let width=1,height=1;
-  // A fresh character keeps the original opening camera; a resumed one starts framed on where it was.
-  const resumed=start&&(start.zone!=='district'||distance(start,spawn)>.5);
-  const focus=resumed?new T.Vector3(start.x*.65,0,start.zone==='district'?start.z*.65:start.z*.38):new T.Vector3(-.5,0,0), desiredFocus=new T.Vector3();
+  // The view trails the character a little in the centre and follows closely further out.
+  function followed(at:Zone,p:Point) {
+    if(at!=='district') return new T.Vector3(p.x*.4,0,p.z*.38);
+    return new T.Vector3(p.x-T.MathUtils.clamp(p.x*.85,-4,4),0,p.z-T.MathUtils.clamp(p.z*.85,-3.5,3.5));
+  }
+  // Start framed on the character, so the picture does not drift while the player is already clicking.
+  const focus=followed(zone,position), desiredFocus=new T.Vector3();
   function resize() {
     width=Math.max(1,host.clientWidth); height=Math.max(1,host.clientHeight);
     renderer.setSize(width,height);
-    const view=zone==='district' ? (width/height<.8?15:17.5) : (width/height<.8?10:7.5);
+    const view=zone==='district' ? (width/height<.8?15:14.5) : (width/height<.8?(zone==='ihlamur'?13:9.2):(zone==='ihlamur'?9:6.6));
     camera.top=view; camera.bottom=-view;
     camera.left=-view*width/height; camera.right=-camera.left;
     camera.updateProjectionMatrix();
@@ -207,7 +296,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const entering=zone==='district';
     const before={zone,position:{...position}};
     moveTo(entering?portal:'district',entering?portals[portal].spawn:portals[portal].outside);
-    focus.set(position.x,0,entering?0:position.z);
+    focus.copy(followed(zone,position));
     controls.onPortal?.(portal,entering?'enter':'exit',before,{zone,position:{...position}});
   }
   function moveTo(next:Zone,at:Point) {
@@ -221,10 +310,50 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   }
   controls.pose=()=>({zone,position:{...position}});
   let last=performance.now(), report=last, frames=0, frame=0, elapsed=0;
-  let accumulator=0, shadowElapsed=1;
+  let accumulator=0, walking=0, slow=0;
   const started=last;
   const twoDigits=(value:number)=>String(value).padStart(2,'0');
   const tick=1/60;
+  const matrix=new T.Matrix4();
+  function splash(doing?:string) {
+    const shower=doing==='shower';
+    drops.visible=zone==='district'||shower;
+    if(!drops.visible) return;
+    for(let i=0;i<72;i++) {
+      const t=(elapsed*(shower?1.7:.75)+i/72*(shower?11:1)+i*.37)%1;
+      if(shower) {const a=i*2.399,r=.05+(i%9)*.018;matrix.makeScale(.55,1.6,.55).setPosition(restPoses.shower.x+Math.cos(a)*r*(1+t),2.1-t*2,restPoses.shower.z+Math.sin(a)*r*(1+t));}
+      else {const a=i*.785*(1+(i%2)*.06),top=i%2,r=(top?.1:.72)+t*(top?.62:.7),y=(top?1.8:1.28)+(top?t*.9-t*t*1.4:t*.2-t*t*.95);matrix.makeScale(1,1,1).setPosition(fountain.x+Math.cos(a)*r,y,fountain.z+Math.sin(a)*r);}
+      drops.setMatrixAt(i,matrix);
+    }
+    drops.instanceMatrix.needsUpdate=true;
+  }
+  const dayFog=new T.Color(0x9fbd8c), nightFog=new T.Color(0x16222e), dawn=new T.Color(0xffa869), noon=new T.Color(0xfff1da), moon=new T.Color(0x8fb0e8);
+  // The sun follows the game clock; at night a cool moon and the lamps take over.
+  function light() {
+    const inside=shading.uOutdoor.value<.5;
+    const hour=minuteOfDay()/60, day=T.MathUtils.smoothstep(hour,5.4,7.4)*(1-T.MathUtils.smoothstep(hour,18.6,20.4));
+    const low=1-T.MathUtils.smoothstep(Math.min(hour-5,21-hour),1,4.5), night=1-day;
+    const arc=T.MathUtils.clamp((hour-6)/13,0,1), turn=inside?.35:-.85+arc*1.15;
+    shading.uNight.value=inside?0:night;
+    sun.color.copy(noon).lerp(dawn,low*.55).lerp(moon,night);
+    sun.intensity=inside?1.7:T.MathUtils.lerp(.95,3.3-low*.6,day);
+    hemi.intensity=inside?1.35:T.MathUtils.lerp(.62,.72,day);
+    hemi.color.setHex(0xdcecf7).lerp(moon,night*.75);
+    scene.environmentIntensity=inside?.8:T.MathUtils.lerp(.2,.42,day);
+    renderer.toneMappingExposure=inside?.98:T.MathUtils.lerp(1.02,.9,day);
+    glow.material.opacity=night*.55;glow.visible=night>.03;
+    background.copy(nightFog).lerp(dayFog,day);
+    if(inside) background.setHex(0x1d262c);
+    const height=inside?30:Math.max(18,34-low*14);
+    // Snap the shadow camera to its own texels, so shadow edges do not swim while walking.
+    const texel=52/shadowSize*4, sx=Math.round(focus.x/texel)*texel, sz=Math.round(focus.z/texel)*texel;
+    sun.target.position.set(sx,0,sz);
+    sun.position.set(sx+Math.sin(turn)*-30,height,sz+Math.cos(turn)*24);
+  }
+  function minuteOfDay() {
+    if(controls.minutes!==undefined) return controls.minutes;
+    return (540+(performance.now()-started)*1440/(rules.minutesPerDay*60_000))%1440;
+  }
   function draw(now:number) {
     const dt=Math.min(.05,(now-last)/1000); last=now; elapsed+=dt;
     accumulator+=dt; shadowElapsed+=dt;
@@ -234,10 +363,11 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       // A small correction inside the same zone must not cancel the walk the player asked for.
       const keepRoute=fix.zone===zone&&distance(position,fix)<1.5?route:undefined;
       moveTo(fix.zone,{x:fix.x,z:fix.z});
-      if(keepRoute) {route=keepRoute;marker.visible=route.length>0;}
       // Steps the server has not answered yet are played again on top of its position.
       for(const step of fix.replay??[]) position=physics.move({x:step.dx,z:step.dz});
-      focus.set(fix.x*.65,0,fix.zone==='district'?fix.z*.65:fix.z*.38);
+      // The way is planned again from the corrected place: the old corner points may now lie behind a wall.
+      if(keepRoute?.length) {const goal=keepRoute[keepRoute.length-1];route=findPath(zone,position,goal);marker.visible=route.length>0;marker.position.set(goal.x,.115,goal.z);}
+      if(!keepRoute) focus.copy(followed(fix.zone,fix));
     }
     if(controls.interact) {controls.interact=false;interact();}
     if(controls.navigate) {
@@ -261,6 +391,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     let traveled=0;
     while(accumulator>=tick) {
       accumulator-=tick;
+      if(controls.hold) continue;
       const node=route[0], length=Math.hypot(input.x,input.z);
       let x=0,z=0;
       const sprint=Boolean(controls.sprint||keys.has('ShiftLeft'));
@@ -283,20 +414,32 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         avatar.group.rotation.y+=riding?Math.atan2(Math.sin(delta),Math.cos(delta))*.3:delta;
       }
     }
-    avatar.group.position.set(position.x,.1,position.z);
+    walking+=((dt>0?traveled/dt:0)-walking)*Math.min(1,dt*14);
+    const still=walking<.25&&!route.length, spot=controls.activity&&activitySpots[controls.activity];
+    const doing=controls.activity&&spot&&spot.zone===zone&&distance(spot,position)<=spot.reach+.4&&still?controls.activity:undefined;
+    if(doing) {const at=restPoses[doing];avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
+    else avatar.group.position.set(position.x,floorOf(zone),position.z);
     crate.visible=carrying;
     bike.group.visible=riding;
     bike.roll(traveled);
-    avatar.animate(elapsed,traveled>.001||Boolean(route.length),riding,carrying);
-    for(const npc of npcs) if(outdoor.visible) npc.tick(dt,elapsed);
+    avatar.animate(elapsed,{speed:walking,riding,carrying,pose:doing??(controls.busy&&still?'work':'none')});
+    if(outdoor.visible) {
+      for(const npc of npcs) npc.tick(dt,elapsed);
+      cars.tick(dt,[position,...npcs.map(npc=>npc.model.group.position),...[...views.values()].filter(view=>view.zone==='district')]);
+      for(const {bird,phase,r,h} of birds) {
+        const a=elapsed*.22+phase;bird.position.set(Math.cos(a)*r*1.6,h,Math.sin(a)*r);bird.rotation.y=-a;
+        const flap=Math.sin(elapsed*9+phase)*.5;bird.children[0].rotation.z=-flap;bird.children[1].rotation.z=flap;
+      }
+    }
+    splash(doing);
     const others=syncRemotes(dt,elapsed);
-    desiredFocus.set(position.x*.65,0,zone==='district'?position.z*.65:position.z*.38);
+    desiredFocus.copy(followed(zone,position));
     focus.lerp(desiredFocus,1-Math.exp(-dt*4));
-    camera.position.set(focus.x+Math.sin(angle)*36,32,focus.z+Math.cos(angle)*36);
+    camera.position.set(focus.x+Math.sin(angle)*48,42.7,focus.z+Math.cos(angle)*48);
     camera.lookAt(focus);
     if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
     // Draw the tag above rooftops when the character passes behind a building.
-    placeLabel(badge,avatar.group,riding?2.55:2.1);
+    placeLabel(badge,avatar.group,riding?2.55:doing==='sleep'?.75:doing==='sport'?2.75:2.1);
     camera.getWorldDirection(viewDirection).negate();
     for(const {label,model} of npcs) {
       label.hidden=!outdoor.visible||!visible(model.group);
@@ -306,7 +449,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       view.label.hidden=!view.model.group.visible||(zone==='district'&&!visible(view.model.group));
       if(!view.label.hidden) placeLabel(view.label,view.model.group,1.95);
     }
-    if(shadowElapsed>.12){renderer.shadowMap.needsUpdate=true;shadowElapsed=0;}
+    light();
+    if(shadowElapsed>(handheld?.066:.033)){renderer.shadowMap.needsUpdate=true;shadowElapsed=0;}
     const door=zone==='district'?doors.district:portals[zone].inside;
     barberDoorMarker.visible=zone==='district';
     officeDoorMarker.visible=zone==='district';
@@ -318,8 +462,18 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       courierMarker.position.set(courierTarget.x,.16,courierTarget.z);
       courierMarker.material.opacity=.76+Math.sin(elapsed*3)*.2;
     }
+    shading.uTime.value=elapsed;
+    shading.uReveal.value=zone==='district'&&doing!=='sport'?1:0;
+    shading.uFocus.value.copy(avatar.group.position).setY(.9);
+    shading.uToCamera.value.copy(viewDirection);
+    rooms.get(zone)?.face(viewDirection);
     renderer.render(scene,camera);
     frames++;
+    // A device that cannot keep up gets a slightly softer picture instead of a slower game.
+    if(elapsed>3&&dt>0) {
+      slow=T.MathUtils.clamp(slow+(dt>.021?dt:-dt*.6),0,2);
+      if(slow>1.2&&ratio>.75) {ratio=Math.max(.75,ratio*.82);renderer.setPixelRatio(ratio);resize();slow=0;}
+    }
     if(now-report>200) {
       if(import.meta.env.DEV) {
         projection.set(doors.district.x,0,doors.district.z).project(camera);
@@ -340,14 +494,15 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   frame=requestAnimationFrame(draw);
   signal.addEventListener('abort',()=>{
     controls.pose=undefined;
-    cancelAnimationFrame(frame); observer.disconnect(); physics.dispose(); renderer.dispose();
+    cancelAnimationFrame(frame); observer.disconnect(); physics.dispose(); skyMap.dispose(); pmrem.dispose(); renderer.dispose();
     scene.traverse(node=>{
       if(!(node instanceof T.Mesh)) return;
+      if(node.geometry!==birdWing) node.geometry.dispose();
       const material=node.material;
+      if(material===solidMaterial||material===birdMaterial) return;
       if(material instanceof T.MeshBasicMaterial || (material instanceof T.MeshStandardMaterial&&material.map)) {
         material.map?.dispose();
         material.dispose();
-        node.geometry.dispose();
       }
     });
     host.replaceChildren();

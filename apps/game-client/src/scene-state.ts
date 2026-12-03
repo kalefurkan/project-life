@@ -1,10 +1,18 @@
-import type {Point, PortalName, Zone} from '@life/shared';
+import type {ActivityKind, Point, PortalName, Zone} from '@life/shared';
 import type {Remote} from './city';
 import {portals,spawn} from '@life/world-system';
 
 export type SceneState = {zone:Zone; position:Point; nearby:boolean; nearbyPortal:keyof typeof portals | null; visited:boolean; ready:boolean; fps:number; clock:string; others:number};
 export const initial:SceneState = {zone:'district',position:spawn,nearby:false,nearbyPortal:null,visited:false,ready:false,fps:0,clock:'09:00',others:0};
 export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:number; rotate:boolean; navigate?:Point; courierTarget?:Point; riding?:boolean; carrying?:boolean;
+  /** The need activity the character is busy with, and whether a job shift is open. */
+  activity?:ActivityKind; busy?:boolean;
+  /** A life action is being answered: the character waits, because the answer may change the walking speed. */
+  hold?:boolean;
+  /** Receives a small picture of the player's own face once the scene is ready. */
+  onPortrait?:(url:string)=>void;
+  /** Minute of the shared game day; the scene falls back to its own clock without it. */
+  minutes?:number;
   /** Installed by the scene: the character's current simulated pose. */
   pose?:()=>{zone:Zone; position:Point};
   /** Set by the server reconciliation: snap the character to this authoritative position, then replay the steps the server has not seen yet. */

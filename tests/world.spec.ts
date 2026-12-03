@@ -10,7 +10,7 @@ test('walk, enter and exit the market, and open the map',async({page},info)=>{
   await page.route('**/*', route=>new URL(route.request().url()).hostname==='127.0.0.1' ? route.continue() : route.abort());
   await page.goto('/');
   await expect(page).toHaveTitle('Project Life');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#162927');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#0f6b5a');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href',/^data:image\/svg\+xml,/);
   await expect(page.getByRole('status')).toHaveCount(0,{timeout:25000});
   await expect(page.getByRole('button',{name:'Haritayı aç'})).toBeVisible();

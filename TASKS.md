@@ -55,3 +55,6 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §6 denetim açıkları: takvim, başlangıç görevleri, gardırop, eğitim kaydı, çıraklık, yaş eşikleri, 16–17 etkileşim sınırı
 - [ ] Şirket gününü ortak oyun takvimine bağla (§11)
 - [x] Görsel dalda Çınar, Ihlamur ve avatarın ilk sanat düzenlemesi
+- [x] Görsel yenileme: mahalle, iç mekânlar, karakter, oluşturma ekranı, arayüz (§28)
+- [x] §7 faaliyet animasyonları
+- [ ] Yeni dış binaların iç mekânları (ilgili içerik başlıklarıyla)

@@ -1,8 +1,18 @@
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,educationLevels,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
+import {hairs,irises,skins} from './art/look';
+import {Icon,type IconName} from './icons';
 
 const CharacterPreview=lazy(()=>import('./character-preview'));
+type ChoiceKey=keyof typeof characterChoices;
+const tabs:{id:string;label:string;icon:IconName;keys:readonly ChoiceKey[]}[]=[
+  {id:'face',label:'Yüz',icon:'face',keys:['faceModel','face','skin','eyes','appearance','glasses']},
+  {id:'hair',label:'Saç',icon:'hair',keys:['hair','hairColor','beard']},
+  {id:'body',label:'Vücut',icon:'body',keys:['height','build']},
+  {id:'outfit',label:'Kıyafet',icon:'shirt',keys:[]},
+  {id:'story',label:'Hikâye',icon:'story',keys:['hometown','background']},
+];
 const defaultLook:Record<string,string>=Object.fromEntries(Object.entries(characterChoices).map(([key,choice])=>[key,choice.options[0]]));
 
 const messages:Record<string,string>={
@@ -153,6 +163,14 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
   const [mode,setMode]=useState<'login'|'register'>('login');
   const [outfit,setOutfit]=useState<string>(outfits[0].id);
   const [look,setLook]=useState(defaultLook);
+  const [tab,setTab]=useState('face');
+  function shuffle() {
+    const pick=<T,>(list:readonly T[])=>list[Math.floor(Math.random()*list.length)];
+    const next=Object.fromEntries(Object.entries(characterChoices).map(([key,choice])=>[key,pick<string>(choice.options)]));
+    if(next.faceModel==='Kadın') next.beard='Yok';
+    setLook(current=>({...next,hometown:current.hometown,background:current.background}));
+    setOutfit(pick(outfits).id);
+  }
   const [working,setWorking]=useState(false);
   const [error,setError]=useState('');
   useEffect(()=>{dialog.current?.showModal();},[]);
@@ -198,21 +216,24 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
   }
 
   const title=session?.character?'Hesabım':session?'Karakterini oluştur':mode==='login'?'Mahalleye giriş':'Hesap oluştur';
+  const choose=(key:string,value:string)=>setLook(current=>({...current,[key]:value}));
+  const options=(keys:readonly ChoiceKey[])=>keys.map(key=><Choice key={key} id={key} value={look[key]} onChange={value=>choose(key,value)}/>);
   return <dialog ref={dialog} className={session?'account-dialog character-dialog':'account-dialog'} aria-labelledby="account-title"
     onCancel={event=>{event.preventDefault();if(!working)onDismiss();}}>
     <div className="dialog-head">
+      <i className="dialog-icon"><Icon name="account"/></i>
       <h2 id="account-title">{title}</h2>
-      <button type="button" onClick={onDismiss} disabled={working} aria-label="Kapat">×</button>
+      <button type="button" onClick={onDismiss} disabled={working} aria-label="Kapat"><Icon name="close"/></button>
     </div>
     {session?.character ? <div className="character-editor">
-      <Suspense fallback={<p role="status">3B model yükleniyor…</p>}>
+      <Suspense fallback={<p role="status" className="character-preview">3B model yükleniyor…</p>}>
         <CharacterPreview look={session.character.customization??{}} shirt={topColor(session.character.outfit)}/>
       </Suspense>
-      <div className="character-fields">
+      <div className="character-side"><div className="character-fields">
       <p className="account-description">{session.email}</p>
-      <p><strong>{session.character.name}</strong> · {session.character.age} yaş</p>
+      <p className="character-name"><strong>{session.character.name}</strong> · {session.character.age} yaş</p>
       <p>{[...ageMilestones].reverse().find(stage=>session.character!.age>=stage.min)?.label}</p>
-      <ul>
+      <ul className="fact-list">
         <li>Başlangıç şehri · {session.character.customization?.hometown??'Çınar'}</li>
         <li>Geçmiş · {session.character.customization?.background??'Mahalle sakini'}</li>
         <li>{educationLevels.basic}</li>
@@ -220,62 +241,58 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
         <li>Banka hesabı</li>
       </ul>
+      </div><div className="character-actions">
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
-      </div>
-    </div> : <form key={session?'character':mode} onSubmit={submit}>
-      {session ? <div className="character-editor">
-        <Suspense fallback={<p role="status">3B model yükleniyor…</p>}>
-          <CharacterPreview look={look} shirt={topColor(outfit)}/>
-        </Suspense>
-        <div className="character-fields">
-        <p className="account-description">{brand.district} · {rules.startAge} yaş</p>
-        <label>Ad ve soyad<input name="name" autoComplete="off" required minLength={3} maxLength={40} placeholder="Deniz Kaya"/></label>
-        <fieldset className="character-section">
-          <legend>Yüz ve vücut</legend>
-          <div className="character-options">
-            {Object.entries(characterChoices).filter(([key])=>key!=='hometown'&&key!=='background').map(([key,choice])=><label key={key}>{choice.label}
-              <select name={key} value={look[key]} onChange={event=>setLook({...look,[key]:event.currentTarget.value})}>
-                {choice.options.map(option=><option key={option}>{option}</option>)}
-              </select>
-            </label>)}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Başlangıç kıyafeti</legend>
-          <div className="outfits">{outfits.map(option=><label key={option.id}>
-            <input type="radio" name="outfit" value={option.id} checked={outfit===option.id} onChange={()=>setOutfit(option.id)}/>
-            <span className="outfit-swatch" style={{background:'#'+option.color.toString(16)}}/>
-            <span>{option.label}</span>
-          </label>)}</div>
-        </fieldset>
-        <fieldset className="character-section">
-          <legend>Başlangıç hikâyesi</legend>
-          <div className="character-options">
-            {(['hometown','background'] as const).map(key=><label key={key}>{characterChoices[key].label}
-              <select name={key} value={look[key]} onChange={event=>setLook({...look,[key]:event.currentTarget.value})}>
-                {characterChoices[key].options.map(option=><option key={option}>{option}</option>)}
-              </select>
-            </label>)}
-          </div>
-        </fieldset>
+      </div>{error&&<p className="account-error" role="alert">{error}</p>}</div>
+    </div> : session ? <form key="character" className="character-editor" onSubmit={submit}>
+      <Suspense fallback={<p role="status" className="character-preview">3B model yükleniyor…</p>}>
+        <CharacterPreview look={look} shirt={topColor(outfit)} focus={tab==='face'||tab==='hair'?'face':'body'} onRandom={shuffle}/>
+      </Suspense>
+      <div className="character-side">
+        <div className="character-intro">
+          <label>Ad ve soyad<input name="name" autoComplete="off" required minLength={3} maxLength={40} placeholder="Deniz Kaya"/></label>
+          <p className="account-description">{brand.district} · {rules.startAge} yaş</p>
         </div>
-      </div> : <>
-        <p className="account-description">Karakterini kaydet ve bir sonraki girişinde mahalleye onunla dön.</p>
-        <label>E-posta<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
-        <label>Parola<input name="password" type="password" required maxLength={128}
-          minLength={mode==='register'?8:1} autoComplete={mode==='register'?'new-password':'current-password'}/></label>
-        {mode==='register'&&<small>En az 8 karakter kullan.</small>}
-      </>}
-      <button className="account-primary" type="submit" disabled={working}>
-        {working?'İşleniyor…':session?'Mahalleye katıl':mode==='login'?'Giriş yap':'Kayıt ol'}
+        <div className="character-tabs" role="tablist" aria-label="Karakter bölümleri">
+          {tabs.map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id} onClick={()=>setTab(item.id)}><Icon name={item.icon}/><span>{item.label}</span></button>)}
+        </div>
+        <div className="character-fields" role="tabpanel" aria-label={tabs.find(item=>item.id===tab)!.label}>
+          {tab==='outfit'?<fieldset className="choice"><legend>Başlangıç kıyafeti</legend>
+            <div className="choice-grid outfits">{outfits.map(option=><label key={option.id} className="choice-card">
+              <input type="radio" name="outfit" value={option.id} checked={outfit===option.id} onChange={()=>setOutfit(option.id)}/>
+              <span className="outfit-art" style={{color:'#'+option.color.toString(16)}}><Icon name="shirt"/></span><span>{option.label}</span>
+            </label>)}</div></fieldset>
+            :options(tabs.find(item=>item.id===tab)!.keys)}
+        </div>
+        {error&&<p className="account-error" role="alert">{error}</p>}
+        <div className="character-actions">
+          <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
+          <button className="account-primary" type="submit" disabled={working}>{working?'İşleniyor…':'Mahalleye katıl'}</button>
+        </div>
+      </div>
+    </form> : <form key={mode} onSubmit={submit}>
+      <p className="account-description">Karakterini kaydet ve bir sonraki girişinde mahalleye onunla dön.</p>
+      <label>E-posta<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
+      <label>Parola<input name="password" type="password" required maxLength={128}
+        minLength={mode==='register'?8:1} autoComplete={mode==='register'?'new-password':'current-password'}/></label>
+      {mode==='register'&&<small>En az 8 karakter kullan.</small>}
+      <button className="account-primary" type="submit" disabled={working}>{working?'İşleniyor…':mode==='login'?'Giriş yap':'Kayıt ol'}</button>
+      <button className="account-secondary" type="button" disabled={working}
+        onClick={()=>{setMode(mode==='login'?'register':'login');setError('');}}>
+        {mode==='login'?'Yeni hesap oluştur':'Zaten hesabım var'}
       </button>
-      {session
-        ? <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
-        : <button className="account-secondary" type="button" disabled={working}
-          onClick={()=>{setMode(mode==='login'?'register':'login');setError('');}}>
-          {mode==='login'?'Yeni hesap oluştur':'Zaten hesabım var'}
-        </button>}
+      {error&&<p className="account-error" role="alert">{error}</p>}
     </form>}
-    {error&&<p className="account-error" role="alert">{error}</p>}
   </dialog>;
+}
+
+function Choice({id,value,onChange}:{id:ChoiceKey;value:string;onChange:(value:string)=>void}) {
+  const swatch=id==='skin'?skins:id==='hairColor'?hairs:id==='eyes'?irises:undefined;
+  return <fieldset className="choice"><legend>{characterChoices[id].label}</legend>
+    <div className={swatch?'choice-grid swatches':'choice-grid'}>{characterChoices[id].options.map(option=>
+      <label key={option} className={swatch?'choice-swatch':'choice-chip'} title={option}>
+        <input type="radio" name={id} value={option} checked={value===option} onChange={()=>onChange(option)}/>
+        {swatch&&<i style={{background:'#'+swatch[option].toString(16).padStart(6,'0')}}/>}<span>{option}</span>
+      </label>)}</div>
+  </fieldset>;
 }

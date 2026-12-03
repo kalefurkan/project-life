@@ -330,3 +330,16 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Zaman yalnızca bağlı karakterlerde işler: dakikada bir puan, taban 20. Çevrimdışı hiçbir ihtiyaç değişmez.
 - Giderilen: açık işteyken ihtiyaç sıfırın altına inip ödemeyi engelleyebilirdi; uzayan ihtiyaç kartı görev kartının altında kalıyordu (tek sütun).
 - Doğrulama: son kodla Vitest 42/42, Playwright 26/26 (masaüstü ve mobil).
+
+## Görsel yenileme (§28, §29) ve §7 animasyonları — 3 Aralık 2026
+
+- **Mahalle:** 23 bina, göl, tarlalar, ana yollar, trafik, park etmiş araçlar ve 10 NPC rotası. Yeni dış binalar şimdilik yalnızca dışarıdan görünür.
+- **İç mekânlar:** market, berber, ofis, konaklama ve Ihlamur için ayrı plan, mobilya ve renk.
+- **Karakter:** yeni model, boyanmış yüz ve ceket, göz kırpma, sakal ve gözlük. Oluşturma ekranı beş sekmeli.
+- **Arayüz:** yeni renk düzeni, oyuncu kartı, hareketli mini harita, alt menü, ikonlar.
+- **Animasyon:** uyku, duş, spor, bank, buluşma ve iş. Diğer oyuncularda da görünür (`activity` odadan gelir).
+- **Hız:** üretim derlemesi, ekransız Chrome: masaüstü 60 FPS, 4 ve 6 kat yavaşlatılmış işlemcide mobil boyut yaklaşık 60 FPS. Çizim çağrısı 86 / 48. Grafik kartı sınırlanmadı, gerçek telefonda ölçülmedi.
+- **Giderilen hatalar:** yürürken malzeme alıp bırakınca konum düzeltmesi oluyordu; işlem yanıtlanana kadar karakter bekler. Düzeltmeden sonra rota yeniden hesaplanır. İki NPC rotası ağaca ve araca çarpıyordu.
+- **Testler:** `tests/district.test.ts` eklendi (NPC yolları ve bütün hedeflere ulaşım). İhtiyaçlar dakikada bir azaldığı için hesap ve kurye testlerindeki ihtiyaç değerleri bir puan eksiği de kabul eder.
+- **Doğrulama:** son kodla Vitest 44/44, Playwright 26/26.
+- **Sıradaki:** §8, yalnızca kullanıcı onayıyla.

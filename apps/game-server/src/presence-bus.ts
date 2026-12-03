@@ -8,4 +8,6 @@ export const presenceBus = new EventEmitter<{
   needs:[characterId:string];
   /** The character changed clothes. */
   outfit:[characterId:string,outfit:string];
+  /** A need activity began or ended; empty means it ended. */
+  activity:[characterId:string,kind:string];
 }>();

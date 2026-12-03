@@ -32,8 +32,8 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 24 | Yasa, vergi, bütçe | Açık | Mevzuat, gelir ve bütçe işlemleri. |
 | 25 | Polis teşkilatı | Açık | Oyun içi kamu kariyeri, rütbe ve kurallar. |
 | 26 | Askerî kariyer | Açık | Oyun içi kariyer, rütbe ve görev ilerlemesi. |
-| 27 | Şehir ve açık dünya | Kısmi | Yeni bölgeler ve şehir ölçeğinde bağlantılar. |
-| 28 | Görsel tasarım | Kısmi | Sanat yönünün tüm dünya ve arayüzlerde doğrulanması. |
+| 27 | Şehir ve açık dünya | Kısmi | Mahalle 100 × 84 birime büyüdü, 23 bina var. Yeni bölgeler ve şehir ölçeğinde bağlantılar açık. |
+| 28 | Görsel tasarım | Kısmi | Yeni sanat yönü mahalle, iç mekân, karakter ve arayüze uygulandı. Yeni dış binaların içi ilgili başlıklarla. |
 | 29 | 3B varlık üretimi | Kısmi | Varlık kataloğu, üretim hattı ve performans bütçesi. |
 | 30 | Kamera ve kontrol | Var | Cihaz kapsamı, erişilebilirlik ve performans kabulü. |
 | 31 | İç mekânlar | Kısmi | Diğer bina türleri ve düzenlenebilir iç mekânlar. |

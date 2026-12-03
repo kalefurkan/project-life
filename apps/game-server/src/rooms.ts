@@ -8,7 +8,7 @@ import {distance,portals} from '@life/world-system';
 import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql} from './age.ts';
-import {chatted,passTime} from './needs.ts';
+import {chatted,openActivity,passTime} from './needs.ts';
 import {recordVisit} from './character.ts';
 import {presenceBus} from './presence-bus.ts';
 import {lockPosition,movementMode} from './presence.ts';
@@ -17,7 +17,7 @@ import {consumeTicket,type Ticket} from './tickets.ts';
 import {transaction} from './transaction.ts';
 
 export const Player=schema({
-  id:t.string(),name:t.string(),outfit:t.string(),appearance:t.string(),zone:t.string(),x:t.number(),z:t.number(),
+  id:t.string(),name:t.string(),outfit:t.string(),appearance:t.string(),activity:t.string(),zone:t.string(),x:t.number(),z:t.number(),
 },'Player');
 export type Player=SchemaType<typeof Player>;
 // `.view()`: a character reaches a client only when the room adds it to that client's StateView.
@@ -90,6 +90,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     #invalidate=(id:string)=>{const pilot=this.#pilots.get(id);if(pilot) pilot.stale=true;};
     #needs=(id:string)=>{this.#pilots.get(id)?.client.send('needs',{});};
     #dress=(id:string,outfit:string)=>{const player=this.state.players.get(id);if(player) player.outfit=outfit;};
+    #act=(id:string,kind:string)=>{const player=this.state.players.get(id);if(player) player.activity=kind;};
 
     onUncaughtException(error:Error,method:string) {console.error(`CityRoom.${method} failed:`,error);}
 
@@ -103,8 +104,9 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       presenceBus.on('needs',this.#needs);
       presenceBus.on('life',this.#invalidate);
       presenceBus.on('outfit',this.#dress);
+      presenceBus.on('activity',this.#act);
     }
-    onDispose() {presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);}
+    onDispose() {presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);}
 
     onAuth(_client:Client,options:{ticket?:unknown}) {
       const ticket=consumeTicket(options?.ticket);
@@ -117,16 +119,17 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const id=ticket.characterId;
       // A second window of the same character replaces the first one.
       this.#pilots.get(id)?.client.leave();
-      const [stored,mode]=await Promise.all([
+      const [stored,mode,doing]=await Promise.all([
         transaction(db,async connection=>lockPosition(connection,id)),
         movementMode(db,id),
+        openActivity(db,id),
       ]);
       // A reload can arrive before the old connection has saved: the live position is the newer one.
       const position=seats.get(id)??stored;
       const mover=new Mover(position.zone,position,Date.now());
       const player=new Player();
       player.id=id;player.name=ticket.name;player.outfit=ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});
-      player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
+      player.activity=doing;player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
       this.state.players.set(id,player);
       client.view=new StateView();
       client.view.add(player);

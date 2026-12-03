@@ -123,17 +123,25 @@ async function perform(client:PoolClient,character:string,body:ActivityCommand) 
   await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[character]);
 }
 
+/** What the character is busy with, shown to the people around. */
+export async function openActivity(db:Pool,character:string) {
+  const {rows:[open]}=await db.query<{kind:string}>('SELECT kind FROM need_activities WHERE character_id=$1 AND ended_at IS NULL',[character]);
+  return open?.kind??'';
+}
+
 export function registerNeeds(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {
   api.post<{Body:ActivityCommand}>('/life/activity',{schema:{body:schema}},async(request,reply)=>{
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
     try {
-      return await transaction(db,async client=>{
+      const {id,state}=await transaction(db,async client=>{
         const {rows:[character]}=await client.query<{id:string}>('SELECT id FROM characters WHERE user_id=$1',[user.id]);
         if(!character) throw new Refused('CHARACTER_REQUIRED');
         await perform(client,character.id,request.body);
-        return snapshot(client,character.id);
+        return {id:character.id,state:await snapshot(client,character.id)};
       });
+      presenceBus.emit('activity',id,state.activity?.kind??'');
+      return state;
     } catch(error) {
       if(!(error instanceof Refused)) throw error;
       return reply.code(error.code==='CHARACTER_REQUIRED'?404:409).send({code:error.code});

@@ -15,7 +15,7 @@ test('movement rules accept short legal steps and refuse stale, cross-zone, bloc
   expect(judgeMove(row(),claim({sequence:0}),8)).toEqual({reason:'STALE'});
   expect(judgeMove(row(),claim({zone:'market',x:0,z:3.3}),8)).toEqual({reason:'ZONE'});
   expect(judgeMove(row(),claim({x:-16,z:1}),8)).toEqual({reason:'BLOCKED'});   // inside the town hall
-  expect(judgeMove(row(),claim({x:-4,z:25}),8)).toEqual({reason:'BLOCKED'});   // outside the map
+  expect(judgeMove(row(),claim({x:-4,z:60}),8)).toEqual({reason:'BLOCKED'});   // outside the map
   expect(judgeMove(row(),claim({x:.5,z:5.2}),8)).toEqual({reason:'SPEED'});    // 5.4 units at once
   expect(judgeMove(row({budget:0}),claim({x:-3,z:1}),8)).toEqual({reason:'SPEED'});
   expect(judgeMove(row({budget:0,elapsed:.2}),claim({x:-3,z:1}),8)).toMatchObject({moved:1}); // 8 u/s * 1.2 * .2 s

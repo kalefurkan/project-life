@@ -1,92 +1,89 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
-import {person} from './art';
+import {person,type Pose} from './art/character';
+import {Icon} from './icons';
 
-export default function CharacterPreview({look,shirt}:{look:Record<string,string>;shirt:number}) {
+type Stage={scene:T.Scene;camera:T.PerspectiveCamera;renderer:T.WebGLRenderer;draw:()=>void};
+const turn=(value:number)=>((value+180)%360+360)%360-180;
+
+/** The creation stage: a lit podium, drag to turn, and a short greeting. Holds still when motion is reduced. */
+export default function CharacterPreview({look,shirt,focus='face',onRandom}:{look:Record<string,string>;shirt:number;focus?:'face'|'body';onRandom?:()=>void}) {
   const host=useRef<HTMLDivElement>(null);
-  const stage=useRef<{scene:T.Scene;draw:()=>void}>(null);
+  const stage=useRef<Stage>(null);
+  const model=useRef<ReturnType<typeof person>>(null);
   const drag=useRef<{pointer:number;x:number;angle:number}|null>(null);
-  const [face,setFace]=useState(true);
+  const pose=useRef<{pose:Pose;until:number}>({pose:'none',until:0});
+  const view=useRef({face:focus==='face',angle:15,y:focus==='face'?1.55:.92,z:focus==='face'?1.95:4.6});
+  const [face,setFace]=useState(focus==='face');
   const [angle,setAngle]=useState(15);
   const [unavailable,setUnavailable]=useState(false);
+  useEffect(()=>setFace(focus==='face'),[focus]);
+  view.current.face=face;view.current.angle=angle;
 
   useEffect(()=>{
     const element=host.current!;
     let renderer:T.WebGLRenderer;
-    try {
-      renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-    } catch {
-      setUnavailable(true);
-      return;
-    }
+    try {renderer=new T.WebGLRenderer({antialias:true,alpha:true});}
+    catch {setUnavailable(true);return;}
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
     renderer.toneMapping=T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.16;
+    renderer.toneMappingExposure=1.02;
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.shadowMap.enabled=true;
     renderer.domElement.setAttribute('aria-label','Canlı 3B karakter önizlemesi');
     renderer.domElement.setAttribute('role','img');
     element.append(renderer.domElement);
-
-    const scene=new T.Scene();
-    const camera=new T.PerspectiveCamera(30,1,.01,20);
-    const plinth=new T.Mesh(
-      new T.CylinderGeometry(.66,.72,.11,48),
-      new T.MeshStandardMaterial({color:0x354640,roughness:.75}),
-    );
-    plinth.position.y=-.057;
-    scene.add(plinth);
-    const draw=()=>{
+    const scene=new T.Scene(), camera=new T.PerspectiveCamera(28,1,.01,30);
+    const solid=(color:number)=>new T.MeshStandardMaterial({color,roughness:.7});
+    const podium=new T.Group();
+    for(const [r,h,y,color] of [[.82,.1,-.05,0xfbf6ea],[.9,.1,-.15,0x0f7a66],[1.02,.12,-.26,0xe9e0cd]] as const) {
+      const disc=new T.Mesh(new T.CylinderGeometry(r,r+.03,h,64),solid(color));disc.position.y=y;disc.receiveShadow=true;podium.add(disc);
+    }
+    scene.add(podium,new T.HemisphereLight(0xfff6ea,0xe0b795,1.9));
+    const key=new T.DirectionalLight(0xfff0dc,2.4);key.position.set(-2.4,4,4.2);key.castShadow=true;
+    key.shadow.mapSize.set(1024,1024);key.shadow.radius=4;key.shadow.normalBias=.02;Object.assign(key.shadow.camera,{left:-1.4,right:1.4,top:2.2,bottom:-1,near:1,far:10});
+    const fill=new T.DirectionalLight(0xcfe6f5,.8);fill.position.set(4,1.4,2);
+    const rim=new T.DirectionalLight(0xffd9a0,2.2);rim.position.set(1.6,3,-4);
+    scene.add(key,fill,rim);
+    const resize=()=>{
       const {clientWidth:width,clientHeight:height}=element;
       if(!width||!height) return;
-      const avatar=scene.getObjectByName('avatar');
-      const close=avatar?.userData.close;
-      plinth.visible=!close;
-      const scale=avatar?.scale.y??1;
-      const targetY=close?1.5*scale:.87*scale;
-      camera.position.set(0,targetY+(close?.045:.17),close?1.76:4.12);
-      camera.lookAt(0,targetY,0);
-      camera.aspect=width/height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width,height,false);
+      camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height,false);
+    };
+    const draw=()=>{
+      const v=view.current, avatar=model.current, tall=avatar?.group.scale.y??1;
+      if(!avatar||!element.clientWidth) return;
+      const narrow=Math.max(1,.62/camera.aspect), goalY=v.face?1.5*tall:.86, goalZ=(v.face?2.05:4.7)*(v.face?1:narrow), k=still?1:.14;
+      v.y+=(goalY-v.y)*k;v.z+=(goalZ-v.z)*k;
+      camera.position.set(0,v.y+(v.face?.04:.2),v.z);camera.lookAt(0,v.y,0);
+      const goal=T.MathUtils.degToRad(v.angle);
+      avatar.group.rotation.y+=still?goal-avatar.group.rotation.y:Math.atan2(Math.sin(goal-avatar.group.rotation.y),Math.cos(goal-avatar.group.rotation.y))*.25;
+      const time=still?1:performance.now()/1000;
+      avatar.animate(time,{pose:time<pose.current.until?pose.current.pose:'none',blink:!still});
       renderer.render(scene,camera);
     };
-    scene.add(new T.HemisphereLight(0xffeedb,0x536f76,1.35));
-    const key=new T.DirectionalLight(0xffe2c6,2.25);
-    key.position.set(-3,4,5);
-    const fill=new T.DirectionalLight(0xc4dfec,.75);
-    fill.position.set(4,1,2);
-    const rim=new T.DirectionalLight(0xcdf5dc,1.8);
-    rim.position.set(1,3,-4);
-    scene.add(key,fill,rim);
-    stage.current={scene,draw};
-    const observer=new ResizeObserver(draw);
-    observer.observe(element);
+    stage.current={scene,camera,renderer,draw};
+    const observer=new ResizeObserver(()=>{resize();draw();});observer.observe(element);resize();
+    let frame=0;
+    if(!still) {const loop=()=>{draw();frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);}
     return ()=>{
-      observer.disconnect();
-      stage.current=null;
-      plinth.geometry.dispose();
-      plinth.material.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
+      cancelAnimationFrame(frame);observer.disconnect();stage.current=null;
+      podium.traverse(node=>{if(node instanceof T.Mesh) {node.geometry.dispose();node.material.dispose();}});
+      renderer.dispose();renderer.domElement.remove();
     };
   },[]);
 
   useEffect(()=>{
     const current=stage.current;
     if(!current) return;
-    const {group}=person(shirt,false,look);
-    group.name='avatar';
-    current.scene.add(group);
-    return ()=>{current.scene.remove(group);};
+    const next=person(shirt,false,look), previous=model.current;
+    next.group.rotation.y=previous?.group.rotation.y??T.MathUtils.degToRad(view.current.angle);
+    for(let i=0;i<30;i++) next.animate(i/30,{blink:false});
+    previous?.dispose();
+    model.current=next;current.scene.add(next.group);current.draw();
   },[look,shirt]);
-
-  useEffect(()=>{
-    const current=stage.current;
-    const model=current?.scene.getObjectByName('avatar');
-    if(!model) return;
-    model.userData.close=face;
-    model.rotation.y=T.MathUtils.degToRad(angle);
-    current?.draw();
-  },[look,shirt,angle,face]);
+  useEffect(()=>()=>{model.current?.dispose();model.current=null;},[]);
+  useEffect(()=>{stage.current?.draw();},[angle,face]);
 
   return <section className="character-preview" aria-label="Karakter önizlemesi">
     <div className="character-preview-stage" ref={host}
@@ -97,20 +94,19 @@ export default function CharacterPreview({look,shirt}:{look:Record<string,string
       }}
       onPointerMove={event=>{
         const start=drag.current;
-        if(start?.pointer!==event.pointerId) return;
-        const direction=start.angle+(event.clientX-start.x)*.8;
-        setAngle(((direction+180)%360+360)%360-180);
+        if(start?.pointer===event.pointerId) setAngle(turn(start.angle+(event.clientX-start.x)*.8));
       }}
       onLostPointerCapture={()=>{drag.current=null;}}>
       {unavailable&&<p>Bu tarayıcıda 3B önizleme açılamadı.</p>}
     </div>
-    {!unavailable&&<>
+    {!unavailable&&<div className="character-tools">
       <div className="character-preview-views">
-        <button type="button" className="account-secondary" aria-pressed={face} onClick={()=>setFace(true)}>Yüz</button>
-        <button type="button" className="account-secondary" aria-pressed={!face} onClick={()=>setFace(false)}>Tam boy</button>
+        <button type="button" aria-pressed={face} onClick={()=>setFace(true)}>Yüz</button>
+        <button type="button" aria-pressed={!face} onClick={()=>setFace(false)}>Tam boy</button>
       </div>
-      <label>Modeli döndür<input type="range" min={-180} max={180} value={angle}
-        onChange={event=>setAngle(event.currentTarget.valueAsNumber)}/></label>
-    </>}
+      <button type="button" className="tool" onClick={()=>{pose.current={pose:'wave',until:performance.now()/1000+2.2};}}>Selam ver</button>
+      {onRandom&&<button type="button" className="tool" onClick={onRandom}><Icon name="dice"/> Rastgele</button>}
+      <label className="turn"><span>Modeli döndür</span><input type="range" min={-180} max={180} value={angle} onChange={event=>setAngle(event.currentTarget.valueAsNumber)}/></label>
+    </div>}
   </section>;
 }

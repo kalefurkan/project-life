@@ -25,31 +25,47 @@ export function findPath(zone:Zone,start:Point,goal:Point): Point[] {
   const seed=anchor(start), end=anchor(goal);
   if(!seed || !end) return [];
   const key=(p:Point)=>`${p.x},${p.z}`;
-  const open=new Map([[key(seed),seed]]);
   const previous=new Map<string,Point>();
   const scores=new Map([[key(seed),0]]);
-  while(open.size) {
-    let current=seed, best=Infinity;
-    for(const p of open.values()) {
-      const estimate=scores.get(key(p))!+Math.abs(p.x-end.x)+Math.abs(p.z-end.z);
-      if(estimate<best) {current=p;best=estimate;}
+  // Binary heap ordered by the estimated total length.
+  const heap:{p:Point;f:number}[]=[];
+  const guess=(p:Point)=>scores.get(key(p))!+(Math.abs(p.x-end.x)+Math.abs(p.z-end.z))*1.0001;
+  function add(p:Point) {
+    let i=heap.push({p,f:guess(p)})-1;
+    while(i>0&&heap[(i-1)>>1].f>heap[i].f) {const up=(i-1)>>1;[heap[i],heap[up]]=[heap[up],heap[i]];i=up;}
+  }
+  function take() {
+    const top=heap[0], last=heap.pop()!;
+    if(heap.length) {
+      heap[0]=last;
+      for(let i=0;;) {
+        const l=2*i+1,r=l+1;let m=i;
+        if(l<heap.length&&heap[l].f<heap[m].f) m=l;
+        if(r<heap.length&&heap[r].f<heap[m].f) m=r;
+        if(m===i) break;
+        [heap[i],heap[m]]=[heap[m],heap[i]];i=m;
+      }
     }
+    return top.p;
+  }
+  const closed=new Set<string>();
+  add(seed);
+  while(heap.length) {
+    const current=take();
+    if(closed.has(key(current))) continue;
+    closed.add(key(current));
     if(key(current)===key(end)) {
       const route=[goal,current];
-      while(previous.has(key(current))) {
-        current=previous.get(key(current))!;
-        route.push(current);
-      }
+      for(let step=previous.get(key(current));step;step=previous.get(key(step))) route.push(step);
       return route.reverse();
     }
-    open.delete(key(current));
     for(const [dx,dz] of offsets) {
       const next={x:current.x+dx,z:current.z+dz};
       const id=key(next), cost=scores.get(key(current))!+.5;
       if(cost>=(scores.get(id)??Infinity) || !clear(current,next)) continue;
       previous.set(id,current);
       scores.set(id,cost);
-      open.set(id,next);
+      add(next);
     }
   }
   return [];
