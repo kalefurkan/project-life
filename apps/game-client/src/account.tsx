@@ -38,7 +38,7 @@ const messages:Record<string,string>={
   CHARACTER_REQUIRED:'Önce karakterini oluştur.',
   INSUFFICIENT_FUNDS:'Bunun için yeterli oyun paran yok.',
   ITEM_MISSING:'Bu ürün çantanda bulunmuyor.',
-  NEEDS_FULL:'Bu ürünün etkilediği ihtiyaçlar zaten dolu.',
+  NEEDS_FULL:'Bunun etkilediği ihtiyaçlar zaten dolu.',
   ACTION_CONFLICT:'İşlem kimliği başka bir işlemde kullanıldı.',
   CONSTRUCTION_ACTIVE:'Önce açık şantiye işini tamamla.',
   CONSTRUCTION_MISSING:'Bu şantiye işi artık açık değil.',

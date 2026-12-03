@@ -1,8 +1,8 @@
 import {useCallback,useEffect,useState} from 'react';
-import {companyCareerRules,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules} from '@life/game-config';
+import {companyCareerRules,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,stepSeconds} from '@life/game-config';
 import type {CompanyApplicant,CompanyCommand,CompanyDepartment,CompanyOwnedListing,CompanyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
-import {formatBalance} from './life';
+import {formatBalance,type Perform} from './life';
 
 const sectorName=(id:string)=>(companyRules.sectors as Record<string,string>)[id]??id;
 const parseMoney=(input:string)=>{
@@ -29,22 +29,25 @@ export function useCompany(open:boolean,registered:boolean,onMoney:()=>void) {
     const timer=window.setInterval(()=>void load(abort.signal),8000);
     return ()=>{abort.abort();window.clearInterval(timer);};
   },[open,registered,load]);
-  async function act(command:CompanyCommand) {
-    if(busy) return;
+  async function act(command:CompanyCommand):Promise<string> {
+    if(busy) return 'Önce süren işlemi bitir.';
     setBusy(true);setError('');
     try {
       setState(await submitAccount<CompanyState>('company/action',{...command,requestId:crypto.randomUUID()}));
       onMoney();
+      return '';
     } catch(failure) {
-      setError(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');
+      const message=failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.';
+      setError(message);
       void load();
+      return message;
     } finally {setBusy(false);}
   }
   return {state,error:error||loadError,busy,act};
 }
 type Company = ReturnType<typeof useCompany>;
 
-export function CompanyPanel({company,registered}:{company:Company;registered:boolean}) {
+export function CompanyPanel({company,registered,perform,onDesk}:{company:Company;registered:boolean;perform:Perform;onDesk:()=>void}) {
   const [chosen,setTab]=useState<'jobs'|'mine'|null>(null);
   if(!registered) return <p className="account-description">Şirket işlemleri için Hesap menüsünden bir karakter oluştur.</p>;
   const {state,error}=company;
@@ -56,14 +59,14 @@ export function CompanyPanel({company,registered}:{company:Company;registered:bo
       <button role="tab" aria-selected={tab==='jobs'} onClick={()=>setTab('jobs')}>İş ilanları</button>
       <button role="tab" aria-selected={tab==='mine'} onClick={()=>setTab('mine')}>{state.company?'Şirketim':state.management?'Departmanım':'Şirket kur'}</button>
     </div>
-    {tab==='jobs'?<Jobs company={company} state={state}/>:state.company?<Manage company={company} state={state}/>:state.management
-      ?<><Department company={company} view={state.management}/>{state.secondManagement&&<Department company={company} view={state.secondManagement}/>}</>
+    {tab==='jobs'?<Jobs company={company} state={state} onDesk={onDesk}/>:state.company?<Manage company={company} state={state} perform={perform}/>:state.management
+      ?<><Department company={company} view={state.management} perform={perform}/>{state.secondManagement&&<Department company={company} view={state.secondManagement} perform={perform}/>}</>
       :<Found company={company} state={state}/>}
     {error&&<p className="account-error" role="alert">{error}</p>}
   </div>;
 }
 
-function Jobs({company,state}:{company:Company;state:CompanyState}) {
+function Jobs({company,state,onDesk}:{company:Company;state:CompanyState;onDesk:()=>void}) {
   const {busy,act}=company;
   const pending=new Set(state.applications.filter(item=>item.status==='pending').map(item=>item.listingId));
   const applied=new Set(state.applications.map(item=>item.listingId));
@@ -73,7 +76,7 @@ function Jobs({company,state}:{company:Company;state:CompanyState}) {
       <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'quit'})}>İşten ayrıl</button>
     </section>}
     {(state.employment||state.career.completedShifts>0)&&<CareerProgress career={state.career}/>}
-    <ShiftWork company={company} state={state}/>
+    <ShiftWork state={state} onDesk={onDesk}/>
     <h3>Açık ilanlar</h3>
     {state.listings.length===0&&<p className="account-description">Şu an açık iş ilanı yok.</p>}
     {state.listings.map(item=><div className="product-row" key={item.id}>
@@ -90,9 +93,9 @@ function Jobs({company,state}:{company:Company;state:CompanyState}) {
   </>;
 }
 
-function Department({company,view}:{company:Company;view:NonNullable<CompanyState['management']>}) {
+function Department({company,view,perform}:{company:Company;perform:Perform;view:NonNullable<CompanyState['management']>}) {
   return view.department==='operations'
-    ?<Production company={company} trade={view.trade} hasFunds={view.canProduce}/>
+    ?<Production company={company} perform={perform} trade={view.trade} hasFunds={view.canProduce}/>
     :<><ListingForm company={company}/><OwnedListings company={company} items={view.listings}/><Applicants company={company} items={view.applicants}/></>;
 }
 
@@ -107,36 +110,16 @@ function CareerProgress({career}:{career:CompanyState['career']}) {
   </section>;
 }
 
-function ShiftWork({company,state}:{company:Company;state:CompanyState}) {
+function ShiftWork({state,onDesk}:{state:CompanyState;onDesk:()=>void}) {
   const {shift,employment,lastWage}=state;
-  const [now,setNow]=useState(Date.now);
-  useEffect(()=>{
-    if(!shift) return;
-    const timer=window.setInterval(()=>setNow(Date.now()),200);
-    return ()=>window.clearInterval(timer);
-  },[shift?.id]);
-  const task=shift?companyShiftRules.tasks[shift.completedSteps]:null;
-  const seconds=shift?Math.max(0,Math.ceil((Date.parse(shift.readyAt)-now)/1000)):0;
   if(!employment&&!lastWage) return null;
   return <section className="shift-task" aria-label="Şirket vardiyası">
-    {shift&&task ? <>
-      <div className="shift-progress">
-        <label htmlFor="company-shift-progress">Tamamlanan kayıtlar <strong>{shift.completedSteps}/{companyShiftRules.tasks.length}</strong></label>
-        <progress id="company-shift-progress" max={companyShiftRules.tasks.length} value={shift.completedSteps}/>
-      </div>
-      <div className="stock-current"><strong>{task.name}</strong></div>
-      <div className="shelf-buttons" aria-label="Kayıt klasörleri">
-        {Object.entries(companyShiftRules.folders).map(([choice,name])=>
-          <button key={choice} className="account-secondary" disabled={company.busy||seconds>0}
-            onClick={()=>company.act({kind:'work_shift',shiftId:shift.id,step:shift.completedSteps,choice})}>{name}</button>)}
-      </div>
-      <small>{seconds>0?`Kayıt hazırlanıyor · ${seconds} sn`:'Kaydı uygun klasöre gönder.'}</small>
-    </>:employment&&<>
-      <p className="account-description">Vardiyada üç kaydı doğru klasöre gönder. Oyun günü başına bir vardiya çalışabilirsin.</p>
-      <button className="account-primary" disabled={company.busy||!state.canStartShift}
-        onClick={()=>company.act({kind:'start_shift'})}>Vardiyaya başla</button>
-      {!state.canStartShift&&<small>Bir sonraki oyun gününde yeni vardiya açılır.</small>}
-    </>}
+    {shift?<div className="shift-progress">
+      <label htmlFor="company-shift-progress">Tamamlanan kayıtlar <strong>{shift.completedSteps}/{companyShiftRules.tasks.length}</strong></label>
+      <progress id="company-shift-progress" max={companyShiftRules.tasks.length} value={shift.completedSteps}/>
+    </div>:employment&&<p className="account-description">Vardiyada üç kaydı doğru klasöre gönder. Oyun günü başına bir vardiya çalışabilirsin.</p>}
+    {employment&&<button className="account-primary" onClick={onDesk}>Ofisteki şirket masasına git</button>}
+    {employment&&!shift&&!state.canStartShift&&<small>Bir sonraki oyun gününde yeni vardiya açılır.</small>}
     {lastWage&&<p role="status" className="courier-receipt">Son ücret · {money(lastWage.amountMinor)} · {lastWage.status==='paid'?'Ödendi':'Şirketten alacak'}</p>}
   </section>;
 }
@@ -160,7 +143,7 @@ function Found({company,state}:{company:Company;state:CompanyState}) {
   </form>;
 }
 
-function Production({company,trade,hasFunds}:{company:Company;trade:NonNullable<CompanyState['company']>['trade'];hasFunds:boolean}) {
+function Production({company,trade,hasFunds,perform}:{company:Company;perform:Perform;trade:NonNullable<CompanyState['company']>['trade'];hasFunds:boolean}) {
   const {product,batchSize,batchCostMinor,unitPriceMinor,stockLimit}=companyTradeRules;
   const saleQuantity=Math.min(trade.stock,trade.demandRemaining);
   const canProduce=trade.stock+batchSize<=stockLimit&&hasFunds;
@@ -170,15 +153,15 @@ function Production({company,trade,hasFunds}:{company:Company;trade:NonNullable<
     <p className="account-description">Stok {trade.stock}/{stockLimit} · Bugünkü kalan talep {trade.demandRemaining} · Birim fiyat {money(unitPriceMinor)}</p>
     <div className="company-buttons">
       <button className="account-secondary" disabled={company.busy||!canProduce}
-        onClick={()=>company.act({kind:'produce_goods'})}>Üret · {batchSize} paket · {money(batchCostMinor)}</button>
+        onClick={()=>perform({label:'Paketler hazırlanıyor',seconds:stepSeconds.produce,pose:'stock',prop:'box',run:()=>company.act({kind:'produce_goods'}),done:`${batchSize} paket üretildi`})}>Üret · {batchSize} paket · {money(batchCostMinor)}</button>
       <button className="account-primary" disabled={company.busy||saleQuantity===0}
-        onClick={()=>company.act({kind:'sell_goods'})}>{saleQuantity>0?`Sat · ${saleQuantity} paket · ${money(saleQuantity*unitPriceMinor)}`:'Sat'}</button>
+        onClick={()=>perform({label:'Paketler satılıyor',seconds:stepSeconds.sell,pose:'hand',prop:'box',run:()=>company.act({kind:'sell_goods'}),done:`${saleQuantity} paket satıldı`})}>{saleQuantity>0?`Sat · ${saleQuantity} paket · ${money(saleQuantity*unitPriceMinor)}`:'Sat'}</button>
     </div>
     {!hasFunds&&<small>Üretim için ücret rezervinin üzerinde {money(batchCostMinor)} gerekli.</small>}
   </section>;
 }
 
-function Manage({company,state}:{company:Company;state:CompanyState}) {
+function Manage({company,state,perform}:{company:Company;state:CompanyState;perform:Perform}) {
   const {busy,act}=company;
   const mine=state.company!;
   const [amount,setAmount]=useState('');
@@ -202,7 +185,7 @@ function Manage({company,state}:{company:Company;state:CompanyState}) {
       </div>
     </div>
 
-    <Production company={company} trade={mine.trade} hasFunds={mine.withdrawableMinor>=companyTradeRules.batchCostMinor}/>
+    <Production company={company} perform={perform} trade={mine.trade} hasFunds={mine.withdrawableMinor>=companyTradeRules.batchCostMinor}/>
     <ListingForm company={company}/>
     <OwnedListings company={company} items={mine.listings}/>
     <Applicants company={company} items={mine.applicants}/>

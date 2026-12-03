@@ -18,16 +18,19 @@ export function useEducation(characterId:string|undefined,revision:number|undefi
     void load(abort.signal);
     return ()=>abort.abort();
   },[characterId,load,open?revision:0,open]);
-  async function act(command:EducationCommand) {
-    if(busy) return;
+  async function act(command:EducationCommand):Promise<string> {
+    if(busy) return 'Önce süren işlemi bitir.';
     setBusy(true);setError('');
     try {
       await flushPresence();
       setState(await submitAccount<EducationState>('education/action',command));
       onChange();
+      return '';
     } catch(failure) {
-      setError(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');
+      const message=failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.';
+      setError(message);
       await load();
+      return message;
     } finally {setBusy(false);}
   }
   return {state,error,busy,act};
@@ -35,7 +38,7 @@ export function useEducation(characterId:string|undefined,revision:number|undefi
 const isCampus=(zone:Zone):zone is CampusId=>zone in campuses;
 const gains=(id:string)=>(Object.entries(courses[id].gains) as [SkillId,number][]).map(([skill,xp])=>`${skills[skill].name} +${xp}`).join(' · ');
 
-export function EducationPanel({data,zone,age,onWalk,onSit}:{data:ReturnType<typeof useEducation>;zone:Zone;age:number;onWalk:(campus:CampusId)=>void;onSit:()=>void}) {
+export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:ReturnType<typeof useEducation>;zone:Zone;age:number;onWalk:(campus:CampusId)=>void;onSit:()=>void;onStarted:()=>void}) {
   const {state,error,busy,act}=data;
   const [chosen,setChosen]=useState<string>();
   const [answers,setAnswers]=useState<number[]>([]);
@@ -94,7 +97,7 @@ export function EducationPanel({data,zone,age,onWalk,onSit}:{data:ReturnType<typ
         :!here?walk
         :!mine?<button className="account-primary" disabled={busy||young||lacking.length>0} onClick={()=>act({kind:'enroll',course:id})}>Kaydol · {course.feeMinor?`₺ ${formatBalance(course.feeMinor)}`:'Ücretsiz'}</button>
         :finished?<button className="account-primary" disabled={busy} onClick={()=>act({kind:'start_exam',course:id})}>Sınava gir</button>
-        :<button className="account-primary" disabled={busy||mine.today>=course.perDay} onClick={async()=>{onSit();await act({kind:'start_lesson',course:id});}}>{mine.today>=course.perDay?'Bugünkü dersler bitti':`Derse başla · ${educationRules.lessonSeconds} sn · ${educationRules.energy} enerji`}</button>}
+        :<button className="account-primary" disabled={busy||mine.today>=course.perDay} onClick={async()=>{onSit();if(!await act({kind:'start_lesson',course:id})) onStarted();}}>{mine.today>=course.perDay?'Bugünkü dersler bitti':`Derse başla · ${educationRules.lessonSeconds} sn · ${educationRules.energy} enerji`}</button>}
     </section>}
     {error&&<p className="account-error" role="alert">{error}</p>}
 

@@ -17,22 +17,25 @@ export function useSkills(characterId:string|undefined,revision:number|undefined
     if(!signal?.aborted) setError('Beceriler alınamadı.');
   }),[]);
   useEffect(()=>{
-    if(!characterId||!open) return;
+    if(!characterId) return;
     const abort=new AbortController();
     setError('');
     void load(abort.signal);
     return ()=>abort.abort();
-  },[characterId,revision,open,load]);
-  async function act(command:SkillCommand) {
-    if(busy) return;
+  },[characterId,open?revision:0,open,load]);
+  async function act(command:SkillCommand):Promise<string> {
+    if(busy) return 'Önce süren işlemi bitir.';
     setBusy(true);setError('');
     try {
       await flushPresence();
       setState(await submitAccount<SkillState>('skills/action',command));
       onChange();
+      return '';
     } catch(failure) {
-      setError(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');
+      const message=failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.';
+      setError(message);
       await load();
+      return message;
     } finally {setBusy(false);}
   }
   return {state,error,busy,act};
@@ -46,7 +49,7 @@ const usedIn=(skill:SkillId)=>[
   ...(Object.values(roleSkills).some(needed=>skill in needed)?['Şirket yöneticiliği']:[]),
 ];
 
-export function SkillsPanel({data,zone,onWalk}:{data:ReturnType<typeof useSkills>;zone:Zone;onWalk:()=>void}) {
+export function SkillsPanel({data,zone,onWalk,onStarted}:{data:ReturnType<typeof useSkills>;zone:Zone;onWalk:()=>void;onStarted:()=>void}) {
   const {state,error,busy,act}=data;
   const [chosen,setChosen]=useState<SkillId>('intelligence');
   const [now,setNow]=useState(Date.now);
@@ -75,7 +78,7 @@ export function SkillsPanel({data,zone,onWalk}:{data:ReturnType<typeof useSkills
           <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'cancel_study',id:study.id})}>Vazgeç</button>
         </div>
       </>:level>=limit?<small>Kendi kendine çalışma {limit}. seviyede biter. {limit<educationRules.studyLimitWithDocument?'Bu beceriyi öğreten bir eğitimi bitirince sınır yükselir.':'Daha ilerisi için bu beceriyi kullanan bir işte çalış.'}</small>
-        :atHome?<button className="account-primary" disabled={busy} onClick={()=>act({kind:'start_study',skill:chosen})}>Çalış · {rule.seconds} sn · +{rule.xp} XP · {rule.energy} enerji</button>
+        :atHome?<button className="account-primary" disabled={busy} onClick={async()=>{if(!await act({kind:'start_study',skill:chosen})) onStarted();}}>Çalış · {rule.seconds} sn · +{rule.xp} XP · {rule.energy} enerji</button>
         :<button className="account-secondary" disabled={zone!=='district'} onClick={onWalk}>Çalışmak için odana yürü</button>}
     </section>
 

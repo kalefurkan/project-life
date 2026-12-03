@@ -18,8 +18,11 @@ test('the skills panel lists twenty skills and a study session in the room raise
   await expect(dialog.getByRole('button',{name:/, seviye /})).toHaveCount(20);
   await dialog.getByRole('button',{name:'Hukuk bilgisi, seviye 1'}).click();
   await dialog.getByRole('button',{name:/^Çalış ·/}).click();
-  const finish=dialog.getByRole('button',{name:'Çalışmayı bitir'});
-  await finish.click({timeout:25000});
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('progressbar',{name:'Hukuk bilgisi çalışması'})).toBeVisible();
+  await expect(page.getByText('Çalışma tamamlandı')).toBeVisible({timeout:25000});
+  await page.getByRole('button',{name:'Beceriler',exact:true}).click();
+  await dialog.getByRole('button',{name:/^Hukuk bilgisi, seviye/}).click();
   await expect(dialog.getByRole('region',{name:'Seçili beceri'})).toContainText('8 / 12 XP');
   await expect(dialog.getByRole('button',{name:'Market terfisine başvur'})).toBeDisabled();
   await page.screenshot({path:info.outputPath('skills.png')});

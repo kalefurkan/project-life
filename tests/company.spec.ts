@@ -27,6 +27,7 @@ const closePanel=async(page:Page)=>{
 };
 
 test('an owner founds a company and hires an applicant through the panels',async({page,browser},info)=>{
+  test.setTimeout(150000);
   const market=`Çınar Büfe ${randomUUID().slice(0,6)}`;
   const second=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:1440,height:960}});
   try {
@@ -52,8 +53,13 @@ test('an owner founds a company and hires an applicant through the panels',async
     await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 400');
     const trade=dialog.getByRole('region',{name:'Üretim ve satış'});
     await trade.getByRole('button',{name:/Üret/}).click();
+    await expect(page.getByRole('progressbar',{name:'Paketler hazırlanıyor'})).toBeVisible();
+    await expect(page.locator('.spot-note')).toContainText('3 paket üretildi',{timeout:10000});
+    await openPanel(page);
     await expect(trade).toContainText('Stok 3/30');
     await trade.getByRole('button',{name:/Sat · 3 paket/}).click();
+    await expect(page.locator('.spot-note')).toContainText('3 paket satıldı',{timeout:10000});
+    await openPanel(page);
     await expect(trade).toContainText('kalan talep 6');
     await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 406');
     await closePanel(page);
@@ -104,14 +110,22 @@ test('an owner founds a company and hires an applicant through the panels',async
     await employeePanel.getByRole('tab',{name:'Departmanım'}).click();
     const operations=employeePanel.getByRole('region',{name:'Üretim ve satış'});
     await operations.getByRole('button',{name:/Üret/}).click();
+    await expect(applicant.locator('.spot-note')).toContainText('3 paket üretildi',{timeout:10000});
+    await openPanel(applicant);
+    await employeePanel.getByRole('tab',{name:'Departmanım'}).click();
     await expect(operations).toContainText('Stok 3/30');
     await expect(employeePanel.getByLabel('Şirket bakiyesi')).toHaveCount(0);
     await employeePanel.getByRole('tab',{name:'İş ilanları'}).click();
+    // The shift is worked at the company desk in the office.
+    await employeePanel.getByRole('button',{name:'Ofisteki şirket masasına git'}).click();
+    await applicant.getByRole('button',{name:'Ofise gir'}).click({timeout:25000});
+    await expect(applicant.locator('main')).toHaveAttribute('data-zone','office',{timeout:15000});
+    const desk=applicant.locator('[data-spot=company]');
+    await desk.getByRole('button',{name:'Şirket vardiyasına başla'}).click({timeout:15000});
+    for(const folder of ['Stok','Müşteri hizmetleri','Muhasebe']) await desk.getByRole('button',{name:folder,exact:true}).click({timeout:15000});
+    await expect(applicant.getByLabel('300 oyun parası')).toBeVisible({timeout:15000});
+    await openPanel(applicant);
     const shift=applicant.getByRole('region',{name:'Şirket vardiyası'});
-    await shift.getByRole('button',{name:'Vardiyaya başla'}).click();
-    for(const folder of ['Stok','Müşteri hizmetleri','Muhasebe']) {
-      await shift.getByRole('button',{name:folder,exact:true}).click({timeout:10000});
-    }
     await expect(shift.getByRole('status')).toContainText('₺ 50 · Ödendi');
     const career=employeePanel.getByRole('region',{name:'Şirket kariyeri'});
     await expect(career).toContainText('10 XP · 1 tamamlanan vardiya');

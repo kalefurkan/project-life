@@ -60,3 +60,4 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] Yeni dış binaların iç mekânları (ilgili içerik başlıklarıyla)
 - [x] Eğitim kurumları, dersler, sınavlar, belgeler ve iş şartları (§9)
 - [x] Yirmi beceri, kendi kendine çalışma, mesleki yeterlilik ve terfi başvurusu (§8)
+- [x] Etkileşimlerin dünyaya taşınması, animasyon ve süre çubukları

@@ -365,3 +365,10 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Henüz oyunda olmayan mesleklerin şartları `futureGates` içinde; meslekler §10’da eklenecek.
 - Doğrulama: tsc temiz, Vitest 59, Playwright 32 (masaüstü ve mobil) geçti; iki derleme tamam. Migration 021 test ve geliştirme veritabanına uygulandı.
 - **Sıradaki:** §10, yalnızca kullanıcı onayıyla.
+
+## Dünyadaki etkileşimler (3 Aralık 2026)
+
+- Etkileşim düğmeleri nesnelerin üstünde durur (`hotspots.tsx`, `world-actions.ts`). Uzaktakine basınca karakter oraya yürür ve işi yapar; E en yakındakini kullanır. Ekranın altındaki iş, alışveriş ve etkileşim düğmeleri kaldırıldı.
+- Yeme, içme, alışveriş, raf, etiket, kesim, ofis, şantiye, teslimat, şirket işi ve banka hareketleri animasyon, eldeki eşya ve süre çubuğuyla yapılır; biten iş kendiliğinden kapanır. Şirket vardiyası ofisteki masada çalışılır. Yürümek veya Vazgeç kısa işi bırakır.
+- Kısa adımların süresi (`stepSeconds`) istemcidedir. Ücret, ürün ve mevcut meslek süreleri sunucudadır. Hareketler oda üzerinden `gesture` olarak yayınlanır; sunucu yalnızca izinli adları kabul eder.
+- Doğrulama: tsc temiz, Vitest 59/59, Playwright 32/32, iki derleme başarılı.

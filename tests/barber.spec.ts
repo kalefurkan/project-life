@@ -14,6 +14,7 @@ async function enterBarber(page:Page,mobile:boolean) {
 }
 
 test('enter the barbershop, resume a haircut and collect the service fee',async({page},info)=>{
+  test.setTimeout(150000);
   const write={'X-Life-Request':'1'};
   const registration=await page.request.post('/api/register',{
     headers:write,data:{email:`${randomUUID()}@example.test`,password:'Barber-browser-test-5'},
@@ -25,33 +26,33 @@ test('enter the barbershop, resume a haircut and collect the service fee',async(
   await expect(page.getByLabel('250 oyun parası')).toBeVisible();
   await enterBarber(page,mobile);
   await page.screenshot({path:info.outputPath('barbershop.png')});
-  await page.getByRole('button',{name:'Müşteri koltuğu'}).click();
-  const dialog=page.getByRole('dialog');
-  await dialog.getByRole('button',{name:'Müşteriyi karşıla'}).click();
-  await expect(dialog.getByText('Mert · NPC')).toBeVisible();
-  await dialog.getByRole('button',{name:'Geçişli kesim'}).click();
-  await expect(dialog.getByRole('alert')).toContainText('müşterinin isteğiyle eşleşmiyor');
-  await dialog.getByRole('button',{name:'Klasik kesim'}).click();
-  const progress=dialog.locator('progress');
-  await expect(progress).toHaveAttribute('value','0');
-  await dialog.getByRole('button',{name:'Makas'}).click();
-  await expect(dialog.getByRole('alert')).toContainText('başka bir alet');
-  await dialog.getByRole('button',{name:'Tarak'}).click();
-  await expect(progress).toHaveAttribute('value','1');
+  const note=page.locator('.spot-note'), chair=page.locator('[data-spot=chair]'), dialog=page.getByRole('dialog');
+  const use=(name:string)=>chair.getByRole('button',{name,exact:true}).click({timeout:15000});
+  await use('Müşteri koltuğu');
+  await use('Müşteriyi karşıla');
+  await expect(chair.getByText('Mert · NPC')).toBeVisible({timeout:10000});
+  await use('Geçişli kesim');
+  await expect(note).toContainText('müşterinin isteğiyle eşleşmiyor',{timeout:10000});
+  await use('Klasik kesim');
+  await use('Makas');
+  await expect(note).toContainText('başka bir alet',{timeout:10000});
+  await use('Tarak');
+  await expect(page.getByRole('progressbar',{name:'Tarak kullanılıyor'})).toBeVisible();
+  await page.waitForTimeout(900);
   await page.screenshot({path:info.outputPath('haircut.png')});
+  await expect(note).toContainText('Bu aşama tamam',{timeout:10000});
 
   await page.reload();
   await expect(page.getByLabel('250 oyun parası')).toBeVisible();
   // The server remembers the character inside the shop, so the reload does not repeat the walk.
   await expect(page.locator('main')).toHaveAttribute('data-zone','barber',{timeout:20000});
-  await page.getByRole('button',{name:'Müşteri koltuğu'}).click();
-  await expect(progress).toHaveAttribute('value','1');
-  await dialog.getByRole('button',{name:'Makas'}).click();
-  await expect(progress).toHaveAttribute('value','2');
-  await dialog.getByRole('button',{name:'Saç makinesi'}).click();
-  await expect(progress).toHaveAttribute('value','3');
-  await dialog.getByRole('button',{name:'Kesimi bitir'}).click({timeout:12000});
-  await expect(dialog.getByRole('status')).toContainText('₺ 28 · +14 XP');
+  await chair.getByRole('button').first().click();
+  await expect(chair.getByText('Saç uçlarını eşit kes.')).toBeVisible();
+  await use('Makas');
+  await expect(chair.getByText('Kısa bölgeleri ve çizgileri düzelt.')).toBeVisible({timeout:10000});
+  await use('Saç makinesi');
+  await expect(note).toContainText('₺ 28 · +14 XP',{timeout:15000});
+  await use('Berber bilgisi');
   await expect(dialog.getByLabel('Berber deneyimi')).toHaveText('14 XP');
   await expect(page.getByLabel('278 oyun parası')).toBeVisible();
   await dialog.getByRole('button',{name:'Kapat'}).click();

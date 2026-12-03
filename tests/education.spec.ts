@@ -23,13 +23,12 @@ test('a player walks into the course building, studies, passes the exam and owns
   await dialog.getByRole('button',{name:/^Kaydol/}).click();
   for(let i=0;i<2;i++) {
     await dialog.getByRole('button',{name:/^Derse başla/}).click();
-    if(!i) {
-      await dialog.getByRole('button',{name:'Kapat'}).click();
-      await page.waitForTimeout(4000);
-      await page.screenshot({path:info.outputPath('lesson.png')});
-      await page.getByRole('button',{name:'Eğitimler'}).click();
-    }
-    await dialog.getByRole('button',{name:'Dersi bitir'}).click({timeout:30000});
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('progressbar',{name:'Temel iş güvenliği'})).toBeVisible();
+    if(!i) {await page.waitForTimeout(4000);await page.screenshot({path:info.outputPath('lesson.png')});}
+    await expect(page.getByText('Ders tamamlandı')).toBeVisible({timeout:30000});
+    await page.getByRole('button',{name:'Eğitimler'}).click();
+    await dialog.getByRole('button',{name:'Temel iş güvenliği ayrıntıları'}).click();
     await expect(dialog.getByText(`${i+1}/2 ders`).first()).toBeVisible();
   }
   await expect(dialog.getByRole('list',{name:'Ders notları'}).getByRole('listitem')).toHaveCount(4);

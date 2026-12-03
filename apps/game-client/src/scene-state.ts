@@ -1,3 +1,4 @@
+import type {Gesture,Prop} from '@life/game-config';
 import type {ActivityKind, Point, PortalName, Zone} from '@life/shared';
 import type {Remote} from './city';
 import {portals,spawn} from '@life/world-system';
@@ -6,7 +7,21 @@ export type SceneState = {zone:Zone; position:Point; nearby:boolean; nearbyPorta
 export const initial:SceneState = {zone:'district',position:spawn,nearby:false,nearbyPortal:null,visited:false,ready:false,fps:0,clock:'09:00',others:0};
 export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:number; rotate:boolean; navigate?:Point; courierTarget?:Point; riding?:boolean; carrying?:boolean;
   /** The need activity the character is busy with, and whether a job shift is open. */
-  activity?:ActivityKind; busy?:boolean;
+  activity?:ActivityKind;
+  /** A short job being done right now: how it looks, what is in the hand and where the character looks. */
+  step?:{pose:Gesture;prop?:Prop;face?:Point};
+  /** What is carried between two steps of a job. */
+  holding?:Prop;
+  /** Buttons that stand over things in the world. */
+  hotspots?:Map<string,{element:HTMLElement;zone:Zone;x?:number;z?:number;y:number;guide?:boolean}>;
+  /** E was pressed: true when a button in the world answered it. */
+  onAct?:()=>boolean;
+  /** The player steered by hand or pointed somewhere else. */
+  onManual?:()=>void;
+  /** Forgets a place the character was walking to in order to use it. */
+  dropErrand?:()=>void;
+  /** The element shown above a place; without x and z it follows the character. */
+  anchor?:{element:HTMLElement;zone:Zone;x?:number;z?:number;y:number;follow?:boolean};
   /** The seat of an open lesson. */
   lesson?:Point;
   /** A life action is being answered: the character waits, because the answer may change the walking speed. */

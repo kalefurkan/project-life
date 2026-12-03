@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
 import {activitySpots, buildings, doors, fountain, patrols, portals, spawn} from '@life/world-system';
-import {brand,campuses,rules,strideSpeed,topColor} from '@life/game-config';
+import {campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
 import {person,residents,type Pose} from './art/character';
 import {district} from './art/district';
@@ -168,13 +168,14 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       else {const k=1-Math.exp(-dt*9);view.x+=(remote.x-view.x)*k;view.z+=(remote.z-view.z)*k;}
       const step=Math.hypot(view.x-before.x,view.z-before.z);
       if(step>.003) view.model.group.rotation.y=Math.atan2(view.x-before.x,view.z-before.z);
+      const [gesture,prop]=remote.gesture?.split(':')??[];
       const lesson=remote.activity==='lesson'&&remote.zone in campuses;
       const doing=remote.activity&&remote.activity!=='lesson'?restPoses[remote.activity]:undefined;
       if(doing&&step<.003) {view.model.group.position.set(doing.x,doing.y,doing.z);view.model.group.rotation.y=doing.ry;}
       else if(lesson&&step<.003) {view.model.group.position.set(view.x,.02,view.z);view.model.group.rotation.y=Math.PI;}
       else view.model.group.position.set(view.x,floorOf(remote.zone),view.z);
       view.model.group.visible=remote.zone===zone;
-      view.model.animate(time+view.x,{speed:jump||dt<=0?0:step/dt,pose:doing?remote.activity as Pose:lesson?'rest':'none'});
+      view.model.animate(time+view.x,{speed:jump||dt<=0?0:step/dt,pose:doing?remote.activity as Pose:lesson?'rest':gesture?gesture as Gesture:'none',prop:prop as Prop|undefined});
       if(view.model.group.visible) here++;
     }
     return here;
@@ -234,7 +235,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(e.target instanceof HTMLElement && e.target.closest('input, dialog')) return;
     if(e.code in directions) e.preventDefault();
     keys.add(e.code);
-    if(e.code==='KeyE'&&!e.repeat) controls.interact=true;
+    if(e.code==='KeyE'&&!e.repeat&&!controls.onAct?.()) controls.interact=true;
     if(e.code==='KeyR'&&!e.repeat) controls.rotate=true;
   }
   const keyup=(e:KeyboardEvent)=>keys.delete(e.code);
@@ -269,6 +270,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const rect=canvas.getBoundingClientRect(), hit=new T.Vector3();
     ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/width*2-1,1-(e.clientY-rect.top)/height*2),camera);
     if(!ray.ray.intersectPlane(ground,hit)) return;
+    controls.onManual?.();
     route=findPath(zone,position,hit);
     marker.visible=route.length>0;
     marker.position.set(hit.x,.115,hit.z);
@@ -316,6 +318,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   }
   controls.pose=()=>({zone,position:{...position}});
   let last=performance.now(), report=last, frames=0, frame=0, elapsed=0;
+  let lastStep=controls.step;
   let accumulator=0, walking=0, slow=0;
   const started=last;
   const twoDigits=(value:number)=>String(value).padStart(2,'0');
@@ -391,6 +394,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const vector=directions[key]; if(vector){input.x+=vector.x;input.z+=vector.z;}
     }
     const manual=Boolean(input.x||input.z);
+    if(manual) controls.onManual?.();
     if(manual){route=[];marker.visible=false;}
     const riding=zone==='district'&&Boolean(controls.riding);
     const carrying=Boolean(controls.carrying);
@@ -420,6 +424,9 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         avatar.group.rotation.y+=riding?Math.atan2(Math.sin(delta),Math.cos(delta))*.3:delta;
       }
     }
+    const step=controls.step;
+    if(step&&step!==lastStep) {route=[];marker.visible=false;}
+    lastStep=step;
     walking+=((dt>0?traveled/dt:0)-walking)*Math.min(1,dt*14);
     const still=walking<.25&&!route.length, spot=controls.activity&&activitySpots[controls.activity];
     const doing=controls.activity&&spot&&spot.zone===zone&&distance(spot,position)<=spot.reach+.4&&still?controls.activity:undefined;
@@ -427,10 +434,11 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(seated) {avatar.group.position.set(controls.lesson!.x,.02,controls.lesson!.z);avatar.group.rotation.y=Math.PI;}
     else if(doing) {const at=restPoses[doing];avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
     else avatar.group.position.set(position.x,floorOf(zone),position.z);
-    crate.visible=carrying;
+    if(step?.face&&still) {const turn=Math.atan2(step.face.x-position.x,step.face.z-position.z)-avatar.group.rotation.y;avatar.group.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9);}
+    crate.visible=carrying&&step?.pose!=='pick';
     bike.group.visible=riding;
     bike.roll(traveled);
-    avatar.animate(elapsed,{speed:walking,riding,carrying,pose:seated?'rest':doing??(controls.busy&&still?'work':'none')});
+    avatar.animate(elapsed,{speed:walking,riding,carrying,pose:seated?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
     if(outdoor.visible) {
       for(const npc of npcs) npc.tick(dt,elapsed);
       cars.tick(dt,[position,...npcs.map(npc=>npc.model.group.position),...[...views.values()].filter(view=>view.zone==='district')]);
@@ -441,13 +449,38 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     }
     splash(doing);
     const others=syncRemotes(dt,elapsed);
-    desiredFocus.copy(followed(zone,position));
+    // Something that takes time is watched from close to the middle of the screen.
+    if(controls.anchor?.follow&&controls.anchor.zone===zone) desiredFocus.set(position.x,0,position.z);
+    else desiredFocus.copy(followed(zone,position));
     focus.lerp(desiredFocus,1-Math.exp(-dt*4));
     camera.position.set(focus.x+Math.sin(angle)*48,42.7,focus.z+Math.cos(angle)*48);
     camera.lookAt(focus);
     if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
     // Draw the tag above rooftops when the character passes behind a building.
     placeLabel(badge,avatar.group,riding?2.55:doing==='sleep'?.75:doing==='sport'?2.75:2.1);
+    const anchor=controls.anchor;
+    if(anchor) {
+      anchor.element.hidden=anchor.zone!==zone;
+      projection.set(anchor.x??position.x,anchor.y,anchor.z??position.z).project(camera);
+      const px=T.MathUtils.clamp((projection.x+1)*width/2,98,width-98), py=T.MathUtils.clamp((1-projection.y)*height/2,200,height-90);
+      anchor.element.style.transform=`translate(${px}px,${py}px) translate(-50%, -100%)`;
+    }
+    const boxes:[number,number,number,number][]=[];
+    for(const spot of controls.hotspots?.values()??[]) {
+      projection.set(spot.x??position.x,spot.y,spot.z??position.z).project(camera);
+      let px=(projection.x+1)*width/2, py=(1-projection.y)*height/2;
+      const outside=px<10||px>width-10||py<70||py>height-70;
+      spot.element.hidden=spot.zone!==zone||outside&&!spot.guide&&zone==='district';
+      if(spot.element.hidden) continue;
+      const half=spot.element.offsetWidth/2+6, tall=spot.element.offsetHeight;
+      py=T.MathUtils.clamp(py,tall+(width<600?162:84),height-(width<600?150:96));
+      // The camera buttons keep the right edge.
+      const edge=py-tall<300&&py>80?58:0;px=T.MathUtils.clamp(px,half,width-half-edge);
+      // Buttons that would cover one another move up.
+      for(const [x,y,w,h] of boxes) if(Math.abs(px-x)<half+w&&py>y-h&&py-tall<y) py=Math.max(tall+60,y-h-4);
+      boxes.push([px,py,half,tall]);
+      spot.element.style.transform=`translate(${Math.round(px)}px,${Math.round(py)}px) translate(-50%, -100%)`;
+    }
     camera.getWorldDirection(viewDirection).negate();
     for(const {label,model} of npcs) {
       label.hidden=!outdoor.visible||!visible(model.group);

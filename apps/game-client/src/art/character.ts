@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type {Gesture,Prop} from '@life/game-config';
 import type {ActivityKind} from '@life/shared';
 import {hairs,irises,skins} from './look';
 
@@ -310,8 +311,8 @@ function build(look:Record<string,string>,outfit:Outfit,age=16) {
 }
 
 const cache=new Map<string,{geometry:T.BufferGeometry;material:T.MeshStandardMaterial;used:number}>();
-export type Pose='none'|ActivityKind|'work'|'talk'|'wave'|'phone';
-export type Motion={speed?:number;riding?:boolean;carrying?:boolean;pose?:Pose;blink?:boolean};
+export type Pose='none'|ActivityKind|Gesture|'work'|'talk'|'wave';
+export type Motion={speed?:number;riding?:boolean;carrying?:boolean;pose?:Pose;prop?:Prop;blink?:boolean};
 
 export function person(top:number,npc=false,look:Record<string,string>={},extra:Omit<Outfit,'top'>&{age?:number}={}) {
   const {age,...clothes}=extra, outfit={top,...clothes};
@@ -342,6 +343,11 @@ export function person(top:number,npc=false,look:Record<string,string>={},extra:
   const lidMaterial=new T.MeshStandardMaterial({color:shade(skins[look.skin]??skins.Buğday,.86),roughness:.78,envMapIntensity:.4});
   const lids=[-1,1].map(s=>{const lid=new T.Mesh(lidShape,lidMaterial);lid.scale.set(.035,.023,.01);lid.position.set(s*.058,HY+.014-joints.head[1],.146);lid.rotation.y=s*.2;lid.visible=false;bone.head.add(lid);return lid;});
   const blanket=new T.Mesh(blanketShape,blanketMaterial);blanket.scale.set(1.2,1.02,.72);blanket.rotation.x=Math.PI/2;blanket.position.set(0,.16,.43);blanket.visible=false;blanket.castShadow=true;group.add(blanket);
+  const held:Partial<Record<Prop,T.Group>>={};
+  const hold=(prop?:Prop)=>{
+    if(prop&&!held[prop]) {const item=held[prop]=heldItem(prop);(prop==='box'?bone.chest:bone.handR).add(item);}
+    for(const name in held) held[name as Prop]!.visible=name===prop;
+  };
   const hipsY=joints.hips[1];
   // Every frame eases toward the target angles, so changes between poses never jump.
   const now:Partial<Record<Bone,[number,number,number]>>={};
@@ -355,12 +361,13 @@ export function person(top:number,npc=false,look:Record<string,string>={},extra:
     }
   };
   return {group,mesh,dispose(){
-    group.removeFromParent();lidMaterial.dispose();mesh.skeleton.dispose();helmet.geometry.dispose();visor.geometry.dispose();
+    group.removeFromParent();for(const name in held) held[name as Prop]!.traverse(node=>{if(node instanceof T.Mesh){node.geometry.dispose();(node.material as T.Material).dispose();}});lidMaterial.dispose();mesh.skeleton.dispose();helmet.geometry.dispose();visor.geometry.dispose();
     if(--entry.used<=0) {entry.geometry.dispose();entry.material.map?.dispose();entry.material.dispose();cache.delete(key);}
   },
   animate(time:number,motion:Motion={}) {
     const {speed=0,riding=false,carrying=false,pose='none'}=motion, dt=Math.min(.1,Math.max(0,time-last));last=time;
     helmet.visible=visor.visible=riding;
+    hold(riding?undefined:motion.prop);
     blanket.visible=pose==='sleep';
     for(const lid of lids) lid.visible=pose==='sleep'||motion.blink!==false&&time%3.7<.12;
     const moving=speed>.3&&!riding, run=T.MathUtils.clamp((speed-5)/3,0,1);
@@ -383,7 +390,7 @@ export function person(top:number,npc=false,look:Record<string,string>={},extra:
         goal[`arm${L}`]=[swing*amp*.9,0,q*(.06+sway)+breath*.006*q];goal[`fore${L}`]=[-(.18+run*.95*gait+Math.max(0,-swing)*.25),0,0];
       }
       up=Math.abs(s)*(.025+run*.03)-.012*gait;
-      if(carrying||pose==='work') for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-.62,0,-q*.04];goal[`fore${L}`]=[-.95+(pose==='work'?Math.sin(time*5+q)*.2:0),0,-q*.12];}
+      if(carrying||motion.prop==='box'||pose==='work') for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-.62,0,-q*.04];goal[`fore${L}`]=[-.95+(pose==='work'?Math.sin(time*5+q)*.2:0),0,-q*.12];}
     } else if(pose==='sleep') {
       // On the back, arms resting, slow breathing.
       root=[-Math.PI/2,0,0];goal.chest=[breath*.03,0,0];goal.head=[.12,Math.sin(time*.2)*.25,0];
@@ -406,6 +413,17 @@ export function person(top:number,npc=false,look:Record<string,string>={},extra:
       goal.armL=[-.3-Math.sin(t+1)*.16,0,.16];goal.foreL=[-1.05+Math.sin(t*1.1+2)*.3,0,-.3];
     } else if(pose==='wave') {goal.armR=[-2.6,0,-.35];goal.foreR=[-.45,0,Math.sin(time*9)*.5];goal.head=[0,0,.06];}
     else if(pose==='phone') {goal.head=[.42,0,0];goal.armR=[-.62,0,.05];goal.foreR=[-1.45,0,.25];goal.armL=[-.15,0,.08];goal.foreL=[-.25,0,0];}
+    else if(pose==='drink'||pose==='eat') {
+      // The hand comes up to the mouth; a drink stays there, food goes down again between bites.
+      const up2=pose==='drink'?T.MathUtils.smoothstep(Math.sin(time*2.2),-.9,-.2):T.MathUtils.smoothstep(Math.sin(time*4),-.3,.5);
+      goal.armR=[-.35-up2*.75,0,.1+up2*.3];goal.foreR=[-1.25-up2*1.05,0,.25+up2*.35];goal.head=[pose==='drink'?-.28*up2:Math.sin(time*11)*.04,0,0];
+      goal.armL=[-.1,0,.1];goal.foreL=[-.25,0,0];
+    } else if(pose==='stock') {const r=Math.sin(time*4.5);for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-1.35-r*.3*q,0,-q*.06];goal[`fore${L}`]=[-.45+r*.2*q,0,0];}goal.spine=[.08,0,0];}
+    else if(pose==='cut') {goal.armR=[-1.25+Math.sin(time*3)*.1,0,.1];goal.foreR=[-.55+Math.sin(time*14)*.14,0,.15];goal.armL=[-1.15,0,-.12];goal.foreL=[-.6+Math.sin(time*2)*.15,0,-.1];goal.head=[.22,Math.sin(time*1.3)*.15,0];goal.spine=[.06,0,0];}
+    else if(pose==='type') {for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-.5,0,-q*.04];goal[`fore${L}`]=[-.95+Math.sin(time*13+q*1.6)*.1,0,-q*.14];}goal.head=[.25,0,0];goal.spine=[.12,0,0];}
+    else if(pose==='pick') {const d=T.MathUtils.smoothstep(Math.sin(time*3.2-1.4),-1,.6);up=-.3*d;goal.spine=[.75*d,0,0];goal.head=[-.25*d,0,0];for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`leg${L}`]=[-.9*d,0,q*.1];goal[`shin${L}`]=[1.35*d,0,0];goal[`foot${L}`]=[-.45*d,0,0];goal[`arm${L}`]=[-.75*d,0,-q*.04];goal[`fore${L}`]=[-.4,0,0];}}
+    else if(pose==='hand') {const r=T.MathUtils.smoothstep(Math.sin(time*3),-.6,.6);for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-.5-r*.75,0,-q*.06];goal[`fore${L}`]=[-.9+r*.7,0,0];}goal.spine=[.1*r,0,0];goal.head=[.05,0,0];}
+    else if(pose==='read') {goal.head=[.38,Math.sin(time*.9)*.1,0];for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-.55,0,-q*.05];goal[`fore${L}`]=[-1.25,0,-q*.2];}}
     set(goal,k);
     lift+=(up-lift)*k;
     bone.hips.position.y=hipsY+lift;
@@ -413,6 +431,20 @@ export function person(top:number,npc=false,look:Record<string,string>={},extra:
     // Lying down turns the whole body around the middle of the back.
     bone.root.position.set(0,root[0]?.12:0,root[0]?.92:0);
   }};
+}
+function heldItem(prop:Prop) {
+  const group=new T.Group(), add=(geometry:T.BufferGeometry,color:number,x=0,y=0,z=0)=>{const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.5}));mesh.position.set(x,y,z);mesh.castShadow=true;group.add(mesh);return mesh;};
+  if(prop==='box') {add(new T.BoxGeometry(.42,.3,.32),0xb98a56);add(new T.BoxGeometry(.43,.05,.1),0xe6d3a8);group.position.set(0,-.12,.38);return group;}
+  if(prop==='water') {add(new T.CylinderGeometry(.038,.038,.17,12),0x6fc3e8);add(new T.CylinderGeometry(.02,.03,.05,10),0x2f7fb0,0,.1);}
+  if(prop==='apple') {add(new T.SphereGeometry(.055,14,10),0xd8443a);add(new T.CylinderGeometry(.006,.006,.04,6),0x5a4332,0,.06);}
+  if(prop==='sandwich') {add(new T.BoxGeometry(.15,.035,.1),0xe2b26b,0,.035);add(new T.BoxGeometry(.16,.02,.11),0x6fa544);add(new T.BoxGeometry(.15,.035,.1),0xe2b26b,0,-.03);}
+  if(prop==='paper') {add(new T.BoxGeometry(.24,.005,.32),0xfafaf5);for(let i=0;i<4;i++) add(new T.BoxGeometry(.17,.002,.012),0x8593a0,0,.004,-.1+i*.06);}
+  if(prop==='comb') add(new T.BoxGeometry(.03,.02,.2),0x2a2f33);
+  if(prop==='scissors') for(const s of [-1,1]) add(new T.BoxGeometry(.014,.01,.2),0xc5ccd0).rotation.y=s*.2;
+  if(prop==='clipper') {add(new T.BoxGeometry(.05,.045,.15),0x24525c);add(new T.BoxGeometry(.055,.02,.03),0xc5ccd0,0,0,.085);}
+  if(prop==='phone') add(new T.BoxGeometry(.075,.012,.15),0x20282e);
+  group.position.set(0,-.1,.04);
+  return group;
 }
 const helmetMaterial=new T.MeshStandardMaterial({color:0xd9833f,roughness:.3});
 const lidShape=new T.SphereGeometry(1,12,8), blanketShape=new T.CapsuleGeometry(.36,.75,6,18);

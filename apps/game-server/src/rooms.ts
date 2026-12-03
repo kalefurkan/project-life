@@ -2,7 +2,7 @@ import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseu
 import {WebSocketTransport} from '@colyseus/ws-transport';
 import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
 import {initPhysics} from '@life/game-engine';
-import {cityChatRules,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
+import {gestures,props,cityChatRules,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
 import type {CityChatMessage,PortalName,Zone} from '@life/shared';
 import {distance,portals} from '@life/world-system';
 import type {Pool} from 'pg';
@@ -17,7 +17,7 @@ import {consumeTicket,type Ticket} from './tickets.ts';
 import {transaction} from './transaction.ts';
 
 export const Player=schema({
-  id:t.string(),name:t.string(),outfit:t.string(),appearance:t.string(),activity:t.string(),zone:t.string(),x:t.number(),z:t.number(),
+  id:t.string(),name:t.string(),outfit:t.string(),appearance:t.string(),activity:t.string(),gesture:t.string(),zone:t.string(),x:t.number(),z:t.number(),
 },'Player');
 export type Player=SchemaType<typeof Player>;
 // `.view()`: a character reaches a client only when the room adds it to that client's StateView.
@@ -98,6 +98,14 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.setPatchRate(100);
       this.onMessage('chat',(client:Seat,message:unknown)=>this.#chat(client,message));
       this.onMessage('input',(client:Seat,message:unknown)=>this.#input(client,message));
+      this.onMessage('gesture',(client:Seat,message:unknown)=>{
+        // Only shown to others; nothing is earned by it.
+        const player=this.state.players.get(client.auth?.characterId??'');
+        if(!player||this.#pilots.get(player.id)?.client!==client||typeof message!=='string') return;
+        const [pose,prop='']=message.split(':');
+        if(!message) player.gesture='';
+        else if((gestures as readonly string[]).includes(pose)&&(!prop||(props as readonly string[]).includes(prop))) player.gesture=prop?`${pose}:${prop}`:pose;
+      });
       this.onMessage('portal',(client:Seat,message:unknown)=>this.#portal(client,message));
       this.clock.setInterval(()=>void this.#persist(),movementRules.persistSeconds*1000);
       this.clock.setInterval(()=>void passTime(db,[...this.#pilots.keys()]).catch(error=>console.error('Needs over time failed:',error)),needRules.time.everySeconds*1000);
@@ -132,7 +140,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const mover=new Mover(position.zone,position,Date.now());
       const player=new Player();
       player.id=id;player.name=ticket.name;player.outfit=ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});
-      player.activity=doing;player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
+      player.activity=doing;player.gesture='';player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
       this.state.players.set(id,player);
       client.view=new StateView();
       client.view.add(player);

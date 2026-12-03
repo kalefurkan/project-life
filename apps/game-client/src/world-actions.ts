@@ -1,0 +1,180 @@
+import {barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
+import type {ActivityKind,CharacterProfile,EducationState,LifeState,Point,Zone} from '@life/shared';
+import {activitySpots,constructionPoints,courierArrivalRadius,distance,portals} from '@life/world-system';
+import type {Hotspot,Option} from './hotspots';
+import {eating,formatBalance,itemName,type JobView,type Perform,type Step,type useLife} from './life';
+import type {useCompany} from './company';
+
+type Place={at:Point;stand:Point};
+export const shelfPlaces:Record<(typeof marketShelves)[number]['id'],Place>={
+  drinks:{at:{x:1.75,z:-4.1},stand:{x:1.75,z:-3.4}},
+  produce:{at:{x:-5.1,z:.6},stand:{x:-4.7,z:1.95}},
+  'ready-meals':{at:{x:0,z:-.6},stand:{x:0,z:.3}},
+};
+const checkout:Place={at:{x:4,z:3},stand:{x:2.4,z:3}};
+const chair:Place={at:{x:-2.35,z:-1.25},stand:{x:-1.2,z:-1.25}};
+const officeDesk:Place={at:{x:0,z:-1.4},stand:{x:0,z:-.35}};
+export const companyDesk:Place={at:{x:3,z:-1.4},stand:{x:3,z:-.35}};
+const cabinets:Place[]=[-3,0,3].map(x=>({at:{x,z:1.5},stand:{x,z:2.4}}));
+const teacher:Place={at:{x:0,z:-3.5},stand:{x:0,z:-2.6}};
+const study:Place={at:{x:.35,z:-3},stand:{x:.35,z:-2.2}};
+const kitchen:Place={at:{x:-3.05,z:1.2},stand:{x:-2.15,z:1.2}};
+
+const doorNames:Partial<Record<Zone,string>>={market:'Markete gir',barber:'Berbere gir',ihlamur:'Ihlamur’a git',lodging:'Konaklamaya gir',office:'Ofise gir'};
+const nearDistrict=4.5;
+
+export type World={
+  zone:Zone;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;
+  seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
+  open:(panel:JobView|'skills'|'education')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
+};
+
+/** Everything that can be used where the character is now. */
+export function hotspotsFor(w:World):Hotspot[] {
+  const {zone,position,life,perform}=w, state=life.state, list:Hotspot[]=[];
+  const near=(point:Point,range=nearDistrict)=>zone!=='district'||distance(position,point)<=range;
+  const blocked=life.busy||Boolean(life.pending);
+  const step=(label:string,seconds:number,pose:Gesture,place:Place|undefined,run:()=>Promise<string>,done:Step['done'],prop?:Prop)=>()=>
+    perform({label,seconds,pose,prop,at:place?.at,face:place?.at,run,done});
+  const info=(view:JobView,label:string):Option=>({id:'info',label,run:()=>w.open(view)});
+
+  // Doors.
+  if(zone==='district') for(const name of Object.keys(portals) as (keyof typeof portals)[]) {
+    const stand=portals[name].outside;
+    if(near(stand)) list.push({id:'door-'+name,at:stand,stand,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[name]??`${campuses[name as CampusId].name}: içeri gir`,run:w.enter}]});
+  } else list.push({id:'door',at:portals[zone].inside,stand:portals[zone].inside,reach:1.5,y:1.6,options:[{id:'go',label:zone==='ihlamur'?'Çınar’a git':'Dışarı çık',run:w.enter}]});
+
+  if(!w.character) {
+    if(zone==='market') list.push({id:'guest',...checkout,options:[{id:'go',label:'Alışveriş için hesap aç',run:w.account}]});
+    if(zone==='barber') list.push({id:'guest',...chair,options:[{id:'go',label:'Çalışmak için hesap aç',run:w.account}]});
+    if(zone==='office') list.push({id:'guest',...officeDesk,options:[{id:'go',label:'Çalışmak için hesap aç',run:w.account}]});
+    return list;
+  }
+  if(!state) return list;
+  if(life.pending&&life.error&&!life.busy) list.push({id:'retry',y:3.2,options:[{id:'go',label:'İşlemi yeniden dene',run:()=>void life.retry().then(w.note)}]});
+
+  for(const kind of Object.keys(activitySpots) as ActivityKind[]) {
+    const spot=activitySpots[kind];
+    if(spot.zone===zone&&near(spot)) list.push({id:'need-'+kind,at:spot,stand:spot,reach:spot.reach,y:2.4,options:[{id:'go',label:needActivities[kind].name,disabled:blocked,run:()=>void life.activity({kind:'start',activity:kind}).then(w.note)}]});
+  }
+  const lastPay=(receipt:{payMinor:number;xp:number}|null|undefined,label:string)=>receipt?`${label} · ₺ ${formatBalance(receipt.payMinor)} · +${receipt.xp} XP`:label;
+
+  if(zone==='market') {
+    const shift=state.marketShift, next=shift?.stock[shift.placed];
+    for(const shelf of marketShelves) {
+      const place=shelfPlaces[shelf.id], product=marketProducts.find(item=>item.sku===shelf.sku)!;
+      if(!shift) list.push({id:'shelf-'+shelf.id,...place,options:[{id:'buy',label:`${product.name} · ₺ ${formatBalance(product.priceMinor)}`,aria:`${product.name} satın al`,disabled:blocked,
+        run:step(`${product.name} alınıyor`,stepSeconds.buy,'hand',place,()=>life.act({kind:'buy',sku:product.sku}),`${product.name} çantana eklendi · −₺ ${formatBalance(product.priceMinor)}`,product.sku as Prop)}]});
+      else if(next&&shift.task==='shelf_stock') list.push({id:'shelf-'+shelf.id,...place,options:[{id:'stock',label:shelf.name,disabled:blocked,
+        run:step(`${itemName(next)} yerleştiriliyor`,stepSeconds.stock,'stock',place,()=>life.act({kind:'place_stock',shiftId:shift.id,sku:next as 'water',shelf:shelf.id}),`${itemName(next)} rafa yerleşti`,next as Prop)}]});
+      else if(next===shelf.sku&&shift.task==='price_check') list.push({id:'shelf-'+shelf.id,...place,title:`${itemName(next)} etiketi`,options:[
+        ...shift.priceChoices.map(price=>({id:'price-'+price,label:`₺ ${formatBalance(price)}`,disabled:blocked,
+          run:step('Etiket kontrol ediliyor',stepSeconds.price,'read',place,()=>life.act({kind:'check_price',shiftId:shift.id,sku:next as 'water',priceMinor:price}),'Etiket doğru','paper')})),
+        info('work','Katalog')]});
+    }
+    if(next) list.push({id:'holding',y:3.1,title:shift!.task==='shelf_stock'?`Elindeki ürün: ${itemName(next)}`:`Sıradaki etiket: ${itemName(next)}`,options:[]});
+    const locked=state.marketXp<marketTasks.price_check.minXp||state.taskLevels.trade<taskSkill.price_check.level;
+    list.push({id:'checkout',...checkout,title:'Kasa',options:[
+      ...(shift||state.courierDelivery?[]:[
+        {id:'stock',label:marketTasks.shelf_stock.name,disabled:blocked,run:step('Koli alınıyor',stepSeconds.pick,'pick',checkout,()=>life.act({kind:'start_work'}),'Koliyi doğru raflara yerleştir','box')},
+        {id:'price',label:marketTasks.price_check.name,disabled:blocked||locked,run:step('Katalog alınıyor',stepSeconds.greet,'hand',checkout,()=>life.act({kind:'start_work',task:'price_check'}),'Raflardaki etiketleri kontrol et','paper')},
+        {id:'parcel',label:'Paketi al',disabled:blocked,run:step('Paket alınıyor',stepSeconds.parcel,'pick',checkout,()=>life.act({kind:'accept_delivery'}),'Paket sende. Dışarı çıkıp adrese götür','box')},
+        info('courier','Kurye bilgisi')]),
+      info('work','Market kariyeri')]});
+  }
+
+  if(zone==='barber') {
+    const service=state.barberService, style=barberStyles.find(entry=>entry.id===service?.styleId);
+    const tool=barberTools.find(entry=>entry.id===service?.steps[service.completedSteps]);
+    const options:Option[]=!service?[{id:'greet',label:'Müşteriyi karşıla',disabled:blocked,run:step('Müşteri karşılanıyor',stepSeconds.greet,'talk',chair,()=>life.act({kind:'accept_haircut'}),'Müşteri koltukta')},info('barber','Berber bilgisi')]
+      :!service.styleSelected?barberStyles.map(entry=>({id:entry.id,label:entry.name,disabled:blocked,run:step('Model seçiliyor',stepSeconds.greet,'read',chair,()=>life.act({kind:'choose_haircut',serviceId:service.id,choice:entry.id}),`${entry.name} seçildi`)}))
+      :tool?barberTools.map(entry=>({id:entry.id,label:entry.name,disabled:blocked,run:step(`${entry.name} kullanılıyor`,stepSeconds.cut,'cut',chair,()=>life.act({kind:'cut_hair',serviceId:service.id,choice:entry.id}),'Bu aşama tamam',entry.id)})):[];
+    list.push({id:'chair',...chair,title:!service?'Müşteri koltuğu':!service.styleSelected?`${style?.customer} · NPC: “${style?.brief}”`:tool?.instruction??'Kesim tamam',options});
+  }
+
+  if(zone==='office') {
+    const shift=state.officeShift, document=officeDocuments.find(item=>item.id===shift?.documents[shift.completed]);
+    if(!shift) list.push({id:'desk',...officeDesk,title:'Çalışma masası',options:[
+      ...(Object.keys(officeTasks) as (keyof typeof officeTasks)[]).map(id=>{
+        const task=officeTasks[id], locked='minXp' in task&&(state.officeXp<task.minXp||state.taskLevels.computer<taskSkill.file_records.level);
+        return {id,label:task.name,disabled:blocked||locked,run:step('Belgeler hazırlanıyor',stepSeconds.greet,'type',officeDesk,()=>life.act({kind:'start_office',task:id}),'Belgeleri doğru dolaplara yerleştir')};
+      }),info('office','Ofis bilgisi')]});
+    else {
+      const used=new Set<string>([...Object.values(officeTasks[shift.task].folders),'administration']);
+      const folders=[...new Map(officeDocuments.filter(item=>used.has(item.folder)).map(item=>[item.folder,item.folderName])).entries()];
+      if(document) {
+        folders.forEach(([folder,name],index)=>{const place=cabinets[index];list.push({id:'cabinet-'+index,...place,options:[{id:folder,label:name,disabled:blocked,
+          run:step(`${document.name} dosyalanıyor`,stepSeconds.document,'stock',place,()=>life.act({kind:'process_document',shiftId:shift.id,document:document.id,folder:folder as 'finance'}),`${document.name} dosyalandı`,'paper')}]});});
+        list.push({id:'holding',y:3.1,title:`Elindeki belge: ${document.name}`,options:[]});
+      }
+    }
+    const work=w.company.state;
+    if(work?.employment&&!shift) {
+      const open=work.shift, task=open&&companyShiftRules.tasks[open.completedSteps];
+      const wait=open?Math.max(0,(Date.parse(open.readyAt)-Date.now())/1000):0;
+      list.push({id:'company',...companyDesk,title:task?task.name:'Şirket masası',options:task
+        ?Object.entries(companyShiftRules.folders).map(([choice,name])=>({id:choice,label:name,disabled:w.company.busy,
+          run:step('Kayıt hazırlanıyor',Math.max(stepSeconds.company,wait+.3),'type',companyDesk,()=>w.company.act({kind:'work_shift',shiftId:open!.id,step:open!.completedSteps,choice}),'Kayıt gönderildi')}))
+        :[{id:'start',label:work.canStartShift?'Şirket vardiyasına başla':'Yeni vardiya sonraki oyun gününde',disabled:w.company.busy||!work.canStartShift,
+          run:step('Bilgisayar açılıyor',stepSeconds.companyStart,'type',companyDesk,()=>w.company.act({kind:'start_shift'}),'Kayıtları doğru klasöre gönder')}]});
+    }
+  }
+
+  if(zone==='lodging') {
+    list.push({id:'study',...study,options:[{id:'go',label:'Ders çalış',run:()=>w.open('skills')}]});
+    const food=marketProducts.filter(product=>state.inventory.some(item=>item.sku===product.sku));
+    list.push({id:'kitchen',...kitchen,title:food.length?'Mutfak':'Mutfak: çantanda yiyecek yok',options:food.map(product=>({id:product.sku,label:product.sku==='water'?'Su iç':`${product.name} ye`,disabled:blocked,
+      run:()=>perform({...eating(product.sku,life),face:kitchen.at})}))});
+  }
+
+  if(zone in campuses) {
+    const study=w.education, id=study&&!study.exam&&!study.lesson?Object.keys(study.courses).find(key=>{
+      const mine=study.courses[key];
+      return mine?.enrolled&&institutions[courses[key].institution].campus===zone&&!study.documents.some(item=>item.id===key)&&(mine.lessons<courses[key].lessons||mine.failed)&&mine.today<courses[key].perDay;
+    }):undefined;
+    if(id) list.push({id:'seat',at:w.seat,stand:w.seat,reach:.5,y:1.8,title:courses[id].name,options:[{id:'go',label:`Derse gir · ${educationRules.lessonSeconds} sn`,run:()=>w.startLesson(id)}]});
+    list.push({id:'teacher',...teacher,options:[{id:'go',label:'Eğitimler',run:()=>w.open('education')}]});
+  }
+
+  if(zone==='district') {
+    const job=state.constructionJob, {depot,staging,reach}=constructionPoints;
+    if(job) {
+      const carrying=Boolean(job.carryReadyAt), material=constructionMaterials.find(item=>item.id===job.materials[job.placed]), spot=carrying?staging:depot;
+      const wait=carrying?Math.max(0,(Date.parse(job.carryReadyAt!)-Date.now())/1000):0, place={at:spot,stand:spot};
+      if(material) list.push({id:carrying?'staging':'depot',...place,reach,guide:true,title:material.name,options:[carrying
+        ?{id:'place',label:'Malzemeyi yerleştir',disabled:blocked,run:step(`${material.name} yerleştiriliyor`,Math.max(stepSeconds.place,wait+.3),'pick',place,()=>life.act({kind:'place_material',jobId:job.id,material:material.id}),
+          ()=>life.latest()?.constructionJob?`${material.name} yerleşti`:lastPay(life.latest()?.constructionReceipt,'Şantiye işi tamamlandı'))}
+        :{id:'pick',label:'Malzemeyi al',disabled:blocked,run:step(`${material.name} alınıyor`,stepSeconds.pick,'pick',place,()=>life.act({kind:'pick_material',jobId:job.id,material:material.id}),'Yerleştirme alanına götür')}]});
+    } else if(near(depot)) list.push({id:'site',at:depot,stand:depot,reach,title:'Şantiye',options:[
+      {id:'start',label:'Şantiye işine başla',disabled:blocked,run:step('İş alınıyor',stepSeconds.greet,'talk',undefined,()=>life.act({kind:'start_construction'}),'İlk malzemeyi depodan al')},info('construction','Şantiye bilgisi')]});
+    const delivery=state.courierDelivery;
+    if(delivery&&w.target) {
+      const place={at:w.target,stand:w.target}, wait=Math.max(0,(Date.parse(delivery.readyAt)-Date.now())/1000);
+      const arrived=distance(position,w.target)<=courierArrivalRadius;
+      list.push({id:'deliver',...place,reach:courierArrivalRadius,guide:true,y:2.4,options:[{id:'go',label:'Paketi teslim et',disabled:blocked,run:()=>{
+        w.bike(false);
+        step('Paket teslim ediliyor',Math.max(stepSeconds.deliver,wait+.3),'hand',undefined,()=>life.act({kind:'finish_delivery',deliveryId:delivery.id,destinationId:delivery.destinationId}),()=>lastPay(life.latest()?.courierReceipt,'Paket teslim edildi'),'box')();
+      }}]});
+      if(!arrived) list.push({id:'bike',y:3.3,options:[{id:'go',label:w.riding?'Motosikletten in':'Motosikletle git',run:()=>w.riding?w.bike(false):w.ride()}]});
+    }
+  }
+  return list;
+}
+
+/** The last part of a job: all steps are done and only the time of the job is left. */
+export function closing(life:ReturnType<typeof useLife>,zone:Zone) {
+  const state=life.state;
+  if(!state||life.pending) return undefined;
+  const pay=(receipt:{payMinor:number;xp:number}|null|undefined,label:string)=>receipt?`${label} tamamlandı · ₺ ${formatBalance(receipt.payMinor)} · +${receipt.xp} XP`:`${label} tamamlandı`;
+  const {marketShift:shift,barberService:service,officeShift:office}=state;
+  if(shift&&shift.placed===shift.stock.length) return {id:shift.id,label:'Raflar kontrol ediliyor',readyAt:shift.readyAt,seconds:marketTasks[shift.task].seconds,here:zone==='market',busy:life.busy,
+    finish:()=>life.act({kind:'finish_work',shiftId:shift.id}),done:()=>pay(life.latest()?.marketHistory[0],marketTasks[shift.task].name)};
+  if(service&&service.completedSteps===service.steps.length) {
+    const name=barberStyles.find(entry=>entry.id===service.styleId)?.name??'Kesim';
+    return {id:service.id,label:'Saç toparlanıyor',readyAt:service.readyAt,seconds:6,here:zone==='barber',busy:life.busy,
+      finish:()=>life.act({kind:'finish_haircut',serviceId:service.id}),done:()=>pay(life.latest()?.barberReceipt,name)};
+  }
+  if(office&&office.completed===office.documents.length) return {id:office.id,label:'Vardiya kapanıyor',readyAt:office.readyAt,seconds:officeTasks[office.task].seconds,here:zone==='office',busy:life.busy,
+    finish:()=>life.act({kind:'finish_office',shiftId:office.id}),done:()=>pay(life.latest()?.officeReceipt,officeTasks[office.task].name)};
+  return undefined;
+}

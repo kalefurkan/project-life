@@ -17,36 +17,25 @@ test('carry three materials between the depot and the construction site',async({
   await page.goto('/');
   await expect(page.getByLabel('250 oyun parası')).toBeVisible();
   const dialog=page.getByRole('dialog');
-  const site=page.getByRole('button',{name:'Şantiye',exact:true});
   await page.getByRole('button',{name:'Haritayı aç'}).click();
   await dialog.getByRole('button',{name:'Şantiyeye yürü'}).click();
-  await site.click({timeout:25000});
-  await dialog.getByRole('button',{name:'Şantiye işine başla'}).click();
+  const site=page.locator('[data-spot=site]'), note=page.locator('.spot-note');
+  await site.getByRole('button',{name:'Şantiye işine başla'}).click({timeout:25000});
   for(const [index,material] of ['Kereste','Tuğla','Çimento'].entries()) {
-    await expect(dialog.getByText(material,{exact:true})).toBeVisible();
-    await dialog.getByRole('button',{name:'Malzemeyi al'}).click();
-    await expect(page.locator('main')).toHaveAttribute('data-carrying','true');
-    await expect(dialog.getByRole('button',{name:'Malzemeyi yerleştir'})).toBeDisabled();
+    await expect(page.locator('[data-spot=depot]').getByText(material)).toBeVisible({timeout:15000});
+    await page.getByRole('button',{name:'Malzemeyi al'}).click();
+    if(index===0) {await page.waitForTimeout(700);await page.screenshot({path:info.outputPath('material-pick.png')});}
+    await expect(page.locator('main')).toHaveAttribute('data-carrying','true',{timeout:25000});
     if(index===0) {
       await page.reload();
       await expect(page.locator('main')).toHaveAttribute('data-carrying','true');
-      await site.click();
-      await expect(dialog.getByText('Kereste',{exact:true})).toBeVisible();
     }
-    await dialog.getByRole('button',{name:'Yerleştirme alanına yürü'}).click();
+    await page.getByRole('button',{name:'Malzemeyi yerleştir'}).click();
     if(index===0) await page.screenshot({path:info.outputPath('material-carry.png')});
-    await site.click();
-    await dialog.getByRole('button',{name:'Malzemeyi yerleştir'}).click({timeout:22000});
-    await expect(page.locator('main')).toHaveAttribute('data-carrying','false');
-    if(index<2) {
-      await expect(dialog.locator('progress')).toHaveAttribute('value',String(index+1));
-      await dialog.getByRole('button',{name:'Depoya yürü'}).click();
-      await site.click();
-      await expect(dialog.getByRole('button',{name:'Malzemeyi al'})).toBeEnabled({timeout:20000});
-    }
+    await expect(page.getByRole('progressbar',{name:`${material} yerleştiriliyor`})).toBeVisible({timeout:25000});
+    await expect(page.locator('main')).toHaveAttribute('data-carrying','false',{timeout:15000});
   }
-  await expect(dialog.getByRole('status')).toContainText('₺ 36 · +18 XP');
-  await expect(dialog.getByLabel('İnşaat deneyimi')).toHaveText('18 XP');
+  await expect(note).toContainText('₺ 36 · +18 XP');
   await expect(page.getByLabel('286 oyun parası')).toBeVisible();  // Client prediction and the server's simulation agreed for the whole flow.
   const net=await page.evaluate(()=>(window as unknown as {__moveNet:{corrections:number;acks:number}}).__moveNet);
   expect(net.acks).toBeGreaterThan(20);

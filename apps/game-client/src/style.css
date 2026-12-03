@@ -303,3 +303,24 @@ summary{cursor:pointer;font-weight:700}
 .exam-question label:has(:checked){outline:2px solid #0f7a66}
 .exam-question input{accent-color:#0f7a66;width:18px;height:18px;flex:none;margin:0}
 .lesson-notes{margin:8px 0;padding-left:20px;display:grid;gap:4px}
+
+/* Buttons and countdowns above places in the world */
+.spot{position:absolute;top:0;left:0;z-index:5}
+.spot[hidden]{display:none}
+.spot-start{background:#0f7a66;color:#fff;border:2px solid #fff;border-radius:99px;padding:11px 22px;font:inherit;font-weight:800;font-size:15px;white-space:nowrap;cursor:pointer;box-shadow:0 6px 18px #1b273350}
+.spot-start:disabled{opacity:.6}
+.hot{position:absolute;top:0;left:0;z-index:4;display:grid;gap:5px;justify-items:center;width:max-content;max-width:210px;pointer-events:none}
+.hot[hidden]{display:none}
+.hot button{pointer-events:auto;min-height:40px;padding:7px 15px;border:2px solid #fff;border-radius:99px;background:#0f7a66;color:#fff;font:inherit;font-weight:800;font-size:14px;line-height:1.2;cursor:pointer;box-shadow:0 5px 14px #1b273350}
+.hot[data-near=false] button{background:#1b2733d9;border-color:#ffffffb0;font-size:13px}
+.hot button:hover{background:#0b5f50}
+.hot button:disabled{background:#6c777d;cursor:default}
+.hot button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.hot-title{background:#fffdf8;color:#1b2733;border-radius:12px;padding:5px 11px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 4px 12px #1b273340}
+.spot-card{width:176px;display:grid;gap:6px;background:#fffdf8;color:#1b2733;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px #1b273350;text-align:center;font-size:13px}
+.spot-bar{display:block;height:10px;border-radius:9px;background:#e6dfd0;overflow:hidden}
+.spot-bar b{display:block;height:100%;background:#0f7a66;border-radius:9px;transition:width .1s linear}
+.spot-card button{border:0;background:none;color:#5d6a74;font:inherit;font-weight:700;min-height:32px;cursor:pointer;text-decoration:underline}
+.spot-note{position:absolute;left:50%;top:120px;transform:translateX(-50%);z-index:6;margin:0;max-width:min(340px,calc(100vw - 32px));background:#1b2733;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;text-align:center;pointer-events:none}
+@media(max-width:600px){.spot-note{top:100px;left:12px;transform:none;max-width:250px;text-align:left}}
+@media(max-width:600px){main[data-doing=true] .status-stack{display:none}}

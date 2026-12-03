@@ -29,7 +29,7 @@ export function Needs({state,onOpen}:{state:LifeState;onOpen:()=>void}) {
 const effectText=(effects:Partial<Record<NeedId,number>>)=>(Object.entries(effects) as [NeedId,number][])
   .map(([need,value])=>`${needs[need]} ${value>0?'+':'−'}${Math.abs(value)}`).join(' · ');
 
-export function NeedsPanel({life,near,zone,onWalk}:{life:ReturnType<typeof useLife>;near?:ActivityKind;zone:Zone;onWalk:(kind:ActivityKind)=>void}) {
+export function NeedsPanel({life,near,zone,onWalk,onStarted}:{life:ReturnType<typeof useLife>;near?:ActivityKind;zone:Zone;onWalk:(kind:ActivityKind)=>void;onStarted:()=>void}) {
   const {state,error,busy}=life;
   const [now,setNow]=useState(Date.now);
   const readyAt=state?.activity?.readyAt;
@@ -48,8 +48,7 @@ export function NeedsPanel({life,near,zone,onWalk}:{life:ReturnType<typeof useLi
     {open&&<section className="shift-task" aria-label="Süren faaliyet">
       <strong>{needActivities[open.kind].name}</strong>
       <div className="company-buttons">
-        <button className="account-primary" disabled={busy||seconds>0||near!==open.kind} onClick={()=>life.activity({kind:'finish',id:open.id})}>
-          {seconds>0?`${seconds} sn`:near!==open.kind?'Yerine dön':'Tamamla'}</button>
+        <small>{seconds>0?`${seconds} sn kaldı, kendiliğinden biter`:near!==open.kind?'Bitirmek için yerine dön':'Tamamlanıyor…'}</small>
         <button className="account-secondary" disabled={busy} onClick={()=>life.activity({kind:'cancel',id:open.id})}>Vazgeç</button>
       </div>
     </section>}
@@ -58,7 +57,7 @@ export function NeedsPanel({life,near,zone,onWalk}:{life:ReturnType<typeof useLi
       const rule=needActivities[kind], here=near===kind;
       return <div className="product-row" key={kind}>
         <div><strong>{rule.name}</strong><small>{rule.place} · {effectText(rule.effects)}</small></div>
-        {here?<button className="account-primary" disabled={busy||Boolean(open)} onClick={()=>life.activity({kind:'start',activity:kind})}>Başla</button>
+        {here?<button className="account-primary" disabled={busy||Boolean(open)} onClick={async()=>{if(!await life.activity({kind:'start',activity:kind})) onStarted();}}>Başla</button>
           :<button className="account-secondary" aria-label={`${rule.place} konumuna yürü`} disabled={zone!==activitySpots[kind].zone&&zone!=='district'} onClick={()=>onWalk(kind)}>Yürü</button>}
       </div>;
     })}

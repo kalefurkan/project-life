@@ -3,8 +3,8 @@ import type {ActivityKind,CityChatChannel,CityChatMessage,Zone} from '@life/shar
 import {submitAccount} from './account';
 import type {RoomLike} from './move-net';
 
-export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; activity?:ActivityKind|'lesson'};
-type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; activity?:ActivityKind|'lesson'|''};
+export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; gesture?:string; activity?:ActivityKind|'lesson'};
+type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; gesture?:string; activity?:ActivityKind|'lesson'|''};
 
 const endpoint=()=>`${location.protocol}//${location.host}/rooms`;
 const retryMs=[1000,2000,4000,8000];
@@ -33,9 +33,9 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
       };
       callbacks.onAdd('players',(entry,key)=>{
         if(key===mine) return;
-        const remote:Remote={id:key,name:entry.name,outfit:entry.outfit,appearance:entry.appearance,activity:entry.activity||undefined,zone:entry.zone,x:entry.x,z:entry.z};
+        const remote:Remote={id:key,name:entry.name,outfit:entry.outfit,appearance:entry.appearance,activity:entry.activity||undefined,gesture:entry.gesture||undefined,zone:entry.zone,x:entry.x,z:entry.z};
         remotes.set(key,remote);
-        callbacks.onChange(entry,()=>{remote.outfit=entry.outfit;remote.activity=entry.activity||undefined;remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
+        callbacks.onChange(entry,()=>{remote.outfit=entry.outfit;remote.activity=entry.activity||undefined;remote.gesture=entry.gesture||undefined;remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
       });
       callbacks.onRemove('players',(_entry,key)=>{remotes.delete(key);});
       hooks.onRoom?.(joined as unknown as RoomLike);
@@ -60,5 +60,5 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,hooks:CityHoo
     if(!room?.connection.isOpen) return false;
     room.send('chat',{channel,phrase});
     return true;
-  },stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();hooks.onRoom?.(undefined);void room?.leave();}};
+  },gesture(text:string) {if(room?.connection.isOpen) room.send('gesture',text);},stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();hooks.onRoom?.(undefined);void room?.leave();}};
 }
