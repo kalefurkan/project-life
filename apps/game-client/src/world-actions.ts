@@ -1,9 +1,10 @@
-import {barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
-import type {ActivityKind,CharacterProfile,EducationState,LifeState,Point,Zone} from '@life/shared';
-import {activitySpots,constructionPoints,courierArrivalRadius,distance,portals} from '@life/world-system';
+import {professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
+import type {ActivityKind,CharacterProfile,EducationState,LifeState,Point,WorkZone,Zone} from '@life/shared';
+import {workplaces,workRooms,activitySpots,constructionPoints,courierArrivalRadius,distance,portals} from '@life/world-system';
 import type {Hotspot,Option} from './hotspots';
 import {eating,formatBalance,itemName,type JobView,type Perform,type Step,type useLife} from './life';
 import type {useCompany} from './company';
+import {stepLook,type useWork} from './work';
 
 type Place={at:Point;stand:Point};
 export const shelfPlaces:Record<(typeof marketShelves)[number]['id'],Place>={
@@ -24,9 +25,9 @@ const doorNames:Partial<Record<Zone,string>>={market:'Markete gir',barber:'Berbe
 const nearDistrict=4.5;
 
 export type World={
-  zone:Zone;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;
+  zone:Zone;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
-  open:(panel:JobView|'skills'|'education')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
+  open:(panel:JobView|'skills'|'education'|'jobs')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
 };
 
 /** Everything that can be used where the character is now. */
@@ -41,8 +42,8 @@ export function hotspotsFor(w:World):Hotspot[] {
   // Doors.
   if(zone==='district') for(const name of Object.keys(portals) as (keyof typeof portals)[]) {
     const stand=portals[name].outside;
-    if(near(stand)) list.push({id:'door-'+name,at:stand,stand,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[name]??`${campuses[name as CampusId].name}: içeri gir`,run:w.enter}]});
-  } else list.push({id:'door',at:portals[zone].inside,stand:portals[zone].inside,reach:1.5,y:1.6,options:[{id:'go',label:zone==='ihlamur'?'Çınar’a git':'Dışarı çık',run:w.enter}]});
+    if(near(stand)) list.push({id:'door-'+name,at:stand,stand,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[name]??(name in campuses?`${campuses[name as CampusId].name}: içeri gir`:(room=>room.shuttle?`${room.name}: servise bin`:`${room.name}: içeri gir`)(workRooms[name as WorkZone])),run:w.enter}]});
+  } else list.push({id:'door',at:portals[zone].inside,stand:portals[zone].inside,reach:1.5,y:1.6,options:[{id:'go',label:zone in workRooms&&workRooms[zone as WorkZone].shuttle?'Servisle Çınar’a dön':zone==='ihlamur'?'Çınar’a git':'Dışarı çık',run:w.enter}]});
 
   if(!w.character) {
     if(zone==='market') list.push({id:'guest',...checkout,options:[{id:'go',label:'Alışveriş için hesap aç',run:w.account}]});
@@ -134,6 +135,26 @@ export function hotspotsFor(w:World):Hotspot[] {
     }):undefined;
     if(id) list.push({id:'seat',at:w.seat,stand:w.seat,reach:.5,y:1.8,title:courses[id].name,options:[{id:'go',label:`Derse gir · ${educationRules.lessonSeconds} sn`,run:()=>w.startLesson(id)}]});
     list.push({id:'teacher',...teacher,options:[{id:'go',label:'Eğitimler',run:()=>w.open('education')}]});
+  }
+
+  if(zone==='jobs') list.push({id:'jobs',at:{x:5,z:-3.6},stand:{x:3.9,z:-3.6},options:[{id:'go',label:'Meslekler',run:()=>w.open('jobs')}]});
+  // Professions: the engine only reads data, so every post works the same way.
+  const post=w.work.state, mine=post?.employment&&professions[post.employment.profession], place=mine&&workplaces[mine.workplace];
+  if(post&&mine&&place?.zone===zone) {
+    const duty=post.duty, type=duty&&mine.duties[duty.task], now=type?.steps[duty!.step];
+    if(duty&&type&&now) {
+      const spot=place.spots[now.spot], wait=Math.max(0,(Date.parse(duty.readyAt)-Date.now())/1000), last=duty.step===type.steps.length-1;
+      list.push({id:'duty',at:spot.at,stand:spot.stand,reach:professionRules.reach,guide:true,title:`${type.name} · ${duty.step+1}/${type.steps.length}`,options:[{id:'go',label:now.label,disabled:w.work.busy,
+        run:()=>perform({label:now.label,seconds:Math.max(professionRules.stepSeconds,wait+.3),...stepLook(mine,spot.kind),at:spot.at,face:spot.at,run:()=>w.work.act({kind:'do_step',id:duty.id,step:duty.step}),
+          done:()=>last?lastPay(w.work.latest()?.receipt,type.name+' tamamlandı'):'Sıradaki adıma geç'})}]});
+    } else {
+      const spot=place.spots[mine.duties[0].steps[0].spot];
+      if(near(spot.stand)) list.push({id:'duty',at:spot.at,stand:spot.stand,reach:professionRules.reach,title:mine.career[post.progress[mine.id]?.rank??0].name,options:[{id:'go',label:post.today>=professionRules.dutiesPerDay?'Bugünkü görevler bitti':`Göreve başla · ${post.today}/${professionRules.dutiesPerDay}`,
+        disabled:w.work.busy||post.today>=professionRules.dutiesPerDay,run:()=>perform({label:'Görev alınıyor',seconds:1.5,pose:'read',prop:'paper',at:spot.at,face:spot.at,run:()=>w.work.act({kind:'start_duty'}),done:'Görev başladı'})}]});
+    }
+  } else if(zone in workRooms) {
+    const first=Object.values(workRooms[zone as WorkZone].spots)[1];
+    list.push({id:'posts',at:first.at,stand:first.stand,reach:1.3,options:[{id:'go',label:'Buradaki meslekler',run:()=>w.open('jobs')}]});
   }
 
   if(zone==='district') {

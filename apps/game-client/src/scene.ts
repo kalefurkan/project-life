@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
-import {activitySpots, buildings, doors, fountain, patrols, portals, spawn} from '@life/world-system';
-import {campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
-import type {Point, Zone} from '@life/shared';
+import {workRooms,activitySpots, buildings, doors, fountain, patrols, portals, spawn} from '@life/world-system';
+import {workRoom} from './art/workrooms';
+import {professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
+import type {WorkZone,Point, Zone} from '@life/shared';
 import {person,residents,type Pose} from './art/character';
 import {district} from './art/district';
 import {barbershop,classroom,ihlamurSquare,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
@@ -14,6 +15,12 @@ import type {Controls, SceneState} from './scene-state';
 const birdWing=new T.BufferGeometry();
 birdWing.setAttribute('position',new T.Float32BufferAttribute([0,0,.08,0,0,-.07,.36,.05,-.05],3));birdWing.computeVertexNormals();
 const birdMaterial=new T.MeshBasicMaterial({color:0xf2f1ea,side:T.DoubleSide});
+
+/** A character in their own clothes, or in the uniform of the duty they are on. */
+function inClothes(outfit:string|undefined,color:number,look?:Record<string,string>) {
+  const uniform=outfit?.startsWith('uniform:')?uniforms[outfit.slice(8)]:undefined;
+  return uniform?person(uniform.top,false,look,{bottom:uniform.bottom,shoes:uniform.shoes,role:uniform.role}):person(color,false,look);
+}
 
 export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number}, look?:Record<string,string>) {
   await initPhysics();
@@ -48,18 +55,19 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   sun.castShadow=true;
   scene.add(sun,sun.target);
   const camera=new T.OrthographicCamera(-15,15,10,-10,.1,200);
-  const {group:outdoor,shade}=district(), cars=traffic(), avatar=person(avatarColor,false,look);
+  const {group:outdoor,shade}=district(), cars=traffic(), mine=()=>inClothes(controls.uniform?'uniform:'+controls.uniform:undefined,avatarColor,look);
+  let avatar=mine(), worn=controls.uniform;
   outdoor.add(cars.group);
   const glow=outdoor.getObjectByName('glow') as T.InstancedMesh<T.PlaneGeometry,T.MeshBasicMaterial>;
   // Rooms are built when someone first walks in.
-  const makers:Record<Exclude<Zone,'district'>,()=>Room>={market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,ihlamur:ihlamurSquare,
+  const makers:Partial<Record<Zone,()=>Room>>={market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,ihlamur:ihlamurSquare,
     school:()=>classroom('school'),university:()=>classroom('university'),police:()=>classroom('police'),jobs:()=>classroom('jobs')};
   const rooms=new Map<Zone,Room>();
   function roomFor(name:Zone) {
     if(name==='district') return undefined;
     let room=rooms.get(name);
     if(!room) {
-      rooms.set(name,room=makers[name]());
+      rooms.set(name,room=name.startsWith('w_')?workRoom(name as WorkZone):makers[name]!());
       scene.add(room.group);
       if(name==='barber') {
         const guest=person(0x77958d,true,residents[3].look);
@@ -72,6 +80,14 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         clerk.group.position.set(name==='market'?4:-3,0,name==='market'?2.1:-.35);clerk.group.rotation.y=name==='market'?0:Math.PI;
         for(let i=1;i<40;i++) clerk.animate(i*.1,{pose:name==='market'?'none':'rest'});
         room.group.add(clerk.group);
+      }
+      if(name.startsWith('w_')) {
+        const post=Object.values(professions).find(p=>'w_'+p.workplace===name&&p.entry==='open'), edge=workRooms[name as WorkZone].edge;
+        const index=Object.keys(workRooms).indexOf(name);
+        const worker=inClothes(post&&'uniform:'+post.uniform,0x3a5068,residents[index%residents.length].look);
+        worker.group.position.set(6,0,edge.z-2);worker.group.rotation.y=-Math.PI/2;
+        for(let i=1;i<20;i++) worker.animate(i*.1,{pose:'read',prop:'paper'});
+        room.group.add(worker.group);
       }
       if(name in campuses) {
         const index=['school','university','police','jobs'].indexOf(name);
@@ -155,7 +171,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       let view=views.get(remote.id);
       if(view&&view.outfit!==remote.outfit) {view.model.dispose();view.label.remove();views.delete(remote.id);view=undefined;}
       if(!view) {
-        const model=person(topColor(remote.outfit),false,remote.appearance?JSON.parse(remote.appearance):undefined);
+        const model=inClothes(remote.outfit,topColor(remote.outfit),remote.appearance?JSON.parse(remote.appearance):undefined);
         const label=document.createElement('div');
         label.className='remote-tag';label.textContent=remote.name;host.append(label);
         scene.add(model.group);
@@ -187,7 +203,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   barberDoorMarker.position.set(doors.barberDistrict.x,.132,doors.barberDistrict.z);
   const officeDoorMarker=doorMarker.clone();
   officeDoorMarker.position.set(portals.office.outside.x,.132,portals.office.outside.z);
-  for(const name of Object.keys(campuses) as (keyof typeof campuses)[]) {const mark=doorMarker.clone();mark.position.set(portals[name].outside.x,.132,portals[name].outside.z);outdoor.add(mark);}
+  for(const name of [...Object.keys(campuses),...Object.keys(workRooms)] as Exclude<Zone,'district'>[]) {const mark=doorMarker.clone();mark.position.set(portals[name].outside.x,.132,portals[name].outside.z);outdoor.add(mark);}
   const courierMarker=new T.Mesh(new T.RingGeometry(.75,.94,32),
     new T.MeshBasicMaterial({color:0xe9a653,side:T.DoubleSide,transparent:true}));
   courierMarker.rotation.x=-Math.PI/2;
@@ -223,7 +239,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   function resize() {
     width=Math.max(1,host.clientWidth); height=Math.max(1,host.clientHeight);
     renderer.setSize(width,height);
-    const view=zone==='district' ? (width/height<.8?15:14.5) : (width/height<.8?(zone==='ihlamur'?13:9.2):(zone==='ihlamur'?9:6.6));
+    const view=zone==='district' ? (width/height<.8?15:14.5) : (width/height<.8?(zone==='ihlamur'?13:zone.startsWith('w_')?10.4:9.2):(zone==='ihlamur'?9:zone.startsWith('w_')?7.8:6.6));
     camera.top=view; camera.bottom=-view;
     camera.left=-view*width/height; camera.right=-camera.left;
     camera.updateProjectionMatrix();
@@ -295,8 +311,9 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   }
   function nearbyPortal():keyof typeof portals|null {
     if(zone!=='district') return distance(position,portals[zone].inside)<=1.5?zone:null;
-    for(const name of Object.keys(portals) as (keyof typeof portals)[]) if(distance(position,portals[name].outside)<=1.5) return name;
-    return null;
+    let best:keyof typeof portals|null=null, least=1.5;
+    for(const name of Object.keys(portals) as (keyof typeof portals)[]) {const away=distance(position,portals[name].outside);if(away<=least) {best=name;least=away;}}
+    return best;
   }
   function interact() {
     const portal=nearbyPortal();
@@ -423,6 +440,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         const delta=heading-avatar.group.rotation.y;
         avatar.group.rotation.y+=riding?Math.atan2(Math.sin(delta),Math.cos(delta))*.3:delta;
       }
+    }
+    if(controls.uniform!==worn) {
+      // Work clothes go on when a duty starts and come off when it ends.
+      const next=mine();worn=controls.uniform;
+      next.group.position.copy(avatar.group.position);next.group.rotation.copy(avatar.group.rotation);
+      next.group.add(bike.group,crate);scene.add(next.group);avatar.dispose();avatar=next;
     }
     const step=controls.step;
     if(step&&step!==lastStep) {route=[];marker.visible=false;}

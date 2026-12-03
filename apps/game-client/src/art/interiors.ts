@@ -6,8 +6,8 @@ import {bench,bush,busStop,bin,flowers,lamp,tree} from './props';
 /** A room whose walls step aside when they would stand between the camera and the player. */
 export type Room={group:T.Group;size:[number,number];face:(toCamera:T.Vector3)=>void;outdoor?:boolean};
 type Wall=(k:Kit,length:number)=>void;
-function room(w:number,d:number,floor:{color:number;pat:Pattern},wall:number,skirting:number,height:number,fill:(k:Kit)=>void,walls:{north?:Wall;west?:Wall;east?:Wall;south?:Wall}={},doorSide='south',pattern:Pattern='plain'):Room {
-  const group=new T.Group(), k=new Kit(60);
+export function room(w:number,d:number,floor:{color:number;pat:Pattern},wall:number,skirting:number,height:number,fill:(k:Kit)=>void,walls:{north?:Wall;west?:Wall;east?:Wall;south?:Wall}={},doorSide='south',pattern:Pattern='plain',k=new Kit(60)):Room {
+  const group=new T.Group();
   k.box(floor.color,0,-.1,0,w+.3,.2,d+.3,{pat:floor.pat,bevel:0});k.box(0x3a3f44,0,-.45,0,w+.5,.5,d+.5);
   fill(k);
   const sides=[['north',w,0,-d/2-.1,0],['south',w,0,d/2+.1,Math.PI],['west',d,-w/2-.1,0,Math.PI/2],['east',d,w/2+.1,0,-Math.PI/2]] as const;
@@ -30,13 +30,13 @@ function room(w:number,d:number,floor:{color:number;pat:Pattern},wall:number,ski
   group.add(k.build());
   return {group,size:[w,d],face(toCamera){for(const t of tall) t.mesh.visible=t.normal.dot(toCamera)>-.12;}};
 }
-const windowPane=(k:Kit,x:number,y:number,w:number,h:number,frame:number,curtain?:number)=>{
+export const windowPane=(k:Kit,x:number,y:number,w:number,h:number,frame:number,curtain?:number)=>{
   k.box(frame,x,y,.11,w+.18,h+.18,.08).box(0xbfe0ee,x,y,.14,w,h,.06,{pat:'lamp',bevel:.005}).box(frame,x,y,.18,.05,h,.04).box(frame,x,y,.18,w,.05,.04);
   if(curtain!==undefined) {for(const s of [-1,1]) for(let i=0;i<3;i++) k.box(curtain,x+s*(w/2+.02-i*.11),y-.1,.22+(i%2)*.04,.13,h+.5,.07);k.cyl(0x6b5a4b,x-w/2-.3,y+h/2+.1,.26,.03,w+.6,{rz:-Math.PI/2,seg:6});}
 };
-const picture=(k:Kit,x:number,y:number,w:number,h:number,a:number,b:number)=>{k.box(0x4a3a2c,x,y,.11,w+.12,h+.12,.06).box(a,x,y,.14,w,h,.05).box(b,x-w*.1,y-h*.16,.17,w*.6,h*.4,.02).ball(0xf6e6b8,x+w*.22,y+h*.2,.17,h*.13,h*.13,.02);};
-const plant=(k:Kit,x:number,z:number,s=1,pot=0xb86b4b)=>{k.cyl(pot,x,0,z,.2*s,.42*s,{top:1.25}).cyl(0x4d3d2e,x,.4*s,z,.22*s,.03);for(let i=0;i<9;i++) {const a=i*2.4;k.ball([0x4f8a4b,0x5f9c53,0x437a44][i%3],x+Math.cos(a)*.22*s,(.6+i*.09)*s,z+Math.sin(a)*.22*s,.13*s,.26*s,.13*s,{pat:'leaves',rz:Math.cos(a)*.5,rx:-Math.sin(a)*.5});}};
-const chair=(k:Kit,x:number,z:number,ry:number,seat:number,leg=0x2f363b)=>k.at(x,0,z,ry,()=>{k.block(seat,0,.46,0,.5,.09,.5,{bevel:.04}).box(seat,0,.84,-.24,.48,.56,.08,{bevel:.04,rx:-.1}).cyl(leg,0,.08,0,.04,.4);for(let i=0;i<5;i++) k.box(leg,Math.cos(i*1.257)*.16,.06,Math.sin(i*1.257)*.16,.34,.05,.05,{ry:-i*1.257});});
+export const picture=(k:Kit,x:number,y:number,w:number,h:number,a:number,b:number)=>{k.box(0x4a3a2c,x,y,.11,w+.12,h+.12,.06).box(a,x,y,.14,w,h,.05).box(b,x-w*.1,y-h*.16,.17,w*.6,h*.4,.02).ball(0xf6e6b8,x+w*.22,y+h*.2,.17,h*.13,h*.13,.02);};
+export const plant=(k:Kit,x:number,z:number,s=1,pot=0xb86b4b)=>{k.cyl(pot,x,0,z,.2*s,.42*s,{top:1.25}).cyl(0x4d3d2e,x,.4*s,z,.22*s,.03);for(let i=0;i<9;i++) {const a=i*2.4;k.ball([0x4f8a4b,0x5f9c53,0x437a44][i%3],x+Math.cos(a)*.22*s,(.6+i*.09)*s,z+Math.sin(a)*.22*s,.13*s,.26*s,.13*s,{pat:'leaves',rz:Math.cos(a)*.5,rx:-Math.sin(a)*.5});}};
+export const chair=(k:Kit,x:number,z:number,ry:number,seat:number,leg=0x2f363b)=>k.at(x,0,z,ry,()=>{k.block(seat,0,.46,0,.5,.09,.5,{bevel:.04}).box(seat,0,.84,-.24,.48,.56,.08,{bevel:.04,rx:-.1}).cyl(leg,0,.08,0,.04,.4);for(let i=0;i<5;i++) k.box(leg,Math.cos(i*1.257)*.16,.06,Math.sin(i*1.257)*.16,.34,.05,.05,{ry:-i*1.257});});
 const rug=(k:Kit,x:number,z:number,w:number,d:number,a:number,b:number)=>{k.block(a,x,-.01,z,w,.03,d,{pat:'carpet'}).block(b,x,0,z,w-.3,.03,d-.3,{pat:'carpet'}).block(a,x,.01,z,w-.6,.03,d-.6,{pat:'carpet'});};
 
 export function market():Room {

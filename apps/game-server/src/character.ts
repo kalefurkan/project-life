@@ -4,6 +4,7 @@ import {ageRequirements,apprenticeshipRules,clothing,jobMinAge,pensionRules,skil
 import type {CharacterCommand,CharacterProgress,GameCalendar} from '@life/shared';
 import {ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
+import {retirementTerms} from './professions.ts';
 import {lockState} from './life.ts';
 import {presenceBus} from './presence-bus.ts';
 import {gainSkills} from './skills.ts';
@@ -77,7 +78,7 @@ async function progress(client:PoolClient,id:string):Promise<CharacterProgress> 
     quests:starterQuests.map(quest=>({id:quest.id,done:facts[quest.id],claimed:claimed.includes(quest.id)})),
     apprenticeship:training?{trade:training.trade,completed:training.completed,progress:training.completed?apprenticeshipRules.tasks
       :Math.min(apprenticeshipRules.tasks,await tasksSince(client,id,training.trade,training.started))}:null,
-    pensionReady:me.retired&&!paidToday};
+    retirement:await retirementTerms(client,id),pensionReady:me.retired&&!paidToday};
 }
 
 async function pay(client:PoolClient,id:string,amount:number,reason:'starter_quest'|'apprenticeship'|'pension') {
@@ -127,15 +128,17 @@ async function perform(client:PoolClient,id:string,body:CharacterCommand) {
     }
     case 'retire': {
       if(now.retired) return;
-      if(now.age<ageRequirements.retirement) throw new Refused('TOO_YOUNG');
+      if(now.age<now.retirement.age) throw new Refused('TOO_YOUNG');
       const {rows:[busy]}=await client.query<{busy:boolean}>(
         `SELECT EXISTS(SELECT 1 FROM company_staff WHERE character_id=$1 AND ended_at IS NULL)
+         OR EXISTS(SELECT 1 FROM profession_duties WHERE character_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL)
          OR EXISTS(SELECT 1 FROM market_shifts WHERE character_id=$1 AND completed_at IS NULL)
          OR EXISTS(SELECT 1 FROM barber_services WHERE character_id=$1 AND completed_at IS NULL)
          OR EXISTS(SELECT 1 FROM office_shifts WHERE character_id=$1 AND completed_at IS NULL)
          OR EXISTS(SELECT 1 FROM courier_deliveries WHERE character_id=$1 AND delivered_at IS NULL)
          OR EXISTS(SELECT 1 FROM construction_jobs WHERE character_id=$1 AND completed_at IS NULL) AS busy`,[id]);
       if(busy.busy) throw new Refused('RETIRE_BUSY');
+      await client.query('UPDATE profession_employments SET ended_at=clock_timestamp() WHERE character_id=$1 AND ended_at IS NULL',[id]);
       await client.query('UPDATE characters SET retired_at=clock_timestamp() WHERE id=$1',[id]);
       return;
     }
@@ -145,7 +148,7 @@ async function perform(client:PoolClient,id:string,body:CharacterCommand) {
     case 'claim_pension': {
       if(!now.retired) throw new Refused('NOT_RETIRED');
       if(!now.pensionReady) return;
-      const transferId=await pay(client,id,pensionRules.dailyMinor,'pension');
+      const transferId=await pay(client,id,now.retirement.dailyMinor,'pension');
       await client.query('INSERT INTO pension_payments(character_id,day,transfer_id) VALUES ($1,$2,$3)',[id,Math.floor(now.calendar.day),transferId]);
     }
   }

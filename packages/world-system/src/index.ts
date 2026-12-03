@@ -1,4 +1,9 @@
-import type {Point, Rect, Zone} from '@life/shared';
+import type {Point, Rect, WorkZone, Zone} from '@life/shared';
+import {roomSolid,workRooms} from './workplaces.ts';
+
+export * from './workplaces.ts';
+const workZones=Object.keys(workRooms) as WorkZone[];
+const perRoom=<T>(make:(zone:WorkZone)=>T)=>Object.fromEntries(workZones.map(zone=>[zone,make(zone)])) as Record<WorkZone,T>;
 
 export const distance = (a:Point,b:Point) => Math.hypot(a.x-b.x,a.z-b.z);
 export const radius = .32;
@@ -18,7 +23,7 @@ export const buildings: Building[] = [
   {id:'school',name:'Okul',x:-18.5,z:-30,w:14,d:9,h:5.6,face:0},
   {id:'cafe',name:'Kafe',x:-4,z:-28.6,w:8,d:6.6,h:3.8,face:0},
   {id:'restaurant',name:'Restoran',x:8,z:-29,w:9,d:7.4,h:4.4,face:0},
-  {id:'residence',name:'Konutlar',x:19,z:-29.6,w:7,d:8,h:10.5,face:0},
+  {id:'residence',name:'Otel ve Konutlar',x:19,z:-29.6,w:7,d:8,h:10.5,face:0},
   {id:'university',name:'Üniversite',x:38,z:-30.5,w:14,d:10,h:7.4,face:0},
   // West avenue: police and homes.
   {id:'police',name:'Polis Merkezi',x:-36,z:-9,w:10,d:9,h:5.2,face:1},
@@ -81,7 +86,7 @@ export const officeFurniture:Rect[]=[
   ...[-3,0,3].map(x=>({x,z:-1.4,w:1.85,d:1.15})),
   ...[-3,0,3].map(x=>({x,z:1.5,w:2,d:.92})),
 ];
-export const edges: Record<Zone,Point> = {district:{x:50,z:42},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},ihlamur:{x:7,z:6},school:{x:5.6,z:5},university:{x:5.6,z:5},police:{x:5.6,z:5},jobs:{x:5.6,z:5}};
+export const edges: Record<Zone,Point> = {district:{x:50,z:42},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},ihlamur:{x:7,z:6},school:{x:5.6,z:5},university:{x:5.6,z:5},police:{x:5.6,z:5},jobs:{x:5.6,z:5},...perRoom(zone=>workRooms[zone].edge)};
 export const shower:Rect={x:2.7,z:.4,w:1.1,d:1.1};
 /** Furniture that only fills the rooms; it blocks walking like everything else. */
 export const decor: Record<'market'|'barber'|'office'|'lodging'|'ihlamur',Rect[]> = {
@@ -103,12 +108,13 @@ export const solid: Record<Zone,Rect[]> = {
   market:[...shelves,...decor.market],barber:[...barberFurniture,...decor.barber],office:[...officeFurniture,...decor.office],
   lodging:[{x:-1.9,z:-1.8,w:1.4,d:2.2},{x:2,z:-2,w:1.5,d:.8},shower,...decor.lodging],
   school:classroom,university:classroom,police:classroom,jobs:classroom,
+  ...perRoom(roomSolid),
 };
 export const starterLodging = {x:-15,z:17.8};
 export const spawn = {x:-4,z:1};
 export const doors = {district:{x:-11,z:-6.5},market:{x:0,z:4.15},barberDistrict:{x:0,z:-7.9},barber:{x:0,z:3.17}};
 export const marketSpawn = {x:0,z:3.3};
-export const portals = {
+export const portals: Record<Exclude<Zone,'district'>,{outside:Point;inside:Point;spawn:Point}> = {
   market:{outside:doors.district,inside:doors.market,spawn:marketSpawn},
   barber:{outside:doors.barberDistrict,inside:doors.barber,spawn:{x:0,z:2.4}},
   ihlamur:{outside:{x:4,z:17.3},inside:{x:0,z:5},spawn:{x:0,z:4}},
@@ -118,6 +124,7 @@ export const portals = {
   university:{outside:{x:38,z:-24.5},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
   police:{outside:{x:-30,z:-9},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
   jobs:{outside:{x:14.2,z:25.5},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
+  ...perRoom(zone=>({outside:workRooms[zone].outside,inside:{x:0,z:workRooms[zone].edge.z-.6},spawn:{x:0,z:workRooms[zone].edge.z-1}})),
 };
 export const patrols: Point[][] = [
   [{x:-11,z:-5},{x:7,z:-5},{x:7,z:4},{x:-11,z:4}],

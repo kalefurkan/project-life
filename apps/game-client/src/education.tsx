@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {campuses,courses,documentKinds,documentNames,educationRules,futureGates,institutions,missing,openGates,opens,skills,type CampusId,type SkillId} from '@life/game-config';
+import {campuses,courses,documentKinds,documentNames,educationRules,futureGates,institutions,missing,openGates,professionGates,opens,skills,type CampusId,type SkillId} from '@life/game-config';
 import type {EducationCommand,EducationState,Zone} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {formatBalance} from './life';
@@ -66,7 +66,7 @@ export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:Retu
   const seconds=state.lesson?Math.max(0,Math.ceil((Date.parse(state.lesson.readyAt)-now)/1000)):0;
   const exam=state.exam;
   const walk=<button className="account-secondary" disabled={zone!=='district'} onClick={()=>onWalk(campus)}>{campuses[campus].name} binasına yürü</button>;
-  const open=opens(id,openGates), later=opens(id,futureGates);
+  const open=opens(id,[...openGates,...professionGates]), later=opens(id,futureGates);
   return <div className="company-panel skills-panel">
     {exam?<section className="shift-task" aria-label="Sınav">
       <strong>{course.name} sınavı</strong>
@@ -83,7 +83,7 @@ export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:Retu
       <small>{course.lessons} ders · oyun gününde en fazla {course.perDay} ders · {course.feeMinor?`₺ ${formatBalance(course.feeMinor)}`:'Ücretsiz'} · en az {course.minAge} yaş</small>
       <small>Kazanım: {gains(id)}. Bu becerilerde kendi kendine çalışma sınırı {educationRules.studyLimitWithDocument}. seviyeye çıkar.</small>
       {open.length>0&&<small>Şimdi açtıkları: {open.join(', ')}</small>}
-      {later.length>0&&<small>Bu meslekler oyuna eklendiğinde gerekecek: {later.join(', ')}</small>}
+      {later.length>0&&<small>Seçim ve atama geldiğinde gerekecek: {later.join(', ')}</small>}
       {lacking.length>0&&!done&&!mine&&<small role="status">Önce gerekli: {lacking.join(' · ')}</small>}
       {young&&!done&&!mine&&<small role="status">{course.minAge} yaşında açılır.</small>}
       {state.lastExam?.course===id&&<small role="status">Son sınav: {state.lastExam.score}/{educationRules.examQuestions} doğru. {state.lastExam.passed?'Geçtin.':'Bir ders daha alıp yeniden dene.'}</small>}
@@ -119,11 +119,11 @@ export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:Retu
     <ul className="company-payroll" aria-label="Belgelerim">{state.documents.map(item=><li key={item.id}>{documentNames[item.id]??item.id}{item.score!==null&&` · sınav ${item.score}/${educationRules.examQuestions}`} · {new Date(item.earnedAt).toLocaleDateString('tr-TR')}</li>)}</ul>
 
     <h3>İşlerin istediği belgeler</h3>
-    <ul className="company-payroll" aria-label="Mevcut işler">{openGates.map(gate=>{
+    <ul className="company-payroll" aria-label="Mevcut işler">{[...openGates,...professionGates].map(gate=>{
       const lack=missing(gate,owned,state.experience);
       return <li key={gate.name}>{gate.name} · {gate.by==='experience'?'deneyim':documentKinds[gate.by].toLocaleLowerCase('tr')} · {lack.length?`Gerekli: ${lack.join(' · ')}`:'Belge tamam'}</li>;
     })}</ul>
-    <h3>Henüz oyunda olmayan meslekler</h3>
+    <h3>Seçim veya atama isteyen görevler</h3>
     <ul className="company-payroll" aria-label="Gelecek meslekler">{futureGates.map(gate=>{
       const lack=missing(gate,owned,state.experience);
       return <li key={gate.name}>{gate.name} · {lack.length?`Gerekecek: ${lack.join(' · ')}`:'Belgen hazır'}</li>;

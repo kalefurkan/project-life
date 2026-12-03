@@ -4,8 +4,8 @@ import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {createRoot} from 'react-dom/client';
 import {create} from 'zustand';
-import {courses,educationRules,institutions,skillRules,skills,type SkillId,brand,campuses,type CampusId,needActivities,rules,topColor,tr} from '@life/game-config';
-import {activitySpots,classSeats,portals,constructionPoints,starterLodging,courierArrivalRadius,courierDestinations} from '@life/world-system';
+import {professions,courses,educationRules,institutions,skillRules,skills,type SkillId,brand,campuses,type CampusId,needActivities,rules,topColor,tr} from '@life/game-config';
+import {workplaces,workRooms,activitySpots,classSeats,portals,constructionPoints,starterLodging,courierArrivalRadius,courierDestinations} from '@life/world-system';
 import {initial,type Controls,type SceneState} from './scene-state';
 import {AccountDialog,loadAccount,request} from './account';
 import {createPresence,setInputSettle} from './presence';
@@ -13,6 +13,7 @@ import {createMoveNet} from './move-net';
 import type {connectCity as ConnectCity,Remote} from './city';
 import {Spot,type SpotPlace,type Timed} from './spot';
 import {EducationPanel,useEducation} from './education';
+import {useWork,WorkPanel} from './work';
 import {SkillsPanel,useSkills} from './skills';
 import {formatBalance,LifePanel,useLife,type Step} from './life';
 import {Hotspots} from './hotspots';
@@ -20,7 +21,7 @@ import {closing,companyDesk,hotspotsFor} from './world-actions';
 import {nearActivity,Needs,NeedsPanel} from './needs';
 import {activeQuest,ProfilePanel,useCalendar,useProfile} from './profile';
 import {CompanyPanel,useCompany} from './company';
-import type {AccountSession,ActivityKind,CharacterProfile,Point,PresenceReply,Zone} from '@life/shared';
+import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,Point,PresenceReply,Zone} from '@life/shared';
 import {CityMap} from './map';
 import {Icon,type IconName} from './icons';
 import '@fontsource-variable/plus-jakarta-sans';
@@ -30,7 +31,7 @@ import {PwaStatus} from './pwa';
 const pagesPreview=import.meta.env.MODE==='pages';
 const useWorld=create<SceneState>(()=>initial);
 const compass=[['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]] as const;
-const panelIcons:Record<string,IconName>={map:'map',bag:'bag',help:'help',bank:'wallet',work:'flag',courier:'pin',barber:'hair',construction:'company',office:'story',company:'company',chat:'chat',profile:'account',needs:'needs',skills:'bolt',education:'story'};
+const panelIcons:Record<string,IconName>={map:'map',bag:'bag',help:'help',bank:'wallet',work:'flag',courier:'pin',barber:'hair',construction:'company',office:'story',company:'company',chat:'chat',profile:'account',needs:'needs',skills:'bolt',education:'story',jobs:'flag'};
 
 function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;onAccount:()=>void;onOutfit:(outfit:string)=>void}) {
   const life=useLife(character?.id);
@@ -56,9 +57,12 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const siteNear=(point:Point)=>zone==='district'&&Math.hypot(position.x-point.x,position.z-point.z)<=constructionPoints.reach;
   const nearDepot=siteNear(constructionPoints.depot);
   const nearStage=siteNear(constructionPoints.staging);
-  const mapTarget=target??(buildJob?siteTarget:undefined);
+  const work=useWork(character?.id,life.reload);
+  const post=work.state?.employment&&professions[work.state.employment.profession], duty=work.state?.duty;
+  const postZone=post&&workplaces[post.workplace].zone;
+  const mapTarget=target??(buildJob?siteTarget:duty&&postZone&&postZone!=='district'?portals[postZone].outside:undefined);
   const arrived=Boolean(zone==='district'&&target&&Math.hypot(position.x-target.x,position.z-target.z)<=courierArrivalRadius);
-  const [panel,setPanel]=useState<'map'|'bag'|'help'|'bank'|'work'|'courier'|'barber'|'construction'|'office'|'company'|'chat'|'profile'|'needs'|'skills'|'education'|null>(null);
+  const [panel,setPanel]=useState<'map'|'bag'|'help'|'bank'|'work'|'courier'|'barber'|'construction'|'office'|'company'|'chat'|'profile'|'needs'|'skills'|'education'|'jobs'|null>(null);
   const cityChat=useRef<ReturnType<typeof ConnectCity>|undefined>(undefined);
   const [chatMessages,setChatMessages]=useState<CityChatMessage[]>([]);
   const [chatError,setChatError]=useState('');
@@ -119,7 +123,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     controls.current.riding=on;
     setMounted(on);
   }
-  const spots=running||!ready?[]:hotspotsFor({zone,position,character,life,company,education:education.state,seat:mySeat,riding,target,perform,note:setNote,
+  const spots=running||!ready?[]:hotspotsFor({zone,position,character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
     enter:()=>{controls.current.interact=true;},open:setPanel,account:onAccount,bike,ride,
     startLesson:course=>{controls.current.navigate=mySeat;void education.act({kind:'start_lesson',course}).then(setNote);}});
   useEffect(()=>{
@@ -185,6 +189,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   // Both change in the same commit, before the next frame: the load sets the walking speed on the client and the server.
   useLayoutEffect(()=>{controls.current.carrying=carrying;controls.current.hold=life.busy;},[carrying,life.busy]);
   useEffect(()=>{controls.current.riding=riding;},[riding]);
+  useEffect(()=>{controls.current.uniform=duty&&post?post.uniform:undefined;},[duty?.id,post]);
   useEffect(()=>{controls.current.activity=life.state?.activity?.kind;},[life.state?.activity?.kind]);
   const shift=life.state?.marketShift, papers=life.state?.officeShift;
   const holding=shift&&shift.placed<shift.stock.length?shift.task==='shelf_stock'?'box' as const:'paper' as const:papers&&papers.completed<papers.documents.length?'paper' as const:delivery&&!riding?'box' as const:undefined;
@@ -233,9 +238,9 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     <header className="topbar">
       <section className="player" aria-label="Karakter profili">
         <div className="portrait" aria-hidden="true" style={{background:'#'+avatarColor.toString(16).padStart(6,'0')}}>{portrait?<img src={portrait} alt=""/>:name.slice(0,1).toLocaleUpperCase('tr')}</div>
-        <div><strong>{name}</strong><small>{age} yaş · {profile.state?.retired?'Emekli':character?'Mahalle sakini':pagesPreview?'Önizleme':'Misafir'}</small></div>
+        <div><strong>{name}</strong><small>{age} yaş · {profile.state?.retired?'Emekli':post?post.career[work.state!.progress[post.id]?.rank??0].name:character?'Mahalle sakini':pagesPreview?'Önizleme':'Misafir'}</small></div>
       </section>
-      <div className="location"><Icon name="pin"/><span>{zone==='district'?brand.district:zone==='market'?'Çınar Market':zone==='barber'?'Çınar Berberi':zone==='ihlamur'?'Ihlamur İstasyon Meydanı':zone==='lodging'?'Geçici konaklama':zone in campuses?campuses[zone as CampusId].room:'Çınar Ofis'}</span></div>
+      <div className="location"><Icon name="pin"/><span>{zone==='district'?brand.district:zone==='market'?'Çınar Market':zone==='barber'?'Çınar Berberi':zone==='ihlamur'?'Ihlamur İstasyon Meydanı':zone==='lodging'?'Geçici konaklama':zone in campuses?campuses[zone as CampusId].room:zone in workRooms?workRooms[zone as WorkZone].name:'Çınar Ofis'}</span></div>
       <div className="top-info"><div className="clock"><Icon name="clock"/><time aria-label="Oyun saati" title={calendar&&`Oyun günü ${calendar.day}`}>{calendar?.time??clock}</time></div><div className="wallet" aria-label={balance===undefined?'Cüzdan yükleniyor':`${formatBalance(balance)} oyun parası`}>{character
         ? <button className="wallet-button" onClick={()=>setPanel('bank')} aria-label="Bankayı aç"><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</button>
         : <><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</>}</div></div>
@@ -244,7 +249,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     {life.state&&<Needs state={life.state} onOpen={()=>setPanel('needs')}/>}
     <section className="mission" aria-live="polite">
       <span className="mission-icon"><Icon name={delivery?'pin':buildJob||life.state?.officeShift||quest?.ready?'bolt':visited?'check':'flag'}/></span>
-      <div><strong>{delivery?'Paket teslimatı':buildJob?'Şantiye işi':life.state?.officeShift?'Ofis vardiyası':character&&profile.state?quest?.title??'Başlangıç görevleri tamam':visited?'İlk ziyaret tamamlandı':tr.objective}</strong><small>{destination?destination.name:buildJob?(carrying?'Malzemeyi yerleştirme alanına götür.':'Sıradaki malzeme için depoya git.'):life.state?.officeShift?'Belgeleri sırayla doğru klasörlere yerleştir.':character&&profile.state?quest?(quest.ready?'Ödülün hazır. Görevleri aç.':quest.hint):'Mahallede kendi yolunu seç.':visited?tr.done:tr.visit}</small>{character&&<button className="mission-open" onClick={()=>setPanel('profile')}>Profil ve görevler</button>}</div>
+      <div><strong>{duty&&post?post.duties[duty.task].name:delivery?'Paket teslimatı':buildJob?'Şantiye işi':life.state?.officeShift?'Ofis vardiyası':character&&profile.state?quest?.title??'Başlangıç görevleri tamam':visited?'İlk ziyaret tamamlandı':tr.objective}</strong><small>{duty&&post?post.duties[duty.task].steps[duty.step]?.label+' · '+workplaces[post.workplace].name:destination?destination.name:buildJob?(carrying?'Malzemeyi yerleştirme alanına götür.':'Sıradaki malzeme için depoya git.'):life.state?.officeShift?'Belgeleri sırayla doğru klasörlere yerleştir.':character&&profile.state?quest?(quest.ready?'Ödülün hazır. Görevleri aç.':quest.hint):'Mahallede kendi yolunu seç.':visited?tr.done:tr.visit}</small>{character&&<button className="mission-open" onClick={()=>setPanel('profile')}>Profil ve görevler</button>}</div>
     </section>
     </div>
     <aside className="map-card">
@@ -273,8 +278,8 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     </footer>
     {!ready&&<Loading error={error}/>}
     <dialog ref={dialog} className={panel==='map'?'map-dialog':''} onCancel={()=>setPanel(null)} onClose={()=>setPanel(null)}>
-      {panel&&<><div className="dialog-head"><i className="dialog-icon"><Icon name={panelIcons[panel]}/></i><h2>{panel==='map'?tr.map:panel==='bag'?'Çanta':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye':panel==='barber'?'Berber hizmeti':panel==='construction'?'Şantiye işi':panel==='office'?'Ofis vardiyası':panel==='chat'?'Sohbet':panel==='profile'?'Profil ve görevler':panel==='needs'?'İhtiyaçlar':panel==='skills'?'Beceriler':panel==='education'?'Eğitim':panel==='company'?'Şirket ve iş ilanları':panel==='work'?'Market kariyeri':'Kontroller'}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat"><Icon name="close"/></button></div>
-      {panel==='education'?<EducationPanel onStarted={()=>setPanel(null)} data={education} zone={zone} age={age} onWalk={campus=>{controls.current.navigate=portals[campus].outside;setPanel(null);}} onSit={()=>{controls.current.navigate=mySeat;}}/>:panel==='skills'?<SkillsPanel onStarted={()=>setPanel(null)} data={skillData} zone={zone} onWalk={()=>{controls.current.navigate=starterLodging;setPanel(null);}}/>:panel==='needs'?<NeedsPanel onStarted={()=>setPanel(null)} life={life} near={near} zone={zone} onWalk={walkToActivity}/>:panel==='profile'?<ProfilePanel profile={profile} name={name} day={calendar?.day} onEducation={()=>setPanel('education')}/>:panel==='chat'?<ChatPanel adult={age>=cityChatRules.generalMinAge} messages={chatMessages} connected={chatConnected} error={chatError} send={(channel,phrase)=>{
+      {panel&&<><div className="dialog-head"><i className="dialog-icon"><Icon name={panelIcons[panel]}/></i><h2>{panel==='map'?tr.map:panel==='bag'?'Çanta':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye':panel==='barber'?'Berber hizmeti':panel==='construction'?'Şantiye işi':panel==='office'?'Ofis vardiyası':panel==='chat'?'Sohbet':panel==='profile'?'Profil ve görevler':panel==='needs'?'İhtiyaçlar':panel==='skills'?'Beceriler':panel==='education'?'Eğitim':panel==='jobs'?'Meslekler':panel==='company'?'Şirket ve iş ilanları':panel==='work'?'Market kariyeri':'Kontroller'}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat"><Icon name="close"/></button></div>
+      {panel==='jobs'?<WorkPanel work={work} zone={zone} age={age} onWalk={id=>{const to=workplaces[id];controls.current.navigate=to.zone==='district'?Object.values(to.spots)[0].stand:portals[to.zone].outside;setPanel(null);}} onJobs={()=>{controls.current.navigate=portals.jobs.outside;setPanel(null);}}/>:panel==='education'?<EducationPanel onStarted={()=>setPanel(null)} data={education} zone={zone} age={age} onWalk={campus=>{controls.current.navigate=portals[campus].outside;setPanel(null);}} onSit={()=>{controls.current.navigate=mySeat;}}/>:panel==='skills'?<SkillsPanel onStarted={()=>setPanel(null)} data={skillData} zone={zone} onWalk={()=>{controls.current.navigate=starterLodging;setPanel(null);}}/>:panel==='needs'?<NeedsPanel onStarted={()=>setPanel(null)} life={life} near={near} zone={zone} onWalk={walkToActivity}/>:panel==='profile'?<ProfilePanel profile={profile} name={name} day={calendar?.day} onEducation={()=>setPanel('education')} onJobs={()=>setPanel('jobs')}/>:panel==='chat'?<ChatPanel adult={age>=cityChatRules.generalMinAge} messages={chatMessages} connected={chatConnected} error={chatError} send={(channel,phrase)=>{
         setChatError(cityChat.current?.sendChat(channel,phrase)?'':'Şehir odasına bağlantı kesildi.');
       }}/>:panel==='company'?<CompanyPanel company={company} registered={Boolean(character)} perform={perform} onDesk={walkToDesk}/>:panel==='map'?<><CityMap expanded target={mapTarget} state={{zone,position}}/>{zone==='district'&&<>{character&&<button className="account-secondary map-travel" onClick={()=>{controls.current.navigate=starterLodging;setPanel(null);}}>Geçici konaklamaya yürü</button>}<button className="account-secondary map-travel" onClick={()=>{controls.current.navigate=portals.ihlamur.outside;setPanel(null);}}>Ihlamur bağlantısına yürü</button>{character&&<button className="account-secondary map-travel" onClick={()=>setPanel('education')}>Eğitim kurumları</button>}<button className="account-secondary map-travel" onClick={walkToSite}>{buildJob?'Şantiye hedefine yürü':'Şantiyeye yürü'}</button><button className="account-secondary map-travel" onClick={walkToOffice}>Ofise yürü</button></>}</>:(panel==='bank'||panel==='work'||panel==='courier'||panel==='barber'||panel==='construction'||panel==='office'||(panel==='bag'&&character))?<LifePanel life={life} view={panel} registered={Boolean(character)} perform={perform}/>:panel==='bag'?<ul><li>Kimlik kartı</li><li>Akıllı telefon</li><li>Temel kıyafetler</li></ul>:<ul><li>WASD, yön tuşları veya D-pad ile yürü.</li>{pagesPreview&&<li>Bu önizlemede mahalleyi gezebilir ve dükkânlara girebilirsin. Hesap ve meslekler yerel oyun sunucusunu gerektirir.</li>}<li>Varış noktasına tıkla veya dokun.</li><li>Eşyaların üstündeki düğmelere dokun: karakterin oraya yürür ve işi yapar. E tuşu en yakındakini seçer.</li><li>Süren bir işi bırakmak için yürü veya Vazgeç’e bas.</li><li>Shift veya Koş düğmesiyle koş.</li><li>Tekerlek, iki parmak veya + / − ile yakınlaştır.</li><li>R veya ↻ ile kamerayı döndür.</li></ul>}</>}
     </dialog>

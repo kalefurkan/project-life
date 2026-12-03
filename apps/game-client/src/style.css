@@ -324,3 +324,11 @@ summary{cursor:pointer;font-weight:700}
 .spot-note{position:absolute;left:50%;top:120px;transform:translateX(-50%);z-index:6;margin:0;max-width:min(340px,calc(100vw - 32px));background:#1b2733;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;text-align:center;pointer-events:none}
 @media(max-width:600px){.spot-note{top:100px;left:12px;transform:none;max-width:250px;text-align:left}}
 @media(max-width:600px){main[data-doing=true] .status-stack{display:none}}
+
+.job-facts{margin:0;display:grid;gap:6px}
+.job-facts div{display:grid;grid-template-columns:minmax(96px,30%) 1fr;gap:10px;font-size:13px;line-height:1.4}
+.job-facts dt{font-weight:700}
+.job-facts dd{margin:0;overflow-wrap:anywhere}
+.job-filter{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.job-filter button{width:auto;margin:0;padding:8px 12px}
+.job-filter [aria-pressed=true]{background:#1f5f58;color:#fff}

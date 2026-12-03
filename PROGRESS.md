@@ -372,3 +372,12 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Yeme, içme, alışveriş, raf, etiket, kesim, ofis, şantiye, teslimat, şirket işi ve banka hareketleri animasyon, eldeki eşya ve süre çubuğuyla yapılır; biten iş kendiliğinden kapanır. Şirket vardiyası ofisteki masada çalışılır. Yürümek veya Vazgeç kısa işi bırakır.
 - Kısa adımların süresi (`stepSeconds`) istemcidedir. Ücret, ürün ve mevcut meslek süreleri sunucudadır. Hareketler oda üzerinden `gesture` olarak yayınlanır; sunucu yalnızca izinli adları kabul eder.
 - Doğrulama: tsc temiz, Vitest 59/59, Playwright 32/32, iki derleme başarılı.
+
+## §10 — Meslek sistemi (3 Aralık 2026)
+
+- Şartnamedeki bütün meslekler `professions.ts` içinde veri. Yeni meslek motor değiştirmeden eklenir; testte veriyle eklenen meslek denetlenir.
+- 24 yeni iş yeri, mobilya listesinden çizilir. Market, berber, okul ve sokaklar da iş yeri. Uzak iş yerlerine servis durağından gidilir.
+- İş Bulma Merkezi’nde başvuru; iş yerinde üç adımlı görevler, hareket, araç, ilerleme çubuğu ve üniforma. Süre, konum, saat, belge, ihtiyaç ve günlük sekiz görev sınırı sunucuda.
+- Bilinen sınırlar: seçim ve atama gerektiren görevlere girilemez; `hasAuthority` hazır ama yetkilerin kullanımı sonraki başlıklarda; araç, uçak ve gemiler iş istasyonudur, sürülmez; eski beş iş ayrı gündelik iş olarak durur.
+- Düzeltilen hata: mahalle kapılarına yaklaşınca arayüzün çökmesi (bu dilimde eklenmişti, yayınlanmadı).
+- Doğrulama: `tsc` temiz, 67 Vitest, 38 Playwright (masaüstü ve mobil), iki derleme. Görev akışı uçtan uca yalnızca temizlik görevlisiyle tarayıcıda denendi; diğer mesleklerin verisi, noktaları ve yolları testle denetlendi.

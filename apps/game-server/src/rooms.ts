@@ -12,6 +12,7 @@ import {chatted,openActivity,passTime} from './needs.ts';
 import {recordVisit} from './character.ts';
 import {presenceBus} from './presence-bus.ts';
 import {lockPosition,movementMode} from './presence.ts';
+import {uniformOf} from './professions.ts';
 import {seats} from './seats.ts';
 import {consumeTicket,type Ticket} from './tickets.ts';
 import {transaction} from './transaction.ts';
@@ -130,16 +131,17 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const previous=this.#pilots.get(id)?.client;
       previous?.send('replaced',{});
       previous?.leave();
-      const [stored,mode,doing]=await Promise.all([
+      const [stored,mode,doing,uniform]=await Promise.all([
         transaction(db,async connection=>lockPosition(connection,id)),
         movementMode(db,id),
         openActivity(db,id),
+        uniformOf(db,id),
       ]);
       // A reload can arrive before the old connection has saved: the live position is the newer one.
       const position=seats.get(id)??stored;
       const mover=new Mover(position.zone,position,Date.now());
       const player=new Player();
-      player.id=id;player.name=ticket.name;player.outfit=ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});
+      player.id=id;player.name=ticket.name;player.outfit=uniform??ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});
       player.activity=doing;player.gesture='';player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
       this.state.players.set(id,player);
       client.view=new StateView();

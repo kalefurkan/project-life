@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {describe,expect,it,test} from 'vitest';
-import {campuses,courses,documentNames,educationRules,futureGates,institutions,missing,openGates,opens,skills,skillLevelXp} from '../packages/game-config/src/index';
+import {campuses,courses,documentNames,educationRules,futureGates,institutions,missing,openGates as tradeGates,professionGates,opens,skills,skillLevelXp} from '../packages/game-config/src/index';
 import {classDesks,classSeats,portals,walkable} from '../packages/world-system/src/index';
 import {findPath} from '../packages/game-engine/src/index';
 import {examBank} from '../apps/game-server/src/exams';
@@ -8,6 +8,7 @@ import {createServer} from '../apps/game-server/src/server';
 import type {EducationState,LifeState,SkillState} from '../packages/shared/src/index';
 import {certify,credit,grow,place,spots,testDb,type At} from './support';
 
+const openGates=[...tradeGates,...professionGates];
 describe('education rules',()=>{
   it('has the eleven institutions, each with a place and at least one course',()=>{
     expect(Object.values(institutions).map(item=>item.name)).toEqual(['Lise','Meslek lisesi','Üniversite','Mesleki eğitim merkezi','Sürücü kursu','Polis akademisi',

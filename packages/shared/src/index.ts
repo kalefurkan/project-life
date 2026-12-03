@@ -1,7 +1,9 @@
 export type Point = {x:number; z:number};
 export type Rect = Point & {w:number; d:number};
 export type Campus = 'school' | 'university' | 'police' | 'jobs';
-export type Zone = 'district' | 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur' | Campus;
+/** Work rooms are data (world-system/workplaces); their zones all start with w_. */
+export type WorkZone = `w_${string}`;
+export type Zone = WorkZone | 'district' | 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur' | Campus;
 export type Intent = {sequence:number} & (
   {kind:'move'; direction:Point; sprint:boolean} | {kind:'navigate'; goal:Point} | {kind:'interact'}
 );
@@ -19,7 +21,7 @@ export type CharacterProgress = {
   age:number; outfit:string; retired:boolean; education:string[]; certificates:string[]; wardrobe:string[];
   quests:{id:string; done:boolean; claimed:boolean}[];
   apprenticeship:{trade:'market'|'barber'|'office'; progress:number; completed:boolean}|null;
-  pensionReady:boolean; calendar:GameCalendar;
+  pensionReady:boolean; retirement:{age:number; dailyMinor:number}; calendar:GameCalendar;
 };
 export type CharacterCommand =
   | {kind:'equip'; itemId:string}
@@ -55,6 +57,15 @@ export type OfficeReceipt = {id:string; task:OfficeTask; completedAt:string; xp:
 
 export type ActivityKind='sleep'|'shower'|'sport'|'social'|'rest';
 export type ActivityCommand={kind:'start';activity:ActivityKind}|{kind:'finish'|'cancel';id:string};
+
+export type DutyState={id:string;profession:string;task:number;step:number;readyAt:string};
+export type WorkState={
+  employment:{profession:string;hiredAt:string}|null;duty:DutyState|null;
+  progress:Record<string,{xp:number;tasks:number;rank:number}>;today:number;statuses:string[];hour:number;
+  competence:number;payMinor:number;lacking:Record<string,string[]>;promotion:string[];
+  receipt:{id:string;profession:string;task:number;xp:number;payMinor:number;completedAt:string}|null;
+};
+export type WorkCommand={kind:'apply';profession:string}|{kind:'resign'|'start_duty'|'promote'}|{kind:'do_step';id:string;step:number}|{kind:'cancel_duty';id:string};
 
 export type LifeState = {
   constructionXp:number;

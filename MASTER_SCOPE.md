@@ -15,7 +15,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 7 | İhtiyaçlar | Var | Dokuz ihtiyaç, yedi örnek etki, zaman ve çevrimdışı kuralları uygulandı. Spor salonu, kafe gibi yeni mekânlar §31 ve §33 ile genişler. |
 | 8 | Beceriler | Var | Yirmi beceri; eğitim, çalışma, görev ve deneyimle gelişir; yeterlilik, performans ve terfi olasılığını etkiler. Hukuk, siyaset, askerlik ve sağlık mesleklerini açan başlıklar kendi ağırlıklarını ekler; okul eğitimi §9. |
 | 9 | Eğitim | Var | On bir kurum, ders, sınav ve belge; mevcut işler belge veya deneyim ister. Yeni mesleklerin kendisi §10. |
-| 10 | Meslekler | Kısmi | İlk beş mesleğin kapsam denetimi ve diğer meslek grupları. |
+| 10 | Meslekler | Kısmi | Listedeki bütün meslekler on sekiz alanıyla veri olarak tanımlı; başvuru, görev, maaş, terfi ve emeklilik tek motorla çalışır. Seçimle veya atamayla gelinen görevlere giriş §20–21’i, yetkilerin oyun içi etkisi ilgili başlıkları bekler. Sözleşme ve vardiya §11, kariyer ağacı görünümü §12. |
 | 11 | Çalışma ve vardiya | Kısmi | Şirket vardiyasının yanında mesleğe özgü eksik kurallar. |
 | 12 | Kariyer ve terfi | Kısmi | Diğer kariyerlerde gereklilikler, ilerleme ve terfi sonuçları. |
 | 13 | Şirket kurma | Kısmi | Şubeler, şirket yaşam döngüsü ve eksik kuruluş kuralları. |

@@ -63,7 +63,7 @@ export const activeQuest=(state:CharacterProgress|undefined)=>{
   return quest&&{...quest,ready:Boolean(open?.done)};
 };
 
-export function ProfilePanel({profile,name,day,onEducation}:{profile:Profile;name:string;day?:number;onEducation:()=>void}) {
+export function ProfilePanel({profile,name,day,onEducation,onJobs}:{profile:Profile;name:string;day?:number;onEducation:()=>void;onJobs:()=>void}) {
   const {state,error,busy,act}=profile;
   if(!state) return <p role="status" className="account-description">Profil yükleniyor…</p>;
   const stage=[...ageMilestones].reverse().find(item=>state.age>=item.min);
@@ -98,6 +98,7 @@ export function ProfilePanel({profile,name,day,onEducation}:{profile:Profile;nam
       {state.certificates.map(id=><li key={id}>{documentNames[id]??id}</li>)}
     </ul>
     <button className="account-secondary" onClick={onEducation}>Eğitimleri aç</button>
+    <button className="account-secondary" onClick={onJobs}>Meslekleri aç</button>
     {training?<section className="shift-task" aria-label="Çıraklık">
       <strong>{apprenticeshipRules.trades[training.trade]}</strong>
       <progress value={training.progress} max={apprenticeshipRules.tasks}/>
@@ -124,10 +125,10 @@ export function ProfilePanel({profile,name,day,onEducation}:{profile:Profile;nam
     <ul className="company-payroll" aria-label="Yaş hakları">{rights.map(item=><li key={item.label}>{item.label} · {state.age>=item.min?'Açık':`${item.min} yaşında açılır`}</li>)}
       <li>Genel sohbet · {state.age>=ageRequirements.adultWork?'Açık':'18 yaşına kadar yalnızca yakınlık kanalı'}</li></ul>
 
-    {state.age>=ageRequirements.retirement&&<section className="shift-task" aria-label="Emeklilik">
+    {state.age>=state.retirement.age&&<section className="shift-task" aria-label="Emeklilik">
       <strong>Emeklilik</strong>
       {state.retired?<>
-        <p className="account-description">Her oyun günü ₺ {formatBalance(pensionRules.dailyMinor)} maaş alabilirsin. Varlıkların ve deneyimin korunur.</p>
+        <p className="account-description">Her oyun günü ₺ {formatBalance(state.retirement.dailyMinor)} maaş alabilirsin. Varlıkların ve deneyimin korunur.</p>
         <button className="account-primary" disabled={busy||!state.pensionReady} onClick={()=>act({kind:'claim_pension'})}>{state.pensionReady?'Emekli maaşını al':'Bugünkü maaş alındı'}</button>
         <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'return_to_work'})}>Çalışmaya dön</button>
       </>:<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'retire'})}>Emekli ol</button>}

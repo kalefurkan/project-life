@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {activitySpots,buildings,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,portals,roads,starterLodging,trees,edges} from '@life/world-system';
+import {workRooms,activitySpots,buildings,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,portals,roads,starterLodging,trees,edges} from '@life/world-system';
 import {bakeShade,dice,Kit} from './kit';
 import {building,parasol} from './buildings';
 import {bench,bin,busStop,bush,car,crate,fence,flowers,hedge,hydrant,lamp,roadSign,trafficLight,tree} from './props';
@@ -89,6 +89,7 @@ export function district() {
   trees.forEach(({x,z},i)=>tree(k,x,z,i));
   lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
   // A bus stop is the visible end of the Ihlamur link; more stops stand on the avenues.
+  for(const {name,outside,shuttle} of Object.values(workRooms)) if(shuttle) {const s=outside.z>0?1:-1;k.cyl(0x33463f,outside.x,0,outside.z-s*1.1,.06,2.4,{seg:8}).at(outside.x,0,outside.z-s*1.1,0,()=>{k.sign(name,0,2.2,.08,2.1,.4,'#2f7f78');}).at(outside.x,0,outside.z-s*1.1,Math.PI,()=>{k.sign(name,0,2.2,.08,2.1,.4,'#2f7f78');});}
   busStop(k,4,19.4,Math.PI,'Ihlamur Hattı');busStop(k,-9,-18.4,0,'Okul Durağı');busStop(k,33,20.4,Math.PI,'Kamu Yönetimi');busStop(k,-34,-24.6,Math.PI,'Hastane');
   for(const [x,z,ry] of [[-23.4,.6,0],[24.4,.6,0],[-23.4,-18.6,0],[24.4,-18.6,0],[-23.4,20,Math.PI],[24.4,20,Math.PI]] as const) trafficLight(k,x,z,ry);
   roadSign(k,10.4,5.2,Math.PI/2,'stop');roadSign(k,-9.4,5.3,0,'walk');roadSign(k,13.8,5.3,0,'walk');roadSign(k,30.4,-12,Math.PI/2,'park');roadSign(k,5.8,18.4,0,'walk');

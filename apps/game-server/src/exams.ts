@@ -1,6 +1,21 @@
 /** Lesson notes and exam questions. Only the notes a character has studied and unanswered papers ever leave the server. */
 export type Item=[note:string,question:string,correct:string,wrong:string,other:string];
 export const examBank:Record<string,[Item,Item,Item,Item]>={
+  rail_licence:[
+    ['Kırmızı sinyalde tren sinyalden önce durur.','Kırmızı sinyalde ne yapılır?','Sinyalden önce durulur','Yavaşça geçilir','Korna çalıp geçilir'],
+    ['Trenin durma yolu uzundur, çünkü kütlesi büyüktür.','Trenin durma yolu neden uzundur?','Kütlesi büyük olduğu için','Rengi koyu olduğu için','Kapısı çok olduğu için'],
+    ['Sefere çıkmadan önce fren denemesi yapılır.','Sefer öncesi mutlaka ne denenir?','Fren','Radyo','Koltuk'],
+    ['Hemzemin geçitte kara yolu ile demir yolu aynı seviyede kesişir.','Hemzemin geçit nedir?','Kara yolu ile demir yolunun kesiştiği yer','Trenin bakım yeri','Bilet satış noktası']],
+  pilot_licence:[
+    ['Kanadın üstü ile altı arasındaki basınç farkı kaldırma kuvveti oluşturur.','Uçağı havada tutan kuvvet hangisidir?','Kaldırma kuvveti','Sürtünme kuvveti','Manyetik kuvvet'],
+    ['Uçuştan önce kontrol listesi satır satır okunur.','Kontrol listesi nasıl uygulanır?','Satır satır','Yalnızca ezberden','İnişten sonra'],
+    ['Kalkış ve iniş izni kuleden alınır.','Kalkış izni kimden alınır?','Kuleden','Yolculardan','Otoparktan'],
+    ['Uçaklar genellikle rüzgâra karşı iner ve kalkar.','Kalkışta tercih edilen rüzgâr hangisidir?','Karşıdan gelen','Arkadan gelen','Hiç fark etmez']],
+  captain_licence:[
+    ['Geminin sağ tarafına sancak, sol tarafına iskele denir.','Geminin sağ tarafının adı nedir?','Sancak','İskele','Pupa'],
+    ['Seyir bilgileri gemi jurnaline yazılır.','Seyir bilgileri nereye yazılır?','Gemi jurnaline','Can simidine','Halata'],
+    ['Geminin deniz hızı knot ile ölçülür.','Deniz hızının birimi hangisidir?','Knot','Litre','Volt'],
+    ['Denizde tehlike çağrısı “Mayday” sözüyle yapılır.','Tehlike çağrısı hangisidir?','Mayday','Tamam','Alo']],
   high_school:[
     ['Bir sayının yüzde onu, o sayının onda biridir.','₺ 250’nin yüzde onu kaçtır?','₺ 25','₺ 10','₺ 50'],
     ['Bitkiler ışık yardımıyla kendi besinini üretir. Buna fotosentez denir.','Bitkilerin ışıkla besin üretmesine ne denir?','Fotosentez','Buharlaşma','Erozyon'],

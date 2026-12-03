@@ -10,6 +10,8 @@ export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:
   activity?:ActivityKind;
   /** A short job being done right now: how it looks, what is in the hand and where the character looks. */
   step?:{pose:Gesture;prop?:Prop;face?:Point};
+  /** The uniform worn while a duty is open. */
+  uniform?:string;
   /** What is carried between two steps of a job. */
   holding?:Prop;
   /** Buttons that stand over things in the world. */

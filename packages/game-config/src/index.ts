@@ -64,6 +64,7 @@ export const topColor=(id:string|undefined)=>clothing.find(item=>item.slot==='to
 export const clothingSlots = {top:'Üst',bottom:'Alt',shoes:'Ayakkabı'} as const;
 
 export * from './education.ts';
+export * from './professions.ts';
 export type Trade='market'|'barber'|'office'|'courier'|'construction';
 /** Minimum age per job. Riding and site work are for adults; 16–17 year olds get the starter jobs. */
 export const jobMinAge:Record<Trade,number> = {market:16,barber:16,office:16,
@@ -377,9 +378,5 @@ export const promotionRules={perPoint:25,tasksBetween:3,
 export const promotionChance=(title:{competence:number;base:number},points:number)=>
   points<title.competence?0:Math.min(100,Math.round(title.base+promotionRules.perPoint*(points-title.competence)));
 
-/** Short jobs the character is seen doing; the pay and the total time of a job stay with the server. */
-export const gestures=['talk','eat','drink','stock','cut','type','pick','hand','phone','read'] as const;
-export type Gesture=typeof gestures[number];
-export const props=['water','apple','sandwich','box','paper','comb','scissors','clipper','phone'] as const;
-export type Prop=typeof props[number];
+export * from './gestures.ts';
 export const stepSeconds={eat:4,drink:3,buy:1.5,stock:2,price:1.5,greet:1.5,cut:2.5,document:2,pick:1.5,place:2,parcel:1.5,deliver:2,bank:2,companyStart:1.5,company:2,produce:3,sell:2,sign:1.5};

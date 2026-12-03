@@ -1,5 +1,6 @@
 import {gainExperience,learnFromWork,lifeSkills,performance,type Performance} from './skills.ts';
 import {motivatedXp,unfitForWork,workEffects} from './needs.ts';
+import {hasOpenDuty} from './professions.ts';
 import {workPermit} from './permit.ts';
 import {constructionAction,constructionStatus,hasOpenConstruction} from './construction.ts';
 import {hasOpenOffice,officeAction,officeStatus} from './office.ts';
@@ -315,6 +316,7 @@ export function registerLife(api:FastifyInstance,db:Pool,identity:(request:Fasti
       const refused=trade?await workPermit(client,id,trade):null;
       if(refused) return {status:403,code:refused};
 
+      if(trade&&await hasOpenDuty(client,id)) return {status:409,code:'DUTY_ACTIVE'};
       const unfit=trade?unfitForWork(state):null;
       if(unfit) return {status:409,code:unfit};
       const misplaced=await locationGuard(client,id,action);

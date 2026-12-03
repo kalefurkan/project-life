@@ -61,3 +61,7 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Eğitim kurumları, dersler, sınavlar, belgeler ve iş şartları (§9)
 - [x] Yirmi beceri, kendi kendine çalışma, mesleki yeterlilik ve terfi başvurusu (§8)
 - [x] Etkileşimlerin dünyaya taşınması, animasyon ve süre çubukları
+
+- [x] Meslek sistemi: veri, iş yerleri, başvuru, görev, terfi, emeklilik (§10)
+- [ ] Seçim ve atamayla gelinen görevlere giriş (§20–21)
+- [ ] İş sözleşmesi, vardiya ve mesleğe özel mini görevler (§11)

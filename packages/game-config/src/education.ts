@@ -49,6 +49,9 @@ export const courses:Record<string,Course>={
   service:{name:'Yiyecek ve hizmet eğitimi',institution:'trades',document:{kind:'certificate',name:'Hizmet ve hijyen sertifikası'},minAge:16,needs:{},feeMinor:2000,lessons:3,perDay:4,gains:{communication:18,handcraft:18}},
   driving_b:{name:'Motosiklet ve otomobil ehliyeti',institution:'driving',document:{kind:'licence',name:'Sürücü belgesi'},minAge:18,needs:{},feeMinor:5000,lessons:3,perDay:4,gains:{driving:24}},
   driving_c:{name:'Ağır vasıta ehliyeti',institution:'driving',document:{kind:'licence',name:'Ağır vasıta sürücü belgesi'},minAge:21,needs:{anyOf:[['driving_b']],experience:{courier:36}},feeMinor:8000,lessons:4,perDay:4,gains:{driving:36,technical:12}},
+  rail_licence:{name:'Makinistlik eğitimi',institution:'technical',document:{kind:'licence',name:'Makinist lisansı'},minAge:20,needs:{anyOf:[['tech_auto','tech_electric','vocational_school']]},feeMinor:8000,lessons:5,perDay:4,gains:{technical:36,driving:24}},
+  pilot_licence:{name:'Pilotluk eğitimi',institution:'university',document:{kind:'licence',name:'Pilot lisansı'},minAge:21,needs:{anyOf:[['uni_engineering'],['english']]},feeMinor:16000,lessons:8,perDay:4,gains:{technical:36,problem:36,driving:24}},
+  captain_licence:{name:'Gemi kaptanlığı eğitimi',institution:'university',document:{kind:'licence',name:'Kaptan lisansı'},minAge:21,needs:{anyOf:[['uni_engineering'],['english']]},feeMinor:16000,lessons:8,perDay:4,gains:{technical:36,leadership:36,problem:24}},
   police:{name:'Polislik eğitimi',institution:'police',document:{kind:'licence',name:'Polis akademisi lisansı'},minAge:18,needs:{anyOf:lise},feeMinor:0,lessons:8,perDay:4,gains:{law:36,strength:24,stamina:24,communication:12}},
   military:{name:'Subaylık eğitimi',institution:'military',document:{kind:'licence',name:'Askerî akademi lisansı'},minAge:18,needs:{anyOf:lise},feeMinor:0,lessons:8,perDay:4,gains:{military:60,strength:24,leadership:24}},
   management:{name:'Yöneticilik programı',institution:'management',document:{kind:'certificate',name:'Yöneticilik sertifikası'},minAge:21,needs:{anyOf:lise},feeMinor:9000,lessons:6,perDay:4,gains:{management:48,leadership:48}},
@@ -84,20 +87,6 @@ export const titleGates={
 } as Partial<Record<Trade,Record<number,Gate>>>;
 export const directorGate:Gate={name:'Şirket direktörü',by:'diploma',anyOf:[['uni_business','management']]};
 export const openGates:Gate[]=[...Object.values(jobGates),...Object.values(titleGates).flatMap(list=>Object.values(list)),directorGate];
-/** Professions of the next sections. Their requirements are ready; the jobs themselves are not in the game yet. */
-export const futureGates:Gate[]=[
-  ['Garson, komi ve barista','certificate',[['service']]],['Aşçı ve fırıncı','certificate',[['service']]],
-  ['Otel çalışanı ve resepsiyonist','certificate',[['english']]],
-  ['Elektrikçi','certificate',[['tech_electric','vocational_school']]],['Su tesisatçısı','certificate',[['tech_electric','vocational_school']]],['Klima teknisyeni','certificate',[['tech_electric']]],
-  ['Oto tamircisi ve lastikçi','certificate',[['tech_auto','vocational_school']]],['Makine operatörü','certificate',[['tech_auto'],['safety']]],['Kaynakçı','certificate',[['tech_auto','vocational_school'],['safety']]],
-  ['Duvar, kalıp ve demir ustası','certificate',[['tech_building'],['safety']]],['Kepçe ve vinç operatörü','licence',[['driving_c'],['safety']]],['Şantiye şefi','diploma',[['uni_engineering','uni_architecture'],['safety']]],
-  ['İnşaat mühendisi ve mühendis','diploma',[['uni_engineering']]],['Mimar','diploma',[['uni_architecture']]],['İş güvenliği uzmanı','licence',[['safety_expert']]],
-  ['Yazılım geliştiricisi','diploma',[['uni_computer']]],['Muhasebeci, bankacı ve finans uzmanı','diploma',[['uni_business']]],
-  ['Avukat, hâkim ve savcı','diploma',[['uni_law']]],['Doktor, hemşire ve eczacı','diploma',[['uni_medicine']]],['Öğretmen','diploma',[['uni_teaching']]],
-  ['Taksi şoförü','licence',[['driving_b']]],['Otobüs ve kamyon şoförü','licence',[['driving_c']]],['Pilot ve gemi kaptanı','licence',[['uni_engineering'],['english']]],
-  ['Memur ve belediye çalışanı','diploma',lise],['Kaymakam, vali ve kamu yöneticisi','diploma',[['uni_public','uni_law']]],
-  ['Polis','licence',[['police']]],['Asker','licence',[['military']]],['Genel müdür','diploma',[['uni_business'],['management']]],
-].map(([name,by,anyOf])=>({name,by,anyOf}) as Gate);
 export const opens=(course:string,gates:Gate[])=>gates.filter(gate=>gate.anyOf?.some(group=>group.includes(course))).map(gate=>gate.name);
 
 /** What is still missing, as short Turkish phrases. Empty means everything is there. */

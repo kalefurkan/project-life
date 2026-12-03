@@ -38,3 +38,7 @@
 ## 021_education
 
 `course_enrolments` (kayıt, ödeme, ders sayısı, sınav sonucu), `course_lessons` (dersler ve oyun günü sınırı), `course_exams` (sınav kâğıdı; doğru cevaplar yalnızca sunucuda). Diplomalar `character_education`, sertifika ve lisanslar `character_certificates` içindedir. Deftere `tuition` nedeni, konumlara dört derslik eklendi. Kurye, şantiye ve direktörlükte çalışmış olanlara ilgili belge geçişte verildi.
+
+## 022_professions
+
+`profession_progress` (meslek başına XP, görev ve unvan), `profession_employments` (karakter başına tek açık iş), `profession_duties` (adımlı görev, oyun günü, ödeme transferi; karakter başına tek açık görev). Deftere `profession_work` nedeni, konumlara `w_` ile başlayan iş yerleri eklendi.

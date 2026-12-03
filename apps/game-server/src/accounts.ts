@@ -10,6 +10,7 @@ import {registerLife} from './life.ts';
 import {registerPresence} from './presence.ts';
 import {registerCompany} from './company.ts';
 import {registerEducation} from './education.ts';
+import {registerProfessions} from './professions.ts';
 import {registerSkills} from './skills.ts';
 import {registerNeeds} from './needs.ts';
 import {grantStart,registerCharacter} from './character.ts';
@@ -111,6 +112,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerNeeds(api,db,identity);
     registerSkills(api,db,identity);
     registerEducation(api,db,identity);
+    registerProfessions(api,db,identity);
 
     api.get('/session',async(request,reply)=>{
       const user=await identity(request);

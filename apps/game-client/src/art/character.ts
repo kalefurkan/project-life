@@ -424,6 +424,10 @@ export function person(top:number,npc=false,look:Record<string,string>={},extra:
     else if(pose==='pick') {const d=T.MathUtils.smoothstep(Math.sin(time*3.2-1.4),-1,.6);up=-.3*d;goal.spine=[.75*d,0,0];goal.head=[-.25*d,0,0];for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`leg${L}`]=[-.9*d,0,q*.1];goal[`shin${L}`]=[1.35*d,0,0];goal[`foot${L}`]=[-.45*d,0,0];goal[`arm${L}`]=[-.75*d,0,-q*.04];goal[`fore${L}`]=[-.4,0,0];}}
     else if(pose==='hand') {const r=T.MathUtils.smoothstep(Math.sin(time*3),-.6,.6);for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-.5-r*.75,0,-q*.06];goal[`fore${L}`]=[-.9+r*.7,0,0];}goal.spine=[.1*r,0,0];goal.head=[.05,0,0];}
     else if(pose==='read') {goal.head=[.38,Math.sin(time*.9)*.1,0];for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-.55,0,-q*.05];goal[`fore${L}`]=[-1.25,0,-q*.2];}}
+    else if(pose==='sweep') {const r=Math.sin(time*3.4);goal.spine=[.3,r*.3,0];goal.head=[.2,-r*.15,0];goal.armR=[-.75+r*.25,0,-.12];goal.foreR=[-.5,0,.1];goal.armL=[-.95-r*.2,0,.1];goal.foreL=[-.7,0,-.25];}
+    else if(pose==='hammer') {const r=T.MathUtils.smoothstep(Math.sin(time*7),-.5,.8);goal.armR=[-1.1-r*.75,0,.05];goal.foreR=[-.6-r*.6,0,.12];goal.armL=[-.75,0,-.1];goal.foreL=[-.8,0,-.15];goal.head=[.25,0,0];goal.spine=[.14-r*.1,0,0];}
+    else if(pose==='stir') {goal.armR=[-.85+Math.sin(time*5)*.14,0,Math.cos(time*5)*.16];goal.foreR=[-.75,0,.1];goal.armL=[-.7,0,-.05];goal.foreL=[-.8,0,-.1];goal.head=[.28,0,0];goal.spine=[.12,0,0];}
+    else if(pose==='steer') {const r=Math.sin(time*1.8);for(const [L,q] of [['L',1],['R',-1]] as const) {goal[`arm${L}`]=[-1.05+r*.22*q,0,-q*.04];goal[`fore${L}`]=[-.55-r*.15*q,0,-q*.1];}goal.head=[0,r*.15,0];}
     set(goal,k);
     lift+=(up-lift)*k;
     bone.hips.position.y=hipsY+lift;
@@ -442,6 +446,25 @@ function heldItem(prop:Prop) {
   if(prop==='comb') add(new T.BoxGeometry(.03,.02,.2),0x2a2f33);
   if(prop==='scissors') for(const s of [-1,1]) add(new T.BoxGeometry(.014,.01,.2),0xc5ccd0).rotation.y=s*.2;
   if(prop==='clipper') {add(new T.BoxGeometry(.05,.045,.15),0x24525c);add(new T.BoxGeometry(.055,.02,.03),0xc5ccd0,0,0,.085);}
+  const stick=(color:number,length:number)=>add(new T.CylinderGeometry(.016,.016,length,8),color,0,-length*.3);
+  if(prop==='tray') {add(new T.CylinderGeometry(.18,.18,.015,24),0xb9c2c7,0,.02,.1);add(new T.CylinderGeometry(.04,.03,.09,12),0xf4f2ec,.05,.07,.1);add(new T.CylinderGeometry(.04,.03,.09,12),0xf4f2ec,-.06,.07,.12);}
+  if(prop==='cup') add(new T.CylinderGeometry(.045,.035,.1,14),0xf4f2ec);
+  if(prop==='broom') {stick(0xc49a6a,1.1);add(new T.BoxGeometry(.3,.14,.08),0xd9b25a,0,-.88);}
+  if(prop==='shovel') {stick(0x8d6a48,1);add(new T.BoxGeometry(.2,.26,.03),0x8d9ba3,0,-.9);}
+  if(prop==='radio') {add(new T.BoxGeometry(.06,.14,.04),0x22292e);add(new T.CylinderGeometry(.008,.008,.12,6),0x22292e,.02,.12);}
+  if(prop==='keys') {add(new T.TorusGeometry(.04,.008,6,16),0xc49a4a);add(new T.BoxGeometry(.015,.09,.01),0xc49a4a,0,-.07);}
+  if(prop==='wrench') {add(new T.BoxGeometry(.03,.22,.02),0xa9b3b8);add(new T.TorusGeometry(.035,.014,6,14,4.6),0xa9b3b8,0,.13);}
+  if(prop==='hammer') {add(new T.CylinderGeometry(.014,.016,.28,8),0x9a6a3c);add(new T.BoxGeometry(.13,.05,.05),0x6f7a80,0,.14);}
+  if(prop==='brush') {add(new T.CylinderGeometry(.012,.014,.16,8),0x9a6a3c);add(new T.BoxGeometry(.09,.07,.025),0x3f9a8a,0,.11);}
+  if(prop==='torch') {add(new T.CylinderGeometry(.016,.016,.22,8),0x4a545b);add(new T.SphereGeometry(.03,10,8),0xffd98a,0,.14);}
+  if(prop==='pan') {add(new T.CylinderGeometry(.13,.11,.04,20),0x2a3238,0,.02,.2);add(new T.BoxGeometry(.03,.02,.2),0x2a3238,0,.02,.02);}
+  if(prop==='bread') {add(new T.BoxGeometry(.04,.02,.5),0xc49a6a,0,0,.2);add(new T.SphereGeometry(.1,12,8),0xd9a45a,0,.06,.46);}
+  if(prop==='stethoscope') {add(new T.TorusGeometry(.07,.01,6,18,4.4),0x2a3238);add(new T.CylinderGeometry(.03,.03,.015,14),0xa9b3b8,0,-.1);}
+  if(prop==='medicine') {add(new T.BoxGeometry(.12,.07,.08),0xf4f2ec);add(new T.BoxGeometry(.05,.015,.082),0x4f9a63);}
+  if(prop==='book') {add(new T.BoxGeometry(.18,.04,.24),0x8a3a3a);add(new T.BoxGeometry(.17,.03,.23),0xf4f2ec,.01,.005);}
+  if(prop==='net') add(new T.TorusKnotGeometry(.1,.018,48,5),0xd9d2b8);
+  if(prop==='bucket') {add(new T.CylinderGeometry(.11,.08,.18,16),0x3f7fb0,0,-.14);add(new T.TorusGeometry(.1,.008,6,16,Math.PI),0xa9b3b8,0,-.05);}
+  if(prop==='hose') {add(new T.CylinderGeometry(.025,.04,.24,12),0xc49a4a,0,0,.1);add(new T.CylinderGeometry(.03,.03,.3,10),0xd8503f,0,0,-.14);}
   if(prop==='phone') add(new T.BoxGeometry(.075,.012,.15),0x20282e);
   group.position.set(0,-.1,.04);
   return group;
