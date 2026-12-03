@@ -78,3 +78,10 @@ export async function certify(headers:{cookie:string},...ids:string[]) {
     `INSERT INTO character_certificates(character_id,certificate) SELECT c.id,unnest($2::text[]) FROM characters c JOIN sessions s ON s.user_id=c.user_id
      WHERE s.token_hash=$1 ON CONFLICT DO NOTHING`,[tokenHash(headers.cookie.split('=')[1]),ids]);
 }
+
+/** Test fixture only: opens neighbourhoods without the development they ask for. */
+export async function unlock(headers:{cookie:string},...hoods:string[]) {
+  await testDb().query(
+    `INSERT INTO character_hoods(character_id,hood,reason,points) SELECT c.id,unnest($2::text[]),'growth',0 FROM characters c JOIN sessions s ON s.user_id=c.user_id
+     WHERE s.token_hash=$1 ON CONFLICT DO NOTHING`,[tokenHash(headers.cookie.split('=')[1]),hoods]);
+}

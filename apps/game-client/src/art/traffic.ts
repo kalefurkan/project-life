@@ -7,16 +7,16 @@ import {vehicle} from './city/machines';
 /** Vehicles that keep to their lane, slow down for people and never leave the street grid. */
 type Lane={kind:string;color:number;speed:number;path:Point[]};
 const districtLanes:Lane[]=[
-  {kind:'car',color:0x2f78b0,speed:5,path:[{x:-60,z:4},{x:60,z:4}]},
-  {kind:'taxi',color:0xf0bd2f,speed:5.4,path:[{x:60,z:2.55},{x:-60,z:2.55}]},
-  {kind:'bus',color:0x2f8f86,speed:4.2,path:[{x:-60,z:23.8},{x:60,z:23.8}]},
-  {kind:'car',color:0xb8483c,speed:5.2,path:[{x:60,z:21.8},{x:-60,z:21.8}]},
-  {kind:'truck',color:0xd98b34,speed:4.2,path:[{x:60,z:-22.5},{x:-60,z:-22.5}]},
-  {kind:'police',color:0xf2f4f6,speed:5,path:[{x:-60,z:-20.5},{x:60,z:-20.5}]},
-  {kind:'car',color:0xe9e4da,speed:5,path:[{x:-25,z:50},{x:-25,z:-50}]},
-  {kind:'car',color:0x55685f,speed:5.6,path:[{x:-27,z:-50},{x:-27,z:50}]},
-  {kind:'taxi',color:0xf0bd2f,speed:5,path:[{x:28,z:50},{x:28,z:-50}]},
-  {kind:'car',color:0x7a4f8c,speed:5,path:[{x:26,z:-50},{x:26,z:50}]},
+  {kind:'car',color:0x2f78b0,speed:5,path:[{x:-51,z:4},{x:51,z:4}]},
+  {kind:'taxi',color:0xf0bd2f,speed:5.4,path:[{x:51,z:2.55},{x:-51,z:2.55}]},
+  {kind:'bus',color:0x2f8f86,speed:4.2,path:[{x:-51,z:23.8},{x:51,z:23.8}]},
+  {kind:'car',color:0xb8483c,speed:5.2,path:[{x:51,z:21.8},{x:-51,z:21.8}]},
+  {kind:'truck',color:0xd98b34,speed:4.2,path:[{x:51,z:-22.5},{x:-51,z:-22.5}]},
+  {kind:'police',color:0xf2f4f6,speed:5,path:[{x:-51,z:-20.5},{x:51,z:-20.5}]},
+  {kind:'car',color:0xe9e4da,speed:5,path:[{x:-25,z:43},{x:-25,z:-43}]},
+  {kind:'car',color:0x55685f,speed:5.6,path:[{x:-27,z:-43},{x:-27,z:43}]},
+  {kind:'taxi',color:0xf0bd2f,speed:5,path:[{x:28,z:43},{x:28,z:-43}]},
+  {kind:'car',color:0x7a4f8c,speed:5,path:[{x:26,z:-43},{x:26,z:43}]},
 ];
 const fleets:Record<string,[string,number][]>={
   city:[['car',0x2f78b0],['taxi',0xf0bd2f],['bus',0x2f8f86],['suv',0x3a3f46],['electric',0xe9e4da],['sports',0xc93a3a],['minibus',0xf2efe6],['police',0xf2f4f6]],
@@ -29,7 +29,7 @@ const fleetOf=(theme:string)=>['Sanayi','Lojistik','Liman','Tersane','Maden'].in
 export function lanesOf(h:Hood):Lane[] {
   const fleet=fleets[fleetOf(h.theme)];
   return h.roads.flatMap((r,i)=>[1,-1].map((s,j)=>{
-    const [kind,color]=fleet[(i*2+j)%fleet.length],half=r.length/2+(r.along==='x'?12:h.sea||h.cutNorth?-2.5:12),x=r.along==='x';
+    const [kind,color]=fleet[(i*2+j)%fleet.length],half=r.length/2+(r.along==='x'?5:h.sea||h.cutNorth?-2.5:5),x=r.along==='x';
     const a=x?{x:-s*half,z:r.z+s*1.05}:{x:r.x+s*1.05,z:r.z+s*half},b=x?{x:s*half,z:r.z+s*1.05}:{x:r.x+s*1.05,z:r.z-s*half};
     return {kind,color,speed:4.4+(i+j)%3*.5,path:[a,b]};
   }));

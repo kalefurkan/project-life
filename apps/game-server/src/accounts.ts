@@ -16,6 +16,7 @@ import {registerProfessions} from './professions.ts';
 import {registerVehicles} from './vehicles.ts';
 import {registerSkills} from './skills.ts';
 import {registerNeeds} from './needs.ts';
+import {registerHoods} from './hoods.ts';
 import {grantStart,registerCharacter} from './character.ts';
 import type {HoodZone} from '@life/shared';
 import {freshToken,hashPassword,tokenHash,verifyPassword} from './credentials.ts';
@@ -119,6 +120,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerPresence(api,db,identity);
     registerCompany(api,db,identity);
     registerCharacter(api,db,identity);
+    registerHoods(api,db,identity);
     registerNeeds(api,db,identity);
     registerSkills(api,db,identity);
     registerEducation(api,db,identity);
@@ -198,17 +200,19 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
       if(name.length<3 || name.length>40 || !/^\p{L}+(?:[ '-]\p{L}+)+$/u.test(name)) {
         return reply.code(400).send({code:'INVALID_NAME'});
       }
+      const home=startHood();
       const character=await transaction(db,async client=>{
         const {rows}=await client.query<CharacterProfile>(
-          `INSERT INTO characters(user_id,name,age,outfit,customization) VALUES ($1,$2,$3,$4,$5)
+          `INSERT INTO characters(user_id,name,age,outfit,customization,home_hood) VALUES ($1,$2,$3,$4,$5,$6)
            ON CONFLICT (user_id) DO NOTHING RETURNING ${fields}`,
           [user.id,name,rules.startAge,request.body.outfit, Object.fromEntries(
             Object.entries(characterChoices).map(([key,choice])=>[key,request.body.customization?.[key]??choice.options[0]])
-          )]
+          ),home]
         );
         if(rows[0]) {
           // Everyone starts in a random neighbourhood of the city.
-          const home=startHood(), {x,z}=arrivalOf(home);
+          const {x,z}=arrivalOf(home);
+          await client.query("INSERT INTO character_hoods(character_id,hood,reason) VALUES ($1,$2,'home')",[rows[0].id,home]);
           await client.query('INSERT INTO character_positions(character_id,zone,origin,x,z) VALUES ($1,$2,$2,$3,$4)',[rows[0].id,home,x,z]);
           await grantStart(client,rows[0].id,request.body.outfit,home==='district'?null:home);
           await lockState(client,rows[0].id);

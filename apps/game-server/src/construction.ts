@@ -3,6 +3,7 @@ import {motivatedXp} from './needs.ts';
 import type {PoolClient} from 'pg';
 import {constructionMaterials,constructionRules} from '@life/game-config';
 import type {ConstructionJob,ConstructionReceipt,LifeAction,LifeState} from '@life/shared';
+import {originOf} from './location.ts';
 import {transfer} from './ledger.ts';
 import {hasOpenOffice} from './office.ts';
 
@@ -11,7 +12,7 @@ type ActiveJob=ConstructionJob & {ready:boolean|null};
 
 async function activeJob(client:PoolClient,id:string) {
   const {rows}=await client.query<ActiveJob>(
-    `SELECT id,materials,placed,carry_ready_at AS "carryReadyAt",carry_ready_at<=clock_timestamp() AS ready
+    `SELECT id,hood,materials,placed,carry_ready_at AS "carryReadyAt",carry_ready_at<=clock_timestamp() AS ready
      FROM construction_jobs WHERE character_id=$1 AND completed_at IS NULL`,[id]
   );
   return rows[0];
@@ -30,7 +31,7 @@ export async function constructionStatus(client:PoolClient,id:string) {
      WHERE c.character_id=$1 ORDER BY c.completed_at DESC,c.id DESC LIMIT 1`,[id]
   );
   return {
-    constructionJob:job?{id:job.id,materials:job.materials,placed:job.placed,carryReadyAt:job.carryReadyAt}:null,
+    constructionJob:job?{id:job.id,hood:job.hood,materials:job.materials,placed:job.placed,carryReadyAt:job.carryReadyAt}:null,
     constructionReceipt:rows[0]??null,
   };
 }
@@ -52,8 +53,8 @@ export async function constructionAction(client:PoolClient,id:string,
     if(busy.barber) return {code:'BARBER_ACTIVE'};
     if(await hasOpenOffice(client,id)) return {code:'OFFICE_ACTIVE'};
     if(state.fullness<cost.fullness || state.hydration<cost.hydration || state.energy<cost.energy) return {code:'NEEDS_LOW'};
-    await client.query('INSERT INTO construction_jobs(character_id,materials) VALUES ($1,$2)',[
-      id,constructionMaterials.map(material=>material.id),
+    await client.query('INSERT INTO construction_jobs(character_id,materials,hood) VALUES ($1,$2,$3)',[
+      id,constructionMaterials.map(material=>material.id),await originOf(client,id),
     ]);
     return {transferId:null};
   }

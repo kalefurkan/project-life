@@ -3,9 +3,11 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
 import type {ShiftState,WorkCommand,WorkState,Zone} from '@life/shared';
-import {distance,spotOf,workplaces} from '@life/world-system';
+import {distance,isOutdoor,spotOf,workplaces} from '@life/world-system';
 import {ageSql} from './age.ts';
 import {documentsOf} from './documents.ts';
+import {hoodsForWork,hoodsOf} from './hoods.ts';
+import {originOf} from './location.ts';
 import {transfer} from './ledger.ts';
 import {makeMini,solves,type MiniTask} from './minis.ts';
 import {lockState} from './life.ts';
@@ -211,8 +213,10 @@ async function hereOf(client:Db,character:string) {
   const {rows:[stored]}=await client.query<{zone:Zone;x:number;z:number}>('SELECT zone,x,z FROM character_positions WHERE character_id=$1',[character]);
   return seats.get(character)??stored;
 }
+/** Street work starts anywhere in the streets, everything else in its own room. */
+const atWork=(p:Profession,here:{zone:Zone}|undefined)=>p.workplace==='street'?Boolean(here&&isOutdoor(here.zone)):here?.zone===workplaces[p.workplace].zone;
 async function requireSpot(client:Db,character:string,p:Profession,task:number,step:number) {
-  const here=await hereOf(client,character), place=spotOf(p.workplace,p.duties[task].steps[step].spot);
+  const here=await hereOf(client,character), place=spotOf(p.workplace,p.duties[task].steps[step].spot,await originOf(client,character));
   if(here?.zone!==place.zone||distance(here,place.spot.stand)>professionRules.reach+presenceRules.actionSlack) throw new Refused('WRONG_PLACE');
 }
 const miniFor=(p:Profession,task:number,step:number)=>miniOf(p,task,step,key=>spotOf(p.workplace,key).spot.kind);
@@ -239,10 +243,12 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     const p=professions[body.profession];
     if(job?.profession===p.id) return;
     if(p.entry!=='open') throw new Refused(p.entry==='election'?'ELECTION_REQUIRED':'APPOINTMENT_REQUIRED');
+    const needed=hoodsForWork(p);
     if((await hereOf(client,character))?.zone!=='jobs') throw new Refused('WRONG_PLACE');
     if(me.retired) throw new Refused('RETIRED');
     if(job) throw new Refused('JOB_EXISTS');
     if(me.age<p.minAge) throw new Refused('TOO_YOUNG');
+    if(needed.length) {const {open}=await hoodsOf(client,character);if(needed.some(hood=>!open.includes(hood))) throw new Refused('HOOD_LOCKED');}
     if(lacking(p,me,skillName).length) throw new Refused('JOB_NEEDS');
     if(body.shift&&!shiftsOf(p).some(item=>item.id===body.shift)) throw new Refused('SHIFT_UNKNOWN');
     await client.query('INSERT INTO profession_employments(character_id,profession,salary_minor,shift,bonus_percent,leave_days) VALUES ($1,$2,$3,$4,$5,$6)',
@@ -274,7 +280,7 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
   }
   if(me.retired) throw new Refused('RETIRED');
   if(body.kind==='promote') {
-    if((await hereOf(client,character))?.zone!==workplaces[p.workplace].zone) throw new Refused('WRONG_PLACE');
+    if(!atWork(p,await hereOf(client,character))) throw new Refused('WRONG_PLACE');
     if(!p.career[row.rank+1]) throw new Refused('PROMOTION_TOP');
     if(p.career[row.rank+1].mode!=='employer') throw new Refused('PROMOTION_AUTO');
     if((await client.query("SELECT 1 FROM profession_promotions WHERE character_id=$1 AND status='pending'",[character])).rowCount) throw new Refused('PROMOTION_PENDING');
@@ -316,7 +322,7 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     if(me.hour<times.from||me.hour>times.to-shiftRules.lastStart) throw new Refused('OFF_HOURS');
     const unfit=unfitForWork(state);
     if(unfit) throw new Refused(unfit);
-    if((await hereOf(client,character))?.zone!==workplaces[p.workplace].zone) throw new Refused('WRONG_PLACE');
+    if(!atWork(p,await hereOf(client,character))) throw new Refused('WRONG_PLACE');
     await client.query('INSERT INTO work_shifts(character_id,employment_id,day,year,start_day,end_day,mark_day) VALUES ($1,$2,$3,$4,$5,least($6::float8,$5::float8+$7::float8),$5)',
       [character,job.id,me.day,me.year,me.now,me.day+times.to/24,shiftRules.hours/24]);
     await touch();
@@ -337,7 +343,7 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     const unfit=unfitForWork(state);
     if(unfit) throw new Refused(unfit);
     if(state.fullness<cost.fullness||state.hydration<cost.hydration||state.energy<cost.energy) throw new Refused('NEEDS_LOW');
-    if((await hereOf(client,character))?.zone!==workplaces[p.workplace].zone) throw new Refused('WRONG_PLACE');
+    if(!atWork(p,await hereOf(client,character))) throw new Refused('WRONG_PLACE');
     await client.query("INSERT INTO profession_duties(character_id,profession,task,day,ready_at,shift_id) VALUES ($1,$2,$3,$4,clock_timestamp()+$5*interval '1 second',$6)",
       [character,p.id,randomInt(p.duties.length),me.day,seconds,open.id]);
     return;

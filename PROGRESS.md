@@ -426,3 +426,12 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Havaalanı, liman, tersane, marina, maden, baraj, tren istasyonu, çiftlik ve diğer niş alanların modelleri ve hareketleri eklendi.
 - Dört yeni sürülen araç, şapka, çanta ve aksesuarlar ile meslek başlıkları eklendi.
 - Açık kalanlar: uçak, gemi ve trene binmek, binaların çoğunun içi, aksesuarı sonradan değiştirmek.
+
+## Tek kent haritası, mahalle kilitleri ve açık fırsatlar — 3 Aralık 2026
+
+- Başlangıç görevlerinin altında açık görevleri, eğitimleri ve işleri listeleyen alan var. Mobilde sayılar görünür, liste ayrı pencerede açılır.
+- Her mahalle aynı temel hizmetleri ve başlangıç işlerini sunar. Kurye ve şantiye işi alındığı mahalleye bağlıdır.
+- Kent tek haritadır. Uzaklaştırma, sınırlar, bulutlar, mahalle adları ve sınırdan kendiliğinden geçiş çalışır.
+- Kilitler sunucuda denetlenir (yürüyerek, metro, taksi, odadan ve HTTP'den). Meslek başvurusu kilitli mahallede reddedilir.
+- Küçük harita ve büyük harita dokunulan yere yürütür, bütün kenti gösterebilir. Açık bir başka mahalleye yürüyüş sınırları sırayla geçer.
+- Misafir yalnız Çınar'da gezebilir; kaydı olmadığı için başka mahalle açamaz.

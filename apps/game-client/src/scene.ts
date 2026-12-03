@@ -1,12 +1,13 @@
 import * as T from 'three';
-import {createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
-import {workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,passage,patrols,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
+import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
+import {workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,hoodIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {person,residents,type Pose} from './art/character';
 import {district} from './art/district';
 import {neighbourhood} from './art/city/hood';
+import {overview} from './art/city/overview';
 import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
 import {solidMaterial,shadeOff,world as shading} from './art/kit';
 import {traffic} from './art/traffic';
@@ -56,7 +57,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   sun.shadow.normalBias=.05;sun.shadow.bias=-.0004;sun.shadow.radius=2.4;
   sun.castShadow=true;
   scene.add(sun,sun.target);
-  const camera=new T.OrthographicCamera(-15,15,10,-10,.1,200);
+  const camera=new T.OrthographicCamera(-15,15,10,-10,.1,6000);
   const mine=()=>inClothes(controls.uniform?'uniform:'+controls.uniform:undefined,avatarColor,look);
   let avatar=mine(), worn=controls.uniform;
   // Rooms are built when someone first walks in.
@@ -265,6 +266,16 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       }};
   }
   let town:ReturnType<typeof streets>;
+  const city=overview();
+  scene.add(city.group);
+  const plates=new Map(hoodIds.map(id=>{
+    const plate=document.createElement('div');plate.className='hood-plate';plate.hidden=true;
+    plate.append(document.createElement('b'),document.createElement('small'));plate.firstElementChild!.textContent=specOf[id].name;host.append(plate);
+    return [id,plate];
+  }));
+  const isOpen=(id:HoodZone)=>controls.hoods?.open(id)??true;
+  /** 0 in the streets, 1 when the whole city is in view. */
+  let far=0, least=.05, armed:HoodZone|undefined;
   const metro=(id:HoodZone)=>['Metropol','Teknopark'].includes(specOf[id].theme);
   let position=start?{x:start.x,z:start.z}:{...spawn}, route:Point[]=[], visited=false;
   const floorOf=(name:Zone)=>isOutdoor(name)?.06:.02;
@@ -277,9 +288,10 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     shading.uReveal.value=out?1:0;
     shading.uShade.value=out?town.shade:shadeOff;
     if(current) shading.uShadeSize.value.set(...current.size); else shading.uShadeSize.value.set(112,96);
+    city.group.visible=out;
     shadowElapsed=1;
   }
-  let shadowElapsed=1;
+  let shadowElapsed=1, aimed:number|undefined;
   showZone();
   let physics=createPhysics(zone,position), angle=.72, targetAngle=.72, zoom=1;
   let width=1,height=1;
@@ -289,13 +301,14 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     return new T.Vector3(p.x-T.MathUtils.clamp(p.x*.85,-4,4),0,p.z-T.MathUtils.clamp(p.z*.85,-3.5,3.5));
   }
   // Start framed on the character, so the picture does not drift while the player is already clicking.
-  const focus=followed(zone,position), desiredFocus=new T.Vector3();
+  const focus=followed(zone,position), desiredFocus=new T.Vector3(), cityMiddle=new T.Vector3();
   function resize() {
     width=Math.max(1,host.clientWidth); height=Math.max(1,host.clientHeight);
     renderer.setSize(width,height);
     const view=isOutdoor(zone)?(width/height<.8?15:14.5):width/height<.8?(zone.startsWith('w_')?10.4:9.2):zone.startsWith('w_')?7.8:6.6;
     camera.top=view; camera.bottom=-view;
     camera.left=-view*width/height; camera.right=-camera.left;
+    least=isOutdoor(zone)?Math.min(camera.right*2/830,view*2/600):.75;
     camera.updateProjectionMatrix();
   }
   const observer=new ResizeObserver(resize); observer.observe(host); resize();
@@ -342,9 +355,13 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(!ray.ray.intersectPlane(ground,hit)) return;
     controls.onManual?.();
     if(controls.driving) return;
-    route=findPath(zone,position,hit);
+    const place=isOutdoor(zone)?city.at(zone,hit.x,hit.z):undefined;
+    if(isOutdoor(zone)&&place?.hood!==zone) {if(place) controls.onHood?.(place.hood,place);return;}
+    // From high up nobody hits a free spot exactly.
+    const goal=far>.1?nearestFree(zone,hit):hit;
+    route=findPath(zone,position,goal);
     marker.visible=route.length>0;
-    marker.position.set(hit.x,.115,hit.z);
+    marker.position.set(goal.x,.115,goal.z);
   },{signal});
   canvas.addEventListener('wheel',e=>{e.preventDefault();controls.zoom-=e.deltaY*.0011;},{signal,passive:false});
   const projection=new T.Vector3();
@@ -391,6 +408,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     return clear;
   }
   function moveTo(next:Zone,at:Point,from:HoodZone=origin) {
+    if(isOutdoor(zone)&&isOutdoor(next)&&next!==zone) {
+      // On the one map the camera stays where it is; only the neighbourhood that holds the zero point changes.
+      const a=offsetOf(zone),b=offsetOf(next);
+      if(hops(zone,next)===1) {focus.x+=a.x-b.x;focus.z+=a.z-b.z;}
+      armed=zone;
+    }
     zone=next;origin=hoodOf(next,from);
     visited ||= zone==='market';
     position={...at};
@@ -450,7 +473,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const dt=Math.min(.05,(now-last)/1000); last=now; elapsed+=dt;
     accumulator+=dt; shadowElapsed+=dt;
     if(controls.correction) {
-      const fix=controls.correction;
+      const fix=controls.correction, before=zone;
       controls.correction=undefined;
       // A small correction inside the same zone must not cancel the walk the player asked for.
       const keepRoute=fix.zone===zone&&distance(position,fix)<1.5?route:undefined;
@@ -466,7 +489,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       controls.driving=drive&&{id:fix.drive!.id,...drive};
       // The way is planned again from the corrected place: the old corner points may now lie behind a wall.
       if(keepRoute?.length) {const goal=keepRoute[keepRoute.length-1];route=findPath(zone,position,goal);marker.visible=route.length>0;marker.position.set(goal.x,.115,goal.z);}
-      if(!keepRoute) focus.copy(followed(fix.zone,fix));
+      if(!keepRoute&&!(isOutdoor(before)&&isOutdoor(fix.zone)&&before!==fix.zone&&hops(before,fix.zone)===1)) focus.copy(followed(fix.zone,fix));
     }
     if(controls.interact) {controls.interact=false;interact();}
     if(controls.driving) controls.navigate=undefined;
@@ -478,7 +501,11 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       marker.position.set(target.x,.115,target.z);
     }
     if(controls.rotate) {controls.rotate=false;targetAngle+=Math.PI/2;}
-    zoom=T.MathUtils.clamp(zoom+controls.zoom,.75,1.65);controls.zoom=0;
+    if(controls.overview!==undefined) {aimed=controls.overview?least:1;controls.overview=undefined;}
+    if(controls.zoom) {aimed=undefined;zoom*=Math.exp(controls.zoom*(zoom<.7?1.8:1));controls.zoom=0;}
+    else if(aimed!==undefined) {zoom*=Math.exp((Math.log(aimed)-Math.log(zoom))*(1-Math.exp(-dt*5)));if(Math.abs(Math.log(aimed/zoom))<.01) aimed=undefined;}
+    zoom=T.MathUtils.clamp(zoom,least,1.65);
+    far=isOutdoor(zone)?T.MathUtils.clamp(Math.log(.6/zoom)/Math.log(.6/least),0,1):0;
     angle=T.MathUtils.lerp(angle,targetAngle,1-Math.exp(-dt*7));
     const input={...controls.direction};
     for(const key of keys) {
@@ -534,6 +561,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         avatar.group.rotation.y+=riding?Math.atan2(Math.sin(delta),Math.cos(delta))*.3:delta;
       }
     }
+    if(isOutdoor(zone)&&!controls.waiting&&!controls.hold) {
+      // Walking or driving over the border leads on into the next neighbourhood.
+      const reach=own?4:1.2, gate=gatesOf(zone).find(g=>distance(g.at,position)<reach);
+      if(!gate) {if(armed&&gatesOf(zone).every(g=>distance(g.at,position)>(own?6:3))) armed=undefined;}
+      else if(armed!==gate.to&&traveled>0) {armed=gate.to;controls.onBorder?.(gate.to);}
+    }
     if(controls.uniform!==worn) {
       // Work clothes go on when a duty starts and come off when it ends.
       const next=mine();worn=controls.uniform;
@@ -569,8 +602,10 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(own&&controls.driving) desiredFocus.set(position.x+Math.cos(controls.driving.h)*controls.driving.v*.22,0,position.z-Math.sin(controls.driving.h)*controls.driving.v*.22);
     else if(controls.anchor?.follow&&controls.anchor.zone===zone) desiredFocus.set(position.x,0,position.z);
     else desiredFocus.copy(followed(zone,position));
-    focus.lerp(desiredFocus,1-Math.exp(-dt*4));
-    camera.position.set(focus.x+Math.sin(angle)*48,42.7,focus.z+Math.cos(angle)*48);
+    if(far&&isOutdoor(zone)) {const o=offsetOf(zone);desiredFocus.lerp(cityMiddle.set(plotEdge.x*5-o.x,0,plotEdge.z*4-o.z),far*far);}
+    focus.lerp(desiredFocus,1-Math.exp(-dt*(far?9:4)));
+    const back=1+Math.max(0,1/zoom-1)*.5;
+    camera.position.set(focus.x+Math.sin(angle)*48*back,42.7*back,focus.z+Math.cos(angle)*48*back);
     camera.lookAt(focus);
     if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
     // Draw the tag above rooftops when the character passes behind a building.
@@ -587,7 +622,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       projection.set(spot.x??position.x,spot.y,spot.z??position.z).project(camera);
       let px=(projection.x+1)*width/2, py=(1-projection.y)*height/2;
       const outside=px<10||px>width-10||py<70||py>height-70;
-      spot.element.hidden=spot.zone!==zone||outside&&!spot.guide&&isOutdoor(zone);
+      spot.element.hidden=spot.zone!==zone||far>.06||outside&&!spot.guide&&isOutdoor(zone);
       if(spot.element.hidden) continue;
       const half=spot.element.offsetWidth/2+6, tall=spot.element.offsetHeight;
       py=T.MathUtils.clamp(py,tall+(width<600?162:84),height-(width<600?150:96));
@@ -600,12 +635,22 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     }
     camera.getWorldDirection(viewDirection).negate();
     for(const {label,model} of town.npcs) {
-      label.hidden=!town.group.visible||!visible(model.group);
+      label.hidden=far>.06||!town.group.visible||!visible(model.group);
       if(!label.hidden) placeLabel(label,model.group,1.95);
     }
     for(const view of views.values()) {
-      view.label.hidden=view.zone!==zone||(isOutdoor(zone)&&!visible(view.model.group));
+      view.label.hidden=far>.06||view.zone!==zone||(isOutdoor(zone)&&!visible(view.model.group));
       if(!view.label.hidden) placeLabel(view.label,view.model.group,1.95);
+    }
+    if(isOutdoor(zone)) city.tick(elapsed,zone,isOpen,far);
+    for(const [id,plate] of plates) {
+      plate.hidden=far<.3||!isOutdoor(zone);
+      if(plate.hidden||!isOutdoor(zone)) continue;
+      const o=offsetOf(zone),p=offsetOf(id),open=id===zone||isOpen(id);
+      plate.className='hood-plate'+(id===zone?' here':open?'':' locked');
+      plate.lastElementChild!.textContent=id===zone?'Buradasın':open?specOf[id].theme:'Kilitli';
+      projection.set(p.x-o.x,open?6:16,p.z-o.z).project(camera);
+      plate.style.transform=`translate(${(projection.x+1)*width/2}px,${(1-projection.y)*height/2}px) translate(-50%,-50%)`;
     }
     light();
     if(shadowElapsed>(handheld?.066:.033)){renderer.shadowMap.needsUpdate=true;shadowElapsed=0;}
@@ -620,7 +665,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       courierMarker.material.opacity=.76+Math.sin(elapsed*3)*.2;
     }
     shading.uTime.value=elapsed;
-    shading.uReveal.value=isOutdoor(zone)&&doing!=='sport'?metro(zone)?1.6:1:0;
+    shading.uReveal.value=isOutdoor(zone)&&doing!=='sport'&&far<.02?metro(zone)?1.6:1:0;
     shading.uFocus.value.copy(avatar.group.position).setY(.9);
     shading.uToCamera.value.copy(viewDirection);
     rooms.get(zone)?.face(viewDirection);
@@ -643,14 +688,14 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const minutes=(540+Math.floor((now-started)*1440/(rules.minutesPerDay*60_000)))%1440;
       const clock=`${twoDigits(Math.floor(minutes/60))}:${twoDigits(minutes%60)}`;
       const portal=nearbyPortal();
-      update({zone,origin,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,others,speed:controls.driving?Math.abs(controls.driving.v):0,fps:Math.round(frames*1000/(now-report))});
+      update({zone,origin,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,others,far:far>.1,speed:controls.driving?Math.abs(controls.driving.v):0,fps:Math.round(frames*1000/(now-report))});
       frames=0;report=now;
     }
     frame=requestAnimationFrame(draw);
   }
   frame=requestAnimationFrame(draw);
   signal.addEventListener('abort',()=>{
-    controls.pose=undefined;
+    controls.pose=undefined;city.dispose();
     cancelAnimationFrame(frame); observer.disconnect(); physics.dispose(); skyMap.dispose(); pmrem.dispose(); renderer.dispose();
     scene.traverse(node=>{
       if(!(node instanceof T.Mesh)) return;

@@ -11,6 +11,7 @@ import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql} from './age.ts';
 import {chatted,openActivity,passTime} from './needs.ts';
+import {hoodOpen} from './hoods.ts';
 import {recordVisit} from './character.ts';
 import {presenceBus} from './presence-bus.ts';
 import {lockPosition,movementMode,payFare,zones as allZones} from './presence.ts';
@@ -167,7 +168,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       ]);
       // A reload can arrive before the old connection has saved: the live position is the newer one.
       const position=seats.get(id)??stored;
-      const mover=new Mover(position.zone,position,Date.now(),stored.origin);
+      const mover=new Mover(position.zone,position,Date.now(),position.origin);
       const player=new Player();
       player.id=id;player.name=ticket.name;player.outfit=uniform??ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});
       player.activity=doing;player.gesture='';player.vehicle='';player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
@@ -175,7 +176,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       client.view=new StateView();
       client.view.add(player);
       this.#pilots.set(id,{client,mover,seen:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve()});
-      seats.set(id,{zone:position.zone,x:position.x,z:position.z});
+      seats.set(id,{zone:position.zone,origin:mover.origin,x:position.x,z:position.z});
       this.#refresh(id);
       for(const otherId of this.#pilots.keys()) this.#pair(otherId,id);
     }
@@ -266,7 +267,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const player=this.state.players.get(id);
       if(!player) return;
       player.zone=zone;player.x=round(position.x);player.z=round(position.z);
-      seats.set(id,{zone,x:position.x,z:position.z});
+      seats.set(id,{zone,origin:pilot.mover.origin,x:position.x,z:position.z});
       pilot.dirty=true;
       this.#refresh(id);
     }
@@ -325,6 +326,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const here=pilot.mover, car=pilot.vehicle?this.state.vehicles.get(pilot.vehicle):undefined;
       const passed=passage({zone:here.zone,origin:here.origin,...here.position},way,presenceRules.actionSlack,Boolean(car));
       if('reason' in passed) return passed.reason;
+      if(isOutdoor(passed.zone)&&way.kind!=='exit'&&!await hoodOpen(db,id,passed.zone)) return 'LOCKED';
       if(way.kind==='metro'||way.kind==='taxi') {
         const {carrying}=await this.#currentMode(id,pilot);
         if(carrying) return 'HANDS_FULL';

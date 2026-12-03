@@ -1,6 +1,6 @@
-import type {Zone} from '@life/shared';
+import type {HoodZone,Zone} from '@life/shared';
 
-export type Seat = {zone:Zone; x:number; z:number};
+export type Seat = {zone:Zone; origin:HoodZone; x:number; z:number};
 /**
  * Where every character that is connected to the city room stands right now. While a seat exists the room is
  * the only writer of that character's position: HTTP reports are refused and task rules read from here.

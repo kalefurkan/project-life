@@ -2,10 +2,11 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {constructionRules,courierRules,presenceRules,rules} from '@life/game-config';
 import type {HoodZone,Passage,PresenceReply,PresenceState,RoomZone,Zone} from '@life/shared';
-import {distance,hoodIds,isOutdoor,lineClear,passage,portals,spawn,walkable} from '@life/world-system';
+import {arrivalOf,distance,hoodIds,isOutdoor,lineClear,passage,portals,walkable} from '@life/world-system';
 import {transaction} from './transaction.ts';
 import {seats} from './seats.ts';
 import {recordVisit} from './character.ts';
+import {hoodOpen} from './hoods.ts';
 import {issueTicket} from './tickets.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
@@ -20,15 +21,15 @@ const sequence={type:'integer',minimum:1,maximum:9_007_199_254_740_991};
 const serverMargin=.25;
 
 export async function lockPosition(client:PoolClient,id:string):Promise<Row> {
-  await client.query(
-    `INSERT INTO character_positions(character_id,zone,x,z) VALUES ($1,'district',$2,$3) ON CONFLICT DO NOTHING`,
-    [id,spawn.x,spawn.z]
-  );
-  const {rows}=await client.query<Row>(
+  const read=()=>client.query<Row>(
     `SELECT zone,origin,x,z,sequence::float8 AS sequence,budget,extract(epoch FROM clock_timestamp()-moved_at)::float8 AS elapsed
      FROM character_positions WHERE character_id=$1 FOR UPDATE`,[id]
   );
-  return rows[0];
+  const {rows:[row]}=await read();
+  if(row) return row;
+  const {rows:[me]}=await client.query<{home:HoodZone}>('SELECT home_hood AS home FROM characters WHERE id=$1',[id]), at=arrivalOf(me.home);
+  await client.query('INSERT INTO character_positions(character_id,zone,origin,x,z) VALUES ($1,$2,$2,$3,$4) ON CONFLICT DO NOTHING',[id,me.home,at.x,at.z]);
+  return (await read()).rows[0];
 }
 
 /** Whether the character has an open delivery (may ride) or is carrying a load. */
@@ -159,6 +160,7 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
       if('reason' in verdict) return view(row,false,verdict.reason);
       const passed=passage({...claim,origin:row.origin},way);
       if('reason' in passed) return view(row,false,passed.reason);
+      if(isOutdoor(passed.zone)&&way.kind!=='exit'&&!await hoodOpen(client,id,passed.zone)) return view(row,false,'LOCKED');
       if(passed.fareMinor&&!await payFare(client,id,passed.fareMinor)) return view(row,false,'INSUFFICIENT_FUNDS');
       await recordVisit(client,id,passed.zone);
       return writeMove(client,id,row,{sequence:claim.sequence,zone:passed.zone,x:passed.x,z:passed.z,origin:passed.origin},verdict.budget);

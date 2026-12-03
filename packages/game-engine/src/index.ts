@@ -72,6 +72,17 @@ export function findPath(zone:Zone,start:Point,goal:Point): Point[] {
   return [];
 }
 
+/** The closest place to stand next to a point that may lie in a house or on water. */
+export function nearestFree(zone:Zone,p:Point):Point {
+  if(walkable(zone,p)) return p;
+  const {x,z}=edges[zone];
+  for(let r=.5;r<14;r+=.5) for(let a=0;a<16;a++) {
+    const q={x:Math.max(-x,Math.min(x,p.x+Math.cos(a*Math.PI/8)*r)),z:Math.max(-z,Math.min(z,p.z+Math.sin(a*Math.PI/8)*r))};
+    if(walkable(zone,q)) return q;
+  }
+  return p;
+}
+
 let ready:Promise<void>|undefined;
 export function initPhysics() { return ready ??= RAPIER.init(); }
 export function createPhysics(zone:Zone,start:Point) {

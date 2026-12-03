@@ -1,6 +1,6 @@
 import {companyTradeRules,companyVehicles,type VehicleId,miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,CharacterProfile,EducationState,HoodZone,LifeState,Passage,Point,RoomZone,WorkZone,Zone} from '@life/shared';
-import {spotOf,workplaces,workRooms,activityAt,activitySpots,constructionPoints,courierArrivalRadius,distance,doorsOf,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
+import {courierArrivalRadius,hoodOf,siteOf,spotOf,workplaces,workRooms,activityAt,activitySpots,distance,doorsOf,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
 import type {Hotspot,Option} from './hotspots';
 import {eating,formatBalance,itemName,type JobView,type Perform,type Step,type useLife} from './life';
 import type {useCompany} from './company';
@@ -25,15 +25,15 @@ const doorNames:Partial<Record<Zone,string>>={market:'Markete gir',barber:'Berbe
 const nearDistrict=4.5;
 
 export type World={
-  zone:Zone;origin:HoodZone;travel:(way:Passage)=>void;metro:()=>void;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
+  zone:Zone;origin:HoodZone;hoodOpen:(id:HoodZone)=>boolean;travel:(way:Passage)=>void;metro:()=>void;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
   open:(panel:JobView|'skills'|'education'|'jobs'|'career'|'mini'|'company')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
 };
 
 /** The roads that lead into the next neighbourhoods; they work on foot and in a vehicle. */
-export function borderSpots(zone:HoodZone,position:Point,travel:(way:Passage)=>void,driving=false):Hotspot[] {
+export function borderSpots(zone:HoodZone,position:Point,travel:(way:Passage)=>void,driving=false,open:(id:HoodZone)=>boolean=()=>true):Hotspot[] {
   return gatesOf(zone).filter(gate=>distance(position,gate.at)<(driving?9:7)).map(gate=>({id:'gate-'+gate.to,at:gate.at,stand:gate.at,reach:travelRules.gateReach+(driving?1.8:0),y:3,
-    options:[{id:'go',label:`${specOf[gate.to].name} mahallesine geç`,run:()=>travel({kind:'gate',to:gate.to})}]}));
+    options:[{id:'go',label:open(gate.to)?`${specOf[gate.to].name} mahallesine geç`:`${specOf[gate.to].name} kilitli`,run:()=>travel({kind:'gate',to:gate.to})}]}));
 }
 /** Everything that can be used where the character is now. */
 export function hotspotsFor(w:World):Hotspot[] {
@@ -47,7 +47,7 @@ export function hotspotsFor(w:World):Hotspot[] {
   // Doors, borders and the metro.
   if(isOutdoor(zone)) {
     for(const {room,at} of doorsOf(zone)) if(near(at)) list.push({id:'door-'+room,at,stand:at,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[room]??(room in campuses?`${campuses[room as CampusId].name}: içeri gir`:`${workRooms[room as WorkZone].name}: içeri gir`),run:w.enter}]});
-    list.push(...borderSpots(zone,position,w.travel));
+    list.push(...borderSpots(zone,position,w.travel,false,w.hoodOpen));
     const stop=stationOf(zone);
     if(near(stop,6)) list.push({id:'metro',at:stop,stand:stop,reach:travelRules.stationReach,y:3.6,options:[{id:'go',label:`Metroya bin · ₺ ${formatBalance(travelRules.metroMinor)}`,run:w.metro}]});
   } else list.push({id:'door',at:portals[zone as RoomZone].inside,stand:portals[zone as RoomZone].inside,reach:1.5,y:1.6,options:[{id:'go',label:'Dışarı çık',run:w.enter}]});
@@ -148,10 +148,10 @@ export function hotspotsFor(w:World):Hotspot[] {
   if(zone==='jobs') list.push({id:'jobs',at:{x:5,z:-3.6},stand:{x:3.9,z:-3.6},options:[{id:'go',label:'Meslekler',run:()=>w.open('jobs')}]});
   // Professions: the engine only reads data, so every post works the same way.
   const post=w.work.state, mine=post?.employment&&professions[post.employment.profession], place=mine&&workplaces[mine.workplace];
-  const duty=post?.duty, type=duty&&mine?.duties[duty.task], now=type?.steps[duty!.step], target=now&&mine&&spotOf(mine.workplace,now.spot);
+  const duty=post?.duty, type=duty&&mine?.duties[duty.task], now=type?.steps[duty!.step], target=now&&mine&&spotOf(mine.workplace,now.spot,hoodOf(zone,w.origin));
   if(post&&mine&&duty&&type&&now&&target?.zone===zone) {
     const spot=target.spot, wait=Math.max(0,(Date.parse(duty.readyAt)-Date.now())/1000), last=duty.step===type.steps.length-1;
-    const mini=miniOf(mine,duty.task,duty.step,key=>spotOf(mine.workplace,key).spot.kind);
+    const mini=miniOf(mine,duty.task,duty.step,key=>spotOf(mine.workplace,key,hoodOf(zone,w.origin)).spot.kind);
     list.push({id:'duty',at:spot.at,stand:spot.stand,reach:professionRules.reach,guide:true,title:`${type.name} · ${duty.step+1}/${type.steps.length}`,options:[{id:'go',label:now.label,disabled:w.work.busy,
       run:()=>perform({label:now.label,seconds:Math.max(professionRules.stepSeconds,wait+.3),...stepLook(mine,spot.kind),at:spot.at,face:spot.at,
         run:async()=>{
@@ -160,8 +160,9 @@ export function hotspotsFor(w:World):Hotspot[] {
           if(!problem) w.open('mini');
           return problem;
         },done:()=>{const done=w.work.latest()?.lastDuty;return mini?miniNames[mini]:last&&done?`${type.name} tamamlandı · +${done.xp} XP`:'Sıradaki adıma geç';}})}]});
-  } else if(post&&mine&&place?.zone===zone&&!duty) {
-    const first=place.spots[mine.duties[0].steps[0].spot], spot=first&&(first.zone??zone)===zone?first:Object.values(place.spots).find(s=>(s.zone??zone)===zone)!, shift=post.shift, over=shift&&shift.duties+shift.failed>=professionRules.dutiesPerDay;
+  } else if(post&&mine&&place&&!duty&&(mine.workplace==='street'?isOutdoor(zone):place.zone===zone)) {
+    const street=mine.workplace==='street'?spotOf('street',mine.duties[0].steps[0].spot.includes('.')?Object.keys(place.spots)[0]:mine.duties[0].steps[0].spot,hoodOf(zone,w.origin)).spot:undefined;
+    const first=place.spots[mine.duties[0].steps[0].spot], spot=street??(first&&(first.zone??zone)===zone?first:Object.values(place.spots).find(s=>(s.zone??zone)===zone)!), shift=post.shift, over=shift&&shift.duties+shift.failed>=professionRules.dutiesPerDay;
     const pause=shift?.nextDutyAt?Math.max(0,Math.ceil((Date.parse(shift.nextDutyAt)-Date.now())/1000)):0;
     const times=shiftOf(mine,post.contract?.shift), open=post.hour>=times.from&&post.hour<=times.to-shiftRules.lastStart;
     const career=post.career, next=career&&mine.career[career.rank+1], ready=next?.mode==='employer'&&!career?.pending&&career!.criteria.every(item=>item.ok);
@@ -203,19 +204,21 @@ export function hotspotsFor(w:World):Hotspot[] {
       {id:'open',label:'Şirketi yönet',run:()=>w.open('company')}]});
   }
 
-  if(zone==='district') {
-    const job=state.constructionJob, {depot,staging,reach}=constructionPoints;
+  if(isOutdoor(zone)) {
+    const job=state.constructionJob, {depot,staging,reach}=siteOf(zone);
     if(job) {
+      if(job.hood===zone) {
       const carrying=Boolean(job.carryReadyAt), material=constructionMaterials.find(item=>item.id===job.materials[job.placed]), spot=carrying?staging:depot;
       const wait=carrying?Math.max(0,(Date.parse(job.carryReadyAt!)-Date.now())/1000):0, place={at:spot,stand:spot};
       if(material) list.push({id:carrying?'staging':'depot',...place,reach,guide:true,title:material.name,options:[carrying
         ?{id:'place',label:'Malzemeyi yerleştir',disabled:blocked,run:step(`${material.name} yerleştiriliyor`,Math.max(stepSeconds.place,wait+.3),'pick',place,()=>life.act({kind:'place_material',jobId:job.id,material:material.id}),
           ()=>life.latest()?.constructionJob?`${material.name} yerleşti`:lastPay(life.latest()?.constructionReceipt,'Şantiye işi tamamlandı'))}
         :{id:'pick',label:'Malzemeyi al',disabled:blocked,run:step(`${material.name} alınıyor`,stepSeconds.pick,'pick',place,()=>life.act({kind:'pick_material',jobId:job.id,material:material.id}),'Yerleştirme alanına götür')}]});
+      }
     } else if(near(depot)) list.push({id:'site',at:depot,stand:depot,reach,title:'Şantiye',options:[
       {id:'start',label:'Şantiye işine başla',disabled:blocked,run:step('İş alınıyor',stepSeconds.greet,'talk',undefined,()=>life.act({kind:'start_construction'}),'İlk malzemeyi depodan al')},info('construction','Şantiye bilgisi')]});
     const delivery=state.courierDelivery;
-    if(delivery&&w.target) {
+    if(delivery&&w.target&&delivery.hood===zone) {
       const place={at:w.target,stand:w.target}, wait=Math.max(0,(Date.parse(delivery.readyAt)-Date.now())/1000);
       const arrived=distance(position,w.target)<=courierArrivalRadius;
       list.push({id:'deliver',...place,reach:courierArrivalRadius,guide:true,y:2.4,options:[{id:'go',label:'Paketi teslim et',disabled:blocked,run:()=>{

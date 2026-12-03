@@ -7,6 +7,7 @@ import type {CourierDelivery, CourierReceipt, LifeAction, LifeState} from '@life
 import {courierDestinations} from '@life/world-system';
 import {hasOpenHaircut} from './barber.ts';
 import {hasOpenOffice} from './office.ts';
+import {originOf} from './location.ts';
 import {transfer} from './ledger.ts';
 
 export type DeliveryAction=Extract<LifeAction,{kind:'accept_delivery'|'finish_delivery'}>;
@@ -14,7 +15,7 @@ type ActiveDelivery=CourierDelivery & {ready:boolean};
 
 async function activeDelivery(client:PoolClient,character:string) {
   const {rows}=await client.query<ActiveDelivery>(
-    `SELECT id,destination_id AS "destinationId",ready_at AS "readyAt",ready_at<=clock_timestamp() AS ready
+    `SELECT id,hood,destination_id AS "destinationId",ready_at AS "readyAt",ready_at<=clock_timestamp() AS ready
      FROM courier_deliveries WHERE character_id=$1 AND delivered_at IS NULL`,[character]
   );
   return rows[0];
@@ -32,7 +33,7 @@ async function lastReceipt(client:PoolClient,character:string) {
 export async function courierStatus(client:PoolClient,character:string) {
   const delivery=await activeDelivery(client,character);
   return {
-    courierDelivery:delivery?{id:delivery.id,destinationId:delivery.destinationId,readyAt:delivery.readyAt}:null,
+    courierDelivery:delivery?{id:delivery.id,hood:delivery.hood,destinationId:delivery.destinationId,readyAt:delivery.readyAt}:null,
     courierReceipt:await lastReceipt(client,character)??null,
   };
 }
@@ -55,9 +56,9 @@ export async function courierAction(client:PoolClient,character:string,
     const previous=courierDestinations.findIndex(destination=>destination.id===last?.destinationId);
     const next=courierDestinations[(previous+1)%courierDestinations.length];
     await client.query(
-      `INSERT INTO courier_deliveries(character_id,destination_id,accepted_at,ready_at)
-       SELECT $1,$2,t,t+$3 * interval '1 second' FROM (SELECT clock_timestamp() AS t) stamp`,
-      [character,next.id,seconds]
+      `INSERT INTO courier_deliveries(character_id,destination_id,hood,accepted_at,ready_at)
+       SELECT $1,$2,$4,t,t+$3 * interval '1 second' FROM (SELECT clock_timestamp() AS t) stamp`,
+      [character,next.id,seconds,await originOf(client,character)]
     );
     return {transferId:null};
   }

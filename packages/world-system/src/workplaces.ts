@@ -64,9 +64,11 @@ export const workplaces:Record<string,{name:string;zone:Zone;spots:Record<string
   street:{name:'Mahalle sokakları',zone:'district',spots:{square:spot('floor',-5,-3,-5,-3),market:spot('floor',-8,-6,-8,-6),park:spot('floor',-2,9,-2,9),garden:spot('planter',-5,10,-5,10),parking:spot('car',28.9,-13,28.9,-13),booth:spot('desk',28.9,-5,28.9,-5)}},
 };
 /** Where a duty step is done: in the workplace itself, or in another one for `place.spot`. */
-export function spotOf(workplace:string,key:string) {
+export function spotOf(workplace:string,key:string,here:HoodZone='district') {
   const [place,name]=key.includes('.')?key.split('.'):[workplace,key];
   const spot=workplaces[place].spots[name];
+  // Street work is done in the streets of the neighbourhood the worker is in.
+  if(place==='street'&&here!=='district') return {zone:here as Zone,spot:{kind:spot.kind,...hood(here).street[name]}};
   return {zone:spot.zone??workplaces[place].zone,spot};
 }
 export const roomSolid=(zone:WorkZone):Rect[]=>Object.values(workRooms[zone].spots).map(({kind,at})=>({...at,w:furniture[kind][0],d:furniture[kind][1]})).filter(item=>item.w>0);

@@ -44,7 +44,7 @@ export type MarketShift = {
 };
 export type MarketShiftHistory = {id:string; completedAt:string; task:MarketTask; xp:number; payMinor:number};
 
-export type CourierDelivery = {id:string; destinationId:string; readyAt:string};
+export type CourierDelivery = {hood:HoodZone; id:string; destinationId:string; readyAt:string};
 export type CourierReceipt = {id:string; destinationId:string; deliveredAt:string; xp:number; payMinor:number};
 
 export type BarberService = {
@@ -52,7 +52,7 @@ export type BarberService = {
 };
 export type BarberReceipt = {id:string; styleId:string; completedAt:string; xp:number; payMinor:number};
 
-export type ConstructionJob = {id:string; materials:string[]; placed:number; carryReadyAt:string|null};
+export type ConstructionJob = {hood:HoodZone; id:string; materials:string[]; placed:number; carryReadyAt:string|null};
 export type ConstructionReceipt = {id:string; completedAt:string; xp:number; payMinor:number};
 export type OfficeTask = 'sort_mail' | 'file_records';
 export type OfficeShift = {id:string; task:OfficeTask; documents:string[]; completed:number; readyAt:string};
@@ -252,3 +252,8 @@ export type SkillCommand={kind:'start_study';skill:string}|{kind:'finish_study'|
 
 /** What a character may drive: vehicles of their company and the driving licences they hold. */
 export type GarageState={company:{id:string;model:'scooter'|'van'|'truck';companyId:string;company:string}[];documents:string[]};
+
+export type HoodBranch='xp'|'wealth'|'education'|'career'|'quests';
+/** What one neighbourhood asks for and how much of it the character has. */
+export type HoodLock={hood:HoodZone;open:boolean;points:number;need:number;branch:HoodBranch;branchPoints:number;branchNeed:number;skill:string;specialist:boolean};
+export type HoodsState={home:HoodZone;open:HoodZone[];points:Record<HoodBranch,number>;locks:HoodLock[]};

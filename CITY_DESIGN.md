@@ -54,3 +54,11 @@ Plan sütun-satır olarak yazılır. Bina sayısı yol, park ve pist gibi düz a
 - Çınar dışındaki binaların çoğunun içi yoktur. İçine girilebilenler kapı halkasıyla gösterilir.
 - Uçak, gemi ve tren hareketlidir, fakat oyuncu bunlara binemez veya kullanamaz.
 - Karaçam, Baraj, Göknar ve Bağlar gibi mahallelerin kendine özgü iş odası yoktur.
+
+## Tek harita ve kilitler
+
+- Mahalleler 104 × 88 metrelik bitişik parçalardır. Sınırı yürüyerek geçen karakter haritada aynı noktadan devam eder.
+- Uzaklaştırınca bütün kent görünür. Her mahallenin sınırı çizilidir, kilitli olanların üstünde bulut vardır.
+- Kilit kuralı her doğum yeri için aynıdır: `6 + 8 × uzaklık` gelişim puanı ve mahallenin türüne uyan dalda `2 + 2 × uzaklık` puan (en çok 16). Uzman (ilgili beceri 3. seviye ya da o mahallede çalışan) %25 daha az puanla girer ve dal şartı aranmaz.
+- Gelişim puanı beş daldan gelir: deneyim, varlık, eğitim, kariyer, görevler. Her dalın üst sınırı vardır.
+- Her mahallede Çınar'daki 21 oda, üç kurye adresi, şantiye, sokak işi, spor, dinlenme ve sohbet yeri bulunur.

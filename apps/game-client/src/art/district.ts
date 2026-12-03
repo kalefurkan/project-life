@@ -1,6 +1,7 @@
 import * as T from 'three';
-import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,doorsOf,gatesOf,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
+import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,doorsOf,gatesOf,openingsOf,districtEdge,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
 import {bakeShade,dice,Kit} from './kit';
+import {paveOpenings} from './city/hood';
 import {building,parasol} from './buildings';
 import {bench,bin,busStop,bush,car,crate,fence,flowers,hedge,hydrant,lamp,roadSign,trafficLight,tree} from './props';
 
@@ -16,9 +17,10 @@ export const lamps:[number,number,number][]=[
 ];
 export function district() {
   const k=new Kit();
-  const {x:ex,z:ez}=edges.district, W=ex*2+24, D=ez*2+24;
+  const {x:ex,z:ez}=edges.district, W=ex*2, D=ez*2;
   // Ground: a lawn larger than the walkable map, so the world never ends in empty colour.
   for(let i=0;i<7;i++) for(let j=0;j<6;j++) k.flat(grass,(i-3)*W/7,-.02,(j-2.5)*D/6,W/7,D/6,{pat:'grass'});
+  paveOpenings(k,openingsOf('district'),districtEdge);
   // Pavements first, then asphalt above them.
   const sideways:[number,number,number,number][]=[];
   for(const r of roads) for(const side of [-1,1]) {
@@ -143,13 +145,13 @@ export function district() {
   }
   // Wooded hills close the horizon.
   for(let i=0;i<110;i++) {
-    const side=i%4,t=roll()*2-1,out=2+roll()*8;
-    const x=side<2?t*(ex+10):(side===2?-1:1)*(ex+out),z=side<2?(side?1:-1)*(ez+out):t*(ez+10);
-    if(roads.some(r=>r.along==='x'?Math.abs(z-r.z)<3.5:Math.abs(x-r.x)<3.5&&r.x!==8)) continue;
+    const side=i%4,t=roll()*2-1,out=.4+roll()*1.2;
+    const x=side<2?t*ex:(side===2?-1:1)*(districtEdge.x+out),z=side<2?(side?1:-1)*(districtEdge.z+out):t*ez;
+    if(roads.some(r=>r.along==='x'?Math.abs(z-r.z)<3.5:Math.abs(x-r.x)<3.5&&r.x!==8)||openingsOf('district').some(o=>{const along=o.side%2?z:x;return along>o.from-2&&along<o.to+2;})) continue;
     tree(k,x,z,i+300);
   }
   for(const gate of gatesOf('district')) {
-    const across=gate.side%2===0,{x,z}=gate.at;
+    const across=gate.side%2===0,x=across?gate.at.x:Math.sign(gate.at.x)*49,z=across?Math.sign(gate.at.z)*41:gate.at.z;
     for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.2:0),0,z+(across?0:s*3.2),.12,4.6,{seg:8});
     k.box(0x46525a,x,4.5,z,across?6.6:.2,.2,across?.2:6.6).at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
   }

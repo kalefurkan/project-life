@@ -1,9 +1,10 @@
 import type {HoodZone,Passage,Point,Rect,RoomZone,WorkZone,Zone} from '@life/shared';
-import {builtHoods,hood,hoodEdge,isOutdoor,roomHosts,specOf,specs,type Garage,type Gate} from './hoods.ts';
+import {borderSolids,bordersOf,builtHoods,hood,hoodEdge,isOutdoor,offsetOf,plotEdge,roomHosts,specOf,specs,type Garage,type Gate} from './hoods.ts';
 import {roomSolid,workRooms} from './workplaces.ts';
 
 export * from './workplaces.ts';
 export * from './hoods.ts';
+export * from './locks.ts';
 const workZones=Object.keys(workRooms) as WorkZone[];
 const perHood=<T>(make:(h:(typeof builtHoods)[number])=>T)=>Object.fromEntries(builtHoods.map(h=>[h.id,make(h)])) as Record<Exclude<HoodZone,'district'>,T>;
 const perRoom=<T>(make:(zone:WorkZone)=>T)=>Object.fromEntries(workZones.map(zone=>[zone,make(zone)])) as Record<WorkZone,T>;
@@ -89,7 +90,10 @@ export const officeFurniture:Rect[]=[
   ...[-3,0,3].map(x=>({x,z:-1.4,w:1.85,d:1.15})),
   ...[-3,0,3].map(x=>({x,z:1.5,w:2,d:.92})),
 ];
-export const edges: Record<Zone,Point> = {district:{x:50,z:42},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},school:{x:5.6,z:5},university:{x:5.6,z:5},police:{x:5.6,z:5},jobs:{x:5.6,z:5},...perRoom(zone=>workRooms[zone].edge),...perHood(()=>hoodEdge)};
+/** Çınar's own streets end here; the rest of its plot is the border strip. */
+export const districtEdge={x:50,z:42};
+const districtBorders=bordersOf(specOf.district);
+export const edges: Record<Zone,Point> = {district:plotEdge,market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},school:{x:5.6,z:5},university:{x:5.6,z:5},police:{x:5.6,z:5},jobs:{x:5.6,z:5},...perRoom(zone=>workRooms[zone].edge),...perHood(()=>plotEdge)};
 export const shower:Rect={x:2.7,z:.4,w:1.1,d:1.1};
 /** Furniture that only fills the rooms; it blocks walking like everything else. */
 export const decor: Record<'market'|'barber'|'office'|'lodging',Rect[]> = {
@@ -104,7 +108,7 @@ export const classSeats:Point[]=classDesks.map(desk=>({x:desk.x,z:desk.z+.8}));
 export const classDecor:Rect[]=[{x:0,z:-3.5,w:2.2,d:.8},{x:-5,z:-3.4,w:.9,d:2.2},{x:5,z:-3.6,w:.9,d:1.8}];
 const classroom=[...classDesks,...classDecor];
 export const solid: Record<Zone,Rect[]> = {
-  district:[...buildings,...trees.map(tree=>({...tree,w:.65,d:.65})),fountain,{x:lake.x,z:lake.z,w:lake.w-1.6,d:lake.d-1.4},
+  district:[...borderSolids(districtBorders.openings,districtEdge),...buildings,...trees.map(tree=>({...tree,w:.65,d:.65})),fountain,{x:lake.x,z:lake.z,w:lake.w-1.6,d:lake.d-1.4},
     ...parkedCars.map(car=>{const [l,w]=carSize(car);return car.ry?{x:car.x,z:car.z,w,d:l}:{x:car.x,z:car.z,w:l,d:w};})],
   market:[...shelves,...decor.market],barber:[...barberFurniture,...decor.barber],office:[...officeFurniture,...decor.office],
   lodging:[{x:-1.9,z:-1.8,w:1.4,d:2.2},{x:2,z:-2,w:1.5,d:.8},shower,...decor.lodging],
@@ -115,6 +119,7 @@ export const starterLodging = {x:-15,z:17.8};
 export const spawn = {x:-4,z:1};
 export const doors = {district:{x:-11,z:-6.5},market:{x:0,z:4.15},barberDistrict:{x:0,z:-7.9},barber:{x:0,z:3.17}};
 export const marketSpawn = {x:0,z:3.3};
+// The host is only the neighbourhood a room belongs to on paper: everyday rooms have a door everywhere.
 export const portals: Record<RoomZone,{host:HoodZone;outside:Point;inside:Point;spawn:Point}> = {
   market:{host:'district',outside:doors.district,inside:doors.market,spawn:marketSpawn},
   barber:{host:'district',outside:doors.barberDistrict,inside:doors.barber,spawn:{x:0,z:2.4}},
@@ -205,13 +210,8 @@ export function doorsOf(zone:HoodZone) {
   if(!list) doorLists.set(zone,list=zone==='district'?(Object.keys(portals) as RoomZone[]).filter(name=>portals[name].host==='district').map(room=>({room,at:portals[room].outside})):hood(zone).doors as {room:RoomZone;at:Point}[]);
   return list;
 }
-const districtGates:Gate[]=[
-  {to:at(3)!,side:0,at:{x:27,z:41},spawn:{x:27,z:37.6},h:Math.PI/2},{to:neighbour(1,0),side:1,at:{x:49,z:3},spawn:{x:45.6,z:3},h:Math.PI},
-  {to:at(1)!,side:2,at:{x:27,z:-41},spawn:{x:27,z:-37.6},h:-Math.PI/2},{to:neighbour(-1,0),side:3,at:{x:-49,z:3},spawn:{x:-45.6,z:3},h:0},
-];
-function neighbour(dx:number,dz:number) {const c=specOf.district;return specs.find(s=>s.col===c.col+dx&&s.row===c.row+dz)!.id;}
-function at(row:number) {return specs.find(s=>s.col===specOf.district.col&&s.row===row)?.id;}
-export const gatesOf=(zone:HoodZone):Gate[]=>zone==='district'?districtGates:hood(zone).gates;
+export const gatesOf=(zone:HoodZone):Gate[]=>zone==='district'?districtBorders.gates:hood(zone).gates;
+export const openingsOf=(zone:HoodZone)=>zone==='district'?districtBorders.openings:hood(zone).openings;
 export const stationOf=(zone:HoodZone):Point=>zone==='district'?{x:4,z:17.3}:hood(zone).station;
 /** Where somebody new to the city, or coming by taxi, stands. */
 export const arrivalOf=(zone:HoodZone):Point=>zone==='district'?spawn:{x:hood(zone).station.x+2.6,z:hood(zone).station.z-.3};
@@ -219,6 +219,7 @@ export const arrivalOf=(zone:HoodZone):Point=>zone==='district'?spawn:{x:hood(zo
 export const hops=(a:HoodZone,b:HoodZone)=>Math.abs(specOf[a].col-specOf[b].col)+Math.abs(specOf[a].row-specOf[b].row);
 export const travelRules={portalReach:1.8,gateReach:2.4,stationReach:2,metroMinor:300,taxiBaseMinor:1000,taxiStepMinor:400};
 export const fareOf=(kind:'metro'|'taxi',from:HoodZone,to:HoodZone)=>kind==='metro'?travelRules.metroMinor:travelRules.taxiBaseMinor+travelRules.taxiStepMinor*hops(from,to);
+const clampTo=(value:number,middle:number,half:number)=>Math.max(middle-half,Math.min(middle+half,value));
 export type Passed={zone:Zone;origin:HoodZone;x:number;z:number;h?:number;fareMinor:number};
 /** The one rule for every change of place. Client, HTTP and room all ask it. */
 export function passage(from:{zone:Zone;origin:HoodZone;x:number;z:number},way:Passage,slack=0,driving=false):Passed|{reason:'ZONE'|'FAR'} {
@@ -240,13 +241,27 @@ export function passage(from:{zone:Zone;origin:HoodZone;x:number;z:number},way:P
   if(way.kind==='gate') {
     const gate=gatesOf(zone).find(g=>g.to===way.to), other=gate&&gatesOf(way.to).find(g=>g.to===zone);
     if(!gate||!other) return {reason:'ZONE'};
-    if(distance(from,gate.at)>travelRules.gateReach+slack+(driving?1.8:0)) return {reason:'FAR'};
-    return {zone:way.to,origin:way.to,...other.spawn,h:other.h,fareMinor:0};
+    if(distance(from,gate.at)>travelRules.gateReach+slack+(driving?3:0)) return {reason:'FAR'};
+    // The plots touch: whoever walks over the border goes on at the same spot of the one map.
+    const a=offsetOf(zone),b=offsetOf(way.to), along=gate.side%2===0?{x:clampTo(from.x+a.x-b.x,other.spawn.x,driving?.6:1.9),z:other.spawn.z}:{x:other.spawn.x,z:clampTo(from.z+a.z-b.z,other.spawn.z,driving?.6:1.9)};
+    const inward=driving?2.2:0, d=[{x:0,z:-inward},{x:-inward,z:0},{x:0,z:inward},{x:inward,z:0}][other.side];
+    return {zone:way.to,origin:way.to,x:along.x+d.x,z:along.z+d.z,h:other.h,fareMinor:0};
   }
   if(driving) return {reason:'ZONE'};
   if(way.kind==='metro'&&distance(from,stationOf(zone))>travelRules.stationReach+slack) return {reason:'FAR'};
   return {zone:way.to,origin:way.to,...way.kind==='metro'?stationOf(way.to):arrivalOf(way.to),fareMinor:fareOf(way.kind,zone,way.to)};
 }
+/** The neighbourhoods to walk through, the first step first. Only open ones are entered. */
+export function walkRoute(from:HoodZone,to:HoodZone,open:(id:HoodZone)=>boolean=()=>true):HoodZone[]|undefined {
+  const before=new Map<HoodZone,HoodZone|undefined>([[from,undefined]]), queue=[from];
+  for(const at of queue) {
+    if(at===to) {const list:HoodZone[]=[];for(let step:HoodZone|undefined=at;step&&step!==from;step=before.get(step)) list.unshift(step);return list;}
+    for(const gate of gatesOf(at)) if(!before.has(gate.to)&&open(gate.to)) {before.set(gate.to,at);queue.push(gate.to);}
+  }
+  return undefined;
+}
+/** The neighbourhood a room is used in: here when it has a door here, otherwise its own one. */
+export const hostOf=(room:RoomZone,here:HoodZone):HoodZone=>doorsOf(here).some(d=>d.room===room)?here:portals[room].host;
 /** Where to walk now in order to get to another zone; nothing when it is already here. */
 export function wayTo(from:{zone:Zone;origin:HoodZone},to:Zone):{point:Point;label:string;hood?:HoodZone}|undefined {
   if(from.zone===to) return undefined;
@@ -257,6 +272,9 @@ export function wayTo(from:{zone:Zone;origin:HoodZone},to:Zone):{point:Point;lab
   return {point:stationOf(here),label:`${specOf[target].name} mahallesine git`,hood:target};
 }
 export const hoodOf=(zone:Zone,origin:HoodZone):HoodZone=>isOutdoor(zone)?zone:origin;
+/** Delivery addresses and the building site of a neighbourhood. */
+export const courierOf=(zone:HoodZone):readonly {id:string;name:string;point:Point}[]=>zone==='district'?courierDestinations:hood(zone).courier;
+export const siteOf=(zone:HoodZone)=>zone==='district'?constructionPoints:{...hood(zone).site,reach:constructionPoints.reach};
 /** The sport, rest and social corner of a neighbourhood. */
 export function activityAt(kind:'sleep'|'shower'|'sport'|'social'|'rest',zone:Zone):(Point&{zone:Zone;reach:number})|undefined {
   const base=activitySpots[kind];

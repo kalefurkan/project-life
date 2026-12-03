@@ -4,8 +4,8 @@ import type {Remote,RoomVehicle} from './city';
 import type {Drive} from '@life/game-engine';
 import {spawn} from '@life/world-system';
 
-export type SceneState = {zone:Zone; origin:HoodZone; position:Point; nearby:boolean; nearbyPortal:RoomZone|null; visited:boolean; ready:boolean; fps:number; clock:string; others:number; speed:number};
-export const initial:SceneState = {zone:'district',origin:'district',position:spawn,nearby:false,nearbyPortal:null,visited:false,ready:false,fps:0,clock:'09:00',others:0,speed:0};
+export type SceneState = {zone:Zone; origin:HoodZone; position:Point; nearby:boolean; nearbyPortal:RoomZone|null; visited:boolean; ready:boolean; fps:number; clock:string; others:number; speed:number; far:boolean};
+export const initial:SceneState = {zone:'district',origin:'district',position:spawn,nearby:false,nearbyPortal:null,visited:false,ready:false,fps:0,clock:'09:00',others:0,speed:0,far:false};
 export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:number; rotate:boolean; navigate?:Point; courierTarget?:Point; riding?:boolean; carrying?:boolean;
   /** The need activity the character is busy with, and whether a job shift is open. */
   activity?:ActivityKind;
@@ -49,6 +49,14 @@ export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:
   vehicles?:Map<string,RoomVehicle>;
   /** Other characters in the city room, filled by the room connection. */
   remotes?:Map<string,Remote>;
+  /** Shows the whole city, or goes back to the character. */
+  overview?:boolean;
+  /** Which neighbourhoods are open, and what to write on the closed ones. */
+  hoods?:{open:(id:HoodZone)=>boolean;note:(id:HoodZone)=>string};
+  /** A place in another neighbourhood was pointed at. */
+  onHood?:(id:HoodZone,point:Point)=>void;
+  /** The character or its vehicle reached the border. */
+  onBorder?:(to:HoodZone)=>void;
   onPortal?:(way:Passage,before:{zone:Zone; position:Point},after:{zone:Zone; position:Point})=>void};
 
 export type Correction = {zone:Zone; origin?:HoodZone; x:number; z:number; replay?:{dx:number; dz:number}[]; drive?:{id:string; h:number; v:number}};

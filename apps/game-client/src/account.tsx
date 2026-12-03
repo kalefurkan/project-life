@@ -91,7 +91,7 @@ const messages:Record<string,string>={
   REVIEW_DONE:'Bu çalışanı bugün zaten değerlendirdin.',REVIEW_NO_WORK:'Değerlendirme için çalışanın en az bir vardiya tamamlaması gerekir.',
   PROMOTION_TOP:'Bu meslekte en yüksek unvandasın.',PROMOTION_WAIT:'Yeniden başvurmak için birkaç iş daha tamamla.',PROMOTION_UNQUALIFIED:'Terfi için deneyimin veya yeterliliğin henüz yetmiyor.',
   NEEDS_LOW:'Bu işe başlamak için daha fazla tokluk, su veya enerji gerekiyor.',
-  JOB_EXISTS:'Önce şimdiki işinden ayrıl.',JOB_NEEDS:'Bu mesleğin koşulları henüz tamam değil.',JOB_MISSING:'Önce bir işe girmelisin.',
+  HOOD_LOCKED:'Bu işin yapıldığı mahalle sana henüz kapalı. Haritada ne gerektiğini gör.',JOB_EXISTS:'Önce şimdiki işinden ayrıl.',JOB_NEEDS:'Bu mesleğin koşulları henüz tamam değil.',JOB_MISSING:'Önce bir işe girmelisin.',
   ELECTION_REQUIRED:'Bu göreve yalnızca seçimle gelinir.',APPOINTMENT_REQUIRED:'Bu göreve yalnızca atamayla gelinir.',
   DUTY_ACTIVE:'Önce süren meslek görevini bitir veya bırak.',DUTY_MISSING:'Bu görev artık sürmüyor.',DUTY_ORDER:'Görevin adımlarını sırayla yap.',DUTY_EARLY:'Bu adım henüz bitmedi.',
   SHIFT_OPEN:'Önce vardiyanı bitir.',SHIFT_DONE:'Bugünkü vardiyanı yaptın veya izin kullandın. Yarın yeniden gel.',SHIFT_CLOSED:'Önce vardiyaya başla.',SHIFT_UNKNOWN:'Bu meslekte böyle bir vardiya yok.',

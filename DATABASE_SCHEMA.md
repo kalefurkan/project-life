@@ -62,3 +62,7 @@ Defter neden listesine `vehicle_rental` eklendi. Araçların sokaktaki yeri yaln
 ## 027_neighbourhoods
 
 `character_positions.zone` artık 30 mahalleyi kabul eder; `origin` iç mekâna hangi mahalleden girildiğini saklar. Yeri değişen odalardaki ve eski Ihlamur meydanındaki karakterler Çınar'a taşınır. Defter neden listesine `transit_fare` eklendi.
+
+## 028_hood_locks
+
+`characters.home_hood` doğum mahallesini saklar. `character_hoods` açılan mahalleleri ve nedenini (home, visited, growth, work) tutar; açılan mahalle bir daha kapanmaz. `courier_deliveries.hood` ve `construction_jobs.hood` işin hangi mahallede yapıldığını yazar.

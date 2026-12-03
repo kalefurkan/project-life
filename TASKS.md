@@ -23,6 +23,9 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] Gerçek cihazlarda FPS, GPU ve bellek ölçümleri
 - [x] Kurulabilir PWA manifesti, iOS/Android ikonları, çevrimdışı uygulama kabuğu ve yerel misafir dünyası (§3)
 - [x] Çoklu mahalle yükleme ve çevrim içi oda protokolü (30 mahalle)
+- [x] Tek bağlı kent haritası, mahalle kilitleri, kent görünümü ve haritadan yürüme
+- [x] Açık görev, eğitim ve iş listesi
+- [ ] Araçla sınır geçişini ekranda doğrulama
 - [ ] Uçak, gemi ve tren için oyuncu kullanımı
 - [ ] Karakter yaratıldıktan sonra aksesuar değiştirme
 - [ ] Restoran çalışanı için ilk görev ve vardiya döngüsü

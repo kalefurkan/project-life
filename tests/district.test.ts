@@ -1,5 +1,5 @@
 import {beforeAll,describe,expect,it} from 'vitest';
-import {activitySpots,constructionPoints,courierDestinations,doorsOf,garages,lineClear,patrols,roads,solid,spawn,starterLodging,walkable} from '../packages/world-system/src/index';
+import {activitySpots,constructionPoints,courierDestinations,doorsOf,garages,lineClear,patrols,roads,solid,spawn,starterLodging,walkable,borderSolids,districtEdge,openingsOf} from '../packages/world-system/src/index';
 import {besideVehicle,driveStep,findPath,initPhysics,vehicleFits,type Body,type Drive} from '../packages/game-engine/src/index';
 import {driveModels} from '../packages/game-config/src/index';
 
@@ -28,7 +28,9 @@ describe('streets',()=>{
     expect(doorsOf('district').filter(door=>roads.some(road=>overlap({...door.at,w:.1,d:.1},box(road)))).map(door=>door.room)).toEqual([]);
   });
   it('keeps buildings, trees, the fountain and parked cars out of each other',()=>{
-    expect(solid.district.flatMap((a,i)=>solid.district.slice(i+1).filter(b=>overlap(a,b)).map(b=>[a,b]))).toEqual([]);
+    // The fences and hedges of the border may meet each other at the corners.
+    const things=solid.district.slice(borderSolids(openingsOf('district'),districtEdge).length);
+    expect(things.flatMap((a,i)=>things.slice(i+1).filter(b=>overlap(a,b)).map(b=>[a,b]))).toEqual([]);
   });
   it('has car parks where every vehicle fits and can be reached',()=>{
     for(const garage of garages) {
