@@ -18,6 +18,8 @@ export const spots={
   depot:{zone:'district',...constructionPoints.depot} as At,
   staging:{zone:'district',...constructionPoints.staging} as At,
   park:{zone:'district',...courierDestinations[0].point} as At,
+  hall:{zone:'w_hall',...portals.w_hall.spawn} as At,
+  gallery:{zone:'w_gallery',...portals.w_gallery.spawn} as At,
   street:{zone:'district',x:-4,z:1} as At,
 };
 

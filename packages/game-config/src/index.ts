@@ -180,22 +180,18 @@ export const gameDayIndex=(epochMs:number)=>Math.floor(epochMs/gameDayMs);
 /** Companies: founding, hiring and payroll (all amounts in minor units, i.e. kuruş). */
 export const companyRules={
   minAge:ageRequirements.companyOwnership,
-  kinds:{
-    sole:{name:'Şahıs işletmesi',capitalMinor:40_000},
-    limited:{name:'Limited şirket',capitalMinor:150_000},
-  },
-  sectors:{retail:'Perakende',services:'Hizmet',construction:'İnşaat',logistics:'Lojistik',technology:'Teknoloji'},
-  maxStaff:10,
+  sectors:{retail:'Perakende',services:'Hizmet',construction:'İnşaat',logistics:'Lojistik',technology:'Teknoloji',production:'Üretim',restaurant:'Restoran',hotel:'Otelcilik',realestate:'Emlak',agriculture:'Tarım'},
   maxListings:5,
   maxSlotsPerListing:5,
   maxPendingApplications:5,
   listingMinAge:16,
-  adultSectors:['construction','logistics'],   // sites and vehicles: no one under adultWork
+  adultSectors:['construction','logistics','production'],   // sites and vehicles: no one under adultWork
   wage:{minMinor:500,maxMinor:10_000},   // per completed shift
   reserveDays:3,                          // the company must be able to pay this many days of wages before it hires
   maxTransferMinor:1_000_000,
   sweepSeconds:30,
 };
+export type SectorId=keyof typeof companyRules.sectors;
 
 export const companyShiftRules={
   secondsPerStep:4,
@@ -208,9 +204,7 @@ export const companyShiftRules={
 } as const;
 
 export const companyTradeRules={
-  product:'Mahalle ihtiyaç paketi',
   batchSize:3,
-  batchCostMinor:1200,
   unitPriceMinor:600,
   stockLimit:30,
   dailyDemand:9,
@@ -304,6 +298,11 @@ export const sectorSkills:Record<keyof typeof companyRules.sectors,SkillWeights>
   construction:{building:.5,strength:.3,technical:.2},
   logistics:{driving:.5,management:.3,stamina:.2},
   technology:{technical:.5,computer:.3,intelligence:.2},
+  production:{handcraft:.5,problem:.3,intelligence:.2},
+  restaurant:{handcraft:.5,creativity:.3,stamina:.2},
+  hotel:{communication:.5,management:.3,trade:.2},
+  realestate:{persuasion:.5,law:.3,finance:.2},
+  agriculture:{strength:.5,driving:.3,medicine:.2},
 };
 /** Weighted level of the skills one job uses: the professional competence, from 1 to 10. */
 export const competence=(weights:SkillWeights,levelOf:(skill:SkillId)=>number)=>
@@ -361,5 +360,6 @@ export const promotionChance=(title:{competence:number;base:number},points:numbe
   points<title.competence?0:Math.min(100,Math.round(title.base+promotionRules.perPoint*(points-title.competence)));
 
 export * from './gestures.ts';
-export const stepSeconds={eat:4,drink:3,buy:1.5,stock:2,price:1.5,greet:1.5,cut:2.5,document:2,pick:1.5,place:2,parcel:1.5,deliver:2,bank:2,companyStart:1.5,company:2,produce:3,sell:2,sign:1.5};
+export const stepSeconds={eat:4,drink:3,buy:1.5,stock:2,price:1.5,greet:1.5,cut:2.5,document:2,pick:1.5,place:2,parcel:1.5,deliver:2,bank:2,companyStart:1.5,company:2,produce:3,sell:2,sign:1.5,found:5,paper:2.5};
 export * from './shifts.ts';
+export * from './business.ts';

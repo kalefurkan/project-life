@@ -1,11 +1,12 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
-import {companyRules} from '../packages/game-config/src/index';
-import {credit,grow,teach,testDb} from './support';
+import {companyForms} from '../packages/game-config/src/index';
+import {portals} from '../packages/world-system/src/index';
+import {certify,credit,grow,place,spots,teach,testDb} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
-async function person(page:Page,name:string,options:{years?:number;cash?:number}={}) {
+async function person(page:Page,name:string,options:{years?:number;cash?:number;hall?:boolean}={}) {
   const write={'X-Life-Request':'1'};
   const registration=await page.request.post('/api/register',{headers:write,data:{email:`${randomUUID()}@example.test`,password:'Company-browser-test-5'}});
   expect(registration.status()).toBe(201);
@@ -14,6 +15,7 @@ async function person(page:Page,name:string,options:{years?:number;cash?:number}
   const cookie=String(registration.headers()['set-cookie']).split(';')[0];
   if(options.years) await grow({cookie},options.years);
   if(options.cash) await credit({cookie},options.cash);
+  if(options.hall) await place({cookie},spots.hall);
   await page.goto('/');
   await expect(page.getByLabel(/oyun parası/)).toBeVisible();
 }
@@ -32,7 +34,7 @@ test('an owner founds a company and hires an applicant through the panels',async
   const second=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:1440,height:960}});
   try {
     const applicant=await second.newPage();
-    await person(page,'Ada Yılmaz',{years:2,cash:companyRules.kinds.sole.capitalMinor});
+    await person(page,'Ada Yılmaz',{years:2,cash:companyForms.sole.capitalMinor,hall:true});
     await person(applicant,'Efe Demir');
     await expect(page.getByLabel('650 oyun parası')).toBeVisible();
 
@@ -47,8 +49,12 @@ test('an owner founds a company and hires an applicant through the panels',async
     const dialog=page.getByRole('dialog');
     await openPanel(page);
     await page.getByRole('tab',{name:'Şirket kur'}).click();
+    await dialog.getByRole('radio',{name:'Yaprak'}).click();
+    await page.screenshot({path:info.outputPath('company-found.png')});
     await dialog.getByLabel('Şirket adı').fill(market);
     await dialog.getByRole('button',{name:/Şirketi kur/}).click();
+    await expect(page.locator('.spot-note')).toContainText('kuruldu',{timeout:15000});
+    await openPanel(page);
     await expect(dialog.getByRole('region',{name:'Şirket özeti'})).toContainText(market);
     await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 400');
     const trade=dialog.getByRole('region',{name:'Üretim ve satış'});
@@ -63,11 +69,12 @@ test('an owner founds a company and hires an applicant through the panels',async
     await expect(trade).toContainText('kalan talep 6');
     await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 406');
     await closePanel(page);
-    await expect(page.getByLabel('250 oyun parası')).toBeVisible();
+    await expect(page.getByLabel('150 oyun parası')).toBeVisible();
 
     // A listing is published and appears for job seekers.
     await openPanel(page);
-    await dialog.getByLabel('Pozisyon').fill('Kasiyer');
+    await dialog.getByRole('tab',{name:'Ekip'}).click();
+    await dialog.getByLabel('Pozisyon',{exact:true}).fill('Kasiyer');
     await dialog.getByLabel('Vardiya ücreti (₺)').fill('50');
     await dialog.getByRole('button',{name:'İlanı yayınla'}).click();
     await expect(dialog.locator('.product-row',{hasText:'Kasiyer'}).first()).toContainText('0/1 dolu');
@@ -83,12 +90,15 @@ test('an owner founds a company and hires an applicant through the panels',async
 
     // The owner sees the application, checks the wage reserve and hires.
     await openPanel(page);
+    await dialog.getByRole('tab',{name:'Ekip'}).click();
     const candidate=dialog.locator('.product-row',{hasText:'Efe Demir'});
     await expect(candidate).toContainText('16 yaş');
     await candidate.getByRole('button',{name:'Efe Demir adayını işe al'}).click();
     await expect(dialog.getByText('Bekleyen başvuru yok.')).toBeVisible();
     await expect(dialog.locator('.product-row',{hasText:'Efe Demir'})).toContainText('Kasiyer · ₺ 50 / vardiya');
+    await dialog.getByRole('tab',{name:'Genel'}).click();
     await expect(dialog.getByRole('definition').filter({hasText:'₺ 50'}).first()).toBeVisible();
+    await dialog.getByRole('tab',{name:'Ekip'}).click();
     await page.screenshot({path:info.outputPath('company-hired.png')});
     const assignment=dialog.getByRole('region',{name:'Efe Demir departman ve rol'});
     await assignment.getByLabel('Departman').selectOption('operations');
@@ -153,6 +163,7 @@ test('an owner founds a company and hires an applicant through the panels',async
     await request.getByRole('button',{name:'Onayla'}).click();
     await expect(page.locator('.spot-note')).toContainText('Terfi onaylandı',{timeout:10000});
     await openPanel(page);
+    await dialog.getByRole('tab',{name:'Ekip'}).click();
     await expect(assignment).toContainText('Junior Çalışan');
     await expect(assignment).toContainText('₺ 54 / vardiya');
     await dialog.getByRole('button',{name:'Efe Demir çalışanını işten çıkar'}).click();
@@ -161,4 +172,64 @@ test('an owner founds a company and hires an applicant through the panels',async
   } finally {
     await second.close();
   }
+});
+
+test('the owner buys, advertises and bids where that is done in the city',async({page},info)=>{
+  test.setTimeout(150000);
+  await person(page,'Ada Yılmaz',{years:6,cash:3_000_000,hall:true});
+  const dialog=page.getByRole('dialog'), name=`Kale Ticaret ${randomUUID().slice(0,6)}`;
+  // Papers start at the counter of the town hall.
+  await page.locator('[data-spot=registry]').getByRole('button',{name:'Şirket kuruluşu'}).click({timeout:20000});
+  await dialog.getByLabel('Şirket adı').fill(name,{timeout:30000});
+  await dialog.getByLabel('Başlangıç sermayesi (₺)').fill('20000');
+  await dialog.getByRole('button',{name:/Şirketi kur/}).click();
+  await expect(page.locator('.spot-note')).toContainText('kuruldu',{timeout:15000});
+  await openPanel(page);
+  await dialog.getByRole('tab',{name:'Büyüme'}).click();
+  await page.screenshot({path:info.outputPath('growth.png')});
+  await dialog.getByRole('button',{name:'Kargo ve depo şubesini aç'}).click();
+  await expect(page.locator('.spot-note')).toContainText('şubesi açıldı',{timeout:15000});
+  await openPanel(page);await dialog.getByRole('tab',{name:'Büyüme'}).click();
+  await expect(dialog.getByRole('button',{name:'Kargo ve depo şubesini kapat'})).toBeVisible();
+  await dialog.getByRole('button',{name:'El ilanı ver'}).click();
+  await expect(page.locator('.spot-note')).toContainText('El ilanı başladı',{timeout:15000});
+  await openPanel(page);
+  await dialog.getByRole('tab',{name:'Anlaşma'}).click();
+  const tender=dialog.getByRole('region').filter({hasText:'Teklife açık'}).first();
+  await tender.getByLabel('Teklif (₺)').fill('40');
+  await page.screenshot({path:info.outputPath('trade.png')});
+  await tender.getByRole('button',{name:'Teklif ver'}).click();
+  await expect(page.locator('.spot-note')).toContainText('Teklif verildi',{timeout:15000});
+  await openPanel(page);await dialog.getByRole('tab',{name:'Anlaşma'}).click();
+  await expect(dialog.getByText(/kapalı zarfta · ₺ 40/)).toBeVisible();
+  await dialog.getByRole('tab',{name:'Kayıtlar'}).click();
+  await expect(dialog.getByRole('list',{name:'Resmî kayıt'})).toContainText('Vergi no');
+  await expect(dialog.getByRole('list',{name:'Hesap hareketleri'})).toContainText('Reklam');
+  await page.screenshot({path:info.outputPath('books.png')});
+  await dialog.getByRole('tab',{name:'Ekip'}).click();
+  await dialog.getByLabel('Departman adı').fill('Satış ekibi');
+  await dialog.getByRole('button',{name:'Departman oluştur'}).click();
+  await expect(dialog.getByRole('button',{name:'Satış ekibi departmanını sil'})).toBeVisible();
+  await dialog.getByLabel('Pozisyon adı').fill('Kasiyer');await dialog.getByLabel('Pozisyon ücreti (₺)').fill('50');
+  await dialog.getByRole('button',{name:'Pozisyon oluştur'}).click();
+  await dialog.getByLabel('Hazır pozisyon').selectOption({label:'Kasiyer'});
+  await expect(dialog.getByLabel('Vardiya ücreti (₺)',{exact:true})).toHaveValue('50');
+  const cookie=(await page.context().cookies()).filter(item=>item.name==='life_session').map(item=>`life_session=${item.value}`)[0];
+  await certify({cookie},'driving_b');
+  // Vehicles stand in the gallery and goods are made at the company's own place.
+  const visit=async(zone:'w_gallery'|'w_plaza')=>{await page.goto('about:blank');await page.waitForTimeout(1500);await place({cookie},{zone,...portals[zone].spawn});await page.goto('/');await expect(page.locator('main')).toHaveAttribute('data-zone',zone,{timeout:20000});};
+  await visit('w_gallery');
+  const cars=page.locator('[data-spot=vehicles]');
+  await cars.getByRole('button',{name:'Şirket aracı'}).click({timeout:20000});
+  await cars.getByRole('button',{name:/Panelvan/}).click({timeout:20000});
+  await expect(page.locator('.spot-note')).toContainText('Panelvan şirketin oldu',{timeout:15000});
+  await page.screenshot({path:info.outputPath('gallery.png')});
+  await visit('w_plaza');
+  const firm=page.locator('[data-spot=firm]');
+  await firm.getByRole('button',{name:new RegExp(name)}).click({timeout:20000});
+  await firm.getByRole('button',{name:/Üret/}).click({timeout:20000});
+  await expect(page.locator('.spot-note')).toContainText('3 paket üretildi',{timeout:15000});
+  await page.screenshot({path:info.outputPath('firm.png')});
+  await firm.getByRole('button',{name:/Sat · 3 paket/}).click({timeout:20000});
+  await expect(page.locator('.spot-note')).toContainText('3 paket satıldı',{timeout:15000});
 });

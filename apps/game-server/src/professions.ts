@@ -131,9 +131,9 @@ async function careerFacts(client:Db,character:string,p:Profession,row:Progress,
     `SELECT count(*)::int AS workers,(count(*) FILTER (WHERE g.rank=$3))::int AS n FROM profession_employments e JOIN profession_progress g ON g.character_id=e.character_id AND g.profession=e.profession
      WHERE e.profession=$1 AND e.ended_at IS NULL AND e.character_id<>$2 AND EXISTS(SELECT 1 FROM work_shifts s WHERE s.employment_id=e.id AND s.day>$4)`,[p.id,character,row.rank+1,me.day-careerRules.idleDays]);
   const {rows:[company]}=await client.query<{sector:string;kind:string;staff:number}>(
-    `SELECT sector,kind,(SELECT count(*)::int FROM company_staff WHERE company_id=c.id AND ended_at IS NULL) AS staff FROM companies c WHERE owner_id=$1 AND closed_at IS NULL`,[character]);
+    `SELECT sector,kind,(SELECT count(*)::int FROM company_staff WHERE company_id=c.id AND ended_at IS NULL) AS staff FROM companies c WHERE owner_id=$1 AND closed_at IS NULL AND active`,[character]);
   return {xp:row.xp,tasks:row.tasks,competence:points,performance:performanceOf(recent),rating:ratingOf(recent),shifts:all.length,seatsTaken:seat.n,workers:seat.workers,documents:me.documents,level:me.level,xpOf:me.xp,
-    company:company?{sector:company.sector,limited:company.kind==='limited',staff:company.staff}:null};
+    company:company?{sector:company.sector,limited:company.kind!=='sole',staff:company.staff}:null};
 }
 const unmet=(p:Profession,rank:number,facts:CareerFacts)=>careerCriteria(p,rank,facts,skillName).filter(item=>!item.ok);
 async function raise(client:Db,character:string,job:Job,p:Profession,rank:number,points:number) {

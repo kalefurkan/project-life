@@ -18,7 +18,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 10 | Meslekler | Kısmi | Listedeki bütün meslekler on sekiz alanıyla veri olarak tanımlı; başvuru, görev, maaş, terfi ve emeklilik tek motorla çalışır. Seçimle veya atamayla gelinen görevlere giriş §20–21’i, yetkilerin oyun içi etkisi ilgili başlıkları bekler. Sözleşme ve vardiya §11, kariyer ağacı görünümü §12. |
 | 11 | Çalışma ve vardiya | Var | On bir alanlı sözleşme, sekiz oyun saatlik vardiya, etkin görev ve pasif süre, on yedi mini görev, süreye göre maaş, prim, ücretli izin, sunucu denetimi ve oyun zamanı için yönetim paneli. NPC olayları soru olarak oynanır; sahnede NPC olayı ve gerçek trafik yönetimi yok. Oyuncu işveren sözleşmeleri şirket başlıklarında. |
 | 12 | Kariyer ve terfi | Kısmi | Meslek başına kariyer ağacı, dokuz basamaklı şirket kariyeri, yedi terfi ölçütü, otomatik ve onaylı terfi, görsel ağaç. Zincir işletme şimdilik en az dört çalışanlı limited şirkettir; gerçek şubeler işletme başlıklarını, seçim ve atamayla gelinen görevler §20–21’i bekler. |
-| 13 | Şirket kurma | Kısmi | Şubeler, şirket yaşam döngüsü ve eksik kuruluş kuralları. |
+| 13 | Şirket kurma | Kısmi | On dört şirket türü, kuruluş adımları, on beş sahip yetkisi, ücret rezervi, güvence fonu ve iflas çalışır. Şirket vardiyası hâlâ ofisteki masadadır; araçlar sürülmez. Gerçek mülkler, hammadde ve vergi ilgili başlıkları bekler. |
 | 14 | İlan ve İK | Kısmi | Sözleşme ve personel yönetiminde kalan ayrıntılar. |
 | 15 | Ekonomi | Kısmi | Piyasa, denge, ticaret ve sektörler arası para akışı. |
 | 16 | Bankacılık ve finans | Kısmi | Yatırma ve çekme dışındaki finans işlemleri. |

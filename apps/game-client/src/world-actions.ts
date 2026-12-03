@@ -1,4 +1,4 @@
-import {miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
+import {companyTradeRules,companyVehicles,type VehicleId,miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,CharacterProfile,EducationState,LifeState,Point,WorkZone,Zone} from '@life/shared';
 import {spotOf,workplaces,workRooms,activitySpots,constructionPoints,courierArrivalRadius,distance,portals} from '@life/world-system';
 import type {Hotspot,Option} from './hotspots';
@@ -27,7 +27,7 @@ const nearDistrict=4.5;
 export type World={
   zone:Zone;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
-  open:(panel:JobView|'skills'|'education'|'jobs'|'career'|'mini')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
+  open:(panel:JobView|'skills'|'education'|'jobs'|'career'|'mini'|'company')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
 };
 
 /** Everything that can be used where the character is now. */
@@ -173,6 +173,27 @@ export function hotspotsFor(w:World):Hotspot[] {
   } else if(zone in workRooms) {
     const first=Object.values(workRooms[zone as WorkZone].spots)[1];
     list.push({id:'posts',at:first.at,stand:first.stand,reach:1.3,options:[{id:'go',label:'Buradaki meslekler',run:()=>w.open('jobs')}]});
+  }
+
+  // The owner's company in the city: papers at the town hall, vehicles at the gallery, goods at its own premises.
+  const firm=w.company.state, mineFirm=firm?.company;
+  if(firm&&zone==='w_hall') {
+    const spot=workRooms.w_hall.spots.counter;
+    list.push({id:'registry',at:spot.at,stand:spot.stand,reach:1.3,options:[{id:'go',label:mineFirm?'Şirket işlemleri ve ihaleler':'Şirket kuruluşu',run:()=>w.open('company')}]});
+  }
+  if(mineFirm&&zone==='w_gallery') {
+    const spot=workRooms.w_gallery.spots.showroom;
+    list.push({id:'vehicles',at:spot.at,stand:spot.stand,reach:1.3,title:'Şirket aracı',options:(Object.keys(companyVehicles) as VehicleId[]).map(id=>({id,label:`${companyVehicles[id].name} · ₺ ${formatBalance(companyVehicles[id].priceMinor)}`,disabled:w.company.busy||mineFirm.withdrawableMinor<companyVehicles[id].priceMinor,
+      run:step('Araç sözleşmesi imzalanıyor',3,'hand',spot,()=>w.company.act({kind:'buy_vehicle',model:id}),`${companyVehicles[id].name} şirketin oldu`,'paper')}))});
+  }
+  const site=mineFirm?.business.sites.find(item=>workplaces[item.site]?.zone===zone);
+  if(mineFirm&&site&&zone in workRooms) {
+    const spot=Object.values(workRooms[zone as WorkZone].spots).at(-1)!, {trade}=mineFirm, quantity=Math.min(trade.stock,trade.demandRemaining);
+    list.push({id:'firm',at:spot.at,stand:spot.stand,reach:1.3,title:`${mineFirm.name} · ${site.main?'Merkez':'Şube'}`,options:[
+      {id:'make',label:`Üret · ${companyTradeRules.batchSize} paket`,disabled:w.company.busy||trade.stock+companyTradeRules.batchSize>trade.stockLimit||mineFirm.withdrawableMinor<trade.batchCostMinor,
+        run:step(`${trade.product} hazırlanıyor`,stepSeconds.produce,'stock',spot,()=>w.company.act({kind:'produce_goods'}),`${companyTradeRules.batchSize} paket üretildi`,'box')},
+      {id:'sell',label:quantity?`Sat · ${quantity} paket`:'Satılacak paket yok',disabled:w.company.busy||!quantity,run:step('Paketler satılıyor',stepSeconds.sell,'hand',spot,()=>w.company.act({kind:'sell_goods'}),`${quantity} paket satıldı`,'box')},
+      {id:'open',label:'Şirketi yönet',run:()=>w.open('company')}]});
   }
 
   if(zone==='district') {

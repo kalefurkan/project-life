@@ -50,3 +50,7 @@
 ## 024_careers
 
 `profession_promotions` (terfi isteği, yöntem, işveren cevabı, gerekçe); `company_staff.rank`, `companies.auto_promotions`, `company_shifts.mistakes`, `staff_reviews` (günde tek not), `company_promotions` (istek, karar, yeni ücret). Mevcut çalışanların unvanı deneyimlerine göre taşınır.
+
+## 025_business
+
+`companies`: logo, kayıt numarası, ürün fiyatı, satış fiyatı, yönetilen şirket ve kapanış nedeni. Yeni tablolar: `company_licences`, `company_sites`, `company_vehicles`, `company_adverts`, `company_units`, `company_positions`, `company_deals`, `tenders`, `tender_bids`. `wage_guarantee` ve `tender_bonds` hesapları güvence fonunu ve ihale teminatlarını tutar.

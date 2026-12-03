@@ -372,3 +372,9 @@ summary{cursor:pointer;font-weight:700}
 .career-criteria b{width:16px;color:#b4552b}.career-criteria [data-ok=true] b{color:#0f7a66}
 .review{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.review small{width:100%}.review button{width:auto;min-width:46px;margin:0;padding:8px}
 .review-switch{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px}.review-switch input{width:20px;height:20px;margin:0}
+
+.company-logo{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px}.company-logo .icon{color:#fff}.company-logo .icon{width:24px;height:24px}
+.company-name{flex:1;min-width:0}.company-brand{display:flex;gap:12px;align-items:center}.company-brand>.company-logo{width:64px;height:64px}.company-brand>div{display:grid;gap:6px;min-width:0}
+.company-pick{display:flex;flex-wrap:wrap;gap:6px}.company-pick button{width:auto;min-height:0;margin:0;padding:3px;border:2px solid transparent;border-radius:13px;background:none}.company-pick button[aria-checked=true]{border-color:var(--focus)}
+.company-pick .company-logo{width:34px;height:34px;border-radius:9px}.company-pick .company-logo .icon{width:19px;height:19px}.company-pick i{display:block;width:34px;height:34px;border-radius:50%}
+.company-parts button{font-size:12px;padding:0 4px;min-width:0}.company-go{display:grid;gap:8px}.link{border:0;background:none;padding:0;color:var(--accent-deep);font-weight:800;text-decoration:underline}

@@ -130,13 +130,29 @@ export type PresenceState = {zone:Zone; x:number; z:number; sequence:number};
 export type PresenceReply = PresenceState & {accepted:boolean; reason?:string};
 export type PortalName = Exclude<Zone,'district'>;
 
-export type CompanyKind = 'sole' | 'limited';
+export type CompanyKind = 'sole'|'limited'|'joint'|'holding'|'construction'|'technology'|'logistics'|'retail'|'production'|'services'|'restaurant'|'hotel'|'realestate'|'agriculture';
 export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
 export type CompanyDepartment='general'|'operations'|'hr';
 export type CompanyRole='member'|'lead'|'director';
 export type CompanyAssignment={department:CompanyDepartment;role:CompanyRole};
 export type CompanyApplicant={id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string; competence:number};
-export type CompanyTrade={stock:number; demandRemaining:number};
+export type CompanyTrade={stock:number; demandRemaining:number; stockLimit:number; demand:number; product:string; unitPriceMinor:number; usualMinor:number; batchCostMinor:number};
+export type CompanyDeal={id:string;partner:string;mine:boolean;selling:boolean;quantity:number;unitMinor:number;status:'pending'|'accepted'|'refused'|'withdrawn'};
+export type CompanyTender={id:string;title:string;quantity:number;maxMinor:number;minutesLeft:number;status:'open'|'awarded'|'delivered'|'failed'|'void';bids:number;winner:string|null;
+  bid:{amountMinor:number;bondMinor:number;status:'sealed'|'won'|'lost'|'delivered'|'failed'}|null};
+/** The books and possessions of a company. None of it belongs to the owner's own accounts. */
+export type CompanyBusiness={
+  logo:string;color:string;taxNo:string;bankNo:string;licences:string[];
+  sites:{id:string;site:string;main:boolean;owned:boolean}[];
+  vehicles:{id:string;model:string}[];
+  advert:{campaign:string;daysLeft:number}|null;
+  units:{id:string;name:string;area:CompanyDepartment;members:number}[];
+  positions:{id:string;title:string;wageMinor:number}[];
+  deals:CompanyDeal[];
+  entries:{id:string;reason:string;amountMinor:number;at:string}[];
+  assetsMinor:number;askingMinor:number|null;maxAskingMinor:number;
+  insolventHours:number|null;                // hours left before bankruptcy when wages are overdue
+};
 export type CompanyOwnedListing={id:string; title:string; wageMinor:number; slots:number; filled:number; status:'open'|'closed'};
 export type CompanyManagement=
   | {department:'operations';trade:CompanyTrade;canProduce:boolean}
@@ -155,19 +171,40 @@ export type CompanyState = {
   employment:(CompanyAssignment&{staffId:string; companyName:string; position:string; wageMinor:number; hiredAt:string})|null;
   applications:{id:string; listingId:string; title:string; companyName:string; status:'pending'|'hired'|'rejected'|'withdrawn'; createdAt:string}[];
   listings:CompanyListing[];
+  documents:string[];
+  companies:{id:string;name:string;kind:CompanyKind;active:boolean}[];   // all the player owns; a holding has several
+  canFound:boolean;
+  lastClosed:{name:string;reason:'closed'|'bankrupt'}|null;
+  directory:{id:string;name:string;sector:string}[];
+  forSale:{id:string;name:string;kind:CompanyKind;sector:string;priceMinor:number;balanceMinor:number;arrearsMinor:number;staff:number}[];
+  tenders:CompanyTender[];
+  fundMinor:number;                          // the wage guarantee fund
   company:null|{
     id:string; name:string; kind:CompanyKind; sector:string; balanceMinor:number;
     trade:CompanyTrade;
+    business:CompanyBusiness;
     autoPromotions:boolean;
     arrearsMinor:number; dailyPayrollMinor:number; reserveMinor:number; withdrawableMinor:number;
     listings:CompanyOwnedListing[];
     applicants:CompanyApplicant[];
-    staff:(CompanyAssignment&{career:CompanyCareer;competence:number;id:string; name:string; position:string; wageMinor:number; hiredAt:string})[];
+    staff:(CompanyAssignment&{unitId:string|null;promotable:boolean;career:CompanyCareer;competence:number;id:string; name:string; position:string; wageMinor:number; hiredAt:string})[];
     payroll:{id:string; name:string; day:number; amountMinor:number; status:'paid'|'unpaid'}[];
   };
 };
 export type CompanyCommand =
-  | {kind:'found'; name:string; companyKind:CompanyKind; sector:string}
+  | {kind:'found'; name:string; companyKind:CompanyKind; sector:string; logo:string; color:string; site:string; capitalMinor:number}
+  | {kind:'switch_company';companyId:string} | {kind:'convert_company'} | {kind:'close_company'}
+  | {kind:'set_wage';staffId:string;wageMinor:number} | {kind:'promote_staff';staffId:string}
+  | {kind:'add_position';title:string;wageMinor:number} | {kind:'remove_position';positionId:string} | {kind:'set_position';staffId:string;positionId:string}
+  | {kind:'add_unit';name:string;area:CompanyDepartment} | {kind:'remove_unit';unitId:string} | {kind:'set_unit';staffId:string;unitId:string}
+  | {kind:'set_price';priceMinor:number}
+  | {kind:'open_branch'|'close_branch'|'buy_property'|'sell_property';site:string}
+  | {kind:'buy_vehicle';model:string} | {kind:'sell_vehicle';vehicleId:string}
+  | {kind:'advertise';campaign:string}
+  | {kind:'offer_deal';partnerId:string;side:'sell'|'buy';quantity:number;unitMinor:number}
+  | {kind:'decide_deal';dealId:string;decision:'accept'|'refuse'|'withdraw'}
+  | {kind:'bid_tender';tenderId:string;amountMinor:number} | {kind:'deliver_tender';tenderId:string}
+  | {kind:'offer_company';priceMinor:number} | {kind:'cancel_sale'} | {kind:'buy_company';companyId:string;priceMinor:number}
   | {kind:'fund'|'withdraw'; amountMinor:number}
   | {kind:'post_listing'; title:string; wageMinor:number; slots:number}
   | {kind:'close_listing'; listingId:string}

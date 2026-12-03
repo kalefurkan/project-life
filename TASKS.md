@@ -66,4 +66,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] Seçim ve atamayla gelinen görevlere giriş (§20–21)
 - [x] İş sözleşmesi, vardiya ve mesleğe özel mini görevler (§11)
 - [x] Kariyer ağaçları, terfi ölçütleri, otomatik ve onaylı terfi (§12)
+- [x] Şirket türleri, kuruluş, yönetim, ihale, devir ve iflas (§13)
 - [ ] Zincir işletme için gerçek şubeler; oyuncunun meslek işvereni olması

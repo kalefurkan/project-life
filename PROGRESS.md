@@ -400,3 +400,13 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Kıdemli Uzman için 40 yaş veya üniversite diploması gerekir (önceden yalnızca 40 yaş).
 - Bilinen sınırlar: salon sahibinin meslek maaşı hâlâ hazineden gelir; zincirde gerçek şube yok; unvan şirket kapansa da kalır.
 - Doğrulama: `tsc` temiz, 78 Vitest, iki derleme. Tam Playwright çalışmasında 44 testten 43’ü geçti; `accounts.spec.ts` (mobil) su değerini 70/69 yerine 68 okudu, testin sürdüğü 1,4 dakikada su azaldığı için aralık genişletildi ve test yeniden çalıştırıldı; tam paket baştan koşulmadı.
+
+## §13 — Şirket kurma sistemi (3 Aralık 2026)
+
+- On dört tür ve on sektör `business.ts` içinde veri. Kuruluş Belediye’de: ad, logo, sektör, sermaye, vergi kaydı, iş yeri, lisans, şirket banka hesabı. Sektör belgeleri sunucuda denetlenir.
+- Sahip yetkileri: ilan, işe alma, ücret, pozisyon, terfi, departman, fiyat, şube, araç, mülk, reklam, üretim, toptan anlaşma, ihale, şirket satışı. Holding en çok dört bağlı şirket taşır; aynı anda biri yönetilir.
+- Harcamalar ücret rezervine dokunamaz. Ücreti ödenemeyecek vardiya başlatılmaz. Yirmi dört gerçek saat ödenmeyen ücret iflas getirir: varlıklar satılır, sonra kayıt ve lisans harçlarıyla dolan güvence fonu öder. Fon yetmezse alacak silinmez, fona para girdikçe ödenir.
+- İhale: oyun günü başına bir tane, kapalı zarf, en düşük teklif kazanır; teminat teslimde döner.
+- Migration 025 geliştirme ve test veritabanına uygulandı. Eski şirketlere sektör lisansı ve Çınar Plaza verildi.
+- Bilinen sınırlar: şirket vardiyası hâlâ ofisteki masada; araçlar sürülmez, müşteri sayısını artırır; ürünler sektöre göre adlanır ama ekonomileri aynıdır; anlaşmalar toptan mal satışıdır; iş yerleri paylaşılır, kira alınmaz.
+- Doğrulama: `tsc` temiz, 84 Vitest, 46 Playwright (masaüstü ve mobil), iki derleme. Holding, şirket devri, toptan anlaşma kabulü, ihale teslimi ve iflas yalnızca sunucu testlerinde denendi.

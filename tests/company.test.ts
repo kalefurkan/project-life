@@ -1,9 +1,10 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
-import {companyCareerRules,companyCriteria,companyPerformance,companyRules,companyShiftRules} from '../packages/game-config/src/index';
+import {businessRules,companyCampaigns,companyForms,companySites,companyVehicles,foundingCost,formOf,gameDayIndex,priceFactor,sectorGoods,sectorLicences,sectorSkills,sitesFor,companyCareerRules,companyCriteria,companyPerformance,companyRules,companyShiftRules} from '../packages/game-config/src/index';
 import type {CompanyState} from '../packages/shared/src/index';
 import {createServer} from '../apps/game-server/src/server';
-import {certify,credit,grow,testDb,teach} from './support';
+import {businessSweep,tenderSweep} from '../apps/game-server/src/business';
+import {certify,credit,grow,place,spots,testDb,teach} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -26,7 +27,12 @@ function rig() {
       if(options.cash) await credit(headers,options.cash);
       return {headers,id:created.json().character.id,name};
     },
-    async act(who:Who,body:Record<string,unknown>,id:string=randomUUID()) {
+    async act(who:Who,request:Record<string,unknown>,id:string=randomUUID()) {
+      let body=request;
+      if(body.kind==='found') {
+        body={logo:'store',color:'green',site:'plaza',capitalMinor:formOf(body.companyKind as string).capitalMinor,...body};
+        if(body.elsewhere) delete body.elsewhere; else await place(who.headers,spots.hall);
+      }
       const response=await server.inject({method:'POST',url:'/api/company/action',headers:who.headers,payload:{requestId:id,...body}});
       return {status:response.statusCode,body:response.json() as CompanyState&{code?:string}};
     },
@@ -47,7 +53,7 @@ async function expectLedgerConsistent() {
   expect(companies.rows[0].n).toBe(0);
   return wallets.rows[0].n as number;
 }
-const capital=companyRules.kinds.sole.capitalMinor;
+const capital=companyForms.sole.capitalMinor, {registration,licence,site}=foundingCost('retail','plaza'), papers=registration+licence+site;
 
 test('the company ladder has nine titles and every criterion counts',()=>{
   const {ranks}=companyCareerRules;
@@ -88,10 +94,10 @@ run('founding needs age, money and a free name; refused requests leave nothing b
     const made=await r.act(owner,found,id);
     expect(made.status).toBe(200);
     expect(made.body.company).toMatchObject({name:`Yılmaz Market ${tag}`,kind:'sole',sector:'retail',balanceMinor:capital,staff:[],listings:[]});
-    expect(await r.wallet(owner)).toBe(walletBefore-capital);
+    expect(await r.wallet(owner)).toBe(walletBefore-capital-papers);
     // The same request again answers the same, never charging twice; a different body with that id is refused.
     expect((await r.act(owner,found,id)).body.company?.balanceMinor).toBe(capital);
-    expect(await r.wallet(owner)).toBe(walletBefore-capital);
+    expect(await r.wallet(owner)).toBe(walletBefore-capital-papers);
     expect(await r.act(owner,{...found,name:'Başka Ad'},id)).toMatchObject({status:409,body:{code:'ACTION_CONFLICT'}});
     expect(await r.act(owner,{...found,name:'Ikinci Sirket'})).toMatchObject({status:409,body:{code:'COMPANY_EXISTS'}});
 
@@ -395,4 +401,236 @@ run('titles come by themselves or from the owner, who also marks the work',async
     expect((await r.act(owner,{kind:'assign_staff',staffId:staff.id,department:'general',role:'member'})).body.company!.staff[0].career.rank).toBe('Kıdemli Uzman');
     expect(await r.act(worker,{kind:'quit'})).toMatchObject({body:{career:{level:3,nextRank:null}}});
   } finally {await r.server.close();}
+},60000);
+
+test('every company form, sector, premises and licence of the plan exists',()=>{
+  expect(Object.values(companyForms).map(form=>form.name)).toEqual(['Şahıs işletmesi','Limited şirket','Anonim şirket','Holding','İnşaat şirketi','Teknoloji şirketi','Lojistik şirketi','Perakende şirketi','Üretim şirketi','Hizmet şirketi','Restoran zinciri','Otel işletmesi','Emlak şirketi','Tarım işletmesi']);
+  for(const sector of Object.keys(companyRules.sectors) as (keyof typeof sectorGoods)[]) {
+    expect(sitesFor(sector).length).toBeGreaterThanOrEqual(4);
+    expect(sectorLicences[sector].feeMinor).toBeGreaterThan(0);expect(sectorSkills[sector]).toBeTruthy();
+    expect(sectorGoods[sector].unitPriceMinor).toBeGreaterThan(sectorGoods[sector].unitCostMinor);
+  }
+  for(const form of Object.keys(companyForms)) {
+    const {sector,branches}=formOf(form);
+    for(const at of sector?[sector]:Object.keys(companyRules.sectors)) expect(sitesFor(at).length).toBeGreaterThanOrEqual(Math.min(branches,3)+1);
+  }
+  expect(priceFactor(600,600)).toBe(1);expect(priceFactor(1200,600)).toBeLessThan(.3);expect(priceFactor(360,600)).toBeGreaterThan(1);
+});
+
+run('founding checks the place, the capital, the sector, the licence and the holding',async()=>{
+  const r=rig(), db=testDb();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:6,cash:5_000_000});
+    const base={kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'};
+    await place(owner.headers,spots.street);
+    expect((await r.act(owner,{...base,elsewhere:true})).body.code).toBe('WRONG_PLACE');
+    expect((await r.act(owner,{...base,capitalMinor:100})).body.code).toBe('CAPITAL_LOW');
+    expect((await r.act(owner,{...base,site:'farm'})).body.code).toBe('COMPANY_SITE');
+    expect((await r.act(owner,{...base,companyKind:'restaurant'})).body.code).toBe('COMPANY_SECTOR');
+    expect((await r.act(owner,{...base,companyKind:'construction',sector:'construction'})).body.code).toBe('COMPANY_DOCUMENT');
+    expect((await r.act(owner,{...base,companyKind:'holding'})).body.code).toBe('COMPANY_DOCUMENT');
+    expect((await r.act(owner,{...base,logo:'x'})).status).toBe(400);
+    const first=(await r.act(owner,{...base,logo:'leaf',color:'blue',capitalMinor:2_000_000})).body.company!;
+    expect(first).toMatchObject({balanceMinor:2_000_000,business:{logo:'leaf',color:'blue',licences:['İşyeri açma ruhsatı'],sites:[{site:'plaza',main:true,owned:false}]}});
+    expect(first.business.taxNo).toMatch(/^\d{10}$/);expect(first.business.bankNo).toMatch(/^PL /);
+    expect(first.business.entries).toMatchObject([{reason:'company_capital',amountMinor:2_000_000}]);
+    // The form grows step by step; the holding needs its document and then takes a second company.
+    expect((await r.act(owner,{kind:'convert_company'})).body.company!.kind).toBe('limited');
+    expect((await r.act(owner,{kind:'convert_company'})).body.company!.kind).toBe('joint');
+    expect((await r.act(owner,{kind:'convert_company'})).body.code).toBe('COMPANY_DOCUMENT');
+    expect((await r.act(owner,{...base,name:uniqueMarket()})).body.code).toBe('COMPANY_EXISTS');
+    await certify(owner.headers,'management');
+    expect((await r.act(owner,{kind:'convert_company'})).body).toMatchObject({canFound:true,company:{kind:'holding'}});
+    const two=await r.act(owner,{...base,name:uniqueMarket(),companyKind:'agriculture',sector:'agriculture',site:'farm'});
+    expect(two.body.company!.kind).toBe('agriculture');expect(two.body.companies).toHaveLength(2);
+    expect((await r.act(owner,{kind:'switch_company',companyId:first.id})).body.company!.id).toBe(first.id);
+    expect((await r.act(owner,{kind:'close_company'})).body.code).toBe('HOLDING_HAS_COMPANIES');
+    expect((await r.act(owner,{kind:'offer_company',priceMinor:5000})).body.code).toBe('HOLDING_HAS_COMPANIES');
+    expect((await r.act(owner,{kind:'switch_company',companyId:two.body.company!.id})).body.company!.id).toBe(two.body.company!.id);
+    const closed=await r.act(owner,{kind:'close_company'});
+    expect(closed.body).toMatchObject({company:{id:first.id},lastClosed:{reason:'closed'}});
+    expect(await expectLedgerConsistent()).toBe(0);
+    expect((await db.query('SELECT count(*)::int AS n FROM company_licences WHERE company_id=$1',[first.id])).rows[0].n).toBe(1);
+  } finally {await r.server.close();}
+},60000);
+
+/** An owner with one hired worker. */
+async function firm(r:ReturnType<typeof rig>,cash=2_000_000) {
+  const owner=await r.person('Ada Yılmaz',{years:6,cash:cash+50_000}), worker=await r.person('Efe Demir',{years:3});
+  await r.act(owner,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail',capitalMinor:cash});
+  const listing=(await r.act(owner,{kind:'post_listing',title:'Kasiyer',wageMinor:3000,slots:1})).body.company!.listings[0].id;
+  await r.act(worker,{kind:'apply',listingId:listing});
+  const staff=(await r.act(owner,{kind:'decide',applicationId:(await r.state(owner)).company!.applicants[0].id,decision:'hire'})).body.company!.staff[0];
+  return {owner,worker,staff};
+}
+
+run('the owner sets wages, posts, departments, prices, places, vehicles and advertising',async()=>{
+  const r=rig(), db=testDb();
+  try {
+    const {owner,worker,staff}=await firm(r);
+    expect((await r.act(worker,{kind:'set_wage',staffId:staff.id,wageMinor:9000})).body.code).toBe('COMPANY_REQUIRED');
+    expect((await r.act(owner,{kind:'set_wage',staffId:staff.id,wageMinor:4000})).body.company!.staff[0].wageMinor).toBe(4000);
+    await r.act(worker,{kind:'start_shift'});
+    expect((await r.act(owner,{kind:'set_wage',staffId:staff.id,wageMinor:3000})).body.code).toBe('WAGE_SHIFT_OPEN');
+    const unit=(await r.act(owner,{kind:'add_unit',name:'Satış ekibi',area:'operations'})).body.company!.business.units[0];
+    expect((await r.act(owner,{kind:'add_unit',name:'Satış ekibi',area:'hr'})).body.code).toBe('UNIT_EXISTS');
+    expect((await r.act(owner,{kind:'set_unit',staffId:staff.id,unitId:unit.id})).body.company!.staff[0]).toMatchObject({unitId:unit.id,department:'operations',role:'member'});
+    expect((await r.act(owner,{kind:'assign_staff',staffId:staff.id,department:'hr',role:'member'})).body.company!.staff[0].unitId).toBeNull();
+    expect((await r.act(owner,{kind:'remove_unit',unitId:unit.id})).body.company!.business.units).toEqual([]);
+    const post=(await r.act(owner,{kind:'add_position',title:'Vardiya amiri',wageMinor:5000})).body.company!.business.positions[0];
+    expect((await r.act(owner,{kind:'set_position',staffId:staff.id,positionId:post.id})).body.company!.staff[0].position).toBe('Vardiya amiri');
+    expect((await r.act(owner,{kind:'promote_staff',staffId:staff.id})).body.code).toBe('PROMOTION_UNQUALIFIED');
+    await db.query(`WITH days AS (INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status) SELECT s.id,s.company_id,s.character_id,n,1,'unpaid' FROM company_staff s,generate_series(1,3) n WHERE s.id=$1 RETURNING id,day)
+      INSERT INTO company_shifts(staff_id,day,completed_steps,ready_at,payroll_id) SELECT $1,day,3,now(),id FROM days`,[staff.id]);
+    expect((await r.state(owner)).company!.staff[0].promotable).toBe(true);
+    expect((await r.act(owner,{kind:'promote_staff',staffId:staff.id})).body.company!.staff[0]).toMatchObject({wageMinor:4320,career:{rank:'Junior Çalışan'}});
+
+    expect((await r.act(owner,{kind:'set_price',priceMinor:5000})).body.code).toBe('PRICE_RANGE');
+    expect((await r.act(owner,{kind:'set_price',priceMinor:1200})).body.company!.trade).toMatchObject({unitPriceMinor:1200,demand:1});
+    await r.act(owner,{kind:'set_price',priceMinor:600});
+    expect((await r.act(owner,{kind:'open_branch',site:'depot'})).body.company!.trade).toMatchObject({demand:15,stockLimit:50});
+    expect((await r.act(owner,{kind:'open_branch',site:'cafe'})).body.code).toBe('BRANCH_LIMIT');
+    expect((await r.act(owner,{kind:'close_branch',site:'plaza'})).body.code).toBe('MAIN_SITE');
+    await place(owner.headers,spots.street);
+    expect((await r.act(owner,{kind:'buy_property',site:'plaza'})).body.code).toBe('WRONG_PLACE');
+    await place(owner.headers,spots.hall);
+    const bought=(await r.act(owner,{kind:'buy_property',site:'plaza'})).body.company!;
+    expect(bought).toMatchObject({trade:{stockLimit:60},business:{assetsMinor:companySites.plaza.propertyMinor*.8}});
+    expect((await r.act(owner,{kind:'buy_vehicle',model:'van'})).body.code).toBe('WRONG_PLACE');
+    await place(owner.headers,spots.gallery);
+    expect((await r.act(owner,{kind:'buy_vehicle',model:'van'})).body.code).toBe('VEHICLE_DRIVER');
+    await certify(worker.headers,'driving_b');
+    const van=(await r.act(owner,{kind:'buy_vehicle',model:'van'})).body.company!;
+    expect(van.trade.demand).toBe(15+companyVehicles.van.demand);
+    expect((await r.act(owner,{kind:'advertise',campaign:'flyer'})).body.company!.trade.demand).toBe(19+companyCampaigns.flyer.demand);
+    expect((await r.act(owner,{kind:'advertise',campaign:'radio'})).body.code).toBe('ADVERT_RUNNING');
+    const before=(await r.state(owner)).company!.balanceMinor;
+    expect((await r.act(owner,{kind:'sell_vehicle',vehicleId:van.business.vehicles[0].id})).body.company!.balanceMinor).toBe(before+20_000);
+    expect((await r.act(owner,{kind:'sell_property',site:'plaza'})).body.company!.balanceMinor).toBe(before+20_000+72_000);
+    expect((await r.act(owner,{kind:'close_branch',site:'depot'})).body.company!.trade.stockLimit).toBe(30);
+    // Nothing may be bought with the money kept for wages.
+    const now=(await r.state(owner)).company!;
+    await r.act(owner,{kind:'withdraw',amountMinor:now.withdrawableMinor>1_000_000?1_000_000:now.withdrawableMinor});
+    const rest=(await r.state(owner)).company!.withdrawableMinor;
+    if(rest) await r.act(owner,{kind:'withdraw',amountMinor:rest});
+    expect((await r.act(owner,{kind:'open_branch',site:'depot'})).body.code).toBe('COMPANY_FUNDS_LOW');
+    expect((await r.state(owner)).company!.business.sites).toHaveLength(1);
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await r.server.close();}
+},60000);
+
+run('companies trade with each other and one can be sold to another player',async()=>{
+  const r=rig();
+  try {
+    const a=await firm(r), b=await r.person('Can Aydın',{years:3,cash:500_000});
+    const buyer=(await r.act(b,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'})).body.company!;
+    for(let i=0;i<2;i++) await r.act(a.owner,{kind:'produce_goods'});
+    expect((await r.act(a.owner,{kind:'offer_deal',partnerId:(await r.state(a.owner)).company!.id,side:'sell',quantity:3,unitMinor:500})).body.code).toBe('DEAL_PARTNER');
+    const deal=(await r.act(a.owner,{kind:'offer_deal',partnerId:buyer.id,side:'sell',quantity:5,unitMinor:500})).body.company!;
+    const id=deal.business.deals[0].id;
+    expect((await r.act(a.owner,{kind:'decide_deal',dealId:id,decision:'accept'})).body.code).toBe('DEAL_MISSING');
+    const twice=await Promise.all([r.act(b,{kind:'decide_deal',dealId:id,decision:'accept'}),r.act(b,{kind:'decide_deal',dealId:id,decision:'accept'})]);
+    expect(twice.map(item=>item.status).sort()).toEqual([200,409]);
+    expect((await r.state(b)).company).toMatchObject({balanceMinor:capital-2500,trade:{stock:5}});
+    expect((await r.state(a.owner)).company).toMatchObject({balanceMinor:deal.balanceMinor+2500,trade:{stock:1}});
+    const big=(await r.act(b,{kind:'offer_deal',partnerId:deal.id,side:'buy',quantity:9,unitMinor:500})).body.company!.business.deals[0].id;
+    expect((await r.act(a.owner,{kind:'decide_deal',dealId:big,decision:'accept'})).body.code).toBe('DEAL_STOCK');
+    expect((await r.act(b,{kind:'decide_deal',dealId:big,decision:'withdraw'})).status).toBe(200);
+
+    expect((await r.act(a.owner,{kind:'offer_company',priceMinor:2_000_000_000})).body.code).toBe('ASKING_HIGH');
+    expect((await r.act(b,{kind:'offer_company',priceMinor:200_000})).body.company!.business.askingMinor).toBe(200_000);
+    const rich=await r.person('Deniz Kaya',{years:3,cash:300_000}), poor=await r.person('Ece Ak',{years:3});
+    expect((await r.state(rich)).forSale.find(item=>item.id===buyer.id)).toMatchObject({priceMinor:200_000,staff:0});
+    const buy={kind:'buy_company',companyId:buyer.id,priceMinor:200_000};
+    expect((await r.act(rich,buy)).body.code).toBe('WRONG_PLACE');
+    for(const who of [rich,poor]) await place(who.headers,spots.hall);
+    expect((await r.act(poor,buy)).body.code).toBe('INSUFFICIENT_FUNDS');
+    expect((await r.act(rich,{...buy,priceMinor:1000})).body.code).toBe('SALE_MISSING');
+    const [seller,wallet]=[await r.wallet(b),await r.wallet(rich)];
+    expect((await r.act(rich,buy)).body.company).toMatchObject({id:buyer.id,business:{askingMinor:null}});
+    expect(await r.wallet(b)).toBe(seller+200_000);expect(await r.wallet(rich)).toBe(wallet-200_000);
+    expect((await r.state(b)).company).toBeNull();
+    expect((await r.act(b,{kind:'withdraw',amountMinor:1})).body.code).toBe('COMPANY_REQUIRED');
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await r.server.close();}
+},60000);
+
+run('public tenders go to the lowest bid, and a failed delivery costs the bond',async()=>{
+  const r=rig(), db=testDb();
+  const {Pool}=(await import('node:module')).createRequire(new URL('../apps/game-server/package.json',import.meta.url))('pg');
+  const pool=new Pool({connectionString:databaseUrl,max:3});
+  try {
+    const day=gameDayIndex(Date.now())+1, tender=randomUUID();
+    const a=await firm(r), b=await r.person('Can Aydın',{years:3,cash:500_000});
+    await r.act(b,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'});
+    // A tender of its own, on a day no other test uses.
+    const add=async(id:string,offset:number)=>db.query("INSERT INTO tenders(id,day,title,quantity,max_minor,closes_day,due_day) VALUES ($1,$2,'Deneme alımı',3,2400,$3,$4)",[id,-Math.floor(Math.random()*1e9)-offset,day,day+3]);
+    await add(tender,0);
+    const bid={kind:'bid_tender',tenderId:tender,amountMinor:2000};
+    await place(a.owner.headers,spots.street);
+    expect((await r.act(a.owner,bid)).body.code).toBe('WRONG_PLACE');
+    await place(a.owner.headers,spots.hall);await place(b.headers,spots.hall);
+    expect((await r.act(a.owner,{...bid,amountMinor:2401})).body.code).toBe('TENDER_MAX');
+    const start=(await r.state(a.owner)).company!.balanceMinor;
+    expect((await r.act(a.owner,bid)).body.company!.balanceMinor).toBe(start-240);
+    expect((await r.act(a.owner,bid)).body.code).toBe('TENDER_BID_DONE');
+    await r.act(b,{...bid,amountMinor:2300});
+    expect((await r.act(a.owner,{kind:'deliver_tender',tenderId:tender})).body.code).toBe('TENDER_CLOSED');
+    const close=async()=>{await db.query('UPDATE tenders SET closes_day=$2 WHERE id=$1',[tender,day-1]);await tenderSweep(pool,day-1);};
+    await close();
+    const status=async()=>(await db.query('SELECT status FROM tenders WHERE id=$1',[tender])).rows[0].status;
+    expect(await status()).toBe('awarded');
+    expect((await r.state(b)).company!.balanceMinor).toBe(capital);                 // the bond came back
+    expect((await r.act(b,{kind:'deliver_tender',tenderId:tender})).body.code).toBe('TENDER_CLOSED');
+    expect((await r.act(a.owner,{kind:'deliver_tender',tenderId:tender})).body.code).toBe('TENDER_STOCK');
+    await r.act(a.owner,{kind:'produce_goods'});
+    expect((await r.act(a.owner,{kind:'deliver_tender',tenderId:tender})).body.company).toMatchObject({balanceMinor:start-1200+2000,trade:{stock:0}});
+    expect(await status()).toBe('delivered');
+    const late=randomUUID();
+    await add(late,1);
+    await r.act(b,{kind:'bid_tender',tenderId:late,amountMinor:2000});
+    await db.query('UPDATE tenders SET closes_day=$2,due_day=$2 WHERE id=$1',[late,day-1]);
+    await tenderSweep(pool,day-1);await db.query('UPDATE tenders SET due_day=$2 WHERE id=$1',[late,day-2]);
+    await tenderSweep(pool,day-1);
+    expect((await db.query('SELECT t.status,b.status AS bid FROM tenders t JOIN tender_bids b ON b.tender_id=t.id WHERE t.id=$1',[late])).rows[0]).toEqual({status:'failed',bid:'failed'});
+    expect((await r.state(b)).company!.balanceMinor).toBe(capital-240);
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await pool.end();await r.server.close();}
+},60000);
+
+run('a bankrupt company pays earned wages from its assets and then from the guarantee fund',async()=>{
+  const r=rig(), db=testDb();
+  const {Pool}=(await import('node:module')).createRequire(new URL('../apps/game-server/package.json',import.meta.url))('pg');
+  const pool=new Pool({connectionString:databaseUrl,max:3});
+  try {
+    const {owner,worker,staff}=await firm(r,capital);
+    const id=(await r.state(owner)).company!.id;
+    // Open work is paid for the finished part: one of three steps.
+    const shift=(await r.act(worker,{kind:'start_shift'})).body.shift!;
+    await db.query("UPDATE company_shifts SET ready_at=now()-interval '1 second' WHERE id=$1",[shift.id]);
+    await r.act(worker,{kind:'work_shift',shiftId:shift.id,step:0,choice:'stock'});
+    await r.act(owner,{kind:'produce_goods'});
+    await db.query("INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status,created_at) SELECT id,company_id,character_id,1,38000,'unpaid',now()-interval '20 hours' FROM company_staff WHERE id=$1",[staff.id]);
+    await db.query("INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status,created_at) SELECT id,company_id,character_id,2,5000,'unpaid',now()-interval '20 hours' FROM company_staff WHERE id=$1",[staff.id]);
+    const warned=(await r.state(owner)).company!;
+    expect(warned).toMatchObject({arrearsMinor:5000,balanceMinor:800,business:{insolventHours:4}});
+    expect((await r.act(worker,{kind:'sell_goods'})).body.code).toBe('COMPANY_FORBIDDEN');
+    await businessSweep(pool,Date.now(),[id]);
+    expect((await r.state(owner)).company).not.toBeNull();
+    await db.query("UPDATE payroll_records SET created_at=now()-interval '25 hours' WHERE company_id=$1 AND status='unpaid'",[id]);
+    const [ownerWallet,workerWallet]=[await r.wallet(owner),await r.wallet(worker)];
+    // The fund itself is never empty here: founding paid into it.
+    await db.query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) VALUES ('wage_guarantee','treasury',20000,'company_fee')");
+    await businessSweep(pool,Date.now(),[id]);
+    expect(await r.state(owner)).toMatchObject({company:null,lastClosed:{reason:'bankrupt'}});
+    expect(await r.wallet(worker)).toBe(workerWallet+5000+1000);
+    expect(await r.wallet(owner)).toBe(ownerWallet);
+    expect((await r.state(worker)).employment).toBeNull();
+    expect((await db.query("SELECT count(*)::int AS n FROM payroll_records WHERE company_id=$1 AND status='unpaid'",[id])).rows[0].n).toBe(0);
+    // A company without money for the wage cannot let anyone work.
+    const poor=await firm(r,capital);
+    await db.query("INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status) SELECT id,company_id,character_id,1,50000,'unpaid' FROM company_staff WHERE id=$1",[poor.staff.id]);
+    expect((await r.act(poor.worker,{kind:'start_shift'})).body.code).toBe('COMPANY_CANNOT_PAY');
+    expect(await expectLedgerConsistent()).toBe(0);
+  } finally {await pool.end();await r.server.close();}
 },60000);

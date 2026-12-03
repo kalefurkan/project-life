@@ -1,15 +1,12 @@
 import {useCallback,useEffect,useState} from 'react';
-import {companyCareerRules,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,stepSeconds} from '@life/game-config';
+import {formOf,companyCareerRules,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,stepSeconds} from '@life/game-config';
 import type {CompanyApplicant,CompanyCommand,CompanyDepartment,CompanyOwnedListing,CompanyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
+import {Books,ForSale,Found,Growth,Logo,parseMoney,Price,StaffTerms,Structure,Trading} from './business';
 import {CompanyTree,Criteria,stars} from './career';
 import {formatBalance,type Perform} from './life';
 
 const sectorName=(id:string)=>(companyRules.sectors as Record<string,string>)[id]??id;
-const parseMoney=(input:string)=>{
-  const value=input.trim();
-  return /^\d{1,5}([.,]\d{1,2})?$/.test(value)?Math.round(Number(value.replace(',','.'))*100):0;
-};
 const money=(minor:number)=>`₺ ${formatBalance(minor)}`;
 
 export function useCompany(open:boolean,registered:boolean,onMoney:()=>void) {
@@ -48,21 +45,22 @@ export function useCompany(open:boolean,registered:boolean,onMoney:()=>void) {
 }
 type Company = ReturnType<typeof useCompany>;
 
-export function CompanyPanel({company,registered,perform,onDesk}:{company:Company;registered:boolean;perform:Perform;onDesk:()=>void}) {
-  const [chosen,setTab]=useState<'jobs'|'mine'|null>(null);
+export function CompanyPanel({company,registered,perform,onDesk,zone,onHall}:{company:Company;registered:boolean;perform:Perform;onDesk:()=>void;zone:string;onHall:()=>void}) {
+  const [chosen,setTab]=useState<'jobs'|'mine'|'sale'|null>(null);
   if(!registered) return <p className="account-description">Şirket işlemleri için Hesap menüsünden bir karakter oluştur.</p>;
   const {state,error}=company;
   if(!state) return <p role="status" className="account-description">{error||'Şirket bilgileri yükleniyor…'}</p>;
-  // Owners open on their company, everyone else on the job board, until a tab is picked.
-  const tab=chosen??(state.company?'mine':'jobs');
+  // Owners open on their company, everyone else on the job board, until a tab is picked; the town hall is where companies begin.
+  const tab=chosen??(state.company||zone==='w_hall'&&!state.employment?'mine':'jobs');
   return <div className="company-panel">
     <div className="company-tabs" role="tablist">
       <button role="tab" aria-selected={tab==='jobs'} onClick={()=>setTab('jobs')}>İş ilanları</button>
       <button role="tab" aria-selected={tab==='mine'} onClick={()=>setTab('mine')}>{state.company?'Şirketim':state.management?'Departmanım':'Şirket kur'}</button>
+      <button role="tab" aria-selected={tab==='sale'} onClick={()=>setTab('sale')}>Satılık</button>
     </div>
-    {tab==='jobs'?<Jobs company={company} state={state} onDesk={onDesk}/>:state.company?<Manage company={company} state={state} perform={perform}/>:state.management
+    {tab==='sale'?<ForSale company={company} state={state} perform={perform} zone={zone} onHall={onHall}/>:tab==='jobs'?<Jobs company={company} state={state} onDesk={onDesk}/>:state.company?<Manage company={company} state={state} perform={perform} zone={zone} onHall={onHall}/>:state.management
       ?<><Department company={company} view={state.management} perform={perform}/>{state.secondManagement&&<Department company={company} view={state.secondManagement} perform={perform}/>}</>
-      :<Found company={company} state={state}/>}
+      :<Found company={company} state={state} perform={perform} zone={zone} onHall={onHall}/>}
     {error&&<p className="account-error" role="alert">{error}</p>}
   </div>;
 }
@@ -134,33 +132,14 @@ function ShiftWork({state,onDesk}:{state:CompanyState;onDesk:()=>void}) {
   </section>;
 }
 
-function Found({company,state}:{company:Company;state:CompanyState}) {
-  const [name,setName]=useState('');
-  const [companyKind,setKind]=useState<'sole'|'limited'>('sole');
-  const [sector,setSector]=useState('retail');
-  const need=companyRules.kinds[companyKind].capitalMinor;
-  const young=state.age<companyRules.minAge;
-  return <form className="company-form" onSubmit={event=>{event.preventDefault();void company.act({kind:'found',name,companyKind,sector});}}>
-    <p className="account-description">Şirket kurmak için {companyRules.minAge} yaşında olmalısın (şimdi {state.age}). Sermaye şirket hesabına geçer, ücretler buradan ödenir ve kişisel cüzdanından ayrı tutulur.</p>
-    {state.employment&&<p className="account-description">Şirket kurmadan önce işinden ayrılmalısın.</p>}
-    <label>Şirket adı<input value={name} maxLength={40} onChange={event=>setName(event.target.value)} placeholder="Örn. Çınar Büfe" autoComplete="off"/></label>
-    <label>Tür<select value={companyKind} onChange={event=>setKind(event.target.value as 'sole'|'limited')}>
-      {Object.entries(companyRules.kinds).map(([id,kind])=><option key={id} value={id}>{kind.name} · sermaye {money(kind.capitalMinor)}</option>)}</select></label>
-    <label>Sektör<select value={sector} onChange={event=>setSector(event.target.value)}>
-      {Object.entries(companyRules.sectors).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-    <button className="account-primary" disabled={company.busy||young||name.trim().length<3}>Şirketi kur · {money(need)}</button>
-    {young&&<p className="account-description">Yaşın yetmediği için şirket kurulamaz. Karakterin oyun takviminde yaşlanır.</p>}
-  </form>;
-}
-
 function Production({company,trade,hasFunds,perform}:{company:Company;perform:Perform;trade:NonNullable<CompanyState['company']>['trade'];hasFunds:boolean}) {
-  const {product,batchSize,batchCostMinor,unitPriceMinor,stockLimit}=companyTradeRules;
+  const {batchSize}=companyTradeRules, {product,batchCostMinor,unitPriceMinor,stockLimit}=trade;
   const saleQuantity=Math.min(trade.stock,trade.demandRemaining);
   const canProduce=trade.stock+batchSize<=stockLimit&&hasFunds;
   return <section className="shift-task" aria-label="Üretim ve satış">
     <h3>Üretim ve satış</h3>
     <strong>{product}</strong>
-    <p className="account-description">Stok {trade.stock}/{stockLimit} · Bugünkü kalan talep {trade.demandRemaining} · Birim fiyat {money(unitPriceMinor)}</p>
+    <p className="account-description">Stok {trade.stock}/{stockLimit} · Bugünkü kalan talep {trade.demandRemaining}/{trade.demand} · Birim fiyat {money(unitPriceMinor)}</p>
     <div className="company-buttons">
       <button className="account-secondary" disabled={company.busy||!canProduce}
         onClick={()=>perform({label:'Paketler hazırlanıyor',seconds:stepSeconds.produce,pose:'stock',prop:'box',run:()=>company.act({kind:'produce_goods'}),done:`${batchSize} paket üretildi`})}>Üret · {batchSize} paket · {money(batchCostMinor)}</button>
@@ -171,17 +150,25 @@ function Production({company,trade,hasFunds,perform}:{company:Company;perform:Pe
   </section>;
 }
 
-function Manage({company,state,perform}:{company:Company;state:CompanyState;perform:Perform}) {
+const parts={home:'Genel',team:'Ekip',growth:'Büyüme',trade:'Anlaşma',books:'Kayıtlar'};
+function Manage({company,state,perform,zone,onHall}:{company:Company;state:CompanyState;perform:Perform;zone:string;onHall:()=>void}) {
+  const [part,setPart]=useState<keyof typeof parts>('home'), [adding,setAdding]=useState(false);
   const {busy,act}=company;
   const mine=state.company!;
   const [amount,setAmount]=useState('');
   const minor=parseMoney(amount);
+  const common={company,state,mine,perform,zone,onHall}, late=mine.business.insolventHours;
   return <>
+    {state.companies.length>1&&<label className="company-form">Yönetilen şirket<select value={mine.id} disabled={busy} onChange={event=>void act({kind:'switch_company',companyId:event.target.value})}>{state.companies.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
     <section className="company-card" aria-label="Şirket özeti">
-      <div><strong>{mine.name}</strong><small>{companyRules.kinds[mine.kind].name} · {sectorName(mine.sector)}</small></div>
+      <Logo id={mine.business.logo} color={mine.business.color} name="Şirket logosu"/>
+      <div className="company-name"><strong>{mine.name}</strong><small>{formOf(mine.kind).name} · {sectorName(mine.sector)}</small></div>
       <span aria-label="Şirket bakiyesi">{money(mine.balanceMinor)}</span>
     </section>
-    <dl className="company-figures">
+    {late!==null&&<p className="account-error" role="status">Ödenmemiş ücret var. {late} saat içinde ödenmezse şirket iflas eder.</p>}
+    <div className="company-tabs company-parts" role="tablist" aria-label="Şirket bölümleri">{(Object.keys(parts) as (keyof typeof parts)[]).map(id=><button key={id} role="tab" aria-selected={part===id} onClick={()=>setPart(id)}>{parts[id]}</button>)}</div>
+    {part==='growth'&&<Growth {...common}/>}{part==='trade'&&<Trading {...common}/>}{part==='books'&&<Books {...common}/>}
+    {part==='home'&&<><dl className="company-figures">
       <div><dt>Tam vardiya bordrosu</dt><dd>{money(mine.dailyPayrollMinor)}</dd></div>
       <div><dt>Gerekli rezerv</dt><dd>{money(mine.reserveMinor)}</dd></div>
       <div><dt>Çekilebilir</dt><dd>{money(mine.withdrawableMinor)}</dd></div>
@@ -195,8 +182,12 @@ function Manage({company,state,perform}:{company:Company;state:CompanyState;perf
       </div>
     </div>
 
-    <Production company={company} perform={perform} trade={mine.trade} hasFunds={mine.withdrawableMinor>=companyTradeRules.batchCostMinor}/>
-    <ListingForm company={company}/>
+    <Production company={company} perform={perform} trade={mine.trade} hasFunds={mine.withdrawableMinor>=mine.trade.batchCostMinor}/>
+    <Price company={company} mine={mine}/>
+    {state.canFound&&<><button className="account-secondary" onClick={()=>setAdding(!adding)}>{adding?'Vazgeç':'Bağlı şirket kur'}</button>{adding&&<Found company={company} state={state} perform={perform} zone={zone} onHall={onHall}/>}</>}
+    </>}
+    {part==='team'&&<>
+    <ListingForm company={company} positions={mine.business.positions}/>
     <OwnedListings company={company} items={mine.listings}/>
     <Applicants company={company} items={mine.applicants}/>
 
@@ -204,14 +195,13 @@ function Manage({company,state,perform}:{company:Company;state:CompanyState;perf
     <label className="review-switch"><input type="checkbox" checked={mine.autoPromotions} disabled={busy} onChange={event=>void act({kind:'set_auto_promotions',enabled:event.target.checked})}/>Kıdemli Uzman’a kadar terfiler otomatik olsun</label>
     <p className="account-description">Takım Lideri ve üstü her zaman senin onayını ister. Koşullarda verdiğin notlar da sayılır.</p>
     {mine.staff.length===0&&<p className="account-description">Henüz çalışanın yok.</p>}
-    {mine.staff.map(item=><StaffAssignment key={item.id} perform={perform} company={company} item={item}/>)}
-
-    {mine.payroll.length>0&&<><h3>Son ücret ödemeleri</h3>
-      <ul className="company-payroll">{mine.payroll.map(item=><li key={item.id}>{item.name} · gün {item.day} · {money(item.amountMinor)} · {item.status==='paid'?'ödendi':'ödenmedi'}</li>)}</ul></>}
+    {mine.staff.map(item=><StaffAssignment key={item.id} perform={perform} company={company} item={item} mine={mine}/>)}
+    <Structure company={company} mine={mine}/>
+    </>}
   </>;
 }
 
-function ListingForm({company}:{company:Company}) {
+function ListingForm({company,positions=[]}:{company:Company;positions?:{id:string;title:string;wageMinor:number}[]}) {
   const {busy,act}=company;
   const [title,setTitle]=useState('');
   const [wage,setWage]=useState('');
@@ -220,6 +210,7 @@ function ListingForm({company}:{company:Company}) {
   return <>
     <h3>İş ilanı yayınla</h3>
     <form className="company-form" onSubmit={event=>{event.preventDefault();void act({kind:'post_listing',title,wageMinor,slots:Number(slots)});}}>
+      {positions.length>0&&<label>Hazır pozisyon<select value="" onChange={event=>{const item=positions.find(entry=>entry.id===event.target.value);if(item) {setTitle(item.title);setWage(String(item.wageMinor/100).replace('.',','));}}}><option value="">Seç</option>{positions.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
       <label>Pozisyon<input value={title} maxLength={40} placeholder="Örn. Kasiyer" onChange={event=>setTitle(event.target.value)}/></label>
       <label>Vardiya ücreti (₺)<input value={wage} inputMode="decimal" maxLength={8} placeholder="0,00" onChange={event=>setWage(event.target.value)}/></label>
       <label>Kontenjan<input value={slots} inputMode="numeric" maxLength={1} onChange={event=>setSlots(event.target.value)}/></label>
@@ -256,7 +247,7 @@ function Applicants({company,items}:{company:Company;items:CompanyApplicant[]}) 
   </>;
 }
 
-function StaffAssignment({company,item,perform}:{company:Company;perform:Perform;item:NonNullable<CompanyState['company']>['staff'][number]}) {
+function StaffAssignment({company,item,perform,mine}:{company:Company;mine:NonNullable<CompanyState['company']>;perform:Perform;item:NonNullable<CompanyState['company']>['staff'][number]}) {
   const [department,setDepartment]=useState(item.department);
   const [role,setRole]=useState(item.role);
   useEffect(()=>{setDepartment(item.department);setRole(item.role);},[item.department,item.role]);
@@ -278,6 +269,7 @@ function StaffAssignment({company,item,perform}:{company:Company;perform:Perform
       {[1,2,3,4,5].map(score=><button key={score} className="account-secondary" disabled={company.busy||item.career.reviewedToday} aria-label={`${score} yıldız ver`} onClick={()=>company.act({kind:'review_staff',staffId:item.id,score})}>{score}★</button>)}
     </div>}
     {item.career.nextRank&&<details><summary>{item.career.nextRank.name} koşulları</summary><Criteria list={item.career.criteria} name={item.career.nextRank.name}/></details>}
+    <details><summary>Ücret, pozisyon ve terfi</summary><StaffTerms company={company} mine={mine} item={item} perform={perform}/></details>
     <form className="company-form" onSubmit={event=>{event.preventDefault();void company.act({kind:'assign_staff',staffId:item.id,department,role});}}>
       <label>Departman<select value={department} onChange={event=>{
         const next=event.target.value as CompanyDepartment;
