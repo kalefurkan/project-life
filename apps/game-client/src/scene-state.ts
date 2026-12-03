@@ -7,6 +7,8 @@ export const initial:SceneState = {zone:'district',position:spawn,nearby:false,n
 export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:number; rotate:boolean; navigate?:Point; courierTarget?:Point; riding?:boolean; carrying?:boolean;
   /** The need activity the character is busy with, and whether a job shift is open. */
   activity?:ActivityKind; busy?:boolean;
+  /** The seat of an open lesson. */
+  lesson?:Point;
   /** A life action is being answered: the character waits, because the answer may change the walking speed. */
   hold?:boolean;
   /** The city room is not ready yet, or another window has taken the character over: the character stands still. */

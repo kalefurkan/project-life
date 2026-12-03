@@ -1,12 +1,13 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,companyCareerProgress,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,competence,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
+import {directorGate,missing,ageRequirements,companyCareerProgress,companyDepartments,companyRoles,companyRules,companyShiftRules,companyTradeRules,competence,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
 import type {CompanyAction,CompanyApplicant,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
 import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
+import {documentsOf} from './documents.ts';
 import {competenceOf,gainExperience,gainSkills,levelsOf,skillXp} from './skills.ts';
 import {transaction} from './transaction.ts';
 
@@ -453,6 +454,7 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
       const needed=body.role==='director'?roleSkills.director:body.role==='lead'?roleSkills[body.department+'_lead']:{};
       const level=levelsOf(await skillXp(client,person.character));
       if(Object.entries(needed??{}).some(([skill,min])=>level(skill as SkillId)<min)) throw reject('STAFF_SKILL');
+      if(body.role==='director'&&missing(directorGate,await documentsOf(client,person.character),{}).length) throw reject('STAFF_DOCUMENT');
       const {rowCount}=await client.query(
         'UPDATE company_staff SET department=$3,role=$4 WHERE id=$1 AND company_id=$2 AND ended_at IS NULL',
         [body.staffId,company.id,body.department,body.role]);

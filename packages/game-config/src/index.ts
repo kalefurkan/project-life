@@ -63,7 +63,7 @@ export const starterClothing = ['plain','denim','sneakers'];
 export const topColor=(id:string|undefined)=>clothing.find(item=>item.slot==='top'&&item.id===id)?.color??outfits[0].color;
 export const clothingSlots = {top:'Üst',bottom:'Alt',shoes:'Ayakkabı'} as const;
 
-export const educationLevels = {basic:'Temel eğitim'} as const;
+export * from './education.ts';
 export type Trade='market'|'barber'|'office'|'courier'|'construction';
 /** Minimum age per job. Riding and site work are for adults; 16–17 year olds get the starter jobs. */
 export const jobMinAge:Record<Trade,number> = {market:16,barber:16,office:16,

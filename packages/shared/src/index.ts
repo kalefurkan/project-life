@@ -1,6 +1,7 @@
 export type Point = {x:number; z:number};
 export type Rect = Point & {w:number; d:number};
-export type Zone = 'district' | 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur';
+export type Campus = 'school' | 'university' | 'police' | 'jobs';
+export type Zone = 'district' | 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur' | Campus;
 export type Intent = {sequence:number} & (
   {kind:'move'; direction:Point; sprint:boolean} | {kind:'navigate'; goal:Point} | {kind:'interact'}
 );
@@ -105,7 +106,7 @@ export type LifeAction = LifeCommand & {requestId:string};
 
 export type PresenceState = {zone:Zone; x:number; z:number; sequence:number};
 export type PresenceReply = PresenceState & {accepted:boolean; reason?:string};
-export type PortalName = 'market' | 'barber' | 'office' | 'lodging' | 'ihlamur';
+export type PortalName = Exclude<Zone,'district'>;
 
 export type CompanyKind = 'sole' | 'limited';
 export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
@@ -164,6 +165,16 @@ export type TradeName='market'|'barber'|'office'|'courier'|'construction';
 export type SkillState={
   skills:Record<string,number>;                 // experience per skill; missing means none
   study:{id:string;skill:string;readyAt:string}|null;
-  careers:Record<TradeName,{rank:number;xp:number;competence:number;chance:number;tasksToWait:number;lastResult:'promoted'|'refused'|null}>;
+  careers:Record<TradeName,{rank:number;xp:number;competence:number;chance:number;tasksToWait:number;lastResult:'promoted'|'refused'|null;missing:string[]}>;
+  documents:string[];
 };
+export type EducationState={
+  documents:{id:string;earnedAt:string;score:number|null}[];
+  experience:Record<TradeName,number>;
+  courses:Record<string,{enrolled:boolean;lessons:number;today:number;notes:string[];failed:boolean}>;
+  lesson:{id:string;course:string;readyAt:string}|null;
+  exam:{id:string;course:string;questions:{text:string;choices:string[]}[]}|null;
+  lastExam:{course:string;score:number;passed:boolean}|null;
+};
+export type EducationCommand={kind:'enroll'|'start_lesson'|'start_exam';course:string}|{kind:'finish_lesson'|'cancel_lesson';id:string}|{kind:'submit_exam';id:string;answers:number[]};
 export type SkillCommand={kind:'start_study';skill:string}|{kind:'finish_study'|'cancel_study';id:string}|{kind:'promote';trade:TradeName};

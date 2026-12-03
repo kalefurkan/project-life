@@ -295,3 +295,11 @@ summary{cursor:pointer;font-weight:700}
 .skill b{color:var(--accent);font-size:15px}
 .skill i{position:absolute;left:0;bottom:0;height:4px;background:var(--accent)}
 .skills-panel .shift-task{display:grid;gap:6px}.skills-panel .product-row small{display:block}
+
+/* Education */
+.exam-question{border:0;padding:0;margin:10px 0 0;display:grid;gap:6px;min-width:0}
+.exam-question legend{font-weight:700;padding:0;margin-bottom:6px}
+.exam-question label{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:#f4f0e7;color:#1b2733;cursor:pointer}
+.exam-question label:has(:checked){outline:2px solid #0f7a66}
+.exam-question input{accent-color:#0f7a66;width:18px;height:18px;flex:none;margin:0}
+.lesson-notes{margin:8px 0;padding-left:20px;display:grid;gap:4px}

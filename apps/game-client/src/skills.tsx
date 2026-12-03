@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {maxSkillLevel,promotionRules,roleSkills,sectorSkills,companyRules,skillGroups,skillLevel,skillLevelXp,skillRules,skills,tradeSkills,
+import {educationRules,maxSkillLevel,studyLimit,promotionRules,roleSkills,sectorSkills,companyRules,skillGroups,skillLevel,skillLevelXp,skillRules,skills,tradeSkills,
   type SkillId,type SkillWeights,type Trade} from '@life/game-config';
 import type {SkillCommand,SkillState,Zone} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
@@ -62,6 +62,7 @@ export function SkillsPanel({data,zone,onWalk}:{data:ReturnType<typeof useSkills
   const study=state.study, seconds=study?Math.max(0,Math.ceil((Date.parse(study.readyAt)-now)/1000)):0;
   const {study:rule}=skillRules;
   const level=levelOf(chosen), xp=state.skills[chosen]??0, atHome=zone==='lodging';
+  const limit=studyLimit(chosen,state.documents,rule.maxLevel);
   return <div className="company-panel skills-panel">
     <section className="shift-task" aria-label="Seçili beceri">
       <strong>{skills[chosen].name} · Seviye {level}</strong>
@@ -73,7 +74,7 @@ export function SkillsPanel({data,zone,onWalk}:{data:ReturnType<typeof useSkills
           <button className="account-primary" disabled={busy||seconds>0||!atHome} onClick={()=>act({kind:'finish_study',id:study.id})}>{seconds>0?`${seconds} sn`:atHome?'Çalışmayı bitir':'Odana dön'}</button>
           <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'cancel_study',id:study.id})}>Vazgeç</button>
         </div>
-      </>:level>=rule.maxLevel?<small>Kendi kendine çalışma {rule.maxLevel}. seviyede biter. Daha ilerisi için bu beceriyi kullanan bir işte çalış.</small>
+      </>:level>=limit?<small>Kendi kendine çalışma {limit}. seviyede biter. {limit<educationRules.studyLimitWithDocument?'Bu beceriyi öğreten bir eğitimi bitirince sınır yükselir.':'Daha ilerisi için bu beceriyi kullanan bir işte çalış.'}</small>
         :atHome?<button className="account-primary" disabled={busy} onClick={()=>act({kind:'start_study',skill:chosen})}>Çalış · {rule.seconds} sn · +{rule.xp} XP · {rule.energy} enerji</button>
         :<button className="account-secondary" disabled={zone!=='district'} onClick={onWalk}>Çalışmak için odana yürü</button>}
     </section>
@@ -95,6 +96,7 @@ export function SkillsPanel({data,zone,onWalk}:{data:ReturnType<typeof useSkills
       const career=state.careers[trade], titles=promotionRules.titles[trade], next=titles[career.rank+1];
       const why=!next?'En yüksek unvan':career.xp<next.minXp?`${next.name} için ${next.minXp-career.xp} meslek XP’si gerekiyor`
         :career.competence<next.competence?`${next.name} için yeterlilik ${points(next.competence)} olmalı`
+        :career.missing.length?`${next.name} için gerekli: ${career.missing.join(' · ')}`
         :career.tasksToWait?`Yeniden başvurmak için ${career.tasksToWait} iş daha tamamla`
         :`${next.name} için terfi olasılığı %${career.chance}`;
       return <div className="product-row" key={trade}>

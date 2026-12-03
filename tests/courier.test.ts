@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import {expect,test} from 'vitest';
 import {createServer} from '../apps/game-server/src/server';
-import {grow,place,spots} from './support';
+import {certify,grow,place,spots} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -31,6 +31,9 @@ run('a courier delivery is owned, timed, assigned and paid exactly once',async()
     expect((await command({kind:'accept_delivery'})).json()).toEqual({code:'TOO_YOUNG'});
     await grow(headers,2);
     await grow(other,2);
+    expect((await command({kind:'accept_delivery'})).json()).toEqual({code:'LICENCE_REQUIRED'});
+    await certify(headers,'driving_b');
+    await certify(other,'driving_b');
     const acceptId=randomUUID();
     const accepted=await command({kind:'accept_delivery'},acceptId);
     expect(accepted.statusCode).toBe(200);

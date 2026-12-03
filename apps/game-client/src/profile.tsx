@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {ageMilestones,ageRequirements,apprenticeshipRules,clothing,clothingSlots,educationLevels,jobMinAge,pensionRules,starterProfile,starterQuests} from '@life/game-config';
+import {ageMilestones,ageRequirements,apprenticeshipRules,clothing,clothingSlots,documentNames,jobMinAge,pensionRules,starterProfile,starterQuests} from '@life/game-config';
 import type {CharacterCommand,CharacterProgress,GameCalendar,Zone} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {formatBalance} from './life';
@@ -63,7 +63,7 @@ export const activeQuest=(state:CharacterProgress|undefined)=>{
   return quest&&{...quest,ready:Boolean(open?.done)};
 };
 
-export function ProfilePanel({profile,name,day}:{profile:Profile;name:string;day?:number}) {
+export function ProfilePanel({profile,name,day,onEducation}:{profile:Profile;name:string;day?:number;onEducation:()=>void}) {
   const {state,error,busy,act}=profile;
   if(!state) return <p role="status" className="account-description">Profil yükleniyor…</p>;
   const stage=[...ageMilestones].reverse().find(item=>state.age>=item.min);
@@ -94,9 +94,10 @@ export function ProfilePanel({profile,name,day}:{profile:Profile;name:string;day
 
     <h3>Eğitim ve çıraklık</h3>
     <ul className="company-payroll">
-      {state.education.map(level=><li key={level}>{educationLevels[level as keyof typeof educationLevels]??level}</li>)}
-      {state.certificates.map(id=><li key={id}>{apprenticeshipRules.trades[id.replace('apprentice_','') as 'market']} belgesi</li>)}
+      {state.education.map(level=><li key={level}>{documentNames[level]??level}</li>)}
+      {state.certificates.map(id=><li key={id}>{documentNames[id]??id}</li>)}
     </ul>
+    <button className="account-secondary" onClick={onEducation}>Eğitimleri aç</button>
     {training?<section className="shift-task" aria-label="Çıraklık">
       <strong>{apprenticeshipRules.trades[training.trade]}</strong>
       <progress value={training.progress} max={apprenticeshipRules.tasks}/>

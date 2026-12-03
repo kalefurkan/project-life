@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {createPhysics, distance, findPath, initPhysics} from '@life/game-engine';
 import {activitySpots, buildings, doors, fountain, patrols, portals, spawn} from '@life/world-system';
-import {brand,rules,strideSpeed,topColor} from '@life/game-config';
+import {brand,campuses,rules,strideSpeed,topColor} from '@life/game-config';
 import type {Point, Zone} from '@life/shared';
 import {person,residents,type Pose} from './art/character';
 import {district} from './art/district';
-import {barbershop,ihlamurSquare,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
+import {barbershop,classroom,ihlamurSquare,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
 import {solidMaterial,shadeOff,world as shading} from './art/kit';
 import {traffic} from './art/traffic';
 import {cargoCrate,motorcycle} from './art/vehicles';
@@ -52,7 +52,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   outdoor.add(cars.group);
   const glow=outdoor.getObjectByName('glow') as T.InstancedMesh<T.PlaneGeometry,T.MeshBasicMaterial>;
   // Rooms are built when someone first walks in.
-  const makers:Record<Exclude<Zone,'district'>,()=>Room>={market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,ihlamur:ihlamurSquare};
+  const makers:Record<Exclude<Zone,'district'>,()=>Room>={market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,ihlamur:ihlamurSquare,
+    school:()=>classroom('school'),university:()=>classroom('university'),police:()=>classroom('police'),jobs:()=>classroom('jobs')};
   const rooms=new Map<Zone,Room>();
   function roomFor(name:Zone) {
     if(name==='district') return undefined;
@@ -71,6 +72,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         clerk.group.position.set(name==='market'?4:-3,0,name==='market'?2.1:-.35);clerk.group.rotation.y=name==='market'?0:Math.PI;
         for(let i=1;i<40;i++) clerk.animate(i*.1,{pose:name==='market'?'none':'rest'});
         room.group.add(clerk.group);
+      }
+      if(name in campuses) {
+        const index=['school','university','police','jobs'].indexOf(name);
+        const teacher=person([0x9a5b3c,0x5b4a7d,0x24446e,0x2b6f5a][index],true,residents[index+1].look);
+        teacher.group.position.set(-1.8,0,-3.1);for(let i=1;i<20;i++) teacher.animate(i*.1,{pose:'talk'});
+        room.group.add(teacher.group);
       }
       for(const [kind,spot] of Object.entries(activitySpots)) if(spot.zone===name) ring(room.group,kind,spot,.05);
     }
@@ -161,11 +168,13 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       else {const k=1-Math.exp(-dt*9);view.x+=(remote.x-view.x)*k;view.z+=(remote.z-view.z)*k;}
       const step=Math.hypot(view.x-before.x,view.z-before.z);
       if(step>.003) view.model.group.rotation.y=Math.atan2(view.x-before.x,view.z-before.z);
-      const doing=remote.activity?restPoses[remote.activity]:undefined;
+      const lesson=remote.activity==='lesson'&&remote.zone in campuses;
+      const doing=remote.activity&&remote.activity!=='lesson'?restPoses[remote.activity]:undefined;
       if(doing&&step<.003) {view.model.group.position.set(doing.x,doing.y,doing.z);view.model.group.rotation.y=doing.ry;}
+      else if(lesson&&step<.003) {view.model.group.position.set(view.x,.02,view.z);view.model.group.rotation.y=Math.PI;}
       else view.model.group.position.set(view.x,floorOf(remote.zone),view.z);
       view.model.group.visible=remote.zone===zone;
-      view.model.animate(time+view.x,{speed:jump||dt<=0?0:step/dt,pose:doing?remote.activity as Pose:'none'});
+      view.model.animate(time+view.x,{speed:jump||dt<=0?0:step/dt,pose:doing?remote.activity as Pose:lesson?'rest':'none'});
       if(view.model.group.visible) here++;
     }
     return here;
@@ -177,6 +186,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   barberDoorMarker.position.set(doors.barberDistrict.x,.132,doors.barberDistrict.z);
   const officeDoorMarker=doorMarker.clone();
   officeDoorMarker.position.set(portals.office.outside.x,.132,portals.office.outside.z);
+  for(const name of Object.keys(campuses) as (keyof typeof campuses)[]) {const mark=doorMarker.clone();mark.position.set(portals[name].outside.x,.132,portals[name].outside.z);outdoor.add(mark);}
   const courierMarker=new T.Mesh(new T.RingGeometry(.75,.94,32),
     new T.MeshBasicMaterial({color:0xe9a653,side:T.DoubleSide,transparent:true}));
   courierMarker.rotation.x=-Math.PI/2;
@@ -283,11 +293,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   }
   function nearbyPortal():keyof typeof portals|null {
     if(zone!=='district') return distance(position,portals[zone].inside)<=1.5?zone:null;
-    if(distance(position,portals.market.outside)<=1.5) return 'market';
-    if(distance(position,portals.barber.outside)<=1.5) return 'barber';
-    if(distance(position,portals.ihlamur.outside)<=1.5) return 'ihlamur';
-    if(distance(position,portals.lodging.outside)<=1.5) return 'lodging';
-    if(distance(position,portals.office.outside)<=1.5) return 'office';
+    for(const name of Object.keys(portals) as (keyof typeof portals)[]) if(distance(position,portals[name].outside)<=1.5) return name;
     return null;
   }
   function interact() {
@@ -417,12 +423,14 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     walking+=((dt>0?traveled/dt:0)-walking)*Math.min(1,dt*14);
     const still=walking<.25&&!route.length, spot=controls.activity&&activitySpots[controls.activity];
     const doing=controls.activity&&spot&&spot.zone===zone&&distance(spot,position)<=spot.reach+.4&&still?controls.activity:undefined;
-    if(doing) {const at=restPoses[doing];avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
+    const seated=controls.lesson&&zone in campuses&&still&&distance(controls.lesson,position)<.4;
+    if(seated) {avatar.group.position.set(controls.lesson!.x,.02,controls.lesson!.z);avatar.group.rotation.y=Math.PI;}
+    else if(doing) {const at=restPoses[doing];avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
     else avatar.group.position.set(position.x,floorOf(zone),position.z);
     crate.visible=carrying;
     bike.group.visible=riding;
     bike.roll(traveled);
-    avatar.animate(elapsed,{speed:walking,riding,carrying,pose:doing??(controls.busy&&still?'work':'none')});
+    avatar.animate(elapsed,{speed:walking,riding,carrying,pose:seated?'rest':doing??(controls.busy&&still?'work':'none')});
     if(outdoor.visible) {
       for(const npc of npcs) npc.tick(dt,elapsed);
       cars.tick(dt,[position,...npcs.map(npc=>npc.model.group.position),...[...views.values()].filter(view=>view.zone==='district')]);

@@ -3,8 +3,8 @@ import type {ActivityKind,CityChatChannel,CityChatMessage,Zone} from '@life/shar
 import {submitAccount} from './account';
 import type {RoomLike} from './move-net';
 
-export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; activity?:ActivityKind};
-type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; activity?:ActivityKind|''};
+export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; activity?:ActivityKind|'lesson'};
+type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; activity?:ActivityKind|'lesson'|''};
 
 const endpoint=()=>`${location.protocol}//${location.host}/rooms`;
 const retryMs=[1000,2000,4000,8000];

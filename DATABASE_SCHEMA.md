@@ -34,3 +34,7 @@
 ## 020_skills
 
 `character_skills` (beceri XP’si), `skill_source_days` (iş dışı kazançların oyun günü sınırı), `study_sessions` (süren ve biten çalışmalar), `character_careers` (unvan, iş sayısı, son terfi başvurusu). Eski meslek XP’si becerilere, ulaşılmış market ve ofis unvanları kariyer kaydına aktarılır.
+
+## 021_education
+
+`course_enrolments` (kayıt, ödeme, ders sayısı, sınav sonucu), `course_lessons` (dersler ve oyun günü sınırı), `course_exams` (sınav kâğıdı; doğru cevaplar yalnızca sunucuda). Diplomalar `character_education`, sertifika ve lisanslar `character_certificates` içindedir. Deftere `tuition` nedeni, konumlara dört derslik eklendi. Kurye, şantiye ve direktörlükte çalışmış olanlara ilgili belge geçişte verildi.

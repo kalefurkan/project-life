@@ -356,3 +356,12 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - **Tek beceri avantajı yok:** hiçbir beceri beş meslekten ikiden fazlasında, beş sektörden ikiden fazlasında yer almaz; tek başına payı en çok %60. Testle denetlenir.
 - Hukuk, siyasi, askerî ve sağlık bilgisi çalışarak gelişir; meslekleri ilgili başlıklarda açılır.
 - Şirket sahibi adayların ve çalışanların yeterliliğini görür. Ücret sözleşmeyle sabit olduğundan performans şirkette süreyi etkiler.
+
+## §9 — Eğitim sistemi
+
+- On bir kurum, 23 eğitim ve girilebilen dört bina: Okul, Üniversite, Polis Merkezi, İş Bulma Merkezi.
+- Akış: kayıt ve ücret, dersler (20 sn), dört soruluk sınav, diploma/sertifika/lisans. Süreler oyun gününe ölçekli; en uzunu dört oyun günü. Kalan bir ders daha alır.
+- Şimdi uygulanan şartlar: kuryelik (sürücü belgesi), şantiye (iş güvenliği), usta berber, kıdemli ofis çalışanı, ustabaşı, direktör; kıdemli market ve kurye deneyim ister. Eğitim becerileri artırır ve kendi kendine çalışma sınırını 5’e çıkarır.
+- Henüz oyunda olmayan mesleklerin şartları `futureGates` içinde; meslekler §10’da eklenecek.
+- Doğrulama: tsc temiz, Vitest 59, Playwright 32 (masaüstü ve mobil) geçti; iki derleme tamam. Migration 021 test ve geliştirme veritabanına uygulandı.
+- **Sıradaki:** §10, yalnızca kullanıcı onayıyla.

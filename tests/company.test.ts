@@ -3,7 +3,7 @@ import {expect,test} from 'vitest';
 import {companyCareerProgress,companyRules,companyShiftRules} from '../packages/game-config/src/index';
 import type {CompanyState} from '../packages/shared/src/index';
 import {createServer} from '../apps/game-server/src/server';
-import {credit,grow,testDb,teach} from './support';
+import {certify,credit,grow,testDb,teach} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -290,6 +290,8 @@ run('department leads act only within their delegated permissions and lose acces
     expect((await r.act(owner,{...assignment,role:'director'})).body.code).toBe('STAFF_SKILL');
     expect((await r.act(owner,assignment)).body.code).toBe('STAFF_SKILL');
     await teach(worker.headers,{leadership:36,management:36,communication:12});
+    expect((await r.act(owner,{...assignment,role:'director'})).body.code).toBe('STAFF_DOCUMENT');
+    await certify(worker.headers,'management');
     expect((await r.act(owner,{...assignment,role:'director'})).status).toBe(200);
     expect(await r.state(worker)).toMatchObject({management:{department:'operations'},secondManagement:{department:'hr'}});
     const opened=await r.act(worker,{...listing,title:'Direktör ilanı'});

@@ -10,7 +10,7 @@ import {issueTicket} from './tickets.ts';
 
 type Row = PresenceState & {budget:number; elapsed:number};
 type Claim = {zone:Zone; x:number; z:number; sequence:number};
-const zones:Zone[]=['district','market','barber','office','lodging','ihlamur'];
+const zones:Zone[]=['district',...Object.keys(portals) as PortalName[]];
 const portalNames=Object.keys(portals) as PortalName[];
 const number={type:'number',minimum:-100,maximum:100};
 const sequence={type:'integer',minimum:1,maximum:9_007_199_254_740_991};

@@ -97,6 +97,7 @@ async function perform(client:PoolClient,character:string,body:ActivityCommand) 
   if(body.kind==='start') {
     if(open) throw new Refused('ACTIVITY_ACTIVE');
     if((await client.query('SELECT 1 FROM study_sessions WHERE character_id=$1 AND ended_at IS NULL',[character])).rowCount) throw new Refused('STUDY_ACTIVE');
+    if((await client.query('SELECT 1 FROM course_lessons WHERE character_id=$1 AND ended_at IS NULL',[character])).rowCount) throw new Refused('LESSON_ACTIVE');
     const rule=needActivities[body.activity];
     await requirePlace(client,character,body.activity);
     if(state[rule.main]===(rule.main==='stress'?0:100)) throw new Refused('NEEDS_FULL');
@@ -130,7 +131,7 @@ async function perform(client:PoolClient,character:string,body:ActivityCommand) 
 
 /** What the character is busy with, shown to the people around. */
 export async function openActivity(db:Pool,character:string) {
-  const {rows:[open]}=await db.query<{kind:string}>('SELECT kind FROM need_activities WHERE character_id=$1 AND ended_at IS NULL',[character]);
+  const {rows:[open]}=await db.query<{kind:string}>("SELECT kind FROM need_activities WHERE character_id=$1 AND ended_at IS NULL UNION ALL SELECT 'lesson' FROM course_lessons WHERE character_id=$1 AND ended_at IS NULL",[character]);
   return open?.kind??'';
 }
 

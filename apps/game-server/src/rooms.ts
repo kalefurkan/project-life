@@ -28,7 +28,7 @@ export type CityState=SchemaType<typeof CityState>;
 Encoder.BUFFER_SIZE=64*1024;
 
 const round=(value:number)=>Math.round(value*100)/100;
-const zones=new Set<string>(['district','market','barber','office','lodging','ihlamur']);
+const zones=new Set<string>(['district',...Object.keys(portals)]);
 const portalNames=new Set<string>(Object.keys(portals));
 
 type InputMessage = {seq:number; zone:Zone; sprint:boolean; riding:boolean; ticks:Tick[]};

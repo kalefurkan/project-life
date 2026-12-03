@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
-import {grow} from './support';
+import {certify,grow} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -12,6 +12,7 @@ test('carry three materials between the depot and the construction site',async({
   }});
   expect(registration.status()).toBe(201);
   expect((await page.request.post('/api/character',{headers:write,data:{name:'Ece Yıldız',outfit:'sage'}})).status()).toBe(201);
+  await certify({cookie:String(registration.headers()['set-cookie']).split(';')[0]},'safety');
   await grow({cookie:String(registration.headers()['set-cookie']).split(';')[0]},2);   // site work is for adults
   await page.goto('/');
   await expect(page.getByLabel('250 oyun parası')).toBeVisible();

@@ -1,12 +1,13 @@
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {competence,needRules,promotionChance,promotionRules,skillGains,skillLevel,skillLevelXp,skillRules,skills,tradeSkills,
+import {competence,missing,needRules,studyLimit,titleGates,promotionChance,promotionRules,skillGains,skillLevel,skillLevelXp,skillRules,skills,tradeSkills,
   type SkillId,type SkillWeights,type Trade} from '@life/game-config';
 import type {SkillCommand,SkillState,Zone} from '@life/shared';
 import {presenceBus} from './presence-bus.ts';
 import {seats} from './seats.ts';
 import {transaction} from './transaction.ts';
+import {documentsOf} from './documents.ts';
 import {workPermit} from './permit.ts';
 
 type Db=Pick<PoolClient,'query'>;
@@ -86,12 +87,14 @@ async function skillState(client:Db,character:string):Promise<SkillState> {
     'SELECT trade,rank,tasks,tried_at AS "triedAt",last_result AS "lastResult" FROM character_careers WHERE character_id=$1',[character]);
   const {rows:[work]}=await client.query<Record<Trade,number>>(
     'SELECT market_xp AS market,barber_xp AS barber,office_xp AS office,courier_xp AS courier,construction_xp AS construction FROM life_state WHERE character_id=$1',[character]);
-  return {skills:xp,study:study??null,careers:Object.fromEntries(trades.map(trade=>{
+  const documents=await documentsOf(client,character);
+  return {skills:xp,documents,study:study??null,careers:Object.fromEntries(trades.map(trade=>{
     const row=rows.find(entry=>entry.trade===trade), rank=row?.rank??0, title=promotionRules.titles[trade][rank+1];
     const points=competence(tradeSkills[trade],level), earned=work?.[trade]??0;
     const wait=row?.lastResult==='refused'&&row.triedAt!==null?Math.max(0,row.triedAt+promotionRules.tasksBetween-row.tasks):0;
-    return [trade,{rank,xp:earned,competence:points,tasksToWait:wait,lastResult:row?.lastResult??null,
-      chance:title&&earned>=title.minXp&&!wait?promotionChance(title,points):0}];
+    const gate=titleGates[trade]?.[rank+1], lacking=gate?missing(gate,documents,work??{}):[];
+    return [trade,{rank,xp:earned,missing:lacking,competence:points,tasksToWait:wait,lastResult:row?.lastResult??null,
+      chance:title&&earned>=title.minXp&&!wait&&!lacking.length?promotionChance(title,points):0}];
   })) as SkillState['careers']};
 }
 
@@ -112,6 +115,7 @@ async function perform(client:PoolClient,character:string,body:SkillCommand) {
     const title=promotionRules.titles[trade][now.rank+1];
     if(!title) throw new Refused('PROMOTION_TOP');
     if(now.tasksToWait) throw new Refused('PROMOTION_WAIT');
+    if(now.missing.length&&now.xp>=title.minXp&&promotionChance(title,now.competence)) throw new Refused('DOCUMENT_REQUIRED');
     if(!now.chance) throw new Refused('PROMOTION_UNQUALIFIED');
     const won=randomInt(100)<now.chance;
     await client.query(
@@ -123,12 +127,14 @@ async function perform(client:PoolClient,character:string,body:SkillCommand) {
   }
   const {rows:[open]}=await client.query<{id:string;skill:SkillId;ready:boolean}>(
     'SELECT id,skill,ready_at<=clock_timestamp() AS ready FROM study_sessions WHERE character_id=$1 AND ended_at IS NULL',[character]);
-  const {seconds,energy,xp,maxLevel}=skillRules.study;
+  const {seconds,energy,xp}=skillRules.study;
+  const limit=async(skill:SkillId)=>studyLimit(skill,await documentsOf(client,character),skillRules.study.maxLevel);
   if(body.kind==='start_study') {
     if(open) throw new Refused('STUDY_ACTIVE');
     if((await client.query('SELECT 1 FROM need_activities WHERE character_id=$1 AND ended_at IS NULL',[character])).rowCount) throw new Refused('ACTIVITY_ACTIVE');
+    if((await client.query('SELECT 1 FROM course_lessons WHERE character_id=$1 AND ended_at IS NULL',[character])).rowCount) throw new Refused('LESSON_ACTIVE');
     await requireRoom(client,character);
-    if(levelsOf(await skillXp(client,character))(body.skill as SkillId)>=maxLevel) throw new Refused('STUDY_LIMIT');
+    if(levelsOf(await skillXp(client,character))(body.skill as SkillId)>=await limit(body.skill as SkillId)) throw new Refused('STUDY_LIMIT');
     if(state.energy<energy) throw new Refused('STUDY_TIRED');
     await client.query("INSERT INTO study_sessions(character_id,skill,ready_at) VALUES ($1,$2,clock_timestamp()+$3*interval '1 second')",[character,body.skill,seconds]);
     return;
@@ -145,7 +151,7 @@ async function perform(client:PoolClient,character:string,body:SkillCommand) {
     const factor=state.motivation>=needRules.work.motivatedFrom?needRules.work.motivatedFactor:1;
     // Study alone never reaches past its own limit.
     const now=(await skillXp(client,character))[open.skill]??0;
-    const gain=Math.min(Math.round(xp*factor),skillLevelXp(maxLevel+1)-1-now);
+    const gain=Math.min(Math.round(xp*factor),skillLevelXp(await limit(open.skill)+1)-1-now);
     await gainSkills(client,character,{[open.skill]:gain});
     await client.query('UPDATE life_state SET energy=energy-$2,revision=revision+1 WHERE character_id=$1',[character,energy]);
   }

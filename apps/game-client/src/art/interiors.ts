@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {activitySpots,barberFurniture,decor,edges,officeFurniture,shelves,shower} from '@life/world-system';
+import {activitySpots,barberFurniture,classDecor,classDesks,classSeats,decor,edges,officeFurniture,shelves,shower} from '@life/world-system';
 import {dice,Kit,type Pattern} from './kit';
 import {bench,bush,busStop,bin,flowers,lamp,tree} from './props';
 
@@ -223,3 +223,42 @@ export const restPoses={
   rest:{x:activitySpots.rest.x-.3,y:.02,z:activitySpots.rest.z,ry:Math.PI/2},
   social:{x:activitySpots.social.x,y:.06,z:activitySpots.social.z,ry:Math.PI*.75},
 } as const;
+/** The four teaching rooms share one plan; colours, wall signs and shelves tell them apart. */
+const campusLooks={
+  school:{title:'Çınar Okulu',board:0x2f5b46,wall:0xf2e6c8,trim:0x9a6a3c,seat:0xd98a35,floor:0xc79a68,accent:0xe0b84a},
+  university:{title:'Çınar Üniversitesi',board:0xf6f7f8,wall:0xe9e6ef,trim:0x5b4a7d,seat:0x7a64a8,floor:0x9a6f4c,accent:0x7a64a8},
+  police:{title:'Akademi dersliği',board:0xf6f7f8,wall:0xdfe6ec,trim:0x2c4a73,seat:0x34588f,floor:0x7f8c96,accent:0x34588f},
+  jobs:{title:'Meslek kursları',board:0xf6f7f8,wall:0xe7efe6,trim:0x2b6f5a,seat:0x2f8f74,floor:0x9aa6a0,accent:0xe58a3a},
+};
+export function classroom(kind:keyof typeof campusLooks):Room {
+  const c=campusLooks[kind], white=c.board===0xf6f7f8;
+  return room(11.2,10,{color:c.floor,pat:kind==='police'||kind==='jobs'?'check':'parquet'},c.wall,c.trim,3,k=>{
+    const [teacher,left,right]=classDecor;
+    for(const [i,{x,z,w,d}] of classDesks.entries()) {
+      k.block(0xe3c799,x,.7,z,w,.06,d,{bevel:.02,pat:'planks'});
+      for(const s of [-.62,.62]) for(const t of [-.26,.26]) k.block(0x4a545b,x+s,0,z+t,.05,.7,.05);
+      k.block([0xd8503f,0x3f7fb0,0x4f9a63][i%3],x-.35,.76,z,.26,.05,.34).block(0xffffff,x+.15,.76,z+.04,.3,.02,.4,{ry:.1});
+      if(kind==='university'||kind==='jobs') k.block(0x2a3238,x+.15,.78,z-.08,.42,.03,.3).box(0x2a3238,x+.15,.95,z-.22,.42,.3,.03,{rx:-.2}).box(0x8fc3dd,x+.15,.95,z-.2,.37,.24,.02,{rx:-.2,pat:'screen'});
+      const seat=classSeats[i];chair(k,seat.x,seat.z,Math.PI,c.seat);
+    }
+    k.block(c.trim,teacher.x,0,teacher.z,teacher.w,.74,teacher.d,{pat:'planks'}).block(0xe9dfca,teacher.x,.74,teacher.z,teacher.w+.1,.06,teacher.d+.08);
+    k.ball(0xd8443a,teacher.x-.7,.88,teacher.z+.1,.1).block(0x3f7fb0,teacher.x+.5,.8,teacher.z,.4,.12,.3).block(0xe9a93b,teacher.x+.5,.92,teacher.z,.34,.08,.28,{ry:.2});
+    k.block(c.trim,left.x,0,left.z,left.w,1.8,left.d,{pat:'planks'});
+    for(let l=0;l<3;l++) for(let i=0;i<8;i++) k.block([0xd8503f,0xe9a93b,0x4f9a63,0x3f7fb0,0x8c5a9e][(i+l*2)%5],left.x+.4,.2+l*.55,left.z-.85+i*.24,.2,.36+(i%3)*.05,.17);
+    k.block(0x8d9ba3,right.x,0,right.z,right.w,1,right.d,{pat:'metal'});
+    if(kind==='school') k.cyl(0x6b4a2f,right.x,1,right.z,.16,.1).ball(0x4f93c4,right.x,1.4,right.z,.3).ball(0x69a857,right.x+.12,1.45,right.z+.16,.16);
+    else if(kind==='university') for(const [i,color] of [0x5fb6d3,0x8fd06a,0xd8503f].entries()) k.cyl(color,right.x,1,right.z-.5+i*.5,.12,.34,{top:.4,pat:'glass'});
+    else if(kind==='police') k.block(0x24446e,right.x,1,right.z-.3,.5,.22,.5,{bevel:.1}).block(0x46583a,right.x,1,right.z+.4,.5,.22,.5,{bevel:.1});
+    else k.ball(0xf2c230,right.x,1.1,right.z-.4,.26,.2,.3).cyl(0x3a444b,right.x,1.1,right.z+.4,.3,.12,{rx:Math.PI/2}).cyl(0xc9cdca,right.x,1.1,right.z+.4,.14,.16,{rx:Math.PI/2});
+    rug(k,0,-2.2,4,1,c.accent,c.wall);plant(k,-5,4.4,1.1);plant(k,5,4.4,1.1);plant(k,5,-.6,.9);
+  },{north(k){
+    k.box(c.trim,0,1.65,.11,5.2,1.7,.07).box(c.board,0,1.65,.16,5,1.5,.05).block(c.trim,0,.78,.2,5,.06,.14);
+    const ink=white?[0xd8503f,0x3f7fb0,0x4f9a63]:[0xf2efe4,0xf6d77a,0xf2efe4];
+    for(let i=0;i<3;i++) k.box(ink[i],-1.7+i*.2,2.1-i*.3,.2,1.2-i*.2,.05,.02);
+    if(kind==='jobs') k.cyl(0xd8503f,1.5,1.7,.18,.4,.04,{rx:Math.PI/2}).cyl(c.board,1.5,1.7,.2,.3,.04,{rx:Math.PI/2});
+    else for(const [i,h] of [.4,.8,.6].entries()) k.box(ink[i],1+i*.4,1.2+h/2,.2,.26,h,.02);
+    k.sign(c.title,0,2.72,.2,4,.4,'#'+c.trim.toString(16).padStart(6,'0'));
+  },west(k){for(const x of [-2.6,.6,3.4]) windowPane(k,x,1.75,1.7,1.2,0xffffff);},
+    east(k){picture(k,-3,1.8,1.1,.8,0xbcd0d6,c.accent);picture(k,2,1.8,.8,1.1,0xf0e2c4,c.trim);
+      if(kind==='police'||kind==='university') {k.cyl(0xc49a4a,0,1.9,.14,.36,.06,{rx:Math.PI/2,seg:8}).cyl(c.accent,0,1.9,.19,.22,.05,{rx:Math.PI/2,seg:20});}}});
+}

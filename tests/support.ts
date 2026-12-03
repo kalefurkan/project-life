@@ -10,7 +10,7 @@ export function testDb() {
   return pool??=new Pool({connectionString:process.env.LIFE_TEST_DATABASE_URL!,max:6});
 }
 
-export type At = {zone:'district'|'market'|'barber'|'office'|'lodging'|'ihlamur'; x:number; z:number};
+export type At = {zone:'district'|keyof typeof portals; x:number; z:number};
 export const spots={
   market:{zone:'market',...portals.market.spawn} as At,
   barber:{zone:'barber',...portals.barber.spawn} as At,
@@ -67,4 +67,11 @@ export async function teach(headers:{cookie:string},xp:Record<string,number>) {
   for(const [skill,value] of Object.entries(xp)) await testDb().query(
     `INSERT INTO character_skills(character_id,skill,xp) SELECT c.id,$2,$3 FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1
      ON CONFLICT (character_id,skill) DO UPDATE SET xp=$3`,[tokenHash(headers.cookie.split('=')[1]),skill,value]);
+}
+
+/** Test fixture only: hands over certificates or licences. */
+export async function certify(headers:{cookie:string},...ids:string[]) {
+  await testDb().query(
+    `INSERT INTO character_certificates(character_id,certificate) SELECT c.id,unnest($2::text[]) FROM characters c JOIN sessions s ON s.user_id=c.user_id
+     WHERE s.token_hash=$1 ON CONFLICT DO NOTHING`,[tokenHash(headers.cookie.split('=')[1]),ids]);
 }

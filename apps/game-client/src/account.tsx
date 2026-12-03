@@ -1,5 +1,5 @@
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
-import {ageMilestones,brand,characterChoices,educationLevels,outfits,rules,starterProfile,topColor} from '@life/game-config';
+import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
 import {hairs,irises,skins} from './art/look';
 import {Icon,type IconName} from './icons';
@@ -75,6 +75,13 @@ const messages:Record<string,string>={
   WRONG_SHELF:'Bu ürün başka bir rafa ait. Rafı tekrar seç.',
   STOCK_CHANGED:'Sıradaki ürün değişti. Görev durumu güncellendi.',
   STOCK_INCOMPLETE:'Ücret almak için önce tüm ürünleri kontrol et.',
+  LICENCE_REQUIRED:'Kuryelik için sürücü belgesi gerekiyor. İş Bulma Merkezi’ndeki sürücü kursundan alabilirsin.',
+  SAFETY_REQUIRED:'Şantiye için iş güvenliği sertifikası gerekiyor. İş Bulma Merkezi’ndeki kurstan alabilirsin.',
+  DOCUMENT_REQUIRED:'Bu unvan için gereken belgen yok. Eğitim panelinden bakabilirsin.',
+  STAFF_DOCUMENT:'Direktör olmak için işletme diploması veya yöneticilik sertifikası gerekiyor.',
+  COURSE_DONE:'Bu eğitimin belgesi zaten sende.',COURSE_NEEDS:'Bu eğitim için önce gereken belge veya deneyimi tamamla.',COURSE_MISSING:'Önce bu eğitime kaydol.',
+  LESSON_ACTIVE:'Önce süren dersi bitir.',LESSON_MISSING:'Bu ders artık sürmüyor.',LESSON_EARLY:'Ders henüz bitmedi.',LESSON_DAY_FULL:'Bu eğitimin bugünkü dersleri bitti. Yarın devam et.',
+  LESSONS_LEFT:'Sınavdan önce kalan dersleri tamamla.',LESSONS_DONE:'Dersler tamam. Sınava girebilirsin.',EXAM_ACTIVE:'Önce açık sınavını bitir.',EXAM_MISSING:'Bu sınav artık açık değil.',
   SKILL_REQUIRED:'Bu görev için gereken beceri seviyen henüz yeterli değil.',
   STAFF_SKILL:'Bu kişinin becerileri bu görev için yeterli değil. Operasyon sorumlusu: Yönetim 2, İK sorumlusu: İletişim 2, direktör: Liderlik 3 ve Yönetim 3.',
   STUDY_ACTIVE:'Önce süren beceri çalışmasını bitir.',STUDY_LIMIT:'Bu beceriyi kendi kendine daha ileri götüremezsin.',
@@ -241,7 +248,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
       <ul className="fact-list">
         <li>Başlangıç şehri · {session.character.customization?.hometown??'Çınar'}</li>
         <li>Geçmiş · {session.character.customization?.background??'Mahalle sakini'}</li>
-        <li>{educationLevels.basic}</li>
+        <li>{documentNames.basic}</li>
         <li>{starterProfile.lodging}</li>
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
         <li>Banka hesabı</li>

@@ -81,7 +81,7 @@ export const officeFurniture:Rect[]=[
   ...[-3,0,3].map(x=>({x,z:-1.4,w:1.85,d:1.15})),
   ...[-3,0,3].map(x=>({x,z:1.5,w:2,d:.92})),
 ];
-export const edges: Record<Zone,Point> = {district:{x:50,z:42},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},ihlamur:{x:7,z:6}};
+export const edges: Record<Zone,Point> = {district:{x:50,z:42},market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},ihlamur:{x:7,z:6},school:{x:5.6,z:5},university:{x:5.6,z:5},police:{x:5.6,z:5},jobs:{x:5.6,z:5}};
 export const shower:Rect={x:2.7,z:.4,w:1.1,d:1.1};
 /** Furniture that only fills the rooms; it blocks walking like everything else. */
 export const decor: Record<'market'|'barber'|'office'|'lodging'|'ihlamur',Rect[]> = {
@@ -91,12 +91,18 @@ export const decor: Record<'market'|'barber'|'office'|'lodging'|'ihlamur',Rect[]
   lodging:[{x:-3.05,z:1.2,w:.9,d:1.6},{x:.35,z:-3,w:1.2,d:.6}],
   ihlamur:[{x:4.6,z:-1.2,w:1.6,d:1.2}],
 };
+/** One classroom plan: the teacher's desk, two rows of three desks and shelves. Seats are behind the desks. */
+export const classDesks:Rect[]=[-.9,1.9].flatMap(z=>[-3,0,3].map(x=>({x,z,w:1.5,d:.7})));
+export const classSeats:Point[]=classDesks.map(desk=>({x:desk.x,z:desk.z+.8}));
+export const classDecor:Rect[]=[{x:0,z:-3.5,w:2.2,d:.8},{x:-5,z:-3.4,w:.9,d:2.2},{x:5,z:-3.6,w:.9,d:1.8}];
+const classroom=[...classDesks,...classDecor];
 export const solid: Record<Zone,Rect[]> = {
   district:[...buildings,...trees.map(tree=>({...tree,w:.65,d:.65})),fountain,{x:lake.x,z:lake.z,w:lake.w-1.6,d:lake.d-1.4},
     ...parkedCars.map(car=>{const [l,w]=carSize(car);return car.ry?{x:car.x,z:car.z,w,d:l}:{x:car.x,z:car.z,w:l,d:w};})],
   ihlamur:[{x:0,z:-4,w:10,d:2},{x:-4,z:-.5,w:1.5,d:1.5},...decor.ihlamur],
   market:[...shelves,...decor.market],barber:[...barberFurniture,...decor.barber],office:[...officeFurniture,...decor.office],
   lodging:[{x:-1.9,z:-1.8,w:1.4,d:2.2},{x:2,z:-2,w:1.5,d:.8},shower,...decor.lodging],
+  school:classroom,university:classroom,police:classroom,jobs:classroom,
 };
 export const starterLodging = {x:-15,z:17.8};
 export const spawn = {x:-4,z:1};
@@ -108,6 +114,10 @@ export const portals = {
   ihlamur:{outside:{x:4,z:17.3},inside:{x:0,z:5},spawn:{x:0,z:4}},
   lodging:{outside:starterLodging,inside:{x:0,z:2.9},spawn:{x:0,z:2.4}},
   office:{outside:{x:16,z:5.45},inside:{x:0,z:4.9},spawn:{x:0,z:4.1}},
+  school:{outside:{x:-18.5,z:-24.5},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
+  university:{outside:{x:38,z:-24.5},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
+  police:{outside:{x:-30,z:-9},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
+  jobs:{outside:{x:14.2,z:25.5},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
 };
 export const patrols: Point[][] = [
   [{x:-11,z:-5},{x:7,z:-5},{x:7,z:4},{x:-11,z:4}],
