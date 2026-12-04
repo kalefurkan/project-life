@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import type {Pool,PoolClient} from 'pg';
-import {bankNumber,businessRules,companyCampaigns,companyRules,companySites,companyTradeRules,companyVehicles,foundingCost,formOf,gameDayIndex,gameDayMs,licenceMissing,nextForm,priceFactor,sectorGoods,sectorLicences,sitesFor,taxNumber,tenderTitles,
+import {taxOf,taxRules,bankNumber,businessRules,companyCampaigns,companyRules,companySites,companyTradeRules,companyVehicles,foundingCost,formOf,gameDayIndex,gameDayMs,licenceMissing,nextForm,priceFactor,sectorGoods,sectorLicences,sitesFor,taxNumber,tenderTitles,
   type CampaignId,type CompanyFormId,type SectorId,type VehicleId} from '@life/game-config';
 import type {CompanyAction,CompanyBusiness,CompanyState,CompanyTender,CompanyTrade,Zone} from '@life/shared';
 import {affordsRaise,clean,lockCompany,lockManagedCompany,money,promoteStaff,reject,settlePayroll,validName,type Company} from './company.ts';
@@ -184,7 +184,14 @@ export async function trade(client:PoolClient,company:Company,kind:'produce_good
   const quantity=Math.min(now.stock,now.demandRemaining);
   if(!now.stock) throw reject('COMPANY_STOCK_EMPTY');
   if(!quantity) throw reject('COMPANY_DEMAND_FILLED');
-  await receive(client,company,'market',quantity*now.unitPriceMinor,'company_sale');
+  const revenue=quantity*now.unitPriceMinor, vat=taxOf(revenue,taxRules.vat);
+  await receive(client,company,'market',revenue,'company_sale');
+  // VAT on the sale goes straight to the treasury.
+  if(vat) {
+    await transfer(client,'treasury',company.accountId,vat,'vat');
+    await client.query('UPDATE companies SET balance_minor=balance_minor-$2 WHERE id=$1',[company.id,vat]);
+    company.balanceMinor-=vat;
+  }
   await takeStock(client,company.id,quantity);
   await client.query('INSERT INTO company_daily_sales(company_id,day,quantity) VALUES($1,$2,$3) ON CONFLICT(company_id,day) DO UPDATE SET quantity=company_daily_sales.quantity+excluded.quantity',[company.id,day,quantity]);
   await settlePayroll(client,company);

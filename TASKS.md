@@ -51,6 +51,9 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §14: her mahallede iş bulma panosu
 - [ ] §14 → §34: iş ilanları telefon uygulamasında (telefon arayüzü yok)
 - [ ] §14 → §15: yan hakların ücrete ve ihtiyaçlara etkisi (şimdilik yalnız ilanda yazılı)
+- [x] §15: KDV ve gelir vergisi, premium para defteri ve makbuz tekilliği, ekonomi yönetim paneli
+- [ ] §15 → §36: premium satın alma ekranı ve mağaza doğrulaması
+- [ ] §15 → §17/§24: kira, mülk satışı, kamu harcamaları ekonomide
 - [x] Şirket vardiyalarına bağlı kariyer XP’si ve otomatik kıdem terfisi
 - [ ] Şirket şubeleri, şirketi kapatma ve satma
 - [x] 16–17 yaş için mevcut yetişkin işleri ve şirket kurma sınırları

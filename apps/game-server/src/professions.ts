@@ -1,7 +1,7 @@
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
+import {taxOf,taxRules,careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
 import type {ShiftState,WorkCommand,WorkState,Zone} from '@life/shared';
 import {distance,isOutdoor,spotOf,workplaces} from '@life/world-system';
 import {ageSql} from './age.ts';
@@ -80,7 +80,9 @@ async function settle(client:PoolClient,character:string,open:Open,job:Job,state
   const bonus=reason!=='review'&&worked>=shiftRules.bonusHours&&open.duties>=shiftRules.bonusDuties&&!open.failed&&!open.flags&&state.motivation>=professionRules.lowMotivation?Math.round(pay*job.bonusPercent/100):0;
   if(state.balanceMinor+state.bankBalanceMinor+pay+bonus>2_000_000_000) throw new Refused('WALLET_LIMIT');
   const paid=pay+bonus>0?await transfer(client,'wallet:'+character,'treasury',pay+bonus,'profession_work'):null;
-  if(paid) await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[character,pay+bonus]);
+  const tax=taxOf(pay+bonus,taxRules.income);
+  if(paid&&tax) await transfer(client,'treasury','wallet:'+character,tax,'income_tax');
+  if(paid) await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[character,pay+bonus-tax]);
   await client.query('UPDATE profession_duties SET cancelled_at=clock_timestamp() WHERE shift_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL',[open.id]);
   await client.query('UPDATE work_shifts SET ended_at=clock_timestamp(),end_reason=$2,worked_hours=$3,pay_minor=$4,bonus_minor=$5,transfer_id=$6 WHERE id=$1',[open.id,reason,worked,pay,bonus,paid]);
   await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[character]);

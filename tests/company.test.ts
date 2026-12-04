@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
-import {businessRules,companyCampaigns,companyForms,companySites,companyVehicles,foundingCost,formOf,gameDayIndex,priceFactor,sectorGoods,sectorLicences,sectorSkills,sitesFor,companyCareerRules,companyCriteria,companyPerformance,companyRules,companyShiftRules} from '../packages/game-config/src/index';
+import {taxOf,taxRules,businessRules,companyCampaigns,companyForms,companySites,companyVehicles,foundingCost,formOf,gameDayIndex,priceFactor,sectorGoods,sectorLicences,sectorSkills,sitesFor,companyCareerRules,companyCriteria,companyPerformance,companyRules,companyShiftRules} from '../packages/game-config/src/index';
 import type {CompanyState} from '../packages/shared/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {businessSweep,tenderSweep} from '../apps/game-server/src/business';
@@ -206,7 +206,8 @@ run('a timed shift pays once and the ledger preserves earned arrears',async()=>{
         expect(response.body.career.xp).toBe(step===companyShiftRules.tasks.length-1?10:0);
       }
     }
-    expect(await r.wallet(worker)).toBe(start+5000);
+    // The wage is paid in full by the company; income tax is withheld from it for the treasury.
+    expect(await r.wallet(worker)).toBe(start+5000-taxOf(5000,taxRules.income));
     expect(await r.act(worker,{kind:'start_shift'})).toMatchObject({status:409,body:{code:'SHIFT_DAY_DONE'}});
     const company=(await r.state(owner)).company!;
     expect(company).toMatchObject({balanceMinor:capital-5000,arrearsMinor:0,payroll:[{status:'paid',amountMinor:5000}]});
@@ -220,7 +221,7 @@ run('a timed shift pays once and the ledger preserves earned arrears',async()=>{
     // Funding the company settles the arrears first; the rest stays as the company's balance.
     const funded=await r.act(owner,{kind:'fund',amountMinor:12000});
     expect(funded.status).toBe(200);
-    expect(await r.wallet(worker)).toBe(start+45000);
+    expect(await r.wallet(worker)).toBe(start+45000-taxOf(5000,taxRules.income)-taxOf(capital,taxRules.income));
     expect((await r.state(owner)).company!.staff[0].career).toMatchObject({xp:10,completedShifts:1});
     expect((await r.act(worker,{kind:'quit'})).body).toMatchObject({employment:null,career:{xp:10,completedShifts:1}});
     expect(funded.body.company).toMatchObject({balanceMinor:7000,arrearsMinor:0});
@@ -271,7 +272,7 @@ run('production and sales cap stock and daily demand and audit retries once',asy
     for(const result of results) expect(result.body.company).toMatchObject({balanceMinor:38800,trade:{stock:3,demandRemaining:9}});
     for(let i=0;i<9;i++) expect((await r.act(owner,{kind:'produce_goods'})).status).toBe(200);
     expect((await r.act(owner,{kind:'produce_goods'})).body.code).toBe('COMPANY_STOCK_FULL');
-    expect((await r.act(owner,{kind:'sell_goods'})).body.company).toMatchObject({balanceMinor:33400,trade:{stock:21,demandRemaining:0}});
+    expect((await r.act(owner,{kind:'sell_goods'})).body.company).toMatchObject({balanceMinor:33400-taxOf(5400,taxRules.vat),trade:{stock:21,demandRemaining:0}});
     expect((await r.act(owner,{kind:'sell_goods'})).body.code).toBe('COMPANY_DEMAND_FILLED');
     expect(await expectLedgerConsistent()).toBe(0);
   } finally {await r.server.close();}

@@ -1,6 +1,7 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
-import type {Pool} from 'pg';
-import type {GameCalendar} from '@life/shared';
+import type {Pool,PoolClient} from 'pg';
+import type {EconomyReport,GameCalendar} from '@life/shared';
+import {sectorGoods,type SectorId} from '@life/game-config';
 import {readCalendar} from './character.ts';
 import {transaction} from './transaction.ts';
 
@@ -13,6 +14,7 @@ export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:Fast
   };
   // Everyone else gets the answer of a page that does not exist.
   api.get('/admin/calendar',async(request,reply)=>await manager(request)?readCalendar(db):reply.code(404).send({code:'NOT_FOUND'}));
+  api.get('/admin/economy',async(request,reply)=>await manager(request)?transaction(db,client=>economyReport(client)):reply.code(404).send({code:'NOT_FOUND'}));
   api.post<{Body:{minutesPerDay:number;paused:boolean}}>('/admin/calendar',{schema:{body:{type:'object',additionalProperties:false,required:['minutesPerDay','paused'],
     properties:{minutesPerDay:{type:'number',minimum:10,maximum:1440},paused:{type:'boolean'}}}}},async(request,reply)=>{
     const id=await manager(request);
@@ -25,4 +27,44 @@ export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:Fast
       return readCalendar(client);
     });
   });
+}
+
+const held=`(a.character_id IS NOT NULL OR a.id LIKE 'bank:%' OR EXISTS(SELECT 1 FROM companies c WHERE c.account_id=a.id))`;
+const system=`(NOT ${held} AND a.id NOT LIKE 'premium%')`;
+const brackets=[[0,10_000,'₺ 0–100'],[10_000,100_000,'₺ 100–1.000'],[100_000,1_000_000,'₺ 1.000–10.000'],[1_000_000,10_000_000,'₺ 10.000–100.000'],[10_000_000,Infinity,'₺ 100.000+']] as const;
+
+/** Reads the whole economy from the ledger. Nothing here trusts a stored balance except the wallets used for wealth. */
+export async function economyReport(client:Pick<PoolClient,'query'>):Promise<EconomyReport> {
+  const {minutesPerDay}=await readCalendar(client);
+  const since=`clock_timestamp()-make_interval(mins=>$1)`;
+  const num=(v:unknown)=>Number(v??0);
+  const {rows:[supply]}=await client.query(`SELECT coalesce(sum(e.delta_minor),0) AS v FROM ledger_entries e JOIN ledger_accounts a ON a.id=e.account_id WHERE ${held}`);
+  const flow=async(from:string,to:string)=>(await client.query<{reason:string;v:string}>(
+    `SELECT t.reason,sum(t.amount_minor) AS v FROM ledger_transfers t JOIN ledger_accounts a ON a.id=t.credit_account JOIN ledger_accounts b ON b.id=t.debit_account
+     WHERE t.created_at>${since} AND ${from} AND ${to.replaceAll('a.','b.')} GROUP BY t.reason ORDER BY v DESC`,[minutesPerDay])).rows.map(row=>({reason:row.reason,amountMinor:num(row.v)}));
+  const sources=await flow(system,held), sinks=await flow(held,system);
+  const minted=sources.reduce((sum,item)=>sum+item.amountMinor,0), spent=sinks.reduce((sum,item)=>sum+item.amountMinor,0), supplyMinor=num(supply.v);
+  const {rows:[wage]}=await client.query(`SELECT avg(amount_minor) AS v FROM ledger_transfers WHERE reason IN ('payroll','profession_work') AND created_at>clock_timestamp()-make_interval(mins=>$1)`,[minutesPerDay*7]);
+  const {rows:[property]}=await client.query(`SELECT avg(amount_minor) AS v FROM ledger_transfers WHERE reason='company_property'`);
+  // The price index compares what open companies ask with the usual price of their product.
+  const {rows:firms}=await client.query<{sector:string;price:number|null}>('SELECT sector,price_minor AS price FROM companies WHERE closed_at IS NULL');
+  const ratios=firms.map(firm=>{const usual=sectorGoods[firm.sector as SectorId]?.unitPriceMinor;return usual?(firm.price??usual)/usual:null;}).filter((v):v is number=>v!==null);
+  const prices={ratio:ratios.length?ratios.reduce((a,b)=>a+b,0)/ratios.length:null};
+  const {rows:[revenue]}=await client.query(`SELECT coalesce(sum(t.amount_minor),0) AS v FROM ledger_transfers t JOIN companies c ON c.account_id=t.debit_account
+     WHERE t.reason IN ('company_sale','company_deal','tender_payment') AND t.created_at>${since}`,[minutesPerDay]);
+  const {rows:[tax]}=await client.query(`SELECT coalesce(sum(amount_minor) FILTER (WHERE created_at>${since}),0) AS day,coalesce(sum(amount_minor),0) AS total,
+     coalesce(sum(amount_minor) FILTER (WHERE reason='vat'),0) AS vat,coalesce(sum(amount_minor) FILTER (WHERE reason='income_tax'),0) AS income
+     FROM ledger_transfers WHERE reason IN ('vat','income_tax')`,[minutesPerDay]);
+  const {rows:people}=await client.query<{v:string}>('SELECT (balance_minor+bank_balance_minor)::bigint AS v FROM life_state ORDER BY 1');
+  const worth=people.map(row=>num(row.v)), total=worth.reduce((a,b)=>a+b,0), n=worth.length;
+  const gini=n&&total?worth.reduce((sum,v,i)=>sum+(2*(i+1)-n-1)*v,0)/(n*total):null;
+  const top=n&&total?worth.slice(Math.floor(n*.9)).reduce((a,b)=>a+b,0)/total*100:null;
+  const {rows:[premium]}=await client.query(`SELECT coalesce(sum(amount_minor),0) AS v FROM ledger_transfers WHERE reason='premium_purchase'`);
+  return {supplyMinor,day:{mintedMinor:minted,spentMinor:spent,netMinor:minted-spent,growthPercent:supplyMinor?Math.round((minted-spent)/supplyMinor*1000)/10:null},
+    sources,sinks,averageWageMinor:wage.v===null?null:Math.round(num(wage.v)),averagePropertyMinor:property.v===null?null:Math.round(num(property.v)),
+    priceIndex:prices.ratio===null?null:Math.round(prices.ratio*100),companyRevenueMinor:num(revenue.v),
+    taxMinor:{day:num(tax.day),total:num(tax.total),vat:num(tax.vat),income:num(tax.income)},
+    wealth:{people:n,medianMinor:n?worth[Math.floor(n/2)]:0,top10Percent:top===null?null:Math.round(top*10)/10,gini:gini===null?null:Math.round(gini*100)/100,
+      brackets:brackets.map(([from,to,label])=>({label,people:worth.filter(v=>v>=from&&v<to).length}))},
+    premiumIssued:num(premium.v)};
 }

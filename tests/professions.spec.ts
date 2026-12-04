@@ -124,6 +124,14 @@ test('the manager panel changes nothing for others and shows the real time of a 
   await panel.getByLabel(/Bir oyun günü/).fill('120');
   await panel.getByRole('button',{name:'Kaydet'}).click();
   await expect(panel).toContainText('Kaydedildi');
+  // §15: the economy as the ledger tells it.
+  const economy=page.getByRole('region',{name:'Ekonomi paneli'});
+  await expect(economy).toContainText('Toplam para arzı');
+  for(const label of ['Günlük üretilen para','Günlük harcanan para','Ortalama ücret','Ortalama mülk fiyatı','Fiyat endeksi','Şirket gelirleri (gün)','Vergi geliri (toplam)'])
+    await expect(economy.getByText(label,{exact:true})).toBeVisible();
+  await expect(economy.getByRole('list',{name:'Servet dağılımı'}).getByRole('listitem')).toHaveCount(5);
+  await economy.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('economy.png')});
 });
 test('every outdoor work place is off the road',async({page},info)=>{
   test.setTimeout(120000);

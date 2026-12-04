@@ -174,7 +174,10 @@ export function Trading({company,state,mine,perform,zone,onHall}:Props) {
   </>;
 }
 
-const reasons:Record<string,string>={company_capital:'Kuruluş sermayesi',company_funding:'Sahibinden gelen para',company_withdrawal:'Sahibine ödeme',payroll:'Ücret',company_production:'Üretim',company_sale:'Satış',company_fee:'Kayıt harcı',company_site:'İş yeri',company_vehicle:'Araç',company_property:'Mülk',company_advert:'Reklam',
+export const reasons:Record<string,string>={vat:'KDV',wage_guarantee:'Ücret güvence fonu',starting_grant:'Başlangıç parası',market_buy:'Market alışverişi',bank_deposit:'Bankaya yatırma',bank_withdraw:'Bankadan çekme',
+  market_work:'Market işi',courier_delivery:'Kurye teslimatı',barber_service:'Berber hizmeti',construction_work:'Şantiye işi',office_work:'Ofis işi',
+  starter_quest:'Başlangıç görevi',apprenticeship:'Çıraklık',pension:'Emekli maaşı',tuition:'Okul ücreti',profession_work:'Meslek maaşı',paid_leave:'Ücretli izin',
+  vehicle_rental:'Araç kiralama',transit_fare:'Ulaşım ücreti',income_tax:'Gelir vergisi',premium_purchase:'Premium satın alma',company_capital:'Kuruluş sermayesi',company_funding:'Sahibinden gelen para',company_withdrawal:'Sahibine ödeme',payroll:'Ücret',company_production:'Üretim',company_sale:'Satış',company_fee:'Kayıt harcı',company_site:'İş yeri',company_vehicle:'Araç',company_property:'Mülk',company_advert:'Reklam',
   company_deal:'Şirket anlaşması',tender_bond:'İhale teminatı',tender_refund:'Teminat iadesi',tender_payment:'İhale ödemesi',company_assets:'Varlık satışı'};
 export function Books({company,state,mine,perform,zone,onHall}:Props) {
   const {busy,act}=company, b=mine.business, [price,setPrice]=useState(''), [sure,setSure]=useState(false), minor=parseMoney(price);

@@ -12,6 +12,7 @@ import {registerPresence} from './presence.ts';
 import {registerCompany} from './company.ts';
 import {registerEducation} from './education.ts';
 import {registerAdmin} from './admin.ts';
+import {registerPremium} from './premium.ts';
 import {registerProfessions} from './professions.ts';
 import {registerVehicles} from './vehicles.ts';
 import {registerSkills} from './skills.ts';
@@ -125,6 +126,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerSkills(api,db,identity);
     registerEducation(api,db,identity);
     registerAdmin(api,db,identity);
+    registerPremium(api,db,identity);
     registerProfessions(api,db,identity);
     registerVehicles(api,db,identity);
 

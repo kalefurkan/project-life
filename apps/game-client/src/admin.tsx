@@ -1,5 +1,7 @@
 import {useEffect,useState} from 'react';
-import type {GameCalendar} from '@life/shared';
+import type {EconomyReport,GameCalendar} from '@life/shared';
+import {reasons} from './business';
+import {formatBalance} from './life';
 import {request,submitAccount} from './account';
 
 /** The manager's part of the account window. Other accounts get no answer from the server and see nothing. */
@@ -23,5 +25,45 @@ export function AdminPanel() {
     <label className="admin-check"><input type="checkbox" checked={paused} onChange={event=>setPaused(event.target.checked)}/> Zamanı durdur</label>
     <button type="button" className="account-primary" disabled={!valid} onClick={()=>submitAccount<GameCalendar>('admin/calendar',{minutesPerDay:value,paused}).then(next=>{show(next);setNote('Kaydedildi.');}).catch(()=>setNote('Kaydedilemedi.'))}>Kaydet</button>
     {note&&<small role="status">{note}</small>}
+  </section>;
+}
+
+const lira=(minor:number|null)=>minor===null?'—':`₺ ${formatBalance(minor)}`;
+const why=(reason:string)=>reasons[reason]??reason.replaceAll('_',' ');
+/** §15: the economy read from the ledger, for managers only. Refreshes while open. */
+export function EconomyPanel() {
+  const [report,setReport]=useState<EconomyReport>();
+  useEffect(()=>{
+    const abort=new AbortController();
+    const load=()=>request<EconomyReport>('admin/economy',{signal:abort.signal}).then(value=>{if(!abort.signal.aborted) setReport(value);}).catch(()=>undefined);
+    void load();
+    const timer=window.setInterval(load,15000);
+    return ()=>{abort.abort();window.clearInterval(timer);};
+  },[]);
+  if(!report) return null;
+  const {day,taxMinor:tax,wealth}=report;
+  return <section className="shift-task admin" aria-label="Ekonomi paneli">
+    <strong>Yönetim paneli · Ekonomi</strong>
+    <dl className="company-figures">
+      <div><dt>Toplam para arzı</dt><dd>{lira(report.supplyMinor)}</dd></div>
+      <div><dt>Günlük üretilen para</dt><dd>{lira(day.mintedMinor)}</dd></div>
+      <div><dt>Günlük harcanan para</dt><dd>{lira(day.spentMinor)}</dd></div>
+      <div><dt>Günlük fark</dt><dd className={day.netMinor>0?'warn':''}>{lira(day.netMinor)}{day.growthPercent!==null&&` · %${day.growthPercent}`}</dd></div>
+      <div><dt>Ortalama ücret</dt><dd>{lira(report.averageWageMinor)}</dd></div>
+      <div><dt>Ortalama mülk fiyatı</dt><dd>{lira(report.averagePropertyMinor)}</dd></div>
+      <div><dt>Fiyat endeksi</dt><dd>{report.priceIndex??'—'}</dd></div>
+      <div><dt>Şirket gelirleri (gün)</dt><dd>{lira(report.companyRevenueMinor)}</dd></div>
+      <div><dt>Vergi geliri (gün)</dt><dd>{lira(tax.day)}</dd></div>
+      <div><dt>Vergi geliri (toplam)</dt><dd>{lira(tax.total)} · KDV {lira(tax.vat)} · gelir {lira(tax.income)}</dd></div>
+    </dl>
+    <small>Fiyat endeksi 100 = şirket ürünlerinin alışılmış fiyatı. "Gün" son oyun günüdür. Para arzı karakterlerin, bankaların ve şirketlerin elindeki paradır.</small>
+    <strong>Para girişleri</strong>
+    <ul className="company-payroll" aria-label="Para girişleri">{report.sources.length?report.sources.map(item=><li key={item.reason}>{why(item.reason)} · {lira(item.amountMinor)}</li>):<li>Bugün giriş yok.</li>}</ul>
+    <strong>Para çıkışları</strong>
+    <ul className="company-payroll" aria-label="Para çıkışları">{report.sinks.length?report.sinks.map(item=><li key={item.reason}>{why(item.reason)} · {lira(item.amountMinor)}</li>):<li>Bugün çıkış yok.</li>}</ul>
+    <strong>Oyuncu servet dağılımı · {wealth.people} karakter</strong>
+    <small>Ortanca {lira(wealth.medianMinor)}{wealth.top10Percent!==null&&` · en zengin %10 servetin %${wealth.top10Percent}’ine sahip`}{wealth.gini!==null&&` · Gini ${wealth.gini}`}</small>
+    <ul className="company-payroll" aria-label="Servet dağılımı">{wealth.brackets.map(item=><li key={item.label}>{item.label} · {item.people} kişi</li>)}</ul>
+    <small>Premium para: {report.premiumIssued} satılan birim. Mağaza §36 ile açılacak.</small>
   </section>;
 }

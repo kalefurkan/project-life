@@ -70,3 +70,7 @@ Defter neden listesine `vehicle_rental` eklendi. Araçların sokaktaki yeri yaln
 ## 029_hr_departments
 
 `company_staff.department` ve `company_units.area` sekiz departmanı (hr, finance, production, marketing, sales, logistics, operations, it) ve `general`'ı kabul eder. `job_listings` ilanın koşullarını saklar: `hours` (morning, evening, night, part), `site` (şirketin iş yeri), `education` (istenen belge), `skill` ve `skill_level` (birlikte boş ya da dolu) ve en çok beş `benefits`.
+
+## 030_economy
+
+Defter nedenlerine `vat`, `income_tax`, `premium_purchase` eklendi. `premium_issuer` sistem hesabı premium paranın kaynağıdır; oyuncunun premium bakiyesi `premium:<karakter>` hesabındadır ve oyun parasıyla karışmaz. `premium_purchases` doğrulanmış satın almaları tutar; `(provider, receipt)` tekildir, aynı makbuz bir kez yazılır.

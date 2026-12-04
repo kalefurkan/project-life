@@ -455,3 +455,12 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Bilinen sınırlar: yan haklar ilanda yazılıdır, ücrete ve ihtiyaçlara etkisi yok (§15). BT departmanının yetkisi şirket birimlerinin düzenidir.
 - Doğrulama: `tsc` temiz; Vitest 140/140 (iki yeni şirket testi: ilan şartları ve sekiz departman yetkileri); Playwright iş bulma panosu + ilan formu + pazarlama sorumlusu görünümü masaüstü ve mobilde geçti, ekranda görüldü.
 - company.spec + world.spec (masaüstü+mobil): 8 testten 7'si ilk turda geçti; mobil "şirket kurup aday işe alma" ofis vardiyası klasöründe zaman aşımına uğradı, tek başına yeniden çalıştırılınca geçti (kararsız test, bu değişiklikle ilgisiz bölüm). Tam paket baştan koşulmadı.
+
+## §15 — Oyun ekonomisi (4 Aralık 2026)
+- Kullanıcı kararları: KDV %10 + gelir vergisi %5; premium parada şimdi altyapı, satış §36'da.
+- Vergiler: şirketin şehre sattığı maldan KDV, şirket bordrosu ve meslek maaşından gelir vergisi kesilir; ikisi de hazineye gider (`taxRules`). Ücret güvence fonu ve tasfiye ödemeleri vergilendirilmez; şirketler arası anlaşma ve ihale ödemesinde KDV yok.
+- Premium para: `premium:<karakter>` hesabı, `premium_issuer` kaynağı; `creditPremium` yalnız doğrulanmış makbuzla çalışır, aynı makbuz eşzamanlı gelse de bir kez yazılır, başka karaktere yazılamaz. Satın alma yolu yok (`/api/premium` bakiye 0 ve `purchasesOpen:false` döner).
+- Ekonomi paneli (`/api/admin/economy`, yalnız yönetici): para arzı, son oyun günü üretilen/harcanan para ve kaynakları, ortalama ücret (7 oyun günü), ortalama mülk fiyatı (şirket mülk alımları), fiyat endeksi, şirket ve vergi gelirleri, servet dağılımı (ortanca, en zengin %10 payı, Gini, dilimler), satılan premium.
+- Migration `030_economy.sql`.
+- Bilinen sınırlar: kira ve mülk satışı §17, kamu harcamaları §24 ile gelecek. Oyuncuya gösterilen meslek maaşı tutarları brüttür; cüzdana net yatar.
+- Doğrulama: `tsc` temiz; Vitest 142/142 (yeni `economy.test.ts`: vergi defteri, panel erişimi ve göstergeleri, premium tekilliği; vergiyi hesaba katacak şekilde güncellenen üç şirket beklentisi); Playwright yönetim paneli + ekonomi paneli masaüstü ve mobilde geçti, ekranda görüldü. Tam Playwright paketi baştan koşulmadı.

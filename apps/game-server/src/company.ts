@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {departmentPowers,documentNames,listingRules,powersOf,skillLevel,skills,directorGate,missing,ageRequirements,companyCareerRules,companyCriteria,companyPerformance,careerRules,companyDepartments,companyRoles,companyCampaigns,companyColors,companyForms,companyLogos,companyRules,companySites,companyShiftRules,companyVehicles,businessRules,competence,formOf,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
+import {taxOf,taxRules,departmentPowers,documentNames,listingRules,powersOf,skillLevel,skills,directorGate,missing,ageRequirements,companyCareerRules,companyCriteria,companyPerformance,careerRules,companyDepartments,companyRoles,companyCampaigns,companyColors,companyForms,companyLogos,companyRules,companySites,companyShiftRules,companyVehicles,businessRules,competence,formOf,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
 import type {CompanyAction,CompanyApplicant,CompanyCareer,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
 import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
@@ -129,7 +129,10 @@ export async function settlePayroll(client:PoolClient,company:Company) {
     if(wallet+record.amount>2_000_000_000) continue;
     wallets.set(record.characterId,wallet+record.amount);
     const transferId=await transfer(client,'wallet:'+record.characterId,company.accountId,record.amount,'payroll');
-    await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[record.characterId,record.amount]);
+    // Income tax is withheld from the wage as it is paid.
+    const tax=taxOf(record.amount,taxRules.income);
+    if(tax) await transfer(client,'treasury','wallet:'+record.characterId,tax,'income_tax');
+    await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[record.characterId,record.amount-tax]);
     await client.query("UPDATE payroll_records SET status='paid',transfer_id=$2,paid_at=clock_timestamp() WHERE id=$1",[record.id,transferId]);
     balance-=record.amount;paid+=record.amount;
   }

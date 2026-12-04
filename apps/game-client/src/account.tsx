@@ -1,4 +1,4 @@
-import {AdminPanel} from './admin';
+import {AdminPanel,EconomyPanel} from './admin';
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
@@ -273,9 +273,10 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
         <li>Banka hesabı</li>
       </ul>
+      <AdminPanel/><EconomyPanel/>
       </div><div className="character-actions">
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
-      </div><AdminPanel/>{error&&<p className="account-error" role="alert">{error}</p>}</div>
+      </div>{error&&<p className="account-error" role="alert">{error}</p>}</div>
     </div> : session ? <form key="character" className="character-editor" onSubmit={submit}>
       <Suspense fallback={<p role="status" className="character-preview">3B model yükleniyor…</p>}>
         <CharacterPreview look={look} shirt={topColor(outfit)} focus={tab==='face'||tab==='hair'?'face':'body'} onRandom={shuffle}/>

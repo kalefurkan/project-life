@@ -20,6 +20,20 @@ export type CharacterProfile = {
   customization?: Record<string,string>;
 };
 export type GameCalendar = {day:number; minutesPerDay:number; paused:boolean; year:number};
+/** The economy as the management panel sees it (§15). "Day" is the last game day, measured in real minutes. */
+export type EconomyReport = {
+  supplyMinor:number;                         // money held by characters, banks and companies
+  day:{mintedMinor:number; spentMinor:number; netMinor:number; growthPercent:number|null};
+  sources:{reason:string; amountMinor:number}[];   // where the day's new money came from
+  sinks:{reason:string; amountMinor:number}[];     // where money left the players
+  averageWageMinor:number|null;               // wages paid over the last seven game days
+  averagePropertyMinor:number|null;           // property bought so far
+  priceIndex:number|null;                     // 100 = the usual price of company goods
+  companyRevenueMinor:number;                 // the day's sales, deals and tenders
+  taxMinor:{day:number; total:number; vat:number; income:number};
+  wealth:{people:number; medianMinor:number; top10Percent:number|null; gini:number|null; brackets:{label:string; people:number}[]};
+  premiumIssued:number;
+};
 export type CharacterProgress = {
   age:number; outfit:string; retired:boolean; education:string[]; certificates:string[]; wardrobe:string[];
   quests:{id:string; done:boolean; claimed:boolean}[];

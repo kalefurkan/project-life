@@ -232,6 +232,12 @@ export const departmentPowers:Record<DepartmentId,readonly string[]>={
 export const powersOf=(department:string,role:string):string[]=>role==='director'?[...new Set(Object.values(departmentPowers).flat())]
   :role==='lead'&&department in departmentPowers?[...departmentPowers[department as DepartmentId]]:[];
 /** What a job advert says besides title, pay and places. */
+/**
+ * Taxes (§15). VAT is taken from what a company sells to the city's shoppers, income tax from wages a company or a
+ * public employer pays. Both go to the treasury; rates and the full tax law come with §24.
+ */
+export const taxRules={vat:.10,income:.05} as const;
+export const taxOf=(amountMinor:number,rate:number)=>Math.floor(amountMinor*rate);
 export const listingRules={
   hours:{morning:'08:00–16:00',evening:'16:00–24:00',night:'00:00–08:00',part:'10:00–14:00 (yarı zamanlı)'},
   benefits:{meal:'Yemek',transport:'Yol ücreti',health:'Özel sağlık',bonus:'Prim',leave:'Ek izin'},
