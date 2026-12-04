@@ -8,7 +8,9 @@ export type Road={x:number;z:number;length:number;width:number;along:'x'|'z'};
 export type Opening={side:Face;from:number;to:number;gate:number};
 export type Gate={to:HoodZone;side:Face;at:Point;spawn:Point;h:number};
 export type Garage={id:string;name:string;stand:Point;sign:Point;bays:{x:number;z:number;h:number}[]};
-export type Spec={id:HoodZone;name:string;theme:string;about:string;col:number;row:number;roadsX:number[];roadsZ:number[];plan:string[];sea?:boolean;cutNorth?:boolean;rooms?:string[];ground?:'grass'|'sand'|'paving'|'dry';woods?:'leafy'|'pine'|'few'};
+export type Spec={id:HoodZone;name:string;theme:string;about:string;col:number;row:number;roadsX:number[];roadsZ:number[];plan:string[];sea?:boolean;cutNorth?:boolean;rooms?:string[];ground?:'grass'|'sand'|'paving'|'dry';woods?:'leafy'|'pine'|'few';
+  /** A growth area: roads, a station and building plots, no services; not a neighbourhood. */
+  growth?:boolean};
 export type Hood=Spec&{items:Item[];roads:Road[];trees:Point[];lamps:[number,number,number][];cars:{x:number;z:number;ry:number;color:number;kind:string}[];hub:Point;station:Point;garage:Garage;
   doors:{room:string;at:Point}[];gates:Gate[];openings:Opening[];walks:Point[][];spots:Record<string,{kind:string;at:Point;stand:Point}>;street:Record<string,{at:Point;stand:Point}>;courier:{id:string;name:string;point:Point}[];site:{depot:Point;staging:Point};places:Record<'sport'|'social'|'rest',Point>;solids:Rect[]};
 
@@ -58,8 +60,15 @@ export const specs:Spec[]=[
   {id:n('liman'),name:'Demirliman',theme:'Liman',about:'Konteyner limanı, vinçler ve yük gemileri',col:3,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['RRSW','RSHR','pppp'],rooms:['w_port'],ground:'dry',woods:'few'},
   {id:n('pruva'),name:'Pruva',theme:'Tersane',about:'Kuru havuz, kızaklar ve gemi vinçleri',col:4,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['FWRF','RSHF','gggW'],ground:'dry',woods:'few'},
   {id:n('burun'),name:'Fenerburnu',theme:'Burun',about:'Deniz feneri, kayalıklar ve taş evler',col:5,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['NOCR','OSHO','NcNN']},
+  // Growth areas on the green land north of the city (§18): plots for new buildings, reached from the neighbourhoods beside them.
+  ...([['yeniufuk','Yeni Ufuk'],['filizli','Filizli'],['fidanlik','Fidanlık'],['tomurcuk','Tomurcuk'],['gelecek','Gelecektepe'],['kuzeyyaka','Kuzeyyaka']] as const).map(([id,name],col):Spec=>
+    ({id:`g_${id}`,name,theme:'Gelişim alanı',about:'Satılık arsalar; burada yapılan her bina kenti büyütür',col,row:-1,roadsX:grid,roadsZ:lines,plan:['____','____','__H_','____'],growth:true,woods:'few'})),
 ];
-export const hoodIds=specs.map(spec=>spec.id);
+/** The neighbourhoods. Growth areas are outdoor zones too, but no one lives in them and they offer no services. */
+export const hoodIds=specs.filter(spec=>!spec.growth).map(spec=>spec.id);
+export const growthIds=specs.filter(spec=>spec.growth).map(spec=>spec.id);
+/** Every outdoor zone of the city: neighbourhoods and growth areas. */
+export const zoneIds=specs.map(spec=>spec.id);
 export const specOf=Object.fromEntries(specs.map(spec=>[spec.id,spec])) as Record<HoodZone,Spec>;
 export const isOutdoor=(zone:string):zone is HoodZone=>Object.hasOwn(specOf,zone);
 
@@ -166,6 +175,7 @@ function build(spec:Spec,index:number):Hood {
         }
         if(!deep&&cell.d>14) scatter(Math.round(cell.w*cell.d/(spec.woods==='few'?60:30)));
       } else if(letter==='N') scatter(Math.round(cell.w*cell.d/(spec.woods==='pine'?9:14)));
+      else if(letter==='_') put('lot',cell.x,cell.z,cell.w-1.2,cell.d-1.2,0,0,{flat:true,name:'Arsa'});
       else if(letter==='P') {put('park',cell.x,cell.z,cell.w,cell.d,0,0,{flat:true});for(const sx of [-1,1]) for(const sz of [-1,1]) {tree(cell.x+sx*(cell.w/2-1),cell.z+sz*(cell.d/2-1));tree(cell.x+sx*(cell.w/4),cell.z+sz*(cell.d/2-1.1));}}
       else if(letter==='Q') {put('square',cell.x,cell.z,cell.w,cell.d,0,0,{flat:true});put(spec.theme==='Kamu'||spec.theme==='Askerî'?'monument':'fountain',cell.x,cell.z,3.4,3.4,4.6);for(const sx of [-1,1]) for(const sz of [-1,1]) tree(cell.x+sx*(cell.w/2-1.2),cell.z+sz*(cell.d/2-1.2));}
       else if(letter==='L') {put('lake',cell.x,cell.z,cell.w-2.4,cell.d-2.4,0);for(const sx of [-1,1]) for(const sz of [-1,1]) trees.push({x:cell.x+sx*(cell.w/2-.5),z:cell.z+sz*(cell.d/2-.5)});}
@@ -243,12 +253,12 @@ function build(spec:Spec,index:number):Hood {
     wide.name=`${wide.name} · ${name}`;
   };
   // Every neighbourhood offers the same services and the same starting work as Çınar; big houses hold two of them side by side.
-  for(const room of spec.rooms??[]) {
+  if(!spec.growth) for(const room of spec.rooms??[]) {
     const item=items.find(i=>i.kind===own[room]);
     if(item) {item.room=room;item.face=0;doors.push({room,at:{x:item.x,z:item.z+item.d/2+1}});}
     else serve(room,['works','warehouse','barracks','barn','office','hall'],'');
   }
-  for(const [room,want,name] of services) serve(room,want,room==='market'?`${spec.name} Market`:name);
+  if(!spec.growth) for(const [room,want,name] of services) serve(room,want,room==='market'?`${spec.name} Market`:name);
   const {gates,openings}=bordersOf(spec);
   const lamps:Hood['lamps']=[];
   for(const r of roads) for(let o=-r.length/2+5;o<r.length/2-3;o+=9.5) for(const s of [-1,1]) {
@@ -269,7 +279,7 @@ function build(spec:Spec,index:number):Hood {
     walks.push(r.along==='x'?[{x:-half,z:r.z+s*2.95},{x:half,z:r.z+s*2.95}]:[{x:r.x+s*2.95,z:r.z-half},{x:r.x+s*2.95,z:r.z+half}]);
   }
   if(spec.sea) walks.push([{x:-40,z:seaStart-.7},{x:40,z:seaStart-.7}]);
-    const door=(room:string)=>doors.find(d=>d.room===room)!.at;
+    const door=(room:string)=>doors.find(d=>d.room===room)?.at??(spec.growth?{x:station.x+4,z:station.z-2.6}:doors.find(d=>d.room===room)!.at);
   // The building site: open ground near its office where material is stored and laid down.
   const taken=[...doors.map(d=>d.at),...Object.values(spots).map(s=>s.stand),...Object.values(places),station,garage.stand,...garage.bays,...gates.map(g=>g.at)];
   const ground:Point[]=[];
@@ -284,7 +294,7 @@ function build(spec:Spec,index:number):Hood {
   const staging=ground.filter(q=>Math.abs(Math.hypot(q.x-depot.x,q.z-depot.z)-7)<1).sort(near(door('w_site')))[0];
   const stand=(p:Point)=>({at:p,stand:p});
   const street={square:stand({x:station.x+2.6,z:station.z-.3}),market:stand(door('market')),park:stand(places.sport),garden:stand(places.social),parking:stand(garage.stand),booth:stand(station),jobs:stand({x:station.x-2.6,z:station.z-.3})};
-  const courier=[{id:'park',name:`${spec.name} dinlenme alanı`,point:places.rest},{id:'office',name:'Ofis teslimat noktası',point:door('office')},{id:'home',name:'Konaklama önü',point:door('lodging')}];
+  const courier=spec.growth?[]:[{id:'park',name:`${spec.name} dinlenme alanı`,point:places.rest},{id:'office',name:'Ofis teslimat noktası',point:door('office')},{id:'home',name:'Konaklama önü',point:door('lodging')}];
   return {...spec,openings,street,courier,site:{depot,staging},items,roads,trees:open,lamps,cars,hub:{x:hubCell.x,z:hubCell.z},station,garage,doors,gates,walks,spots,places,solids};
 }
 const made=new Map<HoodZone,Hood>();

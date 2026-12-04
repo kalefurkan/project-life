@@ -35,7 +35,7 @@ export function useHoods(characterId:string|undefined,revision:number|undefined,
   },[characterId,revision,load]);
   const guest=useMemo(()=>guestHoods('district'),[]);
   const state=characterId?loaded:guest;
-  const open=(id:HoodZone)=>state?.open.includes(id)??false;
+  const open=(id:HoodZone)=>Boolean(specOf[id]?.growth)||(state?.open.includes(id)??false);
   const lock=(id:HoodZone)=>state?.locks.find(item=>item.hood===id);
   const note=(id:HoodZone)=>{const item=lock(id), list=item?lacks(item):[];return !item?'Kilitli':list.length?`Kilitli · ${list.join(', ')}`:'Kilitli';};
   return {state,open,lock,note,load};

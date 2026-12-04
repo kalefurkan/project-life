@@ -1,6 +1,6 @@
 import {useState,type MouseEvent} from 'react';
 import {brand,tr} from '@life/game-config';
-import {buildings,buildingKinds,distance,doorsOf,edges,fareOf,fields,garagesOf,gatesOf,hood,hoodIds,hoodOf,isOutdoor,lake,offsetOf,park,plotEdge,portals,roads,seaStart,specOf,specs,stationOf,travelRules,walkRoute,workplaces,branches,branchCaps} from '@life/world-system';
+import {buildings,buildingKinds,distance,doorsOf,edges,fareOf,fields,garagesOf,gatesOf,hood,zoneIds,hoodOf,isOutdoor,lake,offsetOf,park,plotEdge,portals,roads,seaStart,specOf,specs,stationOf,travelRules,walkRoute,workplaces,branches,branchCaps} from '@life/world-system';
 import type {HoodBranch,HoodsState,HoodZone,Passage,Point,Zone} from '@life/shared';
 import type {SceneState} from './scene-state';
 import {formatBalance} from './life';
@@ -32,7 +32,7 @@ export function CityMap({expanded=false,whole=false,target,state,open,note,onPic
     if(!matrix) return;
     const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
     if(!city) {p.x+=o.x;p.y+=o.z;}
-    const id=hoodIds.find(item=>{const o=offsetOf(item);return Math.abs(p.x-o.x)<plotEdge.x&&Math.abs(p.y-o.z)<plotEdge.z;});
+    const id=zoneIds.find(item=>{const o=offsetOf(item);return Math.abs(p.x-o.x)<plotEdge.x&&Math.abs(p.y-o.z)<plotEdge.z;});
     if(id) onPick(id,{x:p.x-offsetOf(id).x,z:p.y-offsetOf(id).z});
   }
   const toggle=expanded&&<div className="map-scale" role="group" aria-label="Harita ölçeği"><button aria-pressed={!city} onClick={()=>setCity(false)}>Mahalle</button><button aria-pressed={city} onClick={()=>setCity(true)}>Bütün kent</button></div>;
@@ -44,7 +44,7 @@ export function CityMap({expanded=false,whole=false,target,state,open,note,onPic
   const half={w:24,h:19};
   const view=expanded?`${-W} ${-H} ${W*2} ${H*2}`:`${me.x-half.w} ${me.z-half.h} ${half.w*2} ${half.h*2}`;
   const stop=stationOf(here);
-  const around=expanded?[]:hoodIds.filter(id=>{if(id===here) return false;const a=offsetOf(id);return Math.abs(a.x-o.x-me.x)<plotEdge.x+half.w&&Math.abs(a.z-o.z-me.z)<plotEdge.z+half.h;});
+  const around=expanded?[]:zoneIds.filter(id=>{if(id===here) return false;const a=offsetOf(id);return Math.abs(a.x-o.x-me.x)<plotEdge.x+half.w&&Math.abs(a.z-o.z-me.z)<plotEdge.z+half.h;});
   return <>{toggle}{hint}<svg viewBox={view} role="img" aria-label={tr.map} className={expanded?'map large-map':'map'} onClick={pick}>
     {!expanded&&<rect x={me.x-60} y={me.z-60} width="120" height="120" fill="#7f9f78"/>}
     {around.map(id=>{const a=offsetOf(id);return <g key={id} transform={`translate(${a.x-o.x} ${a.z-o.z})`}>{id==='district'?<District expanded={false}/>:<Neighbourhood id={id} expanded={false}/>}{!open(id)&&<Cloud/>}</g>;})}
@@ -66,7 +66,7 @@ function Cloud() {
   return <g className="map-cloud"><rect x={-plotEdge.x} y={-plotEdge.z} width={plotEdge.x*2} height={plotEdge.z*2} fill="#c7d3da" opacity=".7"/>{puffs.map(([x,y,r],i)=><ellipse key={i} cx={x} cy={y} rx={Math.min(r,plotEdge.x-Math.abs(x))} ry={Math.min(r*.62,plotEdge.z-Math.abs(y))} fill="#f4f8fa" opacity=".9"/>)}</g>;
 }
 function City({here,open,note,names}:{names:boolean;here:HoodZone;open:(id:HoodZone)=>boolean;note?:(id:HoodZone)=>string}) {
-  return <>{hoodIds.map(id=>{
+  return <>{zoneIds.map(id=>{
     const o=offsetOf(id), free=id===here||open(id);
     return <g key={id} data-hood={id} className={free?undefined:'locked'} transform={`translate(${o.x} ${o.z})`}>
       <title>{free?specOf[id].name:`${specOf[id].name}: ${note?.(id)??'Kilitli'}`}</title>

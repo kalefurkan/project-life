@@ -30,15 +30,23 @@ async function person(server:ReturnType<typeof createServer>,name:string,bankMin
 }
 /** Each test works in its own neighbourhood's stock so that runs do not meet. */
 async function freeHood(type:string) {
-  const hoods=['n_karacam','n_maden','n_baraj','n_goknar','n_baglar','n_harman','n_bilgi','n_yesilvadi','n_demirkoy','n_hangar','n_gokkapi','n_devre','n_cumhuriyet','n_kuleler','n_altinkopru','n_zafer','n_tashan','n_sifa','n_yildiz','n_isiklar','n_nobettepe','n_perde','n_marti','n_kumsal','n_yelken','n_liman','n_pruva','n_burun'];
+  const hoods=['n_karacam','n_maden','n_baraj','n_goknar','n_baglar','n_harman','n_bilgi','n_yesilvadi','n_demirkoy','n_hangar','n_gokkapi','n_devre','n_cumhuriyet','n_kuleler','n_altinkopru','n_zafer','n_tashan','n_sifa','n_yildiz','n_isiklar','n_nobettepe','n_perde','n_marti','n_kumsal','n_yelken','n_liman','n_pruva','n_burun',
+    // Land is sold only in the growth areas outside the city.
+    'g_yeniufuk','g_filizli','g_fidanlik','g_tomurcuk','g_gelecek','g_kuzeyyaka'];
   for(const hood of hoods.sort(()=>Math.random()-.5)) {
     const stock=propertyStock(hood).filter(item=>item.type===type);
     for(const item of stock) {
-      const {rows}=await testDb().query('SELECT 1 FROM properties WHERE id=$1 AND owner_id IS NOT NULL',[item.id]);
+      const {rows}=await testDb().query('SELECT 1 FROM properties WHERE id=$1 AND (owner_id IS NOT NULL OR development>0)',[item.id]);
       if(!rows.length) return item.id;
     }
   }
-  throw new Error('no free property left in the test database');
+  // Earlier runs used them all: the fixture hands the first one back to the city, as it stood at the start.
+  const item=hoods.flatMap(propertyStock).find(stock=>stock.type===type);
+  if(!item) throw new Error('no property of this type');
+  await testDb().query("UPDATE construction_projects SET status='cancelled' WHERE property_id=$1 AND status IN ('offered','active')",[item.id]);
+  await testDb().query("UPDATE properties SET owner_id=NULL,type=$2,use=$3,development=0,build_type=NULL,reserved=false,sale_minor=NULL,rent_minor=NULL,tenant_id=NULL WHERE id=$1",[item.id,type,propertyTypes[type].uses[0]]);
+  await testDb().query('UPDATE properties SET owner_id=NULL WHERE parent_id=$1',[item.id]);
+  return item.id;
 }
 
 run('every neighbourhood has the same stock with all property data',async()=>{
@@ -46,7 +54,7 @@ run('every neighbourhood has the same stock with all property data',async()=>{
   try {
     const ada=await person(server,'Ada Tapu');
     const a=await ada.look('n_kuleler'), b=await ada.look('n_marti');
-    expect(a.hood.length).toBe(Object.keys(propertyTypes).length+propertyRules.landPerHood-1);
+    expect(a.hood.length).toBe(Object.keys(propertyTypes).length-1);
     expect(a.hood.map(item=>item.type)).toEqual(b.hood.map(item=>item.type));
     expect(a.hood[0]).toMatchObject({floors:expect.any(Number),area:expect.any(Number),valueMinor:expect.any(Number),baseRentMinor:expect.any(Number),
       upkeepMinor:expect.any(Number),taxMinor:expect.any(Number),development:0,use:expect.any(String),lot:expect.any(String),furniture:{}});
@@ -111,18 +119,14 @@ run('owners sell to players, rent out, develop, change use and furnish; tenants 
   } finally {await server.close();}
 },60000);
 
-run('land can be built on, and a mortgage pays for a home',async()=>{
+run('land is built on by a contractor, and a mortgage pays for a home',async()=>{
   const server=createServer(false,databaseUrl);
   try {
     const land=await freeHood('land');
     const ada=await person(server,'Ada İnşa',400_000);
     expect((await ada.act({kind:'buy',id:land})).status).toBe(200);
-    expect((await ada.act({kind:'build',id:land,type:'land'})).body.code).toBe('BUILD_TYPE');
-    expect((await ada.act({kind:'build',id:land,type:'house'})).status).toBe(200);
-    expect((await ada.act({kind:'build',id:land,type:'shop'})).body.code).toBe('PROPERTY_BUILDING');
-    await propertySweep(pool(),Date.now()+propertyTypes.house.build!.days*gameDayMs,[land]);
-    const built=(await ada.look(land.split(':')[0])).owned.find(item=>item.id===land)!;
-    expect(built).toMatchObject({type:'house',building:null,use:'home'});
+    // §18: the owner alone cannot build; a construction company does it under a contract (tests/contracting.test.ts).
+    expect((await ada.act({kind:'build',id:land,type:'house'})).body.code).toBe('BUILD_VIA_CONTRACTOR');
 
     const home=await freeHood('apartment');
     const can=await person(server,'Can Konut',60_000);

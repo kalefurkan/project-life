@@ -67,7 +67,7 @@ test('an owner founds a company and hires an applicant through the panels',async
     await expect(page.locator('.spot-note')).toContainText('3 paket satıldı',{timeout:10000});
     await openPanel(page);
     await expect(trade).toContainText('kalan talep 6');
-    await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 406');
+    await expect(dialog.getByLabel('Şirket bakiyesi')).toHaveText('₺ 404,2'); // 18 TL sales minus 10% VAT
     await closePanel(page);
     await expect(page.getByLabel('150 oyun parası')).toBeVisible();
 
@@ -133,7 +133,7 @@ test('an owner founds a company and hires an applicant through the panels',async
     const desk=applicant.locator('[data-spot=company]');
     await desk.getByRole('button',{name:'Şirket vardiyasına başla'}).click({timeout:15000});
     for(const folder of ['Stok','Müşteri hizmetleri','Muhasebe']) await desk.getByRole('button',{name:folder,exact:true}).click({timeout:15000});
-    await expect(applicant.getByLabel('300 oyun parası')).toBeVisible({timeout:15000});
+    await expect(applicant.getByLabel('297,5 oyun parası')).toBeVisible({timeout:15000}); // ₺50 wage minus 5% income tax
     await openPanel(applicant);
     const shift=applicant.getByRole('region',{name:'Şirket vardiyası'});
     await expect(shift.getByRole('status')).toContainText('₺ 50 · Ödendi');
@@ -143,7 +143,7 @@ test('an owner founds a company and hires an applicant through the panels',async
     await expect(employeePanel.getByRole('region',{name:'Şirket kariyer ağacı'}).getByRole('button',{name:/CEO/})).toBeVisible();
     await employeePanel.getByRole('region',{name:'Şirket kariyer ağacı'}).scrollIntoViewIfNeeded();
     await applicant.screenshot({path:info.outputPath('company-tree.png')});
-    await expect(applicant.getByLabel('300 oyun parası')).toBeVisible();
+    await expect(applicant.getByLabel('297,5 oyun parası')).toBeVisible();
     await closePanel(applicant);
     // The owner marks the work, and a request that only the owner may grant waits at the employee.
     const {rows:[staff]}=await testDb().query('SELECT id FROM company_staff ORDER BY hired_at DESC LIMIT 1');
@@ -195,7 +195,7 @@ test('the owner buys, advertises and bids where that is done in the city',async(
   await expect(page.locator('.spot-note')).toContainText('El ilanı başladı',{timeout:15000});
   await openPanel(page);
   await dialog.getByRole('tab',{name:'Anlaşma'}).click();
-  const tender=dialog.getByRole('region').filter({hasText:'Teklife açık'}).first();
+  const tender=dialog.getByRole('region').filter({hasText:'Teklife açık',has:page.getByLabel('Teklif (₺)')}).first();
   await tender.getByLabel('Teklif (₺)').fill('40');
   await page.screenshot({path:info.outputPath('trade.png')});
   await tender.getByRole('button',{name:'Teklif ver'}).click();

@@ -282,3 +282,18 @@ export function activityAt(kind:'sleep'|'shower'|'sport'|'social'|'rest',zone:Zo
   if(base.zone==='district'&&isOutdoor(zone)) return {...hood(zone).places[kind as 'sport'],zone,reach:base.reach};
   return undefined;
 }
+
+// ---- building plots (§17, §18) -------------------------------------------------------------------------------------
+export type Lot={id:string;n:number;x:number;z:number;w:number;d:number};
+const lotCache=new Map<HoodZone,Lot[]>();
+/**
+ * Building plots lie outside the old city, in the growth areas on the green land to the north. Neighbourhoods have none,
+ * so every neighbourhood stays as it is and every player reaches the same land; who builds there grows the city.
+ */
+export function lotsOf(zone:HoodZone):Lot[] {
+  const known=lotCache.get(zone);
+  if(known) return known;
+  const lots=specOf[zone]?.growth?hood(zone).items.filter(item=>item.kind==='lot').map((item,index)=>({id:`${zone}:land:${index+1}`,n:index+1,x:item.x,z:item.z,w:item.w,d:item.d})):[];
+  lotCache.set(zone,lots);
+  return lots;
+}

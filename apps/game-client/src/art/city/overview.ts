@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {buildingKinds,buildings,fields,hood,hoodIds,hoodEdge,lake,offsetOf,openingsOf,park,plotEdge,roads as districtRoads,seaStart,specOf,trees as districtTrees} from '@life/world-system';
+import {buildingKinds,buildings,fields,hood,zoneIds,hoodEdge,lake,offsetOf,openingsOf,park,plotEdge,roads as districtRoads,seaStart,specOf,trees as districtTrees} from '@life/world-system';
 import type {HoodZone} from '@life/shared';
 
 /** The whole city in simple shapes: what lies beyond the border, and everything when the camera is far out. */
@@ -48,7 +48,7 @@ export function overview() {
   const shore=new T.Mesh(new T.PlaneGeometry(4000,1000).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:0x3f9fb3}));
   shore.position.set(0,-1.3,4*plotEdge.z*2+seaStart+500);group.add(shore);
   const parts=new Map<HoodZone,{town:T.Group;frame:T.Group;clouds:T.InstancedMesh;seeds:number[][]}>();
-  for(const id of hoodIds) {
+  for(const id of zoneIds) {
     const at=offsetOf(id), town=new T.Group(), frame=new T.Group(), {boxes,trees}=shapes(id);
     const mesh=new T.InstancedMesh(unit,solid,boxes.length);
     boxes.forEach(([x,y,z,w,h,d,c],i)=>{mesh.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));mesh.setColorAt(i,color.setHex(c));});
@@ -91,7 +91,7 @@ export function overview() {
     /** The neighbourhood under a point of the one map (given relative to `here`). */
     at(here:HoodZone,x:number,z:number):{hood:HoodZone;x:number;z:number}|undefined {
       const o=offsetOf(here), col=Math.round((x+o.x)/plotEdge.x/2), row=Math.round((z+o.z)/plotEdge.z/2);
-      const id=hoodIds.find(item=>specOf[item].col===col&&specOf[item].row===row);
+      const id=zoneIds.find(item=>specOf[item].col===col&&specOf[item].row===row);
       return id&&{hood:id,x:x+o.x-offsetOf(id).x,z:z+o.z-offsetOf(id).z};
     },
     dispose() {group.traverse(node=>{if(node instanceof T.InstancedMesh) node.dispose();});for(const m of [solid,leaf,cloudStuff,...Object.values(lines)]) m.dispose();},

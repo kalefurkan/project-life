@@ -4,7 +4,8 @@ export type Campus = 'school' | 'university' | 'police' | 'jobs';
 /** Work rooms are data (world-system/workplaces); their zones all start with w_. */
 export type WorkZone = `w_${string}`;
 /** The neighbourhoods of the city. */
-export type HoodZone = 'district' | 'ihlamur' | `n_${string}`;
+/** `g_` zones are the growth areas outside the old city, where the building plots are (§18). */
+export type HoodZone = 'district' | 'ihlamur' | `n_${string}` | `g_${string}`;
 export type RoomZone = WorkZone | 'market' | 'barber' | 'office' | 'lodging' | Campus;
 export type Zone = HoodZone | RoomZone;
 export type Intent = {sequence:number} & (
@@ -161,7 +162,7 @@ export type CompanyApplicant={id:string; listingId:string; title:string; name:st
   documents:string[]; skillLevel:number|null};   // papers held and the level in the advert's skill, for the review
 export type CompanyTrade={stock:number; demandRemaining:number; stockLimit:number; demand:number; product:string; unitPriceMinor:number; usualMinor:number; batchCostMinor:number};
 export type CompanyDeal={id:string;partner:string;mine:boolean;selling:boolean;quantity:number;unitMinor:number;status:'pending'|'accepted'|'refused'|'withdrawn'};
-export type CompanyTender={id:string;title:string;quantity:number;maxMinor:number;minutesLeft:number;status:'open'|'awarded'|'delivered'|'failed'|'void';bids:number;winner:string|null;
+export type CompanyTender={id:string;kind:'goods'|'build';title:string;quantity:number;maxMinor:number;minutesLeft:number;status:'open'|'awarded'|'delivered'|'failed'|'void';bids:number;winner:string|null;
   bid:{amountMinor:number;bondMinor:number;status:'sealed'|'won'|'lost'|'delivered'|'failed'}|null};
 /** The books and possessions of a company. None of it belongs to the owner's own accounts. */
 export type CompanyBusiness={
@@ -312,3 +313,29 @@ export type PropertyView = {
   building:{type:string;daysLeft:number}|null;furniture:Record<string,string>;
 };
 export type PropertyState = {owned:PropertyView[];rented:PropertyView[];hood:PropertyView[]};
+
+/** §18 building and contracting. */
+export type ConstructionCommand =
+  | {kind:'offer';propertyId:string;companyId:string;buildType:string;priceMinor:number}
+  | {kind:'accept'|'decline'|'cancel'|'advance'|'work_start'|'work_finish';projectId:string}
+  | {kind:'order';projectId:string;material:string;quantity:number}
+  | {kind:'hire_machine';projectId:string;machine:string}
+  | {kind:'buy_machine';machine:string}
+  | {kind:'plan';projectId:string;days:number[]};
+export type ConstructionProject = {
+  id:string;propertyId:string;lot:string;hood:string;buildType:string;size:number;priceMinor:number;
+  status:'offered'|'active'|'done'|'cancelled';stage:number;progress:number;needed:number;planDays:number[];
+  company:{id:string;name:string};client:string|null;cityTender:boolean;
+  /** What the role of the asking player is: the plot owner, the contractor's manager, or one of its staff. */
+  role:'client'|'manager'|'staff';
+  stock:Record<string,number>;stageMaterials:Record<string,number>;machineReady:boolean;hired:string|null;
+};
+export type ConstructionState = {
+  projects:ConstructionProject[];
+  /** Construction companies a plot owner can offer a contract to. */
+  contractors:{id:string;name:string}[];
+  company:{id:string;name:string;balanceMinor:number;machines:string[]}|null;
+  work:{projectId:string;secondsLeft:number}|null;
+};
+/** Public: what stands on each plot of a neighbourhood, for drawing. */
+export type PlotStage = {id:string;n:number;stage:number;buildType:string|null;status:'empty'|'offered'|'active'|'built'};

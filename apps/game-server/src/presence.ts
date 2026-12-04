@@ -2,7 +2,7 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {constructionRules,courierRules,presenceRules,rules} from '@life/game-config';
 import type {HoodZone,Passage,PresenceReply,PresenceState,RoomZone,Zone} from '@life/shared';
-import {arrivalOf,distance,hoodIds,isOutdoor,lineClear,passage,portals,walkable} from '@life/world-system';
+import {arrivalOf,distance,zoneIds,isOutdoor,lineClear,passage,portals,walkable} from '@life/world-system';
 import {transaction} from './transaction.ts';
 import {seats} from './seats.ts';
 import {recordVisit} from './character.ts';
@@ -14,7 +14,7 @@ import {lockState} from './life.ts';
 type Row = PresenceState & {origin:HoodZone; budget:number; elapsed:number};
 type Claim = {zone:Zone; x:number; z:number; sequence:number};
 const roomNames=Object.keys(portals) as RoomZone[];
-export const zones:Zone[]=[...hoodIds,...roomNames];
+export const zones:Zone[]=[...zoneIds,...roomNames];
 const number={type:'number',minimum:-100,maximum:100};
 const sequence={type:'integer',minimum:1,maximum:9_007_199_254_740_991};
 // The client physics keeps the capsule centre about .38 from solids; the server accepts anything beyond .25.
@@ -143,7 +143,7 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
   api.post<{Body:Claim&{way:Passage}}>('/presence/portal',{schema:{body:{
     type:'object',additionalProperties:false,required:['sequence','zone','x','z','way'],
     properties:{sequence,zone:{enum:zones},x:number,z:number,way:{type:'object',additionalProperties:false,required:['kind'],
-      properties:{kind:{enum:['enter','exit','gate','metro','taxi']},room:{enum:roomNames},to:{enum:hoodIds}}}},
+      properties:{kind:{enum:['enter','exit','gate','metro','taxi']},room:{enum:roomNames},to:{enum:zoneIds}}}},
   }}},async(request,reply)=>{
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});

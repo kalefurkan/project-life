@@ -82,3 +82,10 @@ Defter nedenlerine `bank_transfer`, `salary_account`, `term_deposit`, `term_depo
 ## 032_property
 
 Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `property_upkeep`, `property_tax`, `property_development`, `property_build`, `property_permit`, `furniture_purchase` eklendi. Mülk stoku config'dedir (`propertyStock`, kimlik `<mahalle>:<tür>:<n>`); `properties` satırı mülk ilk alındığında yazılır ve satır kilidiyle (`FOR UPDATE`) el değiştirir. Sütunlar: sahip, geliştirme seviyesi (0–3), kullanım amacı, satış ve kira ilanı, kiracı ve son ödenen kira günü, bakım/vergi işlenen gün ve borcu, sürmekte olan inşaat. `properties_one_tenancy` bir oyuncuya bir kira sözleşmesi verir. `property_furniture` her oda yuvasına bir mobilya tutar. `bank_loans.property_id` konut kredisini mülke bağlar.
+
+## 033_contracting
+- `ledger_transfers.reason` yeni değerler: `construction_contract`, `construction_payment`, `construction_fee`, `construction_material`, `machine_purchase`, `machine_hire`, `construction_wage`. Yeni sistem hesabı `construction_escrow` (sözleşme bedeli teslime kadar burada).
+- 034: `character_positions` bölge kontrolleri gelişim alanlarını (`g_`) kabul eder; mahalle içindeki sahipsiz eski arsa satırları silinir.
+- `properties.reserved` (belediye ihalesindeki arsa satılmaz), `properties.parent_id` (bir bloğun daireleri).
+- `tenders.kind` (`goods`|`build`), `tenders.property_id`, `tenders.build_type`; günlük tek ihale kuralı (gün, tür) çiftine taşındı.
+- `company_machines` (şirketin iş makineleri), `construction_projects` (arsa, şirket, müşteri ya da ihale, yapı türü, boyut, bedel, durum, aşama 1–15, ilerleme, takvim; arsa başına tek açık proje), `construction_stock` (projenin malzemesi), `construction_hires` (aşama başına operatörlü makine), `construction_work` (oyuncunun süren iş birimi; kişi başına bir tane).

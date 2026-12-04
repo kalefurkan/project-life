@@ -2,7 +2,7 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {professions,skillLevel,type Profession} from '@life/game-config';
 import type {HoodZone,HoodsState} from '@life/shared';
-import {growthPoints,hoodIds,isOutdoor,lockOf,portals,spotOf,workplaces,type Growth} from '@life/world-system';
+import {growthPoints,hoodIds,isOutdoor,lockOf,portals,specOf,spotOf,workplaces,type Growth} from '@life/world-system';
 import {transaction} from './transaction.ts';
 
 type Db=Pick<PoolClient,'query'>;
@@ -37,6 +37,8 @@ export async function hoodsOf(db:Db,id:string):Promise<HoodsState> {
   return {home:growth.home,open:hoodIds.filter(hood=>open.has(hood)),points,locks:locks.map(lock=>({...lock,open:open.has(lock.hood)}))};
 }
 export async function hoodOpen(db:Db,id:string,hood:HoodZone) {
+  // Growth areas belong to no neighbourhood: their land is open to everyone (§18).
+  if(specOf[hood]?.growth) return true;
   const {rowCount}=await db.query('SELECT 1 FROM character_hoods WHERE character_id=$1 AND hood=$2',[id,hood]);
   return Boolean(rowCount)||(await hoodsOf(db,id)).open.includes(hood);
 }

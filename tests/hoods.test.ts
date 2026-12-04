@@ -3,7 +3,7 @@ import {expect,test} from 'vitest';
 import {driveModels,type DriveModelId} from '../packages/game-config/src/index';
 import {findPath,vehicleFits} from '../packages/game-engine/src/index';
 import type {HoodZone,Passage,Point} from '../packages/shared/src/index';
-import {activityAt,branchCaps,constructionPoints,courierOf,growthPoints,hoodDemand,lockOf,noGrowth,offsetOf,openHoods,siteOf,walkRoute,arrivalOf,distance,doorsOf,fareOf,garagesOf,gatesOf,hood,hoodIds,hops,isOutdoor,passage,portals,specOf,stationOf,travelRules,walkable,wayTo,workplaces} from '../packages/world-system/src/index';
+import {activityAt,branchCaps,constructionPoints,courierOf,growthPoints,hoodDemand,lockOf,noGrowth,offsetOf,openHoods,siteOf,walkRoute,arrivalOf,distance,doorsOf,fareOf,garagesOf,gatesOf,hood,hoodIds,growthIds,zoneIds,hops,isOutdoor,passage,portals,specOf,stationOf,travelRules,walkable,wayTo,workplaces} from '../packages/world-system/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {credit,place,testDb,unlock} from './support';
 
@@ -38,7 +38,7 @@ test('every gate leads to the neighbour on the plan, and back',()=>{
   }
   const seen=new Set<HoodZone>(['district']);
   for(const id of seen) for(const gate of gatesOf(id)) seen.add(gate.to);
-  expect(seen.size).toBe(30);                 // the whole city can be crossed on foot
+  expect(seen.size).toBe(30+growthIds.length); // the whole city and its growth areas can be crossed on foot
 });
 
 test('every lent vehicle fits every parking bay and every gate arrival',()=>{
@@ -178,7 +178,7 @@ test('every neighbourhood offers the rooms, the deliveries, the site and the str
 });
 
 test('the border is crossed at the same spot of the one map',()=>{
-  for(const id of hoodIds) for(const gate of gatesOf(id)) {
+  for(const id of zoneIds) for(const gate of gatesOf(id)) {
     const landed=passage({zone:id,origin:id,...gate.at},{kind:'gate',to:gate.to}), a=offsetOf(id), b=offsetOf(gate.to);
     if(!('zone' in landed)) throw new Error(landed.reason);
     expect(Math.hypot(landed.x+b.x-gate.at.x-a.x,landed.z+b.z-gate.at.z-a.z),`${id}->${gate.to}`).toBeLessThan(3);

@@ -1,5 +1,5 @@
 import type {Gesture,Prop} from '@life/game-config';
-import type {ActivityKind,HoodZone,Passage,Point,RoomZone,Zone} from '@life/shared';
+import type {ActivityKind,HoodZone,Passage,PlotStage,Point,RoomZone,Zone} from '@life/shared';
 import type {Remote,RoomVehicle} from './city';
 import type {Drive} from '@life/game-engine';
 import {spawn} from '@life/world-system';
@@ -49,6 +49,8 @@ export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:
   vehicles?:Map<string,RoomVehicle>;
   /** Other characters in the city room, filled by the room connection. */
   remotes?:Map<string,Remote>;
+  /** §18: what stands on the building plots of the neighbourhood in view, as the server last said. */
+  plots?:{hood:HoodZone;list:PlotStage[]};
   /** Shows the whole city, or goes back to the character. */
   overview?:boolean;
   /** Which neighbourhoods are open, and what to write on the closed ones. */

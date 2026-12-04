@@ -116,11 +116,11 @@ export async function marketOf(client:PoolClient,characterId:string,day:number,o
        (SELECT count(*)::int FROM company_staff WHERE company_id=c.id AND ended_at IS NULL) AS staff
      FROM companies c WHERE c.closed_at IS NULL AND c.asking_minor IS NOT NULL AND c.owner_id<>$1 ORDER BY c.created_at DESC LIMIT 30`,[characterId]);
   const {rows:tenders}=await client.query<Omit<CompanyTender,'minutesLeft'|'bid'>&{closes:string;due:string;amount:number|null;bond:number;mark:NonNullable<CompanyTender['bid']>['status']}>(
-    `SELECT t.id,t.title,t.quantity,t.max_minor AS "maxMinor",t.closes_day AS closes,t.due_day AS due,t.status,
+    `SELECT t.id,t.kind,t.title,t.quantity,t.max_minor AS "maxMinor",t.closes_day AS closes,t.due_day AS due,t.status,
        (SELECT count(*)::int FROM tender_bids WHERE tender_id=t.id) AS bids,
        (SELECT w.name FROM tender_bids b JOIN companies w ON w.id=b.company_id WHERE b.tender_id=t.id AND b.status IN ('won','delivered','failed') LIMIT 1) AS winner,
        m.amount_minor AS amount,m.bond_minor AS bond,m.status AS mark
-     FROM tenders t LEFT JOIN tender_bids m ON m.tender_id=t.id AND m.company_id=$1 WHERE t.day>=$2::bigint-6 ORDER BY t.day DESC LIMIT 6`,[own??null,day]);
+     FROM tenders t LEFT JOIN tender_bids m ON m.tender_id=t.id AND m.company_id=$1 WHERE t.day BETWEEN $2::bigint-6 AND $2::bigint ORDER BY (t.status='open') DESC,t.day DESC LIMIT 6`,[own??null,day]);
   return {documents:await documentsOf(client,characterId),companies,canFound:canAdd(companies),lastClosed:last??null,directory,forSale,fundMinor:await sum(client,'wage_guarantee'),
     tenders:tenders.map(({closes,due,amount,bond,mark,...item})=>({...item,minutesLeft:minutesUntil(Number(item.status==='open'?closes:due)+(item.status==='open'?0:1)),
       bid:amount===null?null:{amountMinor:amount,bondMinor:bond,status:mark}}))};
@@ -407,8 +407,9 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
     case 'bid_tender': {
       await mustBeIn(client,id,'w_hall');
       const company=await lockManagedCompany(client,id,body.kind);
-      const {rows:[tender]}=await client.query<{max:number;closes:string}>("SELECT max_minor AS max,closes_day AS closes FROM tenders WHERE id=$1 AND status='open' FOR UPDATE",[body.tenderId]);
+      const {rows:[tender]}=await client.query<{max:number;closes:string;kind:string}>("SELECT max_minor AS max,closes_day AS closes,kind FROM tenders WHERE id=$1 AND status='open' FOR UPDATE",[body.tenderId]);
       if(!tender||Number(tender.closes)<=day) throw reject('TENDER_CLOSED');
+      if(tender.kind==='build'&&company.sector!=='construction') throw reject('CONTRACTOR_REQUIRED');
       if(body.amountMinor>tender.max) throw reject('TENDER_MAX');
       if((await client.query('SELECT 1 FROM tender_bids b JOIN companies c ON c.id=b.company_id WHERE b.tender_id=$1 AND c.owner_id=$2',[body.tenderId,company.ownerId])).rowCount) throw reject('TENDER_BID_DONE');
       const bond=Math.max(1,Math.round(tender.max*businessRules.tender.bond));
@@ -420,7 +421,7 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       const company=await lockManagedCompany(client,id,body.kind);
       const {rows:[job]}=await client.query<{bid:string;amount:number;bond:number;quantity:number;due:string}>(
         `SELECT b.id AS bid,b.amount_minor AS amount,b.bond_minor AS bond,t.quantity,t.due_day AS due FROM tenders t JOIN tender_bids b ON b.tender_id=t.id
-         WHERE t.id=$1 AND t.status='awarded' AND b.company_id=$2 AND b.status='won' FOR UPDATE OF t,b`,[body.tenderId,company.id]);
+         WHERE t.id=$1 AND t.status='awarded' AND t.kind='goods' AND b.company_id=$2 AND b.status='won' FOR UPDATE OF t,b`,[body.tenderId,company.id]);
       if(!job||Number(job.due)<day) throw reject('TENDER_CLOSED');
       if((await tradeState(client,company.id,day)).stock<job.quantity) throw reject('TENDER_STOCK');
       await takeStock(client,company.id,job.quantity);

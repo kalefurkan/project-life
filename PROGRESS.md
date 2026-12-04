@@ -486,3 +486,12 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Migration `032_property.sql`. Yeni `apps/game-server/src/property.ts`, `apps/game-client/src/property.tsx`; `finance.ts` kredi açmayı `grantLoan` olarak dışa verdi.
 - Bilinen sınırlar: iç mekân 3B sahnede çizilmez (oda yuvaları listede görünür); mülkler haritada işaretli değil; mülk işlemleri konumdan bağımsız telefonda yapılır; arsa inşaatında işçilik yok (§18); şirket iş yerleri tapuya bağlı değil.
 - Doğrulama: `tsc` temiz; Vitest 149/149 (yeni `property.test.ts`: eşit stok ve veri alanları, eşzamanlı satış kilidi, oyuncular arası satış, kira/bakım/vergi, mobilya, geliştirme, kullanım değişikliği, belediyeye satış, arsaya inşa, konut kredili alım); Playwright yeni `property.spec.ts` ve güncellenen `accounts.spec.ts` masaüstü ve mobilde geçti, ekran görüntüsü incelendi. Tam Playwright paketi koşulmadı.
+
+## §18 — İnşaat ve müteahhitlik (4 Aralık 2026)
+- Arsa sahibi inşaat sektöründeki bir şirkete sözleşme önerir; bedel teslime kadar emanette durur. Şirket takvim kurar, kâğıt işi ücretlerini öder, malzeme sipariş eder, makine alır ya da operatörlü kiralar; çalışanlar arsada durarak süreli iş birimleri yapar ve vergili ücret alır. Denetimden sonra teslim edilir; rezidans ve apartman dairelere bölünür.
+- Belediye her 3 günde bir boş arsayı inşaat ihalesine çıkarır; yalnızca inşaat şirketleri teklif verir.
+- Kullanıcı kararıyla arsalar parktan ve mahallelerden çıkarıldı: kentin kuzeyinde 6 gelişim alanı (Yeni Ufuk, Filizli, Fidanlık, Tomurcuk, Gelecektepe, Kuzeyyaka), her birinde 15 parsel. Gelişim alanları kilitsizdir, yürüyerek ulaşılır.
+- 15 aşamanın her biri modüler 3B parçalarla farklı görünür (çit, kulübe, hafriyat, temel, karkas, duvar, tesisat, çatı, cephe, iskele, kule vinç, bitmiş bina).
+- Fareyle gezinme: sol tuşla sürükleme kamerayı kaydırır, sağ tuşla sürükleme döndürür, sürüklemesiz tıklama yürütür; klavyeyle yürüyünce kamera karaktere döner.
+- Testler: contracting.test.ts, lots.test.ts, property.test.ts (eski koşulardan kalan geliştirilmiş mülk seçimi düzeltildi), contracting.spec.ts (masaüstü+mobil).
+- Bilinen sınırlar: arsadaki binaya çarpışma yok; gelişim alanları harita panelinde işaretli değil; NPC işçi yok; takvim tek düğmeli varsayılan plan; mahalle içindeki oyuncuya ait eski arsalar kayıtta gizlenir.

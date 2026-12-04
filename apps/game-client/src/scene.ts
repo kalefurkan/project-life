@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
-import {workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,hoodIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
+import {lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
@@ -12,6 +12,7 @@ import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,typ
 import {solidMaterial,shadeOff,world as shading} from './art/kit';
 import {traffic} from './art/traffic';
 import {crane} from './art/crane';
+import {plotsGroup} from './art/city/plots';
 import {cargoCrate,driveable,motorcycle,type Driveable} from './art/vehicles';
 import type {Controls, SceneState} from './scene-state';
 
@@ -228,7 +229,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     });
     const shift=plan?plan.col*3+plan.row*5:0;
     const npcs=(plan?.walks??patrols).map((path,index)=>{
-      const who=residents[(index+shift)%residents.length], model=person(who.top,true,who.look,who.extra);
+      const who=residents[((index+shift)%residents.length+residents.length)%residents.length], model=person(who.top,true,who.look,who.extra);
       const label=document.createElement('div');
       label.className='npc-tag';label.textContent='NPC';host.append(label);group.add(model.group);
       const from=path[0], to=path[1], lead=plan?(index*.37)%1:0;
@@ -243,6 +244,17 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         if(near(model.group)) model.animate(time+index,{speed:1.9});
       }};
     });
+    // §18 building plots: redrawn when the server reports another stage.
+    const lots=lotsOf(id), plotKey=()=>controls.plots?.hood===id?JSON.stringify(controls.plots.list):'';
+    let plotsDrawn=plotKey(), plotted=plotsGroup(lots,controls.plots?.hood===id?controls.plots.list:[]);
+    group.add(plotted);
+    const replot=()=>{
+      const key=plotKey();
+      if(key===plotsDrawn) return;
+      plotsDrawn=key;
+      plotted.removeFromParent();plotted.traverse(node=>{if(node instanceof T.Mesh) node.geometry.dispose();});
+      plotted=plotsGroup(lots,controls.plots!.list);group.add(plotted);
+    };
     for(const {at} of doorsOf(id)) {const mark=doorMarker.clone();mark.position.set(at.x,.132,at.z);group.add(mark);}
     for(const at of [stationOf(id),...gatesOf(id).map(gate=>gate.at)]) {const mark=doorMarker.clone();mark.scale.setScalar(1.8);mark.position.set(at.x,.132,at.z);group.add(mark);}
     for(const kind of Object.keys(activitySpots) as ActivityKind[]) {const spot=activityAt(kind,id);if(spot) ring(group,kind,spot,.14);}
@@ -252,6 +264,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     return {id,group,shade:drawn.shade,glow,npcs,cars,volumes,
       tick(dt:number,time:number) {
         for(const npc of npcs) npc.tick(dt,time);
+        replot();
         tower?.tick(time);drawn.tick?.(time,dt);
         for(const {bird,phase,r,h} of birds) {
           const a=time*.22+phase;bird.position.set(Math.cos(a)*r*1.6,h,Math.sin(a)*r);bird.rotation.y=-a;
@@ -268,7 +281,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   let town:ReturnType<typeof streets>;
   const city=overview();
   scene.add(city.group);
-  const plates=new Map(hoodIds.map(id=>{
+  const plates=new Map(zoneIds.map(id=>{
     const plate=document.createElement('div');plate.className='hood-plate';plate.hidden=true;
     plate.append(document.createElement('b'),document.createElement('small'));plate.firstElementChild!.textContent=specOf[id].name;host.append(plate);
     return [id,plate];
@@ -329,27 +342,48 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const canvas=renderer.domElement;
   const ray=new T.Raycaster(), ground=new T.Plane(new T.Vector3(0,1,0),0);
   const touches=new Map<number,T.Vector2>();
-  let pinched=false;
+  let pinched=false, dragged=false, turning:number|undefined;
+  // Mouse look-around: dragging moves the camera over the map, the character stays where it is.
+  const pan=new T.Vector3(), dragFrom=new T.Vector2(), groundA=new T.Vector3(), groundB=new T.Vector3();
+  function groundAt(x:number,y:number,out:T.Vector3) {
+    const rect=canvas.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((x-rect.left)/width*2-1,1-(y-rect.top)/height*2),camera);
+    return ray.ray.intersectPlane(ground,out);
+  }
   function separation() {
     const [a,b]=touches.values();
     return a&&b?a.distanceTo(b):0;
   }
   canvas.addEventListener('pointerdown',e=>{
+    if(e.button===2) {turning=e.clientX;canvas.setPointerCapture(e.pointerId);return;}
     if(e.button!==0) return;
     canvas.setPointerCapture(e.pointerId);
+    if(!touches.size) {dragged=false;dragFrom.set(e.clientX,e.clientY);}
     touches.set(e.pointerId,new T.Vector2(e.clientX,e.clientY));
     pinched ||= touches.size>1;
   },{signal});
   canvas.addEventListener('pointermove',e=>{
+    if(turning!==undefined) {targetAngle-=(e.clientX-turning)*.006;turning=e.clientX;return;}
     const point=touches.get(e.pointerId);
+    if(point&&touches.size===1&&!pinched) {
+      if(!dragged&&dragFrom.distanceTo(new T.Vector2(e.clientX,e.clientY))<6) return;
+      dragged=true;
+      if(groundAt(point.x,point.y,groundA)&&groundAt(e.clientX,e.clientY,groundB)) pan.add(groundA.sub(groundB).setY(0));
+      point.set(e.clientX,e.clientY);
+      return;
+    }
     if(!point||touches.size!==2) return;
     const before=separation(); point.set(e.clientX,e.clientY);
     controls.zoom+=(separation()-before)*.004;
   },{signal});
   canvas.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);if(!touches.size) pinched=false;},{signal});
+  canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
   canvas.addEventListener('pointerup',e=>{
+    if(e.button===2) {turning=undefined;return;}
     if(!touches.delete(e.pointerId)) return;
     if(pinched) { if(!touches.size) pinched=false; return; }
+    if(dragged) {dragged=false;return;}
+    pan.set(0,0,0);
     const rect=canvas.getBoundingClientRect(), hit=new T.Vector3();
     ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/width*2-1,1-(e.clientY-rect.top)/height*2),camera);
     if(!ray.ray.intersectPlane(ground,hit)) return;
@@ -602,6 +636,11 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(own&&controls.driving) desiredFocus.set(position.x+Math.cos(controls.driving.h)*controls.driving.v*.22,0,position.z-Math.sin(controls.driving.h)*controls.driving.v*.22);
     else if(controls.anchor?.follow&&controls.anchor.zone===zone) desiredFocus.set(position.x,0,position.z);
     else desiredFocus.copy(followed(zone,position));
+    if(pan.lengthSq()) {
+      // Keys bring the camera back to the character; the look-around stays inside a sane distance.
+      if(manual||controls.driving) pan.multiplyScalar(Math.exp(-dt*6));
+      pan.clampLength(0,90);desiredFocus.add(pan);
+    }
     if(far&&isOutdoor(zone)) {const o=offsetOf(zone);desiredFocus.lerp(cityMiddle.set(plotEdge.x*5-o.x,0,plotEdge.z*4-o.z),far*far);}
     focus.lerp(desiredFocus,1-Math.exp(-dt*(far?9:4)));
     const back=1+Math.max(0,1/zoom-1)*.5;

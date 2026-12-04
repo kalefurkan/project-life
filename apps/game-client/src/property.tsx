@@ -11,7 +11,7 @@ const typeName=(type:string)=>propertyTypes[type]?.name??type;
 const hoodName=(hood:string)=>specOf[hood as keyof typeof specOf]?.name??hood;
 
 /** §17: the land registry on the phone. Every payment comes from the bank account. */
-export function PropertyPanel({hood:start,onChange}:{hood:string;onChange:()=>void}) {
+export function PropertyPanel({hood:start,onChange,onBuild}:{hood:string;onChange:()=>void;onBuild?:()=>void}) {
   const [hood,setHood]=useState(start);
   const [state,setState]=useState<PropertyState>();
   const [open,setOpen]=useState<string>();
@@ -43,17 +43,16 @@ export function PropertyPanel({hood:start,onChange}:{hood:string;onChange:()=>vo
     <section className="shift-task" aria-label="Satıştaki ve kiralık mülkler">
       <strong>{hoodName(hood)} tapu listesi</strong>{state.hood.map(row)}
     </section>
-    {chosen&&<Detail key={chosen.id} item={chosen} busy={busy} send={send}/>}
+    {chosen&&<Detail key={chosen.id} item={chosen} busy={busy} send={send} onBuild={onBuild}/>}
     {note&&<p className="account-description" role="status">{note}</p>}
   </div>;
 }
 
-function Detail({item,busy,send}:{item:PropertyView;busy:boolean;send:(command:PropertyCommand,done:string)=>void}) {
+function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(command:PropertyCommand,done:string)=>void;onBuild?:()=>void}) {
   const rule=propertyTypes[item.type];
   const [price,setPrice]=useState(''), [rent,setRent]=useState(''), [down,setDown]=useState(''), [days,setDays]=useState<number>(0);
-  const [use,setUse]=useState(item.use), [build,setBuild]=useState(''), [piece,setPiece]=useState('');
+  const [use,setUse]=useState(item.use), [piece,setPiece]=useState('');
   const id=item.id, slots=rule.interior==='none'?[]:interiorSlots[rule.interior];
-  const buildable=Object.entries(propertyTypes).filter(([,value])=>value.build);
   return <section className="shift-task property-detail" aria-label="Mülk ayrıntısı">
     <strong>{typeName(item.type)} · {hoodName(item.hood)}</strong>
     <dl className="property-facts">
@@ -63,7 +62,7 @@ function Detail({item,busy,send}:{item:PropertyView;busy:boolean;send:(command:P
       <div><dt>Bakım · vergi</dt><dd>{lira(item.upkeepMinor)} · {lira(item.taxMinor)}/gün</dd></div><div><dt>Geliştirme</dt><dd>{item.development}/{propertyRules.maxDevelopment}</dd></div>
       <div><dt>Kullanım</dt><dd>{propertyUses[item.use]}</dd></div><div><dt>Kiracı</dt><dd>{item.tenant??'—'}</dd></div>
     </dl>
-    {item.building&&<small>{typeName(item.building.type)} inşa ediliyor · {item.building.daysLeft} gün kaldı</small>}
+    {item.building&&<small>{typeName(item.building.type)} inşa ediliyor. Aşamaları İnşaat panelinden izlenir.</small>}
     {item.arrearsMinor>0&&<small>Ödenmemiş bakım ve vergi: {lira(item.arrearsMinor)}. Borç bitene kadar satış ve kiraya verme kapalı.</small>}
     {slots.length>0&&<small>İç mekân: {slots.map(slot=>`${slot.name}: ${item.furniture[slot.id]?furniture[item.furniture[slot.id]].name:'boş'}`).join(' · ')}</small>}
 
@@ -100,9 +99,8 @@ function Detail({item,busy,send}:{item:PropertyView;busy:boolean;send:(command:P
         onClick={()=>send({kind:'develop',id},'Bina geliştirildi.')}>Binayı geliştir ({lira(Math.round(rule.valueMinor*propertyRules.developCost*(item.development+1)))})</button>}
       {rule.uses.length>1&&<><label>Kullanım amacı<select value={use} onChange={event=>setUse(event.target.value)}>{rule.uses.map(value=><option key={value} value={value}>{propertyUses[value]}</option>)}</select></label>
         <button type="button" className="account-secondary" disabled={busy||use===item.use} onClick={()=>send({kind:'change_use',id,use},'Kullanım izni alındı.')}>İzin al ve değiştir ({lira(propertyRules.useChangeFeeMinor)})</button></>}
-      {item.type==='land'&&!item.building&&<><label>Arsaya inşa et<select value={build} onChange={event=>setBuild(event.target.value)}><option value="">Seç</option>
-        {buildable.map(([key,value])=><option key={key} value={key}>{value.name} · {lira(value.build!.costMinor)} · {value.build!.days} gün</option>)}</select></label>
-        <button type="button" className="account-secondary" disabled={busy||!build} onClick={()=>send({kind:'build',id,type:build},'İnşaat başladı.')}>İnşaatı başlat</button></>}
+      {item.type==='land'&&!item.building&&<><small>Arsaya bina, inşaat sektöründeki bir şirketle yapılan sözleşmeyle yapılır.</small>
+        {onBuild&&<button type="button" className="account-secondary" onClick={onBuild}>Müteahhitle sözleşme yap</button>}</>}
     </>}
   </section>;
 }

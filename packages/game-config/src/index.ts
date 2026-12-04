@@ -397,6 +397,7 @@ export const stepSeconds={eat:4,drink:3,buy:1.5,stock:2,price:1.5,greet:1.5,cut:
 export * from './shifts.ts';
 export * from './business.ts';
 export * from './vehicles.ts';
+export * from './construction.ts';
 
 /**
  * §16 banking. Every amount is game money: nothing here converts to real money, and a loan can never leave a real debt.
@@ -454,7 +455,9 @@ export const propertyUses:Record<string,string>={home:'Konut',office:'Ofis',shop
 export const propertyRules={
   /** Tax on the value, per game day. */
   taxRate:.001, cityBuyBack:.8, maxDevelopment:3, developCost:.25, developGain:.2, maxRentFactor:3,
-  useChangeFeeMinor:5_000, mortgageDown:.2, landPerHood:2,
+  useChangeFeeMinor:5_000, mortgageDown:.2,
+  /** Plots in each growth area outside the city (§18); neighbourhoods have no land. */
+  landPerGrowthArea:15,
 };
 /** Furniture goes into fixed slots of a room plan; nothing is placed freely yet. */
 export const interiorSlots:Record<'home'|'work',{id:string;name:string}[]>={
@@ -472,6 +475,8 @@ export const furniture:Record<string,{name:string;slot:string;priceMinor:number}
   lounge:{name:'Dinlenme koltukları',slot:'rest',priceMinor:3_500},kitchenette:{name:'Çay ocağı',slot:'rest',priceMinor:3_000},
 };
 /** The fixed stock of one neighbourhood: one of every building and some land. Ids are `<hood>:<type>:<n>`. */
-export const propertyStock=(hood:string)=>Object.keys(propertyTypes).flatMap(type=>
-  Array.from({length:type==='land'?propertyRules.landPerHood:1},(_,index)=>({id:`${hood}:${type}:${index+1}`,hood,type,lot:`Ada ${Object.keys(propertyTypes).indexOf(type)+1}, parsel ${index+1}`})));
+/** Neighbourhoods hold one of each building; land is sold only in the growth areas (`g_` zones) outside the city. */
+export const propertyStock=(hood:string)=>hood.startsWith('g_')
+  ?Array.from({length:propertyRules.landPerGrowthArea},(_,index)=>({id:`${hood}:land:${index+1}`,hood,type:'land',lot:`Arsa ${index+1}`}))
+  :Object.keys(propertyTypes).filter(type=>type!=='land').map(type=>({id:`${hood}:${type}:1`,hood,type,lot:`Ada ${Object.keys(propertyTypes).indexOf(type)+1}, parsel 1`}));
 export const propertyValue=(type:string,level:number)=>Math.round(propertyTypes[type].valueMinor*(1+propertyRules.developGain*level));

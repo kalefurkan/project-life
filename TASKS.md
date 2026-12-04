@@ -60,7 +60,16 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §17: mülk iç mekânının 3B sahnede çizilmesi ve serbest mobilya yerleştirme
 - [ ] §17: mülklerin haritada ve dünyada işaretlenmesi (şimdilik ada/parsel adresi)
 - [ ] §17: şirket iş yerlerini (`company_sites.owned`) tapu kaydına bağla; şirketin oyuncu mülkünü kiralaması
-- [ ] §17 → §18: arsa inşaatında işçilik ve malzeme (şimdilik ücret + süre)
+- [x] §17 → §18: arsa inşaatında işçilik ve malzeme (müteahhit sözleşmesi; sahibin tek başına inşası kapandı)
+- [x] §18: 15 aşama, 12 malzeme, 7 iş makinesi; sözleşme ve emanet; takvim; malzeme siparişi; makine alımı ve operatörlü kiralama; arsada süreli işçilik ve vergili ücret; denetim ve teslim; dairelere bölme
+- [x] §18: belediye inşaat ihalesi (arsa ayrılır, kazanana proje açılır, başarısızlıkta arsa geri döner)
+- [x] §18: arsalar yalnızca kent dışındaki 6 gelişim alanında (15'er parsel, 034 göçü); aşamaya göre değişen modüler 3B şantiye ve bitmiş bina; arsa üstünde dünya düğmesi
+- [ ] §18: arsadaki binaya çarpışma kutusu (şimdilik içinden yürünür)
+- [ ] §18: gelişim alanlarının ve şantiyelerin harita panelinde işaretlenmesi
+- [x] Fareyle gezinme: sol tuş sürükleme kamerayı kaydırır, sağ tuş döndürür; tıklama yürütür
+- [ ] §18: şantiyede NPC işçi ve hareketli makine; işçilikte deneyim ve beceri kazancı
+- [ ] §18: inşaat takviminin oyuncu tarafından aşama aşama düzenlenmesi (şimdilik tek tuşla öneri takvim)
+- [ ] §18: süresi geçen sözleşmeli inşaatta ceza ve iptal kuralı (şimdilik yalnız ihale süresi var)
 - [ ] §16 → bireysel araç satışı: taşıt kredisini araç alımına bağla
 - [x] Şirket vardiyalarına bağlı kariyer XP’si ve otomatik kıdem terfisi
 - [ ] Şirket şubeleri, şirketi kapatma ve satma
