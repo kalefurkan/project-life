@@ -1,0 +1,141 @@
+import {randomUUID} from 'node:crypto';
+import {expect,test} from 'vitest';
+import {furniture,gameDayMs,propertyRules,propertyStock,propertyTypes,propertyValue} from '../packages/game-config/src/index';
+import type {PropertyState} from '../packages/shared/src/index';
+import {propertySweep} from '../apps/game-server/src/property';
+import {createServer} from '../apps/game-server/src/server';
+import {credit,testDb} from './support';
+
+type Pool=Parameters<typeof propertySweep>[0];
+const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
+const run=databaseUrl?test:test.skip;
+const write={'x-life-request':'1'};
+const pool=()=>testDb() as unknown as Pool;
+
+async function person(server:ReturnType<typeof createServer>,name:string,bankMinor=0) {
+  const registered=await server.inject({method:'POST',url:'/api/register',headers:write,payload:{email:`${randomUUID()}@example.test`,password:'Property-test-passphrase-5'}});
+  const headers={...write,cookie:String(registered.headers['set-cookie']).split(';')[0]};
+  const created=await server.inject({method:'POST',url:'/api/character',headers,payload:{name,outfit:'sage'}});
+  await server.inject({method:'GET',url:'/api/life',headers});
+  const id=created.json().character.id as string;
+  if(bankMinor) {
+    await credit(headers,bankMinor);
+    for(let left=bankMinor;left>0;left-=1_000_000)
+      await server.inject({method:'POST',url:'/api/life/action',headers,payload:{requestId:randomUUID(),kind:'deposit',amountMinor:Math.min(left,1_000_000)}});
+  }
+  const act=async(body:Record<string,unknown>)=>{const r=await server.inject({method:'POST',url:'/api/property/action',headers,payload:body});return {status:r.statusCode,body:r.json()};};
+  const look=async(hood:string)=>(await server.inject({method:'GET',url:'/api/property?hood='+hood,headers})).json() as PropertyState;
+  const bank=async()=>Number((await testDb().query('SELECT bank_balance_minor AS b FROM life_state WHERE character_id=$1',[id])).rows[0].b);
+  return {id,act,look,bank};
+}
+/** Each test works in its own neighbourhood's stock so that runs do not meet. */
+async function freeHood(type:string) {
+  const hoods=['n_karacam','n_maden','n_baraj','n_goknar','n_baglar','n_harman','n_bilgi','n_yesilvadi','n_demirkoy','n_hangar','n_gokkapi','n_devre','n_cumhuriyet','n_kuleler','n_altinkopru','n_zafer','n_tashan','n_sifa','n_yildiz','n_isiklar','n_nobettepe','n_perde','n_marti','n_kumsal','n_yelken','n_liman','n_pruva','n_burun'];
+  for(const hood of hoods.sort(()=>Math.random()-.5)) {
+    const stock=propertyStock(hood).filter(item=>item.type===type);
+    for(const item of stock) {
+      const {rows}=await testDb().query('SELECT 1 FROM properties WHERE id=$1 AND owner_id IS NOT NULL',[item.id]);
+      if(!rows.length) return item.id;
+    }
+  }
+  throw new Error('no free property left in the test database');
+}
+
+run('every neighbourhood has the same stock with all property data',async()=>{
+  const server=createServer(false,databaseUrl);
+  try {
+    const ada=await person(server,'Ada Tapu');
+    const a=await ada.look('n_kuleler'), b=await ada.look('n_marti');
+    expect(a.hood.length).toBe(Object.keys(propertyTypes).length+propertyRules.landPerHood-1);
+    expect(a.hood.map(item=>item.type)).toEqual(b.hood.map(item=>item.type));
+    expect(a.hood[0]).toMatchObject({floors:expect.any(Number),area:expect.any(Number),valueMinor:expect.any(Number),baseRentMinor:expect.any(Number),
+      upkeepMinor:expect.any(Number),taxMinor:expect.any(Number),development:0,use:expect.any(String),lot:expect.any(String),furniture:{}});
+    expect((await ada.act({kind:'buy',id:'nowhere:villa:1'})).body.code).toBe('PROPERTY_UNKNOWN');
+  } finally {await server.close();}
+},60000);
+
+run('one property cannot be sold to two players at once',async()=>{
+  const server=createServer(false,databaseUrl);
+  try {
+    const id=await freeHood('apartment');
+    const ada=await person(server,'Ada Yarış',500_000), can=await person(server,'Can Yarış',500_000);
+    const [x,y]=await Promise.all([ada.act({kind:'buy',id}),can.act({kind:'buy',id})]);
+    expect([x.status,y.status].sort()).toEqual([200,409]);
+    expect([x.body.code,y.body.code]).toContain('PROPERTY_NOT_FOR_SALE');
+    const {rows}=await testDb().query('SELECT owner_id FROM properties WHERE id=$1',[id]);
+    expect(rows).toHaveLength(1);
+    const price=propertyValue('apartment',0);
+    expect((await ada.bank())+(await can.bank())).toBe(1_000_000-price);
+  } finally {await server.close();}
+},60000);
+
+run('owners sell to players, rent out, develop, change use and furnish; tenants pay daily rent',async()=>{
+  const server=createServer(false,databaseUrl);
+  try {
+    const id=await freeHood('shop');
+    const ada=await person(server,'Ada Mülk',600_000), can=await person(server,'Can Kiracı',50_000), ece=await person(server,'Ece Alıcı',400_000);
+    expect((await ada.act({kind:'buy',id})).status).toBe(200);
+    expect((await ada.act({kind:'buy',id})).body.code).toBe('PROPERTY_OWN');
+    expect((await can.act({kind:'buy',id})).body.code).toBe('PROPERTY_NOT_FOR_SALE');
+    expect((await ada.act({kind:'rent_out',id,rentMinor:propertyTypes.shop.rentMinor*10})).body.code).toBe('RENT_TOO_HIGH');
+    expect((await ada.act({kind:'rent_out',id,rentMinor:2_000})).status).toBe(200);
+    expect((await can.act({kind:'rent',id})).status).toBe(200);
+    expect(await can.bank()).toBe(48_000);
+    expect((await ece.act({kind:'rent',id})).body.code).toBe('PROPERTY_RENTED');
+    // The tenant furnishes inside; the wrong room is refused.
+    expect((await can.act({kind:'furnish',id,item:'bed'})).body.code).toBe('FURNITURE_SLOT');
+    expect((await can.act({kind:'furnish',id,item:'counter'})).status).toBe(200);
+    // Two days on: two days' rent, and the owner paid upkeep and tax.
+    const before=await ada.bank();
+    await propertySweep(pool(),Date.now()+2*gameDayMs,[id]);
+    expect(await can.bank()).toBe(48_000-2*2_000-furniture.counter.priceMinor);
+    const cost=propertyTypes.shop.upkeepMinor+Math.floor(propertyValue('shop',0)*propertyRules.taxRate);
+    expect(await ada.bank()).toBe(before+4_000-2*cost);
+    expect((await ada.act({kind:'change_use',id,use:'restaurant'})).body.code).toBe('PROPERTY_RENTED');
+    expect((await can.act({kind:'end_lease',id})).status).toBe(200);
+    expect((await ada.act({kind:'change_use',id,use:'farm'})).body.code).toBe('PROPERTY_USE');
+    expect((await ada.act({kind:'change_use',id,use:'restaurant'})).status).toBe(200);
+    expect((await ada.act({kind:'develop',id})).status).toBe(200);
+    const mine=(await ada.look(id.split(':')[0])).owned.find(item=>item.id===id)!;
+    expect(mine).toMatchObject({development:1,use:'restaurant',valueMinor:propertyValue('shop',1),furniture:{front:'counter'}});
+    // A sale between players moves the deed and the money once.
+    expect((await ada.act({kind:'list_sale',id,priceMinor:250_000})).status).toBe(200);
+    const adaBefore=await ada.bank();
+    expect((await ece.act({kind:'buy',id})).status).toBe(200);
+    expect(await ada.bank()).toBe(adaBefore+250_000);
+    expect(await ece.bank()).toBe(150_000);
+    expect((await ece.look(id.split(':')[0])).owned.map(item=>item.id)).toContain(id);
+    // Back to the city at the buy-back price.
+    expect((await ece.act({kind:'sell_city',id})).status).toBe(200);
+    expect(await ece.bank()).toBe(150_000+Math.round(propertyValue('shop',1)*propertyRules.cityBuyBack));
+  } finally {await server.close();}
+},60000);
+
+run('land can be built on, and a mortgage pays for a home',async()=>{
+  const server=createServer(false,databaseUrl);
+  try {
+    const land=await freeHood('land');
+    const ada=await person(server,'Ada İnşa',400_000);
+    expect((await ada.act({kind:'buy',id:land})).status).toBe(200);
+    expect((await ada.act({kind:'build',id:land,type:'land'})).body.code).toBe('BUILD_TYPE');
+    expect((await ada.act({kind:'build',id:land,type:'house'})).status).toBe(200);
+    expect((await ada.act({kind:'build',id:land,type:'shop'})).body.code).toBe('PROPERTY_BUILDING');
+    await propertySweep(pool(),Date.now()+propertyTypes.house.build!.days*gameDayMs,[land]);
+    const built=(await ada.look(land.split(':')[0])).owned.find(item=>item.id===land)!;
+    expect(built).toMatchObject({type:'house',building:null,use:'home'});
+
+    const home=await freeHood('apartment');
+    const can=await person(server,'Can Konut',60_000);
+    const price=propertyValue('apartment',0);
+    // No income yet: the bank gives no mortgage. With a wage, the loan covers what the down payment leaves.
+    expect((await can.act({kind:'buy',id:home,mortgageDays:10,downMinor:1_000})).body.code).toBe('MORTGAGE_DOWN');
+    expect((await can.act({kind:'buy',id:home,mortgageDays:10,downMinor:30_000})).body.code).toBe('LOAN_LIMIT');
+    await testDb().query('UPDATE life_state SET balance_minor=balance_minor+20000 WHERE character_id=$1',[can.id]);
+    await testDb().query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) VALUES ($1,'treasury',20000,'profession_work')",['wallet:'+can.id]);
+    expect((await can.act({kind:'buy',id:home,mortgageDays:10,downMinor:30_000})).status).toBe(200);
+    expect(await can.bank()).toBe(60_000-30_000);
+    const {rows:[loan]}=await testDb().query("SELECT principal_minor::int AS p,property_id FROM bank_loans WHERE character_id=$1 AND kind='mortgage'",[can.id]);
+    expect(loan).toEqual({p:price-30_000,property_id:home});
+    expect((await can.act({kind:'list_sale',id:home,priceMinor:200_000})).body.code).toBe('PROPERTY_MORTGAGED');
+  } finally {await server.close();}
+},60000);

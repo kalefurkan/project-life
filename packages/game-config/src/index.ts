@@ -412,7 +412,7 @@ export const financeRules={
   loans:{
     personal:{name:'İhtiyaç kredisi',rate:.08,days:[3,5,10],minMinor:10_000,incomeFactor:2,open:true,closedNote:''},
     vehicle:{name:'Taşıt kredisi',rate:.06,days:[5,10,20],minMinor:50_000,incomeFactor:4,open:false,closedNote:'Bireysel araç satışı açılınca kullanılabilir.'},
-    mortgage:{name:'Konut kredisi',rate:.05,days:[10,20,30],minMinor:100_000,incomeFactor:8,open:false,closedNote:'Gayrimenkul sistemi (§17) açılınca kullanılabilir.'},
+    mortgage:{name:'Konut kredisi',rate:.05,days:[10,20,30],minMinor:50_000,incomeFactor:8,open:true,closedNote:''},
     commercial:{name:'Ticari kredi',rate:.10,days:[5,10,14],minMinor:20_000,incomeFactor:2,open:true,closedNote:''},
   },
 } as const;
@@ -426,3 +426,52 @@ export const creditScore=(onTime:number,missed:number)=>{
 };
 /** A player's bank account number, read from the character id. */
 export const playerAccountNo=(character:string)=>'PL'+character.replace(/-/g,'').slice(0,16).toUpperCase().replace(/(.{4})/g,' $1');
+
+/**
+ * §17 real estate. Every neighbourhood has the same stock: one of each building and two plots of land, so no
+ * neighbourhood is worth more than another. Amounts are game money; `rentMinor`, `upkeepMinor` are per game day.
+ */
+type PropertyRule={name:string;floors:number;area:number;valueMinor:number;rentMinor:number;upkeepMinor:number;
+  uses:string[];interior:'home'|'work'|'none';build?:{costMinor:number;days:number}};
+export const propertyTypes:Record<string,PropertyRule>={
+  apartment:{name:'Daire',floors:1,area:90,valueMinor:120_000,rentMinor:900,upkeepMinor:150,uses:['home','office'],interior:'home',build:{costMinor:90_000,days:2}},
+  house:{name:'Müstakil ev',floors:2,area:140,valueMinor:200_000,rentMinor:1_400,upkeepMinor:250,uses:['home','office'],interior:'home',build:{costMinor:150_000,days:3}},
+  villa:{name:'Villa',floors:3,area:260,valueMinor:420_000,rentMinor:2_800,upkeepMinor:500,uses:['home','hotel'],interior:'home',build:{costMinor:320_000,days:4}},
+  residence:{name:'Rezidans',floors:12,area:180,valueMinor:350_000,rentMinor:2_300,upkeepMinor:420,uses:['home','office'],interior:'home',build:{costMinor:270_000,days:4}},
+  office:{name:'Ofis',floors:4,area:200,valueMinor:260_000,rentMinor:1_900,upkeepMinor:320,uses:['office','shop'],interior:'work',build:{costMinor:200_000,days:3}},
+  shop:{name:'Dükkân',floors:1,area:70,valueMinor:140_000,rentMinor:1_100,upkeepMinor:180,uses:['shop','restaurant','office'],interior:'work',build:{costMinor:100_000,days:2}},
+  market:{name:'Market',floors:1,area:300,valueMinor:280_000,rentMinor:2_000,upkeepMinor:380,uses:['shop','storage'],interior:'work',build:{costMinor:210_000,days:3}},
+  restaurant:{name:'Restoran',floors:2,area:220,valueMinor:300_000,rentMinor:2_100,upkeepMinor:400,uses:['restaurant','shop'],interior:'work',build:{costMinor:230_000,days:3}},
+  depot:{name:'Depo',floors:1,area:600,valueMinor:220_000,rentMinor:1_500,upkeepMinor:260,uses:['storage','production'],interior:'work',build:{costMinor:160_000,days:2}},
+  factory:{name:'Fabrika',floors:2,area:1_500,valueMinor:600_000,rentMinor:4_000,upkeepMinor:800,uses:['production','storage'],interior:'work',build:{costMinor:480_000,days:5}},
+  land:{name:'Arsa',floors:0,area:800,valueMinor:80_000,rentMinor:300,upkeepMinor:40,uses:['empty','farm'],interior:'none'},
+  hotel:{name:'Otel',floors:8,area:2_000,valueMinor:900_000,rentMinor:6_000,upkeepMinor:1_200,uses:['hotel'],interior:'work',build:{costMinor:720_000,days:6}},
+  business_center:{name:'İş merkezi',floors:15,area:3_000,valueMinor:1_100_000,rentMinor:7_500,upkeepMinor:1_500,uses:['office','shop'],interior:'work',build:{costMinor:880_000,days:6}},
+  farmland:{name:'Tarım arazisi',floors:0,area:5_000,valueMinor:150_000,rentMinor:900,upkeepMinor:80,uses:['farm'],interior:'none'},
+};
+export type PropertyType=keyof typeof propertyTypes;
+export const propertyUses:Record<string,string>={home:'Konut',office:'Ofis',shop:'Mağaza',restaurant:'Restoran',storage:'Depolama',production:'Üretim',hotel:'Konaklama',farm:'Tarım',empty:'Boş arsa'};
+export const propertyRules={
+  /** Tax on the value, per game day. */
+  taxRate:.001, cityBuyBack:.8, maxDevelopment:3, developCost:.25, developGain:.2, maxRentFactor:3,
+  useChangeFeeMinor:5_000, mortgageDown:.2, landPerHood:2,
+};
+/** Furniture goes into fixed slots of a room plan; nothing is placed freely yet. */
+export const interiorSlots:Record<'home'|'work',{id:string;name:string}[]>={
+  home:[{id:'living',name:'Salon'},{id:'bedroom',name:'Yatak odası'},{id:'kitchen',name:'Mutfak'},{id:'bath',name:'Banyo'}],
+  work:[{id:'front',name:'Karşılama'},{id:'desk',name:'Çalışma alanı'},{id:'store',name:'Depo köşesi'},{id:'rest',name:'Dinlenme alanı'}],
+};
+export const furniture:Record<string,{name:string;slot:string;priceMinor:number}>={
+  sofa:{name:'Kanepe takımı',slot:'living',priceMinor:6_000},tv_unit:{name:'TV ünitesi',slot:'living',priceMinor:4_000},
+  bed:{name:'Çift kişilik yatak',slot:'bedroom',priceMinor:7_000},wardrobe:{name:'Gardırop',slot:'bedroom',priceMinor:5_000},
+  kitchen_set:{name:'Mutfak dolabı',slot:'kitchen',priceMinor:8_000},dining:{name:'Yemek masası',slot:'kitchen',priceMinor:4_500},
+  shower:{name:'Duş kabini',slot:'bath',priceMinor:3_500},vanity:{name:'Lavabo dolabı',slot:'bath',priceMinor:2_500},
+  counter:{name:'Karşılama bankosu',slot:'front',priceMinor:5_000},showcase:{name:'Vitrin',slot:'front',priceMinor:6_000},
+  desks:{name:'Çalışma masaları',slot:'desk',priceMinor:7_000},machines:{name:'Makine tezgâhı',slot:'desk',priceMinor:12_000},
+  shelves:{name:'Depo rafları',slot:'store',priceMinor:4_000},cold_room:{name:'Soğuk oda',slot:'store',priceMinor:9_000},
+  lounge:{name:'Dinlenme koltukları',slot:'rest',priceMinor:3_500},kitchenette:{name:'Çay ocağı',slot:'rest',priceMinor:3_000},
+};
+/** The fixed stock of one neighbourhood: one of every building and some land. Ids are `<hood>:<type>:<n>`. */
+export const propertyStock=(hood:string)=>Object.keys(propertyTypes).flatMap(type=>
+  Array.from({length:type==='land'?propertyRules.landPerHood:1},(_,index)=>({id:`${hood}:${type}:${index+1}`,hood,type,lot:`Ada ${Object.keys(propertyTypes).indexOf(type)+1}, parsel ${index+1}`})));
+export const propertyValue=(type:string,level:number)=>Math.round(propertyTypes[type].valueMinor*(1+propertyRules.developGain*level));

@@ -55,7 +55,12 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §15 → §36: premium satın alma ekranı ve mağaza doğrulaması
 - [ ] §15 → §17/§24: kira, mülk satışı, kamu harcamaları ekonomide
 - [x] §16: oyuncular arası transfer, maaş hesabı, vadeli mevduat, ihtiyaç ve ticari kredi, günlük taksit, kredi notu ve gelire dayalı limit, gecikmede maaştan kesinti
-- [ ] §16 → §17: konut kredisini mülk alımına bağla
+- [x] §16 → §17: konut kredisi mülk alımında kullanılır
+- [x] §17: mülk stoku (her mahallede aynı), alım-satım, kira, bakım/vergi, geliştirme, kullanım izni, arsaya inşa, yuvaya mobilya, eşzamanlı satış kilidi
+- [ ] §17: mülk iç mekânının 3B sahnede çizilmesi ve serbest mobilya yerleştirme
+- [ ] §17: mülklerin haritada ve dünyada işaretlenmesi (şimdilik ada/parsel adresi)
+- [ ] §17: şirket iş yerlerini (`company_sites.owned`) tapu kaydına bağla; şirketin oyuncu mülkünü kiralaması
+- [ ] §17 → §18: arsa inşaatında işçilik ve malzeme (şimdilik ücret + süre)
 - [ ] §16 → bireysel araç satışı: taşıt kredisini araç alımına bağla
 - [x] Şirket vardiyalarına bağlı kariyer XP’si ve otomatik kıdem terfisi
 - [ ] Şirket şubeleri, şirketi kapatma ve satma

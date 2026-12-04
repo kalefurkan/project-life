@@ -78,3 +78,7 @@ Defter nedenlerine `vat`, `income_tax`, `premium_purchase` eklendi. `premium_iss
 ## 031_banking
 
 Defter nedenlerine `bank_transfer`, `salary_account`, `term_deposit`, `term_deposit_return`, `deposit_interest`, `loan_disbursement`, `loan_repayment` eklendi. `life_state.salary_to_bank` açıkken ücretler cüzdandan bankaya aktarılır. `bank_term_deposits` vadeli hesapları tutar; ana para `term:<karakter>` hesabında bekler, vade dolunca faiziyle hazineden döner. `bank_loans` krediyi, günlük taksiti, ödeneni, gecikeni, zamanında ve geciken taksit sayısını tutar; karakter başına her türden bir açık kredi olabilir (`bank_loans_one_open`), ticari kredi bir şirkete bağlıdır.
+
+## 032_property
+
+Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `property_upkeep`, `property_tax`, `property_development`, `property_build`, `property_permit`, `furniture_purchase` eklendi. Mülk stoku config'dedir (`propertyStock`, kimlik `<mahalle>:<tür>:<n>`); `properties` satırı mülk ilk alındığında yazılır ve satır kilidiyle (`FOR UPDATE`) el değiştirir. Sütunlar: sahip, geliştirme seviyesi (0–3), kullanım amacı, satış ve kira ilanı, kiracı ve son ödenen kira günü, bakım/vergi işlenen gün ve borcu, sürmekte olan inşaat. `properties_one_tenancy` bir oyuncuya bir kira sözleşmesi verir. `property_furniture` her oda yuvasına bir mobilya tutar. `bank_loans.property_id` konut kredisini mülke bağlar.

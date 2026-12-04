@@ -86,8 +86,8 @@ test('register, choose a character, and return after logout',async({page},info)=
   await dialog.getByLabel('Mevduat tutarı (₺)').fill('20');
   await dialog.getByRole('button',{name:'Vadeli hesap aç'}).click();
   await expect(dialog.getByText('Vadeli hesap için tutar çok düşük.')).toBeVisible({timeout:10000});
-  await dialog.getByLabel('Kredi türü').selectOption('mortgage');
-  await expect(dialog.getByText('Gayrimenkul sistemi (§17) açılınca kullanılabilir.')).toBeVisible();
+  await dialog.getByLabel('Kredi türü').selectOption('vehicle');
+  await expect(dialog.getByText('Bireysel araç satışı açılınca kullanılabilir.')).toBeVisible();
   await dialog.getByRole('region',{name:'Krediler'}).scrollIntoViewIfNeeded();
   await page.screenshot({path:test.info().outputPath('finance.png')});
   await dialog.getByRole('button',{name:'Kapat'}).click();

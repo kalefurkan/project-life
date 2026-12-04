@@ -294,3 +294,21 @@ export type BankState = {
   loans:{id:string;kind:'personal'|'vehicle'|'mortgage'|'commercial';principalMinor:number;totalMinor:number;paidMinor:number;instalmentMinor:number;overdueMinor:number;onTime:number;missed:number}[];
   company:{name:string;accountNo:string;balanceMinor:number}|null;
 };
+
+/** §17 real estate. */
+export type PropertyCommand =
+  | {kind:'buy';id:string;mortgageDays?:number;downMinor?:number}
+  | {kind:'list_sale';id:string;priceMinor:number}
+  | {kind:'rent_out';id:string;rentMinor:number}
+  | {kind:'change_use';id:string;use:string}
+  | {kind:'build';id:string;type:string}
+  | {kind:'furnish';id:string;item:string}
+  | {kind:'cancel_sale'|'sell_city'|'stop_rent'|'rent'|'end_lease'|'develop';id:string};
+export type PropertyView = {
+  id:string;hood:string;lot:string;type:string;floors:number;area:number;valueMinor:number;baseRentMinor:number;upkeepMinor:number;taxMinor:number;
+  development:number;use:string;owner:string|null;mine:boolean;tenant:string|null;renting:boolean;
+  /** What buying costs now: the city price for an unowned property, the asking price of a player, or null if not for sale. */
+  saleMinor:number|null;cityOwned:boolean;rentMinor:number|null;arrearsMinor:number;
+  building:{type:string;daysLeft:number}|null;furniture:Record<string,string>;
+};
+export type PropertyState = {owned:PropertyView[];rented:PropertyView[];hood:PropertyView[]};

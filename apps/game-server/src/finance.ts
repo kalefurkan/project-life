@@ -11,7 +11,7 @@ import {transaction} from './transaction.ts';
  * Every amount is game money. A loan that is not paid is taken from later wages and lowers the credit score;
  * it never becomes a real debt, and nothing here converts game money to real money.
  */
-class Refused extends Error {
+export class Refused extends Error {
   code:string;
   constructor(code:string) {super(code);this.code=code;}
 }
@@ -147,36 +147,10 @@ async function act(client:PoolClient,id:string,body:BankCommand,now:number):Prom
     return null;
   }
   case 'take_loan': {
-    const kind=body.loan as LoanKind, rule=financeRules.loans[kind];
-    if(!rule.open) throw new Refused('LOAN_CLOSED');
-    if(!(rule.days as readonly number[]).includes(body.days)) throw new Refused('LOAN_TERM');
-    if(body.amountMinor<rule.minMinor) throw new Refused('LOAN_TOO_SMALL');
-    const state=await lockState(client,id);
-    const {rows:[taken]}=await client.query('SELECT 1 FROM bank_loans WHERE character_id=$1 AND kind=$2 AND closed_at IS NULL',[id,kind]);
-    if(taken) throw new Refused('LOAN_OPEN');
-    const past=await history(client,id), score=creditScore(past.onTime,past.missed);
-    if(score<financeRules.score.needed) throw new Refused('LOAN_SCORE');
-    const limit=(await limits(client,id,score))[kind];
-    if(body.amountMinor>limit) throw new Refused('LOAN_LIMIT');
-    const total=loanTotal(body.amountMinor,kind), instalment=instalmentOf(body.amountMinor,kind,body.days);
-    let company:string|null=null;
-    if(kind==='commercial') {
-      const own=await ownCompany(client,id);
-      if(!own) throw new Refused('COMPANY_MISSING');
-      const {rows:[locked]}=await client.query<{balance:number}>('SELECT balance_minor AS balance FROM companies WHERE id=$1 FOR UPDATE',[own.id]);
-      if(locked.balance+body.amountMinor>WALLET_LIMIT) throw new Refused('COMPANY_BALANCE_LIMIT');
-      await transfer(client,own.accountId,'treasury',body.amountMinor,'loan_disbursement');
-      await client.query('UPDATE companies SET balance_minor=balance_minor+$2 WHERE id=$1',[own.id,body.amountMinor]);
-      company=own.id;
-    } else {
-      if(state.balanceMinor+state.bankBalanceMinor+body.amountMinor>WALLET_LIMIT) throw new Refused('WALLET_LIMIT');
-      await openAccount(client,id);
-      await transfer(client,bankOf(id),'treasury',body.amountMinor,'loan_disbursement');
-      await moveBank(client,id,body.amountMinor);
-    }
-    await client.query(
-      `INSERT INTO bank_loans(character_id,company_id,kind,principal_minor,total_minor,instalment_minor,next_day) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-      [id,company,kind,body.amountMinor,total,instalment,day+1]);
+    const kind=body.loan as LoanKind;
+    // A mortgage is taken while buying a property, never as free cash.
+    if(kind==='mortgage') throw new Refused('LOAN_VIA_PROPERTY');
+    await grantLoan(client,id,kind,body.amountMinor,body.days,day);
     return null;
   }
   case 'repay': {
@@ -188,6 +162,42 @@ async function act(client:PoolClient,id:string,body:BankCommand,now:number):Prom
     return null;
   }
   }
+}
+
+/**
+ * Opens a loan after the rule, term, open-loan, score and limit checks, and pays it out: commercial loans to the
+ * company account, every other kind to the player's bank account. Returns the loan id. The caller is in a transaction.
+ */
+export async function grantLoan(client:PoolClient,id:string,kind:LoanKind,amount:number,days:number,day:number,property:string|null=null) {
+  const rule=financeRules.loans[kind];
+  if(!rule.open) throw new Refused('LOAN_CLOSED');
+  if(!(rule.days as readonly number[]).includes(days)) throw new Refused('LOAN_TERM');
+  if(amount<rule.minMinor) throw new Refused('LOAN_TOO_SMALL');
+  const state=await lockState(client,id);
+  const {rows:[taken]}=await client.query('SELECT 1 FROM bank_loans WHERE character_id=$1 AND kind=$2 AND closed_at IS NULL',[id,kind]);
+  if(taken) throw new Refused('LOAN_OPEN');
+  const past=await history(client,id), score=creditScore(past.onTime,past.missed);
+  if(score<financeRules.score.needed) throw new Refused('LOAN_SCORE');
+  if(amount>(await limits(client,id,score))[kind]) throw new Refused('LOAN_LIMIT');
+  let company:string|null=null;
+  if(kind==='commercial') {
+    const own=await ownCompany(client,id);
+    if(!own) throw new Refused('COMPANY_MISSING');
+    const {rows:[locked]}=await client.query<{balance:number}>('SELECT balance_minor AS balance FROM companies WHERE id=$1 FOR UPDATE',[own.id]);
+    if(locked.balance+amount>WALLET_LIMIT) throw new Refused('COMPANY_BALANCE_LIMIT');
+    await transfer(client,own.accountId,'treasury',amount,'loan_disbursement');
+    await client.query('UPDATE companies SET balance_minor=balance_minor+$2 WHERE id=$1',[own.id,amount]);
+    company=own.id;
+  } else {
+    if(state.balanceMinor+state.bankBalanceMinor+amount>WALLET_LIMIT) throw new Refused('WALLET_LIMIT');
+    await openAccount(client,id);
+    await transfer(client,bankOf(id),'treasury',amount,'loan_disbursement');
+    await moveBank(client,id,amount);
+  }
+  const {rows:[row]}=await client.query<{id:string}>(
+    `INSERT INTO bank_loans(character_id,company_id,kind,principal_minor,total_minor,instalment_minor,next_day,property_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+    [id,company,kind,amount,loanTotal(amount,kind),instalmentOf(amount,kind,days),day+1,property]);
+  return row.id;
 }
 
 type Loan={id:string;character:string;company:string|null;kind:LoanKind;total:number;paid:number;instalment:number;overdue:number;nextDay:number};

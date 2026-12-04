@@ -1,0 +1,108 @@
+import {useEffect,useState} from 'react';
+import {financeRules,furniture,interiorSlots,propertyRules,propertyTypes,propertyUses} from '@life/game-config';
+import type {PropertyCommand,PropertyState,PropertyView} from '@life/shared';
+import {specOf} from '@life/world-system';
+import {AccountError,request,submitAccount} from './account';
+import {parseMoney} from './business';
+import {formatBalance} from './life';
+
+const lira=(minor:number)=>`₺ ${formatBalance(minor)}`;
+const typeName=(type:string)=>propertyTypes[type]?.name??type;
+const hoodName=(hood:string)=>specOf[hood as keyof typeof specOf]?.name??hood;
+
+/** §17: the land registry on the phone. Every payment comes from the bank account. */
+export function PropertyPanel({hood:start,onChange}:{hood:string;onChange:()=>void}) {
+  const [hood,setHood]=useState(start);
+  const [state,setState]=useState<PropertyState>();
+  const [open,setOpen]=useState<string>();
+  const [note,setNote]=useState(''), [busy,setBusy]=useState(false);
+  useEffect(()=>{
+    const abort=new AbortController();
+    request<PropertyState>('property?hood='+encodeURIComponent(hood),{signal:abort.signal}).then(value=>{if(!abort.signal.aborted) setState(value);}).catch(()=>undefined);
+    return ()=>abort.abort();
+  },[hood]);
+  if(!state) return <p className="account-description" role="status">Tapu kayıtları yükleniyor…</p>;
+  const send=(command:PropertyCommand,done:string)=>{
+    setBusy(true);setNote('');
+    submitAccount<PropertyState>('property/action',command).then(next=>{setState(next);setNote(done);onChange();})
+      .catch(error=>setNote(error instanceof AccountError?error.message:'İşlem yapılamadı.')).finally(()=>setBusy(false));
+  };
+  const all=[...state.owned,...state.rented,...state.hood];
+  const chosen=open?all.find(item=>item.id===open):undefined;
+  const row=(item:PropertyView)=><button type="button" key={item.id} className="property-row" aria-pressed={open===item.id} onClick={()=>setOpen(open===item.id?undefined:item.id)}>
+    <strong>{typeName(item.type)}{item.building&&' · inşaatta'}</strong>
+    <small>{hoodName(item.hood)} · {item.lot} · {item.mine?'Senin':item.renting?'Kiradasın':item.owner??'Belediye'}{item.saleMinor!==null&&!item.mine?` · ${lira(item.saleMinor)}`:''}{item.rentMinor&&!item.tenant&&!item.mine?` · kira ${lira(item.rentMinor)}/gün`:''}</small>
+  </button>;
+  return <div className="property">
+    {(state.owned.length>0||state.rented.length>0)&&<section className="shift-task" aria-label="Mülklerim">
+      <strong>Mülklerim</strong>{state.owned.map(row)}{state.rented.map(row)}
+    </section>}
+    <label>Mahalle<select value={hood} onChange={event=>{setHood(event.target.value);setOpen(undefined);}}>
+      {Object.keys(specOf).map(id=><option key={id} value={id}>{hoodName(id)}</option>)}
+    </select></label>
+    <section className="shift-task" aria-label="Satıştaki ve kiralık mülkler">
+      <strong>{hoodName(hood)} tapu listesi</strong>{state.hood.map(row)}
+    </section>
+    {chosen&&<Detail key={chosen.id} item={chosen} busy={busy} send={send}/>}
+    {note&&<p className="account-description" role="status">{note}</p>}
+  </div>;
+}
+
+function Detail({item,busy,send}:{item:PropertyView;busy:boolean;send:(command:PropertyCommand,done:string)=>void}) {
+  const rule=propertyTypes[item.type];
+  const [price,setPrice]=useState(''), [rent,setRent]=useState(''), [down,setDown]=useState(''), [days,setDays]=useState<number>(0);
+  const [use,setUse]=useState(item.use), [build,setBuild]=useState(''), [piece,setPiece]=useState('');
+  const id=item.id, slots=rule.interior==='none'?[]:interiorSlots[rule.interior];
+  const buildable=Object.entries(propertyTypes).filter(([,value])=>value.build);
+  return <section className="shift-task property-detail" aria-label="Mülk ayrıntısı">
+    <strong>{typeName(item.type)} · {hoodName(item.hood)}</strong>
+    <dl className="property-facts">
+      <div><dt>Mülk no</dt><dd>{item.id}</dd></div><div><dt>Konum</dt><dd>{item.lot}</dd></div>
+      <div><dt>Sahibi</dt><dd>{item.owner??'Belediye'}</dd></div><div><dt>Kat · alan</dt><dd>{item.floors} kat · {item.area} m²</dd></div>
+      <div><dt>Değer</dt><dd>{lira(item.valueMinor)}</dd></div><div><dt>Kira (taban)</dt><dd>{lira(item.baseRentMinor)}/gün</dd></div>
+      <div><dt>Bakım · vergi</dt><dd>{lira(item.upkeepMinor)} · {lira(item.taxMinor)}/gün</dd></div><div><dt>Geliştirme</dt><dd>{item.development}/{propertyRules.maxDevelopment}</dd></div>
+      <div><dt>Kullanım</dt><dd>{propertyUses[item.use]}</dd></div><div><dt>Kiracı</dt><dd>{item.tenant??'—'}</dd></div>
+    </dl>
+    {item.building&&<small>{typeName(item.building.type)} inşa ediliyor · {item.building.daysLeft} gün kaldı</small>}
+    {item.arrearsMinor>0&&<small>Ödenmemiş bakım ve vergi: {lira(item.arrearsMinor)}. Borç bitene kadar satış ve kiraya verme kapalı.</small>}
+    {slots.length>0&&<small>İç mekân: {slots.map(slot=>`${slot.name}: ${item.furniture[slot.id]?furniture[item.furniture[slot.id]].name:'boş'}`).join(' · ')}</small>}
+
+    {!item.mine&&item.saleMinor!==null&&<>
+      <label>Konut kredisi<select value={days} onChange={event=>setDays(Number(event.target.value))}>
+        <option value={0}>Kredisiz, banka bakiyesinden</option>
+        {financeRules.loans.mortgage.days.map(value=><option key={value} value={value}>{value} gün vadeli kredi</option>)}
+      </select></label>
+      {days>0&&<label>Peşinat (₺, en az %{propertyRules.mortgageDown*100})<input value={down} inputMode="decimal" onChange={event=>setDown(event.target.value)}/></label>}
+      <button type="button" className="account-primary" disabled={busy}
+        onClick={()=>send(days?{kind:'buy',id,mortgageDays:days,downMinor:Math.max(1,parseMoney(down))}:{kind:'buy',id},'Tapu senin adına geçti.')}>{lira(item.saleMinor)} öde ve satın al</button>
+    </>}
+    {!item.mine&&!item.renting&&item.rentMinor!==null&&!item.tenant&&<button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'rent',id},'Kira sözleşmesi başladı.')}>Günlük {lira(item.rentMinor)} kirala</button>}
+    {item.renting&&<button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'end_lease',id},'Kira sözleşmesi bitti.')}>Kirayı bitir</button>}
+
+    {(item.mine||item.renting)&&slots.length>0&&<>
+      <label>Mobilya<select value={piece} onChange={event=>setPiece(event.target.value)}><option value="">Seç</option>
+        {Object.entries(furniture).filter(([,value])=>slots.some(slot=>slot.id===value.slot)).map(([key,value])=><option key={key} value={key}>{value.name} · {slots.find(slot=>slot.id===value.slot)!.name} · {lira(value.priceMinor)}</option>)}
+      </select></label>
+      <button type="button" className="account-secondary" disabled={busy||!piece} onClick={()=>send({kind:'furnish',id,item:piece},'Mobilya yerleştirildi.')}>Satın al ve yerleştir</button>
+    </>}
+
+    {item.mine&&<>
+      {item.saleMinor===null
+        ?<><label>Satış fiyatı (₺)<input value={price} inputMode="decimal" onChange={event=>setPrice(event.target.value)}/></label>
+          <button type="button" className="account-secondary" disabled={busy||parseMoney(price)<1} onClick={()=>send({kind:'list_sale',id,priceMinor:parseMoney(price)},'Mülk satışa çıktı.')}>Satışa çıkar</button></>
+        :<button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'cancel_sale',id},'Satış ilanı kaldırıldı.')}>Satış ilanını kaldır ({lira(item.saleMinor)})</button>}
+      <button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'sell_city',id},'Mülk belediyeye satıldı.')}>Belediyeye sat ({lira(Math.round(item.valueMinor*propertyRules.cityBuyBack))})</button>
+      {item.rentMinor===null
+        ?<><label>Günlük kira (₺, en çok {lira(rule.rentMinor*propertyRules.maxRentFactor)})<input value={rent} inputMode="decimal" onChange={event=>setRent(event.target.value)}/></label>
+          <button type="button" className="account-secondary" disabled={busy||parseMoney(rent)<1} onClick={()=>send({kind:'rent_out',id,rentMinor:parseMoney(rent)},'Mülk kiraya verildi.')}>Kiraya ver</button></>
+        :!item.tenant&&<button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'stop_rent',id},'Kira ilanı kaldırıldı.')}>Kira ilanını kaldır</button>}
+      {rule.interior!=='none'&&<button type="button" className="account-secondary" disabled={busy||item.development>=propertyRules.maxDevelopment}
+        onClick={()=>send({kind:'develop',id},'Bina geliştirildi.')}>Binayı geliştir ({lira(Math.round(rule.valueMinor*propertyRules.developCost*(item.development+1)))})</button>}
+      {rule.uses.length>1&&<><label>Kullanım amacı<select value={use} onChange={event=>setUse(event.target.value)}>{rule.uses.map(value=><option key={value} value={value}>{propertyUses[value]}</option>)}</select></label>
+        <button type="button" className="account-secondary" disabled={busy||use===item.use} onClick={()=>send({kind:'change_use',id,use},'Kullanım izni alındı.')}>İzin al ve değiştir ({lira(propertyRules.useChangeFeeMinor)})</button></>}
+      {item.type==='land'&&!item.building&&<><label>Arsaya inşa et<select value={build} onChange={event=>setBuild(event.target.value)}><option value="">Seç</option>
+        {buildable.map(([key,value])=><option key={key} value={key}>{value.name} · {lira(value.build!.costMinor)} · {value.build!.days} gün</option>)}</select></label>
+        <button type="button" className="account-secondary" disabled={busy||!build} onClick={()=>send({kind:'build',id,type:build},'İnşaat başladı.')}>İnşaatı başlat</button></>}
+    </>}
+  </section>;
+}
