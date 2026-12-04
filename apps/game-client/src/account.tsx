@@ -147,6 +147,20 @@ const messages:Record<string,string>={
   NOT_RETIRED:'Emekli maaşı için önce emekli olmalısın.',
   STAFF_TOO_YOUNG:'Sorumlu en az 18, direktör en az 25 yaşında olmalı.',
   WALLET_LIMIT:'Cüzdan sınırına ulaştın.',
+  BANK_ACCOUNT_UNKNOWN:'Bu hesap numarası bulunamadı.',
+  BANK_SELF:'Kendi hesabına transfer yapamazsın.',
+  BANK_DAILY_LIMIT:'Bugünkü transfer sınırına ulaştın.',
+  BANK_RECIPIENT_LIMIT:'Alıcının hesabı bakiye sınırında.',
+  DEPOSIT_TOO_SMALL:'Vadeli hesap için tutar çok düşük.',
+  DEPOSIT_LIMIT:'Aynı anda en fazla 3 vadeli hesabın olabilir.',
+  LOAN_CLOSED:'Bu kredi türü henüz açılmadı.',
+  LOAN_TERM:'Bu vade bu kredi için sunulmuyor.',
+  LOAN_TOO_SMALL:'Kredi tutarı çok düşük.',
+  LOAN_OPEN:'Bu türde açık bir kredin zaten var.',
+  LOAN_SCORE:'Kredi notun yeni kredi için yeterli değil.',
+  LOAN_LIMIT:'Tutar kredi limitini aşıyor. Limit gelirine ve gecikmiş taksitlerine bağlı.',
+  LOAN_MISSING:'Kredi bulunamadı.',
+  COMPANY_MISSING:'Ticari kredi için açık bir şirketin olmalı.',
 };
 
 export class AccountError extends Error {

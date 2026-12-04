@@ -8,6 +8,7 @@ import {ageSql} from './age.ts';
 import {documentsOf} from './documents.ts';
 import {hoodsForWork,hoodsOf} from './hoods.ts';
 import {originOf} from './location.ts';
+import {afterWage} from './finance.ts';
 import {transfer} from './ledger.ts';
 import {makeMini,solves,type MiniTask} from './minis.ts';
 import {lockState} from './life.ts';
@@ -83,6 +84,7 @@ async function settle(client:PoolClient,character:string,open:Open,job:Job,state
   const tax=taxOf(pay+bonus,taxRules.income);
   if(paid&&tax) await transfer(client,'treasury','wallet:'+character,tax,'income_tax');
   if(paid) await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[character,pay+bonus-tax]);
+  if(paid) await afterWage(client,character,pay+bonus-tax);
   await client.query('UPDATE profession_duties SET cancelled_at=clock_timestamp() WHERE shift_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL',[open.id]);
   await client.query('UPDATE work_shifts SET ended_at=clock_timestamp(),end_reason=$2,worked_hours=$3,pay_minor=$4,bonus_minor=$5,transfer_id=$6 WHERE id=$1',[open.id,reason,worked,pay,bonus,paid]);
   await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[character]);

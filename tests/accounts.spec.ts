@@ -70,15 +70,27 @@ test('register, choose a character, and return after logout',async({page},info)=
   await dialog.getByRole('button',{name:'Kapat'}).click();
   await expect(page.getByRole('meter',{name:'Su',exact:true})).toHaveAttribute('value',/^(92|91)$/);
   await page.getByRole('button',{name:'Bankayı aç'}).click();
-  await dialog.getByLabel('Tutar (₺)').fill('50,50');
+  await dialog.getByLabel('Tutar (₺)',{exact:true}).fill('50,50');
   await dialog.getByRole('button',{name:'Para yatır'}).click();
   await expect(page.getByLabel('191,5 oyun parası')).toBeVisible({timeout:10000});
   await page.getByRole('button',{name:'Bankayı aç'}).click();
   await expect(dialog.getByText('₺ 50,5',{exact:true})).toBeVisible();
   await page.screenshot({path:test.info().outputPath('bank.png')});
-  await dialog.getByLabel('Tutar (₺)').fill('10,50');
+  await dialog.getByLabel('Tutar (₺)',{exact:true}).fill('10,50');
   await dialog.getByRole('button',{name:'Para çek'}).click();
   await expect(page.getByLabel('202 oyun parası')).toBeVisible({timeout:10000});
+  // §16: account number, credit score, term deposits and loans live on the same phone screen.
+  await page.getByRole('button',{name:'Bankayı aç'}).click();
+  await expect(dialog.getByText(/^PL( [0-9A-F]{4}){4}$/)).toBeVisible({timeout:10000});
+  await expect(dialog.getByRole('region',{name:'Krediler'})).toContainText('Kredi notu ödeme geçmişinden gelir');
+  await dialog.getByLabel('Mevduat tutarı (₺)').fill('20');
+  await dialog.getByRole('button',{name:'Vadeli hesap aç'}).click();
+  await expect(dialog.getByText('Vadeli hesap için tutar çok düşük.')).toBeVisible({timeout:10000});
+  await dialog.getByLabel('Kredi türü').selectOption('mortgage');
+  await expect(dialog.getByText('Gayrimenkul sistemi (§17) açılınca kullanılabilir.')).toBeVisible();
+  await dialog.getByRole('region',{name:'Krediler'}).scrollIntoViewIfNeeded();
+  await page.screenshot({path:test.info().outputPath('finance.png')});
+  await dialog.getByRole('button',{name:'Kapat'}).click();
 
   const shelves:Record<string,string>={Su:'İçecek rafı',Elma:'Meyve rafı',Sandviç:'Hazır gıda rafı'};
   const prices:Record<string,string>={Su:'₺ 8',Elma:'₺ 12',Sandviç:'₺ 22'};

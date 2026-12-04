@@ -275,3 +275,22 @@ export type HoodBranch='xp'|'wealth'|'education'|'career'|'quests';
 /** What one neighbourhood asks for and how much of it the character has. */
 export type HoodLock={hood:HoodZone;open:boolean;points:number;need:number;branch:HoodBranch;branchPoints:number;branchNeed:number;skill:string;specialist:boolean};
 export type HoodsState={home:HoodZone;open:HoodZone[];points:Record<HoodBranch,number>;locks:HoodLock[]};
+
+/** §16 banking. */
+export type BankCommand =
+  | {kind:'transfer';to:string;amountMinor:number}
+  | {kind:'salary_account';on:boolean}
+  | {kind:'open_deposit';term:'short'|'long';amountMinor:number}
+  | {kind:'take_loan';loan:'personal'|'vehicle'|'mortgage'|'commercial';amountMinor:number;days:number}
+  | {kind:'repay';id:string;amountMinor:number};
+export type BankState = {
+  accountNo:string;
+  salaryToBank:boolean;
+  score:number;
+  history:{onTime:number;missed:number};
+  limits:Record<'personal'|'vehicle'|'mortgage'|'commercial',number>;
+  sentTodayMinor:number;
+  deposits:{id:string;term:'short'|'long';amountMinor:number;interestMinor:number;daysLeft:number}[];
+  loans:{id:string;kind:'personal'|'vehicle'|'mortgage'|'commercial';principalMinor:number;totalMinor:number;paidMinor:number;instalmentMinor:number;overdueMinor:number;onTime:number;missed:number}[];
+  company:{name:string;accountNo:string;balanceMinor:number}|null;
+};

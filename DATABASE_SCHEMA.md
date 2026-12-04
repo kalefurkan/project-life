@@ -74,3 +74,7 @@ Defter neden listesine `vehicle_rental` eklendi. Araçların sokaktaki yeri yaln
 ## 030_economy
 
 Defter nedenlerine `vat`, `income_tax`, `premium_purchase` eklendi. `premium_issuer` sistem hesabı premium paranın kaynağıdır; oyuncunun premium bakiyesi `premium:<karakter>` hesabındadır ve oyun parasıyla karışmaz. `premium_purchases` doğrulanmış satın almaları tutar; `(provider, receipt)` tekildir, aynı makbuz bir kez yazılır.
+
+## 031_banking
+
+Defter nedenlerine `bank_transfer`, `salary_account`, `term_deposit`, `term_deposit_return`, `deposit_interest`, `loan_disbursement`, `loan_repayment` eklendi. `life_state.salary_to_bank` açıkken ücretler cüzdandan bankaya aktarılır. `bank_term_deposits` vadeli hesapları tutar; ana para `term:<karakter>` hesabında bekler, vade dolunca faiziyle hazineden döner. `bank_loans` krediyi, günlük taksiti, ödeneni, gecikeni, zamanında ve geciken taksit sayısını tutar; karakter başına her türden bir açık kredi olabilir (`bank_loans_one_open`), ticari kredi bir şirkete bağlıdır.

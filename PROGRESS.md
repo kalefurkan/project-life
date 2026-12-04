@@ -464,3 +464,14 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Migration `030_economy.sql`.
 - Bilinen sınırlar: kira ve mülk satışı §17, kamu harcamaları §24 ile gelecek. Oyuncuya gösterilen meslek maaşı tutarları brüttür; cüzdana net yatar.
 - Doğrulama: `tsc` temiz; Vitest 142/142 (yeni `economy.test.ts`: vergi defteri, panel erişimi ve göstergeleri, premium tekilliği; vergiyi hesaba katacak şekilde güncellenen üç şirket beklentisi); Playwright yönetim paneli + ekonomi paneli masaüstü ve mobilde geçti, ekranda görüldü. Tam Playwright paketi baştan koşulmadı.
+
+## §16 — Bankacılık ve finans (4 Aralık 2026)
+- Kullanıcı kararları: geciken taksit sonraki ücretten kesilir ve kredi notu düşer (teminata el koyma yok); mevduat ve kredi faizi hazineden ödenir ve hazineye gider.
+- Hesap numarası (`PL …`, karakter kimliğinden), oyuncular arası banka transferi (oyun günü başına ₺20.000 sınırı, kendine ve bilinmeyen hesaba gönderim reddedilir), maaş hesabı (şirket bordrosu ve meslek maaşı net tutarı bankaya yatar), şirket hesabı ve IBAN banka ekranında.
+- Vadeli mevduat: 3 gün %1, 7 gün %3; en az ₺100, aynı anda en çok 3. Vade dolunca arka plan geçişi ana parayı ve faizi bankaya yatırır.
+- Krediler: ihtiyaç (%8, 3/5/10 gün) ve ticari (%10, 5/10/14 gün, şirket hesabına). Taksit her oyun günü önce banka, sonra cüzdandan (ticari: şirket hesabından) alınır. Kredi notu 600'den başlar, zamanında taksit +10, geciken −40 (300–900); 500 altında veya gecikmiş taksit varken yeni kredi yok. Limit son 7 oyun günündeki ücret gelirine (ticari: şirket satış gelirine) ve nota bağlı. Gecikmiş tutar sonraki ücretten kesilir. Kalan borç erken ödenebilir.
+- Konut ve taşıt kredisi ekranda "kapalı" görünür, sebebi yazılıdır: mülk (§17) ve bireysel araç satışı henüz yok.
+- Gerçek para: oyun parası gerçek paraya çevrilmez, borç yalnız oyun içindeki ücretlerden alınır, kumar/bahis yok.
+- Ekonomi paneli para arzına vadeli hesaplardaki parayı (`term:%`) da sayar.
+- Migration `031_banking.sql`. Yeni `apps/game-server/src/finance.ts`, `apps/game-client/src/finance.tsx`.
+- Doğrulama: `tsc` temiz; Vitest 145/145 (yeni `finance.test.ts`: transfer ve maaş hesabı, mevduat faizi, kredi limiti/taksit/gecikme/kesinti/kapama); ekonomi testinin para arzı karşılaştırması paralel testlere dayanıklı hale getirildi; Playwright `accounts.spec.ts` masaüstü ve mobilde geçti (banka ekranı, hesap numarası, mevduat reddi, kapalı konut kredisi), ekran görüntüsü incelendi. Tam Playwright paketi koşulmadı. Ticari kredi yalnız sunucu yolu olarak yazıldı, ayrı testi yok.

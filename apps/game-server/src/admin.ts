@@ -29,7 +29,7 @@ export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:Fast
   });
 }
 
-const held=`(a.character_id IS NOT NULL OR a.id LIKE 'bank:%' OR EXISTS(SELECT 1 FROM companies c WHERE c.account_id=a.id))`;
+const held=`(a.character_id IS NOT NULL OR a.id LIKE 'bank:%' OR a.id LIKE 'term:%' OR EXISTS(SELECT 1 FROM companies c WHERE c.account_id=a.id))`;
 const system=`(NOT ${held} AND a.id NOT LIKE 'premium%')`;
 const brackets=[[0,10_000,'₺ 0–100'],[10_000,100_000,'₺ 100–1.000'],[100_000,1_000_000,'₺ 1.000–10.000'],[1_000_000,10_000_000,'₺ 10.000–100.000'],[10_000_000,Infinity,'₺ 100.000+']] as const;
 

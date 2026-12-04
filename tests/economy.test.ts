@@ -38,13 +38,17 @@ run('the economy report is for managers only and reads money, flows, taxes and w
     expect(Number(after.rows[0].v)-Number(before.rows[0].v)).toBe(taxOf(Number(sale.amount),taxRules.vat));
 
     await testDb().query('UPDATE users SET is_admin=true WHERE id=(SELECT user_id FROM characters WHERE id=$1)',[owner.id]);
+    // Money supply equals what characters, banks and companies hold in the ledger. Other test files move money at the
+    // same time, so the report must fall between a count taken just before and one taken just after it.
+    const heldNow=async()=>Number((await testDb().query(`SELECT coalesce(sum(e.delta_minor),0)::bigint AS v FROM ledger_entries e JOIN ledger_accounts a ON a.id=e.account_id
+      WHERE a.character_id IS NOT NULL OR a.id LIKE 'bank:%' OR a.id LIKE 'term:%' OR EXISTS(SELECT 1 FROM companies c WHERE c.account_id=a.id)`)).rows[0].v);
+    const low=await heldNow();
     const response=await server.inject({method:'GET',url:'/api/admin/economy',headers:owner.headers});
+    const high=await heldNow();
     expect(response.statusCode).toBe(200);
     const report=response.json() as EconomyReport;
-    // Money supply equals what characters, banks and companies hold in the ledger.
-    const {rows:[held]}=await testDb().query(`SELECT coalesce(sum(e.delta_minor),0)::bigint AS v FROM ledger_entries e JOIN ledger_accounts a ON a.id=e.account_id
-      WHERE a.character_id IS NOT NULL OR a.id LIKE 'bank:%' OR EXISTS(SELECT 1 FROM companies c WHERE c.account_id=a.id)`);
-    expect(report.supplyMinor).toBe(Number(held.v));
+    if(low===high) expect(report.supplyMinor).toBe(low);
+    else {expect(report.supplyMinor).toBeGreaterThanOrEqual(Math.min(low,high));expect(report.supplyMinor).toBeLessThanOrEqual(Math.max(low,high));}
     expect(report.day.netMinor).toBe(report.day.mintedMinor-report.day.spentMinor);
     expect(report.sinks.map(item=>item.reason)).toEqual(expect.arrayContaining(['vat','company_production']));
     expect(report.sources.map(item=>item.reason)).toEqual(expect.arrayContaining(['company_sale']));

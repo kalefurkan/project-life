@@ -5,6 +5,7 @@ import {taxOf,taxRules,departmentPowers,documentNames,listingRules,powersOf,skil
 import type {CompanyAction,CompanyApplicant,CompanyCareer,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
 import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
+import {afterWage} from './finance.ts';
 import {transfer} from './ledger.ts';
 import {businessOf,businessSweep,manage,marketOf,trade,tradeState} from './business.ts';
 import {lockState} from './life.ts';
@@ -133,6 +134,7 @@ export async function settlePayroll(client:PoolClient,company:Company) {
     const tax=taxOf(record.amount,taxRules.income);
     if(tax) await transfer(client,'treasury','wallet:'+record.characterId,tax,'income_tax');
     await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[record.characterId,record.amount-tax]);
+    await afterWage(client,record.characterId,record.amount-tax);
     await client.query("UPDATE payroll_records SET status='paid',transfer_id=$2,paid_at=clock_timestamp() WHERE id=$1",[record.id,transferId]);
     balance-=record.amount;paid+=record.amount;
   }

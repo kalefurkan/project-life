@@ -397,3 +397,32 @@ export const stepSeconds={eat:4,drink:3,buy:1.5,stock:2,price:1.5,greet:1.5,cut:
 export * from './shifts.ts';
 export * from './business.ts';
 export * from './vehicles.ts';
+
+/**
+ * §16 banking. Every amount is game money: nothing here converts to real money, and a loan can never leave a real debt.
+ * Interest is simple and fixed when the loan or deposit opens; it flows to and from the treasury.
+ * `days` are game days; a loan takes one instalment a day.
+ */
+export const financeRules={
+  transferDailyMinor:2_000_000,
+  deposit:{minMinor:10_000,maxOpen:3,terms:{short:{name:'3 günlük vadeli',days:3,rate:.01},long:{name:'7 günlük vadeli',days:7,rate:.03}}},
+  score:{start:600,min:300,max:900,onTime:10,missed:-40,needed:500},
+  /** Income counted for a loan limit: what came in during this many past game days. */
+  incomeDays:7,
+  loans:{
+    personal:{name:'İhtiyaç kredisi',rate:.08,days:[3,5,10],minMinor:10_000,incomeFactor:2,open:true,closedNote:''},
+    vehicle:{name:'Taşıt kredisi',rate:.06,days:[5,10,20],minMinor:50_000,incomeFactor:4,open:false,closedNote:'Bireysel araç satışı açılınca kullanılabilir.'},
+    mortgage:{name:'Konut kredisi',rate:.05,days:[10,20,30],minMinor:100_000,incomeFactor:8,open:false,closedNote:'Gayrimenkul sistemi (§17) açılınca kullanılabilir.'},
+    commercial:{name:'Ticari kredi',rate:.10,days:[5,10,14],minMinor:20_000,incomeFactor:2,open:true,closedNote:''},
+  },
+} as const;
+export type LoanKind=keyof typeof financeRules.loans;
+export type DepositTerm=keyof typeof financeRules.deposit.terms;
+export const loanTotal=(principal:number,kind:LoanKind)=>principal+Math.floor(principal*financeRules.loans[kind].rate);
+export const instalmentOf=(principal:number,kind:LoanKind,days:number)=>Math.ceil(loanTotal(principal,kind)/days);
+export const creditScore=(onTime:number,missed:number)=>{
+  const s=financeRules.score;
+  return Math.max(s.min,Math.min(s.max,s.start+onTime*s.onTime+missed*s.missed));
+};
+/** A player's bank account number, read from the character id. */
+export const playerAccountNo=(character:string)=>'PL'+character.replace(/-/g,'').slice(0,16).toUpperCase().replace(/(.{4})/g,' $1');

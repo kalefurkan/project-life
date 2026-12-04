@@ -145,6 +145,7 @@ dialog li{margin-block:7px;font-size:14px;line-height:1.5}
 .company-figures .warn{color:var(--danger)}
 .company-buttons,.bank-actions,.shop-jobs,.courier-buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bank-actions{margin-top:14px}
+.finance{display:grid;gap:12px;margin-top:16px}.finance .shift-task{display:grid;gap:8px}.finance-no{font-size:13px!important;word-break:break-all}.finance-loan{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .shift-task .company-buttons{margin-top:10px}
 .company-payroll{margin:0;padding-left:18px;color:var(--muted)}
 .market-heading{flex-wrap:wrap}

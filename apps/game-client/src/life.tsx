@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {FinancePanel} from './finance';
 import {bankRules,barberRules,constructionRules,courierRules,marketProducts,marketTasks,officeTasks,promotionRules,stepSeconds,taskSkill,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityCommand,LifeAction,LifeCommand,LifeState,Point} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
@@ -150,6 +151,7 @@ function BankForm({life,state,perform}:{life:LifeControls;state:LifeState;perfor
       <button className="account-primary" disabled={blocked||amount>state.balanceMinor} onClick={()=>move('deposit')}>Para yatır</button>
       <button className="account-secondary" disabled={blocked||amount>state.bankBalanceMinor} onClick={()=>move('withdraw')}>Para çek</button>
     </div>
+    <FinancePanel onChange={life.reload}/>
   </div>;
 }
 
