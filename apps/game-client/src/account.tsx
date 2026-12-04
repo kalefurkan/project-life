@@ -194,6 +194,7 @@ const messages:Record<string,string>={
   MACHINE_MISSING:'Bu aşama için gereken iş makinesi yok; satın al ya da operatörlü kirala.',
   MATERIAL_UNKNOWN:'Böyle bir malzeme yok.',
   MATERIALS_MISSING:'Şantiyede yeterli malzeme yok.',
+  PLAN_PAST:'Geçmiş aşamaların takvimi değiştirilemez.',
   SITE_WORK_MISSING:'Bu aşamanın şantiye işi bitmedi.',
   NO_SITE_WORK:'Şu an yapılacak bir şantiye işi yok.',
   STAGE_WORK_DONE:'Bu aşamanın işi bitti; yönetici sonraki aşamaya geçirmeli.',

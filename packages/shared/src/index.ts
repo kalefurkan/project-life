@@ -325,6 +325,8 @@ export type ConstructionCommand =
 export type ConstructionProject = {
   id:string;propertyId:string;lot:string;hood:string;buildType:string;size:number;priceMinor:number;
   status:'offered'|'active'|'done'|'cancelled';stage:number;progress:number;needed:number;planDays:number[];
+  /** Days behind the contractor's own schedule; null without a schedule. */
+  lateDays:number|null;
   company:{id:string;name:string};client:string|null;cityTender:boolean;
   /** What the role of the asking player is: the plot owner, the contractor's manager, or one of its staff. */
   role:'client'|'manager'|'staff';

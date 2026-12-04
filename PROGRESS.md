@@ -494,4 +494,7 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - 15 aşamanın her biri modüler 3B parçalarla farklı görünür (çit, kulübe, hafriyat, temel, karkas, duvar, tesisat, çatı, cephe, iskele, kule vinç, bitmiş bina).
 - Fareyle gezinme: sol tuşla sürükleme kamerayı kaydırır, sağ tuşla sürükleme döndürür, sürüklemesiz tıklama yürütür; klavyeyle yürüyünce kamera karaktere döner.
 - Testler: contracting.test.ts, lots.test.ts, property.test.ts (eski koşulardan kalan geliştirilmiş mülk seçimi düzeltildi), contracting.spec.ts (masaüstü+mobil).
-- Bilinen sınırlar: arsadaki binaya çarpışma yok; gelişim alanları harita panelinde işaretli değil; NPC işçi yok; takvim tek düğmeli varsayılan plan; mahalle içindeki oyuncuya ait eski arsalar kayıtta gizlenir.
+- Açık işler kapatıldı (5 Aralık 2026): karkastan itibaren bina ve iskele karakteri durdurur; harita panelinde arsa/şantiye/bina renkli işaretlenir, kent planı 30 mahalle ile 6 gelişim alanını ayırır; aktif şantiyede iki baretli NPC işçi çalışır; takvim aşama aşama düzenlenir (geçmiş aşamalar değişmez, PLAN_PAST) ve panel takvimin kaç gün gerisinde olunduğunu gösterir.
+- Mahalle içindeki eski arsalar: yerel oyun veritabanında oyuncuya ait kayıt yok (yalnızca test veritabanında eski fikstür satırları); ek göç gerekmedi.
+- Testler: lots.test.ts çarpışma testi, contracting.test.ts takvim ve gecikme, contracting.spec.ts harita işareti ve takvim (masaüstü+mobil).
+- Bilinen sınırlar: çarpışma istemci fiziğindedir, sunucu konum doğrulaması arsa binalarını ayrıca bilmez; takvim gecikmesinin yaptırımı yok; sağ tuşla döndürme tarayıcı aracıyla denenemedi.

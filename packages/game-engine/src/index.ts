@@ -1,6 +1,6 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import {distance,edges,radius,solid,walkable} from '@life/world-system';
-import type {Point, Zone} from '@life/shared';
+import type {Point, Rect, Zone} from '@life/shared';
 
 export {distance,radius,walkable};
 export * from './drive.ts';
@@ -85,12 +85,13 @@ export function nearestFree(zone:Zone,p:Point):Point {
 
 let ready:Promise<void>|undefined;
 export function initPhysics() { return ready ??= RAPIER.init(); }
-export function createPhysics(zone:Zone,start:Point) {
+/** `extra` adds solids that come and go with the game state, such as buildings rising on a plot. */
+export function createPhysics(zone:Zone,start:Point,extra:Rect[]=[]) {
   const world=new RAPIER.World({x:0,y:0,z:0});
   const {x,z}=edges[zone];
   const walls=[{x:-x-.5,z:0,w:1,d:2*z+2},{x:x+.5,z:0,w:1,d:2*z+2},
     {x:0,z:-z-.5,w:2*x+2,d:1},{x:0,z:z+.5,w:2*x+2,d:1}];
-  for(const b of [...solid[zone],...walls]) {
+  for(const b of [...solid[zone],...walls,...extra]) {
     world.createCollider(RAPIER.ColliderDesc.cuboid(b.w/2,2,b.d/2).setTranslation(b.x,1,b.z));
   }
   const body=world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(start.x,1,start.z));

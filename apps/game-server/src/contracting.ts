@@ -19,9 +19,9 @@ import {transaction} from './transaction.ts';
  */
 type Db=Pick<PoolClient,'query'>;
 type Project={id:string;propertyId:string;companyId:string;companyName:string;clientId:string|null;tenderId:string|null;buildType:string;size:number;
-  price:number;status:ConstructionProject['status'];stage:number;progress:number;planDays:number[]};
+  price:number;status:ConstructionProject['status'];stage:number;progress:number;planDays:number[];startedDay:number|null};
 const selectProject=`SELECT p.id,p.property_id AS "propertyId",p.company_id AS "companyId",c.name AS "companyName",p.client_id AS "clientId",p.tender_id AS "tenderId",
-  p.build_type AS "buildType",p.size,p.price_minor::float8 AS price,p.status,p.stage,p.progress,p.plan_days AS "planDays"
+  p.build_type AS "buildType",p.size,p.price_minor::float8 AS price,p.status,p.stage,p.progress,p.plan_days AS "planDays",p.started_day::float8 AS "startedDay"
   FROM construction_projects p JOIN companies c ON c.id=p.company_id`;
 const uuid={type:'string',pattern:'^[0-9a-f-]{36}$'};
 const only=(kind:string|string[],extra:Record<string,unknown>={})=>({type:'object',additionalProperties:false,required:['kind',...Object.keys(extra)],
@@ -120,7 +120,8 @@ async function handOver(client:Db,project:Project,company:Company) {
   // A residence or apartment block is divided into flats, each a property of its own that the plot owner can sell.
   const units=buildRules.unitsOf(type,rule.floors), plot=plotOf(project.propertyId)!;
   for(let k=1;k<=units;k++) await client.query(
-    `INSERT INTO properties(id,hood,type,use,charged_day,owner_id,parent_id) VALUES ($1,$2,'apartment','home',$3,$4,$5) ON CONFLICT DO NOTHING`,
+    `INSERT INTO properties(id,hood,type,use,charged_day,owner_id,parent_id) VALUES ($1,$2,'apartment','home',$3,$4,$5)
+     ON CONFLICT (id) DO UPDATE SET type='apartment',use='home',owner_id=EXCLUDED.owner_id,parent_id=EXCLUDED.parent_id,tenant_id=NULL,sale_minor=NULL,rent_minor=NULL,development=0`,
     [`${plot.hood}:unit:${plot.n}-${k}`,plot.hood,gameDayIndex(Date.now()),project.clientId,project.propertyId]);
   await client.query("UPDATE construction_projects SET status='done',finished_at=clock_timestamp() WHERE id=$1",[project.id]);
 }
@@ -171,6 +172,8 @@ async function act(client:PoolClient,character:string,body:ConstructionCommand,n
     const project=await lockProject(client,body.projectId);
     await managed(client,character,project);
     if(project.status!=='active') throw new Refused('PROJECT_NOT_ACTIVE');
+    // Stages already behind keep the days they were given; only what is still ahead can be re-planned.
+    if(project.planDays.length&&body.days.slice(0,project.stage-1).some((days,index)=>days!==project.planDays[index])) throw new Refused('PLAN_PAST');
     await client.query('UPDATE construction_projects SET plan_days=$2 WHERE id=$1',[project.id,body.days]);
     return;
   }
@@ -269,6 +272,12 @@ async function act(client:PoolClient,character:string,body:ConstructionCommand,n
   }
 }
 
+/** Days the project runs behind its own schedule: the current stage was due once the planned days of it and the earlier ones passed. */
+function lateOf(project:Project,day:number) {
+  if(project.status!=='active'||!project.planDays.length||project.startedDay===null) return null;
+  const due=project.startedDay+project.planDays.slice(0,project.stage).reduce((sum,days)=>sum+days,0);
+  return Math.max(0,day-due);
+}
 export async function constructionState(client:Db,character:string,now=Date.now()):Promise<ConstructionState> {
   const {rows} = await client.query<Project>(`${selectProject}
     WHERE p.status IN ('offered','active') OR (p.status='done' AND p.finished_at>clock_timestamp()-interval '1 day')
@@ -288,7 +297,7 @@ export async function constructionState(client:Db,character:string,now=Date.now(
     const {rows:[client2]}=project.clientId?await client.query<{name:string}>('SELECT name FROM characters WHERE id=$1',[project.clientId]):{rows:[undefined]};
     const {rows:[hire]}=await client.query<{machine:string}>('SELECT machine FROM construction_hires WHERE project_id=$1 AND stage=$2',[project.id,project.stage]);
     projects.push({id:project.id,propertyId:project.propertyId,lot:plot?`Arsa ${plot.n}`:project.propertyId,hood:plot?.hood??'',buildType:project.buildType,size:project.size,
-      priceMinor:project.price,status:project.status,stage:project.stage,progress:project.progress,needed:neededOf(project),planDays:project.planDays,
+      priceMinor:project.price,status:project.status,stage:project.stage,progress:project.progress,needed:neededOf(project),planDays:project.planDays,lateDays:lateOf(project,gameDayIndex(now)),
       company:{id:project.companyId,name:project.companyName},client:client2?.name??null,cityTender:!project.clientId,role,
       stock:await stockOf(client,project.id),stageMaterials:stageMaterials(project.stage,project.size) as Record<string,number>,
       machineReady:await machineReady(client,project),hired:hire?.machine??null});
@@ -358,7 +367,9 @@ export async function buildTenderSweep(db:Pool,now=Date.now()) {
   // A failed or empty tender gives the plot back to the city.
   const {rows:ended}=await db.query<{id:string;propertyId:string}>(
     `SELECT t.id,t.property_id AS "propertyId" FROM tenders t JOIN properties pr ON pr.id=t.property_id
-     WHERE t.kind='build' AND t.status IN ('failed','void') AND pr.reserved`);
+     WHERE t.kind='build' AND t.status IN ('failed','void') AND pr.reserved
+       -- A later tender on the same plot keeps it held.
+       AND NOT EXISTS (SELECT 1 FROM tenders o WHERE o.property_id=t.property_id AND o.kind='build' AND o.status IN ('open','awarded'))`);
   for(const tender of ended) await transaction(db,async client=>{
     await client.query("UPDATE construction_projects SET status='cancelled' WHERE tender_id=$1 AND status IN ('offered','active')",[tender.id]);
     await client.query("UPDATE properties SET reserved=false,build_type=NULL WHERE id=$1 AND type='land'",[tender.propertyId]);

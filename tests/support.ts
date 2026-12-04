@@ -85,3 +85,22 @@ export async function unlock(headers:{cookie:string},...hoods:string[]) {
     `INSERT INTO character_hoods(character_id,hood,reason,points) SELECT c.id,unnest($2::text[]),'growth',0 FROM characters c JOIN sessions s ON s.user_id=c.user_id
      WHERE s.token_hash=$1 ON CONFLICT DO NOTHING`,[tokenHash(headers.cookie.split('=')[1]),hoods]);
 }
+
+/**
+ * Test fixture only: earlier runs leave the growth-area plots bought and built on. When few are left, every plot not held for
+ * a tender goes back to the city as empty land, with its projects cancelled and its flats released.
+ */
+export async function recyclePlots(least=20) {
+  const db=testDb();
+  const {rows:[{free}]}=await db.query("SELECT 90-count(*)::int AS free FROM properties WHERE hood LIKE 'g\\_%' AND parent_id IS NULL AND (owner_id IS NOT NULL OR reserved OR type<>'land')");
+  if(Number(free)>=least) return;
+  const {rows}=await db.query(`SELECT id FROM properties WHERE hood LIKE 'g\\_%' AND parent_id IS NULL AND (NOT reserved OR NOT EXISTS (SELECT 1 FROM tenders t WHERE t.property_id=properties.id AND t.kind='build' AND t.status IN ('open','awarded')))
+     AND (reserved OR owner_id IS NOT NULL OR type<>'land' OR build_type IS NOT NULL)
+     -- A test running now keeps its plot: only owners made more than 3 minutes ago lose theirs.
+     AND NOT EXISTS (SELECT 1 FROM characters c WHERE c.id=properties.owner_id AND c.created_at>now()-interval '3 minutes')`);
+  for(const {id} of rows) {
+    await db.query("UPDATE construction_projects SET status='cancelled' WHERE property_id=$1 AND status IN ('offered','active')",[id]);
+    await db.query('UPDATE properties SET owner_id=NULL,tenant_id=NULL,parent_id=NULL WHERE parent_id=$1',[id]);
+    await db.query("UPDATE properties SET owner_id=NULL,type='land',use='empty',development=0,build_type=NULL,reserved=false,sale_minor=NULL,rent_minor=NULL,tenant_id=NULL WHERE id=$1",[id]);
+  }
+}

@@ -23,3 +23,23 @@ test('building plots lie only in the growth areas outside the city, clear of eve
     expect(walkRoute('district',zone),zone).toBeTruthy();
   }
 });
+
+test('a building rising on a plot stops the character, an empty plot does not',async()=>{
+  const {initPhysics,createPhysics}=await import('../packages/game-engine/src/index');
+  const {plotSolids}=await import('../apps/game-client/src/art/city/plots');
+  const {buildStages}=await import('../packages/game-config/src/index');
+  await initPhysics();
+  const zone=growthIds[0], lot=lotsOf(zone)[0], start={x:lot.x,z:lot.z+lot.d/2+1.5};
+  const walk=(solids:ReturnType<typeof plotSolids>)=>{
+    const body=createPhysics(zone,start,solids);let at=start;
+    for(let i=0;i<Math.ceil((lot.d+2)/.1);i++) at=body.move({x:0,z:-.1});
+    body.dispose();return at;
+  };
+  const frame=buildStages.findIndex(stage=>stage.name==='Taşıyıcı sistem')+1;
+  expect(plotSolids([lot],[{id:lot.id,n:lot.n,stage:3,buildType:'office',status:'active'}])).toEqual([]);
+  const rising=plotSolids([lot],[{id:lot.id,n:lot.n,stage:frame,buildType:'office',status:'active'}]);
+  expect(rising).toHaveLength(1);
+  // Free walk crosses the plot; the frame keeps the character outside its footprint.
+  expect(walk([]).z).toBeLessThan(lot.z);
+  expect(walk(rising).z).toBeGreaterThan(rising[0].z+rising[0].d/2);
+});

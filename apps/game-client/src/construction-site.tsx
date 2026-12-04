@@ -108,12 +108,12 @@ function Project({project,busy,send,work,onWalk}:{project:ConstructionProject;bu
         {buildStages.map((item,index)=><li key={item.name} aria-current={index+1===project.stage?'step':undefined} data-done={index+1<project.stage||undefined}>
           {item.name}{project.planDays[index]?` · ${project.planDays[index]} gün`:''}</li>)}
       </ol>
+      {project.lateDays!==null&&<small>{project.lateDays>0?`Takvimin ${project.lateDays} gün gerisinde.`:'Takvime uygun ilerliyor.'}</small>}
       <small>Aşama {project.stage}/{buildStages.length}: {stage.name}{stage.kind==='work'?` · iş ${project.progress}/${project.needed}`:''}</small>
       {stageNeed.length>0&&<small>Bu aşamanın malzemesi: {stageNeed.map(([id,n])=>`${buildMaterials[id as BuildMaterial].name} ${project.stock[id]??0}/${n}`).join(' · ')}</small>}
       {stage.machines&&<small>Makine: {stage.machines.map(id=>buildMachines[id].name).join(' ya da ')} · {project.machineReady?'hazır':'yok'}{project.hired?` (kiralık ${buildMachines[project.hired as BuildMachine].name})`:''}</small>}
       {manager&&<>
-        {project.planDays.length===0&&<button type="button" className="account-secondary" disabled={busy}
-          onClick={()=>send({kind:'plan',projectId,days:buildStages.map(item=>item.kind==='work'?Math.max(1,(item.work??1)*project.size/2|0):1)},'İnşaat takvimi hazırlandı.')}>İnşaat takvimini hazırla</button>}
+        <Schedule project={project} busy={busy} save={days=>send({kind:'plan',projectId,days},project.planDays.length?'İnşaat takvimi güncellendi.':'İnşaat takvimi hazırlandı.')}/>
         {lack.length>0&&<>
           <small>Eksik malzeme: {lack.map(([id,n])=>`${buildMaterials[id as BuildMaterial].name} ${n}`).join(' · ')}</small>
           <button type="button" className="account-secondary" disabled={busy} onClick={()=>send(lack.map(([material,quantity])=>({kind:'order',projectId,material,quantity})),'Malzeme sipariş edildi ve şantiyeye geldi.')}>Eksikleri sipariş et ({lira(lack.reduce((sum,[id,n])=>sum+buildMaterials[id as BuildMaterial].unitMinor*n,0))})</button>
@@ -134,4 +134,21 @@ function Project({project,busy,send,work,onWalk}:{project:ConstructionProject;bu
       </>}
     </>}
   </section>;
+}
+
+/** The contractor's schedule: days for each stage. Stages already done keep their days; the rest can be changed at any time. */
+function Schedule({project,busy,save}:{project:ConstructionProject;busy:boolean;save:(days:number[])=>void}) {
+  const suggested=buildStages.map(item=>item.kind==='work'?Math.max(1,(item.work??1)*project.size/2|0):1);
+  const [days,setDays]=useState<number[]>(project.planDays.length?project.planDays:suggested);
+  const total=days.reduce((sum,value)=>sum+value,0);
+  return <details className="construction-schedule" open={project.planDays.length===0}>
+    <summary>{project.planDays.length?`İnşaat takvimi · ${project.planDays.reduce((sum,value)=>sum+value,0)} gün`:'İnşaat takvimi · henüz yok'}</summary>
+    <div className="schedule-grid" role="group" aria-label="Aşama günleri">
+      {buildStages.map((item,index)=><label key={item.name}>{item.name}
+        <input type="number" min={0} max={10} value={days[index]} disabled={busy||index<project.stage-1}
+          onChange={event=>{const next=[...days];next[index]=Math.max(0,Math.min(10,Math.round(Number(event.target.value)||0)));setDays(next);}}/></label>)}
+    </div>
+    <small>Toplam {total} gün</small>
+    <button type="button" className="account-secondary" disabled={busy} onClick={()=>save(days)}>{project.planDays.length?'Takvimi güncelle':'İnşaat takvimini hazırla'}</button>
+  </details>;
 }

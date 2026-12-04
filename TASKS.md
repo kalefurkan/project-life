@@ -64,8 +64,10 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §18: 15 aşama, 12 malzeme, 7 iş makinesi; sözleşme ve emanet; takvim; malzeme siparişi; makine alımı ve operatörlü kiralama; arsada süreli işçilik ve vergili ücret; denetim ve teslim; dairelere bölme
 - [x] §18: belediye inşaat ihalesi (arsa ayrılır, kazanana proje açılır, başarısızlıkta arsa geri döner)
 - [x] §18: arsalar yalnızca kent dışındaki 6 gelişim alanında (15'er parsel, 034 göçü); aşamaya göre değişen modüler 3B şantiye ve bitmiş bina; arsa üstünde dünya düğmesi
-- [ ] §18: arsadaki binaya çarpışma kutusu (şimdilik içinden yürünür)
-- [ ] §18: gelişim alanlarının ve şantiyelerin harita panelinde işaretlenmesi
+- [x] §18: arsadaki binaya çarpışma (karkastan itibaren iskeleyle, bitmiş binada taban alanı)
+- [x] §18: harita panelinde arsa, şantiye ve bina işaretleri; kent planında gelişim alanı ayrımı
+- [x] §18: aktif şantiyede iki baretli NPC işçi
+- [x] §18: düzenlenebilir inşaat takvimi (aşama başına gün, geçmiş aşamalar kilitli) ve takvim gecikmesi
 - [x] Fareyle gezinme: sol tuş sürükleme kamerayı kaydırır, sağ tuş döndürür; tıklama yürütür
 - [ ] §18: şantiyede NPC işçi ve hareketli makine; işçilikte deneyim ve beceri kazancı
 - [ ] §18: inşaat takviminin oyuncu tarafından aşama aşama düzenlenmesi (şimdilik tek tuşla öneri takvim)

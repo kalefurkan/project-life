@@ -5,7 +5,7 @@ import type {ConstructionState,PlotStage,Zone} from '../packages/shared/src/inde
 import {buildTenderSweep} from '../apps/game-server/src/contracting';
 import {createServer} from '../apps/game-server/src/server';
 import {lotsOf,growthIds} from '../packages/world-system/src/index';
-import {credit,place,testDb} from './support';
+import {credit,place,recyclePlots,testDb} from './support';
 
 type Pool=Parameters<typeof buildTenderSweep>[0];
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
@@ -41,7 +41,9 @@ async function contractor(owner:string,fundMinor:number) {
   return String(row.id);
 }
 async function freePlot() {
-  for(const hood of [...growthIds].sort(()=>Math.random()-.5)) for(const lot of lotsOf(hood as never)) {
+  await recyclePlots();
+  // Any free plot at random, so tests running side by side rarely pick the same one.
+  for(const {hood,lot} of growthIds.flatMap(hood=>lotsOf(hood as never).map(lot=>({hood,lot}))).sort(()=>Math.random()-.5)) {
     const {rows}=await testDb().query('SELECT 1 FROM properties WHERE id=$1 AND (owner_id IS NOT NULL OR reserved OR type<>$2)',[lot.id,'land']);
     if(!rows.length) return {...lot,hood:hood as Zone};
   }
@@ -69,6 +71,12 @@ run('a plot owner contracts a construction company, which builds all fifteen sta
     expect(await ada.bank()).toBe(before-price);
     // While it is being built the plot cannot be put on sale.
     expect((await ada.property({kind:'list_sale',id:plot.id,priceMinor:90_000})).body.code).toBe('PROPERTY_BUILDING');
+    // The contractor's schedule: no schedule yet means no lateness; a fresh schedule is on time.
+    expect((await can.look()).projects.find(item=>item.id===projectId)?.lateDays).toBeNull();
+    const days=buildStages.map(()=>2);
+    expect((await can.build({kind:'plan',projectId,days})).status).toBe(200);
+    expect((await can.look()).projects.find(item=>item.id===projectId)).toMatchObject({planDays:days,lateDays:0});
+    expect((await ada.build({kind:'plan',projectId,days})).body.code).toBe('PROJECT_FORBIDDEN');
 
     const size=buildRules.sizeOf(propertyTypes[type].valueMinor);
     for(let stage=2;stage<=buildStages.length;stage++) {

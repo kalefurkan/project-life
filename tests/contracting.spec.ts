@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 import {buildStages} from '../packages/game-config/src/index';
 import {growthIds,lotsOf} from '../packages/world-system/src/index';
-import {credit,place,testDb} from './support';
+import {credit,place,recyclePlots,testDb} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 const write={'X-Life-Request':'1'};
@@ -21,6 +21,7 @@ async function join(page:Page,name:string,bankMinor=0) {
 }
 /** Test fixture: a plot in the first growth area the city still owns. Earlier runs may have built on all; then the first is cleared. */
 async function growthPlot() {
+  await recyclePlots();
   const db=testDb();
   for(const lot of lotsOf(growthIds[0])) {
     const {rows}=await db.query("SELECT 1 FROM properties WHERE id=$1 AND (owner_id IS NOT NULL OR reserved OR type<>'land' OR build_type IS NOT NULL)",[lot.id]);
@@ -69,6 +70,7 @@ test('a plot owner and a contractor build on a plot in a growth area, stage by s
   const done=async(text:string)=>{await expect(dialog.getByRole('status').filter({hasText:text})).toBeVisible({timeout:10000});};
   await site.getByRole('button',{name:'Sözleşmeyi kabul et'}).click();await done('Sözleşme imzalandı');
   await site.getByRole('button',{name:'İnşaat takvimini hazırla'}).click();await done('takvimi hazırlandı');
+  await expect(site).toContainText('Takvime uygun ilerliyor.');
   for(let i=0;i<2;i++) {await site.getByRole('button',{name:/ücretini öde/}).click();await done('Sonraki aşamaya geçildi');}
   await dialog.getByLabel('Makine satın al').selectOption('forklift');
   await dialog.getByRole('button',{name:'Satın al',exact:true}).click();await done('Makine şirkete katıldı');
@@ -94,6 +96,12 @@ test('a plot owner and a contractor build on a plot in a growth area, stage by s
   await dialog.getByRole('button',{name:'Kapat'}).click();
   await builder.waitForTimeout(16000);
   await builder.screenshot({path:info.outputPath('stage-5-excavation.png')});
+  // The map shows the plot as a site, and two NPC workers stand at it.
+  await builder.getByRole('button',{name:'Haritayı aç'}).click();
+  await expect(builder.locator(`.large-map [data-plot="${lot.id}"]`)).toHaveAttribute('data-status','active');
+  await expect(builder.locator('.large-map')).toContainText('Şantiye '+lot.n);
+  await builder.waitForTimeout(600);await builder.screenshot({path:info.outputPath('map.png')});
+  await builder.getByRole('dialog').getByRole('button',{name:'Kapat'}).click();
 
   // Later stages are shown by the plot model as well; the test moves the project on to check how they look.
   for(const name of ['Taşıyıcı sistem','Duvarlar','Dış cephe']) {

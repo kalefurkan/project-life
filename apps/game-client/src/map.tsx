@@ -1,15 +1,15 @@
 import {useState,type MouseEvent} from 'react';
-import {brand,tr} from '@life/game-config';
-import {buildings,buildingKinds,distance,doorsOf,edges,fareOf,fields,garagesOf,gatesOf,hood,zoneIds,hoodOf,isOutdoor,lake,offsetOf,park,plotEdge,portals,roads,seaStart,specOf,specs,stationOf,travelRules,walkRoute,workplaces,branches,branchCaps} from '@life/world-system';
-import type {HoodBranch,HoodsState,HoodZone,Passage,Point,Zone} from '@life/shared';
+import {brand,propertyRules,tr} from '@life/game-config';
+import {buildings,buildingKinds,distance,growthIds,hoodIds,lotsOf,doorsOf,edges,fareOf,fields,garagesOf,gatesOf,hood,zoneIds,hoodOf,isOutdoor,lake,offsetOf,park,plotEdge,portals,roads,seaStart,specOf,specs,stationOf,travelRules,walkRoute,workplaces,branches,branchCaps} from '@life/world-system';
+import type {HoodBranch,HoodsState,HoodZone,Passage,PlotStage,Point,Zone} from '@life/shared';
 import type {SceneState} from './scene-state';
 import {formatBalance} from './life';
 import {lacks,specialistNote} from './hoods';
 
 const kinds:Record<string,string>={market:'#1f9d7a',barber:'#d0564f',office:'#3f6fa8',bank:'#c79a3c',hospital:'#e07a73',school:'#d99b3a',cafe:'#b5763f',restaurant:'#c9593f',police:'#34588f',university:'#8a6fb0',government:'#7b8894'};
 const themes:Record<string,string>={Orman:'#3f7f55',Maden:'#7b6653',Enerji:'#4f8fb0',Dağ:'#5f8a6f',Bağ:'#8a5a8a',Tarım:'#b59a3f',Kampüs:'#8a6fb0',Banliyö:'#7aa35a',İstasyon:'#b5673f',Sanayi:'#8a6f5f',Lojistik:'#9a7a4f',Havaalanı:'#4f7fae',Teknopark:'#3f8f9f',Kamu:'#7b8894',
-  'Merkez mahalle':'#2f8f6f',Metropol:'#4a5a78',Spor:'#4f9a4b','Eski şehir':'#a8743f',Sağlık:'#d0706a',Askerî:'#66733f',Kültür:'#a85a7a',Balıkçı:'#3f8fae',Plaj:'#d0a84f',Marina:'#3f86b5',Liman:'#5a6f8f',Tersane:'#6f7f8a',Burun:'#4f90a0'};
-const lots:Record<string,string>={park:'#8fbf6a',lake:'#5fb6d3',reservoir:'#5fb6d3',square:'#e6d8bd',parking:'#b9bfc2',field:'#b98f5c',vineyard:'#a8925c',runway:'#7d878c',apron:'#aab2b5',sand:'#ecdcae',promenade:'#e6d8bd',rails:'#a39a8c',platform:'#c9c0b0'};
+  'Merkez mahalle':'#2f8f6f',Metropol:'#4a5a78',Spor:'#4f9a4b','Eski şehir':'#a8743f',Sağlık:'#d0706a',Askerî:'#66733f',Kültür:'#a85a7a',Balıkçı:'#3f8fae',Plaj:'#d0a84f',Marina:'#3f86b5',Liman:'#5a6f8f',Tersane:'#6f7f8a',Burun:'#4f90a0','Gelişim alanı':'#8fb56a'};
+const lots:Record<string,string>={lot:'#e8dcb4',park:'#8fbf6a',lake:'#5fb6d3',reservoir:'#5fb6d3',square:'#e6d8bd',parking:'#b9bfc2',field:'#b98f5c',vineyard:'#a8925c',runway:'#7d878c',apron:'#aab2b5',sand:'#ecdcae',promenade:'#e6d8bd',rails:'#a39a8c',platform:'#c9c0b0'};
 const problems:Record<string,string>={LOCKED:'Bu mahalle henüz kilitli. Haritada ne gerektiğini gör.',FAR:'Biraz daha yaklaş.',ZONE:'Buradan oraya geçilemiyor.',INSUFFICIENT_FUNDS:'Yol ücreti için paran yetmiyor.',HANDS_FULL:'Önce taşıdığın malzemeyi bırak.',ROAD_BLOCKED:'Sınırın öbür yanında yol dolu, biraz bekle.',WAY_CLOSED:'Yol şu an kapalı, yeniden dene.'};
 export const travelProblem=(code:string)=>problems[code]??'Yolculuk tamamlanamadı, yeniden dene.';
 
@@ -18,12 +18,12 @@ function street(r:Street,extra:number,fill:string,key:string) {
   const w=r.along==='x'?r.length:r.width+extra,h=r.along==='x'?r.width+extra:r.length;
   return <rect key={key} x={r.x-w/2} y={r.z-h/2} width={w} height={h} fill={fill}/>;
 }
-type MapProps={expanded?:boolean;whole?:boolean;target?:Point;state:Pick<SceneState,'zone'|'origin'|'position'>;open:(id:HoodZone)=>boolean;note?:(id:HoodZone)=>string;onPick?:(id:HoodZone,at:Point)=>void};
+type MapProps={plots?:PlotStage[];expanded?:boolean;whole?:boolean;target?:Point;state:Pick<SceneState,'zone'|'origin'|'position'>;open:(id:HoodZone)=>boolean;note?:(id:HoodZone)=>string;onPick?:(id:HoodZone,at:Point)=>void};
 const columns=specs.map(s=>s.col), rows=specs.map(s=>s.row);
 /** The whole city on one sheet, in metres from the middle of Çınar's plot. */
 const sheet={x:Math.min(...columns)*plotEdge.x*2-plotEdge.x,z:Math.min(...rows)*plotEdge.z*2-plotEdge.z,w:(Math.max(...columns)-Math.min(...columns)+1)*plotEdge.x*2,h:(Math.max(...rows)-Math.min(...rows)+1)*plotEdge.z*2};
 /** The neighbourhood around the player, or the whole city. Touching a place walks there. */
-export function CityMap({expanded=false,whole=false,target,state,open,note,onPick}:MapProps) {
+export function CityMap({plots,expanded=false,whole=false,target,state,open,note,onPick}:MapProps) {
   const {zone,position,origin}=state, here=hoodOf(zone,origin), [chosen,setCity]=useState(false), city=expanded?chosen:whole, o=offsetOf(here);
   const me=isOutdoor(zone)?position:doorsOf(here).find(d=>d.room===zone)?.at??portals[zone].outside, {x:W,z:H}=edges[here];
   function pick(event:MouseEvent<SVGSVGElement>) {
@@ -48,7 +48,7 @@ export function CityMap({expanded=false,whole=false,target,state,open,note,onPic
   return <>{toggle}{hint}<svg viewBox={view} role="img" aria-label={tr.map} className={expanded?'map large-map':'map'} onClick={pick}>
     {!expanded&&<rect x={me.x-60} y={me.z-60} width="120" height="120" fill="#7f9f78"/>}
     {around.map(id=>{const a=offsetOf(id);return <g key={id} transform={`translate(${a.x-o.x} ${a.z-o.z})`}>{id==='district'?<District expanded={false}/>:<Neighbourhood id={id} expanded={false}/>}{!open(id)&&<Cloud/>}</g>;})}
-    {here==='district'?<District expanded={expanded}/>:<Neighbourhood id={here} expanded={expanded}/>}
+    {here==='district'?<District expanded={expanded}/>:<Neighbourhood id={here} expanded={expanded} plots={plots}/>}
     <rect x={-W} y={-H} width={W*2} height={H*2} fill="none" stroke="#f0642f" strokeWidth=".7" strokeDasharray="2 1.4"/>
     {garagesOf(here).map(g=><g key={g.id}><rect x={g.sign.x-1.3} y={g.sign.z-1.3} width="2.6" height="2.6" rx=".6" fill="#2a5fa8"/><text x={g.sign.x} y={g.sign.z+.75} textAnchor="middle" fontSize="2" fontWeight="800" fill="#fff">P</text></g>)}
     <g><circle cx={stop.x} cy={stop.z} r="1.7" fill="#2b4a78" stroke="#fff" strokeWidth=".35"/><text x={stop.x} y={stop.z+.75} textAnchor="middle" fontSize="2" fontWeight="800" fill="#fff">M</text></g>
@@ -93,7 +93,10 @@ function District({expanded}:{expanded:boolean}) {
     {expanded&&buildings.map(b=><text key={b.id} x={b.x} y={b.id==='estate'?b.z-b.d/2-.8:b.z+b.d/2+1.9} textAnchor="middle" fontSize="1.75" fontWeight="700" fill="#22303a" stroke="#f7f6ee" strokeWidth=".5" paintOrder="stroke">{b.name}</text>)}
   </>;
 }
-function Neighbourhood({id,expanded}:{id:HoodZone;expanded:boolean}) {
+/** §18: how a plot looks on the map, by what happens on it. */
+const plotFill={empty:'#e8dcb4',offered:'#f2c97a',active:'#e08a3c',built:'#8a9aa6'} as const;
+const plotWord={empty:'Arsa',offered:'Arsa',active:'Şantiye',built:'Bina'} as const;
+function Neighbourhood({id,expanded,plots}:{id:HoodZone;expanded:boolean;plots?:PlotStage[]}) {
   const h=hood(id), {x:W,z:H}=plotEdge;
   return <>
     <rect x={-W} y={-H} width={W*2} height={H*2} fill={{grass:'#bcd69a',dry:'#d8caa0',sand:'#ecdcae',paving:'#cfd3b0'}[h.ground??'grass']}/>
@@ -102,8 +105,12 @@ function Neighbourhood({id,expanded}:{id:HoodZone;expanded:boolean}) {
     {h.roads.map((r,i)=>street(r,0,'#ffffff','r'+i))}
     {h.items.filter(i=>lots[i.kind]).map((i,n)=><rect key={'l'+n} x={i.x-i.w/2} y={i.z-i.d/2} width={i.w} height={i.d} rx=".8" fill={lots[i.kind]}/>)}
     {h.items.filter(i=>!lots[i.kind]).map((i,n)=><rect key={'b'+n} x={i.x-i.w/2} y={i.z-i.d/2} width={i.w} height={i.d} rx=".6" fill={i.room?kinds[i.room]??'#8a6fb0':buildingKinds[i.kind]?'#98a5ac':'#7d8f9a'} stroke="#fff" strokeWidth=".3"/>)}
+    {lotsOf(id).map(lot=>{const status=plots?.find(item=>item.id===lot.id)?.status??'empty';return <g key={lot.id} data-plot={lot.id} data-status={status}>
+      <rect x={lot.x-lot.w/2} y={lot.z-lot.d/2} width={lot.w} height={lot.d} rx=".6" fill={plotFill[status]} stroke="#b08a4f" strokeWidth=".3" strokeDasharray={status==='empty'?'1 .6':undefined}/>
+      {expanded&&<text x={lot.x} y={lot.z+.6} textAnchor="middle" fontSize="1.6" fontWeight="700" fill="#22303a" stroke="#f7f6ee" strokeWidth=".5" paintOrder="stroke">{plotWord[status]} {lot.n}</text>}
+    </g>;})}
     {h.trees.map((t,n)=><circle key={'t'+n} cx={t.x} cy={t.z} r=".7" fill="#6f9f55" opacity=".7"/>)}
-    {expanded&&h.items.filter(i=>i.name&&(i.room||!['shop'].includes(i.kind))).map((i,n)=><text key={'n'+n} x={i.x} y={i.z+.6} textAnchor="middle" fontSize="1.6" fontWeight="700" fill="#22303a" stroke="#f7f6ee" strokeWidth=".5" paintOrder="stroke">{i.name}</text>)}
+    {expanded&&h.items.filter(i=>i.name&&i.kind!=='lot'&&(i.room||!['shop'].includes(i.kind))).map((i,n)=><text key={'n'+n} x={i.x} y={i.z+.6} textAnchor="middle" fontSize="1.6" fontWeight="700" fill="#22303a" stroke="#f7f6ee" strokeWidth=".5" paintOrder="stroke">{i.name}</text>)}
   </>;
 }
 /** The whole city: pick a neighbourhood, see what is there and how to get to it. */
@@ -114,11 +121,12 @@ export function CityPlan({zone,origin,position,driving,busy,balance,goal,hoods,o
   const lock=hoods?.locks.find(item=>item.hood===chosen), closed=chosen!==here&&!open(chosen), route=chosen!==here&&!closed?walkRoute(here,chosen,open):undefined;
   const poor=(fare:number)=>balance!==undefined&&balance<fare;
   return <section className="city-plan" aria-label="Kent planı">
-    <h3 className="map-title">Kent planı · {specs.length} mahalle</h3>
+    <h3 className="map-title">Kent planı · {hoodIds.length} mahalle · {growthIds.length} gelişim alanı</h3>
     {hoods&&<div className="growth" aria-label="Gelişim puanın"><b>Gelişim: {Object.values(hoods.points).reduce((a,b)=>a+b,0)} puan</b>{(Object.keys(branches) as HoodBranch[]).map(key=><label key={key}>{branches[key]}<meter value={hoods.points[key]} max={branchCaps[key]}/><span>{hoods.points[key]}/{branchCaps[key]}</span></label>)}</div>}
     <div className="city-grid">{[...specs].sort((a,b)=>a.row-b.row||a.col-b.col).map(s=><button key={s.id} aria-pressed={s.id===chosen} aria-label={`${s.name}, ${s.theme}${s.id===here||open(s.id)?'':', kilitli'}`} className={[s.id===here&&'here',s.id!==here&&!open(s.id)&&'locked',s.id===goal&&'goal'].filter(Boolean).join(' ')} style={{background:themes[s.theme]}} onClick={()=>setChosen(s.id)}><b>{s.name}</b><small>{s.theme}</small></button>)}</div>
     <div className="city-info">
       <strong>{spec.name}</strong><span>{spec.about}</span>
+      {spec.growth&&<span>Kentin büyüdüğü yeşil alan: {propertyRules.landPerGrowthArea} arsa. Arsa Mülkler panelinden alınır, inşaat şirketiyle yapılır.</span>}
       {jobs.length>0&&<span>İş yerleri: {jobs.join(', ')}</span>}
       {closed?lock&&<><span className="lock-note"><b>Kilitli.</b> Açmak için: {lacks(lock).join(' ve ')||'gelişimini sürdür'}.</span><span>Gereken: {lock.need} puan (sende {lock.points}){lock.branchNeed>0&&` · ${branches[lock.branch]} ${lock.branchNeed} (sende ${lock.branchPoints})`}</span><span>{specialistNote(lock)}</span></>
         :chosen===here?<span>Şu an buradasın.</span>:!outside?<span>Yola çıkmak için önce dışarı çık.</span>:driving?<span>Araçla gitmek için yolu izle: mahalle sınırlarında yeşil tabelalar var.</span>:<div className="company-buttons">

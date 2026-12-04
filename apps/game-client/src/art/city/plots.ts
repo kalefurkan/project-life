@@ -97,6 +97,20 @@ export function plotModel(k:Kit,lot:Lot,plot:PlotStage) {
   if(stage<S.face) k.at(x+w/2-1,0,z-d/2+1,0,()=>towerCrane(k,top+3));
 }
 
+/** Ground taken by what stands on each plot: from the frame on (with its scaffolding) and the finished building. */
+export function plotSolids(lots:Lot[],plots:PlotStage[]) {
+  const out:{x:number;z:number;w:number;d:number}[]=[];
+  for(const plot of plots) {
+    const lot=lots.find(item=>item.id===plot.id);
+    if(!lot) continue;
+    const built=plot.status==='built', rising=plot.status==='active'&&plot.stage>=S.frame;
+    if(!built&&!rising) continue;
+    const pad=built?0:1.1;
+    out.push({x:lot.x,z:lot.z-.3,w:lot.w-2.4+pad,d:lot.d-2.6+pad});
+  }
+  return out;
+}
+
 /** All plots of a neighbourhood as one group, rebuilt whenever a stage changes. */
 export function plotsGroup(lots:Lot[],plots:PlotStage[]) {
   const k=new Kit();

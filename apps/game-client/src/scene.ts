@@ -12,7 +12,7 @@ import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,typ
 import {solidMaterial,shadeOff,world as shading} from './art/kit';
 import {traffic} from './art/traffic';
 import {crane} from './art/crane';
-import {plotsGroup} from './art/city/plots';
+import {plotSolids,plotsGroup} from './art/city/plots';
 import {cargoCrate,driveable,motorcycle,type Driveable} from './art/vehicles';
 import type {Controls, SceneState} from './scene-state';
 
@@ -248,12 +248,30 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const lots=lotsOf(id), plotKey=()=>controls.plots?.hood===id?JSON.stringify(controls.plots.list):'';
     let plotsDrawn=plotKey(), plotted=plotsGroup(lots,controls.plots?.hood===id?controls.plots.list:[]);
     group.add(plotted);
+    // Two workers in hard hats keep every active site busy; real players work alongside them.
+    const helmet=uniforms.helmet;
+    let workers:{model:ReturnType<typeof person>;phase:number}[]=[];
+    const staff=()=>{
+      for(const {model} of workers) model.dispose();
+      workers=[];
+      for(const plot of controls.plots?.hood===id?controls.plots.list:[]) {
+        const lot=lots.find(item=>item.id===plot.id);
+        if(!lot||plot.status!=='active') continue;
+        for(const side of [-1,1]) {
+          const model=person(helmet.top,true,{},{bottom:helmet.bottom,shoes:helmet.shoes,role:helmet.role});
+          model.group.position.set(lot.x+side*lot.w/4,0,lot.z+lot.d/2-.9);model.group.rotation.y=Math.PI+side*.3;
+          group.add(model.group);workers.push({model,phase:side+lot.n});
+        }
+      }
+    };
+    staff();
     const replot=()=>{
       const key=plotKey();
       if(key===plotsDrawn) return;
       plotsDrawn=key;
       plotted.removeFromParent();plotted.traverse(node=>{if(node instanceof T.Mesh) node.geometry.dispose();});
       plotted=plotsGroup(lots,controls.plots!.list);group.add(plotted);
+      staff();
     };
     for(const {at} of doorsOf(id)) {const mark=doorMarker.clone();mark.position.set(at.x,.132,at.z);group.add(mark);}
     for(const at of [stationOf(id),...gatesOf(id).map(gate=>gate.at)]) {const mark=doorMarker.clone();mark.scale.setScalar(1.8);mark.position.set(at.x,.132,at.z);group.add(mark);}
@@ -262,9 +280,11 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       new T.Vector3(b.x-b.w/2,0,b.z-b.d/2),new T.Vector3(b.x+b.w/2,b.h+.3,b.z+b.d/2)));
     scene.add(group);
     return {id,group,shade:drawn.shade,glow,npcs,cars,volumes,
+      solids:()=>plotSolids(lots,controls.plots?.hood===id?controls.plots.list:[]),
       tick(dt:number,time:number) {
         for(const npc of npcs) npc.tick(dt,time);
         replot();
+        for(const {model,phase} of workers) if(near(model.group)) model.animate(time+phase,{pose:'work'});
         tower?.tick(time);drawn.tick?.(time,dt);
         for(const {bird,phase,r,h} of birds) {
           const a=time*.22+phase;bird.position.set(Math.cos(a)*r*1.6,h,Math.sin(a)*r);bird.rotation.y=-a;
@@ -273,6 +293,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       },
       dispose() {
         for(const {model,label} of npcs) {model.dispose();label.remove();}
+        for(const {model} of workers) model.dispose();
         group.removeFromParent();
         group.traverse(node=>{if(node instanceof T.Mesh&&node.geometry!==birdWing&&node.geometry!==ringShape&&node.geometry!==doorMarker.geometry) node.geometry.dispose();});
         glow.material.map?.dispose();glow.material.dispose();drawn.shade.dispose();
@@ -306,7 +327,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   }
   let shadowElapsed=1, aimed:number|undefined;
   showZone();
-  let physics=createPhysics(zone,position), angle=.72, targetAngle=.72, zoom=1;
+  let physics=createPhysics(zone,position), blocked='', angle=.72, targetAngle=.72, zoom=1;
   let width=1,height=1;
   // The view trails the character a little in the centre and follows closely further out.
   function followed(at:Zone,p:Point) {
@@ -451,7 +472,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     zone=next;origin=hoodOf(next,from);
     visited ||= zone==='market';
     position={...at};
-    physics.dispose(); physics=createPhysics(zone,position);
+    physics.dispose(); physics=createPhysics(zone,position); blocked='';
     showZone();
     route=[];marker.visible=false;
     resize();
@@ -627,6 +648,11 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide,carrying,pose:seated?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
     if(town.group.visible) {
       town.tick(dt,elapsed);
+      // Buildings rising on a plot stop the character once their frame stands.
+      if(zone===town.id) {
+        const solids=town.solids(), key=JSON.stringify(solids);
+        if(key!==blocked) {blocked=key;physics.dispose();physics=createPhysics(zone,position,solids);}
+      }
       town.cars.tick(dt,[position,...[...fleet.values()].filter(item=>item.zone===zone),...town.npcs.map(npc=>npc.model.group.position),...[...views.values()].filter(view=>view.zone===zone)]);
     }
     syncFleet(dt);
