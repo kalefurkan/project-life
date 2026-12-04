@@ -3,7 +3,7 @@ import type {Pool,PoolClient} from 'pg';
 import {bankNumber,businessRules,companyCampaigns,companyRules,companySites,companyTradeRules,companyVehicles,foundingCost,formOf,gameDayIndex,gameDayMs,licenceMissing,nextForm,priceFactor,sectorGoods,sectorLicences,sitesFor,taxNumber,tenderTitles,
   type CampaignId,type CompanyFormId,type SectorId,type VehicleId} from '@life/game-config';
 import type {CompanyAction,CompanyBusiness,CompanyState,CompanyTender,CompanyTrade,Zone} from '@life/shared';
-import {affordsRaise,clean,lockCompany,money,promoteStaff,reject,settlePayroll,validName,type Company} from './company.ts';
+import {affordsRaise,clean,lockCompany,lockManagedCompany,money,promoteStaff,reject,settlePayroll,validName,type Company} from './company.ts';
 import {documentsOf} from './documents.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
@@ -194,14 +194,12 @@ export async function trade(client:PoolClient,company:Company,kind:'produce_good
 async function lockBoth(client:PoolClient,ids:string[]) {
   for(const id of [...ids].sort()) await client.query('SELECT 1 FROM companies WHERE id=$1 FOR UPDATE',[id]);
 }
-const ownId=async(client:PoolClient,id:string)=>{
-  const {rows:[row]}=await client.query<{id:string}>('SELECT id FROM companies WHERE owner_id=$1 AND closed_at IS NULL AND active',[id]);
-  if(!row) throw reject('COMPANY_REQUIRED');
-  return row.id;
-};
-async function staffOf(client:PoolClient,company:Company,staffId:string) {
-  const {rows:[row]}=await client.query<{id:string;wage:number;area:string}>('SELECT id,wage_minor AS wage,department AS area FROM company_staff WHERE id=$1 AND company_id=$2 AND ended_at IS NULL FOR UPDATE',[staffId,company.id]);
+/** A member of staff an action is about. Managers act on ordinary staff only: never on themselves or on another manager. */
+async function staffOf(client:PoolClient,company:Company,staffId:string,actor:string) {
+  const {rows:[row]}=await client.query<{id:string;wage:number;area:string;role:string;person:string}>(
+    'SELECT id,wage_minor AS wage,department AS area,role,character_id AS person FROM company_staff WHERE id=$1 AND company_id=$2 AND ended_at IS NULL FOR UPDATE',[staffId,company.id]);
   if(!row) throw reject('STAFF_MISSING');
+  if(company.ownerId!==actor&&(row.person===actor||row.role!=='member')) throw reject('COMPANY_FORBIDDEN');
   return row;
 }
 
@@ -238,9 +236,9 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       return true;
     }
     case 'set_wage': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       await settlePayroll(client,company);
-      const staff=await staffOf(client,company,body.staffId);
+      const staff=await staffOf(client,company,body.staffId,id);
       // Work under way keeps the pay it was started for.
       if(body.wageMinor<staff.wage&&(await client.query('SELECT 1 FROM company_shifts WHERE staff_id=$1 AND payroll_id IS NULL',[staff.id])).rowCount) throw reject('WAGE_SHIFT_OPEN');
       if(body.wageMinor>staff.wage&&!await affordsRaise(client,company,body.wageMinor-staff.wage)) throw reject('RESERVE_LOW');
@@ -248,45 +246,45 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       return true;
     }
     case 'promote_staff': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       await settlePayroll(client,company);
-      await staffOf(client,company,body.staffId);
+      await staffOf(client,company,body.staffId,id);
       await promoteStaff(client,company,body.staffId,id,day);
       await gainExperience(client,id,'assign');
       return true;
     }
     case 'add_position': {
-      const company=await owned(client,id), title=clean(body.title);
+      const company=await lockManagedCompany(client,id,body.kind), title=clean(body.title);
       if(!validName(title)) throw reject('INVALID_TITLE',400);
       if(Number((await client.query('SELECT 1 FROM company_positions WHERE company_id=$1',[company.id])).rowCount)>=businessRules.maxPositions) throw reject('POSITION_LIMIT');
       if(!(await client.query('INSERT INTO company_positions(company_id,title,wage_minor) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',[company.id,title,body.wageMinor])).rowCount) throw reject('POSITION_EXISTS');
       return true;
     }
     case 'remove_position': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       if(!(await client.query('DELETE FROM company_positions WHERE id=$1 AND company_id=$2',[body.positionId,company.id])).rowCount) throw reject('POSITION_MISSING');
       return true;
     }
     case 'set_position': {
-      const company=await owned(client,id), staff=await staffOf(client,company,body.staffId);
+      const company=await lockManagedCompany(client,id,body.kind), staff=await staffOf(client,company,body.staffId,id);
       const {rowCount}=await client.query('UPDATE company_staff s SET position=p.title FROM company_positions p WHERE s.id=$1 AND p.id=$2 AND p.company_id=$3',[staff.id,body.positionId,company.id]);
       if(!rowCount) throw reject('POSITION_MISSING');
       return true;
     }
     case 'add_unit': {
-      const company=await owned(client,id), name=clean(body.name);
+      const company=await lockManagedCompany(client,id,body.kind), name=clean(body.name);
       if(!validName(name)) throw reject('INVALID_TITLE',400);
       if(Number((await client.query('SELECT 1 FROM company_units WHERE company_id=$1',[company.id])).rowCount)>=businessRules.maxUnits) throw reject('UNIT_LIMIT');
       if(!(await client.query('INSERT INTO company_units(company_id,name,area) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',[company.id,name,body.area])).rowCount) throw reject('UNIT_EXISTS');
       return true;
     }
     case 'remove_unit': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       if(!(await client.query('DELETE FROM company_units WHERE id=$1 AND company_id=$2',[body.unitId,company.id])).rowCount) throw reject('UNIT_MISSING');
       return true;
     }
     case 'set_unit': {
-      const company=await owned(client,id), staff=await staffOf(client,company,body.staffId);
+      const company=await lockManagedCompany(client,id,body.kind), staff=await staffOf(client,company,body.staffId,id);
       const {rows:[unit]}=await client.query<{area:string}>('SELECT area FROM company_units WHERE id=$1 AND company_id=$2',[body.unitId,company.id]);
       if(!unit) throw reject('UNIT_MISSING');
       // Another area of work means its post has to be given again; a title above the new post does not stay.
@@ -298,13 +296,13 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       return true;
     }
     case 'set_price': {
-      const company=await owned(client,id), usual=sectorGoods[company.sector as SectorId].unitPriceMinor;
+      const company=await lockManagedCompany(client,id,body.kind), usual=sectorGoods[company.sector as SectorId].unitPriceMinor;
       if(body.priceMinor<usual*businessRules.price.min||body.priceMinor>usual*businessRules.price.max) throw reject('PRICE_RANGE');
       await client.query('UPDATE companies SET price_minor=$2 WHERE id=$1',[company.id,body.priceMinor]);
       return true;
     }
     case 'open_branch': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       if(!sitesFor(company.sector).includes(body.site)) throw reject('COMPANY_SITE');
       const {rowCount}=await client.query('SELECT 1 FROM company_sites WHERE company_id=$1 AND NOT main',[company.id]);
       if(Number(rowCount)>=formOf(company.kind).branches) throw reject('BRANCH_LIMIT');
@@ -313,7 +311,7 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       return true;
     }
     case 'close_branch': case 'buy_property': case 'sell_property': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       const {rows:[site]}=await client.query<{id:string;main:boolean;owned:boolean}>('SELECT id,main,owned FROM company_sites WHERE company_id=$1 AND site=$2',[company.id,body.site]);
       if(!site) throw reject('COMPANY_SITE');
       const price=companySites[body.site].propertyMinor;
@@ -333,7 +331,7 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       return true;
     }
     case 'buy_vehicle': {
-      const company=await owned(client,id), model=companyVehicles[body.model as VehicleId];
+      const company=await lockManagedCompany(client,id,body.kind), model=companyVehicles[body.model as VehicleId];
       await mustBeIn(client,id,'w_gallery');
       // Someone in the company has to be allowed to drive it.
       const {rows}=await client.query<{id:string}>('SELECT character_id AS id FROM company_staff WHERE company_id=$1 AND ended_at IS NULL',[company.id]);
@@ -345,7 +343,7 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       return true;
     }
     case 'sell_vehicle': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       const {rows:[car]}=await client.query<{model:VehicleId}>('DELETE FROM company_vehicles WHERE id=$1 AND company_id=$2 RETURNING model',[body.vehicleId,company.id]);
       if(!car) throw reject('VEHICLE_MISSING');
       await receive(client,company,'market',Math.round(companyVehicles[car.model].priceMinor*businessRules.resale.vehicle),'company_assets');
@@ -353,14 +351,14 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       return true;
     }
     case 'advertise': {
-      const company=await owned(client,id), plan=companyCampaigns[body.campaign as CampaignId];
+      const company=await lockManagedCompany(client,id,body.kind), plan=companyCampaigns[body.campaign as CampaignId];
       if((await client.query('SELECT 1 FROM company_adverts WHERE company_id=$1 AND until_day>=$2',[company.id,day])).rowCount) throw reject('ADVERT_RUNNING');
       await spend(client,company,'market',plan.priceMinor,'company_advert');
       await client.query('INSERT INTO company_adverts(company_id,campaign,from_day,until_day) VALUES ($1,$2,$3,$4)',[company.id,body.campaign,day,day+plan.days-1]);
       return true;
     }
     case 'offer_deal': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       const {rows:[partner]}=await client.query<{owner:string}>('SELECT owner_id AS owner FROM companies WHERE id=$1 AND closed_at IS NULL',[body.partnerId]);
       if(!partner) throw reject('DEAL_PARTNER');
       if(body.partnerId===company.id) throw reject('DEAL_PARTNER');
@@ -370,12 +368,12 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       return true;
     }
     case 'decide_deal': {
-      const mine=await ownId(client,id);
+      const mine=(await lockManagedCompany(client,id,body.kind)).id;
       const {rows:[peek]}=await client.query<{proposer:string;partner:string}>('SELECT proposer_id AS proposer,partner_id AS partner FROM company_deals WHERE id=$1',[body.dealId]);
       if(!peek||![peek.proposer,peek.partner].includes(mine)) throw reject('DEAL_MISSING');
       await lockBoth(client,[peek.proposer,peek.partner]);
       const company=await lockCompany(client,'id',mine);
-      if(!company||company.ownerId!==id) throw reject('COMPANY_REQUIRED');
+      if(!company) throw reject('COMPANY_REQUIRED');
       const {rows:[deal]}=await client.query<{seller:string;quantity:number;unit:number}>("SELECT seller_id AS seller,quantity,unit_minor AS unit FROM company_deals WHERE id=$1 AND status='pending' FOR UPDATE",[body.dealId]);
       if(!deal) throw reject('DEAL_MISSING');
       if((body.decision==='withdraw')!==(peek.proposer===mine)) throw reject('DEAL_MISSING');
@@ -401,18 +399,18 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
     }
     case 'bid_tender': {
       await mustBeIn(client,id,'w_hall');
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       const {rows:[tender]}=await client.query<{max:number;closes:string}>("SELECT max_minor AS max,closes_day AS closes FROM tenders WHERE id=$1 AND status='open' FOR UPDATE",[body.tenderId]);
       if(!tender||Number(tender.closes)<=day) throw reject('TENDER_CLOSED');
       if(body.amountMinor>tender.max) throw reject('TENDER_MAX');
-      if((await client.query('SELECT 1 FROM tender_bids b JOIN companies c ON c.id=b.company_id WHERE b.tender_id=$1 AND c.owner_id=$2',[body.tenderId,id])).rowCount) throw reject('TENDER_BID_DONE');
+      if((await client.query('SELECT 1 FROM tender_bids b JOIN companies c ON c.id=b.company_id WHERE b.tender_id=$1 AND c.owner_id=$2',[body.tenderId,company.ownerId])).rowCount) throw reject('TENDER_BID_DONE');
       const bond=Math.max(1,Math.round(tender.max*businessRules.tender.bond));
       await spend(client,company,'tender_bonds',bond,'tender_bond');
       await client.query('INSERT INTO tender_bids(tender_id,company_id,amount_minor,bond_minor) VALUES ($1,$2,$3,$4)',[body.tenderId,company.id,body.amountMinor,bond]);
       return true;
     }
     case 'deliver_tender': {
-      const company=await owned(client,id);
+      const company=await lockManagedCompany(client,id,body.kind);
       const {rows:[job]}=await client.query<{bid:string;amount:number;bond:number;quantity:number;due:string}>(
         `SELECT b.id AS bid,b.amount_minor AS amount,b.bond_minor AS bond,t.quantity,t.due_day AS due FROM tenders t JOIN tender_bids b ON b.tender_id=t.id
          WHERE t.id=$1 AND t.status='awarded' AND b.company_id=$2 AND b.status='won' FOR UPDATE OF t,b`,[body.tenderId,company.id]);

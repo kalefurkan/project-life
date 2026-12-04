@@ -137,11 +137,14 @@ export type PortalName = RoomZone;
 export type Passage = {kind:'enter';room:RoomZone}|{kind:'exit';room:RoomZone}|{kind:'gate';to:HoodZone}|{kind:'metro';to:HoodZone}|{kind:'taxi';to:HoodZone};
 
 export type CompanyKind = 'sole'|'limited'|'joint'|'holding'|'construction'|'technology'|'logistics'|'retail'|'production'|'services'|'restaurant'|'hotel'|'realestate'|'agriculture';
-export type CompanyListing = {id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
-export type CompanyDepartment='general'|'operations'|'hr';
+/** What a job advert tells: hours, place, the paper and skill it asks for and the extras it gives. */
+export type ListingTerms = {hours:'morning'|'evening'|'night'|'part'; site:string|null; education:string|null; skill:string|null; skillLevel:number|null; benefits:string[]};
+export type CompanyListing = ListingTerms&{id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
+export type CompanyDepartment='general'|'hr'|'finance'|'production'|'marketing'|'sales'|'logistics'|'operations'|'it';
 export type CompanyRole='member'|'lead'|'director';
 export type CompanyAssignment={department:CompanyDepartment;role:CompanyRole};
-export type CompanyApplicant={id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string; competence:number};
+export type CompanyApplicant={id:string; listingId:string; title:string; name:string; age:number; wageMinor:number; createdAt:string; competence:number;
+  documents:string[]; skillLevel:number|null};   // papers held and the level in the advert's skill, for the review
 export type CompanyTrade={stock:number; demandRemaining:number; stockLimit:number; demand:number; product:string; unitPriceMinor:number; usualMinor:number; batchCostMinor:number};
 export type CompanyDeal={id:string;partner:string;mine:boolean;selling:boolean;quantity:number;unitMinor:number;status:'pending'|'accepted'|'refused'|'withdrawn'};
 export type CompanyTender={id:string;title:string;quantity:number;maxMinor:number;minutesLeft:number;status:'open'|'awarded'|'delivered'|'failed'|'void';bids:number;winner:string|null;
@@ -159,7 +162,7 @@ export type CompanyBusiness={
   assetsMinor:number;askingMinor:number|null;maxAskingMinor:number;
   insolventHours:number|null;                // hours left before bankruptcy when wages are overdue
 };
-export type CompanyOwnedListing={id:string; title:string; wageMinor:number; slots:number; filled:number; status:'open'|'closed'};
+export type CompanyOwnedListing=ListingTerms&{id:string; title:string; wageMinor:number; slots:number; filled:number; status:'open'|'closed'};
 export type CompanyManagement=
   | {department:'operations';trade:CompanyTrade;canProduce:boolean}
   | {department:'hr';applicants:CompanyApplicant[];listings:CompanyOwnedListing[]};
@@ -174,6 +177,7 @@ export type CompanyState = {
   lastWage:{amountMinor:number; status:'paid'|'unpaid'}|null;
   management:CompanyManagement|null;
   secondManagement:CompanyManagement|null;   // a director also runs the other department
+  desk:{powers:string[]; company:NonNullable<CompanyState['company']>}|null;   // a lead's or director's view of the employer, limited to their powers
   employment:(CompanyAssignment&{staffId:string; companyName:string; position:string; wageMinor:number; hiredAt:string})|null;
   applications:{id:string; listingId:string; title:string; companyName:string; status:'pending'|'hired'|'rejected'|'withdrawn'; createdAt:string}[];
   listings:CompanyListing[];
@@ -212,7 +216,7 @@ export type CompanyCommand =
   | {kind:'bid_tender';tenderId:string;amountMinor:number} | {kind:'deliver_tender';tenderId:string}
   | {kind:'offer_company';priceMinor:number} | {kind:'cancel_sale'} | {kind:'buy_company';companyId:string;priceMinor:number}
   | {kind:'fund'|'withdraw'; amountMinor:number}
-  | {kind:'post_listing'; title:string; wageMinor:number; slots:number}
+  | ({kind:'post_listing'; title:string; wageMinor:number; slots:number}&Partial<ListingTerms>)
   | {kind:'close_listing'; listingId:string}
   | {kind:'apply'; listingId:string}
   | {kind:'withdraw_application'; applicationId:string}

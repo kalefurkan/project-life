@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {directorGate,missing,ageRequirements,companyCareerRules,companyCriteria,companyPerformance,careerRules,companyDepartments,companyRoles,companyCampaigns,companyColors,companyForms,companyLogos,companyRules,companySites,companyShiftRules,companyVehicles,businessRules,competence,formOf,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
+import {departmentPowers,documentNames,listingRules,powersOf,skillLevel,skills,directorGate,missing,ageRequirements,companyCareerRules,companyCriteria,companyPerformance,careerRules,companyDepartments,companyRoles,companyCampaigns,companyColors,companyForms,companyLogos,companyRules,companySites,companyShiftRules,companyVehicles,businessRules,competence,formOf,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
 import type {CompanyAction,CompanyApplicant,CompanyCareer,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
 import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
@@ -31,9 +31,9 @@ const requestId={type:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[8
 const amount={type:'integer',minimum:1,maximum:companyRules.maxTransferMinor};
 const wageAmount={type:'integer',minimum:companyRules.wage.minMinor,maximum:companyRules.wage.maxMinor};
 const text={type:'string',maxLength:60};
-const action=(kind:string|string[],properties:Record<string,unknown>={})=>({
+const action=(kind:string|string[],properties:Record<string,unknown>={},optional:Record<string,unknown>={})=>({
   type:'object',additionalProperties:false,required:['requestId','kind',...Object.keys(properties)],
-  properties:{requestId,kind:Array.isArray(kind)?{enum:kind}:{const:kind},...properties},
+  properties:{requestId,kind:Array.isArray(kind)?{enum:kind}:{const:kind},...properties,...optional},
 });
 const actionSchema={oneOf:[
   action('found',{name:text,companyKind:{enum:Object.keys(companyForms)},sector:{enum:Object.keys(companyRules.sectors)},logo:{enum:Object.keys(companyLogos)},color:{enum:Object.keys(companyColors)},
@@ -62,7 +62,10 @@ const actionSchema={oneOf:[
   action('buy_company',{companyId:requestId,priceMinor:{type:'integer',minimum:1,maximum:2_000_000_000}}),
   action(['fund','withdraw'],{amountMinor:amount}),
   action('post_listing',{title:text,wageMinor:{type:'integer',minimum:companyRules.wage.minMinor,maximum:companyRules.wage.maxMinor},
-    slots:{type:'integer',minimum:1,maximum:companyRules.maxSlotsPerListing}}),
+    slots:{type:'integer',minimum:1,maximum:companyRules.maxSlotsPerListing}},{
+    hours:{enum:Object.keys(listingRules.hours)},site:{enum:[null,...Object.keys(companySites)]},education:{enum:[null,...Object.keys(documentNames)]},
+    skill:{enum:[null,...Object.keys(skills)]},skillLevel:{enum:[null,...Array.from({length:listingRules.maxSkillLevel-1},(_,i)=>i+2)]},
+    benefits:{type:'array',uniqueItems:true,maxItems:5,items:{enum:Object.keys(listingRules.benefits)}}}),
   action('close_listing',{listingId:requestId}),
   action('apply',{listingId:requestId}),
   action('withdraw_application',{applicationId:requestId}),
@@ -153,7 +156,7 @@ export async function payrollSweep(db:Pool,only?:string[]) {
 
 async function ownedListings(client:PoolClient,companyId:string) {
   const {rows}=await client.query<CompanyOwnedListing>(
-      `SELECT id,title,wage_minor AS "wageMinor",slots,filled,status FROM job_listings WHERE company_id=$1
+      `SELECT id,title,wage_minor AS "wageMinor",slots,filled,status,hours,site,education,skill,skill_level AS "skillLevel",benefits FROM job_listings WHERE company_id=$1
        ORDER BY (status='open') DESC,created_at DESC LIMIT 20`,[companyId]);
   return rows;
 }
@@ -167,15 +170,21 @@ async function competences(client:PoolClient,ids:string[],sector:string|undefine
 }
 
 async function pendingApplicants(client:PoolClient,companyId:string) {
-  const {rows}=await client.query<Omit<CompanyApplicant,'competence'>&{sector:string;characterId:string}>(
-      `SELECT c.sector,a.character_id AS "characterId",a.id,a.listing_id AS "listingId",l.title,ch.name,${ageOf('ch.')} AS age,l.wage_minor AS "wageMinor",a.created_at AS "createdAt"
+  const {rows}=await client.query<Omit<CompanyApplicant,'competence'|'documents'|'skillLevel'>&{sector:string;characterId:string;skill:string|null}>(
+      `SELECT c.sector,l.skill,a.character_id AS "characterId",a.id,a.listing_id AS "listingId",l.title,ch.name,${ageOf('ch.')} AS age,l.wage_minor AS "wageMinor",a.created_at AS "createdAt"
        FROM job_applications a JOIN job_listings l ON l.id=a.listing_id JOIN companies c ON c.id=l.company_id JOIN characters ch ON ch.id=a.character_id
        WHERE l.company_id=$1 AND a.status='pending' ORDER BY a.created_at LIMIT 50`,[companyId]);
   const points=await competences(client,rows.map(row=>row.characterId),rows[0]?.sector);
-  return rows.map(({sector:_sector,characterId,...row})=>({...row,competence:points.get(characterId)!}));
+  const out:CompanyApplicant[]=[];
+  for(const {sector:_sector,skill,characterId,...row} of rows) {
+    const xp=skill?(await client.query<{xp:number}>('SELECT xp FROM character_skills WHERE character_id=$1 AND skill=$2',[characterId,skill])).rows[0]?.xp??0:0;
+    out.push({...row,competence:points.get(characterId)!,documents:await documentsOf(client,characterId),skillLevel:skill?skillLevel(xp):null});
+  }
+  return out;
 }
 
-async function lockManagedCompany(client:PoolClient,characterId:string,department:'operations'|'hr') {
+/** The company a character may run this action in: their own, or their employer's when their department holds the power. */
+export async function lockManagedCompany(client:PoolClient,characterId:string,kind:string) {
   const own=await lockCompany(client,'owner',characterId);
   if(own) return own;
   const {rows:[membership]}=await client.query<{companyId:string}>(
@@ -183,10 +192,9 @@ async function lockManagedCompany(client:PoolClient,characterId:string,departmen
   if(!membership) throw reject('COMPANY_REQUIRED');
   const company=await lockCompany(client,'id',membership.companyId);
   if(!company) throw reject('COMPANY_REQUIRED');
-  const {rowCount}=await client.query(
-    "SELECT 1 FROM company_staff WHERE character_id=$1 AND company_id=$2 AND ended_at IS NULL AND (role='director' OR (department=$3 AND role='lead'))",
-    [characterId,company.id,department]);
-  if(!rowCount) throw reject('COMPANY_FORBIDDEN');
+  const {rows:[post]}=await client.query<{department:string;role:string}>(
+    'SELECT department,role FROM company_staff WHERE character_id=$1 AND company_id=$2 AND ended_at IS NULL',[characterId,company.id]);
+  if(!post||!powersOf(post.department,post.role).includes(kind)) throw reject('COMPANY_FORBIDDEN');
   return company;
 }
 
@@ -287,49 +295,60 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
      FROM job_applications a JOIN job_listings l ON l.id=a.listing_id JOIN companies c ON c.id=l.company_id
      WHERE a.character_id=$1 ORDER BY (a.status='pending') DESC,a.created_at DESC LIMIT 20`,[characterId]);
   const {rows:listings}=await client.query<CompanyListing>(
-    `SELECT l.id,c.id AS "companyId",c.name AS "companyName",l.title,l.wage_minor AS "wageMinor",l.slots-l.filled AS "slotsLeft",l.min_age AS "minAge"
+    `SELECT l.id,c.id AS "companyId",c.name AS "companyName",l.title,l.wage_minor AS "wageMinor",l.slots-l.filled AS "slotsLeft",l.min_age AS "minAge",
+       l.hours,l.site,l.education,l.skill,l.skill_level AS "skillLevel",l.benefits
      FROM job_listings l JOIN companies c ON c.id=l.company_id
      WHERE l.status='open' AND l.filled<l.slots AND c.closed_at IS NULL AND c.owner_id<>$1 ORDER BY l.created_at DESC LIMIT 50`,[characterId]);
   const company=await lockCompany(client,'owner',characterId);
-  let mine:CompanyState['company']=null;
-  if(company) {
-    const funds=await money(client,company);
-    const own=await ownedListings(client,company.id);
-    const applicants=await pendingApplicants(client,company.id);
-    const {rows:staff}=await client.query<Omit<NonNullable<CompanyState['company']>['staff'][number],'career'|'competence'|'promotable'>&{characterId:string;age:number}>(
-      `SELECT ${ageOf('ch.')} AS age,s.id,s.character_id AS "characterId",ch.name,s.position,s.department,s.role,s.wage_minor AS "wageMinor",s.hired_at AS "hiredAt",s.unit_id AS "unitId"
-       FROM company_staff s JOIN characters ch ON ch.id=s.character_id WHERE s.company_id=$1 AND s.ended_at IS NULL ORDER BY s.hired_at`,[company.id]);
-    const {rows:payroll}=await client.query<NonNullable<CompanyState['company']>['payroll'][number]>(
-      `SELECT p.id,ch.name,p.day::int,p.amount_minor AS "amountMinor",p.status FROM payroll_records p
-       JOIN characters ch ON ch.id=p.character_id WHERE p.company_id=$1 ORDER BY p.day DESC,p.created_at DESC LIMIT 12`,[company.id]);
-    const trade=await tradeState(client,company.id,gameDayIndex(now));
-    const {rows:[settings]}=await client.query<{auto:boolean}>('SELECT auto_promotions AS auto FROM companies WHERE id=$1',[company.id]);
-    const points=await competences(client,staff.map(item=>item.characterId),company.sector);
-    const people:NonNullable<CompanyState['company']>['staff']=[];
-    for(const {characterId:person,age,...item} of staff) {
-      const career=await careerOf(client,person,item.id,age,gameDayIndex(now),points.get(person));
-      people.push({...item,competence:points.get(person)!,career,promotable:Boolean(career.nextRank&&!career.pending&&career.criteria.every(entry=>entry.ok))});
-    }
-    mine={trade,business:await businessOf(client,company,gameDayIndex(now)),autoPromotions:settings.auto,id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
-      listings:own,applicants,staff:people,payroll};
+  const mine=company?await deskOf(client,company,now):null;
+  let management:CompanyManagement|null=null, secondManagement:CompanyManagement|null=null, desk:CompanyState['desk']=null;
+  if(employer&&employment) {
+    const powers=powersOf(employment.department,employment.role);
+    if(powers.length) desk={powers,company:await deskOf(client,employer,now)};
   }
-  let management:CompanyManagement|null=null, secondManagement:CompanyManagement|null=null;
-  if(employer&&employment&&employment.role!=='member'&&employment.department!=='general') {
+  if(employer&&employment&&employment.role!=='member') {
     const view=async(department:'operations'|'hr'):Promise<CompanyManagement>=>department==='operations'
       ? {department,trade:await tradeState(client,employer.id,gameDayIndex(now)),
         canProduce:(await money(client,employer)).withdrawableMinor>=(await tradeState(client,employer.id,gameDayIndex(now))).batchCostMinor}
       : {department,applicants:await pendingApplicants(client,employer.id),listings:await ownedListings(client,employer.id)};
-    management=await view(employment.department);
-    if(employment.role==='director') secondManagement=await view(employment.department==='hr'?'operations':'hr');
+    // The production and hiring desks; the other departments work from the limited company view in `desk`.
+    if(employment.department==='operations'||employment.department==='hr') management=await view(employment.department);
+    if(employment.role==='director') {
+      if(!management) management=await view('operations');
+      secondManagement=await view(management.department==='hr'?'operations':'hr');
+    }
   }
   const staffId=employment?.staffId??null;
   const shift=staffId?await openShift(client,staffId):undefined;
   const {rows:[wage]}=await client.query<NonNullable<CompanyState['lastWage']>>(
     `SELECT amount_minor AS "amountMinor",status FROM payroll_records
      WHERE character_id=$1 ORDER BY day DESC,created_at DESC,id DESC LIMIT 1`,[characterId]);
-  return {...await marketOf(client,characterId,gameDayIndex(now),company?.id),age:me.age,career:await careerOf(client,characterId,staffId,me.age,gameDayIndex(now)),management,secondManagement,employment:employment??null,applications,listings,company:mine,
+  return {...await marketOf(client,characterId,gameDayIndex(now),company?.id),age:me.age,career:await careerOf(client,characterId,staffId,me.age,gameDayIndex(now)),management,secondManagement,desk,employment:employment??null,applications,listings,company:mine,
     shift:shift?{id:shift.id,completedSteps:shift.completedSteps,readyAt:shift.readyAt}:null,
     canStartShift:Boolean(staffId&&!shift&&await dayAvailable(client,staffId,gameDayIndex(now))),lastWage:wage??null};
+}
+
+/** A company's books, people and business as its owner — or, limited by powers, a manager — sees them. */
+async function deskOf(client:PoolClient,company:Company,now:number):Promise<NonNullable<CompanyState['company']>> {
+  const funds=await money(client,company);
+  const own=await ownedListings(client,company.id);
+  const applicants=await pendingApplicants(client,company.id);
+  const {rows:staff}=await client.query<Omit<NonNullable<CompanyState['company']>['staff'][number],'career'|'competence'|'promotable'>&{characterId:string;age:number}>(
+    `SELECT ${ageOf('ch.')} AS age,s.id,s.character_id AS "characterId",ch.name,s.position,s.department,s.role,s.wage_minor AS "wageMinor",s.hired_at AS "hiredAt",s.unit_id AS "unitId"
+     FROM company_staff s JOIN characters ch ON ch.id=s.character_id WHERE s.company_id=$1 AND s.ended_at IS NULL ORDER BY s.hired_at`,[company.id]);
+  const {rows:payroll}=await client.query<NonNullable<CompanyState['company']>['payroll'][number]>(
+    `SELECT p.id,ch.name,p.day::int,p.amount_minor AS "amountMinor",p.status FROM payroll_records p
+     JOIN characters ch ON ch.id=p.character_id WHERE p.company_id=$1 ORDER BY p.day DESC,p.created_at DESC LIMIT 12`,[company.id]);
+  const trade=await tradeState(client,company.id,gameDayIndex(now));
+  const {rows:[settings]}=await client.query<{auto:boolean}>('SELECT auto_promotions AS auto FROM companies WHERE id=$1',[company.id]);
+  const points=await competences(client,staff.map(item=>item.characterId),company.sector);
+  const people:NonNullable<CompanyState['company']>['staff']=[];
+  for(const {characterId:person,age,...item} of staff) {
+    const career=await careerOf(client,person,item.id,age,gameDayIndex(now),points.get(person));
+    people.push({...item,competence:points.get(person)!,career,promotable:Boolean(career.nextRank&&!career.pending&&career.criteria.every(entry=>entry.ok))});
+  }
+  return {trade,business:await businessOf(client,company,gameDayIndex(now)),autoPromotions:settings.auto,id:company.id,name:company.name,kind:company.kind,sector:company.sector,balanceMinor:company.balanceMinor,...funds,
+    listings:own,applicants,staff:people,payroll};
 }
 
 async function openShift(client:PoolClient,staffId:string) {
@@ -405,7 +424,7 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
   if(await manage(client,character,body,now)) return;
   switch(body.kind) {
     case 'produce_goods': case 'sell_goods':
-      await trade(client,await lockManagedCompany(client,id,'operations'),body.kind,gameDayIndex(now));
+      await trade(client,await lockManagedCompany(client,id,body.kind),body.kind,gameDayIndex(now));
       return gainExperience(client,id,body.kind==='produce_goods'?'produce':'sell');
     case 'start_shift': case 'work_shift':
       return workShift(client,id,body,now);
@@ -430,31 +449,44 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
       return;
     }
     case 'post_listing': {
-      const company=await lockManagedCompany(client,id,'hr');
+      const company=await lockManagedCompany(client,id,body.kind);
       const title=clean(body.title);
       if(!validName(title)) throw reject('INVALID_TITLE',400);
       const {rows:[open]}=await client.query<{count:string}>("SELECT count(*) FROM job_listings WHERE company_id=$1 AND status='open'",[company.id]);
       if(Number(open.count)>=companyRules.maxListings) throw reject('LISTING_LIMIT');
-      await client.query('INSERT INTO job_listings(company_id,title,wage_minor,slots,min_age) VALUES ($1,$2,$3,$4,$5)',
-        [company.id,title,body.wageMinor,body.slots,companyRules.adultSectors.includes(company.sector)?ageRequirements.adultWork:companyRules.listingMinAge]);
+      const skill=body.skill??null, skillLevelNeeded=body.skillLevel??null;
+      if((skill===null)!==(skillLevelNeeded===null)) throw reject('LISTING_SKILL',400);
+      // The place of work is one the company has; without one the advert names the main site.
+      const {rows:places}=await client.query<{site:string;main:boolean}>('SELECT site,main FROM company_sites WHERE company_id=$1',[company.id]);
+      const site=body.site??places.find(item=>item.main)?.site??null;
+      if(site!==null&&!places.some(item=>item.site===site)) throw reject('COMPANY_SITE');
+      await client.query('INSERT INTO job_listings(company_id,title,wage_minor,slots,min_age,hours,site,education,skill,skill_level,benefits) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
+        [company.id,title,body.wageMinor,body.slots,companyRules.adultSectors.includes(company.sector)?ageRequirements.adultWork:companyRules.listingMinAge,
+          body.hours??'morning',site,body.education??null,skill,skillLevelNeeded,body.benefits??[]]);
       await gainExperience(client,id,'post_listing');
       return;
     }
     case 'close_listing': {
-      const company=await lockManagedCompany(client,id,'hr');
+      const company=await lockManagedCompany(client,id,body.kind);
       const {rowCount}=await client.query("UPDATE job_listings SET status='closed' WHERE id=$1 AND company_id=$2 AND status='open'",[body.listingId,company.id]);
       if(!rowCount) throw reject('LISTING_MISSING');
       await client.query("UPDATE job_applications SET status='rejected',decided_at=clock_timestamp() WHERE listing_id=$1 AND status='pending'",[body.listingId]);
       return;
     }
     case 'apply': {
-      const {rows:[listing]}=await client.query<{companyId:string;owner:string;minAge:number;sector:string}>(
-        `SELECT l.company_id AS "companyId",c.owner_id AS owner,c.sector,l.min_age AS "minAge" FROM job_listings l JOIN companies c ON c.id=l.company_id
+      const {rows:[listing]}=await client.query<{companyId:string;owner:string;minAge:number;sector:string;education:string|null;skill:string|null;skillLevel:number|null}>(
+        `SELECT l.company_id AS "companyId",c.owner_id AS owner,c.sector,l.min_age AS "minAge",l.education,l.skill,l.skill_level AS "skillLevel" FROM job_listings l JOIN companies c ON c.id=l.company_id
          WHERE l.id=$1 AND l.status='open' AND l.filled<l.slots AND c.closed_at IS NULL`,[body.listingId]);
       if(!listing) throw reject('LISTING_MISSING');
       if(listing.owner===id) throw reject('OWN_COMPANY');
       if(character.age<Math.max(listing.minAge,companyRules.adultSectors.includes(listing.sector)?ageRequirements.adultWork:0)) throw reject('TOO_YOUNG');
       await refuseRetired(client,id);
+      // The advert's paper and skill are checked here; the company still decides on everyone who meets them.
+      if(listing.education&&!(await documentsOf(client,id)).includes(listing.education)) throw reject('LISTING_EDUCATION');
+      if(listing.skill) {
+        const {rows:[row]}=await client.query<{xp:number}>('SELECT xp FROM character_skills WHERE character_id=$1 AND skill=$2',[id,listing.skill]);
+        if(skillLevel(row?.xp??0)<listing.skillLevel!) throw reject('LISTING_SKILL');
+      }
       const {rows:[pending]}=await client.query<{count:string}>("SELECT count(*) FROM job_applications WHERE character_id=$1 AND status='pending'",[id]);
       if(Number(pending.count)>=companyRules.maxPendingApplications) throw reject('APPLICATION_LIMIT');
       const {rowCount}=await client.query('INSERT INTO job_applications(listing_id,character_id) VALUES ($1,$2) ON CONFLICT DO NOTHING',[body.listingId,id]);
@@ -468,7 +500,7 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
       return;
     }
     case 'decide': {
-      const company=await lockManagedCompany(client,id,'hr');
+      const company=await lockManagedCompany(client,id,body.kind);
       const {rows:[application]}=await client.query<{characterId:string;listingId:string;title:string;wage:number;slots:number;filled:number;status:string}>(
         `SELECT a.character_id AS "characterId",l.id AS "listingId",l.title,l.wage_minor AS wage,l.slots,l.filled,l.status
          FROM job_applications a JOIN job_listings l ON l.id=a.listing_id

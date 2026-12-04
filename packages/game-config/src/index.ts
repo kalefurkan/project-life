@@ -212,7 +212,31 @@ export const companyTradeRules={
   dailyDemand:9,
 } as const;
 
-export const companyDepartments={general:'Genel',operations:'Operasyon',hr:'İnsan Kaynakları'} as const;
+export const companyDepartments={general:'Genel',hr:'İnsan Kaynakları',finance:'Finans',production:'Üretim',marketing:'Pazarlama',
+  sales:'Satış',logistics:'Lojistik',operations:'Operasyon',it:'Bilgi Teknolojileri'} as const;
+export type DepartmentId=Exclude<keyof typeof companyDepartments,'general'>;
+/**
+ * What each department may do in its company. A lead acts only within their own department, a director in all of
+ * them; whatever is not listed (money in and out, the company's form, sale or closure, posts and dismissals) stays with the owner.
+ */
+export const departmentPowers:Record<DepartmentId,readonly string[]>={
+  hr:['post_listing','close_listing','decide','add_position','remove_position','set_position','promote_staff'],
+  finance:['set_wage','buy_property','sell_property'],
+  production:['produce_goods'],
+  marketing:['advertise'],
+  sales:['sell_goods','set_price','offer_deal','decide_deal'],
+  logistics:['buy_vehicle','sell_vehicle','deliver_tender'],
+  operations:['produce_goods','sell_goods','open_branch','close_branch','bid_tender'],
+  it:['add_unit','remove_unit','set_unit'],
+};
+export const powersOf=(department:string,role:string):string[]=>role==='director'?[...new Set(Object.values(departmentPowers).flat())]
+  :role==='lead'&&department in departmentPowers?[...departmentPowers[department as DepartmentId]]:[];
+/** What a job advert says besides title, pay and places. */
+export const listingRules={
+  hours:{morning:'08:00–16:00',evening:'16:00–24:00',night:'00:00–08:00',part:'10:00–14:00 (yarı zamanlı)'},
+  benefits:{meal:'Yemek',transport:'Yol ücreti',health:'Özel sağlık',bonus:'Prim',leave:'Ek izin'},
+  maxSkillLevel:6,
+} as const;
 export const companyRoles={member:'Çalışan',lead:'Sorumlu',director:'Direktör'} as const;
 
 export * from './careers.ts';
@@ -342,7 +366,8 @@ export const taskSkill={
 } as const;
 /** Company posts need the right people skills. */
 export const roleSkills={
-  operations_lead:{management:2},hr_lead:{communication:2},director:{leadership:3,management:3},
+  operations_lead:{management:2},hr_lead:{communication:2},finance_lead:{finance:2},production_lead:{technical:2},
+  marketing_lead:{creativity:2},sales_lead:{persuasion:2},logistics_lead:{driving:2},it_lead:{computer:2},director:{leadership:3,management:3},
 } as Record<string,SkillWeights>;
 
 /**

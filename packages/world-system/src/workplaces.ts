@@ -61,7 +61,7 @@ export const workplaces:Record<string,{name:string;zone:Zone;spots:Record<string
   market:{name:'Çınar Market',zone:'market',spots:{shelf:spot('shelf',0,-2,0,.3),checkout:spot('counter',4,3,2.4,3),fridge:spot('shelf',1.75,-4.1,1.75,-3.4)}},
   barber:{name:'Çınar Berberi',zone:'barber',spots:{chair:spot('chair',-2.35,-1.25,-1.2,-1.25),chair2:spot('chair',1.4,-1.25,.3,-1.25),mirror:spot('mirror',1.4,-2.9,2.6,-2.1),waiting:spot('desk',-3.65,1.5,-2.6,1.5)}},
   school:{name:'Okul',zone:'school',spots:{lectern:spot('lectern',0,-3.5,0,-2.6),board:spot('board',2.2,-4.8,2.2,-3.6),pupils:spot('table',0,-.9,0,-1.75)}},
-  street:{name:'Mahalle sokakları',zone:'district',spots:{square:spot('floor',-5,-3,-5,-3),market:spot('floor',-8,-6,-8,-6),park:spot('floor',-2,9,-2,9),garden:spot('planter',-5,10,-5,10),parking:spot('car',28.9,-13,28.9,-13),booth:spot('desk',28.9,-5,28.9,-5)}},
+  street:{name:'Mahalle sokakları',zone:'district',spots:{square:spot('floor',-5,-3,-5,-3),market:spot('floor',-8,-6,-8,-6),park:spot('floor',-2,9,-2,9),garden:spot('planter',-5,10,-5,10),parking:spot('car',28.9,-13,28.9,-13),booth:spot('desk',28.9,-5,28.9,-5),jobs:spot('floor',-2.4,-3,-2.4,-3)}},
 };
 /** Where a duty step is done: in the workplace itself, or in another one for `place.spot`. */
 export function spotOf(workplace:string,key:string,here:HoodZone='district') {

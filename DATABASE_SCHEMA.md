@@ -66,3 +66,7 @@ Defter neden listesine `vehicle_rental` eklendi. Araçların sokaktaki yeri yaln
 ## 028_hood_locks
 
 `characters.home_hood` doğum mahallesini saklar. `character_hoods` açılan mahalleleri ve nedenini (home, visited, growth, work) tutar; açılan mahalle bir daha kapanmaz. `courier_deliveries.hood` ve `construction_jobs.hood` işin hangi mahallede yapıldığını yazar.
+
+## 029_hr_departments
+
+`company_staff.department` ve `company_units.area` sekiz departmanı (hr, finance, production, marketing, sales, logistics, operations, it) ve `general`'ı kabul eder. `job_listings` ilanın koşullarını saklar: `hours` (morning, evening, night, part), `site` (şirketin iş yeri), `education` (istenen belge), `skill` ve `skill_level` (birlikte boş ya da dolu) ve en çok beş `benefits`.

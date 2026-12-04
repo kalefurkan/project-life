@@ -468,7 +468,7 @@ run('the owner sets wages, posts, departments, prices, places, vehicles and adve
   const r=rig(), db=testDb();
   try {
     const {owner,worker,staff}=await firm(r);
-    expect((await r.act(worker,{kind:'set_wage',staffId:staff.id,wageMinor:9000})).body.code).toBe('COMPANY_REQUIRED');
+    expect((await r.act(worker,{kind:'set_wage',staffId:staff.id,wageMinor:9000})).body.code).toBe('COMPANY_FORBIDDEN');
     expect((await r.act(owner,{kind:'set_wage',staffId:staff.id,wageMinor:4000})).body.company!.staff[0].wageMinor).toBe(4000);
     await r.act(worker,{kind:'start_shift'});
     expect((await r.act(owner,{kind:'set_wage',staffId:staff.id,wageMinor:3000})).body.code).toBe('WAGE_SHIFT_OPEN');
@@ -634,3 +634,77 @@ run('a bankrupt company pays earned wages from its assets and then from the guar
     expect(await expectLedgerConsistent()).toBe(0);
   } finally {await pool.end();await r.server.close();}
 },60000);
+
+run('a job advert carries hours, place, paper, skill and benefits, and applicants must meet them',async()=>{
+  const r=rig();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:2,cash:capital});
+    const seeker=await r.person('Efe Demir',{years:2});
+    await r.act(owner,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'});
+    const terms={hours:'evening',site:'plaza',education:'management',skill:'trade',skillLevel:3,benefits:['meal','health']};
+    // The advert can only name a place the company has.
+    expect((await r.act(owner,{kind:'post_listing',title:'Satış uzmanı',wageMinor:5000,slots:1,...terms,site:'port'})).body.code).toBe('COMPANY_SITE');
+    expect((await r.act(owner,{kind:'post_listing',title:'Satış uzmanı',wageMinor:5000,slots:1,...terms,skillLevel:null})).body.code).toBe('LISTING_SKILL');
+    expect((await r.act(owner,{kind:'post_listing',title:'Satış uzmanı',wageMinor:5000,slots:1,...terms})).status).toBe(200);
+    const board=(await r.state(seeker)).listings.find(item=>item.title==='Satış uzmanı')!;
+    expect(board).toMatchObject({companyName:expect.any(String),wageMinor:5000,slotsLeft:1,...terms});
+    expect((await r.act(seeker,{kind:'apply',listingId:board.id})).body.code).toBe('LISTING_EDUCATION');
+    await certify(seeker.headers,'management');
+    expect((await r.act(seeker,{kind:'apply',listingId:board.id})).body.code).toBe('LISTING_SKILL');
+    await teach(seeker.headers,{trade:36});
+    expect((await r.act(seeker,{kind:'apply',listingId:board.id})).status).toBe(200);
+    // The company reviews the papers and the skill the advert asked for.
+    const [applicant]=(await r.state(owner)).company!.applicants;
+    expect(applicant.documents).toContain('management');
+    expect(applicant.skillLevel).toBe(3);
+    // An advert without terms still works and names the main site.
+    expect((await r.act(owner,{kind:'post_listing',title:'Kasiyer',wageMinor:5000,slots:1})).status).toBe(200);
+    expect((await r.state(owner)).company!.listings.find(item=>item.title==='Kasiyer')).toMatchObject({hours:'morning',site:'plaza',education:null,skill:null,benefits:[]});
+  } finally {await r.server.close();}
+},60000);
+
+run('eight departments: each lead acts only within their own powers and never on other managers',async()=>{
+  const r=rig();
+  try {
+    const owner=await r.person('Ada Yılmaz',{years:2,cash:capital*3});
+    await r.act(owner,{kind:'found',name:uniqueMarket(),companyKind:'sole',sector:'retail'});
+    await r.act(owner,{kind:'fund',amountMinor:capital});
+    const hire=async(name:string)=>{
+      const who=await r.person(name,{years:3});
+      const listing=(await r.act(owner,{kind:'post_listing',title:'Uzman '+name.split(' ')[0],wageMinor:5000,slots:1})).body.company!.listings[0];
+      await r.act(who,{kind:'apply',listingId:listing.id});
+      const application=(await r.state(owner)).company!.applicants.find(item=>item.name===name)!.id;
+      const staff=(await r.act(owner,{kind:'decide',applicationId:application,decision:'hire'})).body.company!.staff.find(item=>item.name===name)!;
+      return {who,staff};
+    };
+    const marketer=await hire('Can Aydın'), techie=await hire('Ece Kaya'), clerk=await hire('Mert Şahin'), banker=await hire('Lale Koç');
+    await teach(marketer.who.headers,{creativity:12});await teach(techie.who.headers,{computer:12});await teach(banker.who.headers,{finance:12});
+    // A lead needs the department's own skill.
+    expect((await r.act(owner,{kind:'assign_staff',staffId:marketer.staff.id,department:'sales',role:'lead'})).body.code).toBe('STAFF_SKILL');
+    for(const [person,department] of [[marketer,'marketing'],[techie,'it'],[banker,'finance']] as const)
+      expect((await r.act(owner,{kind:'assign_staff',staffId:person.staff.id,department,role:'lead'})).status).toBe(200);
+    const desk=(await r.state(marketer.who)).desk!;
+    expect(desk.powers).toEqual(['advertise']);
+    expect(desk.company.name).toBeTruthy();
+    // Marketing runs adverts and nothing else.
+    expect((await r.act(marketer.who,{kind:'advertise',campaign:Object.keys(companyCampaigns)[0]})).status).toBe(200);
+    expect((await r.act(marketer.who,{kind:'set_price',priceMinor:sectorGoods.retail.unitPriceMinor})).body.code).toBe('COMPANY_FORBIDDEN');
+    expect((await r.act(marketer.who,{kind:'post_listing',title:'Yeni ilan',wageMinor:5000,slots:1})).body.code).toBe('COMPANY_FORBIDDEN');
+    expect((await r.act(marketer.who,{kind:'withdraw',amountMinor:1})).body.code).toBe('COMPANY_REQUIRED');
+    // IT keeps the company's structure: units and who belongs to them.
+    expect((await r.act(techie.who,{kind:'add_unit',name:'Yazılım ekibi',area:'it'})).status).toBe(200);
+    const unit=(await r.state(owner)).company!.business.units.find(item=>item.name==='Yazılım ekibi')!;
+    expect((await r.act(techie.who,{kind:'set_unit',staffId:clerk.staff.id,unitId:unit.id})).status).toBe(200);
+    // Managers cannot move themselves or another manager.
+    expect((await r.act(techie.who,{kind:'set_unit',staffId:techie.staff.id,unitId:unit.id})).body.code).toBe('COMPANY_FORBIDDEN');
+    expect((await r.act(techie.who,{kind:'set_unit',staffId:banker.staff.id,unitId:unit.id})).body.code).toBe('COMPANY_FORBIDDEN');
+    // Finance sets pay for ordinary staff only.
+    expect((await r.act(banker.who,{kind:'set_wage',staffId:clerk.staff.id,wageMinor:5500})).status).toBe(200);
+    expect((await r.act(banker.who,{kind:'set_wage',staffId:marketer.staff.id,wageMinor:9000})).body.code).toBe('COMPANY_FORBIDDEN');
+    expect((await r.act(banker.who,{kind:'set_wage',staffId:banker.staff.id,wageMinor:9000})).body.code).toBe('COMPANY_FORBIDDEN');
+    expect((await r.act(banker.who,{kind:'advertise',campaign:Object.keys(companyCampaigns)[0]})).body.code).toBe('COMPANY_FORBIDDEN');
+    // Ordinary staff have no desk.
+    expect((await r.state(clerk.who)).desk).toBeNull();
+    await expectLedgerConsistent();
+  } finally {await r.server.close();}
+},90000);

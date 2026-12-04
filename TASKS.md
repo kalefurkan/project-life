@@ -46,6 +46,11 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Şirket içi vardiya/görev ve ücretin çalışma süresine bağlanması
 - [x] Şirket geliri: ilk ürünün üretimi ve mahalleye satışı
 - [x] Operasyon ve İnsan Kaynakları departmanları, sorumlu atama ve işlem yetkileri
+- [x] §14: sekiz departman, departman yetki haritası, yöneticinin sınırlı şirket görünümü
+- [x] §14: ilanda çalışma saati, iş yeri, eğitim/beceri şartı ve yan haklar; başvuruda şart denetimi; aday incelemesi
+- [x] §14: her mahallede iş bulma panosu
+- [ ] §14 → §34: iş ilanları telefon uygulamasında (telefon arayüzü yok)
+- [ ] §14 → §15: yan hakların ücrete ve ihtiyaçlara etkisi (şimdilik yalnız ilanda yazılı)
 - [x] Şirket vardiyalarına bağlı kariyer XP’si ve otomatik kıdem terfisi
 - [ ] Şirket şubeleri, şirketi kapatma ve satma
 - [x] 16–17 yaş için mevcut yetişkin işleri ve şirket kurma sınırları

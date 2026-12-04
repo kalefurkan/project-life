@@ -445,3 +445,13 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - `professions.spec.ts`: iş odası adı konum çubuğunda "ad · mahalle" biçiminde; test artık `.location` içinde arıyor.
 - `company.spec.ts`: "Yeni mahalle açıldı" bildirimi şirket bildirimlerinin üstüne yazıyordu; artık yalnız ekranda başka bildirim yokken gösteriliyor (`main.tsx`).
 - Doğrulama: `tsc` temiz; company + professions + barber 18 testten 16'sı geçti, kalan 2 (iş odaları) düzeltmeden sonra 2/2 geçti. Tam paket baştan koşulmadı.
+
+## §14 — İş ilanı ve insan kaynakları (4 Aralık 2026)
+- İlan alanları: şirket adı, pozisyon, ücret, çalışma saatleri, iş yeri, eğitim şartı, beceri şartı (seviyesiyle), kontenjan ve yan haklar. Migration `029_hr_departments.sql`.
+- İş bulma merkezi: her mahallede istasyonun yanında, Çınar'da meydanda aynı ilan panosu; dokununca ilanlar açılır. Akıllı telefon arayüzü olmadığı için telefondan görüntüleme §34'e kaldı.
+- Başvuru: eğitim belgesi ve beceri seviyesi sunucuda denetlenir (`LISTING_EDUCATION`, `LISTING_SKILL`). Şirket, adayın belgelerini ve ilandaki becerideki seviyesini görür.
+- Departmanlar: İnsan Kaynakları, Finans, Üretim, Pazarlama, Satış, Lojistik, Operasyon, Bilgi Teknolojileri. Şirket içi birimler bu alanlarla kurulur.
+- Rol tabanlı yetki (`departmentPowers`): sorumlu yalnız kendi departmanının işlemlerini, direktör hepsini yapar. Yöneticiler kendilerine ve başka yöneticilere işlem yapamaz. Para yatırma/çekme, atama, işten çıkarma, tür değişikliği, satış ve kapanış sahibinde kalır. Yönetici "Departmanım" sekmesinde şirket panelini yalnız yetkili olduğu bölümlerle görür.
+- Bilinen sınırlar: yan haklar ilanda yazılıdır, ücrete ve ihtiyaçlara etkisi yok (§15). BT departmanının yetkisi şirket birimlerinin düzenidir.
+- Doğrulama: `tsc` temiz; Vitest 140/140 (iki yeni şirket testi: ilan şartları ve sekiz departman yetkileri); Playwright iş bulma panosu + ilan formu + pazarlama sorumlusu görünümü masaüstü ve mobilde geçti, ekranda görüldü.
+- company.spec + world.spec (masaüstü+mobil): 8 testten 7'si ilk turda geçti; mobil "şirket kurup aday işe alma" ofis vardiyası klasöründe zaman aşımına uğradı, tek başına yeniden çalıştırılınca geçti (kararsız test, bu değişiklikle ilgisiz bölüm). Tam paket baştan koşulmadı.

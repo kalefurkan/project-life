@@ -3,7 +3,7 @@ import {activitySpots,buildings,garages,constructionPoints,courierDestinations,f
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
 import {building,parasol} from './buildings';
-import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,lamp,roadSign,trafficLight,tree} from './props';
+import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,jobBoard,lamp,roadSign,trafficLight,tree} from './props';
 
 const curb=0xd6c7ad, walk=0xd9c4a0, grass=0x8fb35a;
 export const lamps:[number,number,number][]=[
@@ -90,6 +90,7 @@ export function district() {
   buildings.forEach(b=>building(k,b));
   trees.forEach(({x,z},i)=>tree(k,x,z,i));
   lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
+  jobBoard(k,-2.4,-4,0);
   // Street cats lounge at the foot of every third lantern.
   lamps.forEach(([x,z,ry],i)=>{if(i%3===1) cat(k,x+Math.sin(ry+1)*.55,z+Math.cos(ry+1)*.55,ry+i,i);});
   // The metro stop of Çınar; bus stops stand on the avenues.

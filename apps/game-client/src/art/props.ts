@@ -138,3 +138,13 @@ export function cat(k:Kit,x:number,z:number,ry:number,seed:number) {
     }
   });
 }
+
+/** The job centre's notice board: a roofed board on two posts with pinned adverts. */
+export function jobBoard(k:Kit,x:number,z:number,ry:number) {
+  k.at(x,0,z,ry,()=>{
+    for(const s of [-.85,.85]) k.box(wood,s,1.05,0,.1,2.1,.1);
+    k.box(0x2f5d62,0,1.45,0,1.9,1.15,.08).box(0xb5512f,0,2.18,.04,2.15,.1,.5,{rx:.25});
+    const notes=[0xf6efe0,0xfbe7a1,0xd9ecf2,0xf6efe0,0xf3d3c6,0xe5f0d9];
+    notes.forEach((c,i)=>k.box(c,-.6+(i%3)*.6,1.7-Math.floor(i/3)*.5,.05,.42,.34,.02));
+  });
+}

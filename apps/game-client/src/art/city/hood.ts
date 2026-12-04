@@ -3,7 +3,7 @@ import {buildingKinds,hood,hoodEdge,plotEdge,seaStart,specOf,type Hood,type Open
 import type {HoodZone} from '@life/shared';
 import {parasol} from '../buildings';
 import {bakeShade,dice,Kit} from '../kit';
-import {bench,bin,bush,cat,crate,flowers,hydrant,lamp,trafficLight,tree} from '../props';
+import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,trafficLight,tree} from '../props';
 import {glowPools} from '../district';
 import {house} from './houses';
 import {ambient,landmarks,type Moving} from './landmarks';
@@ -65,6 +65,7 @@ export function neighbourhood(id:HoodZone) {
   k.flat(0xe8b13a,staging.x,.06,staging.z,1.9,1.6,{pat:'flat'}).flat(0x5e5a56,staging.x,.065,staging.z,1.7,1.4,{pat:'asphalt'});
   h.trees.forEach(({x,z},i)=>tree(k,x,z,treeIndex(h.woods,i+Math.floor(roll()*5))));
   h.lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
+  jobBoard(k,h.street.jobs.at.x,h.street.jobs.at.z-1,0);
   h.lamps.forEach(([x,z,ry],i)=>{if(i%3===1) cat(k,x+Math.sin(ry+1)*.55,z+Math.cos(ry+1)*.55,ry+i,i);});
   h.cars.forEach(c=>k.at(c.x,.06,c.z,c.ry,()=>vehicle(k,c.color,c.kind)));
   for(const d of h.doors) k.flat(0xcdbfa8,d.at.x,.047,d.at.z,2,1.8,{pat:'slabs'});

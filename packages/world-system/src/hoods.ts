@@ -283,7 +283,7 @@ function build(spec:Spec,index:number):Hood {
   const depot=[...ground].sort(near(door('w_site'))).find(p=>ground.some(q=>Math.abs(Math.hypot(q.x-p.x,q.z-p.z)-7)<1))!;
   const staging=ground.filter(q=>Math.abs(Math.hypot(q.x-depot.x,q.z-depot.z)-7)<1).sort(near(door('w_site')))[0];
   const stand=(p:Point)=>({at:p,stand:p});
-  const street={square:stand({x:station.x+2.6,z:station.z-.3}),market:stand(door('market')),park:stand(places.sport),garden:stand(places.social),parking:stand(garage.stand),booth:stand(station)};
+  const street={square:stand({x:station.x+2.6,z:station.z-.3}),market:stand(door('market')),park:stand(places.sport),garden:stand(places.social),parking:stand(garage.stand),booth:stand(station),jobs:stand({x:station.x-2.6,z:station.z-.3})};
   const courier=[{id:'park',name:`${spec.name} dinlenme alanı`,point:places.rest},{id:'office',name:'Ofis teslimat noktası',point:door('office')},{id:'home',name:'Konaklama önü',point:door('lodging')}];
   return {...spec,openings,street,courier,site:{depot,staging},items,roads,trees:open,lamps,cars,hub:{x:hubCell.x,z:hubCell.z},station,garage,doors,gates,walks,spots,places,solids};
 }

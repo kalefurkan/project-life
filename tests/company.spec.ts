@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 import {companyForms} from '../packages/game-config/src/index';
-import {portals} from '../packages/world-system/src/index';
+import {portals,spotOf} from '../packages/world-system/src/index';
 import {certify,credit,grow,place,spots,teach,testDb} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
@@ -232,4 +232,84 @@ test('the owner buys, advertises and bids where that is done in the city',async(
   await page.screenshot({path:info.outputPath('firm.png')});
   await firm.getByRole('button',{name:/Sat · 3 paket/}).click({timeout:20000});
   await expect(page.locator('.spot-note')).toContainText('3 paket satıldı',{timeout:15000});
+});
+
+test('the job centre board shows adverts with their terms, and a lead sees only their department',async({page,browser},info)=>{
+  test.setTimeout(150000);
+  const mobile=info.project.name==='mobile', job=`Akşam kasiyeri ${randomUUID().slice(0,4)}`;
+  const second=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:1440,height:960}});
+  try {
+    // The owner posts an advert with hours, a skill and benefits from the form.
+    const owner=await second.newPage();
+    await person(owner,'Ada Yılmaz',{years:2,cash:companyForms.sole.capitalMinor,hall:true});
+    const ownerCookie={cookie:(await second.cookies()).filter(item=>item.name==='life_session').map(item=>`life_session=${item.value}`)[0]};
+    const write={'X-Life-Request':'1',...ownerCookie};
+    const found=await owner.request.post('/api/company/action',{headers:write,data:{requestId:randomUUID(),kind:'found',name:`Pano Büfe ${randomUUID().slice(0,6)}`,
+      companyKind:'sole',sector:'retail',logo:'store',color:'green',site:'plaza',capitalMinor:companyForms.sole.capitalMinor}});
+    expect(found.status()).toBe(200);
+    await openPanel(owner);
+    const panel=owner.getByRole('dialog');
+    await panel.getByRole('tab',{name:'Ekip'}).click();
+    await panel.getByLabel('Pozisyon',{exact:true}).fill(job);
+    await panel.getByLabel('Vardiya ücreti (₺)').fill('55');
+    await panel.getByLabel('Çalışma saatleri').selectOption('evening');
+    await panel.getByLabel('Beceri şartı').selectOption('trade');
+    await panel.getByLabel('En az seviye').selectOption('2');
+    await panel.getByRole('checkbox',{name:'Yemek'}).check();
+    await panel.getByRole('button',{name:'İlanı yayınla'}).click();
+    await expect(panel.locator('.product-row',{hasText:job})).toContainText('16:00–24:00');
+
+    // A job seeker walks to the board beside the station and reads it.
+    await person(page,'Efe Demir',{years:2});
+    const seeker={cookie:(await page.context().cookies()).filter(item=>item.name==='life_session').map(item=>`life_session=${item.value}`)[0]};
+    const board=spotOf('street','jobs','district').spot;
+    await page.goto('about:blank');
+    await place(seeker,{zone:'district',...board.stand});
+    await page.goto('/');
+    const centre=page.locator('[data-spot=jobcenter]');
+    await expect(centre.getByRole('button',{name:'İş bulma merkezi · ilanlar'})).toBeVisible({timeout:15000});
+    await page.waitForTimeout(1200);
+    await page.screenshot({path:info.outputPath('job-centre.png')});
+    await centre.getByRole('button',{name:'İş bulma merkezi · ilanlar'}).click();
+    const advert=page.getByRole('dialog').locator('.product-row',{hasText:job});
+    await expect(advert).toContainText('16:00–24:00');
+    await expect(advert).toContainText('Ticaret 2. seviye');
+    await expect(advert).toContainText('Yan haklar: Yemek');
+    // The board refuses applicants below the skill the advert asks for.
+    await advert.getByRole('button',{name:/başvur/}).click();
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('beceri seviyesine');
+    await teach(seeker,{trade:12,creativity:12});
+    await advert.getByRole('button',{name:/başvur/}).click();
+    await expect(advert.getByRole('button',{name:/başvur/})).toHaveText('Başvuruldu');
+    await page.screenshot({path:info.outputPath('job-board.png')});
+    await closePanel(page);
+
+    // Hired and made marketing lead, the new employee sees adverts but not hiring or money.
+    await owner.reload();
+    await openPanel(owner);
+    await panel.getByRole('tab',{name:'Ekip'}).click();
+    await panel.getByRole('button',{name:'Efe Demir adayını işe al'}).click();
+    const assignment=panel.getByRole('region',{name:'Efe Demir departman ve rol'});
+    await assignment.getByLabel('Departman').selectOption('marketing');
+    await assignment.getByLabel('Rol').selectOption('lead');
+    await assignment.getByRole('button',{name:'Görevi kaydet'}).click();
+    await expect(assignment.getByRole('button',{name:'Görevi kaydet'})).toBeDisabled();
+
+    await page.reload();
+    await openPanel(page);
+    const desk=page.getByRole('dialog');
+    await desk.getByRole('tab',{name:'Departmanım'}).click();
+    await expect(desk.getByRole('region',{name:'Şirket özeti'})).toContainText('Pazarlama · Sorumlu');
+    await expect(desk.getByLabel('Şirket bakiyesi')).toHaveCount(0);
+    await expect(desk.getByRole('button',{name:'Şirkete para yatır'})).toHaveCount(0);
+    await desk.getByRole('tab',{name:'Ekip'}).click();
+    await expect(desk.getByRole('button',{name:'İlanı yayınla'})).toHaveCount(0);
+    await desk.getByRole('tab',{name:'Büyüme'}).click();
+    await expect(desk.getByRole('button',{name:/şubesini aç/})).toHaveCount(0);
+    const advertButton=desk.getByRole('button',{name:/ ver$/}).first();
+    await expect(advertButton).toBeEnabled();
+    await page.screenshot({path:info.outputPath(mobile?'lead-mobile.png':'lead-desk.png')});
+    await advertButton.click();
+    await expect(page.locator('.spot-note')).toContainText('başladı',{timeout:15000});
+  } finally {await second.close();}
 });

@@ -49,6 +49,9 @@ export function hotspotsFor(w:World):Hotspot[] {
     for(const {room,at} of doorsOf(zone)) if(near(at)) list.push({id:'door-'+room,at,stand:at,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[room]??(room in campuses?`${campuses[room as CampusId].name}: içeri gir`:`${workRooms[room as WorkZone].name}: içeri gir`),run:w.enter}]});
     list.push(...borderSpots(zone,position,w.travel,false,w.hoodOpen));
     const stop=stationOf(zone);
+    // The job centre: every neighbourhood has the same notice board beside its station.
+    const board=spotOf('street','jobs',zone as HoodZone).spot;
+    if(near(board.at,6)) list.push({id:'jobcenter',at:board.at,stand:board.stand,reach:1.6,y:2.9,options:[{id:'go',label:'İş bulma merkezi · ilanlar',run:()=>w.open('company')}]});
     if(near(stop,6)) list.push({id:'metro',at:stop,stand:stop,reach:travelRules.stationReach,y:3.6,options:[{id:'go',label:`Metroya bin · ₺ ${formatBalance(travelRules.metroMinor)}`,run:w.metro}]});
   } else list.push({id:'door',at:portals[zone as RoomZone].inside,stand:portals[zone as RoomZone].inside,reach:1.5,y:1.6,options:[{id:'go',label:'Dışarı çık',run:w.enter}]});
 
@@ -189,9 +192,10 @@ export function hotspotsFor(w:World):Hotspot[] {
     const spot=workRooms.w_hall.spots.counter;
     list.push({id:'registry',at:spot.at,stand:spot.stand,reach:1.3,options:[{id:'go',label:mineFirm?'Şirket işlemleri ve ihaleler':'Şirket kuruluşu',run:()=>w.open('company')}]});
   }
-  if(mineFirm&&zone==='w_gallery') {
+  // A logistics lead or a director buys for the employer too.
+  if((mineFirm||firm?.desk?.powers.includes('buy_vehicle'))&&zone==='w_gallery') {
     const spot=workRooms.w_gallery.spots.showroom;
-    list.push({id:'vehicles',at:spot.at,stand:spot.stand,reach:1.3,title:'Şirket aracı',options:(Object.keys(companyVehicles) as VehicleId[]).map(id=>({id,label:`${companyVehicles[id].name} · ₺ ${formatBalance(companyVehicles[id].priceMinor)}`,disabled:w.company.busy||mineFirm.withdrawableMinor<companyVehicles[id].priceMinor,
+    list.push({id:'vehicles',at:spot.at,stand:spot.stand,reach:1.3,title:'Şirket aracı',options:(Object.keys(companyVehicles) as VehicleId[]).map(id=>({id,label:`${companyVehicles[id].name} · ₺ ${formatBalance(companyVehicles[id].priceMinor)}`,disabled:w.company.busy||(mineFirm??firm!.desk!.company).withdrawableMinor<companyVehicles[id].priceMinor,
       run:step('Araç sözleşmesi imzalanıyor',3,'hand',spot,()=>w.company.act({kind:'buy_vehicle',model:id}),`${companyVehicles[id].name} şirketin oldu`,'paper')}))});
   }
   const site=mineFirm?.business.sites.find(item=>workplaces[item.site]?.zone===zone);
