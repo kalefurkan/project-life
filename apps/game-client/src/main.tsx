@@ -78,7 +78,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const inLesson=Boolean(education.state?.lesson);
   useEffect(()=>{controls.current.lesson=inLesson?mySeat:undefined;},[inLesson,mySeat]);
   const [note,setNote]=useState('');
-  const hoods=useHoods(character?.id,life.state?.revision,names=>setNote(`Yeni mahalle açıldı: ${names}`));
+  const hoods=useHoods(character?.id,life.state?.revision,names=>setNote(n=>n||`Yeni mahalle açıldı: ${names}`));
   // A character may already be where the list has not arrived yet.
   const hoodOpen=(id:HoodZone)=>id===here||hoods.open(id);
   const open=life.state?.activity, lesson=education.state?.lesson, study=skillData.state?.study;
@@ -312,6 +312,9 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   useEffect(()=>{
     const [hour,minute]=calendar?.time.split(':').map(Number)??[];
     controls.current.minutes=hour===undefined?undefined:hour*60+minute;
+    // Development only: ?saat=13 pins the light, so art changes can be compared at one hour.
+    const pinned=import.meta.env.DEV?Number(new URLSearchParams(location.search).get('saat')??NaN):NaN;
+    if(!Number.isNaN(pinned)) controls.current.minutes=pinned*60;
   },[calendar?.time]);
   useEffect(()=>{if(!delivery||!isOutdoor(zone)) setMounted(false);},[delivery?.id,zone]);
   const walkToSite=()=>go(siteHood,siteTarget);

@@ -6,7 +6,11 @@ test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL t
 async function enterBarber(page:Page,mobile:boolean) {
   const canvas=page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-barber-door',/,/);
-  const [x,y]=(await canvas.getAttribute('data-barber-door'))!.split(',').map(Number);
+  // On a narrow screen the door can sit under the camera buttons; a player turns the camera until it is free.
+  const door=async()=>(await canvas.getAttribute('data-barber-door'))!.split(',').map(Number);
+  const free=async()=>{const [x,y]=await door();return page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.tagName==='CANVAS',[x,y]);};
+  for(let turn=0;turn<4&&!await free();turn++) {await page.getByRole('button',{name:'Kamerayı döndür'}).click();await page.waitForTimeout(900);}
+  const [x,y]=await door();
   if(mobile) await page.touchscreen.tap(x,y);
   else await page.mouse.click(x,y);
   await page.getByRole('button',{name:/Berbere gir/}).click({timeout:20000});

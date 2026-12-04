@@ -17,6 +17,8 @@ const slot=Object.fromEntries(names.map((n,i)=>[n,i])) as Record<Bone,number>;
 type Weight=[Bone,number][];
 
 const torsoTop=1.45, torsoHeight=.6;
+/** Storybook proportions: legs are drawn at full length and shortened by their bones. */
+const legScale=.74;
 /** Height on the painted jacket, 0 at the collar and 1 at the hem. */
 const torsoV=(y:number)=>(torsoTop-y)/torsoHeight;
 
@@ -98,29 +100,24 @@ function paint(look:Record<string,string>,skin:number,hair:number,iris:number,ou
     if(beard!=='Bıyık') jaw(HY-.082);
     g.beginPath();g.moveTo(px(0),py(HY-.07));g.quadraticCurveTo(px(.05),py(HY-.07),px(.062),py(HY-.1));g.quadraticCurveTo(px(.03),py(HY-.085),px(0),py(HY-.086));g.quadraticCurveTo(px(-.03),py(HY-.085),px(-.062),py(HY-.1));g.quadraticCurveTo(px(-.05),py(HY-.07),px(0),py(HY-.07));g.fill();
   }
-  const lip=mix(skin,female?0xb8353f:0x9a4a40,female?.62:.42);
-  g.fillStyle=css(lip);g.beginPath();g.moveTo(px(-.042),py(HY-.1));g.quadraticCurveTo(px(-.016),py(HY-.088),px(0),py(HY-.093));g.quadraticCurveTo(px(.016),py(HY-.088),px(.042),py(HY-.1));g.quadraticCurveTo(px(0),py(HY-(female?.126:.12)),px(-.042),py(HY-.1));g.fill();
-  g.strokeStyle=css(shade(lip,.45),.8);g.lineWidth=3;g.beginPath();g.moveTo(px(-.049),py(HY-.094));g.quadraticCurveTo(px(0),py(HY-.112),px(.049),py(HY-.094));g.stroke();
-  soft(0,HY-.114,.016,'rgba(255,255,255,.28)',.4);
+  // Storybook face: big glossy eyes, a button nose, a small smile and rosy cheeks.
+  const X=(x:number)=>x/.36*S, Yh=(y:number)=>y/.44*S;
+  for(const s of [-1,1]) soft(s*.098,HY-.05,.04,female?'rgba(240,112,104,.42)':'rgba(232,118,96,.3)');
+  g.strokeStyle=css(mix(skin,0x6a2a22,.7));g.lineCap='round';g.lineWidth=6;
+  g.beginPath();g.moveTo(px(-.026),py(HY-.098));g.quadraticCurveTo(px(0),py(HY-.122),px(.026),py(HY-.098));g.stroke();
+  if(female) {g.fillStyle=css(mix(skin,0xd0505a,.5),.7);g.beginPath();g.ellipse(px(0),py(HY-.108),X(.014),Yh(.006),0,0,7);g.fill();}
+  g.fillStyle=css(shade(skin,.72),.55);g.beginPath();g.ellipse(px(0),py(HY-.05),X(.011),Yh(.007),0,0,7);g.fill();
   for(const s of [-1,1]) {
-    const x=s*.058,y=HY+.012,w=female?.035:.033,h=female?.0235:.02;
-    const eye=()=>{g.beginPath();g.moveTo(px(x-s*w*.95),py(y-.004));g.quadraticCurveTo(px(x-s*.002),py(y+h*1.5),px(x+s*w),py(y+.003));g.quadraticCurveTo(px(x),py(y-h*1.25),px(x-s*w*.95),py(y-.004));g.closePath();};
-    g.save();eye();g.fillStyle='#faf6f0';g.fill();g.clip();
-    const ir=.0186/.36*S, f=g.createRadialGradient(px(x),py(y),ir*.2,px(x),py(y+.0),ir);
-    f.addColorStop(0,css(shade(iris,1.5)));f.addColorStop(.7,css(iris));f.addColorStop(1,css(shade(iris,.35)));
-    g.fillStyle=f;g.beginPath();g.arc(px(x),py(y+.001),ir,0,7);g.fill();
-    g.fillStyle='#120c0a';g.beginPath();g.arc(px(x),py(y+.001),ir*.48,0,7);g.fill();
-    g.fillStyle='#fff';g.beginPath();g.arc(px(x+.005),py(y+.007),ir*.25,0,7);g.arc(px(x-.006),py(y-.006),ir*.11,0,7);g.fill();
-    g.fillStyle='rgba(60,30,20,.28)';g.fillRect(px(x)-60,py(y+h*1.2),120,10);g.restore();
-    g.strokeStyle='#241712';g.lineCap='round';g.lineWidth=female?7:5;g.beginPath();g.moveTo(px(x-s*w*.95),py(y-.003));g.quadraticCurveTo(px(x-s*.002),py(y+h*1.5),px(x+s*w),py(y+.003));if(female) g.lineTo(px(x+s*w*1.16),py(y+.011));g.stroke();
-    g.strokeStyle=css(dark,.5);g.lineWidth=2.5;g.beginPath();g.moveTo(px(x-s*w*.8),py(y+.016));g.quadraticCurveTo(px(x),py(y+h*2.1),px(x+s*w),py(y+.016));g.stroke();
-    g.strokeStyle=css(dark,.55);g.lineWidth=2;g.beginPath();g.moveTo(px(x-s*w*.7),py(y-.013));g.quadraticCurveTo(px(x),py(y-h*1.25),px(x+s*w*.9),py(y-.004));g.stroke();
-    g.fillStyle=css(look.hair==='Tıraşlı'?shade(hair,.9):hair,.95);const bw=bold?.0125:.0082;
-    g.beginPath();g.moveTo(px(x-s*.034),py(y+.037));g.quadraticCurveTo(px(x+s*.004),py(y+.05+(female?.004:0)),px(x+s*.042),py(y+.034));g.quadraticCurveTo(px(x+s*.004),py(y+.05-bw*1.5),px(x-s*.034),py(y+.037-bw));g.fill();
-    g.fillStyle=css(dark,.6);g.beginPath();g.ellipse(px(s*.011),py(HY-.058),5,3.2,0,0,7);g.fill();
-    g.strokeStyle=css(dark,.22);g.lineWidth=4;g.beginPath();g.moveTo(px(s*.016),py(HY+.025));g.quadraticCurveTo(px(s*.009),py(HY-.01),px(s*.021),py(HY-.045));g.stroke();
+    const x=s*.06,y=HY+.004,rx=.021,ry=.027;
+    const f=g.createRadialGradient(px(x),py(y-.008),0,px(x),py(y),X(rx));
+    f.addColorStop(0,css(shade(iris,1.25)));f.addColorStop(.55,css(shade(iris,.7)));f.addColorStop(1,'#1a110d');
+    g.fillStyle=f;g.beginPath();g.ellipse(px(x),py(y),X(rx),Yh(ry),0,0,7);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.ellipse(px(x+s*.006),py(y+.011),X(.0085),Yh(.0095),0,0,7);g.fill();
+    g.beginPath();g.arc(px(x-s*.008),py(y-.01),X(.0035),0,7);g.fill();
+    if(female) {g.strokeStyle='#1a110d';g.lineWidth=6;g.beginPath();g.moveTo(px(x+s*.012),py(y+.024));g.quadraticCurveTo(px(x+s*.024),py(y+.026),px(x+s*.031),py(y+.034));g.stroke();}
+    g.strokeStyle=css(look.hair==='Tıraşlı'?shade(hair,.9):hair,.9);g.lineWidth=bold?10:7;
+    g.beginPath();g.moveTo(px(x-s*.022),py(y+.046));g.quadraticCurveTo(px(x+s*.002),py(y+.058),px(x+s*.024),py(y+.05));g.stroke();
   }
-  soft(0,HY-.035,.014,'rgba(255,255,255,.3)',1.6);
   g.fillStyle='#fff';g.fillRect(0,S-12,12,12);
   jacket(g,S,outfit);
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
@@ -163,22 +160,19 @@ function jacket(g:CanvasRenderingContext2D,S:number,{top,role}:Outfit) {
 }
 function head(b:Body,look:Record<string,string>) {
   const female=look.faceModel!=='Erkek', face=look.face??'Oval', w:Weight=[['head',1]];
-  const wide=face==='Yuvarlak'?1.06:face==='Köşeli'?1.03:.98, taper=face==='Köşeli'?.04:face==='Yuvarlak'?.1:female?.2:.14;
+  const wide=face==='Yuvarlak'?1.1:face==='Köşeli'?1.05:1.03, taper=face==='Köşeli'?.03:face==='Yuvarlak'?.02:.07;
   const U=32,V=24,rows:number[][]=[];
   for(let j=0;j<=V;j++) {
     const row:number[]=[];
     for(let i=0;i<U;i++) {
       const phi=j/V*Math.PI, th=-i/U*Math.PI*2; let x=Math.sin(phi)*Math.cos(th),y=Math.cos(phi),z=Math.sin(phi)*Math.sin(th);
-      const jaw=T.MathUtils.smoothstep(-y,.05,1), front=T.MathUtils.smoothstep(z,.1,.9);
-      x*=1-taper*jaw;x*=1+.07*Math.exp(-(((y+.62)/.3)**2));if(z<0) z*=1-.16*jaw;else z*=1-.05*jaw;
+      const jaw=T.MathUtils.smoothstep(-y,.2,1), front=T.MathUtils.smoothstep(z,.1,.9);
+      // A soft, round storybook head: full cheeks, a short chin and only a hint of a nose.
+      const full=Math.exp(-(((y+.55)/.38)**2));x*=(1-taper*jaw)*(1+.12*full);z*=1+.06*full;
       const bump=(cx:number,cy:number,sx:number,sy:number)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
-      let dz=0;
-      dz+=bump(0,-.26,.13,.15)*.26+bump(0,-.06,.09,.24)*.12;                     // nose tip and bridge
-      dz-=(bump(.41,.07,.2,.14)+bump(-.41,.07,.2,.14))*.07;                       // eye sockets
-      dz+=(bump(.42,.27,.28,.1)+bump(-.42,.27,.28,.1))*(female?.02:.05);          // brow
-      dz+=(bump(.52,-.2,.2,.2)+bump(-.52,-.2,.2,.2))*.05;                         // cheeks
-      dz+=bump(0,-.57,.22,.1)*.05+bump(0,-.86,.24,.16)*(female?.06:.12);          // lips and chin
+      let dz=bump(0,-.3,.1,.09)*.07+(bump(.48,-.28,.22,.2)+bump(-.48,-.28,.22,.2))*.05;
       z+=dz*front;
+      y*=.92;
       const X=x*HR*wide,Y=HY+y*HH,Z=z*HD+.012;
       row.push(b.push(X,Y,Z,0xffffff,w,.25+X/.72,.5+(Y-HY)/.44));
     }
@@ -194,11 +188,12 @@ function hairCap(b:Body,color:number,line:(a:number)=>number,puff:number,strand:
     const row:number[]=[];
     for(let i=0;i<U;i++) {
       const a=i/U*Math.PI*2-Math.PI, end=line(a), t=j/V, phi=t*Math.acos(T.MathUtils.clamp(end,-1,1));
-      const s=Math.sin(phi), ridge=1+strand*Math.sin(a*14+t*3)*s+strand*.6*Math.sin(a*29)*s;
-      const r=(1+puff*(1-t**6*.75))*ridge;
-      const X=Math.sin(a)*s*HR*r*1.03,Y=HY+Math.cos(phi)*HH*(1+puff*.9)*(1+.02*Math.sin(a*14)),Z=-Math.cos(a)*-1*s*HD*r*1.04+.0;
-      const tone=Math.sin(a*14+t*3);
-      row.push(b.push(X,Y,Z,tone>.45?light:tone<-.5?dark:color,w));
+      // Chunky, rounded locks give the cartoon hair its volume.
+      const s=Math.sin(phi), lock=Math.abs(Math.sin(a*4.5+t*.8)), ridge=1+(strand*.5+.03*(puff>.03?1:0))*lock*s;
+      const bulk=puff>.03?puff+.08:puff, r=(1+bulk*(1-t**6*.75))*ridge;
+      const X=Math.sin(a)*s*HR*r*1.08,Y=HY+Math.cos(phi)*HH*(1+bulk*.9)*(1+.02*Math.sin(a*14)),Z=-Math.cos(a)*-1*s*HD*r*1.04+.0;
+      const tone=Math.sin(a*4.5+t*.8)*(1-t)+(1-2*t)*.6;
+      row.push(b.push(X,Y,Z,tone>.55?light:tone<-.45?dark:color,w));
     }
     rows.push(row);
   }
@@ -371,6 +366,11 @@ export function person(top:number,npc=false,look:Record<string,string>={},extra:
   }
   const mesh=new T.SkinnedMesh(entry.geometry,entry.material);
   mesh.add(bone.root);mesh.bind(new T.Skeleton(bones));
+  // Storybook proportions: a larger head and hands, grown after binding so hair and headwear follow.
+  // Short legs, slightly short arms and big feet; the hips drop so the feet still touch the ground.
+  bone.head.scale.setScalar(1.32);
+  for(const side of ['L','R'] as const) {bone[`leg${side}`].scale.set(legScale*1.3,legScale,legScale);bone[`foot${side}`].scale.set(1.18/(legScale*1.3),1.18/legScale,1.18/legScale);bone[`arm${side}`].scale.setScalar(.9);bone[`hand${side}`].scale.setScalar(1.3);}
+  bone.hips.position.y=joints.hips[1]-joints.legL[1]*(1-legScale);
   mesh.castShadow=true;mesh.receiveShadow=true;
   // Poses never leave this sphere, so it replaces per-frame skinned bounds.
   mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.7);
@@ -387,7 +387,7 @@ export function person(top:number,npc=false,look:Record<string,string>={},extra:
     if(prop&&!held[prop]) {const item=held[prop]=heldItem(prop);(prop==='box'?bone.chest:bone.handR).add(item);}
     for(const name in held) held[name as Prop]!.visible=name===prop;
   };
-  const hipsY=joints.hips[1];
+  const hipsY=joints.hips[1]-joints.legL[1]*(1-legScale);
   // Every frame eases toward the target angles, so changes between poses never jump.
   const now:Partial<Record<Bone,[number,number,number]>>={};
   let lift=0, stride=0, last=0, gait=0;

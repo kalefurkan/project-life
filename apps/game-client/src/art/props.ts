@@ -33,10 +33,18 @@ export function flowers(k:Kit,x:number,z:number,w:number,d:number,seed:number) {
     k.ball(0x5c8a46,px,y-.1,pz,.1,.1,.1,{pat:'leaves'}).ball(colors[Math.floor(roll()*5)],px,y,pz,.065);
   }
 }
+/** A classic two-armed street lantern of cast iron, as along old seaside promenades. */
 export function lamp(k:Kit,x:number,z:number,ry:number) {
+  const post=0x2c3a33,brass=0xb9924a;
   k.at(x,0,z,ry,()=>{
-    k.cyl(iron,0,0,0,.17,.3,{top:.6}).cyl(iron,0,.3,0,.055,3.1,{top:.8,seg:8}).box(iron,.4,3.4,0,.9,.06,.06).box(iron,.2,3.2,0,.5,.04,.04,{rz:.8});
-    k.block(iron,.75,3.3,0,.34,.1,.34).box(0xffe9b8,.75,3.2,0,.26,.16,.26,{pat:'lamp'}).block(iron,.75,3.08,0,.2,.05,.2);
+    k.cyl(post,0,0,0,.2,.45,{top:.7,seg:10}).cyl(post,0,.45,0,.12,.25,{top:.6,seg:10}).cyl(post,0,.7,0,.06,2.6,{top:.85,seg:8});
+    k.ball(brass,0,1.2,0,.09).ball(post,0,3.3,0,.1);
+    for(const side of [-1,1]) {
+      k.box(post,side*.32,3.25,0,.62,.05,.05).box(post,side*.2,3.05,0,.36,.04,.04,{rz:side*.7});
+      k.cyl(post,side*.62,3.1,0,.05,.18,{seg:6}).cyl(post,side*.62,2.98,0,.13,.12,{top:.6,seg:8});
+      k.ball(0xffe2a6,side*.62,2.78,0,.17,.22,.17,{pat:'lamp',fine:true}).cyl(post,side*.62,2.55,0,.07,.08,{top:1.6,seg:8});
+    }
+    k.cyl(brass,0,3.4,0,.04,.22,{top:.2,seg:6});
   });
 }
 export function bench(k:Kit,x:number,z:number,ry:number) {
@@ -113,4 +121,20 @@ export function car(k:Kit,color:number,kind='car') {
     if(kind==='police') {k.box(0x244a96,0,.62,0,1.4,.36,1.53);k.box(0x3d73e0,-.15,1.36,.28,.24,.14,.4,{pat:'lamp'}).box(0xe04646,-.15,1.36,-.28,.24,.14,.4,{pat:'lamp'});}
     wheels([-1,1],.68,.33);
   }
+}
+
+/** A street cat, curled up or sitting; deterministic coat from the seed. */
+export function cat(k:Kit,x:number,z:number,ry:number,seed:number) {
+  const coats=[[0xe8a35a,0xfff3e2],[0x3a3a3c,0xf4f1ea],[0xb9b2a8,0xffffff],[0xf2efe8,0xe8a35a],[0x8a6a4a,0xd9c4a0]], [fur,belly]=coats[seed%coats.length];
+  k.at(x,0,z,ry,()=>{
+    if(seed%2) {
+      k.ball(fur,0,.14,0,.2,.13,.16).ball(belly,.05,.12,.08,.1,.08,.08).ball(fur,.16,.17,.06,.1,.09,.09);
+      for(const s of [-1,1]) k.cyl(fur,.2,.25,.06+s*.045,.03,.06,{top:.1,seg:4});
+      k.cyl(fur,-.08,.06,.12,.04,.32,{rz:Math.PI/2,seg:6});
+    } else {
+      k.ball(fur,0,.16,0,.12,.17,.11).ball(belly,0,.15,.07,.07,.11,.05).ball(fur,0,.36,.02,.1,.09,.09);
+      for(const s of [-1,1]) {k.cyl(fur,s*.045,.43,.02,.03,.06,{top:.1,seg:4});k.ball(0x2a2a2a,s*.035,.37,.1,.012);}
+      k.cyl(fur,0,.03,-.14,.035,.3,{rx:Math.PI/2.4,seg:6});
+    }
+  });
 }

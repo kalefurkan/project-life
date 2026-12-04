@@ -147,7 +147,7 @@ test('every work room can be entered and drawn',async({page},info)=>{
     await place(headers,{zone,x:0,z:workRooms[zone].edge.z-1.4});
     await page.goto('/');
     await expect(page.locator('main')).toHaveAttribute('data-zone',zone);
-    await expect(page.getByText(workRooms[zone].name).first()).toBeVisible();
+    await expect(page.locator('.location').getByText(workRooms[zone].name).filter({visible:true}).first()).toBeVisible();
     await page.waitForTimeout(1500);
     await page.screenshot({path:info.outputPath(zone+'.png')});
   }

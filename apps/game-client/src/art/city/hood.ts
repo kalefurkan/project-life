@@ -3,13 +3,13 @@ import {buildingKinds,hood,hoodEdge,plotEdge,seaStart,specOf,type Hood,type Open
 import type {HoodZone} from '@life/shared';
 import {parasol} from '../buildings';
 import {bakeShade,dice,Kit} from '../kit';
-import {bench,bin,bush,crate,flowers,hydrant,lamp,trafficLight,tree} from '../props';
+import {bench,bin,bush,cat,crate,flowers,hydrant,lamp,trafficLight,tree} from '../props';
 import {glowPools} from '../district';
 import {house} from './houses';
 import {ambient,landmarks,type Moving} from './landmarks';
 import {vehicle} from './machines';
 
-const grounds={grass:0x86ad5a,dry:0xb3a271,sand:0xd9c894,paving:0x9fae72};
+const grounds={grass:0x8fb35a,dry:0xb3a271,sand:0xd9c894,paving:0x9fae72};
 /** A tree model that suits the climate of the place. */
 const treeIndex=(woods:Hood['woods'],i:number)=>woods==='pine'?i*7+3:i;
 /** Draws one whole neighbourhood from its plan. */
@@ -28,8 +28,8 @@ export function neighbourhood(id:HoodZone) {
     const x=r.along==='x',length=r.length,n=Math.ceil(length/16);
     for(let a=0;a<n;a++) {
       const o=((a+.5)/n-.5)*length;
-      for(const s of [-1,1]) {const off=s*(r.width/2+.75);k.flat(0xcdbfa8,r.x+(x?o:off),x?.05:.052,r.z+(x?off:o),x?length/n:1.5,x?1.5:length/n,{pat:'slabs'});}
-      k.flat(0x4d565c,r.x+(x?o:0),x?.07:.074,r.z+(x?0:o),x?length/n:r.width,x?r.width:length/n,{pat:'asphalt'});
+      for(const s of [-1,1]) {const off=s*(r.width/2+.75);k.flat(0xd9c4a0,r.x+(x?o:off),x?.05:.052,r.z+(x?off:o),x?length/n:1.5,x?1.5:length/n,{pat:'stone'});}
+      k.flat(0x5e5a56,r.x+(x?o:0),x?.07:.074,r.z+(x?0:o),x?length/n:r.width,x?r.width:length/n,{pat:'asphalt'});
     }
     const crossing=(px:number,pz:number,extra:number)=>h.roads.some(q=>q!==r&&(q.along==='x'?Math.abs(pz-q.z)<q.width/2+extra&&Math.abs(px-q.x)<q.length/2:Math.abs(px-q.x)<q.width/2+extra&&Math.abs(pz-q.z)<q.length/2));
     for(let o=-length/2+1;o<length/2;o+=2.4) {
@@ -55,16 +55,17 @@ export function neighbourhood(id:HoodZone) {
   // Hub: paving, car park and the corner for sport and rest.
   const {sport,social,rest}=h.places,g=h.garage;
   k.flat(0xd9c7a9,(sport.x+rest.x)/2+.6,.04,rest.z-3,rest.x-sport.x+4.6,8.6,{pat:'slabs'});
-  for(const b of g.bays) {k.flat(0x586167,b.x,.052,b.z,4.9,2.4,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.4,.056,b.z,.09,2.4,{pat:'flat'});}
+  for(const b of g.bays) {k.flat(0x67625c,b.x,.052,b.z,4.9,2.4,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.4,.056,b.z,.09,2.4,{pat:'flat'});}
   k.cyl(0x33463f,g.sign.x,0,g.sign.z+.4,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z+.1,.6,1.1,.4,{bevel:.06});for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z+.4,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,3,.42,'#2a5fa8');});
   k.cyl(0xc4684a,sport.x,.02,sport.z,1.5,.05,{seg:26});for(const s of [-1,1]) k.cyl(0x2f5f7c,sport.x+s*.9,0,sport.z-1.1,.07,2.5,{seg:8});k.cyl(0xd8dde0,sport.x,1.46,sport.z-1.1,.045,1.9,{rz:-Math.PI/2,seg:8});
   parasol(k,social.x-1.1,social.z-.9,0x2f7f78);k.cyl(0xe9e2d4,social.x-1.1,.7,social.z-.9,.5,.06,{seg:18});bench(k,rest.x-.35,rest.z,Math.PI/2);bin(k,rest.x+1.2,rest.z+1);
   // Where the building job stores and lays its material.
   const {depot,staging}=h.site;
   k.block(0x8d6a45,depot.x,0,depot.z-1.3,.9,.14,1.2,{pat:'planks'});crate(k,depot.x,.14,depot.z-1.6);crate(k,depot.x,.14,depot.z-1);
-  k.flat(0xe8b13a,staging.x,.06,staging.z,1.9,1.6,{pat:'flat'}).flat(0x4d565c,staging.x,.065,staging.z,1.7,1.4,{pat:'asphalt'});
+  k.flat(0xe8b13a,staging.x,.06,staging.z,1.9,1.6,{pat:'flat'}).flat(0x5e5a56,staging.x,.065,staging.z,1.7,1.4,{pat:'asphalt'});
   h.trees.forEach(({x,z},i)=>tree(k,x,z,treeIndex(h.woods,i+Math.floor(roll()*5))));
   h.lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
+  h.lamps.forEach(([x,z,ry],i)=>{if(i%3===1) cat(k,x+Math.sin(ry+1)*.55,z+Math.cos(ry+1)*.55,ry+i,i);});
   h.cars.forEach(c=>k.at(c.x,.06,c.z,c.ry,()=>vehicle(k,c.color,c.kind)));
   for(const d of h.doors) k.flat(0xcdbfa8,d.at.x,.047,d.at.z,2,1.8,{pat:'slabs'});
   for(const gate of h.gates) {
@@ -91,7 +92,7 @@ export function paveOpenings(k:Kit,list:Opening[],edge:{x:number;z:number}) {
   for(const o of list) {
     const across=o.side%2===0, sign=o.side<2?1:-1, inner=across?edge.z:edge.x, outer=across?plotEdge.z:plotEdge.x, mid=(inner+outer)/2*sign, long=outer-inner, wide=o.to-o.from, c=(o.from+o.to)/2;
     k.flat(0xcdbfa8,across?c:mid,.053,across?mid:c,across?wide:long,across?long:wide,{pat:'slabs'});
-    k.flat(0x4d565c,across?c:mid,.072,across?mid:c,across?wide-1:long,across?long:wide-1,{pat:'asphalt'});
+    k.flat(0x5e5a56,across?c:mid,.072,across?mid:c,across?wide-1:long,across?long:wide-1,{pat:'asphalt'});
   }
 }
 function station(k:Kit,x:number,z:number,name:string) {

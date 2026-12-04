@@ -234,7 +234,11 @@ summary{cursor:pointer;font-weight:700}
 
 /* What is open to the player, under the starter tasks. */
 .openings{border-radius:var(--r-m);padding:11px 12px;display:grid;gap:8px;min-height:0}
-.openings>strong{font-size:13px;font-weight:800}
+.openings-fold{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font-size:13px;font-weight:800;text-align:left}
+.openings-fold span{flex:1}
+.openings-fold b{min-width:24px;padding:1px 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent-deep);font-size:12px;text-align:center}
+.openings-fold i{width:7px;height:7px;margin-right:3px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.openings-fold[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
 .openings-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .openings-tabs button{border:0;border-radius:12px;background:var(--raised);padding:7px 4px;font-size:11.5px;font-weight:700;display:grid;justify-items:center}
 .openings-tabs b{font-size:15px;line-height:1.1;color:var(--accent-deep)}
@@ -289,7 +293,7 @@ main[data-far=true] .avatar-tag{display:none}
   .mission{gap:8px}.mission-icon{width:28px;height:28px;border-radius:9px;font-size:12px}
   .mission strong{font-size:13px}.mission small{font-size:11px}
   .map-row .icon{display:none}.map-city{padding:4px 5px;font-size:11px}
-  .openings:not(.openings-full){padding:7px 8px;gap:5px;border-radius:13px}.openings:not(.openings-full) ul,.openings:not(.openings-full)>strong{display:none}
+  .openings:not(.openings-full){padding:7px 8px;gap:5px;border-radius:13px}.openings:not(.openings-full) ul{display:none}.openings-fold{font-size:11.5px;min-height:30px;gap:5px}
   .openings:not(.openings-full) .openings-tabs button{padding:5px 2px;font-size:10.5px}
   .hood-plate{padding:2px 5px;max-width:66px}.hood-plate b{font-size:8.5px}.hood-plate small{display:none}
   footer{left:var(--gap);right:var(--gap);transform:none;justify-content:space-around;padding:3px;border-radius:18px}

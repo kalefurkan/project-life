@@ -47,7 +47,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const pmrem=new T.PMREMGenerator(renderer);
   const skyMap=pmrem.fromScene(skyScene,.03);
   scene.environment=skyMap.texture;
-  const hemi=new T.HemisphereLight(0xdcecf7,0x8d8465,1.2);
+  const hemi=new T.HemisphereLight(0xeef0e6,0xa38a66,1.2);
   scene.add(hemi);
   const sun=new T.DirectionalLight(0xfff0d6,2.6);
   const shadowSize=handheld?1024:2048;
@@ -442,7 +442,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     }
     drops.instanceMatrix.needsUpdate=true;
   }
-  const dayFog=new T.Color(0x9fbd8c), nightFog=new T.Color(0x16222e), dawn=new T.Color(0xffa869), noon=new T.Color(0xfff1da), moon=new T.Color(0x8fb0e8);
+  const dayFog=new T.Color(0xb8c99a), nightFog=new T.Color(0x16222e), dawn=new T.Color(0xffa869), noon=new T.Color(0xffe6c2), moon=new T.Color(0x8fb0e8);
   // The sun follows the game clock; at night a cool moon and the lamps take over.
   function light() {
     const inside=shading.uOutdoor.value<.5;
@@ -453,7 +453,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     sun.color.copy(noon).lerp(dawn,low*.55).lerp(moon,night);
     sun.intensity=inside?1.7:T.MathUtils.lerp(.95,3.3-low*.6,day);
     hemi.intensity=inside?1.35:T.MathUtils.lerp(.62,.72,day);
-    hemi.color.setHex(0xdcecf7).lerp(moon,night*.75);
+    hemi.color.setHex(0xeef0e6).lerp(moon,night*.75);
     scene.environmentIntensity=inside?.8:T.MathUtils.lerp(.2,.42,day);
     renderer.toneMappingExposure=inside?.98:T.MathUtils.lerp(1.02,.9,day);
     town.glow.material.opacity=night*.55;town.glow.visible=night>.03;
@@ -636,11 +636,11 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     camera.getWorldDirection(viewDirection).negate();
     for(const {label,model} of town.npcs) {
       label.hidden=far>.06||!town.group.visible||!visible(model.group);
-      if(!label.hidden) placeLabel(label,model.group,1.95);
+      if(!label.hidden) placeLabel(label,model.group,1.8);
     }
     for(const view of views.values()) {
       view.label.hidden=far>.06||view.zone!==zone||(isOutdoor(zone)&&!visible(view.model.group));
-      if(!view.label.hidden) placeLabel(view.label,view.model.group,1.95);
+      if(!view.label.hidden) placeLabel(view.label,view.model.group,1.8);
     }
     if(isOutdoor(zone)) city.tick(elapsed,zone,isOpen,far);
     for(const [id,plate] of plates) {

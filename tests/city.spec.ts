@@ -42,11 +42,14 @@ test('open tasks, courses and jobs are listed under the starter tasks',async({pa
   await join(page,'Fırsat Arayan');
   await started(page);
   const card=page.locator('.status-stack').getByRole('region',{name:'Açık görevler, eğitimler ve işler'});
+  const fold=card.getByRole('button',{name:/Sana açık olanlar/});
+  await expect(fold).toHaveAttribute('aria-expanded','false');
+  await expect(card.getByRole('list')).toHaveCount(0);
+  await fold.click();
   await expect(card.getByRole('button',{name:/Görev/})).toContainText('6');
   await card.getByRole('button',{name:/İş$/}).click();
   const list=info.project.name==='mobile'?page.getByRole('dialog'):card;
-  await list.getByRole('button',{name:/İş$/}).first().click();
-  if(info.project.name!=='mobile') await card.getByRole('button',{name:/İş$/}).click();
+  if(info.project.name==='mobile') await list.getByRole('button',{name:/İş$/}).click();
   const row=list.getByRole('button',{name:'Markette raf düzenle: Yürü'});
   await expect(row).toBeVisible();
   const before=await spot(page);

@@ -435,3 +435,13 @@ CPU bir çekirdeğin yüzdesidir. 300 bot yoğun odada sunucu ana iş parçacı�
 - Kilitler sunucuda denetlenir (yürüyerek, metro, taksi, odadan ve HTTP'den). Meslek başvurusu kilitli mahallede reddedilir.
 - Küçük harita ve büyük harita dokunulan yere yürütür, bütün kenti gösterebilir. Açık bir başka mahalleye yürüyüş sınırları sırayla geçer.
 - Misafir yalnız Çınar'da gezebilir; kaydı olmadığı için başka mahalle açamaz.
+
+## 4 Ara 2026 — Görsel yenilemenin ilk adımı
+
+Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıtı); görseller Chat sekmesinde üretiliyor. Kullanıcı 3B için kodla yeniden modellemeyi seçti. Sıcak palet, çiçeklik, panjur, cumba, çamaşır ipi, döküm fener, sokak kedisi ve büyük baş oranı eklendi. Doğrulama: tsc temiz, 138 Vitest geçti, iki derleme geçti, world/character-preview/city Playwright (masaüstü+mobil) 14/14 geçti; ekranda görüldü. Geliştirmede `?saat=16` ışığı sabitler.
+
+## 4 Aralık 2026 — açık Playwright hataları
+- `barber.spec.ts`: mobilde berber kapısı kamera düğmelerinin altında kalıyordu; test, kapı açığa çıkana kadar kamerayı döndürüyor.
+- `professions.spec.ts`: iş odası adı konum çubuğunda "ad · mahalle" biçiminde; test artık `.location` içinde arıyor.
+- `company.spec.ts`: "Yeni mahalle açıldı" bildirimi şirket bildirimlerinin üstüne yazıyordu; artık yalnız ekranda başka bildirim yokken gösteriliyor (`main.tsx`).
+- Doğrulama: `tsc` temiz; company + professions + barber 18 testten 16'sı geçti, kalan 2 (iş odaları) düzeltmeden sonra 2/2 geçti. Tam paket baştan koşulmadı.

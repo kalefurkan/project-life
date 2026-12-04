@@ -1,12 +1,12 @@
 import type {Item} from '@life/world-system';
-import {windowAt,awning,balcony,cafeTable,chimney,columns,door,flag,flatRoof,pitched,planter,rows,shopfront,type Style} from '../buildings';
+import {bay,laundry,windowAt,awning,balcony,cafeTable,chimney,columns,door,flag,flatRoof,pitched,planter,rows,shopfront,type Style} from '../buildings';
 import {dice,type Kit} from '../kit';
 
 /** Building models of the city package. One model is drawn in many colours; the seed of the item picks them. */
 const paint={
-  home:[0xe2b77a,0x8fb3a8,0xd8938a,0xe7ddd0,0xb5614a,0xc7b08a,0x9db4c6,0xd9a15e],roof:[0x9c4c3b,0x59626a,0x7d4a3c,0x6a5047,0xb0503d],
-  stone:[0xd9c8a6,0xcdb894,0xe3d5b8,0xc2ad88],tower:[0x52687a,0x3f5566,0x6d7f8b,0x2f4658,0x7b6f64,0x8e9aa2],glass:[0x86aebf,0x6f9fc0,0x7cb8b4,0x9aa8c4,0xb7a98a],
-  shop:[0xf0dfc0,0x8fb0c4,0xe9d8c5,0x7fa99a,0xd5b0a0],sign:['#1f6b52','#9d2f3a','#1f3550','#6b3d7c','#c9803c','#24463c','#8f2f25'],works:[0xb4653f,0x9aa7ad,0x8a6f5a,0x6f8791],
+  home:[0xf1e2c4,0xe9c79a,0xe8b4a0,0xd98f6f,0xf4e9d3,0xc9705a,0xe6cf9f,0x9fc3b5,0xf0d6b8],roof:[0xc4593d,0xb84f35,0xd0683f,0xa94a34,0xc96443],
+  stone:[0xe6d6b5,0xd9c39b,0xeadcc0,0xcfb68d],tower:[0x52687a,0x3f5566,0x6d7f8b,0x2f4658,0x7b6f64,0x8e9aa2],glass:[0x86aebf,0x6f9fc0,0x7cb8b4,0x9aa8c4,0xb7a98a],
+  shop:[0xf3e3c3,0xe8b4a0,0xf1e2c4,0x9fc3b5,0xe9c79a],sign:['#1f6b52','#9d2f3a','#1f3550','#6b3d7c','#c9803c','#24463c','#8f2f25'],works:[0xb4653f,0x9aa7ad,0x8a6f5a,0x6f8791],
 };
 const floorsOf=(h:number,first=1.6,step=2.1,top=1.1)=>{const list:number[]=[];for(let y=first;y<h-top;y+=step) list.push(y);return list;};
 
@@ -14,7 +14,7 @@ export function house(k:Kit,item:Item) {
   const roll=dice(item.seed),pick=<T>(list:readonly T[])=>list[Math.floor(roll()*list.length)];
   const {w,d,h}=item, front=d/2;
   k.at(item.x,0,item.z,[0,Math.PI/2,Math.PI,-Math.PI/2][item.face],()=>{
-    const s:Style={wall:pick(paint.home),pat:'plain',trim:pick([0xffffff,0xf3e6d2,0xfaf4e8]),frame:pick([0x2f3d45,0x27455c,0x4e5b4d,0x4c2c24]),roof:pick(paint.roof),sign:pick(paint.sign)};
+    const s:Style={wall:pick(paint.home),pat:'plain',trim:pick([0xffffff,0xf3e6d2,0xfaf4e8]),frame:pick([0x5a3a28,0x2f5a4a,0x3d5a6e,0x6b3a2a]),roof:pick(paint.roof),sign:pick(paint.sign),shutter:pick([0x4f7a5a,0x3f7f8f,0x8f4a35,0x6b8f5a,0x2f6a8a])};
     const body=(height:number,extra:Partial<Style>={})=>{Object.assign(s,extra);k.block(s.wall,0,0,0,w,height,d,{pat:s.pat,bevel:.04}).block(s.plinth??0x8b8a85,0,0,0,w+.12,.45,d+.12,{pat:'stone'});};
     const title=(y:number,width:number,z=front+.2,height=.56)=>{if(!item.name) return;k.box(0x23282c,0,y,z-.05,width+.14,height+.12,.1);k.sign(item.name,0,y,z+.012,width,height,s.sign);};
     /** A wall of glass: one sheet, floor lines and mullions, so a high-rise stays cheap. */
@@ -41,33 +41,33 @@ export function house(k:Kit,item:Item) {
         k.cyl(line,0,h,0,w*.22,1.4,{top:.1,seg:4,ry:Math.PI/4}).cyl(0xd2d8db,0,h+1.2,0,.07,3.6,{seg:6}).ball(0xe2483c,0,h+4.8,0,.16,.16,.16,{pat:'lamp'});lobby();title(3.2,w*.42,front+1.5,.5);break;
       }
       case 'slab': case 'flats': {
-        body(h-.2,{pat:pick(['plain','brick','plain'] as const),roof:0x8a8f93});const floors=floorsOf(h);rows(k,s,w,d,floors,1.75,[.9,1.25]);flatRoof(k,s,w,d,h-.2);
+        body(h-.2,{pat:pick(['plain','brick','plain'] as const),roof:0x8a8f93});const floors=floorsOf(h);rows(k,s,w,d,floors,1.75,[.9,1.25],true,true);flatRoof(k,s,w,d,h-.2);
         const bays=Math.max(1,Math.floor(w/4.4));for(const y of floors.slice(1)) for(let i=0;i<bays;i++) {const x=(i-(bays-1)/2)*(w/bays);if(Math.abs(x)>.4||bays===1) balcony(k,s,x+(bays===1?w*.25:0),y-.7,front,1.8,(i+Math.round(y))%2>0);}
         k.block(s.frame,0,2.35,front+.35,2.1,.14,.9);door(k,s,front+.02,1.3,2.15);title(2.8,2.1,front+.2,.42);break;
       }
       case 'row': {
-        body(h-1.4,{pat:pick(['brick','plain'] as const)});pitched(k,s,w,d,h-1.4,1.5,roll()>.5);rows(k,s,w,d,[1.5,3.5],1.6,[.75,1.15]);chimney(k,w*.28,h-1,-d*.2);door(k,s,front+.02,1,2.05);planter(k,w*.32,front+.4,.7);title(2.5,1.9,front+.2,.4);break;
+        body(h-1.4,{pat:pick(['brick','plain','plain'] as const)});pitched(k,s,w,d,h-1.4,1.5,roll()>.5);rows(k,s,w,d,[1.5,3.5],1.6,[.75,1.15],true,true);if(w>4.5&&roll()>.4) bay(k,s,w*.25,2.6,front,1.6,1.7,pick([0x3f8f8a,0x2f6a8a,0x8f4a35,0x5a7a4a]));if(roll()>.5) laundry(k,-w*.45,w*.05,4.6,front+.25,item.seed);chimney(k,w*.28,h-1,-d*.2);door(k,s,front+.02,1,2.05);planter(k,w*.32,front+.4,.7);title(2.5,1.9,front+.2,.4);break;
       }
       case 'villa': {
-        body(h-2,{pat:'plain'});pitched(k,s,w,d,h-2,1.9);rows(k,s,w,d,[1.5],1.6,[1,1.25]);chimney(k,-w*.28,h-1.2,-d*.2);
+        body(h-2,{pat:'plain'});pitched(k,s,w,d,h-2,1.9);rows(k,s,w,d,[1.5],1.6,[1,1.25],true,true);chimney(k,-w*.28,h-1.2,-d*.2);
         k.gable(s.roof,0,h-2.1,front-.3,2.8,1.2,1.8,{pat:'tiles'}).block(0xc9b08a,0,0,front+.5,w*.5,.12,1.1,{pat:'planks'});for(const x of [-1,1]) k.block(0xffffff,x*w*.22,0,front+.95,.14,2.3,.14);
         k.block(0xffffff,0,2.25,front+.5,w*.52,.15,1.3);door(k,s,front+.02);title(2.55,2,front+1.2,.4);break;
       }
       case 'cottage': case 'cabin': {
         const log=item.kind==='cabin';body(h-1.7,log?{wall:pick([0x8a5f3a,0x9b7148,0x7a5233]),pat:'planks',trim:0xf3e6d2,roof:pick([0x4c5a4a,0x59626a,0x6a3f30])}:{pat:pick(['plain','planks'] as const)});
-        pitched(k,s,w,d,h-1.7,1.7,!log);rows(k,s,w,d,[1.35],1.5,[.75,.95]);chimney(k,w*.26,h-1.2,-d*.18);door(k,s,front+.02,1,1.95);
+        pitched(k,s,w,d,h-1.7,1.7,!log);rows(k,s,w,d,[1.35],1.5,[.75,.95],true,!log);chimney(k,w*.26,h-1.2,-d*.18);door(k,s,front+.02,1,1.95);
         k.block(0x9a6a3f,0,0,front+.4,w*.7,.14,.8,{pat:'planks'});if(log) for(let i=0;i<5;i++) k.cyl(0x8a5f3a,-w/2-.25,.1+(i%2)*.3-.15,-.8+i*.36-.15,.15,.5,{rx:Math.PI/2,seg:8});title(2.3,1.9,front+.2,.4);break;
       }
       case 'stone': {
-        body(h-1,{wall:pick(paint.stone),pat:'stone',trim:0xf0e4cd});if(roll()>.4) pitched(k,s,w,d,h-1,1.3); else {k.block(0xcdb894,0,h-1.1,0,w+.3,.3,d+.3,{pat:'stone'});k.block(s.roof,0,h-.82,0,w-.4,.06,d-.4,{pat:'slabs'});}
-        rows(k,s,w,d,floorsOf(h,1.5,2.1,1.6),1.5,[.7,1.15]);
+        body(h-1,{wall:pick(paint.stone),pat:'stone',trim:0xf0e4cd});if(roll()>.25) pitched(k,s,w,d,h-1,1.3); else {k.block(0xcdb894,0,h-1.1,0,w+.3,.3,d+.3,{pat:'stone'});k.block(s.roof,0,h-.82,0,w-.4,.06,d-.4,{pat:'slabs'});}
+        rows(k,s,w,d,floorsOf(h,1.5,2.1,1.6),1.5,[.7,1.15],true,true);
         // Wooden bay window, as in old Anatolian streets.
         if(h>6) {k.block(0x7a5233,0,2.75,front+.4,w*.45,1.9,.8,{pat:'planks'});for(const x of [-.5,.5]) k.box(0x7fa9bd,x*w*.2,3.75,front+.82,.6,1,.06,{pat:'glass'});for(const x of [-1,1]) k.box(0x5c3d26,x*w*.18,2.5,front+.3,.12,.7,.12,{rx:.7});}
         door(k,s,front+.02,1.1,2.05);title(2.45,2,front+.24,.42);break;
       }
       case 'shop': {
         body(h-.2,{wall:pick(paint.shop),roof:0x8d9794});flatRoof(k,s,w,d,h-.2,h>5);for(const ry of [Math.PI/2,-Math.PI/2,Math.PI]) {const deep=ry===Math.PI?d:w,wide=ry===Math.PI?w:d,n=Math.max(2,Math.floor(wide/2.2));for(const y of h>5?[1.7,4.2]:[1.7]) for(let i=0;i<n;i++) k.at(0,0,0,ry,()=>windowAt(k,s,(i-(n-1)/2)*wide/n,y,deep/2,.9,1.1));}shopfront(k,s,w,front,1.85);const c=pick([0x2b8a67,0xb2353f,0xc9803c,0x2f5fa8,0x7a4b8a]);
-        awning(k,0,2.6,front+.04,w-.4,0xffffff,c,.8);k.block(s.frame,0,2.75,front,w+.06,.75,.2);title(3.12,Math.min(4,w*.66),front+.16,.5);if(h>5) for(let i=-1;i<2;i++) windowAt(k,s,i*w*.3,4.2,front,.8,1);
+        awning(k,0,2.6,front+.04,w-.4,0xffffff,c,.8);k.block(s.frame,0,2.75,front,w+.06,.75,.2);title(3.12,Math.min(4,w*.66),front+.16,.5);if(h>5) for(let i=-1;i<2;i++) windowAt(k,s,i*w*.3,4.2,front,.8,1,0,true,i===0?1:2);
         if(roll()>.5) for(const x of [-1,1]) cafeTable(k,x*w*.33,front+1.1,0xb06f3a); else for(const x of [-.34,.34]) planter(k,x*w,front+.45,.9);break;
       }
       case 'mall': {
@@ -85,7 +85,7 @@ export function house(k:Kit,item:Item) {
         k.block(0xb7c0c4,w*.3,h,d*.2,2,.9,1.6,{pat:'sheet'});door(k,s,front+.04,1.5,2.2);title(2.9,3.2,front+.2,.5);break;
       }
       case 'hotel': {
-        body(h-.2,{wall:pick([0xe9d8c5,0xd8c3a5,0xf0e6d6]),roof:0x8a8f93});const floors=floorsOf(h,1.7,2.1,1.3);rows(k,s,w,d,floors,1.5,[.95,1.35]);flatRoof(k,s,w,d,h-.2);
+        body(h-.2,{wall:pick([0xe9d8c5,0xd8c3a5,0xf0e6d6]),roof:0x8a8f93});const floors=floorsOf(h,1.7,2.1,1.3);rows(k,s,w,d,floors,1.5,[.95,1.35],true,true);flatRoof(k,s,w,d,h-.2);
         for(const y of floors.slice(1)) for(const x of [-.3,.3]) balcony(k,s,x*w,y-.7,front,1.9,x>0);
         k.block(0x8f2f25,0,2.5,front+.7,w*.5,.22,1.5);for(const x of [-.2,.2]) k.cyl(0xd2ac62,x*w,0,front+1.3,.08,2.5);door(k,s,front+.04,1.7,2.3);title(2.95,w*.4,front+1.48,.5);
         k.box(0x23282c,-w/2-.3,h*.6,front-.6,.2,h*.5,1.1);for(let i=0;i<5;i++) k.ball(0xffd27a,-w/2-.3,h*.4+i*h*.1,front-.6,.3,.3,.3,{pat:'lamp'});break;

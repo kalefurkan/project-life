@@ -19,6 +19,14 @@ Bütün modeller bu depo için kodla üretilmiştir. Dış model veya doku yoktu
 | Yol | Yol, kavşak, yaya geçidi, kaldırım, ışık, sınır tabelası, metro durağı, otopark | `art/city/hood.ts` | Köprü ve otoyol |
 | Çevre | Ağaç türleri, göl, deniz, tarla, kaya, park, meydan, anıt, mahalle türüne göre küçük eşya | `art/city/hood.ts`, `landmarks.ts` | Mevsim ve hava olayları |
 
+## Görsel yön (4 Ara 2026)
+
+Stil kaynağı Higgsfield ile üretilen bir kavram görseli (`.local/style-key-art.webp`, depoya girmez). Görsel oyuna dosya olarak eklenmedi; modeller kodla bu görsele göre yeniden çizildi:
+- sıcak palet: kiremit çatılar, krem ve pastel duvarlar, sıcak taş kaldırımlar, daha sıcak güneş;
+- konutlarda pencere önü çiçeklikleri, ahşap panjurlar, cumbalar ve balkonlarda çamaşır ipleri;
+- çift kollu döküm sokak fenerleri ve fenerlerin dibinde sokak kedileri;
+- karakterlerde daha büyük baş ve eller (masal kitabı oranı).
+
 ## Hareketli olanlar
 
 Kalkan ve inen uçaklar, helikopter pervanesi, denizde gezen gemiler, sallanan tekneler, rıhtım ve tersane vinçleri, rüzgâr türbini, dönme dolap, atlıkarınca, tren, zeplin ve gece dönen fener ışığı.

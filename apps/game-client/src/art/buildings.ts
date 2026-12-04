@@ -1,40 +1,66 @@
 import type {Building} from '@life/world-system';
 import type {Kit,Pattern} from './kit';
 
-export type Style={wall:number;pat:Pattern;trim:number;frame:number;roof:number;sign:string;plinth?:number};
+export type Style={wall:number;pat:Pattern;trim:number;frame:number;roof:number;sign:string;plinth?:number;shutter?:number};
 const styles:Record<string,Style>={
-  market:{wall:0xf0dfc0,pat:'plain',trim:0xffffff,frame:0x1f5f4c,roof:0x8d9794,sign:'#1f6b52'},
-  barber:{wall:0x8fb0c4,pat:'planks',trim:0xfaf4e8,frame:0x27455c,roof:0x3f5268,sign:'#9d2f3a'},
+  market:{wall:0xf3e3c3,pat:'plain',trim:0xffffff,frame:0x1f5f4c,roof:0xc4593d,sign:'#1f6b52'},
+  barber:{wall:0x9fc3b5,pat:'planks',trim:0xfaf4e8,frame:0x2f5a6e,roof:0xb84f35,sign:'#9d2f3a'},
   bank:{wall:0xe6dcc6,pat:'stone',trim:0xf7f0e1,frame:0x2c3e4e,roof:0x7d8790,sign:'#1f3550'},
   hall:{wall:0xead2a6,pat:'stone',trim:0xfffaf0,frame:0x6b4a35,roof:0xb0503d,sign:'#7a3b2c'},
-  home:{wall:0xb5614a,pat:'brick',trim:0xf3e6d2,frame:0x2f3d45,roof:0x4c5058,sign:'#5c3126'},
+  home:{wall:0xe8b4a0,pat:'plain',trim:0xf3e6d2,frame:0x5a3a28,roof:0xc4593d,sign:'#5c3126'},
   office:{wall:0x52687a,pat:'metal',trim:0xdfe7ec,frame:0x2a3c4a,roof:0x59656e,sign:'#16324a'},
   hospital:{wall:0xf4f6f5,pat:'plain',trim:0xffffff,frame:0x2f7f93,roof:0xa9b4b8,sign:'#c23a3f'},
-  school:{wall:0xd9a15e,pat:'brick',trim:0xfdf3df,frame:0x31506b,roof:0x7a4436,sign:'#31506b'},
-  cafe:{wall:0x3d4f48,pat:'planks',trim:0xe9c98f,frame:0x1f2b27,roof:0x2f3a37,sign:'#c9803c'},
+  school:{wall:0xe9c79a,pat:'brick',trim:0xfdf3df,frame:0x31506b,roof:0xb84f35,sign:'#31506b'},
+  cafe:{wall:0x5a7a5f,pat:'planks',trim:0xe9c98f,frame:0x2f3a2b,roof:0xb84f35,sign:'#c9803c'},
   restaurant:{wall:0xe9d8c5,pat:'plain',trim:0xa33f2f,frame:0x4c2c24,roof:0xbb5b3c,sign:'#8f2f25'},
-  residence:{wall:0xe7ddd0,pat:'plain',trim:0xffffff,frame:0x44545f,roof:0x8a8f93,sign:'#44545f',plinth:0x6f7d86},
+  residence:{wall:0xf1e2c4,pat:'plain',trim:0xffffff,frame:0x5a3a28,roof:0xc96443,sign:'#44545f',plinth:0x6f7d86},
   university:{wall:0xc98a68,pat:'brick',trim:0xf6ead8,frame:0x3d4855,roof:0x4e6f66,sign:'#3b4f63'},
   police:{wall:0xdfe5ea,pat:'stone',trim:0xffffff,frame:0x1f3f78,roof:0x5f6b78,sign:'#1f3f78'},
   terrace:{wall:0xe2b77a,pat:'plain',trim:0xfdf5e6,frame:0x4e5b4d,roof:0x9c4c3b,sign:'#4e5b4d'},
-  villa:{wall:0xf2ead9,pat:'plain',trim:0xffffff,frame:0x5b7a5f,roof:0x6a5047,sign:'#5b7a5f'},
+  villa:{wall:0xf4e9d3,pat:'plain',trim:0xffffff,frame:0x5b7a5f,roof:0xc4593d,sign:'#5b7a5f'},
   gallery:{wall:0xd5dbe0,pat:'metal',trim:0xffffff,frame:0x20262c,roof:0x3a4149,sign:'#d3542f'},
   government:{wall:0xefe6d4,pat:'stone',trim:0xfffaf0,frame:0x39566b,roof:0x7f8f97,sign:'#39566b'},
   jobs:{wall:0x7fa99a,pat:'plain',trim:0xfaf6ea,frame:0x24463c,roof:0x6c7a76,sign:'#24463c'},
-  estate:{wall:0xf0c9a0,pat:'plain',trim:0xffffff,frame:0x7a4b8a,roof:0x7a4436,sign:'#6b3d7c'},
+  estate:{wall:0xf0c9a0,pat:'plain',trim:0xffffff,frame:0x7a4b8a,roof:0xc4593d,sign:'#6b3d7c'},
   factory:{wall:0xb4653f,pat:'brick',trim:0xd9d2c5,frame:0x3b444a,roof:0x707a80,sign:'#3b444a'},
   barn:{wall:0xa8402f,pat:'planks',trim:0xf7efe0,frame:0x5d231b,roof:0x6b6f72,sign:'#5d231b'},
 };
 const glass=0x7fa9bd, dark=0x2d3940;
 
-export function windowAt(k:Kit,s:Style,x:number,y:number,z:number,w:number,h:number,ry=0,sill=true) {
+const blooms=[0xd9483b,0xe86a5a,0xf2c14e,0xe58ab0,0xffffff];
+/** A window; `dress` adds wooden shutters (1), a flower box (2) or both (3), as on old Mediterranean streets. */
+export function windowAt(k:Kit,s:Style,x:number,y:number,z:number,w:number,h:number,ry=0,sill=true,dress=0) {
   k.at(x,y,z,ry,()=>{
     k.box(s.trim,0,0,0,w+.2,h+.2,.1,{bevel:.02});
     k.box(glass,0,0,.03,w,h,.1,{pat:'glass',bevel:.005});
     k.box(s.frame,0,0,.07,.05,h,.06,{bevel:.005});
     k.box(s.frame,0,h*.18,.07,w,.05,.06,{bevel:.005});
     if(sill) k.box(s.trim,0,-h/2-.1,.1,w+.3,.09,.28);
+    if(dress&1) for(const side of [-1,1]) k.box(s.shutter??0x4f7a5a,side*(w/2+.32),0,.08,w*.48,h+.1,.06,{pat:'planks',bevel:.01});
+    if(dress&2) {
+      k.box(0x9c5a3c,0,-h/2-.04,.3,w+.15,.24,.26,{bevel:.03});
+      const n=Math.max(3,Math.round(w/.2));
+      for(let i=0;i<n;i++) {const px=(i/(n-1)-.5)*w;k.ball(i%2?0x4f7f3f:0x5f9a4b,px,-h/2+.12,.32,.13,.12,.13,{pat:'leaves'});if(i%2===0) k.ball(blooms[(i+Math.round(x*7+y*3))%blooms.length],px,-h/2+.2,.38,.075);}
+      for(let i=0;i<3;i++) k.box(0x4f7f3f,(i-1)*w*.35,-h/2-.28,.42,.05,.32,.04,{rz:(i-1)*.25,bevel:0});
+    }
   });
+}
+/** A wooden bay window (cumba) jutting out from an upper floor. */
+export function bay(k:Kit,s:Style,x:number,y:number,z:number,w:number,h:number,color=0x3f8f8a) {
+  k.at(x,y,z,0,()=>{
+    k.block(color,0,0,.45,w,h,.9,{pat:'planks',bevel:.04});
+    k.block(s.trim,0,h,.45,w+.2,.16,1.1);k.block(s.roof,0,h+.16,.4,w+.1,.14,1,{pat:'tiles'});
+    for(let i=0;i<3;i++) k.box(glass,(i-1)*w*.3,h*.55,.91,w*.22,h*.5,.06,{pat:'glass',bevel:.005});
+    for(const side of [-1,1]) k.box(glass,side*(w/2+.01),h*.55,.45,.06,h*.5,.5,{pat:'glass',bevel:.005});
+    for(const side of [-1,1]) k.box(0x5c3d26,side*w*.38,-.35,.25,.1,.7,.1,{rx:.7});
+  });
+}
+/** A washing line with drying clothes, strung between two points on a wall. */
+export function laundry(k:Kit,x0:number,x1:number,y:number,z:number,seed=0) {
+  const span=x1-x0;k.box(0xe9e2d4,(x0+x1)/2,y,z,span,.02,.02,{bevel:0});
+  const cloth=[0xffffff,0xd9483b,0x8fb3c4,0xf2e3c6,0xe8a0a0,0xffffff];
+  const n=Math.max(2,Math.floor(span/.55));
+  for(let i=0;i<n;i++) {const c=cloth[(i+seed)%cloth.length],tall=.35+((i*7+seed)%3)*.12;k.box(c,x0+(i+.5)*span/n,y-tall/2,z,span/n*.75,tall,.02,{pat:'flag',bevel:0});}
 }
 export function door(k:Kit,s:Style,z:number,w=1.25,h=2.15) {
   k.block(s.trim,0,0,z,w+.34,h+.2,.16);
@@ -82,16 +108,18 @@ export function balcony(k:Kit,s:Style,x:number,y:number,z:number,w:number,plant:
   k.box(dark,x,y+.82,z+.9,w,.06,.06);
   for(let i=0;i<=6;i++) k.box(dark,x-w/2+.06+i*(w-.12)/6,y+.4,z+.9,.035,.8,.035,{bevel:0});
   for(const side of [-1,1]) k.box(dark,x+side*(w/2-.03),y+.82,z+.46,.05,.06,.9);
+  if(!plant) laundry(k,x-w/2+.1,x+w/2-.1,y+1.55,z+.9,Math.round(x*3+y));
   if(plant) {k.block(0x9c5a3c,x-w*.2,y+.02,z+.74,w*.45,.2,.2);for(let i=0;i<4;i++) k.ball(i%2?0x5f8f4e:0xd97f8a,x-w*.38+i*w*.12,y+.3,z+.74,.13,.13,.13,{pat:'leaves'});}
 }
-export function rows(k:Kit,s:Style,w:number,d:number,floors:number[],every:number,size:[number,number],skipDoor=true) {
+export function rows(k:Kit,s:Style,w:number,d:number,floors:number[],every:number,size:[number,number],skipDoor=true,dressed=false) {
   const faces:[number,number,number,number][]=[[w,d/2,0,0],[w,d/2,Math.PI,1],[d,w/2,Math.PI/2,2],[d,w/2,-Math.PI/2,3]];
   for(const [length,out,ry,side] of faces) k.at(0,0,0,ry,()=>{
     const n=Math.max(1,Math.floor((length-.9)/every));
     floors.forEach((y,floor)=>{for(let i=0;i<n;i++) {
       const x=(i-(n-1)/2)*every;
       if(skipDoor&&side===0&&floor===0&&Math.abs(x)<1.35) continue;
-      windowAt(k,s,x,y,out,size[0],size[1]);
+      const mix=(i*5+floor*3+side*7)%6;
+      windowAt(k,s,x,y,out,size[0],size[1],0,true,dressed?[2,1,3,0,2,1][mix]:0);
     }});
   });
 }
@@ -160,14 +188,14 @@ export function building(k:Kit,b:Building) {
         rowsBack(k,s,w,d,[1.6]);break;
       }
       case 'bank': {
-        body(h-.2);flatRoof(k,s,w,d,h-.2);rows(k,s,w,d,[1.6,3.8],1.75,[.85,1.35]);
+        body(h-.2);flatRoof(k,s,w,d,h-.2);rows(k,s,w,d,[1.6,3.8],1.75,[.85,1.35],true,true);
         columns(k,s.trim,[-2.4,-1.05,1.05,2.4],front+.85,3.5,.22);
         k.block(s.trim,0,3.45,front+.5,6,.4,1.5).gable(s.trim,0,3.84,front+.5,6,1.05,1.5,{});
         k.block(0xcfc6b4,0,0,front+.75,6.2,.16,1.6,{pat:'slabs'});door(k,s,front+.02,1.5,2.4);name(3.65,2.6,front+1.28,.36);
         k.cyl(0xd2ac62,0,4.2,front+1.2,.3,.1,{rx:Math.PI/2});break;
       }
       case 'hall': {
-        body(h-1.1);rows(k,s,w,d,[1.5,3.5],1.6,[.8,1.25]);k.block(s.trim,0,2.45,0,w+.14,.14,d+.14).block(s.trim,0,h-1.2,0,w+.3,.26,d+.3);
+        body(h-1.1);rows(k,s,w,d,[1.5,3.5],1.6,[.8,1.25],true,true);k.block(s.trim,0,2.45,0,w+.14,.14,d+.14).block(s.trim,0,h-1.2,0,w+.3,.26,d+.3);
         pitched(k,s,w,d,h-1,1.7);
         // Clock tower.
         k.block(s.wall,0,h-1,front-1.4,2.2,3,2.2,{pat:'stone'}).block(s.trim,0,h+1.9,front-1.4,2.5,.22,2.5);
@@ -182,7 +210,7 @@ export function building(k:Kit,b:Building) {
       }
       case 'home': {
         body(h-1.2);k.block(0xe8dcc8,0,0,0,w+.06,1.1,d+.06,{pat:'stone'});
-        rows(k,s,w,d,[1.6,3.7,5.8],1.65,[.8,1.2]);for(const y of [2.6,4.7]) k.block(s.trim,0,y,0,w+.12,.13,d+.12);
+        rows(k,s,w,d,[1.6,3.7,5.8],1.65,[.8,1.2],true,true);for(const y of [2.6,4.7]) k.block(s.trim,0,y,0,w+.12,.13,d+.12);
         for(const y of [3.1,5.2]) for(const x of [-2.5,2.5]) balcony(k,s,x,y,front,1.7,x>0);
         pitched(k,s,w,d,h-1.2,1.9);chimney(k,-2.2,h-.6,-1.6);chimney(k,2.4,h-.6,1.2);
         door(k,s,front+.02,1.3,2.2);k.block(s.frame,0,2.42,front+.4,2.2,.12,.9);name(2.82,2,front+.14,.4);
@@ -232,7 +260,7 @@ export function building(k:Kit,b:Building) {
         rowsBack(k,s,w,d,[1.6]);backName(2.8,2.4);break;
       }
       case 'residence': {
-        body(h-.2);rows(k,s,w,d,[1.7,3.9,6.1,8.3],1.55,[.95,1.35]);flatRoof(k,s,w,d,h-.2);
+        body(h-.2);rows(k,s,w,d,[1.7,3.9,6.1,8.3],1.55,[.95,1.35],true,true);flatRoof(k,s,w,d,h-.2);
         for(const y of [3.1,5.3,7.5]) for(const x of [-2,2]) {balcony(k,s,x,y,front,2.1,(y+x)%2>1);k.at(0,0,0,Math.PI/2,()=>balcony(k,s,x,y,w/2,2.1,x<0));}
         k.block(0xb48b60,0,0,front+.02,2.6,h-.6,.14,{pat:'planks'});door(k,s,front+.1);name(2.7,2,front+.22,.4);break;
       }
@@ -256,7 +284,7 @@ export function building(k:Kit,b:Building) {
           const x=(i-1)*w/3, house:Style={...s,wall:c,roof:[0x9c4c3b,0x59626a,0x7d4a3c][i]};
           k.at(x,0,0,0,()=>{
             k.block(c,0,0,0,w/3-.04,h-1.4+i*.2,d,{pat:'plain'});pitched(k,house,w/3-.04,d,h-1.4+i*.2,1.35,false);
-            for(const y of [1.5,3.5]) for(const px of y<2?[.72]:[-.6,.6]) for(const q of [0,Math.PI]) k.at(0,0,0,q,()=>windowAt(k,house,px,y,front,.62,1.1));
+            for(const y of [1.5,3.5]) for(const px of y<2?[.72]:[-.6,.6]) for(const q of [0,Math.PI]) k.at(0,0,0,q,()=>windowAt(k,house,px,y,front,.62,1.1,0,true,y>2?2:1));
             k.at(-.55,0,0,0,()=>door(k,house,front+.02,.8,1.95));
           });
         }
@@ -264,7 +292,7 @@ export function building(k:Kit,b:Building) {
         chimney(k,w/3,h-.9,-1);chimney(k,-w/3,h-1,.8);break;
       }
       case 'villa': {
-        body(h-1.8);pitched(k,s,w,d,h-1.8,2);rows(k,s,w,d,[1.5],1.5,[.95,1.25]);chimney(k,-1.8,h-1,-.8);
+        body(h-1.8);pitched(k,s,w,d,h-1.8,2);rows(k,s,w,d,[1.5],1.5,[.95,1.25],true,true);chimney(k,-1.8,h-1,-.8);
         k.at(0,0,0,0,()=>{k.gable(s.roof,0,h-1.9,front-.3,2.8,1.2,1.8,{pat:'tiles'});});door(k,s,front+.02);
         k.block(0xc9b08a,0,0,front+.8,3.4,.12,1.6,{pat:'planks'});for(const x of [-1.5,1.5]) k.block(0xffffff,x,0,front+1.5,.14,2.4,.14);
         k.block(0xffffff,0,2.35,front+.8,3.6,.16,1.9);break;

@@ -3,9 +3,9 @@ import {activitySpots,buildings,garages,constructionPoints,courierDestinations,f
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
 import {building,parasol} from './buildings';
-import {bench,bin,busStop,bush,car,crate,fence,flowers,hedge,hydrant,lamp,roadSign,trafficLight,tree} from './props';
+import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,lamp,roadSign,trafficLight,tree} from './props';
 
-const curb=0xc9c3b6, walk=0xcdbfa8, grass=0x86ad5a;
+const curb=0xd6c7ad, walk=0xd9c4a0, grass=0x8fb35a;
 export const lamps:[number,number,number][]=[
   ...[-20,-13,-5,4,13,20].map((x):[number,number,number]=>[x,5.35,Math.PI/2]),
   ...[-44,-36,-30,31,38,45].map((x):[number,number,number]=>[x,5.4,Math.PI/2]),
@@ -29,11 +29,11 @@ export function district() {
   }
   for(const [x,z,w,d] of sideways) {
     const n=Math.ceil(Math.max(w,d)/18);
-    for(let i=0;i<n;i++) {const o=(i+.5)/n-.5;k.flat(walk,x+(w>d?o*w:0),.05,z+(d>w?o*d:0),w>d?w/n:w,d>w?d/n:d,{pat:'slabs'});}
+    for(let i=0;i<n;i++) {const o=(i+.5)/n-.5;k.flat(walk,x+(w>d?o*w:0),.05,z+(d>w?o*d:0),w>d?w/n:w,d>w?d/n:d,{pat:'stone'});}
   }
   for(const r of roads) {
     const n=Math.ceil(r.length/16), length=r.length+(r.x===8?0:12), x=r.along==='x';
-    for(let i=0;i<n;i++) {const o=((i+.5)/n-.5)*length;k.flat(0x4d565c,r.x+(x?o:0),x?.07:.074,r.z+(x?0:o),x?length/n:r.width,x?r.width:length/n,{pat:'asphalt'});}
+    for(let i=0;i<n;i++) {const o=((i+.5)/n-.5)*length;k.flat(0x5e5a56,r.x+(x?o:0),x?.07:.074,r.z+(x?0:o),x?length/n:r.width,x?r.width:length/n,{pat:'asphalt'});}
     for(let o=-length/2+1;o<length/2;o+=2.4) {
       const px=r.x+(x?o:0),pz=r.z+(x?0:o);
       if(roads.some(q=>q!==r&&(q.along==='x'?Math.abs(pz-q.z)<q.width/2+1.4&&Math.abs(px-q.x)<q.length/2:Math.abs(px-q.x)<q.width/2+1.4&&Math.abs(pz-q.z)<q.length/2))) continue;
@@ -82,25 +82,27 @@ export function district() {
   // Depot and staging of the construction job.
   const {depot,staging}=constructionPoints;
   k.block(0x8d6a45,depot.x+.15,0,depot.z-1.7,.9,.14,1.5,{pat:'planks'});crate(k,depot.x+.15,.14,depot.z-2.05);crate(k,depot.x+.12,.14,depot.z-1.45);crate(k,depot.x+.15,.56,depot.z-1.75);
-  k.flat(0xe8b13a,staging.x,.06,staging.z,1.9,1.6,{pat:'flat'}).flat(0x4d565c,staging.x,.065,staging.z,1.7,1.4,{pat:'asphalt'});
+  k.flat(0xe8b13a,staging.x,.06,staging.z,1.9,1.6,{pat:'flat'}).flat(0x5e5a56,staging.x,.065,staging.z,1.7,1.4,{pat:'asphalt'});
   // Garden strips, fences and private yards.
   hedge(k,-11.2,-15.2,7,'x');hedge(k,11,-16.4,8,'x');hedge(k,21.3,-4.2,6,'z');hedge(k,-21.5,-4,6,'z');
-  fence(k,-34.6,19.5,8,'x');fence(k,-39.2,17,5,'z');fence(k,-34.6,14.2,8,'x');k.flat(0x586167,-41,.04,10,2.4,4.2,{pat:'asphalt'}).flat(0x586167,-46.2,.04,-29,2.6,5.4,{pat:'asphalt'});
+  fence(k,-34.6,19.5,8,'x');fence(k,-39.2,17,5,'z');fence(k,-34.6,14.2,8,'x');k.flat(0x67625c,-41,.04,10,2.4,4.2,{pat:'asphalt'}).flat(0x67625c,-46.2,.04,-29,2.6,5.4,{pat:'asphalt'});
   for(const [x,z] of [[-19.9,9.4],[-10.2,17.8],[-20,17.8],[-5,-8.4],[4.6,-8.4],[-18,-7.6],[18.4,-8]]) bush(k,x,z,Math.abs(Math.round(x*7+z*3)));
   buildings.forEach(b=>building(k,b));
   trees.forEach(({x,z},i)=>tree(k,x,z,i));
   lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
+  // Street cats lounge at the foot of every third lantern.
+  lamps.forEach(([x,z,ry],i)=>{if(i%3===1) cat(k,x+Math.sin(ry+1)*.55,z+Math.cos(ry+1)*.55,ry+i,i);});
   // The metro stop of Çınar; bus stops stand on the avenues.
   busStop(k,4,19.4,Math.PI,'M · Çınar');busStop(k,-9,-18.4,0,'Okul Durağı');busStop(k,33,20.4,Math.PI,'Kamu Yönetimi');busStop(k,-34,-24.6,Math.PI,'Hastane');
   for(const [x,z,ry] of [[-23.4,.6,0],[24.4,.6,0],[-23.4,-18.6,0],[24.4,-18.6,0],[-23.4,20,Math.PI],[24.4,20,Math.PI]] as const) trafficLight(k,x,z,ry);
   roadSign(k,10.4,5.2,Math.PI/2,'stop');roadSign(k,-9.4,5.3,0,'walk');roadSign(k,13.8,5.3,0,'walk');roadSign(k,30.4,-12,Math.PI/2,'park');roadSign(k,5.8,18.4,0,'walk');
   for(const [x,z] of [[-21.6,5.4],[21.4,5.4],[-29.2,-16],[29.9,8]]) hydrant(k,x,z);
   // Car parks with bays.
-  for(const [x,z,w,d] of [[31.2,-14.8,3.6,2.4],[31.2,-3.3,3.6,2.4]]) {k.flat(0x586167,x,.04,z,w,d,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,x,.05,z+s*(d/2-.1),w,.09,{pat:'flat'});}
-  k.flat(0x586167,23.9,.04,34.4,2.1,9,{pat:'asphalt'});k.flat(0x586167,38,.04,26.2,16,3.4,{pat:'asphalt'});
+  for(const [x,z,w,d] of [[31.2,-14.8,3.6,2.4],[31.2,-3.3,3.6,2.4]]) {k.flat(0x67625c,x,.04,z,w,d,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,x,.05,z+s*(d/2-.1),w,.09,{pat:'flat'});}
+  k.flat(0x67625c,23.9,.04,34.4,2.1,9,{pat:'asphalt'});k.flat(0x67625c,38,.04,26.2,16,3.4,{pat:'asphalt'});
   parkedCars.forEach(c=>k.at(c.x,.06,c.z,c.ry,()=>car(k,c.color,c.kind)));
   for(const g of garages) {
-    for(const b of g.bays) {k.flat(0x586167,b.x,.052,b.z,5.2,2.5,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.5,.056,b.z,.09,2.4,{pat:'flat'});}
+    for(const b of g.bays) {k.flat(0x67625c,b.x,.052,b.z,5.2,2.5,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.5,.056,b.z,.09,2.4,{pat:'flat'});}
     k.flat(walk,g.stand.x,.05,(g.stand.z+g.sign.z)/2,1.4,Math.abs(g.sign.z-g.stand.z)+1,{pat:'slabs'});
     k.cyl(0x33463f,g.sign.x,0,g.sign.z,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z-.3,.6,1.1,.4,{bevel:.06}).box(0xdfeef5,g.sign.x,.85,g.sign.z-.51,.4,.28,.03,{pat:'screen'});
     for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,2.5,.42,'#2a5fa8');});
@@ -168,7 +170,7 @@ export function glowPools(lamps:[number,number,number][]) {
   ctx.fillStyle=fill;ctx.fillRect(0,0,64,64);
   const mesh=new T.InstancedMesh(new T.PlaneGeometry(6.4,6.4).rotateX(-Math.PI/2),
     new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2}),lamps.length);
-  lamps.forEach(([x,z,ry],i)=>mesh.setMatrixAt(i,new T.Matrix4().setPosition(x+Math.cos(ry)*.75,.12,z-Math.sin(ry)*.75)));
+  lamps.forEach(([x,z,ry],i)=>mesh.setMatrixAt(i,new T.Matrix4().setPosition(x,.12,z)));
   mesh.name='glow';mesh.renderOrder=2;
   return mesh;
 }
