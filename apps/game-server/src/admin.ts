@@ -1,7 +1,7 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import type {EconomyReport,GameCalendar} from '@life/shared';
-import {sectorGoods,type SectorId} from '@life/game-config';
+import type {EconomyReport,GameCalendar,SupplyShare} from '@life/shared';
+import {goodIds,goods,npcShare,sectorGoods,type SectorId} from '@life/game-config';
 import {readCalendar} from './character.ts';
 import {transaction} from './transaction.ts';
 
@@ -27,6 +27,29 @@ export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:Fast
       return readCalendar(client);
     });
   });
+  // §19: the NPC producers' share of purchases. Null leaves it to the automatic rule (falling with each player producer).
+  api.get('/admin/supply',async(request,reply)=>await manager(request)?transaction(db,client=>supplyShare(client)):reply.code(404).send({code:'NOT_FOUND'}));
+  api.post<{Body:{npcShare:number|null}}>('/admin/supply',{schema:{body:{type:'object',additionalProperties:false,required:['npcShare'],
+    properties:{npcShare:{anyOf:[{type:'number',minimum:0,maximum:1},{type:'null'}]}}}}},async(request,reply)=>{
+    const id=await manager(request);
+    if(!id) return reply.code(404).send({code:'NOT_FOUND'});
+    return transaction(db,async client=>{
+      const before=await supplyShare(client);
+      await client.query('UPDATE supply_settings SET npc_share=$1,updated_at=clock_timestamp()',[request.body.npcShare]);
+      await client.query("INSERT INTO admin_audit(user_id,event,detail) VALUES ($1,'supply',$2)",[id,JSON.stringify({from:before.override,to:request.body.npcShare})]);
+      return supplyShare(client);
+    });
+  });
+}
+
+/** The override and, good by good, how many player producers hold stock and what share the NPCs take now. */
+export async function supplyShare(client:Pick<PoolClient,'query'>):Promise<SupplyShare> {
+  const {rows:[row]}=await client.query<{v:string|null}>('SELECT npc_share AS v FROM supply_settings');
+  const override=row?.v===null||row?.v===undefined?null:Number(row.v);
+  const {rows}=await client.query<{good:string;n:string}>(`SELECT g.good,count(DISTINCT g.company_id) AS n FROM company_goods g JOIN companies c ON c.id=g.company_id
+    WHERE g.quantity>0 AND c.closed_at IS NULL GROUP BY g.good`);
+  const count=new Map(rows.map(r=>[r.good,Number(r.n)]));
+  return {override,goods:goodIds.map(good=>({good,name:goods[good].name,producers:count.get(good)??0,share:npcShare(count.get(good)??0,override)}))};
 }
 
 const held=`(a.character_id IS NOT NULL OR a.id LIKE 'bank:%' OR a.id LIKE 'term:%' OR EXISTS(SELECT 1 FROM companies c WHERE c.account_id=a.id))`;

@@ -341,3 +341,22 @@ export type ConstructionState = {
 };
 /** Public: what stands on each plot of a neighbourhood, for drawing. */
 export type PlotStage = {id:string;n:number;stage:number;buildType:string|null;status:'empty'|'offered'|'active'|'built'};
+
+/** §19 production and supply. */
+export type SupplyCommand =
+  | {kind:'produce';good:string;batches:number}
+  | {kind:'buy';good:string;quantity:number}
+  | {kind:'price';good:string;priceMinor:number|null};
+export type SupplyState = {
+  company:null|{id:string;name:string;sector:string;hood:string;storage:number;used:number;people:number;
+    goods:{good:string;quality:number;quantity:number}[];prices:Record<string,number>;
+    runs:{id:string;good:string;quantity:number;quality:number;readyAt:string}[];
+    /** Goods this company can make with the premises it holds. */
+    makeable:string[]};
+  market:{good:string;npcPriceMinor:number;sellers:number;bestPriceMinor:number|null;npcShare:number}[];
+  shipments:{id:string;good:string;quality:number;quantity:number;seller:string;buyer:string;carrier:string;fromHood:string;toHood:string;goodsMinor:number;carryMinor:number;purpose:string;at:string}[];
+  npcOverride:number|null;
+};
+
+/** §19 admin view of the NPC producers' share. */
+export type SupplyShare={override:number|null;goods:{good:string;name:string;producers:number;share:number}[]};

@@ -1,6 +1,6 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {buildMachines,buildMaterials,buildRules,buildStages,gameDayIndex,propertyTypes,stageMaterials,stageWork,taxOf,taxRules,
+import {materialGoods,buildMachines,buildMaterials,buildRules,buildStages,gameDayIndex,propertyTypes,stageMaterials,stageWork,taxOf,taxRules,
   type BuildMachine,type BuildMaterial} from '@life/game-config';
 import type {ConstructionCommand,ConstructionProject,ConstructionState,PlotStage} from '@life/shared';
 import {zoneIds,lotsOf} from '@life/world-system';
@@ -9,6 +9,7 @@ import {lockCompany,money,type Company} from './company.ts';
 import {afterWage,Refused} from './finance.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
+import {companyPayer,source} from './supply.ts';
 import {seats} from './seats.ts';
 import {transaction} from './transaction.ts';
 
@@ -201,7 +202,11 @@ async function act(client:PoolClient,character:string,body:ConstructionCommand,n
     const material=buildMaterials[body.material as BuildMaterial];
     if(project.status!=='active') throw new Refused('PROJECT_NOT_ACTIVE');
     if(!material) throw new Refused('MATERIAL_UNKNOWN');
-    await spend(client,company,'market',material.unitMinor*body.quantity,'construction_material');
+    const chain=materialGoods[body.material];
+    // §19: cement, brick, iron, steel and wood come down the construction chain to the plot; the rest from NPC suppliers.
+    if(chain) await source(client,{good:chain,quantity:body.quantity,toHood:plotOf(project.propertyId)?.hood??'district',
+      buyer:{company},purpose:'site',pay:companyPayer(client,company)});
+    else await spend(client,company,'market',material.unitMinor*body.quantity,'construction_material');
     await client.query(`INSERT INTO construction_stock(project_id,material,quantity) VALUES ($1,$2,$3)
       ON CONFLICT (project_id,material) DO UPDATE SET quantity=construction_stock.quantity+EXCLUDED.quantity`,[project.id,body.material,body.quantity]);
     return;

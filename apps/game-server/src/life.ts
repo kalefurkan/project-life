@@ -8,12 +8,13 @@ import {barberAction,barberStatus,hasOpenHaircut} from './barber.ts';
 import {courierDestinations} from '@life/world-system';
 import {courierAction, courierStatus, type DeliveryAction} from './courier.ts';
 import {transfer} from './ledger.ts';
+import {source} from './supply.ts';
 import {locationGuard} from './location.ts';
 import {presenceBus} from './presence-bus.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,marketShelves,marketTasks,officeDocuments,taskSkill,officeTasks,rules,startNeeds} from '@life/game-config';
+import {bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,marketShelves,marketTasks,officeDocuments,taskSkill,officeTasks,rules,shelfGoods,startNeeds} from '@life/game-config';
 import type {LifeAction,LifeState,MarketShift,MarketShiftHistory,MarketTask,OfficeTask} from '@life/shared';
 import {transaction} from './transaction.ts';
 
@@ -129,7 +130,14 @@ async function marketAction(client:PoolClient,id:string,state:StateRow,kind:'buy
   const product=marketProducts.find(item=>item.sku===sku)!;
   if(kind==='buy') {
     if(state.balanceMinor<product.priceMinor) return {code:'INSUFFICIENT_FUNDS'};
-    const transferId=await transfer(client,'market','wallet:'+id,product.priceMinor,'market_buy');
+    let transferId:string|null=null;
+    const chain=shelfGoods[sku];
+    if(chain) {
+      // §19: the item comes off a retail company's shelf if one stocks it, otherwise from the NPC producers.
+      await source(client,{good:chain.good,quantity:chain.units,toHood:'district',buyer:{character:id},purpose:'shelf',
+        unitMinor:Math.round(product.priceMinor/chain.units),
+        pay:async(to,amount,reason)=>{if(amount>0){const t=await transfer(client,to,'wallet:'+id,amount,reason);transferId??=t;}}});
+    } else transferId=await transfer(client,'market','wallet:'+id,product.priceMinor,'market_buy');
     await client.query('UPDATE life_state SET balance_minor=balance_minor-$2 WHERE character_id=$1',[id,product.priceMinor]);
     await client.query(
       `INSERT INTO inventory_items(character_id,sku,quantity) VALUES ($1,$2,1)

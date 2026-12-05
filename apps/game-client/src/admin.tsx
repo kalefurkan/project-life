@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import type {EconomyReport,GameCalendar} from '@life/shared';
+import type {EconomyReport,GameCalendar,SupplyShare} from '@life/shared';
 import {reasons} from './business';
 import {formatBalance} from './life';
 import {request,submitAccount} from './account';
@@ -65,5 +65,28 @@ export function EconomyPanel() {
     <small>Ortanca {lira(wealth.medianMinor)}{wealth.top10Percent!==null&&` · en zengin %10 servetin %${wealth.top10Percent}’ine sahip`}{wealth.gini!==null&&` · Gini ${wealth.gini}`}</small>
     <ul className="company-payroll" aria-label="Servet dağılımı">{wealth.brackets.map(item=><li key={item.label}>{item.label} · {item.people} kişi</li>)}</ul>
     <small>Premium para: {report.premiumIssued} satılan birim. Mağaza §36 ile açılacak.</small>
+  </section>;
+}
+
+/** §19: how much of each purchase the NPC producers still fill. Empty means automatic. */
+export function SupplyAdminPanel() {
+  const [state,setState]=useState<SupplyShare>();
+  const [value,setValue]=useState('');
+  const [note,setNote]=useState('');
+  const show=(next:SupplyShare)=>{setState(next);setValue(next.override===null?'':String(Math.round(next.override*100)));};
+  useEffect(()=>{
+    const abort=new AbortController();
+    request<SupplyShare>('admin/supply',{signal:abort.signal}).then(next=>{if(!abort.signal.aborted) show(next);}).catch(()=>undefined);
+    return ()=>abort.abort();
+  },[]);
+  if(!state) return null;
+  const n=Number(value), valid=value===''||(Number.isFinite(n)&&n>=0&&n<=100);
+  return <section className="shift-task admin" aria-label="Tedarik paneli">
+    <strong>Yönetim paneli · NPC üretici payı</strong>
+    <label>NPC payı (%) · boş = otomatik<input type="number" min={0} max={100} value={value} placeholder="otomatik" onChange={event=>setValue(event.target.value)}/></label>
+    <small>Otomatik: oyuncu üretici yokken %100, her üreticiyle %15 azalır, en az %20.</small>
+    <button type="button" className="account-primary" disabled={!valid} onClick={()=>submitAccount<SupplyShare>('admin/supply',{npcShare:value===''?null:n/100}).then(next=>{show(next);setNote('Kaydedildi.');}).catch(()=>setNote('Kaydedilemedi.'))}>Kaydet</button>
+    {note&&<small role="status">{note}</small>}
+    <ul className="company-payroll" aria-label="Mal başına NPC payı">{state.goods.map(item=><li key={item.good}>{item.name} · {item.producers} oyuncu stoğu · NPC %{Math.round(item.share*100)}</li>)}</ul>
   </section>;
 }

@@ -1,4 +1,4 @@
-import {AdminPanel,EconomyPanel} from './admin';
+import {AdminPanel,EconomyPanel,SupplyAdminPanel} from './admin';
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
@@ -102,6 +102,9 @@ const messages:Record<string,string>={
   WRONG_PLACE:'Bu işlem için görevin geçtiği yerde olmalısın.',
   TOO_YOUNG:'Karakterinin yaşı bunun için yetmiyor.',
   COMPANY_FUNDS_LOW:'Ücret rezervi ayrıldıktan sonra şirket hesabında bunun için yeterli para kalmıyor.',
+  INPUT_MISSING:'Bunun için depoda yeterli girdi yok.',GOOD_NOT_MADE_HERE:'Şirketin sektörü ya da tesisleri bu malı üretemez.',LABOR_SHORT:'Bu üretim için yeterli çalışan yok.',
+  RUN_OPEN:'Bu mal için süren bir üretim var.',STORE_FULL:'Depoda bu kadar yer yok.',GOOD_NOT_USED:'Şirket bu malı kullanmıyor ya da satmıyor.',
+  GOOD_UNKNOWN:'Bilinmeyen mal.',
   COMPANY_CANNOT_PAY:'Şirket hesabında bu vardiyanın ücreti yok. Şirket sahibi para yatırınca çalışabilirsin.',
   COMPANY_SECTOR:'Bu şirket türü başka bir sektörde çalışır.',COMPANY_SITE:'Bu iş yeri sektörüne uygun değil.',COMPANY_DOCUMENT:'Bu şirket için gereken belge sende yok.',CAPITAL_LOW:'Sermaye bu şirket türü için yetmiyor.',COMPANY_TOP_FORM:'Bu şirketin türü değiştirilemez.',
   HOLDING_HAS_COMPANIES:'Önce holdinge bağlı şirketleri sat veya kapat.',WAGE_SHIFT_OPEN:'Çalışanın açık vardiyası varken ücreti düşürülemez.',
@@ -329,7 +332,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
         <li>Banka hesabı</li>
       </ul>
-      <AdminPanel/><EconomyPanel/>
+      <AdminPanel/><EconomyPanel/><SupplyAdminPanel/>
       </div><div className="character-actions">
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
       </div>{error&&<p className="account-error" role="alert">{error}</p>}</div>

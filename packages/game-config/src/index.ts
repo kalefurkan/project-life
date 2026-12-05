@@ -398,6 +398,7 @@ export * from './shifts.ts';
 export * from './business.ts';
 export * from './vehicles.ts';
 export * from './construction.ts';
+export * from './supply.ts';
 
 /**
  * §16 banking. Every amount is game money: nothing here converts to real money, and a loan can never leave a real debt.

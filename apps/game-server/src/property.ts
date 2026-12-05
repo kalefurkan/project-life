@@ -1,11 +1,12 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {furniture,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
+import {furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
 import type {PropertyCommand,PropertyState,PropertyView} from '@life/shared';
 import {zoneIds} from '@life/world-system';
 import {grantLoan,Refused} from './finance.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
+import {source} from './supply.ts';
 import {transaction} from './transaction.ts';
 
 /**
@@ -209,7 +210,15 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     if(!row||(row.owner!==character&&row.tenant!==character)) throw new Refused('PROPERTY_NOT_OWNER');
     const kind=propertyTypes[row.type].interior, item=furniture[body.item];
     if(kind==='none'||!item||!interiorSlots[kind].some(slot=>slot.id===item.slot)) throw new Refused('FURNITURE_SLOT');
-    await payFromBank(client,character,item.priceMinor,'market','furniture_purchase');
+    // §19: the piece comes from a furniture shop's stock if one has it, otherwise from the NPC makers.
+    if(item.priceMinor>await bankBalance(client,character)) throw new Refused('INSUFFICIENT_FUNDS');
+    const units=furnitureUnits(item.priceMinor);
+    let left=item.priceMinor;
+    await source(client as PoolClient,{good:'furniture',quantity:units,toHood:row.id.split(':')[0]??'district',buyer:{character},purpose:'furniture',
+      unitMinor:Math.floor(item.priceMinor/units),
+      pay:async(to,amount,reason)=>{if(amount<=0)return;await moveBank(client,character,-amount);await transfer(client as PoolClient,to,'bank:'+character,amount,reason);left-=amount;}});
+    // Rounding: what the units did not cover goes to the shop counter (the NPC market).
+    if(left>0) await payFromBank(client,character,left,'market','furniture_purchase');
     await client.query('INSERT INTO property_furniture(property_id,slot,item) VALUES ($1,$2,$3) ON CONFLICT (property_id,slot) DO UPDATE SET item=EXCLUDED.item',[row.id,item.slot,body.item]);
     return;
   }

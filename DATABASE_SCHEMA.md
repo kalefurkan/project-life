@@ -89,3 +89,7 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 - `properties.reserved` (belediye ihalesindeki arsa satılmaz), `properties.parent_id` (bir bloğun daireleri).
 - `tenders.kind` (`goods`|`build`), `tenders.property_id`, `tenders.build_type`; günlük tek ihale kuralı (gün, tür) çiftine taşındı.
 - `company_machines` (şirketin iş makineleri), `construction_projects` (arsa, şirket, müşteri ya da ihale, yapı türü, boyut, bedel, durum, aşama 1–15, ilerleme, takvim; arsa başına tek açık proje), `construction_stock` (projenin malzemesi), `construction_hires` (aşama başına operatörlü makine), `construction_work` (oyuncunun süren iş birimi; kişi başına bir tane).
+
+## 035_supply
+- `company_goods` (şirket, mal, kalite 1–3 → adet), `company_good_prices` (şirketin mal başına satış fiyatı; satır yoksa satışta değil), `production_runs` (süren parti: girdiler alınmış, çıktı `ready_at`'te stoğa geçer), `supply_shipments` (her satış: satıcı şirket ya da NPC, alıcı şirket ya da karakter, taşıyıcı, çıkış/varış mahallesi, mal ve taşıma bedeli, amaç `input|shelf|furniture|site`), `supply_settings` (tek satır; `npc_share` boşsa otomatik).
+- `ledger_transfers.reason` yeni değerler: `supply_purchase`, `supply_carry`.

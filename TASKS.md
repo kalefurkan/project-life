@@ -69,6 +69,10 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §18: aktif şantiyede iki baretli NPC işçi
 - [x] §18: düzenlenebilir inşaat takvimi (aşama başına gün, geçmiş aşamalar kilitli) ve takvim gecikmesi
 - [x] Fareyle gezinme: sol tuş sürükleme kamerayı kaydırır, sağ tuş döndürür; tıklama yürütür
+- [x] §19: 13 mallı üç üretim zinciri (gıda, inşaat, mobilya), süreli parti üretimi, depo, 3 kalite, satış fiyatı
+- [x] §19: önce oyuncu stoğu sonra NPC; otomatik azalan NPC payı ve yönetici ayarı; lojistik şirketiyle mesafeli taşıma
+- [x] §19: market rafı, ev mobilyası ve şantiye malzemesi zincirden karşılanır; şirket panelinde Tedarik sekmesi
+- [ ] §19: taşımada yol süresi ve hareketli araç; kalitenin ürün etkisine yansıması
 - [ ] §18: şantiyede NPC işçi ve hareketli makine; işçilikte deneyim ve beceri kazancı
 - [ ] §18: inşaat takviminin oyuncu tarafından aşama aşama düzenlenmesi (şimdilik tek tuşla öneri takvim)
 - [ ] §18: süresi geçen sözleşmeli inşaatta ceza ve iptal kuralı (şimdilik yalnız ihale süresi var)

@@ -4,6 +4,7 @@ import type {CompanyApplicant,CompanyCommand,CompanyDepartment,CompanyOwnedListi
 import {AccountError,request,submitAccount} from './account';
 import {Books,ForSale,Found,Growth,Logo,parseMoney,Powers,Price,StaffTerms,Structure,Trading,useCan} from './business';
 import {CompanyTree,Criteria,stars} from './career';
+import {SupplyPart} from './supply';
 import {formatBalance,type Perform} from './life';
 
 const sectorName=(id:string)=>(companyRules.sectors as Record<string,string>)[id]??id;
@@ -154,7 +155,7 @@ function Production({company,trade,hasFunds,perform}:{company:Company;perform:Pe
   </section>;
 }
 
-const parts={home:'Genel',team:'Ekip',growth:'Büyüme',trade:'Anlaşma',books:'Kayıtlar'};
+const parts={home:'Genel',team:'Ekip',supply:'Tedarik',growth:'Büyüme',trade:'Anlaşma',books:'Kayıtlar'};
 function Manage({company,state,perform,zone,onHall,desk}:{company:Company;state:CompanyState;desk?:NonNullable<CompanyState['company']>;perform:Perform;zone:string;onHall:()=>void}) {
   const [part,setPart]=useState<keyof typeof parts>('home'), [adding,setAdding]=useState(false);
   const {busy,act}=company;
@@ -171,7 +172,7 @@ function Manage({company,state,perform,zone,onHall,desk}:{company:Company;state:
     </section>
     {late!==null&&<p className="account-error" role="status">Ödenmemiş ücret var. {late} saat içinde ödenmezse şirket iflas eder.</p>}
     <div className="company-tabs company-parts" role="tablist" aria-label="Şirket bölümleri">{(Object.keys(parts) as (keyof typeof parts)[]).map(id=><button key={id} role="tab" aria-selected={part===id} onClick={()=>setPart(id)}>{parts[id]}</button>)}</div>
-    {part==='growth'&&<Growth {...common}/>}{part==='trade'&&<Trading {...common}/>}{part==='books'&&<Books {...common}/>}
+    {part==='supply'&&<SupplyPart sector={mine.sector}/>}{part==='growth'&&<Growth {...common}/>}{part==='trade'&&<Trading {...common}/>}{part==='books'&&<Books {...common}/>}
     {part==='home'&&<>{(owner||can('set_wage'))&&<dl className="company-figures">
       <div><dt>Tam vardiya bordrosu</dt><dd>{money(mine.dailyPayrollMinor)}</dd></div>
       <div><dt>Gerekli rezerv</dt><dd>{money(mine.reserveMinor)}</dd></div>
