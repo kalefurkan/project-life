@@ -1,8 +1,8 @@
 import {useEffect,useState} from 'react';
-import type {EconomyReport,GameCalendar,SupplyShare} from '@life/shared';
+import type {EconomyReport,GameCalendar,GovernmentState,SupplyShare} from '@life/shared';
 import {reasons} from './business';
 import {formatBalance} from './life';
-import {request,submitAccount} from './account';
+import {AccountError,request,submitAccount} from './account';
 
 /** The manager's part of the account window. Other accounts get no answer from the server and see nothing. */
 export function AdminPanel() {
@@ -88,5 +88,31 @@ export function SupplyAdminPanel() {
     <button type="button" className="account-primary" disabled={!valid} onClick={()=>submitAccount<SupplyShare>('admin/supply',{npcShare:value===''?null:n/100}).then(next=>{show(next);setNote('Kaydedildi.');}).catch(()=>setNote('Kaydedilemedi.'))}>Kaydet</button>
     {note&&<small role="status">{note}</small>}
     <ul className="company-payroll" aria-label="Mal başına NPC payı">{state.goods.map(item=><li key={item.good}>{item.name} · {item.producers} oyuncu stoğu · NPC %{Math.round(item.share*100)}</li>)}</ul>
+  </section>;
+}
+
+/** §20: a manager puts a character into an office, or hands it back to the NPC deputy. */
+export function GovernmentAdminPanel() {
+  const [state,setState]=useState<GovernmentState>();
+  const [office,setOffice]=useState('president'), [name,setName]=useState(''), [note,setNote]=useState('');
+  useEffect(()=>{
+    const abort=new AbortController();
+    request<GovernmentState>('government',{signal:abort.signal}).then(next=>{if(!abort.signal.aborted) setState(next);}).catch(()=>undefined);
+    return ()=>abort.abort();
+  },[]);
+  if(!state) return null;
+  const save=(value:string|null)=>submitAccount<GovernmentState>('admin/government',{officeId:office,name:value})
+    .then(next=>{setState(next);setNote(value?'Atandı.':'Makam NPC vekile bırakıldı.');}).catch(error=>setNote(error instanceof AccountError?error.message:'Kaydedilemedi.'));
+  const now=state.offices.find(o=>o.id===office);
+  return <section className="shift-task admin" aria-label="Makam atama">
+    <strong>Yönetim paneli · Makam atama</strong>
+    <label>Makam<select value={office} onChange={event=>setOffice(event.target.value)}>{state.offices.map(o=><option key={o.id} value={o.id}>{o.title}</option>)}</select></label>
+    <small>Şu an: {now?.holder?now.holder.name:`${now?.deputy} (NPC vekil)`}</small>
+    <label>Karakter adı<input value={name} maxLength={60} onChange={event=>setName(event.target.value)}/></label>
+    <div className="bank-actions">
+      <button type="button" className="account-primary" disabled={!name.trim()} onClick={()=>void save(name.trim())}>Ata</button>
+      <button type="button" className="account-secondary" onClick={()=>void save(null)}>NPC vekile bırak</button>
+    </div>
+    {note&&<small role="status">{note}</small>}
   </section>;
 }

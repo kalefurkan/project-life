@@ -1,0 +1,52 @@
+import {randomUUID} from 'node:crypto';
+import {expect,test} from '@playwright/test';
+import {grow,testDb} from './support';
+
+test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
+const write={'X-Life-Request':'1'};
+const letters=()=>[...randomUUID().replace(/-/g,'').slice(0,6)].map(ch=>'abcdefghjklmnoprstuvyz'[parseInt(ch,16)]).join('');
+
+test('a manager appoints a headman from the account window, who then sees the office in the state panel',async({page},info)=>{
+  test.setTimeout(90000);
+  const name='Muhtar '+letters().replace(/^./,c=>c.toUpperCase());
+  // Desktop and mobile run side by side: each takes its own neighbourhood.
+  const office=info.project.name==='mobile'?'headman_n_marti':'headman_n_kumsal', place=info.project.name==='mobile'?'Martı':'Kumsal';
+  const registered=await page.request.post('/api/register',{headers:write,data:{email:`${randomUUID()}@example.test`,password:'State-browser-test-5'}});
+  expect(registered.status()).toBe(201);
+  const created=await page.request.post('/api/character',{headers:write,data:{name,outfit:'sage'}});
+  expect(created.status()).toBe(201);
+  const id=(await created.json()).character.id as string;
+  await grow({cookie:String(registered.headers()['set-cookie']).split(';')[0]},20);
+  await testDb().query('DELETE FROM government_offices WHERE office_id=$1',[office]);
+  await testDb().query('UPDATE users SET is_admin=true WHERE id=(SELECT user_id FROM characters WHERE id=$1)',[id]);
+  try {
+    await page.goto('/');
+    await expect(page.getByLabel(/oyun parası/)).toBeVisible();
+    await page.getByRole('button',{name:'Devlet'}).click();
+    const dialog=page.getByRole('dialog');
+    await expect(dialog.getByRole('region',{name:'Ülke'})).toContainText('Ardıçova Cumhuriyeti');
+    await expect(dialog.getByRole('region',{name:'Makamlarım'})).toContainText('Bir devlet makamın yok.');
+    await dialog.getByText('Kıyı İlçesi').click();
+    await expect(dialog.locator(`[data-office="${office}"]`)).toContainText('NPC vekil');
+    await dialog.getByRole('button',{name:'Kapat',exact:true}).click();
+
+    await page.getByRole('button',{name:'Hesabım',exact:true}).click();
+    const admin=page.getByRole('region',{name:'Makam atama'});
+    await admin.getByLabel('Makam').selectOption(office);
+    await admin.getByLabel('Karakter adı').fill(name);
+    await admin.getByRole('button',{name:'Ata'}).click();
+    await expect(admin.getByRole('status')).toHaveText('Atandı.');
+    await expect(admin).toContainText(`Şu an: ${name}`);
+    await page.reload();
+
+    await expect(page.getByLabel(/oyun parası/)).toBeVisible();
+    await page.getByRole('button',{name:'Devlet'}).click();
+    const mine=page.getByRole('dialog').getByRole('region',{name:'Makamlarım'});
+    await expect(mine).toContainText(`${place} Muhtarı · Muhtarlıklar`);
+    await page.screenshot({path:info.outputPath('state.png')});
+    await mine.getByRole('button',{name:'Makamdan ayrıl'}).click();
+    await expect(mine).toContainText('Bir devlet makamın yok.');
+  } finally {
+    await testDb().query('DELETE FROM government_offices WHERE office_id=$1',[office]);
+  }
+});

@@ -4,6 +4,8 @@ import type {EconomyReport,GameCalendar,SupplyShare} from '@life/shared';
 import {goodIds,goods,npcShare,sectorGoods,type SectorId} from '@life/game-config';
 import {readCalendar} from './character.ts';
 import {transaction} from './transaction.ts';
+import {appoint,governmentState} from './government.ts';
+import {Refused} from './finance.ts';
 
 /** The management panel. Accounts become managers only in the database; nothing in the game can grant it. */
 export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {
@@ -39,6 +41,19 @@ export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:Fast
       await client.query("INSERT INTO admin_audit(user_id,event,detail) VALUES ($1,'supply',$2)",[id,JSON.stringify({from:before.override,to:request.body.npcShare})]);
       return supplyShare(client);
     });
+  });
+  // §20: until §22 elections, a manager puts a character into an office (or back to the NPC deputy with null).
+  api.post<{Body:{officeId:string;name:string|null}}>('/admin/government',{schema:{body:{type:'object',additionalProperties:false,required:['officeId','name'],
+    properties:{officeId:{type:'string',maxLength:60},name:{type:['string','null'],maxLength:60}}}}},async(request,reply)=>{
+    const id=await manager(request);
+    if(!id) return reply.code(404).send({code:'NOT_FOUND'});
+    try {
+      return await transaction(db,async client=>{
+        await appoint(client,request.body.officeId,request.body.name,id);
+        await client.query("INSERT INTO admin_audit(user_id,event,detail) VALUES ($1,'government',$2)",[id,JSON.stringify(request.body)]);
+        return governmentState(client,null);
+      });
+    } catch(error) {if(error instanceof Refused) return reply.code(409).send({code:error.code});throw error;}
   });
 }
 

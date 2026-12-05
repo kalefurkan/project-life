@@ -481,3 +481,4 @@ export const propertyStock=(hood:string)=>hood.startsWith('g_')
   ?Array.from({length:propertyRules.landPerGrowthArea},(_,index)=>({id:`${hood}:land:${index+1}`,hood,type:'land',lot:`Arsa ${index+1}`}))
   :Object.keys(propertyTypes).filter(type=>type!=='land').map(type=>({id:`${hood}:${type}:1`,hood,type,lot:`Ada ${Object.keys(propertyTypes).indexOf(type)+1}, parsel 1`}));
 export const propertyValue=(type:string,level:number)=>Math.round(propertyTypes[type].valueMinor*(1+propertyRules.developGain*level));
+export * from './government.ts';

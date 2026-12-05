@@ -1,4 +1,4 @@
-import {AdminPanel,EconomyPanel,SupplyAdminPanel} from './admin';
+import {AdminPanel,EconomyPanel,GovernmentAdminPanel,SupplyAdminPanel} from './admin';
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
@@ -102,6 +102,9 @@ const messages:Record<string,string>={
   WRONG_PLACE:'Bu işlem için görevin geçtiği yerde olmalısın.',
   TOO_YOUNG:'Karakterinin yaşı bunun için yetmiyor.',
   COMPANY_FUNDS_LOW:'Ücret rezervi ayrıldıktan sonra şirket hesabında bunun için yeterli para kalmıyor.',
+  OFFICE_NONE:'Bir devlet makamın yok.',POWER_UNKNOWN:'Bilinmeyen yetki.',POWER_NOT_HELD:'Makamının bu yetkisi yok.',POWER_BOUNDS:'Değer bu yetkinin sınırları dışında.',
+  DECISION_OPEN:'Bu konuda onay bekleyen bir öneri zaten var.',DECISION_UNKNOWN:'Karar bulunamadı.',DECISION_CLOSED:'Bu karar artık oylanamaz.',VOTE_NOT_ALLOWED:'Makamının bu kararda oyu yok.',VOTE_CAST:'Bu karara oyunu zaten verdin.',
+  OFFICE_UNKNOWN:'Bilinmeyen makam.',CHARACTER_UNKNOWN:'Bu adda bir karakter yok.',OFFICE_HELD:'Bu karakterin zaten bir makamı var.',
   INPUT_MISSING:'Bunun için depoda yeterli girdi yok.',GOOD_NOT_MADE_HERE:'Şirketin sektörü ya da tesisleri bu malı üretemez.',LABOR_SHORT:'Bu üretim için yeterli çalışan yok.',
   RUN_OPEN:'Bu mal için süren bir üretim var.',STORE_FULL:'Depoda bu kadar yer yok.',GOOD_NOT_USED:'Şirket bu malı kullanmıyor ya da satmıyor.',
   GOOD_UNKNOWN:'Bilinmeyen mal.',
@@ -332,7 +335,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
         <li>Banka hesabı</li>
       </ul>
-      <AdminPanel/><EconomyPanel/><SupplyAdminPanel/>
+      <AdminPanel/><EconomyPanel/><SupplyAdminPanel/><GovernmentAdminPanel/>
       </div><div className="character-actions">
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
       </div>{error&&<p className="account-error" role="alert">{error}</p>}</div>

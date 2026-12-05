@@ -93,3 +93,7 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 ## 035_supply
 - `company_goods` (şirket, mal, kalite 1–3 → adet), `company_good_prices` (şirketin mal başına satış fiyatı; satır yoksa satışta değil), `production_runs` (süren parti: girdiler alınmış, çıktı `ready_at`'te stoğa geçer), `supply_shipments` (her satış: satıcı şirket ya da NPC, alıcı şirket ya da karakter, taşıyıcı, çıkış/varış mahallesi, mal ve taşıma bedeli, amaç `input|shelf|furniture|site`), `supply_settings` (tek satır; `npc_share` boşsa otomatik).
 - `ledger_transfers.reason` yeni değerler: `supply_purchase`, `supply_carry`.
+
+## 036_government
+- `government_offices` (makam → karakter; karakter başına tek makam `UNIQUE`; atayan yönetici). Satırı olmayan makamı NPC vekil tutar.
+- `government_decisions` (yetki, değer, öneren makam ve karakter, durum `open|passed|rejected|expired`, bitiş zamanı; yetki başına tek açık öneri), `government_votes` (karar × onaylayan makam, onay/ret).

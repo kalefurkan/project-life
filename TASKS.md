@@ -73,6 +73,9 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §19: önce oyuncu stoğu sonra NPC; otomatik azalan NPC payı ve yönetici ayarı; lojistik şirketiyle mesafeli taşıma
 - [x] §19: market rafı, ev mobilyası ve şantiye malzemesi zincirden karşılanır; şirket panelinde Tedarik sekmesi
 - [ ] §19: taşımada yol süresi ve hareketli araç; kalitenin ürün etkisine yansıması
+- [x] §20: kurgusal ülke, il, 4 ilçe ve belediye, mahalle muhtarlıkları; 12 kurum ve makamlar; NPC vekil; yönetici ataması
+- [x] §20: sunucu sınırlı yetki ve çoklu onaylı karar (NPC üretici payı); Devlet paneli
+- [ ] §20 → §21–25: seçimle göreve gelme, görev süresi; vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
 - [ ] §18: şantiyede NPC işçi ve hareketli makine; işçilikte deneyim ve beceri kazancı
 - [ ] §18: inşaat takviminin oyuncu tarafından aşama aşama düzenlenmesi (şimdilik tek tuşla öneri takvim)
 - [ ] §18: süresi geçen sözleşmeli inşaatta ceza ve iptal kuralı (şimdilik yalnız ihale süresi var)

@@ -1,0 +1,66 @@
+/**
+ * §20 state and government. A wholly fictional country: no real party, head of state or slogan appears here.
+ * Levels: country → province → district → municipality → neighbourhood. Only Çınar province is played; the others
+ * exist in the records. Every district has one municipality. Offices are held by players appointed by a manager
+ * (elections come in §22); an office no player holds is kept by an NPC deputy that never decides anything.
+ */
+export type Level='country'|'province'|'district'|'municipality'|'neighbourhood';
+export type Institution='presidency'|'parliament'|'ministry'|'governorship'|'district_governorship'|'municipality'|'police'|'military'|'justice'|'tax'|'public_bank'|'headman';
+
+export const country={name:'Ardıçova Cumhuriyeti',capital:'Çınar',
+  provinces:[{id:'cinar',name:'Çınar İli',played:true},{id:'kayalar',name:'Kayalar İli',played:false},{id:'ilgin',name:'Ilgın İli',played:false},{id:'akdere',name:'Akdere İli',played:false}]};
+/** The played province's districts; each is also one municipality. Neighbourhoods by their city map row (growth areas go north). */
+export const districts=[
+  {id:'yayla',name:'Yayla İlçesi',municipality:'Yayla Belediyesi',rows:[-1,0]},
+  {id:'tepeli',name:'Tepeli İlçesi',municipality:'Tepeli Belediyesi',rows:[1]},
+  {id:'merkez',name:'Merkez İlçesi',municipality:'Çınar Merkez Belediyesi',rows:[2,3]},
+  {id:'kiyi',name:'Kıyı İlçesi',municipality:'Kıyı Belediyesi',rows:[4]},
+] as const;
+export type DistrictId=typeof districts[number]['id'];
+export const districtOfRow=(row:number)=>districts.find(d=>(d.rows as readonly number[]).includes(row))!;
+
+export const stateInstitutions:Record<Institution,{name:string;level:Level}>={
+  presidency:{name:'Devlet Başkanlığı',level:'country'},parliament:{name:'Parlamento',level:'country'},ministry:{name:'Bakanlıklar',level:'country'},
+  governorship:{name:'Çınar Valiliği',level:'province'},district_governorship:{name:'Kaymakamlıklar',level:'district'},municipality:{name:'Belediyeler',level:'municipality'},
+  police:{name:'Emniyet Teşkilatı',level:'province'},military:{name:'Askerî Teşkilat',level:'country'},justice:{name:'Adalet Kurumları',level:'country'},
+  tax:{name:'Vergi Dairesi',level:'province'},public_bank:{name:'Ardıçova Kamu Bankası',level:'country'},headman:{name:'Muhtarlıklar',level:'neighbourhood'},
+};
+
+export type Power='npc_share';
+export type Office={id:string;title:string;institution:Institution;level:Level;area:string;
+  /** What the holder may propose; the server keeps every value inside its bounds. */
+  powers:Power[]};
+/** Decisions the offices can take. Critical ones need more than one office: no single player runs a system alone. */
+export const decisions:Record<Power,{name:string;about:string;min:number;max:number;approvers:string[];hours:number}>={
+  npc_share:{name:'NPC üretici payı',about:'Alımların NPC üreticilerce karşılanan payı (%)',min:20,max:100,approvers:['president','minister_finance'],hours:24},
+};
+
+const office=(id:string,title:string,institution:Institution,level:Level,area:string,powers:Power[]=[]):Office=>({id,title,institution,level,area,powers});
+/** Neighbourhood headmen are added by the server from the city map (one office per neighbourhood). */
+export const offices:Office[]=[
+  office('president','Devlet Başkanı','presidency','country','ardicova'),
+  office('speaker','Meclis Başkanı','parliament','country','ardicova'),
+  ...[1,2,3,4,5,6,7].map(n=>office(`deputy_${n}`,`Milletvekili ${n}`,'parliament','country','ardicova')),
+  office('minister_interior','İçişleri Bakanı','ministry','country','ardicova'),
+  office('minister_finance','Hazine ve Maliye Bakanı','ministry','country','ardicova'),
+  office('minister_economy','Ekonomi Bakanı','ministry','country','ardicova',['npc_share']),
+  office('minister_justice','Adalet Bakanı','ministry','country','ardicova'),
+  office('minister_defence','Savunma Bakanı','ministry','country','ardicova'),
+  office('minister_education','Eğitim Bakanı','ministry','country','ardicova'),
+  office('governor','Çınar Valisi','governorship','province','cinar'),
+  ...districts.map(d=>office(`kaymakam_${d.id}`,`${d.name.replace(' İlçesi','')} Kaymakamı`,'district_governorship','district',d.id)),
+  ...districts.map(d=>office(`mayor_${d.id}`,`${d.municipality} Başkanı`,'municipality','municipality',d.id)),
+  office('police_chief','Çınar Emniyet Müdürü','police','province','cinar'),
+  office('commander','Garnizon Komutanı','military','country','ardicova'),
+  office('chief_prosecutor','Başsavcı','justice','country','ardicova'),
+  office('court_president','Mahkeme Başkanı','justice','country','ardicova'),
+  office('tax_director','Vergi Dairesi Müdürü','tax','province','cinar'),
+  office('bank_director','Kamu Bankası Genel Müdürü','public_bank','country','ardicova'),
+];
+export const governmentRules={
+  /** §6 political age; one office per character; a manager appoints until §22 brings elections. */
+  officesPerCharacter:1,
+  /** NPC deputies: names shown on empty offices. */
+  deputyNames:['Kemal Vekil','Sevgi Vekil','Orhan Vekil','Nalan Vekil','Rıza Vekil','Ayten Vekil','Cemil Vekil','Leyla Vekil'],
+};
+export const deputyOf=(officeId:string)=>governmentRules.deputyNames[[...officeId].reduce((a,c)=>a+c.charCodeAt(0),0)%governmentRules.deputyNames.length];
