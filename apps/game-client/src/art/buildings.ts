@@ -157,14 +157,29 @@ export function parasol(k:Kit,x:number,z:number,color:number,other=0xf8f2e4) {
   k.ball(color,x,2.64,z,.1);
 }
 
+/** Homes and small shops of one type still differ: façade material and a shifted paint tone, fixed per plot. */
+const free=new Set(['home','residence','terrace','villa','estate','restaurant','cafe','jobs','school','university']);
+function varied(s:Style,b:Building):Style {
+  if(!s||!free.has(b.id)) return s;
+  const r=Math.abs(Math.sin(b.x*12.9898+b.z*78.233)*43758.5453)%1, r2=Math.abs(Math.sin(b.x*3.17+b.z*9.41)*1e4)%1;
+  const pat:Pattern=s.pat==='planks'?'planks':(['plain','plain','brick','stone'] as const)[Math.floor(r*4)];
+  const tones=[0xe8d7bd,0xdcc3a1,0xefe3cf,0xd9b49a,0xc9b8a2,0xe6cfa8];
+  const wall=pat==='brick'?[0xb0644a,0xa45a44,0xc07a5a][Math.floor(r2*3)]:pat==='stone'?[0xdcd2c0,0xcfc3ad][Math.floor(r2*2)]:r2<.5?s.wall:tones[Math.floor(r2*12)%6];
+  return {...s,pat,wall};
+}
+/** Floor ledges (kat silmesi) and a cornice under the roof, as on real masonry façades. */
+export function ledges(k:Kit,trim:number,w:number,d:number,height:number) {
+  for(let y=3.05;y<height-1.2;y+=2.9) k.block(trim,0,y,0,w+.1,.12,d+.1,{bevel:.02});
+  k.block(trim,0,height-.32,0,w+.16,.18,d+.16,{bevel:.03}).block(trim,0,height-.16,0,w+.26,.14,d+.26,{bevel:.03});
+}
 export function building(k:Kit,b:Building) {
   const sideways=b.face%2===1, w=sideways?b.d:b.w, d=sideways?b.w:b.d, h=b.h, front=d/2;
   k.at(b.x,0,b.z,[0,Math.PI/2,Math.PI,-Math.PI/2][b.face],()=>{
-    const s=styles[b.id];
+    const s=varied(styles[b.id],b);
     if(b.id==='site') return site(k,w,d);
     if(b.id==='greenhouse') return greenhouse(k,w,d,h);
     k.block(0xb7b0a2,0,0,0,w+.5,.14,d+.5,{pat:'slabs'});
-    const body=(height:number)=>{k.block(s.wall,0,0,0,w,height,d,{pat:s.pat,bevel:.04});k.block(s.plinth??0x8b8a85,0,0,0,w+.12,.5,d+.12,{pat:'stone'});};
+    const body=(height:number)=>{k.block(s.wall,0,0,0,w,height,d,{pat:s.pat,bevel:.04});k.block(s.plinth??0x8b8a85,0,0,0,w+.12,.5,d+.12,{pat:'stone'});ledges(k,s.trim,w,d,height);};
     const name=(y:number,width:number,z=front+.2,height=.62)=>{k.box(0x23282c,0,y,z-.05,width+.14,height+.14,.1);k.sign(b.name,0,y,z+.012,width,height,s.sign);};
     const backName=(y:number,width:number)=>k.sign(b.name,0,y,-d/2-.12,width,.6,s.sign,'#fff7e8',{ry:Math.PI});
     switch(b.id) {

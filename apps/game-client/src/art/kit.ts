@@ -48,7 +48,13 @@ float seam(float v,float w){float f=fwidth(v);float d=min(fract(v),1.-fract(v));
 vec3 surface(vec3 c) {
   vec3 n=abs(vFlat); vec2 p=n.y>.62?vWorld.xz:(n.x>n.z?vWorld.zy:vWorld.xy);
   int k=int(vPat+.5); kRough=.86; kGlow=0.;
-  if(k==0) c*=uOutdoor>.5&&n.y<.62?mix(vec3(1.),photo(p,7.,2.5),.55):vec3(.965+.07*noise(p*2.3));
+  // Façades: photo plaster, a dirty foot and faint rain streaks running down from the top.
+  bool facade=uOutdoor>.5&&n.y<.62&&vWorld.y>.45;
+  if(facade&&(k==0||k==1||k==10)) {
+    float streak=noise(vec2(p.x*2.7,vWorld.y*.12))*smoothstep(.55,.9,noise(vec2(p.x*.9,3.)));
+    c*=1.-.12*streak; c*=mix(.84,1.,smoothstep(.45,1.6,vWorld.y));
+  }
+  if(k==0) c*=facade?max(vec3(0.),mix(vec3(1.),photo(p,7.,2.2)*photo(p*.37+.3,8.,2.6),1.5)):vec3(.965+.07*noise(p*2.3));
   else if(k==1) c*=photo(p,1.,1.6);
   else if(k==2) { c*=photo(vec2(p.x,vWorld.y+(n.y>.96?vWorld.z:0.)),2.,1.8); kRough=.8; } else if(k==3) {
     vec2 q=vec2(p.x*.8,p.y*5.2); c*=.87+.2*hash(vec2(floor(q.y),4.)); c*=.95+.09*noise(vec2(p.x*3.,p.y*26.));
@@ -65,7 +71,12 @@ vec3 surface(vec3 c) {
   else if(k==9) {
     float w=noise(p*1.6+vec2(uTime*.35,uTime*.22))*.6+noise(p*3.7-vec2(uTime*.4,uTime*.16))*.4;
     c*=.78+.42*w; c+=.2*smoothstep(.7,.78,w); kRough=.12;
-  } else if(k==10) c*=photo(p,5.,2.); else if(k==11) {
+  } else if(k==10) {
+    if(n.y<.62) { // Dressed stone blocks on walls, with concrete grain.
+      float row=floor(p.y*1.9); vec2 q=vec2(p.x*.95+mod(row,2.)*.5,p.y*1.9); c*=.9+.14*hash(floor(q)+5.);
+      c*=photo(p,8.,1.6); c*=1.-.28*max(seam(q.x,.012),seam(q.y,.022));
+    } else c*=photo(p,5.,2.);
+  } else if(k==11) {
     float g=noise(vWorld.xy*5.+vWorld.z*4.)*.6+noise(vWorld.zy*9.)*.4; c*=.8+.32*g;
     vec3 nl=abs(vFlat); c*=nl.y>.6?photo(vWorld.xz,11.,1.4):photo(nl.x>nl.z?vWorld.zy:vWorld.xy,11.,1.4);
     c*=.82+.24*clamp(vFlat.y*.7+.4,0.,1.); kRough=1.;

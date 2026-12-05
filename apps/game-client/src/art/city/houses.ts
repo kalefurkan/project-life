@@ -1,5 +1,5 @@
 import type {Item} from '@life/world-system';
-import {bay,laundry,windowAt,awning,balcony,cafeTable,chimney,columns,door,flag,flatRoof,pitched,planter,rows,shopfront,type Style} from '../buildings';
+import {bay,ledges,laundry,windowAt,awning,balcony,cafeTable,chimney,columns,door,flag,flatRoof,pitched,planter,rows,shopfront,type Style} from '../buildings';
 import {dice,type Kit} from '../kit';
 
 /** Building models of the city package. One model is drawn in many colours; the seed of the item picks them. */
@@ -15,7 +15,7 @@ export function house(k:Kit,item:Item) {
   const {w,d,h}=item, front=d/2;
   k.at(item.x,0,item.z,[0,Math.PI/2,Math.PI,-Math.PI/2][item.face],()=>{
     const s:Style={wall:pick(paint.home),pat:'plain',trim:pick([0xffffff,0xf3e6d2,0xfaf4e8]),frame:pick([0x5a3a28,0x2f5a4a,0x3d5a6e,0x6b3a2a]),roof:pick(paint.roof),sign:pick(paint.sign),shutter:pick([0x4f7a5a,0x3f7f8f,0x8f4a35,0x6b8f5a,0x2f6a8a])};
-    const body=(height:number,extra:Partial<Style>={})=>{Object.assign(s,extra);k.block(s.wall,0,0,0,w,height,d,{pat:s.pat,bevel:.04}).block(s.plinth??0x8b8a85,0,0,0,w+.12,.45,d+.12,{pat:'stone'});};
+    const body=(height:number,extra:Partial<Style>={})=>{Object.assign(s,extra);k.block(s.wall,0,0,0,w,height,d,{pat:s.pat,bevel:.04}).block(s.plinth??0x8b8a85,0,0,0,w+.12,.45,d+.12,{pat:'stone'});if(s.pat!=='planks') ledges(k,s.trim,w,d,height);};
     const title=(y:number,width:number,z=front+.2,height=.56)=>{if(!item.name) return;k.box(0x23282c,0,y,z-.05,width+.14,height+.12,.1);k.sign(item.name,0,y,z+.012,width,height,s.sign);};
     /** A wall of glass: one sheet, floor lines and mullions, so a high-rise stays cheap. */
     const curtain=(x:number,z:number,cw:number,cd:number,y0:number,y1:number,tone:number,line:number)=>{
