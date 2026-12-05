@@ -12,7 +12,7 @@
 | Kıyafetler `female_casualsuit01`, `male_casualsuit01`, `female_elegantsuit01`, `male_elegantsuit01`, `male_worksuit01`, ayakkabılar `shoes01`, `shoes02` | MakeHuman sistem varlıkları | CC0 1.0 |
 
 | Yüzey fotoğrafları `asphalt_02`, `brick_wall_001`, `clay_roof_tiles`, `brick_pavement_02`, `aerial_grass_rock`, `cobblestone_01`, `checkered_pavement_tiles`, `beige_wall_001`, `brushed_concrete`, ağaç kabuğu `bark_platanus`, `pine_bark`, yaprak `leafy_grass` | Poly Haven (polyhaven.com) | CC0 1.0 |
-| Sokak eşyası modelleri `street_lamp_01`, `painted_wooden_bench`, `metal_trash_can`, `fire_hydrant`, `utility_box_01`, `trashbag`, `cardboard_box_01`, `planter_box_01`, `concrete_road_barrier`, `water_manhole_cover`, `wooden_picnic_table`, `covered_car`, `shrub_02` | Poly Haven | CC0 1.0 |
+| Sokak eşyası modelleri `street_lamp_01`, `painted_wooden_bench`, `metal_trash_can`, `fire_hydrant`, `utility_box_01`, `trashbag`, `cardboard_box_01`, `concrete_road_barrier`, `water_manhole_cover`, `wooden_picnic_table`, `covered_car`, `shrub_02` | Poly Haven | CC0 1.0 |
 
 Poly Haven yüzeyleri `.local/polyhaven/build-env.mjs` ile 512 piksellik ayrıntı katmanlarına çevrilip `apps/game-client/src/art/textures/surfaces.webp` içinde toplandı. Modeller glTF-Transform ile sadeleştirildi, dokuları 512 piksel WebP yapıldı ve `apps/game-client/src/art/models/` altına kondu. Ham indirmeler ve yazar listesi (`sources.json`) `.local/polyhaven/` altında durur.
 

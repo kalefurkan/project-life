@@ -17,7 +17,6 @@ export const photoKinds={
   utility:{file:'utility_box_01'},
   bag:{file:'trashbag'},
   box:{file:'cardboard_box_01'},
-  planter:{file:'planter_box_01',scale:1.4},
   barrier:{file:'concrete_road_barrier'},
   manhole:{file:'water_manhole_cover',shadow:false},
   picnic:{file:'wooden_picnic_table'},
