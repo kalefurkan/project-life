@@ -123,4 +123,6 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] Her mahalle ve iş yerinin ayrı görsel incelemesi ve kullanıcıdan gelecek mahalle bazlı düzeltmeler
 - [x] 34 mahalleyi tarayıcıda aç ve karşılaştırma panosunu hazırla
 - [x] Tam Playwright masaüstü/mobil koşusu ve zaman aşımına uğrayan senaryoları ayrı doğrula
-- [ ] Kullanıcının reddettiği karakter yüzünü değiştir. Kadın ve erkek baş geometrisi ile saç siluetlerini yeniden tasarla ve görsel onay al (`docs/CLAUDE_DEVAM.md`).
+- [x] Kullanıcının reddettiği karakter yüzünü değiştir. Kadın ve erkek baş geometrisi ile saç siluetlerini yeniden tasarla ve görsel onay al (`docs/CLAUDE_DEVAM.md`). MakeHuman CC0 gövde, saç ve kıyafetleri oyun iskeletine bağlandı; kullanıcı onayladı.
+- [ ] Karakterler için NPC LOD ve fiziksel mobil cihazda FPS ölçümü
+- [ ] Topuz saç modeli (CC0 topuz bulunamadı, şimdilik örgü)

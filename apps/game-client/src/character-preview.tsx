@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
-import {person,type Pose} from './art/character';
+import {eyeHeight,humanReady,person,type Pose} from './art/character';
 import {Icon} from './icons';
 
 type Stage={scene:T.Scene;camera:T.PerspectiveCamera;renderer:T.WebGLRenderer;draw:()=>void};
@@ -19,6 +19,7 @@ export default function CharacterPreview({look,shirt,focus='face',onRandom}:{loo
   const [unavailable,setUnavailable]=useState(false);
   useEffect(()=>setFace(focus==='face'),[focus]);
   view.current.face=face;view.current.angle=angle;
+  const lookRef=useRef(look);lookRef.current=look;
 
   useEffect(()=>{
     const element=host.current!;
@@ -53,7 +54,7 @@ export default function CharacterPreview({look,shirt,focus='face',onRandom}:{loo
     const draw=()=>{
       const v=view.current, avatar=model.current, tall=avatar?.group.scale.y??1;
       if(!avatar||!element.clientWidth) return;
-      const narrow=Math.max(1,.62/camera.aspect), goalY=v.face?1.5*tall:.86, goalZ=(v.face?2.05:4.7)*(v.face?1:narrow), k=still?1:.14;
+      const narrow=Math.max(1,.62/camera.aspect), goalY=v.face?(eyeHeight(lookRef.current)-.05)*tall:.86, goalZ=(v.face?1.35:4.7)*(v.face?1:narrow), k=still?1:.14;
       v.y+=(goalY-v.y)*k;v.z+=(goalZ-v.z)*k;
       camera.position.set(0,v.y+(v.face?.04:.2),v.z);camera.lookAt(0,v.y,0);
       const goal=T.MathUtils.degToRad(v.angle);
@@ -65,6 +66,8 @@ export default function CharacterPreview({look,shirt,focus='face',onRandom}:{loo
     stage.current={scene,camera,renderer,draw};
     const observer=new ResizeObserver(()=>{resize();draw();});observer.observe(element);resize();
     let frame=0;
+    // The skin and hair atlases load once; a still stage draws again when they arrive.
+    void humanReady().then(()=>stage.current?.draw());
     if(!still) {const loop=()=>{draw();frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);}
     return ()=>{
       cancelAnimationFrame(frame);observer.disconnect();stage.current=null;

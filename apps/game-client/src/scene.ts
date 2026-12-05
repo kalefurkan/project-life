@@ -4,7 +4,7 @@ import {errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,
 import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
-import {person,residents,type Pose} from './art/character';
+import {eyeHeight,humanReady,person,residents,type Pose} from './art/character';
 import {district} from './art/district';
 import {neighbourhood} from './art/city/hood';
 import {overview} from './art/city/overview';
@@ -113,7 +113,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const model=person(avatarColor,false,look), key=new T.DirectionalLight(0xfff0dc,2.6);
     key.position.set(-2,3,4);stage.add(model.group,key,new T.HemisphereLight(0xffffff,0xa08f7c,1.7));
     model.group.rotation.y=.3;model.animate(1,{blink:false});
-    const tall=model.group.scale.y;eye.position.set(0,1.62*tall,1.75);eye.lookAt(0,1.54*tall,0);
+    const tall=model.group.scale.y, at=eyeHeight(look??{})*tall;eye.position.set(0,at+.03,1.55);eye.lookAt(0,at-.04,0);
     renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.render(stage,eye);
     const raw=new Uint8Array(size*size*4);renderer.readRenderTargetPixels(target,0,0,size,size,raw);
     renderer.setRenderTarget(null);
@@ -128,7 +128,9 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     controls.onPortrait?.(canvas2d.toDataURL());
     model.dispose();target.dispose();
   }
-  portrait();
+  // The portrait waits for the skin and hair atlases.
+  let disposed=false;
+  void humanReady().then(()=>{if(!disposed) portrait();});
   const bike=motorcycle();
   const crate=cargoCrate();
   crate.position.set(0,1.05,.42);
@@ -831,7 +833,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   }
   frame=requestAnimationFrame(draw);
   signal.addEventListener('abort',()=>{
-    controls.pose=undefined;city.dispose();
+    controls.pose=undefined;city.dispose();disposed=true;
     cancelAnimationFrame(frame); observer.disconnect(); physics.dispose(); skyMap.dispose(); pmrem.dispose(); renderer.dispose();
     scene.traverse(node=>{
       if(!(node instanceof T.Mesh)) return;

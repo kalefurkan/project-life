@@ -16,6 +16,13 @@
 - PostgreSQL ve Redis yerel Docker servisleri sağlıklı. Migration ve seed uygulandı, iki bölge satırı sorgulandı. Redis PING ve Fastify HTTP 200 doğrulandı. Bu makinede Docker Compose eklentisi bulunmadığı için geçici Compose çalıştırılabilir dosyası kullanıldı.
 - Yüklü Chrome başsız çalışırken, her ekran boyutunda yaklaşık 3,2 saniyedeki sekiz HUD örneğinin tamamı 60 FPS. Playwright headless shell başlangıç ölçümleri 5 ve 6 FPS. Profiller farklı çalışma koşullarını ölçer. Fiziksel mobil donanım, uzun süreli kare zamanları ve çok oyunculu kapasite ölçülmedi.
 
+## Karakter yenilemesi — 5 Aralık 2026
+
+- Karakterler MakeHuman CC0 tabanına geçti. Kadın ve erkek gövdeleri, 10 saç kesimi ve 5 kıyafet aynı 18 kemikli iskelete ağırlıklandırıldı. Her kişi iki ortak malzeme ile iki çizim çağrısı kullanıyor.
+- Ağırlıklar A pozundan alınıyor, böylece kol kalkınca kıyafet yanlardan açılmıyor. Uyku pozundaki kollar yeni iskelete uyarlandı.
+- Doğrulama: `tsc` ve `vitest` geçti. `tests/character-preview.spec.ts` masaüstü ve mobilde geçti: oluşturma, kaydetme ve yeniden yüklemede görünüm. Masaüstünde oyun içi 60 FPS ölçüldü, kare başına 94 çizim çağrısı, yaklaşık 473 bin üçgen. Fiziksel mobil cihazda ölçüm yapılmadı.
+- Kişi başı yaklaşık 35–60 bin üçgen. NPC'ler için LOD henüz yok; veri modülü 4,64 MB.
+
 ## Açık işler
 
 - Prototip yerel ve tek oyunculu. Konum, görev ve HUD değerleri oturum belleğinde. Diğer binalar dış mekânda görülebilir. Yerel ekonomi işlemleri Faz 2'de başlayacak.
