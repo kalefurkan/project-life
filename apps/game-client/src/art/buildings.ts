@@ -3,8 +3,8 @@ import type {Kit,Pattern} from './kit';
 
 export type Style={wall:number;pat:Pattern;trim:number;frame:number;roof:number;sign:string;plinth?:number;shutter?:number};
 const styles:Record<string,Style>={
-  market:{wall:0xf3e3c3,pat:'plain',trim:0xffffff,frame:0x1f5f4c,roof:0xc4593d,sign:'#1f6b52'},
-  barber:{wall:0x9fc3b5,pat:'planks',trim:0xfaf4e8,frame:0x2f5a6e,roof:0xb84f35,sign:'#9d2f3a'},
+  market:{wall:0xeab45f,pat:'plain',trim:0xffe3a4,frame:0x116c63,roof:0x488d91,sign:'#0d635a'},
+  barber:{wall:0xb4a4dd,pat:'plain',trim:0xfee8cd,frame:0x4e386a,roof:0x794d89,sign:'#603467'},
   bank:{wall:0xe6dcc6,pat:'stone',trim:0xf7f0e1,frame:0x2c3e4e,roof:0x7d8790,sign:'#1f3550'},
   hall:{wall:0xead2a6,pat:'stone',trim:0xfffaf0,frame:0x6b4a35,roof:0xb0503d,sign:'#7a3b2c'},
   home:{wall:0xe8b4a0,pat:'plain',trim:0xf3e6d2,frame:0x5a3a28,roof:0xc4593d,sign:'#5c3126'},
@@ -169,8 +169,16 @@ export function building(k:Kit,b:Building) {
     const backName=(y:number,width:number)=>k.sign(b.name,0,y,-d/2-.12,width,.6,s.sign,'#fff7e8',{ry:Math.PI});
     switch(b.id) {
       case 'market': {
-        body(h-.2);flatRoof(k,s,w,d,h-.2);shopfront(k,s,w,front,2);awning(k,0,2.78,front+.05,w-.4,0xffffff,0x2b8a67);
-        k.block(s.frame,0,2.95,front-.02,w+.1,.9,.2);name(3.42,4.6,front+.18,.66);
+        body(h-.2);flatRoof(k,s,w,d,h-.2);shopfront(k,s,w,front,2);awning(k,0,2.78,front+.05,w-.4,0xffeec0,0x16a083,1.07);
+        k.block(s.frame,0,2.95,front-.02,w+.1,.9,.2);
+        k.box(0xf8bc52,0,3.44,front+.21,6.65,.98,.18,{bevel:.07}).box(0x90f2c8,0,3.44,front+.31,6.42,.82,.06,{pat:'lamp',bevel:.026});
+        k.sign(b.name,0,3.44,front+.351,6.19,.64,s.sign);
+        for(const side of [-1,1]) {
+          k.block(s.trim,side*(w/2-.16),.5,front+.05,.29,3.3,.25);
+          k.box(0xffc94b,side*3.66,3.5,front+.13,.36,.54,.13,{pat:'lamp'});
+        }
+        // Roof water tank sits above the utility side of the shop.
+        k.block(0x326975,w*.24,h-.14,d*.17,1.65,.19,1.2).cyl(0x57aeb2,w*.24,h+.05,d*.17,.54,.85,{seg:12,pat:'sheet'}).cyl(0xf9d376,w*.24,h+.9,d*.17,.58,.11,{seg:12});
         // Fruit stands in front of the windows.
         for(const [x,c] of [[-3.4,0xd94f3d],[-2.5,0xe8a33b],[2.5,0x78a845],[3.4,0xb5476b]]) {
           k.block(0x9b7148,x,0,front+.62,.8,.55,.55,{pat:'planks'});
@@ -180,7 +188,10 @@ export function building(k:Kit,b:Building) {
       }
       case 'barber': {
         body(h-1);pitched(k,s,w,d,h-1,1.35);shopfront(k,s,w,front,1.75);
-        awning(k,0,2.56,front+.05,w-.6,0xb2353f,0xf8f4ea,.8);name(2.95,3.2,front+.2,.5);
+        awning(k,0,2.56,front+.05,w-.6,0xce537c,0xffe9d0,.9);
+        k.box(0x643869,0,3.02,front+.17,4.9,.84,.17,{bevel:.06}).box(0xffaabe,0,3.02,front+.27,4.66,.72,.06,{pat:'lamp'});
+        k.sign(b.name,0,3.02,front+.31,4.35,.52,s.sign);
+        for(const side of [-1,1]) k.box(0xf5b1c3,side*(w/2-.2),1.62,front+.11,.27,2.65,.19,{bevel:.04});
         // Barber pole.
         k.cyl(0xd8dde0,2.95,1,front+.2,.16,.1).cyl(0xffffff,2.95,1.1,front+.2,.13,1,{pat:'lamp'});
         for(let i=0;i<4;i++) k.box(i%2?0x2f5fa8:0xc23a3f,2.95,1.24+i*.23,front+.2,.29,.1,.29,{rz:.35,bevel:.03});

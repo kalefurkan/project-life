@@ -109,10 +109,49 @@ const looks:Record<Look,{floor:{color:number;pat:Pattern};wall:number;trim:numbe
   hall:{floor:{color:0xa9825c,pat:'parquet'},wall:0xeee6d8,trim:0x6b4a33},garage:{floor:{color:0x8d949a,pat:'slabs'},wall:0xcfd4d3,trim:0x566169,pattern:'sheet'},
   yard:{floor:{color:0xb3a68e,pat:'slabs'},wall:0,trim:0},mine:{floor:{color:0x5a5148,pat:'soil'},wall:0x5e574f,trim:0x7b5a3c,pattern:'stone'},
 };
+const stationSigns:Partial<Record<string,string>>={
+  counter:'Servis',stove:'Sıcak hazırlık',coffee:'Kahve',oven:'Fırın',lab:'Laboratuvar',
+  pharmacy:'İlaç dolabı',safe:'Kasa',server:'Sunucu',press:'Pres',conveyor:'Üretim hattı',
+  sewing:'Dikim',lift:'Araç servisi',parcels:'Paket hazırlık',radio:'Telsiz',podium:'Kürsü',
+  meeting:'Toplantı',sink:'Yıkama',
+};
+const stationColors:Record<Look,number>={
+  shop:0xc58c51,kitchen:0xbd594e,office:0x527aab,clinic:0x52b9a9,
+  hall:0xa98455,garage:0xd4a13f,yard:0xe2ad4b,mine:0xb79962,
+};
+/** The furniture determines the work area; coloured flooring and plates identify its use. */
+function markWorkArea(k:Tools,look:Look,kind:string) {
+  const label=stationSigns[kind];
+  if(!label) return;
+  const color=stationColors[look];
+  k.flat(color,0,.014,0,2.8,2.1,{pat:look==='office'||look==='hall'?'carpet':'slabs'});
+  if(look==='garage') for(const x of [-1.37,1.37]) k.flat(0xf2d477,x,.017,0,.09,2.16,{pat:'flat'});
+  if(look==='clinic'&&kind==='bed') k.flat(0xe9f6e8,.85,.017,0,.1,2.16,{pat:'flat'});
+  k.sign(label,0,.06,.94,1.28,.22,'#303943','#fff1d6',{rx:-Math.PI/2});
+}
+
+function dressStation(k:Tools,zone:WorkZone,look:Look,kind:string) {
+  if(look==='clinic'&&kind==='bed') {
+    // The pleated privacy curtain follows the bed's rear edge.
+    for(let i=0;i<7;i++) k.block(i%2?0xc8e6df:0x91c5bc,(i-3)*.145,0,-.91,.135,1.63,.063);
+    k.box(0x426c76,0,1.67,-.91,1.12,.065,.065);
+  }
+  if(zone==='w_plaza'&&(kind==='computer'||kind==='desk'||kind==='drawing')) {
+    // Low partitions sit above the desk and leave the standing area open.
+    k.block(0x425776,0,.78,-.36,1.58,.69,.08).box(0x8ca6bf,0,1.45,-.36,1.58,.07,.095);
+    for(const x of [-.77,.77]) k.block(0x425776,x,.78,-.16,.08,.44,.48);
+  }
+  if(zone==='w_bank'&&kind==='counter') {
+    for(const x of [-.78,.78]) k.block(0x397679,x,.87,.18,.065,.82,.07);
+    k.box(0x79bac7,0,1.52,.18,1.6,.38,.045,{pat:'glass'});
+    k.box(0x356977,0,1.73,.18,1.66,.055,.065);
+  }
+}
+
 /** Builds a work room from its data: the same list the server uses for walls and places. */
 export function workRoom(zone:WorkZone):Room {
   const {name,edge,look,spots}=workRooms[zone], style=looks[look], w=edge.x*2, d=edge.z*2;
-  const fill=(k:Tools)=>{for(const {kind,at} of Object.values(spots)) k.at(at.x,0,at.z,0,()=>draw[kind](k));};
+  const fill=(k:Tools)=>{for(const {kind,at} of Object.values(spots)) k.at(at.x,0,at.z,0,()=>{markWorkArea(k,look,kind);draw[kind](k);dressStation(k,zone,look,kind);});};
   if(look==='yard') {
     const k=new Tools();
     k.flat(0x7fa556,0,-.04,0,70,64,{pat:'grass'}).flat(style.floor.color,0,.02,0,w,d,{pat:style.floor.pat});
@@ -122,14 +161,41 @@ export function workRoom(zone:WorkZone):Room {
     for(const s of [-1,1]) fence(k,s*(edge.x/2+.6),edge.z+.2,edge.x-1.2,'x');
     k.cyl(dark,2,0,edge.z-.2,.06,2.4).sign(name,2,2.2,edge.z-.12,2.4,.44,'#33463f');
     for(let i=0;i<22;i++) {const a=i*2.4,r=edge.x+4+(i%5)*3,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(z)>edge.z+2&&(z>0||zone!=='w_port'&&zone!=='w_airport'&&zone!=='w_rail')||Math.abs(x)>edge.x+2&&Math.abs(z)<edge.z) tree(k,x,z,i);}
+    if(zone==='w_site') {
+      k.flat(0x4e9e98,0,.023,0,w-.3,d-.3,{pat:'slabs'}).flat(0xd1aa72,0,.029,0,w-2,d-2,{pat:'soil'});
+      for(const side of [-1,1]) {
+        k.flat(0xffd16d,side*(edge.x-1.1),.035,0,.12,d-2,{pat:'flat'});
+        k.flat(0xf2dfae,0,.035,side*(edge.z-1.1),w-2,.12,{pat:'flat'});
+      }
+    }
     fill(k);
     const group=new T.Group();group.add(k.build());
     return {group,size:[w,d],outdoor:true,face(){/* open air */}};
   }
   const tools=new Tools(60);
-  return room(w,d,style.floor,style.wall,style.trim,3,()=>{const k=tools;fill(k);if(look!=='mine') {plant(k,-edge.x+.4,edge.z-.5,1);plant(k,edge.x-.4,edge.z-.5,1);}},look==='mine'?{}:{
+  return room(w,d,style.floor,style.wall,style.trim,3,()=>{
+    if(zone==='w_restaurant') {
+      tools.flat(0xb57551,0,.008,edge.z*.45,w-.4,edge.z*1.03,{pat:'parquet'});
+      tools.flat(0xe2b477,0,.011,-edge.z*.065,w-.42,.13,{pat:'flat'});
+    }
+    if(zone==='w_bank') tools.flat(0xd1c2a1,0,.008,edge.z*.36,2.1,edge.z*1.22,{pat:'slabs'});
+    fill(tools);
+    if(look!=='mine') {plant(tools,-edge.x+.4,edge.z-.5,1);plant(tools,edge.x-.4,edge.z-.5,1);}
+  },look==='mine'?{}:{
     north(k){k.sign(name,0,2.62,.2,4,.42,'#'+style.trim.toString(16).padStart(6,'0'));for(const x of [-4.8,4.8]) windowPane(k,x,1.8,1.6,1.1,0xffffff);},
     west(k){for(const x of [-edge.z/2,edge.z/2]) windowPane(k,x,1.8,1.6,1.1,0xffffff);},
-    east(k){picture(k,-1.6,1.8,1.1,.8,0xbcd0d6,style.trim);picture(k,1.6,1.8,.8,1,0xf0e2c4,style.trim);},
+    east(k,length){
+      const accent=stationColors[look];
+      k.block(accent,0,.92,.13,length-.32,.17,.085);
+      if(look==='hall'||look==='office') {
+        picture(k,-1.6,1.8,1.1,.8,0xbcd0d6,style.trim);
+        picture(k,1.6,1.8,.8,1,0xf0e2c4,style.trim);
+      } else if(look==='clinic') {
+        k.box(0xfff8ef,0,1.85,.16,1.13,.86,.06)
+          .box(accent,0,1.85,.21,.46,.15,.03).box(accent,0,1.85,.21,.15,.46,.038);
+      } else if(look==='garage') {
+        k.sign('Çalışma alanı',0,1.9,.2,2,.35,'#46505b');
+      }
+    },
   },'south',style.pattern,tools);
 }

@@ -22,6 +22,10 @@ Project Life deposunda çalışıyorsun (`kalefurkan/project-life`, dal `main`).
 - Plan dışı "Kent yenilemesi" (5 faz) bitti ve bu commit'te: tam hizalı 2'li bağlantı yolları + tünel/köprü/viyadük; ortak trafik ışığı döngüsü (`packages/world-system/src/signals.ts`, polis mesleği bunu kullanacak), kavşakta dönen/sıraya giren araçlar ve yeni araç türleri; görev döngülü NPC'ler (kapıdan girer, içeride aynı görünümle dolaşır); her iş ayrı binada; doğuda doğum olmayan 4 niş mahalle (Organize Sanayi, Gökyüzü, Arena, Begonvil). Mahalle sayısı 34, doğum yerleri `birthIds` (30).
 - Bilinen açıklar (PROGRESS.md'de yazılı): yeni niş mahalleler ve saha çizimleri tarayıcıda gözle kontrol edilmedi; 7 sınırda tek geçiş var (tek yollu kenarlar); trafik simülasyon testi saati sabit tutar.
 
+## Güncel devir
+
+Çınar pilotu onaylandı ve ortak görsel dil 34 mahalleye yayıldı. §21'den önce karakter yüzü ve saçları baştan tasarlanacak. Öncelikli kapsam ve kabul ölçütleri [Claude Code devir promptunda](CLAUDE_DEVAM.md).
+
 ## Sıradaki iş 1 — Görsel dil yenilemesi (§21'den önce)
 Kullanıcı oyunun bütün görsel dilinin, projenin başında verilen referanslara göre yeniden kurulmasını istiyor. Referans görsel `.local/referans/gorsel-dil-referanslari.png` dosyasında (4 pano: şehir yaşamı, bina içleri, inşaat, karakter). Referansların özeti:
 - **Açık dünya ve şehir yaşamı:** oyuncak gibi tıknaz, doygun ve canlı renkli (pastel + parlak) binalar; her dükkânın büyük tabelası, neon/ışıklı süsleri, tenteleri; çatılarda klima, depo, baca gibi ayrıntılar; taş/tuğla döşeli kalabalık meydanlar; tezgâh, masa, şemsiye, saksı, bisiklet, scooter gibi sokak eşyası bolluğu; kalabalık yaya.

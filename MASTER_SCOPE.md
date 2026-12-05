@@ -33,7 +33,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 25 | Polis teşkilatı | Açık | Oyun içi kamu kariyeri, rütbe ve kurallar. |
 | 26 | Askerî kariyer | Açık | Oyun içi kariyer, rütbe ve görev ilerlemesi. |
 | 27 | Şehir ve açık dünya | Kısmi | 30 mahalleli tek bağlı harita, gelişime göre açılan mahalleler, sınır geçişi, metro, taksi ve rastgele başlangıç çalışır ([CITY_DESIGN.md](CITY_DESIGN.md)). Binaların çoğunun içi açık. |
-| 28 | Görsel tasarım | Kısmi | Yeni sanat yönü mahalle, iç mekân, karakter ve arayüze uygulandı. Yeni dış binaların içi ilgili başlıklarla. |
+| 28 | Görsel tasarım | Kısmi | Onaylanan Çınar pilotu ortak mahalle ve pazar modellerine yayıldı. İş yerlerinde işleve göre sahne ayrımı, şantiye alanı ve mor karakter ekranı uygulandı. Doğu mahalleleri ve temsilî iş yerleri masaüstü/mobil tarayıcıda incelendi. Mahalle ve oda bazında tam görsel denetim, karakter modeli ve fiziksel cihaz ölçümü açık. |
 | 29 | 3B varlık üretimi | Kısmi | Özgün varlık paketi ve [kataloğu](ASSET_CATALOGUE.md) var. Katalogdaki eksikler ve performans bütçesi açık. |
 | 30 | Kamera ve kontrol | Var | Cihaz kapsamı, erişilebilirlik ve performans kabulü. |
 | 31 | İç mekânlar | Kısmi | Diğer bina türleri ve düzenlenebilir iç mekânlar. |

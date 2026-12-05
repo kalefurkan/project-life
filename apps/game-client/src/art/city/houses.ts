@@ -6,7 +6,7 @@ import {dice,type Kit} from '../kit';
 const paint={
   home:[0xf1e2c4,0xe9c79a,0xe8b4a0,0xd98f6f,0xf4e9d3,0xc9705a,0xe6cf9f,0x9fc3b5,0xf0d6b8],roof:[0xc4593d,0xb84f35,0xd0683f,0xa94a34,0xc96443],
   stone:[0xe6d6b5,0xd9c39b,0xeadcc0,0xcfb68d],tower:[0x52687a,0x3f5566,0x6d7f8b,0x2f4658,0x7b6f64,0x8e9aa2],glass:[0x86aebf,0x6f9fc0,0x7cb8b4,0x9aa8c4,0xb7a98a],
-  shop:[0xf3e3c3,0xe8b4a0,0xf1e2c4,0x9fc3b5,0xe9c79a],sign:['#1f6b52','#9d2f3a','#1f3550','#6b3d7c','#c9803c','#24463c','#8f2f25'],works:[0xb4653f,0x9aa7ad,0x8a6f5a,0x6f8791],
+  shop:[0xeab45f,0xe99d91,0xb4a4dd,0x82c9b1,0xe2ad78],sign:['#1f6b52','#9d2f3a','#1f3550','#6b3d7c','#c9803c','#24463c','#8f2f25'],works:[0xb4653f,0x9aa7ad,0x8a6f5a,0x6f8791],
 };
 const floorsOf=(h:number,first=1.6,step=2.1,top=1.1)=>{const list:number[]=[];for(let y=first;y<h-top;y+=step) list.push(y);return list;};
 
@@ -66,8 +66,11 @@ export function house(k:Kit,item:Item) {
         door(k,s,front+.02,1.1,2.05);title(2.45,2,front+.24,.42);break;
       }
       case 'shop': {
-        body(h-.2,{wall:pick(paint.shop),roof:0x8d9794});flatRoof(k,s,w,d,h-.2,h>5);for(const ry of [Math.PI/2,-Math.PI/2,Math.PI]) {const deep=ry===Math.PI?d:w,wide=ry===Math.PI?w:d,n=Math.max(2,Math.floor(wide/2.2));for(const y of h>5?[1.7,4.2]:[1.7]) for(let i=0;i<n;i++) k.at(0,0,0,ry,()=>windowAt(k,s,(i-(n-1)/2)*wide/n,y,deep/2,.9,1.1));}shopfront(k,s,w,front,1.85);const c=pick([0x2b8a67,0xb2353f,0xc9803c,0x2f5fa8,0x7a4b8a]);
-        awning(k,0,2.6,front+.04,w-.4,0xffffff,c,.8);k.block(s.frame,0,2.75,front,w+.06,.75,.2);title(3.12,Math.min(4,w*.66),front+.16,.5);if(h>5) for(let i=-1;i<2;i++) windowAt(k,s,i*w*.3,4.2,front,.8,1,0,true,i===0?1:2);
+        body(h-.2,{wall:pick(paint.shop),roof:0x8d9794});flatRoof(k,s,w,d,h-.2);for(const ry of [Math.PI/2,-Math.PI/2,Math.PI]) {const deep=ry===Math.PI?d:w,wide=ry===Math.PI?w:d,n=Math.max(2,Math.floor(wide/2.2));for(const y of h>5?[1.7,4.2]:[1.7]) for(let i=0;i<n;i++) k.at(0,0,0,ry,()=>windowAt(k,s,(i-(n-1)/2)*wide/n,y,deep/2,.9,1.1));}shopfront(k,s,w,front,1.85);const c=pick([0x2b8a67,0xb2353f,0xc9803c,0x2f5fa8,0x7a4b8a]);
+        awning(k,0,2.6,front+.04,w-.4,0xffedcb,c,.9);k.block(s.frame,0,2.75,front,w+.06,.75,.2);
+        const signWidth=Math.min(6,w*.78);
+        if(item.name) k.box(0xffcf7b,0,3.13,front+.15,signWidth+.27,.79,.14,{pat:'lamp',bevel:.04});
+        title(3.13,signWidth,front+.24,.58);if(h>5) for(let i=-1;i<2;i++) windowAt(k,s,i*w*.3,4.2,front,.8,1,0,true,i===0?1:2);
         if(roll()>.5) for(const x of [-1,1]) cafeTable(k,x*w*.33,front+1.1,0xb06f3a); else for(const x of [-.34,.34]) planter(k,x*w,front+.45,.9);break;
       }
       case 'mall': {

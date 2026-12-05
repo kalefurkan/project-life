@@ -2,7 +2,7 @@ import * as T from 'three';
 import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,doorsOf,gatesOf,openingsOf,districtEdge,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
-import {building,parasol} from './buildings';
+import {building,parasol,planter} from './buildings';
 import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,jobBoard,lamp,roadSign,tree} from './props';
 
 const curb=0xd6c7ad, walk=0xd9c4a0, grass=0x8fb35a;
@@ -46,14 +46,26 @@ export function district() {
   for(const x of [-11,-1,12.2]) stripes(x,3,'x',3.2);
   for(const [x,z] of [[-26,.2],[27,.2],[-26,-18.2],[27,-18.2],[-26,19.6],[27,19.6],[8,6.2]]) stripes(x,z,'z',x===8?3:3.8);
   for(const [x,z] of [[-22.6,-21.5],[23.6,-21.5],[-22.6,22.8],[23.6,22.8],[2,-21.5],[4,22.8]]) stripes(x,z,'x',3.8);
-  // Centre square.
-  k.flat(0xd9c7a9,-1,.055,-2,14.5,6.6,{pat:'slabs'}).flat(0xb98f72,-1,.06,-2,14.5,.5,{pat:'slabs'}).flat(0xb98f72,-1,.061,-2,.5,6.6,{pat:'slabs'});
-  for(const s of [-1,1]) k.flat(0xb98f72,-1,.062,-2+s*3.05,14.5,.4,{pat:'slabs'}).flat(0xb98f72,-1+s*7.05,.063,-2,.4,6.6,{pat:'slabs'});
+  // The square has a warm paving field and a cooler border marking its pedestrian edge.
+  const paving=[0xd8a580,0xe1b896,0xc69881,0xd6ab8d,0xe6bd91,0xcf9e87];
+  k.flat(0xb49685,-1,.055,-2,14.5,6.6,{pat:'slabs'});
+  for(let row=0;row<12;row++) for(let column=0;column<25;column++) {
+    k.flat(paving[(column*13+row*7+(column*row)%5)%paving.length],
+      -1+(column-12)*.54,.058,-2+(row-5.5)*.48,.509,.455,{pat:'flat'});
+  }
+  for(const side of [-1,1]) {
+    k.flat(0x8c737e,-1,.062,-2+side*3.05,14.5,.38,{pat:'slabs'});
+    k.flat(0x8c737e,-1+side*7.05,.063,-2,.38,6.6,{pat:'slabs'});
+  }
   k.flat(walk,8.2,.05,-3.4,4.2,9,{pat:'slabs'}).flat(walk,0,.045,-6.9,24,3.6,{pat:'slabs'}).flat(walk,-11,.047,-3.2,3,8,{pat:'slabs'});
   for(const [x,z,w,d] of [[17,-.6,3,.9],[-15,18.4,3,2.6],[-16.8,-.6,3,.9],[4,18.3,2.4,3],[15,17.7,3,2],[10.35,11.5,1.4,2],[13,-7,2.4,3.2]]) k.flat(walk,x,.044,z,w,d,{pat:'slabs'});
   // Fountain: basin, two bowls and a rim.
   const {x:fx,z:fz}=fountain;
-  k.cyl(0xcfc4af,fx,0,fz,1.8,.16,{seg:32}).cyl(0xe6dcc8,fx,.1,fz,1.62,.46,{seg:32,top:1.03}).cyl(0x58b1c0,fx,.5,fz,1.42,.08,{seg:32,pat:'water'});
+  k.cyl(0x427f83,fx,0,fz,1.8,.16,{seg:32}).cyl(0x79b7b0,fx,.1,fz,1.62,.46,{seg:32,top:1.03}).cyl(0x58b1c0,fx,.5,fz,1.42,.08,{seg:32,pat:'water'});
+  for(let i=0;i<20;i++) {
+    const angle=i*Math.PI/10;
+    k.box(i%2?0xffdaa5:0x84c7bd,fx+Math.cos(angle)*1.55,.52,fz+Math.sin(angle)*1.55,.23,.09,.39,{ry:-angle,bevel:.018});
+  }
   k.cyl(0xe6dcc8,fx,.4,fz,.26,.9,{seg:16}).cyl(0xe6dcc8,fx,1.15,fz,.3,.22,{seg:24,top:2.7}).cyl(0x6fc3d0,fx,1.34,fz,.74,.05,{seg:24,pat:'water'}).cyl(0xe6dcc8,fx,1.3,fz,.12,.5,{seg:12}).ball(0xe6dcc8,fx,1.86,fz,.17);
   for(const [x,z] of [[-6.6,-4.4],[-6.6,.4],[4.9,-4.4]]) flowers(k,x,z,1.5,.9,x*3+z*7+90);
   for(const [x,z,ry] of [[-4.6,-4.6,0],[-.2,-4.6,0],[-5.6,.6,Math.PI],[5.2,-1.6,-Math.PI/2]] as const) bench(k,x,z,ry);
@@ -87,6 +99,10 @@ export function district() {
   hedge(k,-11.2,-15.2,7,'x');hedge(k,11,-16.4,8,'x');hedge(k,21.3,-4.2,6,'z');hedge(k,-21.5,-4,6,'z');
   fence(k,-34.6,19.5,8,'x');fence(k,-39.2,17,5,'z');fence(k,-34.6,14.2,8,'x');k.flat(0x67625c,-41,.04,10,2.4,4.2,{pat:'asphalt'}).flat(0x67625c,-46.2,.04,-29,2.6,5.4,{pat:'asphalt'});
   for(const [x,z] of [[-19.9,9.4],[-10.2,17.8],[-20,17.8],[-5,-8.4],[4.6,-8.4],[-18,-7.6],[18.4,-8]]) bush(k,x,z,Math.abs(Math.round(x*7+z*3)));
+  for(const [x,z,color] of [[-14.5,-6.65,0x1ca389],[-7.5,-6.65,0xeeb54c],[2.25,-8.15,0xd9628f]]) {
+    planter(k,x,z,.62);
+    k.cyl(color,x,0,z,.33,.13,{seg:10});
+  }
   buildings.forEach(b=>building(k,b));
   trees.forEach(({x,z},i)=>tree(k,x,z,i));
   lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));

@@ -113,3 +113,14 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Şirket türleri, kuruluş, yönetim, ihale, devir ve iflas (§13)
 - [ ] Zincir işletme için gerçek şubeler; oyuncunun meslek işvereni olması
 - [x] Yola taşan binalar, çalışan vinç ve sunucu otoriteli sürülebilir araçlar (yakıt, hasar ve kişisel araç §32)
+
+## Görsel dil yenilemesi (§21 öncesi)
+
+- [x] Çınar Market–Berber–meydan dış mekânı ve Çınar Market’e özgü kesit iç mekân pilotu
+- [x] Masaüstü ve mobil sahne görüntüleri, karşılaştırmalı kare hızı ve market giriş/çıkış akışı
+- [x] Pilotun kullanıcı onayı
+- [x] Ortak mahalle çizimi, işlevine göre iş yeri detayları, şantiye sahası ve karakter ekranında görsel dilin yayılımı
+- [ ] Her mahalle ve iş yerinin ayrı görsel incelemesi ve kullanıcıdan gelecek mahalle bazlı düzeltmeler
+- [x] 34 mahalleyi tarayıcıda aç ve karşılaştırma panosunu hazırla
+- [x] Tam Playwright masaüstü/mobil koşusu ve zaman aşımına uğrayan senaryoları ayrı doğrula
+- [ ] Kullanıcının reddettiği karakter yüzünü değiştir. Kadın ve erkek baş geometrisi ile saç siluetlerini yeniden tasarla ve görsel onay al (`docs/CLAUDE_DEVAM.md`).

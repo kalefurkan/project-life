@@ -40,7 +40,12 @@ const rug=(k:Kit,x:number,z:number,w:number,d:number,a:number,b:number)=>{k.bloc
 
 export function market():Room {
   const roll=dice(19), goods=[0xd8503f,0xe9a93b,0x4f9a63,0x3f7fb0,0xb75286,0xefe7d6,0x7b4fa0,0xe77a35];
-  return room(11.4,9.4,{color:0xe9e6dd,pat:'check'},0xf3efe4,0x2b8a67,3,k=>{
+  const aisleColors=[0x338f9b,0xeab657,0xca668b];
+  return room(11.4,9.4,{color:0xf1dfb8,pat:'check'},0x67a6a0,0x263746,3,k=>{
+    // Floor markings define the entrance, sales floor and checkout without obstructing paths.
+    k.flat(0x6eaaa5,-.1,.008,3.65,2.5,1.3,{pat:'carpet'})
+      .flat(0xeec567,3.85,.009,1.72,2.3,.18,{pat:'flat'});
+    for(const x of [-2.2,2.15]) k.flat(0x7aada5,x,.009,-1.65,.12,3.45,{pat:'flat'});
     // Aisle shelves, stocked on three levels from both sides.
     shelves.slice(0,3).forEach(({x,z,w,d},n)=>{
       k.block(0xd9dcd9,x,0,z,w,.16,d).block(0xc9cdca,x,.16,z,.1,1.5,d);
@@ -52,7 +57,11 @@ export function market():Room {
           if((i+level)%3===0) k.cyl(c,px,y,pz,.09,h,{seg:8}); else k.block(c,px,y,pz,.2,h,.22,{bevel:.02});
         }
       }
-      k.block(0x2b8a67,x,1.66,z,w+.04,.1,d+.04);
+      k.block(aisleColors[n],x,1.66,z,w+.04,.1,d+.04);
+      const end=z+d/2;
+      k.block(aisleColors[n],x,.15,end-.065,w,.96,.13,{bevel:.025})
+        .block(0x2d4150,x,1.04,end-.08,w,.13,.15,{bevel:.025});
+      k.sign(['Kuru Gıda','Hazır Gıda','Temel Gıda'][n],x,1.12,end+.015,w-.1,.21,'#304552');
     });
     // Checkout.
     const desk=shelves[3];
@@ -60,6 +69,11 @@ export function market():Room {
     k.block(0x2c3338,desk.x+.6,.86,desk.z,.4,.1,.34).box(0x2c3338,desk.x+.6,1.14,desk.z+.04,.36,.28,.06,{rx:-.3}).box(0x9fd6c2,desk.x+.6,1.15,desk.z-.0,.3,.22,.05,{rx:-.3,pat:'screen'});
     for(const [i,c] of [0xd8503f,0xe9a93b,0x4f9a63].entries()) k.block(c,desk.x-.7+i*.26,.88,desk.z+.1,.18,.2,.16);
     k.cyl(0xc9cdca,desk.x+.9,0,desk.z-.7,.03,1.6,{seg:6}).box(0xe9a93b,desk.x+.9,1.7,desk.z-.7,.5,.32,.06);
+    k.sign('KASA',desk.x+.9,1.7,desk.z-.655,.49,.26,'#a44b26');
+    // Paper bags and boxes are staged within the existing checkout footprint.
+    for(const [index,color] of [0xc99764,0xe8b86d,0xce9d69].entries()) {
+      k.block(color,desk.x-.8+index*.19,.86,desk.z-.29,.16,.17+index*.026,.15,{bevel:.014});
+    }
     // Chilled wall.
     const cold=decor.market[0];
     k.block(0xdfe6e8,cold.x,0,cold.z,cold.w,2.15,cold.d,{bevel:.04});
@@ -69,6 +83,8 @@ export function market():Room {
       for(let l=0;l<4;l++) {k.box(0xffffff,x,.36+l*.45,cold.z+.43,1.3,.04,.1);for(let b=0;b<6;b++) k.cyl(goods[(i+l*2+b%2)%8],x-.52+b*.21,.39+l*.45,cold.z+.45,.07,.28,{seg:7});}
       k.box(0x98a5aa,x+.6,1.1,cold.z+.52,.04,.7,.06);
     }
+    k.block(0x284451,cold.x,2.14,cold.z,cold.w,.22,cold.d,{bevel:.025});
+    for(const x of [-3.2,0,3.2]) k.sign(x===0?'İÇECEK':'SOĞUK DOLAP',x,2.26,cold.z+.415,2,.19,'#284451');
     // Produce wall: tilted crates.
     const green=decor.market[1];
     k.block(0x9b7148,green.x,0,green.z,green.w,.55,green.d,{pat:'planks'});
@@ -77,11 +93,15 @@ export function market():Room {
       const c=[0xd8443a,0xe8953a,0x6fa544,0xe9c84a,0x8a4a8f,0xb9d06a][i];
       for(let f=0;f<12;f++) k.ball(c,green.x-.26+(f%4)*.18,.92-(f%4)*.055,z-.2+Math.floor(f/4)*.2,.105);
     }
+    for(const z of [-2.9,-2.34]) {
+      k.block(0x8b5f3c,green.x,.03,z,.65,.24,.42,{pat:'planks'});
+      k.box(0xeab365,green.x+.29,.26,z,.08,.19,.39,{bevel:.015});
+    }
     // Baskets and a trolley by the door.
     for(let i=0;i<4;i++) k.block(0xc23f3a,-1.9,i*.12,3.9,.6,.16,.42,{bevel:.05});
     k.block(0xa7b1b6,-2.9,.4,3.8,.5,.4,.8).block(0x6e7a80,-2.9,.2,3.8,.44,.06,.8);
     plant(k,5.2,4.1,1);k.block(0xe9a93b,2.2,0,4.2,.9,.3,.5).block(0xd8503f,2.2,.3,4.2,.7,.3,.4);
-  },{north(k){k.block(0x2b8a67,0,2.3,.14,11.3,.6,.1);k.sign('Çınar Market · Taze ve günlük',0,2.6,.21,6,.44,'#2b8a67');},
+  },{north(k){k.block(0x284451,0,2.3,.14,11.3,.6,.1);k.sign('Market · Taze ve günlük',0,2.6,.21,6,.44,'#2b8a67');},
     west(k){k.block(0x7fae55,0,2.3,.14,9,.6,.1);k.sign('Meyve · Sebze',0,2.6,.21,3,.44,'#7fae55');for(const x of [-2.8,2.8]) windowPane(k,x,1.5,1.2,1,0xffffff);},
     east(k){windowPane(k,-2,1.6,1.6,1.2,0xffffff);k.box(0xe9a93b,1.4,1.7,.12,1.6,1.1,.05);k.sign('İndirim',1.4,1.8,.16,1.4,.5,'#c23f3a');}});
 }

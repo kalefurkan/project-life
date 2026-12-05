@@ -36,14 +36,14 @@ export default function CharacterPreview({look,shirt,focus='face',onRandom}:{loo
     const scene=new T.Scene(), camera=new T.PerspectiveCamera(28,1,.01,30);
     const solid=(color:number)=>new T.MeshStandardMaterial({color,roughness:.7});
     const podium=new T.Group();
-    for(const [r,h,y,color] of [[.82,.1,-.05,0xfbf6ea],[.9,.1,-.15,0x0f7a66],[1.02,.12,-.26,0xe9e0cd]] as const) {
+    for(const [r,h,y,color] of [[.82,.1,-.05,0xc0a1df],[.9,.1,-.15,0x715096],[1.02,.12,-.26,0x47345e]] as const) {
       const disc=new T.Mesh(new T.CylinderGeometry(r,r+.03,h,64),solid(color));disc.position.y=y;disc.receiveShadow=true;podium.add(disc);
     }
     scene.add(podium,new T.HemisphereLight(0xfff6ea,0xe0b795,1.9));
     const key=new T.DirectionalLight(0xfff0dc,2.4);key.position.set(-2.4,4,4.2);key.castShadow=true;
     key.shadow.mapSize.set(1024,1024);key.shadow.radius=4;key.shadow.normalBias=.02;Object.assign(key.shadow.camera,{left:-1.4,right:1.4,top:2.2,bottom:-1,near:1,far:10});
     const fill=new T.DirectionalLight(0xcfe6f5,.8);fill.position.set(4,1.4,2);
-    const rim=new T.DirectionalLight(0xffd9a0,2.2);rim.position.set(1.6,3,-4);
+    const rim=new T.DirectionalLight(0xdabfff,2.2);rim.position.set(1.6,3,-4);
     scene.add(key,fill,rim);
     const resize=()=>{
       const {clientWidth:width,clientHeight:height}=element;

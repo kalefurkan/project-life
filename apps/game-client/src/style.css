@@ -179,10 +179,13 @@ summary{cursor:pointer;font-weight:700}
 .pwa-status button{border:0;border-radius:99px;padding:7px 12px;background:#fff;color:var(--accent-deep);font-weight:800}
 
 /* Character creation: a full-screen stage with the controls beside it. */
-.character-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:0;margin:0;overflow:hidden;background:radial-gradient(circle at 30% 34%,#fdf3dc 0,#dcebd2 38%,#8fc3ae 100%)}
+.character-dialog{--panel:#241c39;--field:#372953;--raised:#302447;--text:#fff3ff;--ink:#23173b;--muted:#d5c5e8;--line:#675784;--accent:#c6a1ff;--accent-soft:#503768;--accent-deep:#eedbff;--header:#33234e;--focus:#ffd47f;color:var(--text);width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:0;margin:0;overflow:hidden;background:radial-gradient(ellipse at 29% 38%,#604383 0,#33264e 43%,#171323 100%)}
 .character-dialog .dialog-head{position:absolute;z-index:2;inset:var(--safe-t) 24px auto;margin:0;pointer-events:none}
 .character-dialog .dialog-head h2{font-size:28px}
-.character-dialog .dialog-head button{pointer-events:auto;background:var(--panel)}
+.character-dialog .dialog-head button{pointer-events:auto;background:var(--panel);color:var(--text)}
+.character-dialog .character-tools button,.character-dialog input{color:var(--text)}
+.character-dialog .character-tools button[aria-pressed=true]{color:var(--ink)}
+.character-dialog .character-side{border:1px solid var(--line)}
 .account-dialog .character-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,500px);gap:0;height:100%}
 .character-preview{position:relative;min-width:0;height:100%;margin:0}
 .character-preview-stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab}

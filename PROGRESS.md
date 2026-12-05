@@ -551,3 +551,21 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - İstemci: `pitch` ve `court` çizimleri (landmarks.ts), harita ızgarası 7 sütun ve konumla yerleşir, trafik filosu temaya göre.
 - Mahalle sayısı 30→34 (muhtarlıklar da 34).
 - Doğrulama: Vitest + DB testleri geçti (178). Yeni mahalleler ve saha çizimleri tarayıcıda gözle görülmedi.
+
+## Görsel dil yenilemesi — Çınar pilotu
+
+- Dört panolu referanstan Çınar Market–Berber–meydan hattı ve market içi seçildi. Meydanda sıcak taş döşeme, renkli su kenarı, saksılar; dükkânlarda yüksek kontrastlı ışıklı tabelalar, ayrı renk paletleri, tenteler ve çatı donanımı uygulandı.
+- Çınar Market’in içi kamera yönüne duyarlı kesit duvarları, renkli raf koridorları, manav kasaları, soğuk dolap ve kasa yönlendirmesiyle işlendi. Diğer mahallelerdeki marketler kendi mevcut sahnesini kullanıyor. İşlevsel raf ve kasa konumları korundu.
+- Masaüstü ve mobil boyutta iki sahne gözle incelendi. Aynı başsız Chrome ortamında önce ve sonra her sahnede sekiz kararlı HUD örneği 60 FPS gösterdi. Fiziksel telefon denenmedi.
+- Vitest veritabanlı ilk koşuda 175/178 geçti. Doğum mahallesi bekleyen iki test ve ekonomi raporu testi, Çınar sabitlenip test dosyaları seri çalıştırıldığında geçti. Modifiye sahneyle Playwright `world.spec.ts` masaüstü ve mobil 2/2 geçti. Tam Playwright paketi pilot aşamasında çalıştırılmadı.
+- Pilot, kullanıcı görsel onayını bekliyor. Yaygınlaştırma ve 34 mahalleye ait ek düzeltmeler sonraki adıma bırakıldı.
+
+## Görsel dil yenilemesi — onay sonrası yayılım
+
+- Çınar pilotu kullanıcı tarafından onaylandı. Ortak mahalle çiziminde kıyı, sanayi, kırsal ve şehir merkezlerinin taş rengi, meydan kenarı, istasyon vurgusu ve sokak donatıları ayrışıyor. Dükkânlarda canlı cepheler, tente, ışıklı tabela ve çatı donanımı kullanılıyor. Yol ve kapı koordinatları korunuyor.
+- Market şubeleri yeni reyon ve kasa düzenini kullanıyor. İş yerlerinde işlevsel sahne ayrımı uygulandı. Hastanede yatak perdeleri ve ilaç alanı, plazada bölmeli masalar ve sunucu alanı, bankada camlı gişe, restoranda ayrı mutfak ve ahşap yemek zemini var. Mevcut iş noktaları ve erişim koridorları korunuyor. Şantiye sahası turkuaz kenar ve kum çalışma alanıyla, karakter oluşturma ekranı koyu mor palet ve mor kenar ışığıyla yenilendi.
+- Tarayıcıda dört doğu mahallesi ve seçili iş yerleri masaüstü ve mobil ekran profillerinde açıldı. Fiziksel telefon, tüm mahallelerin ve her iş yerinin ayrı ayrı gözle denetimi kapsam dışında kaldı. Kullanıcıdan mahalle bazlı ek not gelirse ilgili sahneye uygulanacak.
+- TypeScript, istemci derlemesi ve veritabanlı seri Vitest koşusu geçti (178 test). Derlemede mevcut büyük parça uyarısı var.
+- 34 mahallenin tamamı yerel Chrome'da ayrı ayrı açıldı ve tek bir karşılaştırma panosuna alındı. Dört doğu mahallesi, Çınar, market, şantiye, plaza, hastane, restoran ve banka için mobil tarayıcı profili kararlı örnekleri 60 FPS gösterdi.
+- Tam Playwright koşusu 66/68 geçti (28,1 dakika). Masaüstü kurye senaryosu sahne yüklenirken, mobil iki oyuncu senaryosu oyuncuların karşılıklı görünürlüğünü beklerken zaman aşımına uğradı. Kod değişikliği olmadan yalnızca bu iki senaryo tekrar çalıştırıldı ve ikisi de geçti.
+- Karakter yüzü denemeleri kullanıcı tarafından reddedildi. Yüz ve saçın yeniden tasarımı Claude Code'a devredildi. Denemeler yerel devir klasöründe saklandı. Bu sürüm onaylanan kent, iç mekân ve karakter ekranı görsel dilini içeriyor.

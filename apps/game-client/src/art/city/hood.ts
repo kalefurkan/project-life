@@ -15,6 +15,9 @@ const treeIndex=(woods:Hood['woods'],i:number)=>woods==='pine'?i*7+3:i;
 /** Draws one whole neighbourhood from its plan. */
 export function neighbourhood(id:HoodZone) {
   const h=hood(id), k=new Kit(), {x:ex,z:ez}=hoodEdge, W=plotEdge.x*2, D=plotEdge.z*2, ground=grounds[h.ground??'grass'], roll=dice(h.col*31+h.row*7+5);
+  const isWorking=industrial.includes(h.theme), isRural=rural.includes(h.theme);
+  const pavement=h.sea?0xd2b9a2:isWorking?0xb8b6af:isRural?0xd2b58a:0xd9c4a0;
+  const accents=h.sea?[0x277f88,0xefb65a]:isWorking?[0x496d82,0xf0ab49]:isRural?[0x758951,0xb66a48]:[0x8b618e,0x269b85];
   const bottom=h.sea?seaStart+.8:plotEdge.z, top=-plotEdge.z, pattern=h.ground==='sand'?'plain' as const:'grass' as const;
   for(let a=0;a<7;a++) for(let b=0;b<6;b++) {const d=(bottom-top)/6;k.flat(ground,(a-3)*W/7,-.02,top+d*(b+.5),W/7,d,{pat:pattern});}
   if(h.sea) {
@@ -28,7 +31,7 @@ export function neighbourhood(id:HoodZone) {
     const x=r.along==='x',length=r.length,n=Math.ceil(length/16);
     for(let a=0;a<n;a++) {
       const o=((a+.5)/n-.5)*length;
-      for(const s of [-1,1]) {const off=s*(r.width/2+.75);k.flat(0xd9c4a0,r.x+(x?o:off),x?.05:.052,r.z+(x?off:o),x?length/n:1.5,x?1.5:length/n,{pat:'stone'});}
+      for(const s of [-1,1]) {const off=s*(r.width/2+.75);k.flat(pavement,r.x+(x?o:off),x?.05:.052,r.z+(x?off:o),x?length/n:1.5,x?1.5:length/n,{pat:'stone'});}
       k.flat(0x5e5a56,r.x+(x?o:0),x?.07:.074,r.z+(x?0:o),x?length/n:r.width,x?r.width:length/n,{pat:'asphalt'});
     }
     const crossing=(px:number,pz:number,extra:number)=>h.roads.some(q=>q!==r&&(q.along==='x'?Math.abs(pz-q.z)<q.width/2+extra&&Math.abs(px-q.x)<q.length/2:Math.abs(px-q.x)<q.width/2+extra&&Math.abs(pz-q.z)<q.length/2));
@@ -47,17 +50,22 @@ export function neighbourhood(id:HoodZone) {
   const stage={group:new T.Group(),moving:[] as Moving[],hood:h};
   for(const item of h.items) {
     if(buildingKinds[item.kind]) house(k,item);
-    else if(item.kind==='station') station(k,item.x,item.z,h.name);
+    else if(item.kind==='station') station(k,item.x,item.z,h.name,accents[0]);
     else landmarks[item.kind]?.(k,item,stage);
   }
   ambient(stage);
   // Hub: paving, car park and the corner for sport and rest.
   const {sport,social,rest}=h.places,g=h.garage;
-  k.flat(0xd9c7a9,(sport.x+rest.x)/2+.6,.04,rest.z-3,rest.x-sport.x+4.6,8.6,{pat:'slabs'});
+  const hubX=(sport.x+rest.x)/2+.6, hubZ=rest.z-3, hubWidth=rest.x-sport.x+4.6;
+  k.flat(pavement,hubX,.04,hubZ,hubWidth,8.6,{pat:'slabs'});
+  for(const side of [-1,1]) {
+    k.flat(accents[0],hubX,.042,hubZ+side*4.05,hubWidth,.25,{pat:'slabs'});
+    k.flat(accents[1],hubX+side*(hubWidth/2-.25),.043,hubZ,.24,8.1,{pat:'slabs'});
+  }
   for(const b of g.bays) {k.flat(0x67625c,b.x,.052,b.z,4.9,2.4,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.4,.056,b.z,.09,2.4,{pat:'flat'});}
   k.cyl(0x33463f,g.sign.x,0,g.sign.z+.4,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z+.1,.6,1.1,.4,{bevel:.06});for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z+.4,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,3,.42,'#2a5fa8');});
   k.cyl(0xc4684a,sport.x,.02,sport.z,1.5,.05,{seg:26});for(const s of [-1,1]) k.cyl(0x2f5f7c,sport.x+s*.9,0,sport.z-1.1,.07,2.5,{seg:8});k.cyl(0xd8dde0,sport.x,1.46,sport.z-1.1,.045,1.9,{rz:-Math.PI/2,seg:8});
-  parasol(k,social.x-1.1,social.z-.9,0x2f7f78);k.cyl(0xe9e2d4,social.x-1.1,.7,social.z-.9,.5,.06,{seg:18});bench(k,rest.x-.35,rest.z,Math.PI/2);bin(k,rest.x+1.2,rest.z+1);
+  parasol(k,social.x-1.1,social.z-.9,accents[0],0xffedcc);k.cyl(0xe9e2d4,social.x-1.1,.7,social.z-.9,.5,.06,{seg:18});bench(k,rest.x-.35,rest.z,Math.PI/2);bin(k,rest.x+1.2,rest.z+1);
   // Where the building job stores and lays its material.
   const {depot,staging}=h.site;
   k.block(0x8d6a45,depot.x,0,depot.z-1.3,.9,.14,1.2,{pat:'planks'});crate(k,depot.x,.14,depot.z-1.6);crate(k,depot.x,.14,depot.z-1);
@@ -77,7 +85,7 @@ export function neighbourhood(id:HoodZone) {
   // Bushes and the horizon: woods, hills or the skyline of the next blocks.
   const busy=(x:number,z:number)=>h.items.some(i=>Math.abs(i.x-x)<i.w/2+1.2&&Math.abs(i.z-z)<i.d/2+1.2)||h.roads.some(r=>r.along==='x'?Math.abs(z-r.z)<4.6:Math.abs(x-r.x)<4.6)||[...h.doors.map(d=>d.at),...Object.values(h.spots).map(s=>s.stand),...Object.values(h.places),depot,staging,...h.garage.bays,h.station,h.garage.sign,...h.cars].some(p=>Math.hypot(p.x-x,p.z-z)<3.4)||h.sea&&z>seaStart-3;
   for(let i=0;i<460;i++) {const x=(roll()-.5)*88,z=(roll()-.5)*72;if(!busy(x,z)) detail(k,h,x,z,i,roll);}
-  const skyline=h.theme==='Metropol'||h.theme==='Teknopark', walls=[0x52687a,0x3f5566,0x6d7f8b,0x8e9aa2,0xb5a78f];
+  const skyline=['Metropol','Teknopark','Plaza'].includes(h.theme), walls=[0x52687a,0x3f5566,0x6d7f8b,0x8e9aa2,0xb5a78f];
   for(let i=0;i<100;i++) {
     const side=i%4,t=roll()*2-1,out=.8+roll()*4.2,x=side<2?t*(ex+5):(side===2?-1:1)*(ex+out),z=side<2?(side?1:-1)*(ez+out):t*(ez+5);
     if(h.openings.some(o=>{const along=o.side%2?z:x;return [z>ez-2,x>ex-2,z<-ez+2,x<-ex+2][o.side]&&(o.kind==='bridge'||along>o.from-(o.kind==='viaduct'?10:2)&&along<o.to+(o.kind==='viaduct'?10:2));})||h.sea&&z>seaStart-2||h.cutNorth&&z<-ez+2) continue;
@@ -134,12 +142,13 @@ export function paveOpenings(k:Kit,list:Opening[],edge:{x:number;z:number}) {
     }
   }
 }
-function station(k:Kit,x:number,z:number,name:string) {
-  k.block(0x2b4a78,x,0,z,3.6,.16,2.4,{pat:'slabs'}).block(0xe6e9ea,x,0,z+.5,3.4,2.6,1.2,{pat:'metal'}).block(0x2b4a78,x,2.6,z,3.9,.22,2.8).box(0x86b2c8,x,1.4,z-.12,2.8,1.8,.06,{pat:'glass'}).block(0x22303c,x,.02,z-.5,1.8,.06,.9);
+function station(k:Kit,x:number,z:number,name:string,accent:number) {
+  k.block(accent,x,0,z,3.6,.16,2.4,{pat:'slabs'}).block(0xe6e9ea,x,0,z+.5,3.4,2.6,1.2,{pat:'metal'}).block(accent,x,2.6,z,3.9,.22,2.8).box(0x86b2c8,x,1.4,z-.12,2.8,1.8,.06,{pat:'glass'}).block(0x22303c,x,.02,z-.5,1.8,.06,.9);
+  k.box(0xffe0a1,x,2.71,z-1.23,3.65,.09,.06,{pat:'lamp'});
   for(const s of [-1,1]) k.cyl(0x9aa7ad,x+s*1.6,0,z-1,.07,2.6,{seg:8});for(const ry of [0,Math.PI]) k.at(x,0,z,ry,()=>k.sign('M · '+name,0,3.12,ry?1.2:1.2,3.2,.5,'#2b4a78'));k.box(0x22303c,x,3.1,z,3.4,.6,2.3);
 }
 
-const industrial=['Sanayi','Lojistik','Liman','Tersane','Maden','Havaalanı'], rural=['Tarım','Bağ','Orman','Dağ','Enerji'], coastal=['Balıkçı','Plaj','Marina','Burun'];
+const industrial=['Sanayi','Lojistik','Liman','Tersane','Maden','Havaalanı','OSB'], rural=['Tarım','Bağ','Orman','Dağ','Enerji'], coastal=['Balıkçı','Plaj','Marina','Burun'];
 /** Small things that fill gardens, yards and verges; people walk over them. */
 function detail(k:Kit,h:Hood,x:number,z:number,i:number,roll:()=>number) {
   const pick=Math.floor(roll()*9);
