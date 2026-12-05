@@ -22,5 +22,14 @@ Project Life deposunda çalışıyorsun (`kalefurkan/project-life`, dal `main`).
 - Plan dışı "Kent yenilemesi" (5 faz) bitti ve bu commit'te: tam hizalı 2'li bağlantı yolları + tünel/köprü/viyadük; ortak trafik ışığı döngüsü (`packages/world-system/src/signals.ts`, polis mesleği bunu kullanacak), kavşakta dönen/sıraya giren araçlar ve yeni araç türleri; görev döngülü NPC'ler (kapıdan girer, içeride aynı görünümle dolaşır); her iş ayrı binada; doğuda doğum olmayan 4 niş mahalle (Organize Sanayi, Gökyüzü, Arena, Begonvil). Mahalle sayısı 34, doğum yerleri `birthIds` (30).
 - Bilinen açıklar (PROGRESS.md'de yazılı): yeni niş mahalleler ve saha çizimleri tarayıcıda gözle kontrol edilmedi; 7 sınırda tek geçiş var (tek yollu kenarlar); trafik simülasyon testi saati sabit tutar.
 
-## Sıradaki iş
+## Sıradaki iş 1 — Görsel dil yenilemesi (§21'den önce)
+Kullanıcı oyunun bütün görsel dilinin, projenin başında verilen referanslara göre yeniden kurulmasını istiyor. Referans görseller `.local/referans/` klasöründe olacak (kullanıcı koyar; yoksa iste). Referansların özeti:
+- **Açık dünya ve şehir yaşamı:** oyuncak gibi tıknaz, doygun ve canlı renkli (pastel + parlak) binalar; her dükkânın büyük tabelası, neon/ışıklı süsleri, tenteleri; çatılarda klima, depo, baca gibi ayrıntılar; taş/tuğla döşeli kalabalık meydanlar; tezgâh, masa, şemsiye, saksı, bisiklet, scooter gibi sokak eşyası bolluğu; kalabalık yaya.
+- **İş yerleri ve bina içleri:** çatısı açık kesit görünümü, kalın koyu duvar kenarları, odalara bölünmüş dolu iç mekânlar (çalışma bölmeleri, mutfak, yemekhane, sunucu dolabı vb.).
+- **İnşaat ve üretim:** turkuaz zemin üstünde ayrıntılı şantiye; kule vinç, iskele, beton karkas katlar, malzeme yığınları, sarı iş makineleri, konteyner ofisler.
+- **Karakter ve sosyal yaşam:** koyu mor temalı kıyafet/kimlik ekranı, daha ayrıntılı karakter modelleri, gece mekânı ışıkları.
+
+Yöntem: Three.js ile koddan modelleme sürer (Higgsfield kredisi kullanılmaz). Önce Çınar ve bir iç mekânda örnek yap, kullanıcıya masaüstü + mobil ekran görüntüsü göster, onay alınca bütün mahallelere ve odalara yay. Performansı (mobil FPS) her adımda ölç. Kullanıcının 34 mahalle görseline verdiği düzeltmeler de bu adımda uygulanır (kullanıcıya sor).
+
+## Sıradaki iş 2 — §21
 `.local/MASTER_PROMPT_3_bolum_20-29.md` içindeki **§21 Siyasi parti sistemi** ile devam et. §20'nin kararları: kurgusal ülke Ardıçova, tek oynanan il (Çınar), 4 ilçe, boş makamda NPC vekil, makamları şimdilik yönetici atar, seçimler §22'de. Başlamadan önce §21'in her satırını mevcut kodla karşılaştırıp kullanıcıya tasarım sorularını sor; sonra uygula, Vitest + Playwright ile test et, belgeleri güncelle ve kullanıcının commit/push onayını iste.
