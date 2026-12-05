@@ -174,6 +174,15 @@ export function district() {
     for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.2:0),0,z+(across?0:s*3.2),.12,4.6,{seg:8});
     k.box(0x46525a,x,4.5,z,across?6.6:.2,.2,across?.2:6.6).at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
   }
+  // Photo-scanned street furniture (CC0, Poly Haven) on top of the drawn street.
+  for(const [x,z,ry] of [[-12,34,0],[-7,34,Math.PI/2],[2,30.4,0]] as const) k.model('picnic',x,z,ry);
+  for(const [x,z] of [[-28.6,-.4],[30.4,-.5],[21.9,6.1]]) k.model('bag',x,z,x);
+  for(const [x,z,ry] of [[staging.x+1.4,staging.z+1,0],[staging.x-1.4,staging.z+1,0],[staging.x,staging.z-1.3,Math.PI/2]] as const) k.model('barrier',x,z,ry);
+  for(const [x,z,ry] of [[depot.x+1.1,depot.z-1.2,.3],[depot.x+1.2,depot.z-.6,-.2],[29.8,38.4,.5],[30.4,38,1.1]] as const) k.model('box',x,z,ry);
+  for(const [x,z,ry] of [[-12.4,-7.6,0],[16.4,-7.6,0],[33.4,-12.6,Math.PI/2],[-25.2,12.4,Math.PI/2]] as const) k.model('utility',x,z,ry);
+  for(const r of roads) for(let t=-40;t<=40;t+=16) k.model('manhole',r.along==='x'?t+3:r.x+.9,r.along==='x'?r.z+.9:t+3,0,.035);
+  k.model('covered',31.2,-3.3,Math.PI/2);
+  for(const [x,z,ry] of [[-19,36.5,0],[-1.5,29,.6]] as const) k.model('shrubs',x,z,ry);
   const group=k.build();
   const shade=bakeShade([...buildings.map(b=>({...b,soft:2.6})),...trees.map(t=>({...t,w:.9,d:.9,soft:1.6})),...parkedCars.map(c=>({x:c.x,z:c.z,w:c.ry?1.4:3,d:c.ry?3:1.4,soft:.8})),{...fountain,soft:1},...lamps.map(([x,z])=>({x,z,w:.25,d:.25,soft:.5}))],112,96);
   group.add(glowPools(lamps));

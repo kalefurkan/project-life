@@ -9,13 +9,13 @@ export function tree(k:Kit,x:number,z:number,i:number) {
     k.cyl(0xb8a98d,0,0,0,.62,.05,{seg:14,pat:'soil'});
     if(kind===3||kind===6) {
       // Conifer.
-      k.cyl(0x654a36,0,0,0,.16,1,{seg:8});
+      k.cyl(0x654a36,0,0,0,.16,1,{seg:8,pat:'pine'});
       for(let t=0;t<4;t++) k.cyl([0x2f5d46,0x366a4e,0x3d7656,0x46825f][t],0,(.65+t*.72)*tall,0,1.15-t*.25,1.15*tall,{top:.04,seg:10,pat:'leaves',ry:t});
       return;
     }
     const tone=greens[i%11===5?3:i%3];
-    k.cyl(0x6b4f3a,0,0,0,.2,1.7*tall,{top:.6,seg:8,pat:'planks'});
-    for(const a of [.6,2.8,4.7]) k.box(0x6b4f3a,Math.cos(a)*.28,1.65*tall,Math.sin(a)*.28,.1,.8,.1,{rz:-Math.cos(a)*.6,rx:Math.sin(a)*.6});
+    k.cyl(0x6b4f3a,0,0,0,.2,1.7*tall,{top:.6,seg:8,pat:'bark'});
+    for(const a of [.6,2.8,4.7]) k.box(0x6b4f3a,Math.cos(a)*.28,1.65*tall,Math.sin(a)*.28,.1,.8,.1,{rz:-Math.cos(a)*.6,rx:Math.sin(a)*.6,pat:'bark'});
     const blobs=kind===1?[[0,2.6,0,.95],[0,3.4,0,.8],[0,4,0,.5],[.3,2.2,.2,.6]]:[[0,2.5,0,1.05],[.78,2.25,.25,.72],[-.72,2.3,-.2,.75],[.15,2.15,-.75,.68],[-.2,2.2,.76,.66],[.1,3.2,.05,.78],[.5,2.85,-.4,.55],[-.45,2.95,.4,.56]];
     blobs.forEach(([bx,by,bz,r],n)=>k.ball(tone[(n+i)%3],bx,by*tall,bz,r,r*.86,r,{pat:'leaves'}));
   });
@@ -33,29 +33,11 @@ export function flowers(k:Kit,x:number,z:number,w:number,d:number,seed:number) {
     k.ball(0x5c8a46,px,y-.1,pz,.1,.1,.1,{pat:'leaves'}).ball(colors[Math.floor(roll()*5)],px,y,pz,.065);
   }
 }
-/** A classic two-armed street lantern of cast iron, as along old seaside promenades. */
-export function lamp(k:Kit,x:number,z:number,ry:number) {
-  const post=0x2c3a33,brass=0xb9924a;
-  k.at(x,0,z,ry,()=>{
-    k.cyl(post,0,0,0,.2,.45,{top:.7,seg:10}).cyl(post,0,.45,0,.12,.25,{top:.6,seg:10}).cyl(post,0,.7,0,.06,2.6,{top:.85,seg:8});
-    k.ball(brass,0,1.2,0,.09).ball(post,0,3.3,0,.1);
-    for(const side of [-1,1]) {
-      k.box(post,side*.32,3.25,0,.62,.05,.05).box(post,side*.2,3.05,0,.36,.04,.04,{rz:side*.7});
-      k.cyl(post,side*.62,3.1,0,.05,.18,{seg:6}).cyl(post,side*.62,2.98,0,.13,.12,{top:.6,seg:8});
-      k.ball(0xffe2a6,side*.62,2.78,0,.17,.22,.17,{pat:'lamp',fine:true}).cyl(post,side*.62,2.55,0,.07,.08,{top:1.6,seg:8});
-    }
-    k.cyl(brass,0,3.4,0,.04,.22,{top:.2,seg:6});
-  });
-}
-export function bench(k:Kit,x:number,z:number,ry:number) {
-  k.at(x,0,z,ry,()=>{
-    for(const s of [-.18,0,.18]) k.box(wood,0,.48,s,1.6,.06,.15,{pat:'planks'});
-    for(const y of [.68,.86]) k.box(wood,0,y,-.28,1.6,.14,.05,{rx:-.12,pat:'planks'});
-    for(const s of [-.62,.62]) {k.box(iron,s,.24,.12,.07,.48,.07).box(iron,s,.45,-.24,.07,.9,.07).box(iron,s,.66,.02,.06,.05,.5);}
-  });
-}
-export function bin(k:Kit,x:number,z:number) {k.cyl(0x41625a,x,0,z,.24,.75,{top:1.12}).cyl(iron,x,.74,z,.29,.07).cyl(0x2b3f3a,x,.8,z,.12,.05);}
-export function hydrant(k:Kit,x:number,z:number) {k.cyl(0xc8402f,x,0,z,.15,.6).ball(0xc8402f,x,.6,z,.15).cyl(0xd8d2c4,x,.36,z,.08,.36,{rz:Math.PI/2,seg:8});}
+/** Street lamp, bench, bin and hydrant are photo-scanned CC0 models (see photo-props.ts). */
+export function lamp(k:Kit,x:number,z:number,ry:number) {k.model('lamp',x,z,ry);}
+export function bench(k:Kit,x:number,z:number,ry:number) {k.model('bench',x,z,ry);}
+export function bin(k:Kit,x:number,z:number) {k.model('bin',x,z);}
+export function hydrant(k:Kit,x:number,z:number) {k.model('hydrant',x,z);}
 export function trafficLight(k:Kit,x:number,z:number,ry:number) {
   k.at(x,0,z,ry,()=>{
     k.cyl(iron,0,0,0,.08,3,{seg:8}).block(0x22292d,0,2.5,.1,.32,.95,.22);
@@ -98,23 +80,23 @@ export function car(k:Kit,color:number,kind='car') {
   const dark=0x22292e, glass=0x3b5563;
   const wheels=(xs:number[],half:number,r:number)=>{for(const x of xs) for(const z of [-half,half]) {k.cyl(dark,x,r,z-(z>0?.0:0),r,.22,{rx:Math.PI/2,seg:14});k.cyl(0xb9c2c7,x,r,z+(z>0?.12:-.1),r*.55,.22,{rx:Math.PI/2,seg:10});}};
   if(kind==='truck'||kind==='ambulance') {
-    k.block(dark,0,.35,0,4.5,.2,1.6).block(color,-.7,.5,0,3,1.75,1.8,{bevel:.08}).block(kind==='truck'?0xe9e4da:color,1.5,.5,0,1.35,1.4,1.7,{bevel:.16});
+    k.block(dark,0,.35,0,4.5,.2,1.6).block(color,-.7,.5,0,3,1.75,1.8,{bevel:.08,pat:'paint'}).block(kind==='truck'?0xe9e4da:color,1.5,.5,0,1.35,1.4,1.7,{bevel:.16,pat:'paint'});
     k.box(glass,2,1.45,0,.4,.6,1.45,{pat:'glass',rz:.25}).box(glass,1.55,1.45,0,.8,.5,1.74,{pat:'glass'});
     if(kind==='ambulance') {k.box(0xd23c3c,-.7,1.2,0,3.02,.28,1.83).box(0xd23c3c,-.7,1.75,.92,.2,.6,.02).box(0xd23c3c,-.7,1.75,.92,.6,.2,.02).box(0x3d73e0,1.2,2,0,.3,.18,1.1,{pat:'lamp'});}
     else for(let i=0;i<5;i++) k.box(0xffffff,-1.9+i*.6,1.4,.91,.05,1.5,.03);
     wheels([-1.4,1.4],.82,.38);
   } else if(kind==='van') {
-    k.block(dark,0,.3,0,3.9,.2,1.6).block(color,-.35,.42,0,3.1,1.55,1.7,{bevel:.14}).block(color,1.35,.42,0,1.2,.8,1.64,{bevel:.14});
+    k.block(dark,0,.3,0,3.9,.2,1.6).block(color,-.35,.42,0,3.1,1.55,1.7,{bevel:.14,pat:'paint'}).block(color,1.35,.42,0,1.2,.8,1.64,{bevel:.14,pat:'paint'});
     k.box(glass,1.42,1.42,0,.7,.62,1.5,{pat:'glass',rz:.5}).box(glass,.85,1.5,0,.7,.45,1.73,{pat:'glass'}).box(0x2f7f78,-.7,1,0,2.2,.16,1.73);
     for(const z of [-.55,.55]) {k.box(0xfff3cf,1.94,.75,z,.08,.2,.3,{pat:'lamp'});k.box(0xc4352f,-1.9,.8,z,.08,.3,.16);}
     wheels([-1.2,1.2],.76,.36);
   } else if(kind==='bus') {
-    k.block(color,0,.4,0,6.4,2.1,2,{bevel:.16}).block(0xf6f0e2,0,2.35,0,6,.22,1.8,{bevel:.1}).block(0xf6f0e2,0,.85,0,6.43,.2,2.03);
+    k.block(color,0,.4,0,6.4,2.1,2,{bevel:.16,pat:'paint'}).block(0xf6f0e2,0,2.35,0,6,.22,1.8,{bevel:.1}).block(0xf6f0e2,0,.85,0,6.43,.2,2.03);
     for(let i=0;i<5;i++) k.box(glass,-2.4+i*1.15,1.75,0,1,.85,2.04,{pat:'glass'});k.box(glass,3.16,1.65,0,.14,1.1,1.7,{pat:'glass'});
     wheels([-2,2],.95,.44);
   } else {
-    k.block(color,0,.28,0,3.2,.5,1.5,{bevel:.14}).box(color,-.1,.86,0,1.9,.3,1.36,{bevel:.12});
-    k.box(glass,-.12,1.02,0,1.75,.42,1.3,{pat:'glass',bevel:.16}).box(color,-.15,1.24,0,1.35,.1,1.22,{bevel:.05});
+    k.block(color,0,.28,0,3.2,.5,1.5,{bevel:.14,pat:'paint'}).box(color,-.1,.86,0,1.9,.3,1.36,{bevel:.12,pat:'paint'});
+    k.box(glass,-.12,1.02,0,1.75,.42,1.3,{pat:'glass',bevel:.16}).box(color,-.15,1.24,0,1.35,.1,1.22,{bevel:.05,pat:'paint'});
     for(const z of [-.5,.5]) {k.box(0xfff3cf,1.58,.6,z,.08,.16,.3,{pat:'lamp'});k.box(0xc4352f,-1.58,.62,z,.08,.16,.3);}
     k.box(dark,1.6,.38,0,.08,.14,.9).box(dark,0,.34,0,3.26,.1,1.4);
     if(kind==='taxi') k.box(0xfff3cf,-.15,1.38,0,.5,.18,.24,{pat:'lamp'});

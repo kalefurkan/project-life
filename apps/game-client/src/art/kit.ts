@@ -1,4 +1,8 @@
 import * as T from 'three';
+import surfacesUrl from './textures/surfaces.webp';
+import {photoProps,type PhotoKind,type PhotoPlacement} from './photo-props';
+/** Layers of surfaces.webp, built by .local/polyhaven/build-env.mjs. */
+const surfaceLayers=12;
 
 /**
  * The art kit. Every static object of a place is written into a few big vertex-coloured meshes that share
@@ -7,14 +11,14 @@ import * as T from 'three';
  */
 export const pat = {
   plain:0, brick:1, tiles:2, planks:3, slabs:4, grass:5, asphalt:6, glass:7, lamp:8, water:9,
-  stone:10, leaves:11, metal:12, sheet:13, soil:14, flat:15, check:16, parquet:17, carpet:18, screen:19, flag:20,
+  stone:10, leaves:11, metal:12, sheet:13, soil:14, flat:15, check:16, parquet:17, carpet:18, screen:19, flag:20, paint:21, bark:22, pine:23,
 } as const;
 export type Pattern = keyof typeof pat;
 
 /** Values shared by every material: advanced once per frame by the scene. */
 export const world = {
   uTime:{value:0}, uNight:{value:0}, uFocus:{value:new T.Vector3()}, uToCamera:{value:new T.Vector3(0,1,0)},
-  uReveal:{value:0}, uShade:{value:null as T.Texture|null}, uShadeSize:{value:new T.Vector2(1,1)}, uOutdoor:{value:1},
+  uReveal:{value:0}, uShade:{value:null as T.Texture|null}, uSurf:{value:null as T.DataArrayTexture|null}, uShadeSize:{value:new T.Vector2(1,1)}, uOutdoor:{value:1},
 };
 
 const vertexHead=`
@@ -27,42 +31,32 @@ if(aPat>10.5&&aPat<11.5) {
   float reach=clamp(spot.y*.35,0.0,1.0);
   transformed.x+=sway*reach; transformed.z+=sway*.6*reach; spot.x+=sway*reach; spot.z+=sway*.6*reach;
 }
-if(aPat>19.5) { float wave=sin(uTime*3.2+spot.x*3.0+spot.y*1.4)*.06; transformed.z+=wave; spot.z+=wave; }
+if(aPat>19.5&&aPat<20.5) { float wave=sin(uTime*3.2+spot.x*3.0+spot.y*1.4)*.06; transformed.z+=wave; spot.z+=wave; }
 vWorld=spot.xyz;
 vFlat=normalize(mat3(modelMatrix)*objectNormal);`;
 
 const fragmentHead=`
 varying float vPat; varying vec3 vWorld; varying vec3 vFlat;
-uniform float uTime,uNight,uReveal,uOutdoor; uniform vec3 uFocus,uToCamera; uniform sampler2D uShade; uniform vec2 uShadeSize;
+uniform float uTime,uNight,uReveal,uOutdoor; uniform vec3 uFocus,uToCamera; uniform sampler2D uShade; uniform vec2 uShadeSize; uniform highp sampler2DArray uSurf;
 float kRough,kGlow;
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+// Photo detail (CC0 Poly Haven surfaces) normalised to a mean of 0.5: doubled, it keeps the vertex colour's average.
+vec3 photo(vec2 p,float layer,float size){return texture(uSurf,vec3(p/size,layer)).rgb*2.;}
 float seam(float v,float w){float f=fwidth(v);float d=min(fract(v),1.-fract(v));return (1.-smoothstep(w,w+f*1.3,d))*(1.-smoothstep(.18,.5,f));}
 vec3 surface(vec3 c) {
   vec3 n=abs(vFlat); vec2 p=n.y>.62?vWorld.xz:(n.x>n.z?vWorld.zy:vWorld.xy);
   int k=int(vPat+.5); kRough=.86; kGlow=0.;
-  if(k==0) c*=.965+.07*noise(p*2.3);
-  else if(k==1) {
-    float row=floor(p.y*5.); vec2 q=vec2(p.x*2.2+mod(row,2.)*.5,p.y*5.);
-    c*=.86+.22*hash(floor(q)+3.); c=mix(c,c*.6+.17,max(seam(q.x,.025),seam(q.y,.055))*.75);
-  } else if(k==2) {
-    vec2 q=vec2(p.x*2.6,vWorld.y*3.4+(n.y>.96?vWorld.z*2.6:0.)); float row=floor(q.y);
-    q.x+=mod(row,2.)*.5; c*=.84+.24*hash(floor(q)+9.);
-    c*=1.-.35*smoothstep(.55,1.,1.-fract(q.y)); c*=1.-.3*seam(q.x,.03); kRough=.8;
-  } else if(k==3) {
+  if(k==0) c*=uOutdoor>.5&&n.y<.62?mix(vec3(1.),photo(p,7.,2.5),.55):vec3(.965+.07*noise(p*2.3));
+  else if(k==1) c*=photo(p,1.,1.6);
+  else if(k==2) { c*=photo(vec2(p.x,vWorld.y+(n.y>.96?vWorld.z:0.)),2.,1.8); kRough=.8; } else if(k==3) {
     vec2 q=vec2(p.x*.8,p.y*5.2); c*=.87+.2*hash(vec2(floor(q.y),4.)); c*=.95+.09*noise(vec2(p.x*3.,p.y*26.));
     c*=1.-.38*seam(q.y,.035); kRough=.72;
-  } else if(k==4) {
-    vec2 q=p*1.25; float row=floor(q.y); q.x+=mod(row,2.)*.5; c*=.92+.13*hash(floor(q)+1.);
-    c*=.97+.06*noise(p*9.); c*=1.-.24*max(seam(q.x,.016),seam(q.y,.016)); kRough=.9;
-  } else if(k==5) {
-    float g=noise(p*.32)*.55+noise(p*1.3)*.3+noise(p*7.)*.15; c*=.8+.4*g;
-    c=mix(c,c*vec3(1.16,1.1,.72),smoothstep(.5,.8,noise(p*.17+7.))*.5);
-    c*=.94+.12*step(.62,noise(p*17.)); kRough=1.;
-  } else if(k==6) {
-    c*=.93+.12*noise(p*13.)+.05*noise(p*.6); c*=1.-.1*smoothstep(.62,.7,noise(p*.45+3.)); kRough=.94;
-  } else if(k==7) {
+  } else if(k==4) { c*=photo(p,3.,2.2); kRough=.9; }
+  else if(k==5) {
+    c*=photo(p,4.,5.)*(.88+.24*noise(p*.32)); c=mix(c,c*vec3(1.16,1.1,.72),smoothstep(.5,.8,noise(p*.17+7.))*.4); kRough=1.;
+  } else if(k==6) { c*=photo(p,0.,3.)*(.96+.06*noise(p*.6)); kRough=.94; } else if(k==7) {
     vec2 q=p; float band=fract(dot(q,vec2(.23,.31))); vec3 day=c*mix(.75,1.5,smoothstep(.0,.9,fract(vWorld.y*.31+.2)));
     day+=.14*smoothstep(.42,.5,band)*(1.-smoothstep(.56,.64,band));
     float lit=step(.42,hash(floor(vWorld.xz*.55)+floor(vWorld.y*.55)*3.7));
@@ -71,20 +65,22 @@ vec3 surface(vec3 c) {
   else if(k==9) {
     float w=noise(p*1.6+vec2(uTime*.35,uTime*.22))*.6+noise(p*3.7-vec2(uTime*.4,uTime*.16))*.4;
     c*=.78+.42*w; c+=.2*smoothstep(.7,.78,w); kRough=.12;
-  } else if(k==10) {
-    float row=floor(p.y*1.9); vec2 q=vec2(p.x*.95+mod(row,2.)*.5,p.y*1.9); c*=.92+.12*hash(floor(q)+5.);
-    c*=.96+.08*noise(p*6.); c*=1.-.26*max(seam(q.x,.012),seam(q.y,.022));
-  } else if(k==11) {
-    float g=noise(vWorld.xy*5.+vWorld.z*4.)*.6+noise(vWorld.zy*9.)*.4; c*=.72+.5*g;
+  } else if(k==10) c*=photo(p,5.,2.); else if(k==11) {
+    float g=noise(vWorld.xy*5.+vWorld.z*4.)*.6+noise(vWorld.zy*9.)*.4; c*=.8+.32*g;
+    vec3 nl=abs(vFlat); c*=nl.y>.6?photo(vWorld.xz,11.,1.4):photo(nl.x>nl.z?vWorld.zy:vWorld.xy,11.,1.4);
     c*=.82+.24*clamp(vFlat.y*.7+.4,0.,1.); kRough=1.;
   } else if(k==12) kRough=.38;
   else if(k==13) { float s=sin(p.x*18.); c*=.9+.13*s*(1.-smoothstep(.4,1.2,fwidth(p.x*18.))); kRough=.55; }
   else if(k==14) { float s=sin(p.x*4.2); c*=.84+.2*s; c*=.85+.3*noise(p*8.); kRough=1.; }
-  else if(k==16) { vec2 q=floor(p*1.15); c*=mod(q.x+q.y,2.)<.5?1.:.83; c*=1.-.16*max(seam(p.x*1.15,.012),seam(p.y*1.15,.012)); kRough=.42; }
+  else if(k==16) { c*=photo(p,6.,2.); kRough=.42; }
   else if(k==17) {
     vec2 q=p*1.6; float side=mod(floor(q.x)+floor(q.y),2.); float a=side<.5?q.x:q.y; c*=.86+.2*hash(floor(q)*3.+floor(a*4.));
     c*=1.-.2*seam(a*4.,.03); c*=1.-.15*max(seam(q.x,.01),seam(q.y,.01)); kRough=.55;
   } else if(k==18) { c*=.93+.12*noise(p*34.); kRough=1.; }
+  // Car paint: glossy, with a soft sheen that follows the body's height.
+  else if(k==21) { c*=.9+.16*smoothstep(.2,1.3,vWorld.y-floor(vWorld.y*.5)*2.)*(.6+.4*vFlat.y); kRough=.22; }
+  else if(k==22) { c*=photo(vec2(atan(vFlat.z,vFlat.x)*.25,vWorld.y),9.,1.2); kRough=.95; }
+  else if(k==23) { c*=photo(vec2(atan(vFlat.z,vFlat.x)*.25,vWorld.y),10.,1.2); kRough=.95; }
   else if(k==19) { c*=.8+.25*step(.5,fract(p.y*9.))*step(.25,hash(vec2(floor(p.x*7.),floor(p.y*9.)))); kGlow=.75; kRough=.4; }
   return c;
 }`;
@@ -124,6 +120,21 @@ function dress(material:T.MeshStandardMaterial) {
 }
 const blank=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);blank.needsUpdate=true;
 world.uShade.value=blank;
+// Until the photo surfaces arrive every layer is mid grey, which leaves colours as they are.
+const flat=new T.DataArrayTexture(new Uint8Array(4*surfaceLayers).fill(128),1,1,surfaceLayers);flat.needsUpdate=true;
+world.uSurf.value=flat;
+// Outside a browser (unit tests) the surfaces stay flat.
+if(typeof Image!=='undefined') {
+  const image=new Image();image.src=surfacesUrl;
+  image.decode().then(()=>{
+    const size=image.width, canvas=document.createElement('canvas');canvas.width=size;canvas.height=size*surfaceLayers;
+    const g=canvas.getContext('2d')!;g.drawImage(image,0,0);
+    const data=new Uint8Array(g.getImageData(0,0,size,size*surfaceLayers).data.buffer);
+    const t=new T.DataArrayTexture(data,size,size,surfaceLayers);
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=8;t.needsUpdate=true;
+    world.uSurf.value=t;flat.dispose();
+  }).catch(()=>{});
+}
 export const solidMaterial=dress(new T.MeshStandardMaterial({vertexColors:true,roughness:.85,envMapIntensity:.55}));
 
 // One rounded box: three vertices per corner, so the bevels shade smoothly without extra vertices.
@@ -173,6 +184,7 @@ type Bucket={position:number[];normal:number[];color:number[];pattern:number[];i
 export class Kit {
   private buckets=new Map<string,Bucket>();
   private stack=[new T.Matrix4()];
+  private photos:PhotoPlacement[]=[];
   private signs:{text:string;matrix:T.Matrix4;w:number;h:number;ground:string;ink:string}[]=[];
   private local=new T.Matrix4();private normalMatrix=new T.Matrix3();private euler=new T.Euler();private quat=new T.Quaternion();
   private v=new T.Vector3();private c=new T.Color();
@@ -233,8 +245,14 @@ export class Kit {
     this.signs.push({text,matrix:this.local.clone(),w,h,ground,ink});
     return this;
   }
+  /** A photo-scanned piece of street furniture standing at this spot. */
+  model(kind:PhotoKind,x:number,z:number,ry=0,y=0) {
+    this.photos.push({kind,matrix:this.stack[this.stack.length-1].clone().multiply(new T.Matrix4().makeRotationY(ry).setPosition(x,y,z))});
+    return this;
+  }
   build(castShadow=true) {
     const group=new T.Group();
+    if(this.photos.length) {group.add(photoProps(this.photos,castShadow));this.photos=[];}
     for(const bucket of this.buckets.values()) {
       const geo=new T.BufferGeometry();
       geo.setAttribute('position',new T.Float32BufferAttribute(bucket.position,3));

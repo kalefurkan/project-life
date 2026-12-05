@@ -6,6 +6,7 @@ import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {eyeHeight,humanReady,person,residents,type Pose} from './art/character';
 import {district} from './art/district';
+import {setPhotoNight} from './art/photo-props';
 import {neighbourhood} from './art/city/hood';
 import {overview} from './art/city/overview';
 import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
@@ -571,7 +572,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const hour=minuteOfDay()/60, day=T.MathUtils.smoothstep(hour,5.4,7.4)*(1-T.MathUtils.smoothstep(hour,18.6,20.4));
     const low=1-T.MathUtils.smoothstep(Math.min(hour-5,21-hour),1,4.5), night=1-day;
     const arc=T.MathUtils.clamp((hour-6)/13,0,1), turn=inside?.35:-.85+arc*1.15;
-    shading.uNight.value=inside?0:night;
+    shading.uNight.value=inside?0:night;setPhotoNight(inside?0:night);
     sun.color.copy(noon).lerp(dawn,low*.55).lerp(moon,night);
     sun.intensity=inside?1.7:T.MathUtils.lerp(.95,3.3-low*.6,day);
     hemi.intensity=inside?1.35:T.MathUtils.lerp(.62,.72,day);

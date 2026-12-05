@@ -1,6 +1,6 @@
 # Varlık kaynakları
 
-30 mahallenin binaları, yolları, araçları, uçakları, gemileri, trenleri ve karakter aksesuarları dahil mahalle, tabelalar, mobilyalar, karakter parçaları ve animasyonlar bu depo için kodla üretildi. İnsan karakterlerinin gövdesi, saçları, kıyafetleri, gözleri ve dokuları dışında dış model, doku, ikon, müzik veya ses dosyası kullanılmadı; insan varlıkları aşağıda listelenen MakeHuman CC0 paketlerinden gelir.
+30 mahallenin binaları, yolları, araçları, uçakları, gemileri, trenleri ve karakter aksesuarları dahil mahalle, tabelalar, mobilyalar, karakter parçaları ve animasyonlar bu depo için kodla üretildi. İnsan karakterleri, yüzey fotoğrafları ve sokak eşyaları dışında dış model, doku, ikon, müzik veya ses dosyası kullanılmadı; insan varlıkları aşağıda listelenen MakeHuman CC0 paketlerinden gelir.
 
 | Varlık | Kaynak | Lisans |
 |---|---|---|
@@ -10,6 +10,11 @@
 | Saçlar `short02`, `short03`, `short04`, `long01`, `ponytail01`, `afro01`, `braid01` | MakeHuman sistem varlıkları | CC0 1.0 |
 | Saçlar `faydaen_hair_1`, `culturalibre_hair_06`, `toigo_curled_under_bob_with_bangs` | MakeHuman topluluk paketi `hair01` (yalnızca CC0 olanlar seçildi; paketteki AGPL ve CC-BY öğeleri kullanılmadı) | CC0 1.0 |
 | Kıyafetler `female_casualsuit01`, `male_casualsuit01`, `female_elegantsuit01`, `male_elegantsuit01`, `male_worksuit01`, ayakkabılar `shoes01`, `shoes02` | MakeHuman sistem varlıkları | CC0 1.0 |
+
+| Yüzey fotoğrafları `asphalt_02`, `brick_wall_001`, `clay_roof_tiles`, `brick_pavement_02`, `aerial_grass_rock`, `cobblestone_01`, `checkered_pavement_tiles`, `beige_wall_001`, `brushed_concrete`, ağaç kabuğu `bark_platanus`, `pine_bark`, yaprak `leafy_grass` | Poly Haven (polyhaven.com) | CC0 1.0 |
+| Sokak eşyası modelleri `street_lamp_01`, `painted_wooden_bench`, `metal_trash_can`, `fire_hydrant`, `utility_box_01`, `trashbag`, `cardboard_box_01`, `planter_box_01`, `concrete_road_barrier`, `water_manhole_cover`, `wooden_picnic_table`, `covered_car`, `shrub_02` | Poly Haven | CC0 1.0 |
+
+Poly Haven yüzeyleri `.local/polyhaven/build-env.mjs` ile 512 piksellik ayrıntı katmanlarına çevrilip `apps/game-client/src/art/textures/surfaces.webp` içinde toplandı. Modeller glTF-Transform ile sadeleştirildi, dokuları 512 piksel WebP yapıldı ve `apps/game-client/src/art/models/` altına kondu. Ham indirmeler ve yazar listesi (`sources.json`) `.local/polyhaven/` altında durur.
 
 MakeHuman varlıkları `.local/makehuman/build-game.mjs` ile oyun iskeletine ağırlıklandırıldı, iki dokuya (`apps/game-client/src/art/textures/human-atlas-a.webp`, `human-atlas-b.webp`) toplandı ve `apps/game-client/src/art/human-body-data.ts` içine paketlendi. Kadın gündelik tişörtündeki MakeHuman logosu dokudan silindi; saç ve kıyafet dokuları renklendirme için griye çevrildi. Ham indirmeler (`system.zip`, `hair01.zip`, `base/`) depoya girmez, `.local/makehuman/` altında durur.
 
