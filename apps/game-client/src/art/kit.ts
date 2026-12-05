@@ -88,8 +88,8 @@ vec3 surface(vec3 c) {
     vec2 q=p*1.6; float side=mod(floor(q.x)+floor(q.y),2.); float a=side<.5?q.x:q.y; c*=.86+.2*hash(floor(q)*3.+floor(a*4.));
     c*=1.-.2*seam(a*4.,.03); c*=1.-.15*max(seam(q.x,.01),seam(q.y,.01)); kRough=.55;
   } else if(k==18) { c*=.93+.12*noise(p*34.); kRough=1.; }
-  // Car paint: glossy, with a soft sheen that follows the body's height.
-  else if(k==21) { c*=.9+.16*smoothstep(.2,1.3,vWorld.y-floor(vWorld.y*.5)*2.)*(.6+.4*vFlat.y); kRough=.22; }
+  // Car paint: satin, so roofs do not mirror the bright sky like the flat roofs around them.
+  else if(k==21) { c*=.94+.06*(1.-vFlat.y); kRough=.42; }
   else if(k==22) { c*=photo(vec2(atan(vFlat.z,vFlat.x)*.25,vWorld.y),9.,1.2); kRough=.95; }
   else if(k==23) { c*=photo(vec2(atan(vFlat.z,vFlat.x)*.25,vWorld.y),10.,1.2); kRough=.95; }
   else if(k==19) { c*=.8+.25*step(.5,fract(p.y*9.))*step(.25,hash(vec2(floor(p.x*7.),floor(p.y*9.)))); kGlow=.75; kRough=.4; }

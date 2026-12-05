@@ -5,7 +5,7 @@ import {dice,type Kit} from '../kit';
 /** Building models of the city package. One model is drawn in many colours; the seed of the item picks them. */
 const paint={
   home:[0xf1e2c4,0xe9c79a,0xe8b4a0,0xd98f6f,0xf4e9d3,0xc9705a,0xe6cf9f,0x9fc3b5,0xf0d6b8],roof:[0xc4593d,0xb84f35,0xd0683f,0xa94a34,0xc96443],
-  stone:[0xe6d6b5,0xd9c39b,0xeadcc0,0xcfb68d],tower:[0x52687a,0x3f5566,0x6d7f8b,0x2f4658,0x7b6f64,0x8e9aa2],glass:[0x86aebf,0x6f9fc0,0x7cb8b4,0x9aa8c4,0xb7a98a],
+  stone:[0xe6d6b5,0xd9c39b,0xeadcc0,0xcfb68d],tower:[0x52687a,0x3f5566,0x6d7f8b,0x2f4658,0x7b6f64,0x8e9aa2,0xc9c4ba,0xd8d2c4,0x3a3a3a],glass:[0x86aebf,0x6f9fc0,0x7cb8b4,0x9aa8c4,0xb7a98a,0xa8c9a0,0xc2b08a,0xb9c3c9,0x5f7f8f],
   shop:[0xeab45f,0xe99d91,0xb4a4dd,0x82c9b1,0xe2ad78],sign:['#1f6b52','#9d2f3a','#1f3550','#6b3d7c','#c9803c','#24463c','#8f2f25'],works:[0xb4653f,0x9aa7ad,0x8a6f5a,0x6f8791],
 };
 const floorsOf=(h:number,first=1.6,step=2.1,top=1.1)=>{const list:number[]=[];for(let y=first;y<h-top;y+=step) list.push(y);return list;};
@@ -33,6 +33,12 @@ export function house(k:Kit,item:Item) {
     const tone=pick(paint.glass),line=pick(paint.tower);
     switch(item.kind) {
       case 'tower': {
+        if(look()<.5) {
+          // Masonry office tower: punched windows in stone, plaster or brick instead of a glass skin.
+          const pat=(['stone','plain','brick'] as const)[Math.floor(look()*3)];
+          body(h-.2,{pat,wall:pat==='brick'?pick([0xa45a44,0xb0644a,0x8f4f3c]):pick([0xdcd2c0,0xe8dcc6,0xcfc3ad,0xd9c9a8,0xbfb6a6]),trim:pick([0xf3ece0,0xd8d0c2,0x6d7f8b]),frame:pick([0x2f3b44,0x3d5a6e,0x5a3a28]),roof:0x6f777c});
+          rows(k,s,w,d,floorsOf(h,1.7,2.1,1.2),1.5,[.95,1.35],true,true);flatRoof(k,s,w,d,h-.2);lobby();title(3.2,w*.42,front+1.5,.5);break;
+        }
         curtain(0,0,w,d,2.9,h,tone,line);k.block(line,0,0,0,w,2.9,d,{pat:'metal'});lobby();flatRoof(k,{...s,roof:0x59656e,trim:line},w,d,h);
         k.cyl(0xc9d2d7,w*.25,h,d*.2,.06,4,{seg:6}).ball(0xe2483c,w*.25,h+4,d*.2,.14,.14,.14,{pat:'lamp'});title(3.2,w*.42,front+1.5,.5);break;
       }
