@@ -23,7 +23,7 @@ Project Life deposunda çalışıyorsun (`kalefurkan/project-life`, dal `main`).
 - Bilinen açıklar (PROGRESS.md'de yazılı): yeni niş mahalleler ve saha çizimleri tarayıcıda gözle kontrol edilmedi; 7 sınırda tek geçiş var (tek yollu kenarlar); trafik simülasyon testi saati sabit tutar.
 
 ## Sıradaki iş 1 — Görsel dil yenilemesi (§21'den önce)
-Kullanıcı oyunun bütün görsel dilinin, projenin başında verilen referanslara göre yeniden kurulmasını istiyor. Referans görseller `.local/referans/` klasöründe olacak (kullanıcı koyar; yoksa iste). Referansların özeti:
+Kullanıcı oyunun bütün görsel dilinin, projenin başında verilen referanslara göre yeniden kurulmasını istiyor. Referans görsel `.local/referans/gorsel-dil-referanslari.png` dosyasında (4 pano: şehir yaşamı, bina içleri, inşaat, karakter). Referansların özeti:
 - **Açık dünya ve şehir yaşamı:** oyuncak gibi tıknaz, doygun ve canlı renkli (pastel + parlak) binalar; her dükkânın büyük tabelası, neon/ışıklı süsleri, tenteleri; çatılarda klima, depo, baca gibi ayrıntılar; taş/tuğla döşeli kalabalık meydanlar; tezgâh, masa, şemsiye, saksı, bisiklet, scooter gibi sokak eşyası bolluğu; kalabalık yaya.
 - **İş yerleri ve bina içleri:** çatısı açık kesit görünümü, kalın koyu duvar kenarları, odalara bölünmüş dolu iç mekânlar (çalışma bölmeleri, mutfak, yemekhane, sunucu dolabı vb.).
 - **İnşaat ve üretim:** turkuaz zemin üstünde ayrıntılı şantiye; kule vinç, iskele, beton karkas katlar, malzeme yığınları, sarı iş makineleri, konteyner ofisler.
