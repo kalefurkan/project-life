@@ -8,7 +8,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPoin
 import {createRoot} from 'react-dom/client';
 import {create} from 'zustand';
 import {shiftRules,professions,courses,educationRules,institutions,skillRules,skills,type SkillId,brand,campuses,type CampusId,needActivities,rules,topColor,tr} from '@life/game-config';
-import {lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
+import {distance,lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
 import {nearestFree} from '@life/game-engine';
 import {useHoods} from './hoods';
 import {Openings} from './openings';
@@ -204,7 +204,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       controls.current.navigate=nearestFree(pose.zone,door??aimed.at??pose.position);
       return;
     }
-    const next=walkRoute(pose.zone,aimed.hood,hoodOpen)?.[0], gate=next&&gatesOf(pose.zone).find(g=>g.to===next);
+    const next=walkRoute(pose.zone,aimed.hood,hoodOpen)?.[0], gate=next&&gatesOf(pose.zone).filter(g=>g.to===next).sort((a,b)=>distance(pose.position,a.at)-distance(pose.position,b.at))[0];
     if(gate) controls.current.navigate=gate.at; else journey.current=undefined;
   }
   /** Through the streets into another neighbourhood. */

@@ -76,6 +76,11 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §20: kurgusal ülke, il, 4 ilçe ve belediye, mahalle muhtarlıkları; 12 kurum ve makamlar; NPC vekil; yönetici ataması
 - [x] §20: sunucu sınırlı yetki ve çoklu onaylı karar (NPC üretici payı); Devlet paneli
 - [ ] §20 → §21–25: seçimle göreve gelme, görev süresi; vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
+- [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
+- [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri
+- [x] Kent yenilemesi 3: NPC görev döngüsü (kapıdan girip çıkma, bank/meydan/durakta bekleme), iç mekânda aynı NPC
+- [x] Kent yenilemesi 4: her iş ayrı binada (geniş binayı bölme, boş arsaya dükkân), mahalle başına 14 yaya; bağlantı yolları tam hizalı
+- [x] Kent yenilemesi 5: doğuda 4 niş mahalle (Organize Sanayi, Gökyüzü, Arena, Begonvil); orada doğum yok
 - [ ] §18: şantiyede NPC işçi ve hareketli makine; işçilikte deneyim ve beceri kazancı
 - [ ] §18: inşaat takviminin oyuncu tarafından aşama aşama düzenlenmesi (şimdilik tek tuşla öneri takvim)
 - [ ] §18: süresi geçen sözleşmeli inşaatta ceza ve iptal kuralı (şimdilik yalnız ihale süresi var)

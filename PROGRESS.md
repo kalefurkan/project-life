@@ -517,3 +517,37 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Arayüz: alt çubukta "Devlet" paneli (ülke, makamlarım, öneri ve oylama, kurumlar ve makam sahipleri, ilçe/belediye/muhtarlık ağacı); Hesabım'daki yönetim panelinde "Makam atama". Atama, boşaltma ve onaylar `admin_audit` ile karar ve oy tablolarına yazılır.
 - Testler: government.test.ts (yapı, atama kuralları, NPC vekilin karar vermemesi, çoklu onay, ret, istifa, denetim kaydı), government.spec.ts (muhtar atama ve panel, masaüstü+mobil).
 - Bilinen sınırlar: makamların gerçek yetkileri şimdilik yalnızca NPC payı; vergi, bütçe, yasa ve kolluk yetkileri §23–25'te gelecek. Seçim, görev süresi ve parti yok (§21–22). Mesleklerdeki Vali ve Kaymakam kariyerleri bu makamlara henüz bağlı değil. Haritada makam binası gösterilmiyor.
+
+## Kent yenilemesi 1 — Yol ağı (5 Aralık 2026, plan dışı kullanıcı isteği)
+- Kullanıcı isteği ve kararları: §21'den önce kent yenilemesi; sıra yol ağı → trafik → NPC → canlılık → doğuda 4 niş mahalle; her komşuya 2 yol; NPC'ler iç mekânda da görünecek.
+- Her komşu iki mahalle arasında artık iki bağlantı yolu var (57 sınırın hepsi). O yönde tek yolu olan kırsal mahallelerde ikinci yol sınır boyunca kıvrılarak komşunun öbür yoluna bağlanır. İki taraf da aynı çifti (`pair`) bilir; sınırı geçen kişi yakın geçitten girer, eşinden çıkar (sunucu `passage` doğrulaması dahil).
+- Geçit çeşitleri: tünel (orman, dağ, maden mahallelerine; taş ağız ve üstünde tepe), köprü (kıyı mahalleleri arasında ve barajda; sınır boyunca kesintisiz kanal, korkuluklu tabliye), viyadük (yoğun kent mahallelerinde ikinci geçidin üstünde taş ayaklı yükseltilmiş yol). Sayılar: 20 tünel, 10 köprü, 12 viyadük geçişi, gerisi düz yol.
+- Testler: roads.test.ts (iki geçit, eşleşme, çeşitlerin iki yanda aynı olması, en yakın geçitten geçiş); district.test.ts sürüş kenar testi yeni geçit yüzünden z=22.8 yoluna taşındı.
+- Bilinen sınırlar: köprü, tünel ve viyadük görseldir; araç ve yaya yine zemin seviyesinde yürür (viyadüğün üstünde yürünmez, tünelin içi sınır şeridi kadardır).
+
+## Kent yenilemesi 2 — Trafik (5 Aralık 2026)
+- `packages/world-system/src/signals.ts`: ortak ışık döngüsü (`signalAt`, 24 sn: 9 yeşil, 2 sarı, 1 tüm kırmızı), `junctionsOf`, `stopLine`, `stopAhead`. Saatten hesaplanır; istemci, sunucu ve ileride polis aynı ışığı görür.
+- `apps/game-client/src/art/traffic.ts` baştan yazıldı: araçlar sağ şeritte gider, kırmızıda durma çizgisinde bekler, öndeki aracın arkasında sıraya girer, kavşaklarda düz gider ya da döner. Harita kenarına çıkmayan sokak uçlarında asfalttan çıkmaz (kapalı uçta döner ya da geri döner). Işık direkleri trafik modülünde, lambaları döngüyle yanıyor; eski sabit ışıklar kaldırıldı.
+- Yeni araç türleri: motosiklet, kurye motoru, hatchback, üstü açık, limuzin, beton mikseri, karavan, traktör, ambulans; mahalle temasına göre filolar (Metropol'de lüks, sanayide iş araçları, kırsalda traktör/karavan). Sokak başına 4 araç.
+- Testler: `tests/signals.test.ts` (3), `tests/traffic.test.ts` (her mahallede 1500 adım, hiçbir araç yol dışına çıkmıyor).
+- Tam Playwright koşusu kullanıcı isteğiyle tüm kent yenilemesi fazlarından sonraya bırakıldı.
+- Oyuncunun aracı artık trafik araçlarına çarpınca durmuyor, içlerinden geçiyor (insanlar için durmaya devam ediyor).
+
+## Kent yenilemesi 3 — Akıllı NPC'ler (5 Aralık 2026)
+- `packages/world-system/src/index.ts`: `errandsOf` (mahallenin kapıları + sosyal alan, dinlenme, spor, durak; hepsi yürünebilir noktaya çekilir), `pickErrand` (belirlenimci, %60 kapı), `npcRules` (içeride 10–26 sn, dışarıda 5–13 sn), `wanderPoints` (oda içi dolaşma noktaları), `nearestWalkable`.
+- `scene.ts`: NPC'ler sabit devriye yerine görev döngüsünde: oyuncuyla aynı yol bulma ile hedefe yürür (karede en fazla bir yeni yol), kapıda kaybolup içeride kalır, çıkıp yeni göreve gider; bank/meydanda oturur ya da sohbet eder. Oyuncu içerideyken de görevler sürer.
+- İç mekân: oyuncunun bulunduğu odaya kapısından girmiş sokak NPC'leri aynı görünümle odada belirir, noktalar arasında dolaşır, görevi bitince kaybolur.
+- Test: `tests/npc.test.ts` (3). Tarayıcıda Çınar'da market kapısına giren NPC'nin kaybolduğu ve marketin içinde dolaştığı görüldü; diğer mahalleler yalnızca testle sınandı.
+
+## Kent yenilemesi 4 — Mahalleleri canlandırma (5 Aralık 2026)
+- Bağlantı yolları: kullanıcı iki mahallenin yolunun sınırda örtüşmediğini gördü (ör. Çınar–Ihlamur, 3 birim kayma). 21 geçişte "bükümlü" kaydırma vardı. Düzeltme: Çınar'ın sütunundaki mahalleler (x: -23→-26, 23→27) ve satırındaki mahalleler (z: -19→-21.5, 0→3, 19→22.8) Çınar'ın yol çizgilerini alır; geçiş yalnızca tam hizalı iki yol arasında açılır, bükümlü geçiş kaldırıldı. Baraj'ın yolları [6,24]→[0,19] (yoksa hiç geçişi kalmıyordu). Sonuç: kayma 0; 54 sınırın 47'sinde 2, 7'sinde (tek yollu orman/dağ/havaalanı kenarları) 1 geçiş.
+- Her iş ayrı binada: boş bina kalmayınca geniş bina (≥7.6) iki ayrı binaya bölünür; bölünecek bina yoksa sokağa bakan boş araziye küçük dükkân binası kurulur (kapı önü boş olmak şartıyla). Hiçbir mahallede "A · B" paylaşımlı bina kalmadı. Baraj ve Arena planına birer konut bloğu eklendi.
+- Mahalle başına yaya sayısı 9→14 (görev döngüsündeki NPC'ler).
+- Test: `tests/hoods-life.test.ts` (paylaşım yok, odalar tekil, bina çakışması yok, her geçiş tam hizalı), `tests/roads.test.ts` yeni kurala göre güncellendi.
+
+## Kent yenilemesi 5 — Doğu sütunu niş mahalleler (5 Aralık 2026)
+- `col:6`: Organize Sanayi (OSB, row 1), Gökyüzü (Plaza, row 2), Arena (Spor ve sosyal, row 3: halı saha, basketbol, voleybol, tenis sahaları, kafe ve park), Begonvil (Villa, row 4, kıyı). `niche:true`.
+- Doğum yok: `birthIds` (niş ve gelişim alanı hariç 30 mahalle); sunucu yeni karakteri yalnızca buradan seçer (`accounts.ts`). Oraya yürüyerek, metro ve taksiyle gidilir; kilit kuralları diğerleriyle aynı (`locks.ts`'e 4 tema eklendi).
+- İstemci: `pitch` ve `court` çizimleri (landmarks.ts), harita ızgarası 7 sütun ve konumla yerleşir, trafik filosu temaya göre.
+- Mahalle sayısı 30→34 (muhtarlıklar da 34).
+- Doğrulama: Vitest + DB testleri geçti (178). Yeni mahalleler ve saha çizimleri tarayıcıda gözle görülmedi.

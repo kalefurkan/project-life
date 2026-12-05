@@ -5,12 +5,16 @@ export type Face=0|1|2|3;
 export type Item=Rect&{kind:string;h:number;face:Face;seed:number;flat?:boolean;name?:string;room?:string};
 export type Road={x:number;z:number;length:number;width:number;along:'x'|'z'};
 /** A break in the border strip, as wide as `half`*2, where a road passes into the next plot. */
-export type Opening={side:Face;from:number;to:number;gate:number};
-export type Gate={to:HoodZone;side:Face;at:Point;spawn:Point;h:number};
+/** How a road crosses a border: plain, under a hill, over water, or beneath a raised road. */
+export type Crossing='road'|'tunnel'|'bridge'|'viaduct';
+export type Opening={side:Face;from:number;to:number;gate:number;kind:Crossing};
+export type Gate={to:HoodZone;side:Face;pair:number;at:Point;spawn:Point;h:number};
 export type Garage={id:string;name:string;stand:Point;sign:Point;bays:{x:number;z:number;h:number}[]};
 export type Spec={id:HoodZone;name:string;theme:string;about:string;col:number;row:number;roadsX:number[];roadsZ:number[];plan:string[];sea?:boolean;cutNorth?:boolean;rooms?:string[];ground?:'grass'|'sand'|'paving'|'dry';woods?:'leafy'|'pine'|'few';
   /** A growth area: roads, a station and building plots, no services; not a neighbourhood. */
-  growth?:boolean};
+  growth?:boolean;
+  /** A place people visit for work or fun; no character is born here. */
+  niche?:boolean};
 export type Hood=Spec&{items:Item[];roads:Road[];trees:Point[];lamps:[number,number,number][];cars:{x:number;z:number;ry:number;color:number;kind:string}[];hub:Point;station:Point;garage:Garage;
   doors:{room:string;at:Point}[];gates:Gate[];openings:Opening[];walks:Point[][];spots:Record<string,{kind:string;at:Point;stand:Point}>;street:Record<string,{at:Point;stand:Point}>;courier:{id:string;name:string;point:Point}[];site:{depot:Point;staging:Point};places:Record<'sport'|'social'|'rest',Point>;solids:Rect[]};
 
@@ -28,7 +32,7 @@ export const specs:Spec[]=[
   // North: hills, fields and energy.
   {id:n('karacam'),name:'Karaçam',theme:'Orman',about:'Çam ormanı, ahşap kulübeler ve patikalar',col:0,row:0,roadsX:[0],roadsZ:[0,19],plan:['KN','KH','KS'],woods:'pine'},
   {id:n('maden'),name:'Kömürtepe',theme:'Maden',about:'Maden ocağı, kuyu kulesi ve işçi evleri',col:1,row:0,roadsX:[-23,0,23],roadsZ:lines,plan:['mmFF','RRFF','RSHW','CCRR'],rooms:['w_mine'],ground:'dry',woods:'few'},
-  {id:n('baraj'),name:'Baraj',theme:'Enerji',about:'Baraj, türbinler ve rüzgâr tarlası',col:2,row:0,roadsX:[-23,0,23],roadsZ:[6,24],cutNorth:true,plan:['d','eSHR','RRSR']},
+  {id:n('baraj'),name:'Baraj',theme:'Enerji',about:'Baraj, türbinler ve rüzgâr tarlası',col:2,row:0,roadsX:[-23,0,23],roadsZ:[0,19],cutNorth:true,plan:['d','eSHA','RRSR']},
   {id:n('goknar'),name:'Göknar',theme:'Dağ',about:'Dağ otelleri ve seyir terasları',col:3,row:0,roadsX:[-23,0,23],roadsZ:[0],plan:['GKKN','KSHG'],woods:'pine'},
   {id:n('baglar'),name:'Bağlar',theme:'Bağ',about:'Üzüm bağları ve taş evler',col:4,row:0,roadsX:[0],roadsZ:lines,plan:['XX','OO','XH','OX']},
   {id:n('harman'),name:'Harmanlı',theme:'Tarım',about:'Tarlalar, seralar ve ahırlar',col:5,row:0,roadsX:[-23,23],roadsZ:[0],plan:['fRJ','CHJ'],rooms:['w_farm'],ground:'dry'},
@@ -60,12 +64,26 @@ export const specs:Spec[]=[
   {id:n('liman'),name:'Demirliman',theme:'Liman',about:'Konteyner limanı, vinçler ve yük gemileri',col:3,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['RRSW','RSHR','pppp'],rooms:['w_port'],ground:'dry',woods:'few'},
   {id:n('pruva'),name:'Pruva',theme:'Tersane',about:'Kuru havuz, kızaklar ve gemi vinçleri',col:4,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['FWRF','RSHF','gggW'],ground:'dry',woods:'few'},
   {id:n('burun'),name:'Fenerburnu',theme:'Burun',about:'Deniz feneri, kayalıklar ve taş evler',col:5,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['NOCR','OSHO','NcNN']},
+  // The east column: places people come to for work, sport and a good time; nobody is born here (city overhaul 5).
+  {id:n('osb'),name:'Organize Sanayi',theme:'OSB',about:'Organize sanayi bölgesi: fabrikalar, depolar ve tır yolları',col:6,row:1,roadsX:grid,roadsZ:lines,plan:['FFWF','FWFF','WFHF','FFWY'],niche:true,ground:'dry',woods:'few'},
+  {id:n('gokyuzu'),name:'Gökyüzü',theme:'Plaza',about:'Gökdelenler, plazalar ve cam kuleler',col:6,row:2,roadsX:grid,roadsZ:lines,plan:['TTBT','TQTT','TTHT','BTTT'],niche:true,ground:'paving',woods:'few'},
+  {id:n('arena'),name:'Arena',theme:'Spor ve sosyal',about:'Halı saha, basketbol, tenis ve voleybol sahaları; kafeler ve park',col:6,row:3,roadsX:grid,roadsZ:lines,plan:['oSnS','jSHA','SQjS','nGoA'],niche:true,ground:'grass'},
+  {id:n('begonvil'),name:'Begonvil',theme:'Villa',about:'Deniz kıyısında bahçeli villalar',col:6,row:4,roadsX:grid,roadsZ:shore,sea:true,plan:['VVVV','VLHV','kVVk'],niche:true,ground:'grass'},
   // Growth areas on the green land north of the city (§18): plots for new buildings, reached from the neighbourhoods beside them.
   ...([['yeniufuk','Yeni Ufuk'],['filizli','Filizli'],['fidanlik','Fidanlık'],['tomurcuk','Tomurcuk'],['gelecek','Gelecektepe'],['kuzeyyaka','Kuzeyyaka']] as const).map(([id,name],col):Spec=>
     ({id:`g_${id}`,name,theme:'Gelişim alanı',about:'Satılık arsalar; burada yapılan her bina kenti büyütür',col,row:-1,roadsX:grid,roadsZ:lines,plan:['____','____','__H_','____'],growth:true,woods:'few'})),
 ];
+// Çınar's streets are hand-made and do not sit on the usual grid. Every plot in its column takes its north–south streets
+// and every plot in its row its east–west streets, so each crossing runs straight on into the neighbour's street.
+const cinarX:Record<number,number>={[-23]:-26,23:27}, cinarZ:Record<number,number>={[-19]:-21.5,0:3,19:22.8};
+for(const spec of specs) if(spec.id!=='district') {
+  if(spec.col===2) spec.roadsX=spec.roadsX.map(x=>cinarX[x]??x);
+  if(spec.row===2) spec.roadsZ=spec.roadsZ.map(z=>cinarZ[z]??z);
+}
 /** The neighbourhoods. Growth areas are outdoor zones too, but no one lives in them and they offer no services. */
 export const hoodIds=specs.filter(spec=>!spec.growth).map(spec=>spec.id);
+/** Where a new character may be born: every neighbourhood except the niche ones. */
+export const birthIds=specs.filter(spec=>!spec.growth&&!spec.niche).map(spec=>spec.id);
 export const growthIds=specs.filter(spec=>spec.growth).map(spec=>spec.id);
 /** Every outdoor zone of the city: neighbourhoods and growth areas. */
 export const zoneIds=specs.map(spec=>spec.id);
@@ -75,26 +93,42 @@ export const isOutdoor=(zone:string):zone is HoodZone=>Object.hasOwn(specOf,zone
 const districtRoads={roadsX:[-26,27],roadsZ:[3,-21.5,22.8]};
 const roadsOf=(s:Spec)=>s.id==='district'?districtRoads:s;
 const neighbourOf=(s:Spec,side:Face)=>specs.find(o=>o.col===s.col+[0,1,0,-1][side]&&o.row===s.row+[1,0,-1,0][side]);
-/** The two roads that meet at a border are the pair that lies closest together. The bend between them is on the owner's plot. */
-function meet(a:Spec,side:Face) {
+/**
+ * The roads that meet at a border: up to two pairs, each the closest of the roads still free on both sides (one road
+ * crosses one border once). The bend between a pair is on the owner's plot. Both plots find the same pairs in the same
+ * order, so `pair` names the same crossing from either side.
+ */
+export const linksPerBorder=2;
+function meets(a:Spec,side:Face) {
   const b=neighbourOf(a,side);
-  if(!b||side===0&&b.cutNorth||side===2&&a.cutNorth) return undefined;
+  if(!b||side===0&&b.cutNorth||side===2&&a.cutNorth) return [];
   const key=side%2?'roadsZ':'roadsX' as const;
-  let mine=0,other=0,least=Infinity;
-  for(const m of roadsOf(a)[key]) for(const o of roadsOf(b)[key]) {const off=Math.abs(m-o)+Math.abs(m)*.01+Math.abs(o)*.01;if(off<least) {least=off;mine=m;other=o;}}
+  const pairs=roadsOf(a)[key].flatMap(m=>roadsOf(b)[key].map(o=>({m,o,off:Math.abs(m-o)+Math.abs(m)*.01+Math.abs(o)*.01}))).sort((x,y)=>x.off-y.off);
   const first=side<2?a:b, owner=first.id==='district'?(first===a?b:a):first;
-  return {to:b,mine,other,owns:owner===a,at:owner===a?other:mine};
+  const atOf=(pair:{m:number;o:number})=>owner===a?pair.o:pair.m;
+  const chosen:typeof pairs=[];
+  // Only streets that meet head on are joined: a crossing never needs a bend, so both sides line up exactly.
+  for(const pair of pairs) if(chosen.length<linksPerBorder&&chosen.every(c=>c.m!==pair.m&&c.o!==pair.o)&&Math.abs(pair.m-pair.o)<.01) chosen.push(pair);
+  const flipped=new Set<typeof pairs[number]>();
+  return chosen.map((p,pair)=>{const owns=(owner===a)!==flipped.has(p);return {to:b,mine:p.m,other:p.o,owns,at:owns?p.o:p.m,pair};});
 }
 const lane=2.7;
+const hills=['Orman','Dağ','Maden'], water=['Balıkçı','Plaj','Marina','Liman','Tersane','Burun','Enerji'], dense=['Metropol','Teknopark','Sanayi','Lojistik','İstasyon','Kamu'];
+/** The same answer from both plots: it depends only on the two themes, the side and which crossing it is. */
+export function crossingOf(a:Spec,b:Spec,side:Face,pair:number):Crossing {
+  const themes=[a.theme,b.theme];
+  if(themes.some(t=>hills.includes(t))) return 'tunnel';
+  if(themes.every(t=>water.includes(t))&&side%2===1||themes.includes('Enerji')) return 'bridge';
+  if(pair===1&&themes.every(t=>dense.includes(t)||t==='Merkez mahalle')) return 'viaduct';
+  return 'road';
+}
 /** Gates and openings of a plot; the same code serves Çınar and the built neighbourhoods. */
 export function bordersOf(spec:Spec) {
   const gates:Gate[]=[],openings:Opening[]=[], {x:px,z:pz}=plotEdge;
-  for(const side of [0,1,2,3] as Face[]) {
-    const m=meet(spec,side);
-    if(!m) continue;
-    openings.push({side,from:Math.min(m.mine,m.owns?m.at:m.mine)-lane,to:Math.max(m.mine,m.owns?m.at:m.mine)+lane,gate:m.at});
+  for(const side of [0,1,2,3] as Face[]) for(const m of meets(spec,side)) {
+    openings.push({side,from:Math.min(m.mine,m.owns?m.at:m.mine)-lane,to:Math.max(m.mine,m.owns?m.at:m.mine)+lane,gate:m.at,kind:crossingOf(spec,m.to,side,m.pair)});
     const p=(away:number):Point=>side===0?{x:m.at,z:pz-away}:side===1?{x:px-away,z:m.at}:side===2?{x:m.at,z:-pz+away}:{x:-px+away,z:m.at};
-    gates.push({to:m.to.id,side,at:p(.8),spawn:p(1.6),h:[Math.PI/2,Math.PI,-Math.PI/2,0][side]});
+    gates.push({to:m.to.id,side,pair:m.pair,at:p(.8),spawn:p(1.6),h:[Math.PI/2,Math.PI,-Math.PI/2,0][side]});
   }
   return {gates,openings};
 }
@@ -103,8 +137,11 @@ export function borderSolids(openings:Opening[],edge:Point):Rect[] {
   const out:Rect[]=[], {x:px,z:pz}=plotEdge;
   for(const side of [0,1,2,3] as Face[]) {
     const across=side%2===0, half=across?px:pz, inner=across?edge.z:edge.x, outer=across?pz:px, thick=outer-inner, mid=(inner+outer)/2*(side===0||side===1?1:-1);
-    const o=openings.find(item=>item.side===side);
-    const parts:[number,number][]=o?[[-half,o.from],[o.to,half]]:[[-half,half]];
+    // The strip is closed except at each opening on this side.
+    const cuts=openings.filter(item=>item.side===side).sort((x,y)=>x.from-y.from), parts:[number,number][]=[];
+    let start=-half;
+    for(const o of cuts) {parts.push([start,o.from]);start=Math.max(start,o.to);}
+    parts.push([start,half]);
     for(const [a,b] of parts) if(b>a) out.push(across?{x:(a+b)/2,z:mid,w:b-a,d:thick}:{x:mid,z:(a+b)/2,w:thick,d:b-a});
   }
   return out;
@@ -227,6 +264,12 @@ function build(spec:Spec,index:number):Hood {
       if(c.x>20) put('tanker',c.x-2,seaStart+10,22,7,6);
       spot('crane','crane',c.x,c.z+3.4,c.x,c.z+1.2);spot('ship','ship',c.x+8,seaStart+4,c.x+5.4,c.z+4.6);spot('containers','containers',left+2.2,up+3.5,left+2.2,up+5.2);spot('boat','boat',c.x-6,seaStart+2,c.x-5.6,c.z+4.6);
     } else if(letter==='g') {if(c.x<-20) {put('hull',c.x+11,seaStart+8,24,7,8);}put('gantry',c.x,c.z+1,9,3,14);put('plates',c.x-4,up+1.2,3,1.6,1);}
+    else if(letter==='o') {
+      // Two five-a-side pitches under floodlights.
+      for(const sx of [-1,1]) put('pitch',c.x+sx*c.w/4,c.z,c.w/2-1.6,c.d-2.4,0,0,{flat:true});
+      spot('pitch','pitch',c.x,c.z,c.x,c.z+c.d/2-.6);
+    } else if(letter==='n') {put('court',c.x-c.w/4,c.z,c.w/2-1.6,c.d-2.4,0,0,{flat:true,name:'basket'});put('court',c.x+c.w/4,c.z,c.w/2-1.6,c.d-2.4,0,0,{flat:true,name:'volley'});}
+    else if(letter==='j') {put('court',c.x-c.w/4,c.z,c.w/2-1.6,c.d-2.4,0,0,{flat:true,name:'tennis'});put('court',c.x+c.w/4,c.z,c.w/2-1.6,c.d-2.4,0,0,{flat:true,name:'tennis'});}
     else if(letter==='c') {put('lighthouse',c.x,c.z+1,5,5,17);put('rocks',c.x+6,c.z+2,4,3,1.6);put('rocks',c.x-6,c.z+2.4,4,3,1.6);}
   }
   // The hub: station, car park and a corner for sport and rest.
@@ -240,13 +283,62 @@ function build(spec:Spec,index:number):Hood {
   const front=(i:Item)=>{const dz=i.face===0?1:-1;return {x:i.x,z:i.z+dz*(i.d/2+1)};};
   const free=items.filter(i=>buildingKinds[i.kind]&&i.w>=4.4).sort((a,b)=>Math.hypot(a.x-hubCell.x,a.z-hubCell.z)-Math.hypot(b.x-hubCell.x,b.z-hubCell.z));
   const own:Record<string,string>={w_airport:'terminal',w_rail:'stationhall'};
-  const shared=new Set<Item>();
+  const shared=new Set<Item>(), missing:string[]=[];
+  /** A shop-sized house on free ground, facing a street that runs along x; undefined when there is no room left. */
+  const plant=():Item|undefined=>{
+    for(const [w,d] of [[6.4,5.6],[5.2,4.8],[4.4,4.2]]) {const item=plantSized(w,d);if(item) return item;}
+    return undefined;
+  };
+  const plantSized=(w:number,d:number):Item|undefined=>{
+    const clear=(x:number,z:number)=>
+      Math.abs(x)+w/2<ex-1&&Math.abs(z)+d/2<ez-1&&!(spec.sea&&z+d/2>seaStart-1)&&
+      items.every(i=>Math.abs(i.x-x)>=i.w/2+w/2+1||Math.abs(i.z-z)>=i.d/2+d/2+1)&&
+      (Math.abs(x-hubCell.x)>=hubCell.w/2+w/2+1||Math.abs(z-hubCell.z)>=hubCell.d/2+d/2+1)&&
+      roads.every(r=>r.along==='x'?Math.abs(r.z-z)>=d/2+4||Math.abs(r.x-x)>=r.length/2+w/2:Math.abs(r.x-x)>=w/2+4||Math.abs(r.z-z)>=r.length/2+d/2)&&
+      trees.length>=0;
+    const spots:{x:number;z:number;face:Face;far:number}[]=[];
+    for(const r of roads) if(r.along==='x') for(const face of [0,2] as Face[]) {
+      // Face 0 looks south (+z): the street is just south of the house.
+      for(const gap of [4,5,6,8,10,12,14,17,20]) {
+        const z=face===0?r.z-gap-d/2:r.z+gap+d/2;
+        for(let x=-ex+w/2+1;x<=ex-w/2-1;x+=.5) if(clear(x,z)) spots.push({x,z,face,far:Math.hypot(x-hubCell.x,z-hubCell.z)+gap*2});
+      }
+    }
+    // The step in front of the door must be free too, or nobody could walk in.
+    const doorFree=(p:{x:number;z:number;face:Face})=>{const dz=(p.face===0?1:-1)*(d/2+1);
+      return items.every(i=>Math.abs(i.x-p.x)>=i.w/2+.9||Math.abs(i.z-(p.z+dz))>=i.d/2+.9)&&Math.abs(p.z+dz)<ez-1&&!(spec.sea&&p.z+dz>seaStart-1);};
+    // No room along a street: anywhere free, looking towards the nearest street.
+    if(!spots.some(doorFree)) for(let x=-ex+w/2+1;x<=ex-w/2-1;x+=1) for(let z=-ez+d/2+1;z<=ez-d/2-1;z+=1) if(clear(x,z)) {
+      const r=roads.filter(q=>q.along==='x').sort((a,b)=>Math.abs(a.z-z)-Math.abs(b.z-z))[0];
+      spots.push({x,z,face:r&&r.z<z?2:0,far:Math.hypot(x-hubCell.x,z-hubCell.z)+40});
+    }
+    const best=spots.filter(doorFree).sort((a,b)=>a.far-b.far)[0];
+    if(!best) return undefined;
+    const item=put('shop',best.x,best.z,w,d,4.8,best.face);
+    for(let i=trees.length-1;i>=0;i--) if(Math.abs(trees[i].x-item.x)<w/2+.8&&Math.abs(trees[i].z-item.z)<d/2+.8) trees.splice(i,1);
+    return item;
+  };
   const serve=(room:string,want:string[],name:string)=>{
     const item=free.find(i=>!i.room&&want.includes(i.kind))??free.find(i=>!i.room);
     if(item) {item.room=room;item.name=name;doors.push({room,at:front(item)});return;}
+    // No empty house left: a wide one is cut into two houses with a gap between them, each with its own door.
+    const wideOnes=free.filter(i=>i.w>=7.6&&!own[i.room??'']).sort((x,y)=>y.w-x.w);
+    const cut=wideOnes.find(i=>want.includes(i.kind))??wideOnes[0];
+    if(cut) {
+      const half=Math.round((cut.w/2-.5)*10)/10, left=cut.x-cut.w/2;
+      const twin:Item={...cut,x:left+cut.w-half/2,w:half,seed:cut.seed+1,room:room,name:name||(names[cut.kind]?pickOne(names[cut.kind]):undefined)};
+      cut.x=left+half/2;cut.w=half;
+      items.push(twin);free.push(twin);
+      if(cut.room) {const door=doors.find(d=>d.room===cut.room);if(door) door.at=front(cut);}
+      doors.push({room,at:front(twin)});
+      return;
+    }
+    // Nothing to cut: a small new house goes up on empty ground beside a street, as near the hub as there is room.
+    const built=plant();
+    if(built) {built.room=room;built.name=name||pickOne(names.shop??['Dükkân']);free.push(built);doors.push({room,at:front(built)});return;}
     const alone=free.filter(i=>!shared.has(i)&&!own[i.room??'']);
     const wide=alone.find(i=>want.includes(i.kind))??alone[0];
-    if(!wide) throw new Error(`No building for ${room} in ${spec.id}`);
+    if(!wide) {missing.push(room);return;}
     shared.add(wide);
     const door=doors.find(d=>d.room===wide.room)!, gap=Math.min(wide.w/4,2.4), middle=front(wide);
     door.at={x:middle.x-gap,z:middle.z};doors.push({room,at:{x:middle.x+gap,z:middle.z}});
@@ -274,7 +366,7 @@ function build(spec:Spec,index:number):Hood {
   solids.push(...open.map(t=>({...t,w:.65,d:.65})),...cars.map(c=>({x:c.x,z:c.z,w:1.9,d:c.kind==='truck'?4.6:3.4})));
   // People walk along the pavements.
   const walks:Point[][]=[];
-  for(const r of roads) for(const s of [-1,1]) if(walks.length<9) {
+  for(const r of roads) for(const s of [-1,1]) if(walks.length<14) {
     const half=r.length/2-6;
     walks.push(r.along==='x'?[{x:-half,z:r.z+s*2.95},{x:half,z:r.z+s*2.95}]:[{x:r.x+s*2.95,z:r.z-half},{x:r.x+s*2.95,z:r.z+half}]);
   }

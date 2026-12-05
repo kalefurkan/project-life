@@ -90,6 +90,29 @@ export const landmarks:Record<string,Draw>={
   signalbox(k,i) {k.block(0xb9674b,i.x,0,i.z,3.4,3,3.4,{pat:'brick'}).block(0xf0e4cd,i.x,3,i.z,3.8,1.8,3.8).box(0x7fa9bd,i.x,3.9,i.z,3.86,1.1,3.86,{pat:'glass'}).gable(0x4b5f66,i.x,4.8,i.z,4.2,1.2,4.2,{pat:'tiles'});},
   trainstop(k,i) {for(const x of [-6,6]) k.block(0x2f7f78,i.x+x,0,i.z,1.2,1.8,.6).box(0xdfeef5,i.x+x,1.2,i.z+.32,.8,.6,.03,{pat:'screen'});k.block(0x6f9a52,i.x,0,i.z,6,.5,.9,{pat:'leaves'});},
   // Sport and culture.
+  pitch(k,i) {
+    // Artificial turf with lines, goals, a fence and four floodlights.
+    k.flat(0x4f9a46,i.x,.06,i.z,i.w,i.d,{pat:'grass'});
+    for(const s of [-1,1]) k.flat(white,i.x+s*(i.w/2-.15),.07,i.z,.12,i.d-.2,{pat:'flat'}).flat(white,i.x,.07,i.z+s*(i.d/2-.15),i.w-.2,.12,{pat:'flat'});
+    k.flat(white,i.x,.071,i.z,.1,i.d-.3,{pat:'flat'});k.cyl(white,i.x,.06,i.z,1.2,.02,{seg:24}).cyl(0x4f9a46,i.x,.065,i.z,1.08,.02,{seg:24});
+    for(const s of [-1,1]) {const gx=i.x+s*(i.w/2-.3);k.block(white,gx,0,i.z-1.1,.08,1.2,.08).block(white,gx,0,i.z+1.1,.08,1.2,.08).block(white,gx,1.15,i.z,.08,.08,2.3);}
+    for(const s of [-1,1]) {k.box(0x3d4a50,i.x,1.3,i.z+s*(i.d/2+.35),i.w+.8,2.6,.04,{pat:'check'});k.box(0x3d4a50,i.x+s*(i.w/2+.4),1.3,i.z,.04,2.6,i.d+.8,{pat:'check'});}
+    for(const x of [-1,1]) for(const z of [-1,1]) k.cyl(steel,i.x+x*(i.w/2+.3),0,i.z+z*(i.d/2+.3),.08,5.2,{seg:8}).box(0xffe9b8,i.x+x*(i.w/2+.3),5.2,i.z+z*(i.d/2+.3),.8,.4,.2,{pat:'lamp'});
+  },
+  court(k,i) {
+    const kind=i.name??'basket', ground=kind==='tennis'?0x3f7fb0:kind==='volley'?0xe2b46a:0xc4684a, w=i.w,d=i.d;
+    k.flat(0x8f9a95,i.x,.055,i.z,w+.6,d+.6,{pat:'slabs'}).flat(ground,i.x,.06,i.z,w,d,{pat:'flat'});
+    for(const s of [-1,1]) k.flat(white,i.x+s*(w/2-.1),.07,i.z,.08,d-.1,{pat:'flat'}).flat(white,i.x,.07,i.z+s*(d/2-.1),w-.1,.08,{pat:'flat'});
+    if(kind==='basket') {
+      k.flat(white,i.x,.071,i.z,.08,d-.2,{pat:'flat'});
+      for(const s of [-1,1]) {const hx=i.x+s*(w/2-.4);k.cyl(steel,hx,0,i.z,.07,2.9,{seg:8}).box(white,hx-s*.12,2.9,i.z,.06,.8,1.1).cyl(0xe0602f,hx-s*.45,2.65,i.z,.22,.03,{seg:14});}
+    } else {
+      // A net across the middle on two posts.
+      k.cyl(steel,i.x,0,i.z-d/2+.1,.05,kind==='volley'?2.4:1.1,{seg:8}).cyl(steel,i.x,0,i.z+d/2-.1,.05,kind==='volley'?2.4:1.1,{seg:8});
+      k.box(0xf2f2ee,i.x,kind==='volley'?2.15:.85,i.z,.04,kind==='volley'?.6:.5,d-.2,{pat:'check'});
+    }
+    for(const s of [-1,1]) k.box(0x3d4a50,i.x,1.1,i.z+s*(d/2+.3),w+.6,2.2,.04,{pat:'check'});
+  },
   stadium(k,i) {
     k.flat(0x5f9a4b,i.x,.06,i.z,i.w*.62,i.d*.56,{pat:'grass'});for(const s of [-1,1]) k.flat(0xf4f6f5,i.x+s*i.w*.3,.08,i.z,.14,i.d*.52).flat(0xf4f6f5,i.x,.08,i.z+s*i.d*.26,i.w*.6,.14);k.flat(0xf4f6f5,i.x,.081,i.z,.14,i.d*.52).cyl(0xf4f6f5,i.x,.06,i.z,2.2,.03,{seg:30}).cyl(0x5f9a4b,i.x,.065,i.z,2.05,.03,{seg:30});
     for(let r=0;r<5;r++) for(const s of [-1,1]) {k.block([0x2f6f9f,0xe9e4da][r%2],i.x,.0,i.z+s*(i.d*.31+r*i.d*.04),i.w*.72,.8+r*.95,i.d*.042).block([0xe9e4da,0x2f6f9f][r%2],i.x+s*(i.w*.34+r*i.w*.034),0,i.z,i.w*.036,.8+r*.95,i.d*.6);}

@@ -5,6 +5,7 @@ import {roomSolid,workRooms} from './workplaces.ts';
 export * from './workplaces.ts';
 export * from './hoods.ts';
 export * from './locks.ts';
+export * from './signals.ts';
 const workZones=Object.keys(workRooms) as WorkZone[];
 const perHood=<T>(make:(h:(typeof builtHoods)[number])=>T)=>Object.fromEntries(builtHoods.map(h=>[h.id,make(h)])) as Record<Exclude<HoodZone,'district'>,T>;
 const perRoom=<T>(make:(zone:WorkZone)=>T)=>Object.fromEntries(workZones.map(zone=>[zone,make(zone)])) as Record<WorkZone,T>;
@@ -239,7 +240,8 @@ export function passage(from:{zone:Zone;origin:HoodZone;x:number;z:number},way:P
   }
   if(!isOutdoor(way.to)||way.to===zone) return {reason:'ZONE'};
   if(way.kind==='gate') {
-    const gate=gatesOf(zone).find(g=>g.to===way.to), other=gate&&gatesOf(way.to).find(g=>g.to===zone);
+    // With two crossings to a neighbour, the one nearest the walker is used; the other side has the same pair.
+    const gate=gatesOf(zone).filter(g=>g.to===way.to).sort((p,q)=>distance(from,p.at)-distance(from,q.at))[0], other=gate&&gatesOf(way.to).find(g=>g.to===zone&&g.pair===gate.pair);
     if(!gate||!other) return {reason:'ZONE'};
     if(distance(from,gate.at)>travelRules.gateReach+slack+(driving?3:0)) return {reason:'FAR'};
     // The plots touch: whoever walks over the border goes on at the same spot of the one map.
@@ -296,4 +298,48 @@ export function lotsOf(zone:HoodZone):Lot[] {
   const lots=specOf[zone]?.growth?hood(zone).items.filter(item=>item.kind==='lot').map((item,index)=>({id:`${zone}:land:${index+1}`,n:index+1,x:item.x,z:item.z,w:item.w,d:item.d})):[];
   lotCache.set(zone,lots);
   return lots;
+}
+
+// ---- NPC errands (city overhaul 3) -----------------------------------------------------------------------------------
+/** Somewhere an NPC goes: into a building through its door, or to a spot outside to spend a while (bench, square, stop). */
+export type Errand={kind:'door';room:RoomZone;at:Point}|{kind:'stay';pose:'rest'|'talk'|'none';at:Point};
+export const npcRules={insideSeconds:[10,26] as const,staySeconds:[5,13] as const,
+  /** Share of errands that go into a building. */
+  doorShare:.6};
+const errandCache=new Map<HoodZone,Errand[]>();
+/** Every errand an NPC of this neighbourhood can pick; only walkable places, so a path always ends where it should. */
+export function errandsOf(zone:HoodZone):Errand[] {
+  let list=errandCache.get(zone);
+  if(list) return list;
+  const doors:Errand[]=doorsOf(zone).map(d=>({kind:'door' as const,room:d.room as RoomZone,at:nearestWalkable(zone,d.at)}));
+  const stays:Errand[]=[
+    ...(['social','rest','sport'] as const).map(kind=>activityAt(kind,zone)).filter(Boolean).map((p,i)=>({kind:'stay' as const,pose:(['talk','rest','none'] as const)[i],at:nearestWalkable(zone,p!)})),
+    {kind:'stay',pose:'none',at:nearestWalkable(zone,arrivalOf(zone))},
+  ];
+  errandCache.set(zone,list=[...doors,...stays].filter(e=>walkable(zone,e.at)));
+  return list;
+}
+/** The closest point to p a person can stand on (doors sit on a wall, so the step in front of it). */
+export function nearestWalkable(zone:Zone,p:Point):Point {
+  if(walkable(zone,p)) return p;
+  for(let r=.25;r<4;r+=.25) for(let a=0;a<16;a++) {
+    const q={x:p.x+Math.cos(a/16*Math.PI*2)*r,z:p.z+Math.sin(a/16*Math.PI*2)*r};
+    if(walkable(zone,q)) return q;
+  }
+  return p;
+}
+/** A deterministic pick: the n-th errand of NPC `seed`, never the place it is standing at. */
+export function pickErrand(list:Errand[],seed:number,n:number,from?:Point):Errand|undefined {
+  if(!list.length) return undefined;
+  const doors=list.filter(e=>e.kind==='door'), stays=list.filter(e=>e.kind==='stay');
+  const roll=((seed*9301+n*49297)%233280)/233280, pool=(roll<npcRules.doorShare&&doors.length)||!stays.length?doors:stays;
+  const ok=pool.filter(e=>!from||distance(e.at,from)>2);
+  const from2=ok.length?ok:pool;
+  return from2[(seed*7+n*13)%from2.length];
+}
+/** A few points across a room people walk between when they are inside. */
+export function wanderPoints(zone:Zone):Point[] {
+  const {x,z}=edges[zone], out:Point[]=[];
+  for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++) {const p={x:i*x/3,z:j*z/3};if(walkable(zone,p,.5)) out.push(p);}
+  return out;
 }

@@ -3,7 +3,7 @@ import {buildingKinds,hood,hoodEdge,plotEdge,seaStart,specOf,type Hood,type Open
 import type {HoodZone} from '@life/shared';
 import {parasol} from '../buildings';
 import {bakeShade,dice,Kit} from '../kit';
-import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,trafficLight,tree} from '../props';
+import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,tree} from '../props';
 import {glowPools} from '../district';
 import {house} from './houses';
 import {ambient,landmarks,type Moving} from './landmarks';
@@ -41,7 +41,6 @@ export function neighbourhood(id:HoodZone) {
     for(const q of h.roads) if(q.along!==r.along&&Math.abs((x?q.x-r.x:q.z-r.z))<r.length/2&&Math.abs((x?r.z-q.z:r.x-q.x))<q.length/2+1) for(const s of [-1,1]) {
       const at=s*(q.width/2+1.1);if(x?Math.abs(q.x+at)>ex:r.z+Math.abs(r.length/2)<q.z+at) continue;
       for(let a=0;a<7;a++) {const o=(a+.5)*.6-2.1;k.flat(0xf4efe2,x?q.x+at:r.x+o,.086,x?r.z+o:q.z+at,x?1.3:.34,x?.34:1.3,{pat:'flat'});}
-      if(!x&&s>0&&h.theme!=='Orman') trafficLight(k,r.x+3.2,q.z+3.2,0);
     }
   }
   paveOpenings(k,h.openings,hoodEdge);
@@ -81,7 +80,7 @@ export function neighbourhood(id:HoodZone) {
   const skyline=h.theme==='Metropol'||h.theme==='Teknopark', walls=[0x52687a,0x3f5566,0x6d7f8b,0x8e9aa2,0xb5a78f];
   for(let i=0;i<100;i++) {
     const side=i%4,t=roll()*2-1,out=.8+roll()*4.2,x=side<2?t*(ex+5):(side===2?-1:1)*(ex+out),z=side<2?(side?1:-1)*(ez+out):t*(ez+5);
-    if(h.openings.some(o=>{const along=o.side%2?z:x;return [z>ez-2,x>ex-2,z<-ez+2,x<-ex+2][o.side]&&along>o.from-2&&along<o.to+2;})||h.sea&&z>seaStart-2||h.cutNorth&&z<-ez+2) continue;
+    if(h.openings.some(o=>{const along=o.side%2?z:x;return [z>ez-2,x>ex-2,z<-ez+2,x<-ex+2][o.side]&&(o.kind==='bridge'||along>o.from-(o.kind==='viaduct'?10:2)&&along<o.to+(o.kind==='viaduct'?10:2));})||h.sea&&z>seaStart-2||h.cutNorth&&z<-ez+2) continue;
     if(skyline&&i%3===0) {const high=8+roll()*12;k.block(walls[i%5],x,0,z,5,high,5,{pat:'glass'}).block(0x46535c,x,high,z,5.2,.4,5.2);for(let y=0;y<high-1;y+=2) k.block(0x46535c,x,y,z,5.14,.3,5.14);for(const ox of [-2.5,0,2.5]) for(const oz of [-2.5,0,2.5]) if(ox||oz) k.block(0x46535c,x+ox,0,z+oz,.26,high,.26);} else if(!(h.woods==='few'&&i%2)) tree(k,x,z,treeIndex(h.woods,i+300));
   }
   stage.group.add(k.build(),glowPools(h.lamps));
@@ -90,10 +89,49 @@ export function neighbourhood(id:HoodZone) {
 }
 /** The road goes on over the border strip to the next neighbourhood. */
 export function paveOpenings(k:Kit,list:Opening[],edge:{x:number;z:number}) {
+  // A side with a bridge has a canal along its whole border strip.
+  for(const side of new Set(list.filter(o=>o.kind==='bridge').map(o=>o.side))) {
+    const across=side%2===0, sign=side<2?1:-1, inner=across?edge.z:edge.x, outer=across?plotEdge.z:plotEdge.x, mid=(inner+outer)/2*sign, long=outer-inner-.6, span=(across?plotEdge.x:plotEdge.z)*2;
+    k.flat(0x3f86a8,across?0:mid,.03,across?mid:0,across?span:long,across?long:span,{pat:'flat'});
+    for(const s of [-1,1]) k.block(0x9c968a,across?0:mid+s*long/2,0,across?mid+s*long/2:0,across?span:.3,.25,across?.3:span,{pat:'stone'});
+  }
   for(const o of list) {
     const across=o.side%2===0, sign=o.side<2?1:-1, inner=across?edge.z:edge.x, outer=across?plotEdge.z:plotEdge.x, mid=(inner+outer)/2*sign, long=outer-inner, wide=o.to-o.from, c=(o.from+o.to)/2;
-    k.flat(0xcdbfa8,across?c:mid,.053,across?mid:c,across?wide:long,across?long:wide,{pat:'slabs'});
-    k.flat(0x5e5a56,across?c:mid,.072,across?mid:c,across?wide-1:long,across?long:wide-1,{pat:'asphalt'});
+    // (u: along the border, v: across it) → world x/z.
+    const at=(u:number,v:number):[number,number]=>across?[u,v]:[v,u], size=(u:number,v:number):[number,number]=>across?[u,v]:[v,u];
+    const road=o.to-o.from-1, edgeV=outer*sign;
+    if(o.kind==='bridge') {
+      // Water runs along the border under a deck with railings.
+      const [dx,dz]=at(c,mid),[dw,dd]=size(wide,long+.4);k.block(0xb9b2a4,dx,0,dz,dw,.12,dd,{pat:'slabs'});
+      for(const s of [-1,1]) {const [rx,rz]=at(c+s*(wide/2-.15),mid),[rw,rd]=size(.18,long);k.block(0x7f8a90,rx,.12,rz,rw,.9,rd,{pat:'metal'});}
+    } else {
+      const [px,pz]=at(c,mid),[pw,pd]=size(wide,long);k.flat(0xcdbfa8,px,.053,pz,pw,pd,{pat:'slabs'});
+    }
+    const [ax,az]=at(c,mid),[aw,ad]=size(road,long);k.flat(0x5e5a56,ax,.072+(o.kind==='bridge'?.06:0),az,aw,ad,{pat:'asphalt'});
+    if(o.kind==='tunnel') {
+      // A stone portal at the border with the hill above it.
+      for(const s of [-1,1]) {const [sx,sz]=at(c+s*(road/2+.6),edgeV-sign*.6),[sw,sd]=size(1.2,1.2);k.block(0x8c8478,sx,0,sz,sw,4.6,sd,{pat:'stone'});}
+      const [tx,tz]=at(c,edgeV-sign*.6),[tw,td]=size(road+2.4,1.4);k.block(0x8c8478,tx,4.6,tz,tw,1.1,td,{pat:'stone'});
+      const [hx,hz]=at(c,edgeV+sign*.4),[hw,hd]=size(road+8,2.2);k.block(0x5f8a4a,hx,5.7,hz,hw,2.2,hd);
+      const [ix,iz]=at(c,edgeV-sign*.05),[iw,id]=size(road,.1);k.box(0x1d2226,ix,2.3,iz,iw,4.6,id);
+    }
+    if(o.kind==='viaduct') {
+      // A raised road runs along the border high above this crossing, on piers in the closed strip.
+      // Only over the crossing itself, so it never runs into the buildings beside the border.
+      const span=wide+3;
+      const [vx,vz]=at(c,mid),[vw,vd]=size(span,4.2);k.block(0xbfc3c4,vx,6.2,vz,vw,.6,vd,{pat:'metal'});
+      for(const s of [-1,1]) {const [ex,ez]=at(c,mid+s*2.2),[ew,ed]=size(span,.2);k.block(0x7f8a90,ex,6.8,ez,ew,.7,ed,{pat:'metal'});}
+      for(const s of [-1,1]) {const [qx,qz]=at(c+s*(span/2-.7),mid),[qw,qd]=size(1.4,2.4);k.block(0xa9adae,qx,0,qz,qw,6.2,qd,{pat:'stone'});}
+      // A footbridge: at each end a flight of steps runs down beside the border to the pavement.
+      const steps=14, run=7, rise=6.2/steps;
+      for(const s of [-1,1]) for(let i=0;i<steps;i++) {
+        const u=c+s*(span/2+(i+.5)*run/steps), [tx,tz]=at(u,mid),[tw,td]=size(run/steps+.02,2.2);
+        k.block(0xbfc3c4,tx,0,tz,tw,6.2-i*rise,td,{pat:'stone'});
+      }
+      for(const s of [-1,1]) for(const side of [-1,1]) {
+        const [rx,rz]=at(c+s*(span/2+run/2),mid+side*1.1),[rw,rd]=size(run,.12);k.block(0x7f8a90,rx,3.4,rz,rw,.12,rd,{pat:'metal'});
+      }
+    }
   }
 }
 function station(k:Kit,x:number,z:number,name:string) {

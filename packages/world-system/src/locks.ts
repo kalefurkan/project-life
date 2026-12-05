@@ -24,6 +24,7 @@ const characterOf:Record<string,[HoodBranch,string]>={
   Kampüs:['education','intelligence'],Banliyö:['wealth','communication'],İstasyon:['career','driving'],Sanayi:['career','handcraft'],Lojistik:['career','driving'],Havaalanı:['career','driving'],
   Teknopark:['education','computer'],Kamu:['education','law'],'Merkez mahalle':['xp','communication'],Metropol:['wealth','finance'],Spor:['xp','strength'],'Eski şehir':['xp','trade'],Sağlık:['education','medicine'],
   Askerî:['career','military'],Kültür:['education','creativity'],Balıkçı:['xp','stamina'],Plaj:['wealth','communication'],Marina:['wealth','persuasion'],Liman:['career','strength'],Tersane:['career','building'],Burun:['xp','problem'],
+  OSB:['career','technical'],Plaza:['wealth','finance'],'Spor ve sosyal':['xp','strength'],Villa:['wealth','communication'],
 };
 export const specialistLevel=3;
 export const hoodDistance=(a:HoodZone,b:HoodZone)=>Math.abs(specOf[a].col-specOf[b].col)+Math.abs(specOf[a].row-specOf[b].row);

@@ -24,8 +24,8 @@ test('the whole city shows its borders, clouds over closed neighbourhoods, and t
   await started(page);
   await page.getByRole('button',{name:'Bütün kenti göster'}).click();
   await expect(page.locator('main')).toHaveAttribute('data-far','true');
-  await expect(page.locator('.hood-plate:not([hidden])')).toHaveCount(36,{timeout:15_000});
-  await expect(page.locator('.hood-plate.locked')).toHaveCount(29);
+  await expect(page.locator('.hood-plate:not([hidden])')).toHaveCount(40,{timeout:15_000});
+  await expect(page.locator('.hood-plate.locked')).toHaveCount(33);
   await expect(page.locator('.hood-plate.here')).toContainText('Buradasın');
   await page.screenshot({path:info.outputPath('city.png')});
   await page.getByRole('button',{name:'Karaktere dön'}).click();
@@ -65,7 +65,7 @@ test('touching the small map walks there',async({page})=>{
   await map.click({position:{x:box.width*.75,y:box.height*.5}});
   await expect.poll(async()=>{const now=await spot(page);return Math.hypot(now.x-before.x,now.z-before.z);},{timeout:15_000}).toBeGreaterThan(2);
   await page.getByRole('button',{name:'Mini haritada bütün kent'}).click();
-  await expect(page.locator('.map-card g[data-hood]')).toHaveCount(36);
+  await expect(page.locator('.map-card g[data-hood]')).toHaveCount(40);
 });
 
 test('a place in an open neighbourhood is walked to over the border',async({page})=>{

@@ -3,16 +3,16 @@ import {expect,test} from 'vitest';
 import {driveModels,type DriveModelId} from '../packages/game-config/src/index';
 import {findPath,vehicleFits} from '../packages/game-engine/src/index';
 import type {HoodZone,Passage,Point} from '../packages/shared/src/index';
-import {activityAt,branchCaps,constructionPoints,courierOf,growthPoints,hoodDemand,lockOf,noGrowth,offsetOf,openHoods,siteOf,walkRoute,arrivalOf,distance,doorsOf,fareOf,garagesOf,gatesOf,hood,hoodIds,growthIds,zoneIds,hops,isOutdoor,passage,portals,specOf,stationOf,travelRules,walkable,wayTo,workplaces} from '../packages/world-system/src/index';
+import {birthIds,activityAt,branchCaps,constructionPoints,courierOf,growthPoints,hoodDemand,lockOf,noGrowth,offsetOf,openHoods,siteOf,walkRoute,arrivalOf,distance,doorsOf,fareOf,garagesOf,gatesOf,hood,hoodIds,growthIds,zoneIds,hops,isOutdoor,passage,portals,specOf,stationOf,travelRules,walkable,wayTo,workplaces} from '../packages/world-system/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {credit,place,testDb,unlock} from './support';
 
 const run=process.env.LIFE_TEST_DATABASE_URL?test:test.skip;
 
 test('the city has thirty differently named neighbourhoods, each on its own plot',()=>{
-  expect(hoodIds).toHaveLength(30);
-  expect(new Set(hoodIds.map(id=>specOf[id].name)).size).toBe(30);
-  expect(new Set(hoodIds.map(id=>`${specOf[id].col}:${specOf[id].row}`)).size).toBe(30);
+  expect(hoodIds).toHaveLength(34);
+  expect(new Set(hoodIds.map(id=>specOf[id].name)).size).toBe(34);
+  expect(new Set(hoodIds.map(id=>`${specOf[id].col}:${specOf[id].row}`)).size).toBe(34);
 });
 
 test.each(hoodIds)('%s: everything a player needs can be walked to',id=>{
@@ -38,7 +38,7 @@ test('every gate leads to the neighbour on the plan, and back',()=>{
   }
   const seen=new Set<HoodZone>(['district']);
   for(const id of seen) for(const gate of gatesOf(id)) seen.add(gate.to);
-  expect(seen.size).toBe(30+growthIds.length); // the whole city and its growth areas can be crossed on foot
+  expect(seen.size).toBe(34+growthIds.length); // the whole city and its growth areas can be crossed on foot
 });
 
 test('every lent vehicle fits every parking bay and every gate arrival',()=>{
@@ -147,7 +147,7 @@ test('every birthplace is judged by the same rules',()=>{
   for(const id of hoodIds) {
     expect(openHoods(id,noGrowth),id).toEqual([id]);
     const full={xp:1e6,wealthMinor:1e9,documents:40,employed:true,rank:6,professionXp:1e6,company:true,quests:6,skills:{}};
-    expect(openHoods(id,full),id).toHaveLength(30);
+    expect(openHoods(id,full),id).toHaveLength(34);
     for(const to of hoodIds) {
       expect(hoodDemand(id,to).points).toBe(hoodDemand(to,id).points);
       expect(lockOf(id,to,noGrowth).open).toBe(id===to);
@@ -203,7 +203,7 @@ run('a closed neighbourhood stays closed on foot too, and opens with development
     const first=await hoods();
     expect(first.home).toBe(home);
     expect(first.open).toEqual([home]);
-    expect(first.locks).toHaveLength(30);
+    expect(first.locks).toHaveLength(34);
     const cross=async(sequence:number)=>(await r.server.inject({method:'POST',url:'/api/presence/portal',headers:r.headers,payload:{sequence,zone:home,x:gate.at.x,z:gate.at.z,way:{kind:'gate',to:gate.to}}})).json();
     await place(r.headers,{zone:home,...gate.at});
     expect(await cross(1)).toMatchObject({accepted:false,reason:'LOCKED'});
@@ -226,4 +226,11 @@ run('a closed neighbourhood stays closed on foot too, and opens with development
 run('hoods need a signed-in character',async()=>{
   const server=createServer(false,process.env.LIFE_TEST_DATABASE_URL);
   try {expect((await server.inject({method:'GET',url:'/api/hoods'})).statusCode).toBe(401);} finally {await server.close();}
+});
+
+test('nobody is born in the four niche neighbourhoods of the east column',()=>{
+  const niche=hoodIds.filter(id=>specOf[id].niche);
+  expect(niche.map(id=>specOf[id].theme).sort()).toEqual(['OSB','Plaza','Spor ve sosyal','Villa']);
+  for(const id of niche) {expect(birthIds).not.toContain(id);expect(specOf[id].col).toBe(6);}
+  expect(birthIds).toHaveLength(30);
 });

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
-import {lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
+import {errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
@@ -228,21 +228,46 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       group.add(bird);return {bird,phase:i*2.1,r:9+i*2.6,h:11+(i%3)*1.6};
     });
     const shift=plan?plan.col*3+plan.row*5:0;
+    // NPCs run errands: they walk the streets to a door, go in for a while and come out again, or stop at a bench, the
+    // square or the station. Paths come from the same navigation as the player, at most one new path per frame.
+    const errands=errandsOf(id);
+    let pathBudget=0;
     const npcs=(plan?.walks??patrols).map((path,index)=>{
       const who=residents[((index+shift)%residents.length+residents.length)%residents.length], model=person(who.top,true,who.look,who.extra);
       const label=document.createElement('div');
       label.className='npc-tag';label.textContent='NPC';host.append(label);group.add(model.group);
-      const from=path[0], to=path[1], lead=plan?(index*.37)%1:0;
-      let node=1, position={x:from.x+(to.x-from.x)*lead,z:from.z+(to.z-from.z)*lead};
-      return {model,label,tick(dt:number,time:number) {
-        const next=path[node], remaining=distance(position,next), pace=Math.min(remaining,dt*(1.7+index%10*.17));
-        if(remaining>.02) {
-          position={x:position.x+(next.x-position.x)*pace/remaining,z:position.z+(next.z-position.z)*pace/remaining};
-          model.group.rotation.y=Math.atan2(next.x-position.x,next.z-position.z);
-        } else node=(node+1)%path.length;
+      const from=path[0], to=path[1], lead=plan?(index*.37)%1:(index*.23)%1, seed=index*17+shift*5+3;
+      let position={x:from.x+(to.x-from.x)*lead,z:from.z+(to.z-from.z)*lead}, n=0, route:Point[]=[], errand:Errand|undefined, until=0;
+      let mode:'choose'|'walk'|'inside'|'stay'='choose';
+      const speed=1.5+index%10*.13;
+      const npc={model,label,who,room:undefined as RoomZone|undefined,tick(dt:number,time:number) {
+        if(mode==='choose') {
+          if(pathBudget<=0) return;
+          pathBudget--;
+          errand=pickErrand(errands,seed,n++,position);
+          route=errand?findPath(id,position,errand.at):[];
+          if(route.length) mode='walk';
+        } else if(mode==='walk') {
+          const next=route[0], remaining=distance(position,next), pace=Math.min(remaining,dt*speed);
+          if(remaining>.02) {
+            position={x:position.x+(next.x-position.x)*pace/remaining,z:position.z+(next.z-position.z)*pace/remaining};
+            const turn=Math.atan2(next.x-position.x,next.z-position.z)-model.group.rotation.y;
+            model.group.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*10);
+          } else route.shift();
+          if(!route.length) {
+            const [a,b]=errand?.kind==='door'?npcRules.insideSeconds:npcRules.staySeconds;
+            until=time+a+((seed+n*7)%10)/10*(b-a);
+            mode=errand?.kind==='door'?'inside':'stay';
+            if(errand?.kind==='door') {npc.room=errand.room;model.group.visible=false;}
+          }
+          if(near(model.group)) model.animate(time+index,{speed:1.9});
+        } else if(time>=until) {
+          npc.room=undefined;model.group.visible=true;mode='choose';
+        } else if(mode==='stay'&&near(model.group)&&errand?.kind==='stay') model.animate(time+index,{pose:errand.pose==='none'?'none':errand.pose});
         model.group.position.set(position.x,.06,position.z);
-        if(near(model.group)) model.animate(time+index,{speed:1.9});
       }};
+      model.group.position.set(position.x,.06,position.z);
+      return npc;
     });
     // §18 building plots: redrawn when the server reports another stage.
     const lots=lotsOf(id), plotKey=()=>controls.plots?.hood===id?JSON.stringify(controls.plots.list):'';
@@ -281,7 +306,10 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     scene.add(group);
     return {id,group,shade:drawn.shade,glow,npcs,cars,volumes,
       solids:()=>plotSolids(lots,controls.plots?.hood===id?controls.plots.list:[]),
+      /** NPCs keep running their errands while the player is indoors, so people walk in and out of the room. */
+      people(dt:number,time:number) {pathBudget=1;for(const npc of npcs) npc.tick(dt,time);},
       tick(dt:number,time:number) {
+        pathBudget=1;
         for(const npc of npcs) npc.tick(dt,time);
         replot();
         for(const {model,phase} of workers) if(near(model.group)) model.animate(time+phase,{pose:'work'});
@@ -313,6 +341,43 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const metro=(id:HoodZone)=>['Metropol','Teknopark'].includes(specOf[id].theme);
   let position=start?{x:start.x,z:start.z}:{...spawn}, route:Point[]=[], visited=false;
   const floorOf=(name:Zone)=>isOutdoor(name)?.06:.02;
+  /** People inside the room the player is in: the NPCs of the street whose errand took them through its door. */
+  const visitors=new Map<number,{model:ReturnType<typeof person>;label:HTMLDivElement;route:Point[];until:number;pose:Pose;index:number}>();
+  let visitorRoom:Zone|undefined;
+  function clearVisitors() {for(const v of visitors.values()) {v.model.dispose();v.label.remove();}visitors.clear();visitorRoom=undefined;}
+  function syncVisitors(dt:number,time:number) {
+    const room=roomFor(zone);
+    if(!room||!(zone in portals)) {if(visitors.size) clearVisitors();return;}
+    if(visitorRoom!==zone) {clearVisitors();visitorRoom=zone;}
+    const spots=wanderPoints(zone), door=portals[zone as RoomZone].spawn, inside=new Set<number>();
+    town.npcs.forEach((npc,index)=>{
+      if(npc.room!==zone) return;
+      inside.add(index);
+      if(visitors.has(index)) return;
+      const model=person(npc.who.top,true,npc.who.look,npc.who.extra);
+      model.group.position.set(door.x,0,door.z);room.group.add(model.group);
+      const label=document.createElement('div');label.className='npc-tag';label.textContent='NPC';host.append(label);
+      visitors.set(index,{model,label,route:[],until:time+1,pose:'none',index});
+    });
+    for(const [index,v] of visitors) {
+      // Out of the door again: the street NPC has finished its errand.
+      if(!inside.has(index)) {v.model.dispose();v.label.remove();visitors.delete(index);continue;}
+      const at=v.model.group.position;
+      if(!v.route.length&&time>=v.until) {
+        const here={x:at.x,z:at.z}, options=spots.filter(p=>distance(p,here)>1.2&&lineClear(zone,here,p));
+        if(options.length) v.route=[options[Math.floor((time*7+index*13))%options.length]];
+        else v.until=time+2;
+      }
+      if(v.route.length) {
+        const next=v.route[0], remaining=distance({x:at.x,z:at.z},next), pace=Math.min(remaining,dt*1.3);
+        if(remaining>.03) {
+          at.x+=(next.x-at.x)*pace/remaining;at.z+=(next.z-at.z)*pace/remaining;
+          v.model.group.rotation.y=Math.atan2(next.x-at.x,next.z-at.z);
+          v.model.animate(time+index,{speed:1.6});
+        } else {v.route=[];v.until=time+3+(index%4);v.pose=index%3===0?'talk':'none';}
+      } else v.model.animate(time+index,{pose:v.pose});
+    }
+  }
   function showZone() {
     const current=roomFor(zone), out=isOutdoor(zone);
     for(const room of rooms.values()) room.group.visible=room===current;
@@ -449,7 +514,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     focus.copy(followed(zone,position));
     controls.onPortal?.(way,before,{zone,position:{...position}});
   }
-  /** Free metres in front of the vehicle before the next person or car of the street traffic. */
+  /** Free metres in front of the vehicle before the next person. */
   function clearAhead(d:Drive,length:number) {
     const fx=Math.cos(d.h),fz=-Math.sin(d.h);
     let clear=99;
@@ -457,9 +522,9 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const along=(p.x-d.x)*fx+(p.z-d.z)*fz,side=Math.abs((p.x-d.x)*fz-(p.z-d.z)*fx);
       if(along>0&&side<wide) clear=Math.min(clear,Math.max(0,along-length/2-half));
     };
-    for(const npc of town.npcs) look(npc.model.group.position,.35,1.15);
+    for(const npc of town.npcs) if(npc.model.group.visible) look(npc.model.group.position,.35,1.15);
     for(const [id,view] of views) if(view.zone===zone&&!controls.remotes?.get(id)?.vehicle) look(view,.35,1.15);
-    for(const car of town.cars.places()) look(car,car.half,1.5);
+    // Street traffic does not stop the player's vehicle: it drives through other cars.
     return clear;
   }
   function moveTo(next:Zone,at:Point,from:HoodZone=origin) {
@@ -646,6 +711,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     bike.group.visible=riding;
     bike.roll(traveled);
     avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide,carrying,pose:seated?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
+    if(!town.group.visible) {town.people(dt,elapsed);syncVisitors(dt,elapsed);}
+    else if(visitors.size) clearVisitors();
     if(town.group.visible) {
       town.tick(dt,elapsed);
       // Buildings rising on a plot stop the character once their frame stands.
@@ -653,7 +720,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         const solids=town.solids(), key=JSON.stringify(solids);
         if(key!==blocked) {blocked=key;physics.dispose();physics=createPhysics(zone,position,solids);}
       }
-      town.cars.tick(dt,[position,...[...fleet.values()].filter(item=>item.zone===zone),...town.npcs.map(npc=>npc.model.group.position),...[...views.values()].filter(view=>view.zone===zone)]);
+      town.cars.tick(dt,[position,...[...fleet.values()].filter(item=>item.zone===zone),...town.npcs.filter(npc=>npc.model.group.visible).map(npc=>npc.model.group.position),...[...views.values()].filter(view=>view.zone===zone)]);
     }
     syncFleet(dt);
     splash(doing);
@@ -700,8 +767,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     }
     camera.getWorldDirection(viewDirection).negate();
     for(const {label,model} of town.npcs) {
-      label.hidden=far>.06||!town.group.visible||!visible(model.group);
+      label.hidden=far>.06||!town.group.visible||!model.group.visible||!visible(model.group);
       if(!label.hidden) placeLabel(label,model.group,1.8);
+    }
+    for(const v of visitors.values()) {
+      v.label.hidden=isOutdoor(zone);
+      if(!v.label.hidden) placeLabel(v.label,v.model.group,1.8);
     }
     for(const view of views.values()) {
       view.label.hidden=far>.06||view.zone!==zone||(isOutdoor(zone)&&!visible(view.model.group));

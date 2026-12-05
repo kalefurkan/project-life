@@ -1,5 +1,5 @@
 import {randomInt} from 'node:crypto';
-import {arrivalOf,hoodIds,isOutdoor} from '@life/world-system';
+import {arrivalOf,birthIds,hoodIds,isOutdoor} from '@life/world-system';
 import {lockState} from './life.ts';
 import type {FastifyInstance,FastifyReply,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
@@ -53,7 +53,7 @@ function readToken(request:FastifyRequest) {
 /** Where a new character begins. Tests fix it with LIFE_START_HOOD. */
 function startHood():HoodZone {
   const fixed=process.env.LIFE_START_HOOD;
-  return fixed&&isOutdoor(fixed)?fixed:hoodIds[randomInt(hoodIds.length)];
+  return fixed&&isOutdoor(fixed)?fixed:birthIds[randomInt(birthIds.length)];
 }
 
 export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean) {

@@ -3,7 +3,7 @@ import {activitySpots,buildings,garages,constructionPoints,courierDestinations,f
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
 import {building,parasol} from './buildings';
-import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,jobBoard,lamp,roadSign,trafficLight,tree} from './props';
+import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,jobBoard,lamp,roadSign,tree} from './props';
 
 const curb=0xd6c7ad, walk=0xd9c4a0, grass=0x8fb35a;
 export const lamps:[number,number,number][]=[
@@ -95,7 +95,7 @@ export function district() {
   lamps.forEach(([x,z,ry],i)=>{if(i%3===1) cat(k,x+Math.sin(ry+1)*.55,z+Math.cos(ry+1)*.55,ry+i,i);});
   // The metro stop of Çınar; bus stops stand on the avenues.
   busStop(k,4,19.4,Math.PI,'M · Çınar');busStop(k,-9,-18.4,0,'Okul Durağı');busStop(k,33,20.4,Math.PI,'Kamu Yönetimi');busStop(k,-34,-24.6,Math.PI,'Hastane');
-  for(const [x,z,ry] of [[-23.4,.6,0],[24.4,.6,0],[-23.4,-18.6,0],[24.4,-18.6,0],[-23.4,20,Math.PI],[24.4,20,Math.PI]] as const) trafficLight(k,x,z,ry);
+  // Traffic lights are drawn and run by the traffic module.
   roadSign(k,10.4,5.2,Math.PI/2,'stop');roadSign(k,-9.4,5.3,0,'walk');roadSign(k,13.8,5.3,0,'walk');roadSign(k,30.4,-12,Math.PI/2,'park');roadSign(k,5.8,18.4,0,'walk');
   for(const [x,z] of [[-21.6,5.4],[21.4,5.4],[-29.2,-16],[29.9,8]]) hydrant(k,x,z);
   // Car parks with bays.

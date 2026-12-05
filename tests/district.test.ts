@@ -59,7 +59,8 @@ describe('driving',()=>{
     expect(wall.x).toBeGreaterThan(-12.8+car.length/2-.05);expect(wall.v).toBe(0);
     const behind=drive(start,1,0,240,[{x:0,z:3,h:0,length:4.6,width:1.9}]);
     expect(behind.x).toBeLessThan(-2.3-car.length/2+.01);
-    expect(drive({x:0,z:3,h:0,v:0},1,0,900).x).toBeLessThanOrEqual(50-car.length/2);
+    // z=3 now leads through a border crossing; the road at z=22.8 ends at the edge.
+    expect(drive({x:0,z:22.8,h:0,v:0},1,0,900).x).toBeLessThanOrEqual(50-car.length/2);
   });
   it('lets the driver out beside the vehicle, on the free side',()=>{
     const body={x:0,z:3,h:0,length:car.length,width:car.width};

@@ -56,8 +56,21 @@ export function vehicle(k:Kit,color:number,kind:string) {
   else if(kind==='garbage') {k.block(dark,0,.36,0,4.6,.22,1.6).block(0x3f7f4a,-.8,.5,0,3,1.8,1.9,{bevel:.2}).block(white,1.5,.5,0,1.4,1.5,1.8,{bevel:.14}).box(glass,2.1,1.4,0,.2,.6,1.5,{pat:'glass'}).block(dark,-2.35,.5,0,.2,1.3,1.6);wheels([-1.4,1.5],.84,.4);}
   else if(kind==='tanker') {k.block(dark,0,.36,0,4.8,.2,1.6).cyl(0xd9dee1,-.7,1.35-1.7,0,.82,3.4,{rz:Math.PI/2,seg:20,pat:'metal'}).block(0xd98b34,1.7,.5,0,1.3,1.5,1.8,{bevel:.14}).box(glass,2.3,1.4,0,.14,.6,1.5,{pat:'glass'});wheels([-1.6,-.8,1.6],.82,.4);}
   else if(kind==='jeep') {k.block(color,0,.45,0,3.2,.6,1.6,{bevel:.08}).block(dark,-.3,1.05,0,1.4,.1,1.3).box(glass,.5,1.3,0,.08,.5,1.4,{pat:'glass',rz:.2}).block(color,-.6,1.75,0,1.7,.08,1.5).block(dark,-1.65,.6,0,.2,.7,.7);for(const x of [.1,-1.35]) for(const z of [-.7,.7]) k.block(dark,x,1.05,z,.07,.7,.07);lights(1.62,.75,.5);wheels([-1,1.05],.76,.42);}
+  else if(kind==='motorbike'||kind==='scooter') {
+    // Two wheels, a seat and a rider in a helmet; the courier scooter carries a box.
+    for(const x of [-.7,.7]) k.cyl(dark,x,.32,0,.32,.14,{rx:Math.PI/2,seg:14}).cyl(steel,x,.32,0,.14,.16,{rx:Math.PI/2,seg:8});
+    k.block(color,0,.4,0,1.2,.36,.34,{bevel:.1}).block(dark,-.2,.78,0,.7,.1,.3).block(steel,.62,.5,0,.06,.7,.06).block(dark,.62,1.18,0,.06,.06,.7);
+    k.block(0x3a4a5a,-.15,.84,0,.34,.62,.42).ball(color===0xffffff?0x2f78b0:white,-.1,1.62,0,.34,.36,.34).box(0xfff3cf,.72,.82,0,.06,.12,.16,{pat:'lamp'});
+    if(kind==='scooter') k.block(0xe0a23a,-.62,.7,0,.5,.5,.5,{pat:'sheet'});
+  }
+  else if(kind==='hatch') {k.block(color,0,.26,0,2.7,.5,1.46,{bevel:.16}).box(color,-.2,.86,0,1.7,.36,1.34,{bevel:.16}).box(glass,-.15,.9,0,1.6,.34,1.38,{pat:'glass',bevel:.14});lights(1.36,.58,.5);wheels([-.85,.85],.66,.31);}
+  else if(kind==='cabrio') {k.block(color,0,.24,0,3.3,.5,1.54,{bevel:.18}).box(glass,.5,.92,0,.06,.34,1.3,{pat:'glass',rz:.35}).block(0x6b4a35,-.35,.74,0,1.3,.2,1.2).block(0x6b4a35,-.6,.74,0,.14,.5,1.2);lights(1.62,.56,.52);wheels([-1.05,1.05],.7,.33);}
+  else if(kind==='limo') {k.block(color,0,.28,0,5.2,.52,1.6,{bevel:.14}).box(color,-.3,.9,0,3.8,.34,1.46,{bevel:.12}).box(glass,-.3,.98,0,3.7,.3,1.5,{pat:'glass',bevel:.1});lights(2.56,.6,.55);wheels([-1.9,1.8],.72,.34);}
+  else if(kind==='mixer') {k.block(dark,0,.36,0,4.8,.22,1.7).block(0xe0a23a,1.7,.5,0,1.3,1.5,1.8,{bevel:.14}).box(glass,2.3,1.45,0,.14,.6,1.5,{pat:'glass'});k.cyl(0xe9e4da,-.7,1.6,0,.82,2.8,{rz:Math.PI/2+.22,seg:16,top:.6,pat:'metal'});for(let i=0;i<3;i++) k.box(0xe0a23a,-1.6+i*.9,1.65,0,.12,1.7,1.7,{rz:.22});wheels([-1.6,-.8,1.6],.82,.4);}
+  else if(kind==='camper') {k.block(dark,0,.32,0,4.6,.2,1.7).block(white,-.3,.44,0,4,1.9,1.9,{bevel:.16}).block(color,1.75,.44,0,1,1.1,1.8,{bevel:.14}).box(glass,2.1,1.25,0,.3,.5,1.6,{pat:'glass',rz:.4}).box(color,-.3,1.1,0,4.02,.2,1.92).box(glass,-1,1.6,.96,.9,.5,.02,{pat:'glass'}).block(white,.9,2.34,0,.9,.3,1.6,{bevel:.1});lights(2.24,.7,.6);wheels([-1.3,1.4],.84,.38);}
+  else if(kind==='tractor') {tractor(k,color);}
   else car(k,color,kind);
 }
-export const isNewVehicle=(kind:string)=>['suv','sports','pickup','electric','minibus','fire','garbage','tanker','jeep'].includes(kind);
+export const isNewVehicle=(kind:string)=>['suv','sports','pickup','electric','minibus','fire','garbage','tanker','jeep','motorbike','scooter','hatch','cabrio','limo','mixer','camper','tractor'].includes(kind);
 /** A machine as its own object, for things that move. */
 export function machine(draw:(k:Kit)=>void) {const k=new Kit(99);draw(k);const holder=new T.Group();holder.add(k.build());return holder;}
