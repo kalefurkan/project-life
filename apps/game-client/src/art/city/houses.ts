@@ -15,7 +15,12 @@ export function house(k:Kit,item:Item) {
   const {w,d,h}=item, front=d/2;
   k.at(item.x,0,item.z,[0,Math.PI/2,Math.PI,-Math.PI/2][item.face],()=>{
     const s:Style={wall:pick(paint.home),pat:'plain',trim:pick([0xffffff,0xf3e6d2,0xfaf4e8]),frame:pick([0x5a3a28,0x2f5a4a,0x3d5a6e,0x6b3a2a]),roof:pick(paint.roof),sign:pick(paint.sign),shutter:pick([0x4f7a5a,0x3f7f8f,0x8f4a35,0x6b8f5a,0x2f6a8a])};
-    const body=(height:number,extra:Partial<Style>={})=>{Object.assign(s,extra);k.block(s.wall,0,0,0,w,height,d,{pat:s.pat,bevel:.04}).block(s.plinth??0x8b8a85,0,0,0,w+.12,.45,d+.12,{pat:'stone'});if(s.pat!=='planks') ledges(k,s.trim,w,d,height);};
+    const look=dice(item.seed*7+3);
+    /** Plain plaster houses get a per-plot façade (plaster, brick or stone) and tone, like the big buildings; own rolls so the rest of the house stays the same. */
+    const vary=(extra:Partial<Style>)=>{if(s.pat!=='plain'||extra.wall!==undefined) return;const r=look(),r2=look();
+      if(r<.3) {s.pat='brick';s.wall=[0xb0644a,0xa45a44,0xc07a5a,0x9b5a46][Math.floor(r2*4)];} else if(r<.5) {s.pat='stone';s.wall=[0xdcd2c0,0xcfc3ad,0xe2d6bd][Math.floor(r2*3)];}
+      else if(r2<.5) s.wall=[0xe8d7bd,0xdcc3a1,0xefe3cf,0xd9b49a,0xc9b8a2,0xe6cfa8][Math.floor(r2*12)%6];};
+    const body=(height:number,extra:Partial<Style>={})=>{Object.assign(s,extra);vary(extra);k.block(s.wall,0,0,0,w,height,d,{pat:s.pat,bevel:.04}).block(s.plinth??0x8b8a85,0,0,0,w+.12,.45,d+.12,{pat:'stone'});if(s.pat!=='planks') ledges(k,s.trim,w,d,height);};
     const title=(y:number,width:number,z=front+.2,height=.56)=>{if(!item.name) return;k.box(0x23282c,0,y,z-.05,width+.14,height+.12,.1);k.sign(item.name,0,y,z+.012,width,height,s.sign);};
     /** A wall of glass: one sheet, floor lines and mullions, so a high-rise stays cheap. */
     const curtain=(x:number,z:number,cw:number,cd:number,y0:number,y1:number,tone:number,line:number)=>{
