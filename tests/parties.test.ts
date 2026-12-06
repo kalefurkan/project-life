@@ -85,10 +85,13 @@ test.skipIf(!url)('eligible founders activate one party, operate its treasury, a
     await db.query('UPDATE party_ballots SET ends_day=game_days_now()-1 WHERE party_id=$1',[id]);
     expect((await second.read()).own?.role).toBe('chair');
     expect((await chair.read()).own?.role).toBe('board');
+    const {rows:[result]}=await db.query("SELECT count(*)::int AS n FROM party_vote_receipts WHERE ballot_id IN (SELECT id FROM party_ballots WHERE party_id=$1)",[id]);
+    expect(result.n).toBe(2);
+    await db.query('UPDATE parties SET next_ballot_day=game_days_now()-1 WHERE id=$1',[id]);
+    expect((await second.read()).own?.ballot?.eligible).toBe(true);
     const {rows:log}=await db.query("SELECT action FROM party_audit WHERE party_id=$1 AND action IN ('found','vote','elected_chair') ORDER BY id",[id]);
     expect(log.map(item=>item.action)).toEqual(['found','vote','vote','elected_chair']);
   } finally {
-    await db.query('DELETE FROM party_votes WHERE ballot_id IN (SELECT b.id FROM party_ballots b JOIN parties p ON p.id=b.party_id WHERE p.name=$1)',[name]);
     await db.query('DELETE FROM parties WHERE name=$1',[name]);
     await server.close();
   }

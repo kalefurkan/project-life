@@ -82,7 +82,17 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §22: belediye başkanlığı kampanya dönemi, program ve vaat görünümü, aday etkinlik duyuruları
 - [x] §22: belediye başkanlığı için kayıtlı mahalleye göre gizli pusula ve hesap başına tek oy
 - [x] §22: belediye başkanlığı sonuç ilanı, dönem ve otomatik makam devri
-- [ ] §22–25: seçimle göreve gelme, görev süresi; vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
+- [x] §22: dört belediye meclisi için seçim takvimi
+- [x] §22: parti aday gösterme ve belediye meclisi aday başvurusu
+- [x] §22: belediye meclisi gizli pusulası ve beş sandalyenin doğrudan oya göre dağılımı
+- [x] §22: Çınar İli milletvekilliği seçim takvimi ve yedi parlamenter sandalye görünümü
+- [x] §22: parti adayını milletvekilliği başvurusuna ve onaylı aday listesine bağla
+- [x] §22: milletvekilliği kampanya dönemi, parti programı ve aday duyuruları
+- [x] §22: milletvekilliği ve devlet başkanlığı pusulası, sonuç ve görev devri
+- [x] §22: belediye meclisi kampanyası ve seçilen üyelerin görev kaydı
+- [x] §22: düzenli parti başkanlığı seçimi, gizli oy ve kapalı sandık sonuçları
+- [x] §22: ilan öncesi hesap koşulu, oy isteği sınırı, sayım mutabakatı ve premium giriş doğrulaması
+- [ ] §23–25: vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
 - [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
 - [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri
 - [x] Kent yenilemesi 3: NPC görev döngüsü (kapıdan girip çıkma, bank/meydan/durakta bekleme), iç mekânda aynı NPC

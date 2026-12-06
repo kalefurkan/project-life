@@ -1,4 +1,4 @@
-export const partyRules={minAge:18,founders:3,foundingDays:3,politicsLevel:2,feeMinor:100_000,electionDays:1,campaignFeeMinor:15_000,maxBudgetMinor:2_000_000_000} as const;
+export const partyRules={minAge:18,founders:3,foundingDays:3,politicsLevel:2,feeMinor:100_000,electionDays:1,termDays:12,campaignFeeMinor:15_000,maxBudgetMinor:2_000_000_000} as const;
 // Approved fictional names for both the founder form and server validation.
 export const partyNames=[
   'Ardıçova Çınar Birliği',

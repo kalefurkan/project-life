@@ -16,6 +16,7 @@ export const districts=[
   {id:'merkez',name:'Merkez İlçesi',municipality:'Çınar Merkez Belediyesi',rows:[2,3]},
   {id:'kiyi',name:'Kıyı İlçesi',municipality:'Kıyı Belediyesi',rows:[4]},
 ] as const;
+export const municipalCouncilRules={seats:5} as const;
 export type DistrictId=typeof districts[number]['id'];
 export const districtOfRow=(row:number)=>districts.find(d=>(d.rows as readonly number[]).includes(row))!;
 

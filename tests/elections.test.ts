@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
-import {municipalOutcome} from '../apps/game-server/src/municipal-results';
-import {municipalElectionCalendar} from '../apps/game-server/src/elections';
+import {municipalCouncilOutcome,municipalOutcome} from '../apps/game-server/src/municipal-results';
+import {municipalCouncilElectionCalendar,municipalElectionCalendar,parliamentElectionCalendar} from '../apps/game-server/src/elections';
 
 const day=86_400_000;
 const first=Date.UTC(2026,0,31);
@@ -32,4 +32,28 @@ test('requires a unique winner with at least one vote',()=>{
   expect(municipalOutcome([0,0])).toEqual({status:'no_votes',winnerIndex:-1});
   expect(municipalOutcome([2,2,1])).toEqual({status:'tie',winnerIndex:-1});
   expect(municipalOutcome([1,3,2])).toEqual({status:'elected',winnerIndex:1});
+});
+
+
+test('each district holds a distinct council contest on the configured municipal calendar',()=>{
+  const council=municipalCouncilElectionCalendar(first,21,first+2*day);
+  expect(council.councils.map(item=>item.districtId)).toEqual(['yayla','tepeli','merkez','kiyi']);
+  expect(council.votingStartsAt).toBe(calendar(first+2*day,21).votingStartsAt);
+  expect(council).toMatchObject({cycleDays:21,round:2,phase:'scheduled'});
+});
+
+
+test('council fills at most five seats and leaves cutoff ties and zero votes vacant',()=>{
+  expect(municipalCouncilOutcome([7,6,5,4,3,2,0],5).map(row=>row.winner)).toEqual([true,true,true,true,true,false,false]);
+  expect(municipalCouncilOutcome([9,8,7,6,4,4,0],5).map(row=>[row.winner,row.cutoffTie]))
+    .toEqual([[true,false],[true,false],[true,false],[true,false],[false,true],[false,true],[false,false]]);
+  expect(municipalCouncilOutcome([1,0,0],5).map(row=>row.winner)).toEqual([true,false,false]);
+});
+
+
+test('parliament has a separate 60-day cadence and the seven existing deputy seats',()=>{
+  const parliament=parliamentElectionCalendar(first,60,first+2*day);
+  expect(parliament).toMatchObject({province:'Çınar İli',cycleDays:60,round:2});
+  expect(Date.parse(parliament.votingStartsAt)).toBe(first+60*day);
+  expect(parliament.seats.map(seat=>seat.officeId)).toEqual(Array.from({length:7},(_,index)=>`deputy_${index+1}`));
 });

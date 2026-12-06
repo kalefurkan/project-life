@@ -1,6 +1,6 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {offices,partyRules,partyNames,partyColors,partyLogos,partyPolicies,partyEvents,skillLevelXp} from '@life/game-config';
+import {districts,offices,partyRules,partyNames,partyColors,partyLogos,partyPolicies,partyEvents,skillLevelXp} from '@life/game-config';
 import type {PartyCommand,PartyEvent,PartyMember,PartyState,PartySummary} from '@life/shared';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
@@ -20,6 +20,27 @@ async function eligibility(db:Db,id:string) {
   [id,partyRules.minAge,skillLevelXp(partyRules.politicsLevel)]);
   return row;
 }
+async function openPartyBallot(db:Db,partyId:string) {
+  const {rows:[ballot]}=await db.query<{id:string}>(
+    'INSERT INTO party_ballots(party_id,ends_day) VALUES($1,game_days_now()+$2) RETURNING id',[partyId,partyRules.electionDays]);
+  await db.query('INSERT INTO party_electors(ballot_id,character_id) SELECT $1,character_id FROM party_members WHERE party_id=$2',[ballot.id,partyId]);
+  await db.query('UPDATE parties SET next_ballot_day=game_days_now()+$2 WHERE id=$1',[partyId,partyRules.termDays]);
+}
+
+async function advancePartyElections(client:Db) {
+  await client.query("SELECT pg_advisory_xact_lock(hashtext('life:parties'))");
+  await settle(client);
+  const {rows}=await client.query<{id:string}>(`
+    SELECT p.id FROM parties p WHERE p.status='active' AND p.next_ballot_day<=game_days_now()
+      AND NOT EXISTS(SELECT 1 FROM party_ballots b WHERE b.party_id=p.id AND NOT b.settled)
+    ORDER BY p.id`);
+  for(const row of rows) await openPartyBallot(client,row.id);
+}
+
+export async function settlePartyElections(db:Pool) {
+  await transaction(db,advancePartyElections);
+}
+
 async function membership(db:Db,id:string) {
   return (await db.query<Own>('SELECT p.id,p.status,m.role FROM party_members m JOIN parties p ON p.id=m.party_id WHERE m.character_id=$1',[id])).rows[0];
 }
@@ -41,10 +62,11 @@ async function pay(db:Db,id:string,to:string,amount:number,reason:'party_fee'|'p
 async function settle(db:Db) {
   const {rows}=await db.query<{id:string;party_id:string}>('SELECT id,party_id FROM party_ballots WHERE NOT settled AND ends_day<=game_days_now()');
   for(const ballot of rows) {
-    const {rows:[winner]}=await db.query<{id:string}>(`SELECT v.candidate_id AS id FROM party_votes v
+    const {rows:[winner]}=await db.query<{id:string}>(`SELECT v.candidate_id AS id FROM party_vote_totals v
       JOIN party_members m ON m.character_id=v.candidate_id AND m.party_id=$2
-      WHERE v.ballot_id=$1 GROUP BY v.candidate_id,m.role
-      ORDER BY count(*) DESC,(m.role='chair') DESC,v.candidate_id LIMIT 1`,[ballot.id,ballot.party_id]);
+      WHERE v.ballot_id=$1 AND (m.role='chair' OR v.votes>(SELECT coalesce(max(other.votes),0)
+        FROM party_vote_totals other WHERE other.ballot_id=v.ballot_id AND other.candidate_id<>v.candidate_id))
+      ORDER BY v.votes DESC LIMIT 1`,[ballot.id,ballot.party_id]);
     if(winner) {
       const {rowCount}=await db.query("UPDATE party_members SET role='board' WHERE party_id=$1 AND role='chair' AND character_id<>$2",[ballot.party_id,winner.id]);
       if(rowCount) {
@@ -52,7 +74,7 @@ async function settle(db:Db) {
         await audit(db,ballot.party_id,winner.id,'elected_chair');
       }
     }
-    await db.query('UPDATE party_ballots SET settled=true WHERE id=$1',[ballot.id]);
+    await db.query('UPDATE party_ballots SET settled=true,winner_id=$2 WHERE id=$1',[ballot.id,winner?.id??null]);
   }
 }
 
@@ -126,7 +148,7 @@ async function act(db:Db,who:string,body:PartyCommand) {
       if(roster.length<partyRules.founders||roster.some(m=>!m.ready||!m.confirmed)) refused('PARTY_FOUNDING_WAIT');
       await pay(db,who,'treasury',partyRules.feeMinor,'party_fee');
       await db.query('INSERT INTO ledger_accounts(id) VALUES($1)',[account(id)]);
-      await db.query("UPDATE parties SET status='active',founded_at=clock_timestamp() WHERE id=$1",[id]);
+      await db.query("UPDATE parties SET status='active',founded_at=clock_timestamp(),next_ballot_day=game_days_now()+$2 WHERE id=$1",[id,partyRules.termDays]);
       return;
     }
     case 'board': {
@@ -146,6 +168,14 @@ async function act(db:Db,who:string,body:PartyCommand) {
       if((await membership(db,body.characterId))?.id!==id) refused('PARTY_MEMBER_MISSING');
       await db.query(`INSERT INTO party_nominees(party_id,office_id,character_id) VALUES($1,$2,$3)
         ON CONFLICT(party_id,office_id) DO UPDATE SET character_id=excluded.character_id`,[id,body.officeId,body.characterId]);
+      return;
+    }
+    case 'nominate_council': {
+      active();mandate();
+      if((await membership(db,body.characterId))?.id!==id) refused('PARTY_MEMBER_MISSING');
+      await db.query(`
+        INSERT INTO municipal_council_nominations(character_id,district_id) VALUES($1,$2)
+        ON CONFLICT(character_id) DO UPDATE SET district_id=excluded.district_id`,[body.characterId,body.districtId]);
       return;
     }
     case 'event': {
@@ -169,17 +199,18 @@ async function act(db:Db,who:string,body:PartyCommand) {
     }
     case 'open_ballot': {
       active();mandate();await noBallot();
-      const {rows:[ballot]}=await db.query<{id:string}>('INSERT INTO party_ballots(party_id,ends_day) VALUES($1,game_days_now()+$2) RETURNING id',[id,partyRules.electionDays]);
-      await db.query('INSERT INTO party_electors(ballot_id,character_id) SELECT $1,character_id FROM party_members WHERE party_id=$2',[ballot.id,id]);
+      await openPartyBallot(db,id);
       return;
     }
     case 'vote': {
       active();
-      const {rowCount}=await db.query(`INSERT INTO party_votes(ballot_id,voter_id,candidate_id) SELECT b.id,$2,$3
+      const {rows:[receipt]}=await db.query<{ballot_id:string}>(`INSERT INTO party_vote_receipts(ballot_id,voter_id) SELECT b.id,$2
         FROM party_ballots b JOIN party_electors voter ON voter.ballot_id=b.id AND voter.character_id=$2
         JOIN party_electors candidate ON candidate.ballot_id=b.id AND candidate.character_id=$3
-        WHERE b.party_id=$1 AND NOT b.settled AND b.ends_day>game_days_now() ON CONFLICT DO NOTHING`,[id,who,body.characterId]);
-      if(!rowCount) refused('PARTY_VOTE_CLOSED');
+        WHERE b.party_id=$1 AND NOT b.settled AND b.ends_day>game_days_now() ON CONFLICT DO NOTHING RETURNING ballot_id`,[id,who,body.characterId]);
+      if(!receipt) return refused('PARTY_VOTE_CLOSED');
+      await db.query(`INSERT INTO party_vote_totals(ballot_id,candidate_id,votes) VALUES($1,$2,1)
+        ON CONFLICT(ballot_id,candidate_id) DO UPDATE SET votes=party_vote_totals.votes+1`,[receipt.ballot_id,body.characterId]);
       return;
     }
   }
@@ -224,11 +255,22 @@ async function state(db:Db,who:string):Promise<PartyState> {
   const {rows:[ballot]}=await db.query<{id:string;end:number;eligible:boolean;voted:boolean}>(`
     SELECT b.id,b.ends_day AS "end",
       EXISTS(SELECT 1 FROM party_electors WHERE ballot_id=b.id AND character_id=$2) AS eligible,
-      EXISTS(SELECT 1 FROM party_votes WHERE ballot_id=b.id AND voter_id=$2) AS voted
+      EXISTS(SELECT 1 FROM party_vote_receipts WHERE ballot_id=b.id AND voter_id=$2) AS voted
     FROM party_ballots b WHERE b.party_id=$1 AND NOT b.settled`,[own.id,who]);
   const candidates=ballot?(await db.query<{id:string;name:string}>(`
     SELECT c.id,c.name FROM party_electors e JOIN characters c ON c.id=e.character_id WHERE e.ballot_id=$1 ORDER BY c.name,c.id`,[ballot.id])).rows:[];
-  result.own={id:own.id,role:own.role,members:await members(db,own.id),requests,nominees,budget:await budget(db,own.id),
+  const {rows:councilNominees}=await db.query<{characterId:string;districtId:string;name:string}>(`
+    SELECT c.id AS "characterId",n.district_id AS "districtId",c.name
+    FROM municipal_council_nominations n JOIN party_members m ON m.character_id=n.character_id
+    JOIN characters c ON c.id=m.character_id WHERE m.party_id=$1 ORDER BY n.district_id,c.name`,[own.id]);
+  const {rows:[latest]}=await db.query<{id:string;winner:string|null}>(`
+    SELECT b.id,c.name AS winner FROM party_ballots b LEFT JOIN characters c ON c.id=b.winner_id
+    WHERE b.party_id=$1 AND b.settled ORDER BY b.ends_day DESC LIMIT 1`,[own.id]);
+  const latestBallot=latest?{winner:latest.winner,totals:(await db.query<{name:string;votes:number}>(`
+    SELECT c.name,t.votes FROM party_vote_totals t JOIN characters c ON c.id=t.candidate_id
+    WHERE t.ballot_id=$1 ORDER BY t.votes DESC,c.name`,[latest.id])).rows}:null;
+  const {rows:[schedule]}=await db.query<{next:number|null}>('SELECT next_ballot_day AS next FROM parties WHERE id=$1',[own.id]);
+  result.own={nextBallotDay:schedule.next,id:own.id,role:own.role,members:await members(db,own.id),requests,nominees,councilNominees,latestBallot,budget:await budget(db,own.id),
     ledger:entries.map(entry=>({reason:entry.reason,amount:Number(entry.amount),date:entry.date.toISOString()})),
     events:await events(db,own.id,false),ballot:ballot?{end:ballot.end,eligible:ballot.eligible,voted:ballot.voted,candidates}:null};
   return result;
@@ -246,6 +288,7 @@ const schema={oneOf:[
   command('board',{characterId:uuid,appoint:flag}),command('leave'),command('confirm'),command('found'),
   command('open_ballot'),command('program',{topics:policies,promises:policies}),
   command('nominate',{characterId:uuid,officeId:{enum:nominationOffices}}),
+  command('nominate_council',{characterId:uuid,districtId:{enum:districts.map(district=>district.id)}}),
   command('event',{event:{enum:Object.keys(partyEvents)},topic:{enum:Object.keys(partyPolicies)}}),
   command('donate',{amountMinor:{type:'integer',minimum:1,maximum:partyRules.maxBudgetMinor}}),command('vote',{characterId:uuid})
 ]};
@@ -258,8 +301,7 @@ export function registerParties(api:FastifyInstance,db:Pool,identity:(request:Fa
 
   async function update(id:string,body?:PartyCommand) {
     return transaction(db,async client=>{
-      await client.query("SELECT pg_advisory_xact_lock(hashtext('life:parties'))");
-      await settle(client);
+      await advancePartyElections(client);
       if(body) {
         const previous=body.kind==='leave'?await membership(client,id):undefined;
         await act(client,id,body);

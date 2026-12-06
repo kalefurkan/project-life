@@ -607,3 +607,23 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - §22 belediye pusulası açık oylama sırasında 18 yaşını doldurmuş oyuncuya kayıtlı mahallesinin belediye adaylarını gösterir. Hesap başına tek oy alınır. Katılım kaydı aday seçimini içermez ve oylar aday başına toplam olarak saklanır. Sonuç ilanı, devir ve çoklu hesap veya bot denetimi açık. TypeScript, iki Vitest ve dört masaüstü/mobil Playwright testi geçti.
 
 - §22 belediye seçimleri sandık kapanınca sunucuda sonuçlandırılıyor. Aday ve toplam oy sayısı ilan ediliyor, tek kazanan bir sonraki seçim dönemine kadar makamı devralıyor. Sıfır oyda veya birincilik eşitliğinde NPC vekil görev alıyor. Seçim döneminde yönetici belediye başkanlığına atama yapamıyor.
+
+- §22 belediye meclisi başlangıcı: Devlet → Seçimler altında ayrı meclis görünümü dört belediyeyi listeliyor. İlan ve planlanan oylama günleri belediye başkanlığıyla aynı 30 gerçek günlük sunucu döngüsünü izliyor. Meclis adaylığı ve sandalye dağılımı sonraki geliştirmede.
+
+- §22 meclis adaylığı: aktif parti başkanı üyeyi aday gösterir. Aday ilan döneminde, kayıtlı mahallesinin belediyesi için kendi başvurusunu onaylar. Her mecliste beş sandalye ve adaylara doğrudan oy kararı alındı. En yüksek oyu alan beş aday için sandık ve sonuç işlemleri sonraki dilimde.
+
+- §22 meclis sandığı: oyuncu kayıtlı mahallesinin belediyesinde gizli ve doğrudan aday oyu kullanır. Meclis ve başkanlık katılım kayıtları ayrıdır. En yüksek pozitif oyları alan adaylara beşe kadar sandalye verilir. Son sandalye sınırını aşan eşitlikte, eşit gruba ayrılabilecek sandalyeler boş bırakılır. Seçilen üyeler ve dönem sonu Seçimler ekranında ilan edilir.
+
+- §22 milletvekilliği: Çınar İli için mevcut yedi milletvekili makamını listeleyen ayrı seçim takvimi eklendi. İlk planlanan oylama, migration tarihinden 60 gerçek gün sonra. Parlamento döngüsü belediye takviminden bağımsız. Adaylık ve oylama sonraki geliştirmede.
+
+- §22 milletvekili adaylığı: aktif partinin gösterdiği 18 yaşını doldurmuş aday kendi başvurusunu ilgili sandalye için onaylıyor. Başvurular ilanla açılıyor ve oylamadan üç gerçek gün önce kapanıyor. Karakter başına dönem içinde tek başvuru ve parti başına sandalye başına tek aday kabul ediliyor.
+
+- §22 milletvekilliği kampanyası başvurular kapanınca başlıyor, oylamaya kadar üç gerçek gün sürüyor. Onaylı adayın kurgusal parti programı ve vaatleri görünür. Aktif parti üyesi aday, programdaki her konu için dönem başına bir ücretsiz etkinlik duyurusu yayımlayabiliyor.
+
+
+## §22 — Seçim sistemi kabulü
+
+- Belediye başkanı ve meclisi 30, milletvekilliği 60, devlet başkanlığı 90 gerçek günlük ayarlanabilir takvim kullanır. Milletvekilliğinde tek oy seçilen adaya ve onun başvurduğu mevcut sandalyeye gider. Parti başkanlığı düzenli olarak 12 oyun gününde bir açılır, oy verme bir oyun günü sürer.
+- Genel seçimlerde onaylı adaylar kampanya duyurusu yayımlayabilir. Sandık kapanınca katılım sayısı aday toplamlarıyla karşılaştırılır. Sonuç, dönem sonu ve devir kaydedilir. Aynı karakter birden fazla yürütme veya parlamento makamı kazandığında en yeni seçim görevi uygulanır. Aynı anda kapanan seçimlerde öncelik devlet başkanlığı, milletvekilliği, belediye başkanlığı sırasındadır. Meclis üyeliği ayrı kayıtlıdır.
+- Gizli oy tercihi seçmen kaydında saklanmaz. Genel seçimlerde ilan öncesi açılmış hesap, siyasi katılım yaşı, istek sınırı ve hesap başına tek oy denetlenir. Premium alanları yazma şemasında kabul edilmez. Birden fazla olgun hesabın aynı gerçek kişiye ait olup olmadığını doğrulayan kimlik altyapısı yoktur.
+- PostgreSQL ile 185 Vitest ve seçim/Devlet/Partiler akışları için altı masaüstü ve mobil Playwright testi başarılı.

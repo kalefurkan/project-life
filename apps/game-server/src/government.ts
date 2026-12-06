@@ -80,7 +80,12 @@ export async function governmentState(client:Db,character:string|null):Promise<G
      FROM government_decisions d JOIN characters c ON c.id=d.proposer_id ORDER BY d.status='open' DESC,d.created_at DESC LIMIT 8`);
   const {rows:votes}=list.length?await client.query<{decision:string;office:string;approve:boolean}>(
     'SELECT decision_id AS decision,office_id AS office,approve FROM government_votes WHERE decision_id=ANY($1::uuid[])',[list.map(item=>item.id)]):{rows:[]};
-  return {country:country.name,provinces:country.provinces,
+  const {rows:councilMemberships}=character?await client.query<{districtId:string;termEndsAt:Date}>(`
+    SELECT district_id AS "districtId",term_ends_at AS "termEndsAt" FROM municipal_council_members
+    WHERE character_id=$1 AND term_ends_at>clock_timestamp()`,[character]):{rows:[]};
+  return {country:country.name,provinces:country.provinces,councilMemberships:councilMemberships.map(row=>({
+    districtId:row.districtId,termEndsAt:row.termEndsAt.toISOString(),
+  })),
     districts:districts.map(d=>({id:d.id,name:d.name,municipality:d.municipality,hoods:hoodIds.filter(id=>districtOfRow(specOf[id].row).id===d.id).map(id=>({id,name:specOf[id].name}))})),
     offices:allOffices.map(o=>{const h=byOffice.get(o.id);return {id:o.id,title:o.title,institution:o.institution,institutionName:stateInstitutions[o.institution].name,level:o.level,area:o.area,
       holder:h?{name:h.name,since:new Date(h.since).toISOString()}:null,deputy:deputyOf(o.id),powers:o.powers};}),
@@ -94,10 +99,11 @@ export async function governmentState(client:Db,character:string|null):Promise<G
 /** Manager appointment until §22 elections: by exact character name, or empty to hand the office back to the NPC deputy. */
 export async function appoint(client:Db,officeId:string,name:string|null,by:string) {
   if(!officeOf.has(officeId)) throw new Refused('OFFICE_UNKNOWN');
-  if(officeId.startsWith('mayor_')) {
+  if(officeId.startsWith('mayor_')||officeId.startsWith('deputy_')||officeId==='president') {
+    const results=officeId==='president'?'presidency_election_results':officeId.startsWith('deputy_')?'parliament_election_results':'municipal_election_results';
     await client.query('LOCK TABLE government_offices IN SHARE ROW EXCLUSIVE MODE');
     const elected=await client.query(`
-      SELECT 1 FROM municipal_election_results WHERE office_id=$1 AND term_ends_at>clock_timestamp() LIMIT 1`,[officeId]);
+      SELECT 1 FROM ${results} WHERE office_id=$1 AND term_ends_at>clock_timestamp() LIMIT 1`,[officeId]);
     if(elected.rowCount) throw new Refused('OFFICE_ELECTED_TERM');
   }
   if(name===null) {await client.query('DELETE FROM government_offices WHERE office_id=$1',[officeId]);return;}
@@ -108,7 +114,7 @@ export async function appoint(client:Db,officeId:string,name:string|null,by:stri
   if(now===c.id) return;
   if((await officesOf(client,c.id)).length) throw new Refused('OFFICE_HELD');
   await client.query(`INSERT INTO government_offices(office_id,character_id,appointed_by) VALUES ($1,$2,$3)
-    ON CONFLICT (office_id) DO UPDATE SET character_id=EXCLUDED.character_id,appointed_at=clock_timestamp(),appointed_by=EXCLUDED.appointed_by`,[officeId,c.id,by]);
+    ON CONFLICT (office_id) DO UPDATE SET character_id=EXCLUDED.character_id,appointed_at=clock_timestamp(),appointed_by=EXCLUDED.appointed_by,elected_at=NULL`,[officeId,c.id,by]);
 }
 
 const schema={oneOf:[

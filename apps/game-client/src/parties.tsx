@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {offices,partyColors,partyEvents,partyLogos,partyNames,partyPolicies,partyRules} from '@life/game-config';
+import {districts,offices,partyColors,partyEvents,partyLogos,partyNames,partyPolicies,partyRules} from '@life/game-config';
 import type {PartyCommand,PartyEvent,PartyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 
@@ -32,6 +32,7 @@ function EventList({items,day}:{items:PartyEvent[];day:number}) {
 }
 
 export function PartiesPanel({character,onBalanceChange}:{character:string;onBalanceChange:()=>void}) {
+  const [councilDistrict,setCouncilDistrict]=useState<string>(districts[0].id);
   const [state,setState]=useState<PartyState>();
   const [busy,setBusy]=useState(false), [note,setNote]=useState('');
   const [name,setName]=useState<string>(partyNames[0]), [color,setColor]=useState<string>(partyColors[0]), [logo,setLogo]=useState<string>(partyLogos[0]);
@@ -127,6 +128,11 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
 
       <section className="shift-task">
         <strong>Parti içi başkanlık seçimi</strong>
+        {!own.ballot&&own.nextBallotDay!==null&&<small>Sonraki düzenli seçime {Math.max(0,Math.ceil(own.nextBallotDay-state.day))} oyun günü kaldı.</small>}
+        {own.latestBallot&&<>
+          <small>{own.latestBallot.winner?'Son seçim · '+own.latestBallot.winner:'Son seçimde başkan değişmedi.'}</small>
+          <ul className="company-payroll">{own.latestBallot.totals.map(item=><li key={item.name}>{item.name} · {item.votes} oy</li>)}</ul>
+        </>}
         {own.ballot?<><small>Kalan süre · {Math.max(1,Math.ceil((own.ballot.end-state.day)*24))} oyun saati</small>
           {own.ballot.candidates.map(item=><div className="bank-actions" key={item.id}><span>{item.name}</span>
             {button('Oy ver',{kind:'vote',characterId:item.id},'Oyun kaydedildi.',!own.ballot?.eligible||Boolean(own.ballot?.voted))}
@@ -177,6 +183,17 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
             {own.members.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
           </select></label>
           {button('Aday belirle',{kind:'nominate',officeId:office,characterId:chosenNominee},'Parti adayı kaydedildi.',!chosenNominee)}
+        </div>}
+        <strong>Belediye meclisi adayları</strong>
+        {own.councilNominees.map(item=><small key={item.characterId}>{districts.find(district=>district.id===item.districtId)?.municipality} Meclisi · {item.name}</small>)}
+        {chair&&<div className="company-form">
+          <label>Meclis<select value={councilDistrict} onChange={e=>setCouncilDistrict(e.target.value)}>
+            {districts.map(district=><option key={district.id} value={district.id}>{district.municipality} Meclisi</option>)}
+          </select></label>
+          <label>Meclis adayı<select value={chosenNominee} onChange={e=>setNominee(e.target.value)}>
+            {own.members.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+          </select></label>
+          {button('Meclis adayı belirle',{kind:'nominate_council',districtId:councilDistrict,characterId:chosenNominee},'Meclis adayı kaydedildi.',!chosenNominee)}
         </div>}
       </section>
     </>}

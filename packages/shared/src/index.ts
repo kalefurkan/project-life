@@ -366,7 +366,7 @@ export type GovernmentOffice={id:string;title:string;institution:string;institut
   holder:{name:string;since:string}|null;deputy:string;powers:string[]};
 export type GovernmentDecision={id:string;power:string;name:string;value:number;proposer:string;status:'open'|'passed'|'rejected'|'expired';
   createdAt:string;expiresAt:string;votes:{office:string;title:string;approve:boolean|null;npc:boolean}[]};
-export type GovernmentState={country:string;provinces:{id:string;name:string;played:boolean}[];
+export type GovernmentState={country:string;councilMemberships:{districtId:string;termEndsAt:string}[];provinces:{id:string;name:string;played:boolean}[];
   districts:{id:string;name:string;municipality:string;hoods:{id:string;name:string}[]}[];
   offices:GovernmentOffice[];mine:string[];decisions:GovernmentDecision[]};
 export type GovernmentCommand={kind:'propose';power:string;value:number}|{kind:'vote';decisionId:string;approve:boolean}|{kind:'resign'};

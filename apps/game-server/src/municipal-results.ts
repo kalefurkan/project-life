@@ -1,6 +1,7 @@
 import type {Pool,PoolClient} from 'pg';
-import {districts} from '@life/game-config';
-import type {MunicipalElectionResults} from '@life/shared';
+import {districts,municipalCouncilRules} from '@life/game-config';
+import type {MunicipalCouncilResults,MunicipalElectionResults} from '@life/shared';
+import {assignElectedSeats} from './elected-offices.ts';
 import {transaction} from './transaction.ts';
 
 export const realDay=24*60*60*1000;
@@ -42,13 +43,45 @@ async function publishRound(client:PoolClient,starts:Date,ends:Date,termEnds:Dat
       VALUES($1,$2,$3,$4,$5,$6)`,[starts,office,termEnds,status,winner?.id??null,JSON.stringify(candidates)]);
   }
 
-  // A winner leaves any other office. Unfilled seats use the existing NPC fallback.
-  await client.query('DELETE FROM government_offices WHERE office_id=ANY($1) OR character_id=ANY($2::uuid[])',
-    [officeIds,winners.map(winner=>winner.id)]);
-  for(const winner of winners) {
-    await client.query('INSERT INTO government_offices(office_id,character_id,appointed_at) VALUES ($1,$2,$3)',
-      [winner.office,winner.id,ends]);
+  await assignElectedSeats(client,officeIds,winners,ends);
+}
+
+export function municipalCouncilOutcome(votes:number[],seats:number) {
+  const cutoff=votes.filter(count=>count>0).sort((a,b)=>b-a)[seats-1];
+  const tiedAtCutoff=cutoff!==undefined&&votes.filter(count=>count>=cutoff).length>seats;
+  return votes.map(count=>({
+    winner:count>0&&(cutoff===undefined||count>cutoff||count===cutoff&&!tiedAtCutoff),
+    cutoffTie:tiedAtCutoff&&count===cutoff,
+  }));
+}
+
+async function publishCouncilRound(client:PoolClient,starts:Date,termEnds:Date) {
+  const {rows}=await client.query<{districtId:string;candidateId:string;name:string;partyName:string;votes:number}>(`
+    SELECT a.district_id AS "districtId",a.character_id AS "candidateId",c.name,p.name AS "partyName",coalesce(t.votes,0) AS votes
+    FROM municipal_council_candidacies a JOIN characters c ON c.id=a.character_id JOIN parties p ON p.id=a.party_id
+    LEFT JOIN municipal_council_vote_totals t ON t.election_at=a.election_at AND t.candidate_id=a.character_id
+    WHERE a.election_at=$1 ORDER BY a.district_id,votes DESC,c.name,c.id`,[starts]);
+  const {rows:[receipt]}=await client.query<{total:string}>(
+    'SELECT count(*) AS total FROM municipal_council_vote_receipts WHERE election_at=$1',[starts]);
+  if(rows.reduce((total,row)=>total+row.votes,0)!==Number(receipt.total)) throw new Error('Municipal council tally mismatch');
+  for(const district of districts) {
+    const ranking=rows.filter(row=>row.districtId===district.id);
+    const outcomes=municipalCouncilOutcome(ranking.map(row=>row.votes),municipalCouncilRules.seats);
+    const candidates=ranking.map(({candidateId,name,partyName,votes},index)=>({candidateId,name,partyName,votes,...outcomes[index]}));
+    await client.query(`
+      INSERT INTO municipal_council_results(election_at,district_id,term_ends_at,candidates)
+      VALUES($1,$2,$3,$4)`,[starts,district.id,termEnds,JSON.stringify(candidates)]);
   }
+}
+
+export async function latestCouncilResults(db:Pool|PoolClient):Promise<MunicipalCouncilResults|null> {
+  const {rows}=await db.query<MunicipalCouncilResults['councils'][number]&{term_ends_at:Date}>(`
+    SELECT district_id AS "districtId",candidates,term_ends_at FROM municipal_council_results
+    WHERE election_at=(SELECT max(election_at) FROM municipal_council_results) ORDER BY district_id`);
+  return rows.length?{
+    termEndsAt:rows[0].term_ends_at.toISOString(),
+    councils:rows.map(({districtId,candidates})=>({districtId,candidates})),
+  }:null;
 }
 
 export async function settleMunicipalElections(db:Pool) {
@@ -61,15 +94,17 @@ export async function settleMunicipalElections(db:Pool) {
     const cycle=clock.cycle_days*realDay;
     const latestClosed=Math.floor((clock.now.getTime()-first-votingDuration)/cycle);
     if(latestClosed<0) return;
-    const {rows:[last]}=await client.query<{election_at:Date|null}>(
-      'SELECT max(election_at) AS election_at FROM municipal_election_results');
-    const next=last.election_at?Math.max(0,Math.floor((last.election_at.getTime()-first)/cycle)+1):0;
-    if(next>latestClosed) return;
-
-    await client.query('LOCK TABLE government_offices IN SHARE ROW EXCLUSIVE MODE');
-    for(let index=next;index<=latestClosed;index++) {
+    const {rows:[last]}=await client.query<{mayor_at:Date|null;council_at:Date|null}>(`
+      SELECT (SELECT max(election_at) FROM municipal_election_results) AS mayor_at,
+             (SELECT max(election_at) FROM municipal_council_results) AS council_at`);
+    const nextRound=(published:Date|null)=>published?Math.max(0,Math.floor((published.getTime()-first)/cycle)+1):0;
+    const nextMayor=nextRound(last.mayor_at), nextCouncil=nextRound(last.council_at);
+    if(nextMayor<=latestClosed) await client.query('LOCK TABLE government_offices IN SHARE ROW EXCLUSIVE MODE');
+    for(let index=Math.min(nextMayor,nextCouncil);index<=latestClosed;index++) {
       const starts=first+index*cycle;
-      await publishRound(client,new Date(starts),new Date(starts+votingDuration),new Date(starts+votingDuration+cycle));
+      const termEnds=new Date(starts+votingDuration+cycle);
+      if(index>=nextMayor) await publishRound(client,new Date(starts),new Date(starts+votingDuration),termEnds);
+      if(index>=nextCouncil) await publishCouncilRound(client,new Date(starts),termEnds);
     }
   });
 }

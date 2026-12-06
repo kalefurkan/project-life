@@ -49,7 +49,8 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
           <button className="account-primary" disabled={busy||!value} onClick={()=>send({kind:'propose',power:p,value:Number(value)},'Öneri onaya sunuldu.')}>Öner</button>
         </div>;})}
         <button className="account-secondary" disabled={busy} onClick={()=>send({kind:'resign'},'Makamdan ayrıldın.')}>Makamdan ayrıl</button></>
-        :<small>Bir devlet makamın yok.</small>}
+        :!state.councilMemberships.length&&<small>Bir devlet makamın yok.</small>}
+      {state.councilMemberships.map(member=><small key={member.districtId}>{state.districts.find(district=>district.id===member.districtId)?.municipality} Meclisi üyesi</small>)}
       {note&&<small role="status">{note}</small>}
     </section>
 

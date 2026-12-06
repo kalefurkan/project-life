@@ -28,6 +28,16 @@ test('a manager appoints a headman from the account window, who then sees the of
     await expect(dialog.getByRole('region',{name:'Belediye başkanlığı seçim takvimi'})).toContainText('Her 30 gerçek günde bir');
     await expect(dialog.getByRole('region',{name:'Seçime katılacak belediyeler'}).locator('.election-contest')).toHaveCount(4);
     await page.screenshot({path:info.outputPath('secim-takvimi.png')});
+    await dialog.getByRole('button',{name:'Belediye meclisi',exact:true}).click();
+    await expect(dialog.getByRole('region',{name:'Belediye meclisi seçim takvimi'})).toContainText('Her 30 gerçek günde bir');
+    await expect(dialog.getByRole('region',{name:'Seçime katılacak belediye meclisleri'}).getByRole('listitem')).toHaveCount(4);
+    await page.screenshot({path:info.outputPath('meclis-secim-takvimi.png')});
+    await dialog.getByRole('button',{name:'Milletvekilliği',exact:true}).click();
+    await expect(dialog.getByRole('region',{name:'Milletvekilliği seçim takvimi'})).toContainText('Her 60 gerçek günde bir');
+    const seats=dialog.getByRole('region',{name:'Milletvekilliği seçim çevresi'});
+    await expect(seats).toContainText('Çınar İli · 7 sandalye');
+    await expect(seats.getByRole('listitem')).toHaveCount(7);
+    await page.screenshot({path:info.outputPath('milletvekilligi-secim-takvimi.png')});
     await dialog.getByRole('button',{name:'Kurumlar',exact:true}).click();
     await expect(dialog.getByRole('region',{name:'Ülke'})).toContainText('Ardıçova Cumhuriyeti');
     await expect(dialog.getByRole('region',{name:'Makamlarım'})).toContainText('Bir devlet makamın yok.');

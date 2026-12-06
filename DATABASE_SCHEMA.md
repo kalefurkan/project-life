@@ -117,3 +117,18 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 `municipal_vote_receipts` (042) seçim dönemi başına hesap katılımını, `municipal_vote_totals` ise aday başına toplam oyu saklar. Bir oy aynı işlem içinde her iki tabloya yansır. Seçmenin tercihine ait kayıt tutulmaz.
 
 `municipal_election_results` (043) kapanmış seçimlerin belediye başına sonuçlarını ve adayların toplu oylarını saklar. Sunucu katılım ve toplam oy eşitliğini doğrular. Sonuçların yazılması ve makam devri tek veritabanı işlemi içinde gerçekleşir.
+
+`municipal_council_nominations` ve `municipal_council_candidacies` (044) parti içi öneriyi ve adayın belediye meclisine döneme bağlı onaylı başvurusunu ayrı saklar.
+
+045 numaralı migration meclis seçiminin katılım kayıtlarını ve aday toplamlarını başkanlık seçiminden ayrı tutar. `municipal_council_results` dönem bazında aday oylarını, seçilen üyeleri ve son sandalye eşiğindeki eşitliği kaydeder.
+
+`parliament_election_calendar` (046) milletvekilliğinin başlangıç zamanını ve 60 gerçek günlük varsayılan döngüsünü belediye seçimlerinden bağımsız saklar.
+
+`parliament_candidacies` (047) parti gösterimini, adayın dönem ve sandalye bazında onayladığı milletvekilliği başvurusuna bağlar.
+
+`parliament_campaign_events` (048), milletvekilliği adayına ve seçim dönemine bağlı program konularındaki etkinlik duyurularını ayrı tutar.
+
+
+## §22 ulusal seçimler ve parti oyları
+
+049, devlet başkanlığı takvimini ve iki ulusal seçimin aday, oy katılımı, toplam ve sonuç tablolarını ekler. 050, parti başkanlığı oylarını katılım ve aday toplamına ayırır. Önceden saklanmış oy tercihleri bu toplamlar hesaplandıktan sonra kaldırılır. 051 meclis kampanya duyurularına, 052 seçilmiş makamların başlangıç zamanına ve aktif belediye meclisi üyeliğine, 053 düzenli parti seçim tarihine karşılık gelir.

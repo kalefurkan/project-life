@@ -6,6 +6,7 @@ export type PartyCommand =
   | {kind:'leave'|'confirm'|'found'|'open_ballot'}
   | {kind:'program';topics:string[];promises:string[]}
   | {kind:'nominate';characterId:string;officeId:string}
+  | {kind:'nominate_council';characterId:string;districtId:string}
   | {kind:'event';event:string;topic:string}
   | {kind:'donate';amountMinor:number}
   | {kind:'vote';characterId:string};
@@ -21,8 +22,11 @@ export type PartyState={
     requests:{id:string;name:string}[];
     budget:number;
     ledger:{reason:string;amount:number;date:string}[];
+    councilNominees:{characterId:string;districtId:string;name:string}[];
     nominees:{officeId:string;name:string}[];
     events:PartyEvent[];
+    nextBallotDay:number|null;
+    latestBallot:null|{winner:string|null;totals:{name:string;votes:number}[]};
     ballot:null|{end:number;candidates:{id:string;name:string}[];voted:boolean;eligible:boolean};
   };
   day:number;
