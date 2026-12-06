@@ -8,7 +8,9 @@ const calendar=(now:number,cycleDays=30)=>municipalElectionCalendar(first,cycleD
 test('publishes the municipal announcement and voting dates at exact real-time boundaries',()=>{
   expect(calendar(first-7*day-1).phase).toBe('scheduled');
   expect(calendar(first-7*day).phase).toBe('announced');
-  expect(calendar(first-1).phase).toBe('announced');
+  expect(calendar(first-3*day-1).phase).toBe('announced');
+  expect(calendar(first-3*day).phase).toBe('campaign');
+  expect(calendar(first-1).phase).toBe('campaign');
   const voting=calendar(first);
   expect(voting.phase).toBe('voting_window');
   expect(voting.contests.map(item=>item.officeId)).toEqual(['mayor_yayla','mayor_tepeli','mayor_merkez','mayor_kiyi']);

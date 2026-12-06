@@ -4,14 +4,19 @@ export type MunicipalElectionCalendar={
   announcementAt:string;
   votingStartsAt:string;
   votingEndsAt:string;
-  phase:'scheduled'|'announced'|'voting_window';
+  phase:'scheduled'|'announced'|'campaign'|'voting_window';
   contests:{officeId:string;municipality:string}[];
 };
+
+export type MunicipalCampaignEvent={topic:string;publishedAt:string};
+export type MunicipalCampaign={topics:string[];promises:string[];events:MunicipalCampaignEvent[]};
+export type MunicipalCampaignPublication={votingStartsAt:string;topic:string};
 
 export type MunicipalCandidacy={
   officeId:string;
   name:string;
   partyName:string;
+  campaign:MunicipalCampaign|null;
 };
 export type MunicipalElectionState=MunicipalElectionCalendar & {
   applicationsCloseAt:string;
@@ -19,5 +24,6 @@ export type MunicipalElectionState=MunicipalElectionCalendar & {
   candidacies:MunicipalCandidacy[];
   myNominations:string[];
   myCandidacy:string|null;
+  myCampaignTopics:string[];
 };
 export type MunicipalApplication={officeId:string;votingStartsAt:string};

@@ -21,8 +21,9 @@ test('a nominated adult enters the public municipal candidate list once',async({
   const characterId=(await creation.json()).character.id as string;
   const fixture={cookie:String(registration.headers()['set-cookie']).split(';')[0]};
   const {rows:[initial]}=await db.query('SELECT first_vote_at FROM municipal_election_calendar');
-  const {rows:[party]}=await db.query("INSERT INTO parties(name,color,logo,status) VALUES ($1,'#205e78','✦','active') RETURNING id",[partyName]);
+  const {rows:[party]}=await db.query("INSERT INTO parties(name,color,logo,status,topics,promises) VALUES ($1,'#205e78','✦','active',ARRAY['transport'],ARRAY['transport']) RETURNING id",[partyName]);
   const read=async()=>(await (await page.request.get('/api/elections/municipal')).json()) as MunicipalElectionState;
+  const publish=(votingStartsAt:string,topic='transport')=>page.request.post('/api/elections/municipal/campaign',{headers,data:{votingStartsAt,topic}});
   const post=(votingStartsAt:string,officeId='mayor_kiyi')=>page.request.post('/api/elections/municipal/apply',{headers,data:{votingStartsAt,officeId}});
 
   try {
@@ -46,10 +47,30 @@ test('a nominated adult enters the public municipal candidate list once',async({
     await list.scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('belediye-adayligi.png')});
 
+    expect(await (await publish(votingStartsAt)).json()).toEqual({code:'CAMPAIGN_CLOSED'});
+    expect((await read()).candidacies[0].campaign).toBeNull();
     await db.query("UPDATE municipal_election_calendar SET first_vote_at=clock_timestamp()+interval '2 days'");
     const campaign=await read();
     expect(campaign.applicationsOpen).toBe(false);
     expect(await (await post(campaign.votingStartsAt)).json()).toEqual({code:'CANDIDACY_CLOSED'});
+    expect(await (await publish(campaign.votingStartsAt)).json()).toEqual({code:'CAMPAIGN_NOT_CANDIDATE'});
+    // Move the seeded candidacy into the simulated campaign round.
+    await db.query('UPDATE municipal_candidacies SET election_at=$1 WHERE character_id=$2',[campaign.votingStartsAt,characterId]);
+    expect(await (await publish(campaign.votingStartsAt,'health')).json()).toEqual({code:'CAMPAIGN_UNKNOWN_TOPIC'});
+    await page.getByRole('button',{name:'Kurumlar',exact:true}).click();
+    await page.getByRole('button',{name:'Seçimler',exact:true}).click();
+    await expect(page.getByRole('region',{name:'Belediye başkanlığı seçim takvimi'})).toContainText('Kampanya dönemi');
+    await page.getByRole('button',{name:'Etkinliği duyur'}).click();
+    await expect(list.getByRole('status')).toHaveText('Kampanya etkinliği duyuruldu.');
+    expect((await read()).candidacies[0].campaign?.events.map(event=>event.topic)).toEqual(['transport']);
+    expect(await (await publish(campaign.votingStartsAt)).json()).toEqual({code:'CAMPAIGN_ALREADY_PUBLISHED'});
+    await list.getByText('Kampanya etkinlikleri',{exact:true}).scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('belediye-kampanyasi.png')});
+
+    await db.query("UPDATE municipal_election_calendar SET first_vote_at=clock_timestamp()-interval '1 hour'");
+    const voting=await read();
+    expect(voting.phase).toBe('voting_window');
+    expect(await (await publish(voting.votingStartsAt)).json()).toEqual({code:'CAMPAIGN_CLOSED'});
   } finally {
     await db.query('UPDATE municipal_election_calendar SET first_vote_at=$1',[initial.first_vote_at]);
     await db.query('DELETE FROM municipal_candidacies WHERE party_id=$1',[party.id]);

@@ -111,3 +111,5 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 `municipal_election_calendar` dört belediyenin ortak ilk oy verme tarihini ve gerçek gün cinsinden döngüsünü saklar. Sunucu ilan ve oy verme tarihlerini bu kayıttan hesaplar.
 
 `municipal_candidacies` (040), adayın kendi başvurusunu seçimin planlanan başlangıcı, makam, karakter ve parti üzerinden kaydeder. Her karakter bir dönemde bir kez başvurabilir. Her parti bir belediye için tek onaylı aday kaydedebilir.
+
+`municipal_campaign_events` (041), kampanya etkinliği duyurularını aday ve seçim dönemiyle ilişkilendirir. Aday aynı dönem ve konuda bir kez duyuru yapabilir.

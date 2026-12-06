@@ -1,7 +1,7 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,districts} from '@life/game-config';
-import type {MunicipalApplication,MunicipalCandidacy,MunicipalElectionCalendar,MunicipalElectionState} from '@life/shared';
+import {ageRequirements,districts,partyPolicies} from '@life/game-config';
+import type {MunicipalApplication,MunicipalCampaignPublication,MunicipalCandidacy,MunicipalElectionCalendar,MunicipalElectionState} from '@life/shared';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
 import {transaction} from './transaction.ts';
@@ -25,7 +25,7 @@ export function municipalElectionCalendar(firstVoteAt:number,cycleDays:number,no
     announcementAt:new Date(announcement).toISOString(),
     votingStartsAt:new Date(starts).toISOString(),
     votingEndsAt:new Date(starts+votingDuration).toISOString(),
-    phase:now<announcement?'scheduled':now<starts?'announced':'voting_window',
+    phase:now<announcement?'scheduled':now<starts-campaignLead?'announced':now<starts?'campaign':'voting_window',
   };
 }
 
@@ -40,7 +40,7 @@ async function context(db:Pool|PoolClient,userId:string) {
   return {
     calendar,characterId:row.character_id,eligible:row.eligible,
     applicationsCloseAt:new Date(close).toISOString(),
-    applicationsOpen:calendar.phase==='announced'&&row.server_time.getTime()<close,
+    applicationsOpen:calendar.phase==='announced',
   };
 }
 
@@ -56,21 +56,44 @@ async function nominations(db:Pool|PoolClient,characterId:string|null) {
 }
 
 async function state(db:Pool|PoolClient,current:Awaited<ReturnType<typeof context>>):Promise<MunicipalElectionState> {
-  const {rows}=await db.query<MunicipalCandidacy&{character_id:string}>(`
-    SELECT m.office_id AS "officeId",m.character_id,c.name,p.name AS "partyName"
+  const showCampaign=current.calendar.phase==='campaign'||current.calendar.phase==='voting_window';
+  const {rows}=await db.query<Omit<MunicipalCandidacy,'campaign'>&{
+    character_id:string;topics:string[];promises:string[];may_publish:boolean;
+  }>(`
+    SELECT m.office_id AS "officeId",m.character_id,c.name,p.name AS "partyName",p.topics,p.promises,
+           (p.status='active' AND EXISTS(SELECT 1 FROM party_members pm
+            WHERE pm.character_id=m.character_id AND pm.party_id=m.party_id)) AS may_publish
     FROM municipal_candidacies m JOIN characters c ON c.id=m.character_id JOIN parties p ON p.id=m.party_id
     WHERE m.election_at=$1 ORDER BY m.office_id,p.name,c.name`,[current.calendar.votingStartsAt]);
-  const myCandidacy=rows.find(row=>row.character_id===current.characterId)?.officeId??null;
-  const own=current.eligible&&!myCandidacy?await nominations(db,current.characterId):[];
+  const {rows:events}=showCampaign?await db.query<{character_id:string;topic:string;published_at:Date}>(`
+    SELECT character_id,topic,published_at FROM municipal_campaign_events
+    WHERE election_at=$1 ORDER BY published_at,topic`,[current.calendar.votingStartsAt]):{rows:[]};
+  const mine=rows.find(row=>row.character_id===current.characterId);
+  const own=current.eligible&&!mine?await nominations(db,current.characterId):[];
+  const published=events.filter(event=>event.character_id===current.characterId).map(event=>event.topic);
   return {
     ...current.calendar,applicationsOpen:current.applicationsOpen,applicationsCloseAt:current.applicationsCloseAt,
-    myCandidacy,myNominations:own.map(row=>row.office_id),
-    candidacies:rows.map(({officeId,name,partyName})=>({officeId,name,partyName})),
+    myCandidacy:mine?.officeId??null,myNominations:own.map(row=>row.office_id),
+    myCampaignTopics:current.eligible&&mine?.may_publish&&current.calendar.phase==='campaign'
+      ?mine.topics.filter(topic=>!published.includes(topic)):[],
+    candidacies:rows.map(row=>({
+      officeId:row.officeId,name:row.name,partyName:row.partyName,
+      campaign:showCampaign?{
+        topics:row.topics,promises:row.promises,
+        events:events.filter(event=>event.character_id===row.character_id).map(event=>({
+          topic:event.topic,publishedAt:event.published_at.toISOString(),
+        })),
+      }:null,
+    })),
   };
 }
 
 const applicationSchema={type:'object',additionalProperties:false,required:['officeId','votingStartsAt'],properties:{
   officeId:{enum:contests.map(contest=>contest.officeId)},votingStartsAt:{type:'string',format:'date-time'},
+}};
+
+const campaignSchema={type:'object',additionalProperties:false,required:['topic','votingStartsAt'],properties:{
+  topic:{enum:Object.keys(partyPolicies)},votingStartsAt:{type:'string',format:'date-time'},
 }};
 
 export function registerElections(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {
@@ -105,4 +128,37 @@ export function registerElections(api:FastifyInstance,db:Pool,identity:(request:
       throw error;
     }
   });
+
+  api.post<{Body:MunicipalCampaignPublication}>('/elections/municipal/campaign',{schema:{body:campaignSchema}},async(request,reply)=>{
+    const user=await identity(request);
+    if(!user) return reply.code(401).send({code:'SIGN_IN'});
+    try {
+      return await transaction(db,async client=>{
+        const current=await context(client,user.id);
+        if(current.calendar.phase!=='campaign'||request.body.votingStartsAt!==current.calendar.votingStartsAt)
+          throw new Refused('CAMPAIGN_CLOSED');
+        if(!current.characterId||!current.eligible) throw new Refused('CAMPAIGN_NOT_CANDIDATE');
+        const {rows:[candidate]}=await client.query<{topics:string[]}>(`
+          SELECT p.topics FROM municipal_candidacies c JOIN parties p ON p.id=c.party_id AND p.status='active'
+          JOIN party_members m ON m.character_id=c.character_id AND m.party_id=c.party_id
+          WHERE c.election_at=$1 AND c.character_id=$2 FOR SHARE OF c,p,m`,
+        [current.calendar.votingStartsAt,current.characterId]);
+        if(!candidate) throw new Refused('CAMPAIGN_NOT_CANDIDATE');
+        if(!candidate.topics.includes(request.body.topic)) throw new Refused('CAMPAIGN_UNKNOWN_TOPIC');
+        const {rowCount}=await client.query(`
+          INSERT INTO municipal_campaign_events(election_at,character_id,topic)
+          SELECT $1::timestamptz,$2::uuid,$3 WHERE clock_timestamp() < $1::timestamptz ON CONFLICT DO NOTHING`,
+        [current.calendar.votingStartsAt,current.characterId,request.body.topic]);
+        if(!rowCount) {
+          const {rows:[timing]}=await client.query<{closed:boolean}>('SELECT clock_timestamp() >= $1::timestamptz AS closed',[current.calendar.votingStartsAt]);
+          throw new Refused(timing.closed?'CAMPAIGN_CLOSED':'CAMPAIGN_ALREADY_PUBLISHED');
+        }
+        return state(client,current);
+      });
+    } catch(error) {
+      if(error instanceof Refused) return reply.code(409).send({code:error.code});
+      throw error;
+    }
+  });
+
 }
