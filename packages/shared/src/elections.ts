@@ -13,6 +13,7 @@ export type MunicipalCampaign={topics:string[];promises:string[];events:Municipa
 export type MunicipalCampaignPublication={votingStartsAt:string;topic:string};
 
 export type MunicipalCandidacy={
+  candidateId:string;
   officeId:string;
   name:string;
   partyName:string;
@@ -25,5 +26,9 @@ export type MunicipalElectionState=MunicipalElectionCalendar & {
   myNominations:string[];
   myCandidacy:string|null;
   myCampaignTopics:string[];
+  myVotingOffice:string|null;
+  hasVoted:boolean;
 };
 export type MunicipalApplication={officeId:string;votingStartsAt:string};
+
+export type MunicipalBallot={candidateId:string;votingStartsAt:string};

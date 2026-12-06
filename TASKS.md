@@ -80,6 +80,7 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §22: belediye başkanlığı seçimi için duyuru ve tekrarlayan sunucu takvimi
 - [x] §22: parti adayının belediye başkanlığına başvurması, yaş ve dönem uygunluğu, onaylı aday listesi
 - [x] §22: belediye başkanlığı kampanya dönemi, program ve vaat görünümü, aday etkinlik duyuruları
+- [x] §22: belediye başkanlığı için kayıtlı mahalleye göre gizli pusula ve hesap başına tek oy
 - [ ] §22–25: seçimle göreve gelme, görev süresi; vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
 - [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
 - [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri

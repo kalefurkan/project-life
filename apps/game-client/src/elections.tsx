@@ -8,7 +8,7 @@ const phaseLabels={
   scheduled:'Takvim yayımlandı',
   announced:'Seçim ilan edildi',
   campaign:'Kampanya dönemi',
-  voting_window:'Takvimdeki oy verme aralığı',
+  voting_window:'Oy verme açık',
 };
 
 const applicationErrors:Record<string,string>={
@@ -19,6 +19,10 @@ const applicationErrors:Record<string,string>={
   CAMPAIGN_CLOSED:'Bu seçimin kampanya dönemi kapalı.',
   CAMPAIGN_NOT_CANDIDATE:'Etkinlik yayımlamak için partinin onaylı adayı olmalısın.',
   CAMPAIGN_UNKNOWN_TOPIC:'Bu konu parti programında yer almıyor.',
+  MUNICIPAL_VOTE_CLOSED:'Bu seçimde oy verme kapalı.',
+  MUNICIPAL_VOTE_INELIGIBLE:'Oy vermek için 18 yaşını doldurmuş bir karakterin olmalı.',
+  MUNICIPAL_VOTE_UNKNOWN_CANDIDATE:'Yalnızca kayıtlı mahallenin belediyesindeki adaylara oy verebilirsin.',
+  MUNICIPAL_VOTE_DUPLICATE:'Bu seçimde oyun zaten kaydedilmiş.',
   CAMPAIGN_ALREADY_PUBLISHED:'Bu konuda etkinlik duyurusu zaten yayımlandı.',
 };
 
@@ -29,6 +33,8 @@ export function ElectionsPanel() {
   const [failed,setFailed]=useState(false);
   const [pending,setPending]=useState(false);
   const [topic,setTopic]=useState('');
+  const [choice,setChoice]=useState('');
+  const [ballotError,setBallotError]=useState('');
   const [note,setNote]=useState('');
   useEffect(()=>{
     const controller=new AbortController();
@@ -52,6 +58,25 @@ export function ElectionsPanel() {
     } finally {setPending(false);}
   };
 
+  const ballotOffice=calendar.contests.find(contest=>contest.officeId===calendar.myVotingOffice);
+  const ballot=calendar.candidacies.filter(candidate=>candidate.officeId===ballotOffice?.officeId);
+  const choiceOnBallot=ballot.some(candidate=>candidate.candidateId===choice);
+  const vote=async()=>{
+    setPending(true);setBallotError('');
+    try {
+      await submitAccount<{hasVoted:boolean}>('elections/municipal/vote',{candidateId:choice,votingStartsAt:calendar.votingStartsAt});
+      setChoice('');
+      setCalendar({...calendar,hasVoted:true});
+    } catch(error) {
+      if(error instanceof AccountError&&error.code==='MUNICIPAL_VOTE_DUPLICATE') {
+        setChoice('');
+        setCalendar({...calendar,hasVoted:true});
+      } else {
+        setBallotError(error instanceof AccountError?(applicationErrors[error.code]??error.message):'Oy gönderilemedi.');
+      }
+    } finally {setPending(false);}
+  };
+
   return <div className="government elections">
     <section className="shift-task" aria-label="Belediye başkanlığı seçim takvimi">
       <strong>Belediye başkanlığı seçimi · {calendar.round}. dönem</strong>
@@ -59,11 +84,26 @@ export function ElectionsPanel() {
       <dl>
         <dt>Seçim ilanı</dt><dd><time dateTime={calendar.announcementAt}>{date.format(new Date(calendar.announcementAt))}</time></dd>
         <dt>Başvuru kapanışı ve kampanya başlangıcı</dt><dd><time dateTime={calendar.applicationsCloseAt}>{date.format(new Date(calendar.applicationsCloseAt))}</time></dd>
-        <dt>Planlanan oy verme başlangıcı</dt><dd><time dateTime={calendar.votingStartsAt}>{date.format(new Date(calendar.votingStartsAt))}</time></dd>
-        <dt>Planlanan oy verme bitişi</dt><dd><time dateTime={calendar.votingEndsAt}>{date.format(new Date(calendar.votingEndsAt))}</time></dd>
+        <dt>Oy verme başlangıcı</dt><dd><time dateTime={calendar.votingStartsAt}>{date.format(new Date(calendar.votingStartsAt))}</time></dd>
+        <dt>Oy verme bitişi</dt><dd><time dateTime={calendar.votingEndsAt}>{date.format(new Date(calendar.votingEndsAt))}</time></dd>
       </dl>
       <small>Saatler Türkiye saatiyle gösterilir. Aday başvurusu {calendar.applicationsOpen?'açık':'kapalı'}.</small>
     </section>
+    {calendar.phase==='voting_window'&&<section className="shift-task" aria-label="Gizli oy pusulası">
+      <strong>Gizli oy pusulası</strong>
+      {ballotOffice&&<small>{ballotOffice.municipality} · Kayıtlı mahallene göre</small>}
+      {calendar.hasVoted?<p role="status">Oyun kaydedildi.</p>:!ballotOffice?<small>Oy vermek için 18 yaşını doldurmuş bir karakterin olmalı.</small>
+        :!ballot.length?<small>Bu belediye için oy pusulasında aday yok.</small>
+        :<form className="company-form" onSubmit={event=>{event.preventDefault();if(choiceOnBallot&&!pending) void vote();}}>
+          <label>Aday<select value={choice} onChange={event=>setChoice(event.target.value)}>
+            <option value="">Aday seç</option>
+            {ballot.map(candidate=><option key={candidate.candidateId} value={candidate.candidateId}>{candidate.name} · {candidate.partyName}</option>)}
+          </select></label>
+          <small>Bir kez oy verebilirsin. Gönderdiğin oy değiştirilemez.</small>
+          <button className="account-primary" disabled={pending||!choiceOnBallot}>Oyumu gönder</button>
+          {ballotError&&<p role="alert">{ballotError}</p>}
+        </form>}
+    </section>}
     <section className="shift-task" aria-label="Seçime katılacak belediyeler">
       <strong>Belediyeler</strong>
       {note&&<p role="status">{note}</p>}

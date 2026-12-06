@@ -113,3 +113,5 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 `municipal_candidacies` (040), adayın kendi başvurusunu seçimin planlanan başlangıcı, makam, karakter ve parti üzerinden kaydeder. Her karakter bir dönemde bir kez başvurabilir. Her parti bir belediye için tek onaylı aday kaydedebilir.
 
 `municipal_campaign_events` (041), kampanya etkinliği duyurularını aday ve seçim dönemiyle ilişkilendirir. Aday aynı dönem ve konuda bir kez duyuru yapabilir.
+
+`municipal_vote_receipts` (042) seçim dönemi başına hesap katılımını, `municipal_vote_totals` ise aday başına toplam oyu saklar. Bir oy aynı işlem içinde her iki tabloya yansır. Seçmenin tercihine ait kayıt tutulmaz.

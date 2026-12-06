@@ -6,7 +6,7 @@ import type {MunicipalElectionState} from '../packages/shared/src/elections';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
-test('a nominated adult enters the public municipal candidate list once',async({page},info)=>{
+test('an approved candidate can campaign and the local voter can cast one secret vote',async({page},info)=>{
   const db=testDb();
   const headers={'X-Life-Request':'1'};
   const partyName=partyNames[info.project.name==='mobile'?8:9];
@@ -23,6 +23,7 @@ test('a nominated adult enters the public municipal candidate list once',async({
   const {rows:[initial]}=await db.query('SELECT first_vote_at FROM municipal_election_calendar');
   const {rows:[party]}=await db.query("INSERT INTO parties(name,color,logo,status,topics,promises) VALUES ($1,'#205e78','✦','active',ARRAY['transport'],ARRAY['transport']) RETURNING id",[partyName]);
   const read=async()=>(await (await page.request.get('/api/elections/municipal')).json()) as MunicipalElectionState;
+  const vote=(votingStartsAt:string)=>page.request.post('/api/elections/municipal/vote',{headers,data:{votingStartsAt,candidateId:characterId}});
   const publish=(votingStartsAt:string,topic='transport')=>page.request.post('/api/elections/municipal/campaign',{headers,data:{votingStartsAt,topic}});
   const post=(votingStartsAt:string,officeId='mayor_kiyi')=>page.request.post('/api/elections/municipal/apply',{headers,data:{votingStartsAt,officeId}});
 
@@ -48,6 +49,7 @@ test('a nominated adult enters the public municipal candidate list once',async({
     await page.screenshot({path:info.outputPath('belediye-adayligi.png')});
 
     expect(await (await publish(votingStartsAt)).json()).toEqual({code:'CAMPAIGN_CLOSED'});
+    expect(await (await vote(votingStartsAt)).json()).toEqual({code:'MUNICIPAL_VOTE_CLOSED'});
     expect((await read()).candidacies[0].campaign).toBeNull();
     await db.query("UPDATE municipal_election_calendar SET first_vote_at=clock_timestamp()+interval '2 days'");
     const campaign=await read();
@@ -71,8 +73,31 @@ test('a nominated adult enters the public municipal candidate list once',async({
     const voting=await read();
     expect(voting.phase).toBe('voting_window');
     expect(await (await publish(voting.votingStartsAt)).json()).toEqual({code:'CAMPAIGN_CLOSED'});
+    await db.query('DELETE FROM municipal_campaign_events WHERE character_id=$1',[characterId]);
+    await db.query('UPDATE municipal_candidacies SET election_at=$1 WHERE character_id=$2',[voting.votingStartsAt,characterId]);
+    expect(await (await vote(voting.votingStartsAt)).json()).toEqual({code:'MUNICIPAL_VOTE_UNKNOWN_CANDIDATE'});
+    await db.query("UPDATE characters SET home_hood='n_marti' WHERE id=$1",[characterId]);
+    await grow(fixture,-4);
+    expect(await (await vote(voting.votingStartsAt)).json()).toEqual({code:'MUNICIPAL_VOTE_INELIGIBLE'});
+    await grow(fixture,4);
+    await page.getByRole('button',{name:'Kurumlar',exact:true}).click();
+    await page.getByRole('button',{name:'Seçimler',exact:true}).click();
+    const ballot=page.getByRole('region',{name:'Gizli oy pusulası'});
+    await ballot.getByRole('combobox',{name:'Aday'}).selectOption(characterId);
+    await ballot.scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('gizli-oy-pusulasi.png')});
+    await ballot.getByRole('button',{name:'Oyumu gönder'}).click();
+    await expect(ballot.getByRole('status')).toHaveText('Oyun kaydedildi.');
+    expect(await (await vote(voting.votingStartsAt)).json()).toEqual({code:'MUNICIPAL_VOTE_DUPLICATE'});
+    const visible=await read();
+    expect(visible.hasVoted).toBe(true);
+    expect(visible.candidacies[0]).not.toHaveProperty('votes');
+    const {rows:[total]}=await db.query('SELECT votes FROM municipal_vote_totals WHERE candidate_id=$1',[characterId]);
+    expect(total.votes).toBe(1);
   } finally {
     await db.query('UPDATE municipal_election_calendar SET first_vote_at=$1',[initial.first_vote_at]);
+    await db.query('DELETE FROM municipal_vote_totals WHERE candidate_id=$1',[characterId]);
+    await db.query('DELETE FROM municipal_vote_receipts WHERE user_id=(SELECT user_id FROM characters WHERE id=$1)',[characterId]);
     await db.query('DELETE FROM municipal_candidacies WHERE party_id=$1',[party.id]);
     await db.query('DELETE FROM parties WHERE id=$1',[party.id]);
   }
