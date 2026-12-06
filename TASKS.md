@@ -75,7 +75,9 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §19: taşımada yol süresi ve hareketli araç; kalitenin ürün etkisine yansıması
 - [x] §20: kurgusal ülke, il, 4 ilçe ve belediye, mahalle muhtarlıkları; 12 kurum ve makamlar; NPC vekil; yönetici ataması
 - [x] §20: sunucu sınırlı yetki ve çoklu onaylı karar (NPC üretici payı); Devlet paneli
-- [ ] §20 → §21–25: seçimle göreve gelme, görev süresi; vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
+- [x] §21: siyasi parti kuruluşu, üyelik, yönetim, parti kasası, kurgusal program, kampanya/toplantı kayıtları ve adaylık
+- [x] §21: yalnızca kurgusal Ardıçova parti adlarının arayüz, API ve PostgreSQL düzeyinde kabulü
+- [ ] §22–25: seçimle göreve gelme, görev süresi; vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
 - [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
 - [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri
 - [x] Kent yenilemesi 3: NPC görev döngüsü (kapıdan girip çıkma, bank/meydan/durakta bekleme), iç mekânda aynı NPC

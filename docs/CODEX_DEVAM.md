@@ -35,5 +35,6 @@ Kullanıcı oyunun bütün görsel dilinin, projenin başında verilen referansl
 
 Yöntem: Three.js ile koddan modelleme sürer (Higgsfield kredisi kullanılmaz). Önce Çınar ve bir iç mekânda örnek yap, kullanıcıya masaüstü + mobil ekran görüntüsü göster, onay alınca bütün mahallelere ve odalara yay. Performansı (mobil FPS) her adımda ölç. Kullanıcının 34 mahalle görseline verdiği düzeltmeler de bu adımda uygulanır (kullanıcıya sor).
 
-## Sıradaki iş 2 — §21
-`.local/MASTER_PROMPT_3_bolum_20-29.md` içindeki **§21 Siyasi parti sistemi** ile devam et. §20'nin kararları: kurgusal ülke Ardıçova, tek oynanan il (Çınar), 4 ilçe, boş makamda NPC vekil, makamları şimdilik yönetici atar, seçimler §22'de. Başlamadan önce §21'in her satırını mevcut kodla karşılaştırıp kullanıcıya tasarım sorularını sor; sonra uygula, Vitest + Playwright ile test et, belgeleri güncelle ve kullanıcının commit/push onayını iste.
+## §21 — Siyasi parti sistemi
+
+Devlet → Partiler ekranı ve PostgreSQL altyapısı uygulandı. §22 genel seçimleri, mevcut parti adaylarını ve makam sahipliğini bu sistemle ilişkilendirecek. Köprü gibi dünya değişikliklerine dönüşen vaatlerin tasarımı daha sonra ele alınacak.

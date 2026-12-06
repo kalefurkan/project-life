@@ -1,3 +1,4 @@
+import {PartiesPanel} from './parties';
 import {useCallback,useEffect,useState} from 'react';
 import {decisions,type Power} from '@life/game-config';
 import type {GovernmentCommand,GovernmentOffice,GovernmentState} from '@life/shared';
@@ -7,11 +8,17 @@ const holderText=(o:GovernmentOffice)=>o.holder?o.holder.name:`${o.deputy} (NPC 
 const statusText={open:'Onay bekliyor',passed:'Kabul edildi',rejected:'Reddedildi',expired:'Süresi doldu'} as const;
 
 /** §20: the fictional state — its levels, institutions and offices, and decisions that need more than one office. */
-export function GovernmentPanel() {
+export function GovernmentPanel({character,onBalanceChange}:{character:string;onBalanceChange:()=>void}) {
+  const [view,setView]=useState<'government'|'parties'>('government');
   const [state,setState]=useState<GovernmentState>();
   const [note,setNote]=useState(''), [busy,setBusy]=useState(false), [value,setValue]=useState('');
   const load=useCallback(()=>request<GovernmentState>('government').then(setState).catch(()=>undefined),[]);
   useEffect(()=>{void load();},[load]);
+  const navigation=<nav className="bank-actions government-nav" aria-label="Devlet bölümleri">
+    <button className="account-secondary" aria-pressed={view==='government'} onClick={()=>setView('government')}>Kurumlar</button>
+    <button className="account-secondary" aria-pressed={view==='parties'} onClick={()=>setView('parties')}>Partiler</button>
+  </nav>;
+  if(view==='parties') return <>{navigation}<PartiesPanel character={character} onBalanceChange={onBalanceChange}/></>;
   if(!state) return <p className="account-description" role="status">Devlet kayıtları yükleniyor…</p>;
   const send=(body:GovernmentCommand,done:string)=>{
     setBusy(true);setNote('');
@@ -23,6 +30,7 @@ export function GovernmentPanel() {
   const powers=[...new Set(mine.flatMap(o=>o.powers))] as Power[];
   const institutions=[...new Map(state.offices.filter(o=>o.institution!=='headman'&&o.institution!=='municipality'&&o.institution!=='district_governorship').map(o=>[o.institution,o.institutionName])).entries()];
   return <div className="government">
+    {navigation}
     <section className="shift-task" aria-label="Ülke">
       <strong>{state.country}</strong>
       <small>Kurgusal bir ülke. İller: {state.provinces.map(p=>p.name+(p.played?' (oynanan)':'')).join(' · ')}</small>

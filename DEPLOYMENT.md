@@ -1,30 +1,17 @@
 # Yerel geliştirme altyapısı
 
-Aşağıdaki migration zinciri yeni bir Docker geliştirme veritabanı içindir. Mevcut bir veritabanında yalnızca henüz uygulanmamış dosyaları sıra ile çalıştır. 015 uygulanmışsa 016, 017, 018 ve 019 hâlâ uygulanmalıdır. 013 öncesinde eski oyun sunucusunu durdur ve ardından yeni sürümü başlat.
+Aşağıdaki migration zinciri yeni bir Docker geliştirme veritabanı içindir. Mevcut bir veritabanında henüz uygulanmamış dosyaları sıra ile çalıştır. Örneğin 036 uygulanmışsa siyasi partiler için `037_parties.sql` ve `038_fictional_party_names.sql` dosyalarını yeni oyun sunucusunu başlatmadan önce uygula.
 
 ```sh
 cp .env.example .env
 docker compose up -d --wait
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/001_world.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/002_accounts.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/003_life.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/004_bank_work.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/005_market_shifts.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/006_market_career.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/007_courier.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/008_barber.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/009_construction.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/010_office.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/011_presence.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/012_companies.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/013_company_shifts.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/014_company_production.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/015_company_roles.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/016_character_customization.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/017_lodging.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/018_character_foundations.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/migrations/019_needs.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/seed-dev.sql
+(
+  set -e
+  for migration in infrastructure/migrations/*.sql; do
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < "$migration"
+  done
+  docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/seed-dev.sql
+)
 pnpm dev:server
 ```
 

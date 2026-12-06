@@ -576,3 +576,13 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - 34 mahallenin tamamı yerel Chrome'da ayrı ayrı açıldı ve tek bir karşılaştırma panosuna alındı. Dört doğu mahallesi, Çınar, market, şantiye, plaza, hastane, restoran ve banka için mobil tarayıcı profili kararlı örnekleri 60 FPS gösterdi.
 - Tam Playwright koşusu 66/68 geçti (28,1 dakika). Masaüstü kurye senaryosu sahne yüklenirken, mobil iki oyuncu senaryosu oyuncuların karşılıklı görünürlüğünü beklerken zaman aşımına uğradı. Kod değişikliği olmadan yalnızca bu iki senaryo tekrar çalıştırıldı ve ikisi de geçti.
 - Karakter yüzü denemeleri kullanıcı tarafından reddedildi. Yüz ve saçın yeniden tasarımı Claude Code'a devredildi. Denemeler yerel devir klasöründe saklandı. Bu sürüm onaylanan kent, iç mekân ve karakter ekranı görsel dilini içeriyor.
+
+## §21 — Siyasi parti sistemi
+
+- Devlet → Partiler ekranında kuruluş girişimleri ve partiler listeleniyor. Kurucular 18 yaşını doldurmalı, Siyasi Bilgi 2. seviyeye ulaşmalı, girişimde üç oyun günü kalmalı ve kuruluşu onaylamalı. En az üç kurucu ve ₺1.000 kuruluş harcı gerekiyor.
+- Tek üyelik, başkan ve kurulun başvuruları yönetmesi, parti içi başkanlık seçimi ve ayrı parti kasası sunucuda denetleniyor. Kuruluş harcı hazineye, bağışlar parti kasasına kaydediliyor. Seçim açıldığında seçmen listesi sabitleniyor ve her seçmen bir kez oy kullanabiliyor.
+- Onaylı kurgusal parti kimlikleri, program konuları ve vaatler kullanılıyor. Parti üyeleri toplantı kayıtlarını, bütün oyuncular kampanya kayıtlarını görüyor. Meclis temsili mevcut makam sahipleri ve üyelikleri üzerinden gösteriliyor. İç aday kaydı bir makam devrini tetiklemiyor.
+- Genel seçim döngüsü ve makam devri §22'ye ait. Haritada köprü gibi inşa edilebilir vaatlerin uygulanması sonraki tasarım kararına bırakıldı.
+- Doğrulama: PostgreSQL ile 179 Vitest testi geçti. Parti ve Devlet akışları Chrome masaüstü ve Pixel 7 boyutlarında dört Playwright testiyle doğrulandı. Parti testi kuruluş koşulları, tek üyelik, kasa hareketleri, kurul yetkisi, çift oy engeli ve başkan değişikliğini kapsıyor. `pnpm build` başarılı.
+
+- Parti adı yalnızca Yargıtay Cumhuriyet Başsavcılığının güncel siyasi parti kayıtlarıyla karşılaştırılan 12 kurgusal Ardıçova seçeneğinden alınır. API gerçek adları, kısaltmaları ve yazım varyantlarını, PostgreSQL ise liste dışı kayıtları reddeder. 038 numaralı migration iki mevcut örnek partinin kimliğini koruyarak adını taşıdı. Hedefli PostgreSQL, masaüstü ve mobil Playwright testleri geçti.

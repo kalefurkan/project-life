@@ -97,3 +97,11 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 ## 036_government
 - `government_offices` (makam → karakter; karakter başına tek makam `UNIQUE`; atayan yönetici). Satırı olmayan makamı NPC vekil tutar.
 - `government_decisions` (yetki, değer, öneren makam ve karakter, durum `open|passed|rejected|expired`, bitiş zamanı; yetki başına tek açık öneri), `government_votes` (karar × onaylayan makam, onay/ret).
+
+## Siyasi partiler (037)
+
+`parties` kuruluş durumu, kimlik, program ve vaatleri tutar. `party_members` karakter başına tek üyeliği ve parti başına tek başkanı kısıtlar. `party_applications`, `party_nominees` ve `party_events` başvuru, adaylık ve etkinlik kayıtlarını saklar. Aday üyelikten ayrıldığında adaylık kaldırılır.
+
+`party_ballots`, `party_electors` ve `party_votes` başkanlık oylamasını, açılışta sabitlenen seçmen listesini ve kişi başına tek oyu tutar. Zaman koşulları oyun takvimini kullanır. Yetkili işlem geçmişi `party_audit` tablosunda saklanır. Oy tercihi bu geçmişe kopyalanmaz. Parti kasası mevcut defterde `party:<uuid>` hesabıdır. Harç, bağış ve kampanya gideri çift taraflı hareket olarak kaydedilir.
+
+`038_fictional_party_names.sql` eski katalog adlarını parti kimliğini koruyarak taşır ve yalnızca kurgusal Ardıçova adları için `parties_fictional_name_check` kısıtını ekler. Katalog değişikliklerini uygulama listesiyle birlikte migration üzerinden yap.

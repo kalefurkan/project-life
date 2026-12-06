@@ -370,3 +370,5 @@ export type GovernmentState={country:string;provinces:{id:string;name:string;pla
   districts:{id:string;name:string;municipality:string;hoods:{id:string;name:string}[]}[];
   offices:GovernmentOffice[];mine:string[];decisions:GovernmentDecision[]};
 export type GovernmentCommand={kind:'propose';power:string;value:number}|{kind:'vote';decisionId:string;approve:boolean}|{kind:'resign'};
+
+export * from './parties.ts';

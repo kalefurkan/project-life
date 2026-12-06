@@ -482,3 +482,5 @@ export const propertyStock=(hood:string)=>hood.startsWith('g_')
   :Object.keys(propertyTypes).filter(type=>type!=='land').map(type=>({id:`${hood}:${type}:1`,hood,type,lot:`Ada ${Object.keys(propertyTypes).indexOf(type)+1}, parsel 1`}));
 export const propertyValue=(type:string,level:number)=>Math.round(propertyTypes[type].valueMinor*(1+propertyRules.developGain*level));
 export * from './government.ts';
+
+export * from './parties.ts';
