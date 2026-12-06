@@ -105,3 +105,9 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 `party_ballots`, `party_electors` ve `party_votes` başkanlık oylamasını, açılışta sabitlenen seçmen listesini ve kişi başına tek oyu tutar. Zaman koşulları oyun takvimini kullanır. Yetkili işlem geçmişi `party_audit` tablosunda saklanır. Oy tercihi bu geçmişe kopyalanmaz. Parti kasası mevcut defterde `party:<uuid>` hesabıdır. Harç, bağış ve kampanya gideri çift taraflı hareket olarak kaydedilir.
 
 `038_fictional_party_names.sql` eski katalog adlarını parti kimliğini koruyarak taşır ve yalnızca kurgusal Ardıçova adları için `parties_fictional_name_check` kısıtını ekler. Katalog değişikliklerini uygulama listesiyle birlikte migration üzerinden yap.
+
+## Belediye seçim takvimi (039)
+
+`municipal_election_calendar` dört belediyenin ortak ilk oy verme tarihini ve gerçek gün cinsinden döngüsünü saklar. Sunucu ilan ve oy verme tarihlerini bu kayıttan hesaplar.
+
+`municipal_candidacies` (040), adayın kendi başvurusunu seçimin planlanan başlangıcı, makam, karakter ve parti üzerinden kaydeder. Her karakter bir dönemde bir kez başvurabilir. Her parti bir belediye için tek onaylı aday kaydedebilir.

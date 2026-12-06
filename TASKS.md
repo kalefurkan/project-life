@@ -77,6 +77,8 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §20: sunucu sınırlı yetki ve çoklu onaylı karar (NPC üretici payı); Devlet paneli
 - [x] §21: siyasi parti kuruluşu, üyelik, yönetim, parti kasası, kurgusal program, kampanya/toplantı kayıtları ve adaylık
 - [x] §21: yalnızca kurgusal Ardıçova parti adlarının arayüz, API ve PostgreSQL düzeyinde kabulü
+- [x] §22: belediye başkanlığı seçimi için duyuru ve tekrarlayan sunucu takvimi
+- [x] §22: parti adayının belediye başkanlığına başvurması, yaş ve dönem uygunluğu, onaylı aday listesi
 - [ ] §22–25: seçimle göreve gelme, görev süresi; vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
 - [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
 - [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri
@@ -128,3 +130,4 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Kullanıcının reddettiği karakter yüzünü değiştir. Kadın ve erkek baş geometrisi ile saç siluetlerini yeniden tasarla ve görsel onay al (`docs/CLAUDE_DEVAM.md`). MakeHuman CC0 gövde, saç ve kıyafetleri oyun iskeletine bağlandı; kullanıcı onayladı.
 - [ ] Karakterler için NPC LOD ve fiziksel mobil cihazda FPS ölçümü
 - [ ] Topuz saç modeli (CC0 topuz bulunamadı, şimdilik örgü)
+- [x] Altınköprü ikiz ve kademeli kulelerine karma cephe ve pencere bazında gece aydınlatması

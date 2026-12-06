@@ -10,7 +10,7 @@ const paint={
 };
 const floorsOf=(h:number,first=1.6,step=2.1,top=1.1)=>{const list:number[]=[];for(let y=first;y<h-top;y+=step) list.push(y);return list;};
 
-export function house(k:Kit,item:Item) {
+export function house(k:Kit,item:Item,mixedTowers=false) {
   const roll=dice(item.seed),pick=<T>(list:readonly T[])=>list[Math.floor(roll()*list.length)];
   const {w,d,h}=item, front=d/2;
   k.at(item.x,0,item.z,[0,Math.PI/2,Math.PI,-Math.PI/2][item.face],()=>{
@@ -23,10 +23,32 @@ export function house(k:Kit,item:Item) {
     const body=(height:number,extra:Partial<Style>={})=>{Object.assign(s,extra);vary(extra);k.block(s.wall,0,0,0,w,height,d,{pat:s.pat,bevel:.04}).block(s.plinth??0x8b8a85,0,0,0,w+.12,.45,d+.12,{pat:'stone'});if(s.pat!=='planks') ledges(k,s.trim,w,d,height);};
     const title=(y:number,width:number,z=front+.2,height=.56)=>{if(!item.name) return;k.box(0x23282c,0,y,z-.05,width+.14,height+.12,.1);k.sign(item.name,0,y,z+.012,width,height,s.sign);};
     /** A wall of glass: one sheet, floor lines and mullions, so a high-rise stays cheap. */
-    const curtain=(x:number,z:number,cw:number,cd:number,y0:number,y1:number,tone:number,line:number)=>{
-      k.block(line,x,y0,z,cw-.16,y1-y0,cd-.16).block(tone,x,y0+.1,z,cw,y1-y0-.2,cd,{pat:'glass',bevel:.01});
+    const curtain=(x:number,z:number,cw:number,cd:number,y0:number,y1:number,tone:number,line:number,legacyLights=true)=>{
+      k.block(line,x,y0,z,cw-.16,y1-y0,cd-.16).block(tone,x,y0+.1,z,cw,y1-y0-.2,cd,{pat:legacyLights?'glass':'officeDark',bevel:.01});
       for(let y=y0;y<y1;y+=2) k.block(line,x,y,z,cw+.1,.26,cd+.1);
       for(const [len,out,ry] of [[cw,cd/2,0],[cw,cd/2,Math.PI],[cd,cw/2,Math.PI/2],[cd,cw/2,-Math.PI/2]] as const) k.at(x,0,z,ry,()=>{const n=Math.round(len/1.3);for(let i=0;i<=n;i++) k.block(line,(i/n-.5)*(len-.1),y0,out+.03,.09,y1-y0,.1,{bevel:.01});});
+    };
+    // Seed each floor independently so occupancy remains stable across reloads and camera angles.
+    const offices=(x:number,cw:number,cd:number,low:number,high:number,masonry:boolean,seed:number)=>{
+      const material=Math.floor(item.seed/7)%2?'stone':'brick';
+      if(masonry) k.block(material==='stone'?0xd1c2ac:0x9e5949,x,low,0,cw,high-low,cd,{pat:material,bevel:.04});
+      else curtain(x,0,cw,cd,low,high,tone,line,false);
+      const rolls=dice(item.seed*53+seed);
+      for(const [length,depth,angle] of [[cw,cd/2,0],[cw,cd/2,Math.PI],[cd,cw/2,Math.PI/2],[cd,cw/2,-Math.PI/2]] as const) {
+        k.at(x,0,0,angle,()=>{
+          const count=Math.max(2,Math.round(length/(masonry?1.52:1.3))),bay=length/count;
+          for(let floor=low;floor+1.75<=high;floor+=2) {
+            const occupied=rolls()<.72;
+            for(let i=0;i<count;i++) {
+              const center=(i+.5)*bay-length/2, lit=rolls(), y=floor+1.02;
+              const pat=lit>(occupied?.46:.87)?(rolls()<.72?'officeWarm':'officeCool'):'officeDark';
+              if(masonry) k.box(0xb9a993,center,y,depth+.023,bay*.77,1.48,.065,{bevel:.012});
+              k.box(tone,center,y,depth+.061,bay*(masonry?.62:.91),masonry?1.28:1.44,.052,{pat,bevel:.008});
+            }
+          }
+        });
+      }
+      if(masonry) for(let y=low+4;y<high-.2;y+=4) k.block(0xc9b9a5,x,y,0,cw+.1,.13,cd+.1,{bevel:.014});
     };
     const lobby=()=>{k.block(0xdfe7ec,0,2.7,front+.75,w*.5,.2,1.5);for(const x of [-1,1]) k.cyl(0xc3ccd1,x*w*.22,0,front+1.3,.08,2.7);k.block(0x24323c,0,0,front+.02,w*.4,2.6,.16);door(k,s,front+.1,1.5,2.2);};
     k.block(0xb7b0a2,0,0,0,w+.4,.12,d+.4,{pat:'slabs'});
@@ -43,12 +65,27 @@ export function house(k:Kit,item:Item) {
         k.cyl(0xc9d2d7,w*.25,h,d*.2,.06,4,{seg:6}).ball(0xe2483c,w*.25,h+4,d*.2,.14,.14,.14,{pat:'lamp'});title(3.2,w*.42,front+1.5,.5);break;
       }
       case 'twin': {
-        k.block(line,0,0,0,w,3,d,{pat:'metal'});curtain(-w*.27,0,w*.42,d*.9,3,h,tone,line);curtain(w*.27,0,w*.42,d*.9,3,h*.82,tone,line);
+        k.block(line,0,0,0,w,3,d,{pat:'metal'});
+        if(mixedTowers) {
+          offices(-w*.27,w*.42,d*.9,3,h,item.seed%2===0,1);
+          offices(w*.27,w*.42,d*.9,3,h*.82,item.seed%2!==0,2);
+        } else {
+          curtain(-w*.27,0,w*.42,d*.9,3,h,tone,line);
+          curtain(w*.27,0,w*.42,d*.9,3,h*.82,tone,line);
+        }
         k.block(0xdfe7ec,0,h*.5,0,w*.2,1.1,1.6,{pat:'glass'}).block(line,-w*.27,h,0,w*.36,.6,d*.7).block(line,w*.27,h*.82,0,w*.36,.6,d*.7);
         for(let i=0;i<4;i++) k.ball(0x5f8f4e,-w*.45+i*w*.3,3.3,front-.5,.45,.4,.45,{pat:'leaves'});lobby();title(3.2,w*.4,front+1.5,.5);break;
       }
       case 'spire': {
-        const a=h*.42,b=h*.74;curtain(0,0,w,d,0,a,tone,line);curtain(0,0,w*.8,d*.8,a,b,tone,line);curtain(0,0,w*.56,d*.56,b,h,tone,line);
+        const a=h*.42,b=h*.74;
+        if(mixedTowers) {
+          k.block(0x8b7867,0,0,0,w,2.8,d,{pat:'stone'});
+          offices(0,w,d,2.8,a,true,3);
+          offices(0,w*.8,d*.8,a,b,false,4);
+          offices(0,w*.56,d*.56,b,h,false,5);
+        } else {
+          curtain(0,0,w,d,0,a,tone,line);curtain(0,0,w*.8,d*.8,a,b,tone,line);curtain(0,0,w*.56,d*.56,b,h,tone,line);
+        }
         k.cyl(line,0,h,0,w*.22,1.4,{top:.1,seg:4,ry:Math.PI/4}).cyl(0xd2d8db,0,h+1.2,0,.07,3.6,{seg:6}).ball(0xe2483c,0,h+4.8,0,.16,.16,.16,{pat:'lamp'});lobby();title(3.2,w*.42,front+1.5,.5);break;
       }
       case 'slab': case 'flats': {

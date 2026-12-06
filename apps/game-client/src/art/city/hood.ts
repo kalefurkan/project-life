@@ -49,7 +49,7 @@ export function neighbourhood(id:HoodZone) {
   paveOpenings(k,h.openings,hoodEdge);
   const stage={group:new T.Group(),moving:[] as Moving[],hood:h};
   for(const item of h.items) {
-    if(buildingKinds[item.kind]) house(k,item);
+    if(buildingKinds[item.kind]) house(k,item,id==='n_altinkopru');
     else if(item.kind==='station') station(k,item.x,item.z,h.name,accents[0]);
     else landmarks[item.kind]?.(k,item,stage);
   }

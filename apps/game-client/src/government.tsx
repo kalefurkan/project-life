@@ -1,3 +1,4 @@
+import {ElectionsPanel} from './elections';
 import {PartiesPanel} from './parties';
 import {useCallback,useEffect,useState} from 'react';
 import {decisions,type Power} from '@life/game-config';
@@ -9,7 +10,7 @@ const statusText={open:'Onay bekliyor',passed:'Kabul edildi',rejected:'Reddedild
 
 /** §20: the fictional state — its levels, institutions and offices, and decisions that need more than one office. */
 export function GovernmentPanel({character,onBalanceChange}:{character:string;onBalanceChange:()=>void}) {
-  const [view,setView]=useState<'government'|'parties'>('government');
+  const [view,setView]=useState<'government'|'parties'|'elections'>('government');
   const [state,setState]=useState<GovernmentState>();
   const [note,setNote]=useState(''), [busy,setBusy]=useState(false), [value,setValue]=useState('');
   const load=useCallback(()=>request<GovernmentState>('government').then(setState).catch(()=>undefined),[]);
@@ -17,8 +18,10 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
   const navigation=<nav className="bank-actions government-nav" aria-label="Devlet bölümleri">
     <button className="account-secondary" aria-pressed={view==='government'} onClick={()=>setView('government')}>Kurumlar</button>
     <button className="account-secondary" aria-pressed={view==='parties'} onClick={()=>setView('parties')}>Partiler</button>
+    <button className="account-secondary" aria-pressed={view==='elections'} onClick={()=>setView('elections')}>Seçimler</button>
   </nav>;
   if(view==='parties') return <>{navigation}<PartiesPanel character={character} onBalanceChange={onBalanceChange}/></>;
+  if(view==='elections') return <>{navigation}<ElectionsPanel/></>;
   if(!state) return <p className="account-description" role="status">Devlet kayıtları yükleniyor…</p>;
   const send=(body:GovernmentCommand,done:string)=>{
     setBusy(true);setNote('');
@@ -34,7 +37,7 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
     <section className="shift-task" aria-label="Ülke">
       <strong>{state.country}</strong>
       <small>Kurgusal bir ülke. İller: {state.provinces.map(p=>p.name+(p.played?' (oynanan)':'')).join(' · ')}</small>
-      <small>Makamlara şimdilik yönetici atar; seçimler sonraki aşamada gelecek. Oyuncunun olmadığı makamı NPC vekil tutar, vekil karar vermez.</small>
+      <small>Makamları şimdilik yönetici atar. Belediye seçim takvimi Seçimler sekmesinde. Oyuncunun olmadığı makamı NPC vekil tutar, vekil karar vermez.</small>
     </section>
 
     <section className="shift-task" aria-label="Makamlarım">

@@ -24,6 +24,11 @@ test('a manager appoints a headman from the account window, who then sees the of
     await expect(page.getByLabel(/oyun parası/)).toBeVisible();
     await page.getByRole('button',{name:'Devlet'}).click();
     const dialog=page.getByRole('dialog');
+    await dialog.getByRole('button',{name:'Seçimler',exact:true}).click();
+    await expect(dialog.getByRole('region',{name:'Belediye başkanlığı seçim takvimi'})).toContainText('Her 30 gerçek günde bir');
+    await expect(dialog.getByRole('region',{name:'Seçime katılacak belediyeler'}).locator('.election-contest')).toHaveCount(4);
+    await page.screenshot({path:info.outputPath('secim-takvimi.png')});
+    await dialog.getByRole('button',{name:'Kurumlar',exact:true}).click();
     await expect(dialog.getByRole('region',{name:'Ülke'})).toContainText('Ardıçova Cumhuriyeti');
     await expect(dialog.getByRole('region',{name:'Makamlarım'})).toContainText('Bir devlet makamın yok.');
     await dialog.getByText('Kıyı İlçesi').click();

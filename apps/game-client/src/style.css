@@ -471,3 +471,9 @@ main[data-far=true] .avatar-tag{display:none}
 .parties p{margin:0}
 .parties [role=status]:empty{display:none}
 .parties details p{margin:6px 0}
+
+.elections .shift-task{display:grid;gap:8px}
+.elections dl{display:grid;gap:4px;margin:4px 0;font-size:13px}
+.elections dt{font-weight:700}
+.elections dd{margin:0 0 5px;color:var(--muted)}
+.election-contest{display:grid;gap:5px;padding:10px 0;border-top:1px solid var(--line)}

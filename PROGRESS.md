@@ -577,6 +577,13 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Tam Playwright koşusu 66/68 geçti (28,1 dakika). Masaüstü kurye senaryosu sahne yüklenirken, mobil iki oyuncu senaryosu oyuncuların karşılıklı görünürlüğünü beklerken zaman aşımına uğradı. Kod değişikliği olmadan yalnızca bu iki senaryo tekrar çalıştırıldı ve ikisi de geçti.
 - Karakter yüzü denemeleri kullanıcı tarafından reddedildi. Yüz ve saçın yeniden tasarımı Claude Code'a devredildi. Denemeler yerel devir klasöründe saklandı. Bu sürüm onaylanan kent, iç mekân ve karakter ekranı görsel dilini içeriyor.
 
+## Altınköprü — karma kule cepheleri
+
+- Kullanıcı onayıyla ikiz kulelerde cam ve kâgir kanat birleştirildi. Kademeli kulelerde alt gövde taş veya tuğla, üst kademeler cam. Uygulama Altınköprü’deki ikiz ve kademeli tiplerle sınırlı.
+- Gece ışıkları bina, kat, cephe ve pencere üzerinden sabit tohumla seçiliyor. Karanlık, sıcak ve soğuk camlar aynı kat içinde dağılıyor.
+- Oturumlu Chrome’da 15.00 ve 23.00 aydınlatmasıyla aynı konumlardan masaüstü ve mobil görüntüler incelendi. Mobil profil anlık HUD örnekleri 60 FPS. Fiziksel telefon denenmedi.
+- TypeScript ve Vite derlemesi geçti. Hedefli Vitest koşusu 58 geçti, veritabanı gerektiren 4 test atlandı. Tam Playwright paketi bu adımda çalıştırılmadı.
+
 ## §21 — Siyasi parti sistemi
 
 - Devlet → Partiler ekranında kuruluş girişimleri ve partiler listeleniyor. Kurucular 18 yaşını doldurmalı, Siyasi Bilgi 2. seviyeye ulaşmalı, girişimde üç oyun günü kalmalı ve kuruluşu onaylamalı. En az üç kurucu ve ₺1.000 kuruluş harcı gerekiyor.
@@ -586,3 +593,11 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Doğrulama: PostgreSQL ile 179 Vitest testi geçti. Parti ve Devlet akışları Chrome masaüstü ve Pixel 7 boyutlarında dört Playwright testiyle doğrulandı. Parti testi kuruluş koşulları, tek üyelik, kasa hareketleri, kurul yetkisi, çift oy engeli ve başkan değişikliğini kapsıyor. `pnpm build` başarılı.
 
 - Parti adı yalnızca Yargıtay Cumhuriyet Başsavcılığının güncel siyasi parti kayıtlarıyla karşılaştırılan 12 kurgusal Ardıçova seçeneğinden alınır. API gerçek adları, kısaltmaları ve yazım varyantlarını, PostgreSQL ise liste dışı kayıtları reddeder. 038 numaralı migration iki mevcut örnek partinin kimliğini koruyarak adını taşıdı. Hedefli PostgreSQL, masaüstü ve mobil Playwright testleri geçti.
+
+## §22 — Belediye başkanlığı seçim takvimi
+
+- Devlet → Seçimler sekmesi dört belediye için ortak ilan ve planlanan oy verme tarihlerini Türkiye saatiyle gösteriyor. İlk oylama takvimi migration tarihinden 30 gerçek gün sonrasına kuruldu. Döngü veritabanında değiştirilebilir, ilan yedi gün önce ve planlanan oy aralığı iki gün.
+- Takvim sınırları ve sonraki döneme geçiş için iki Vitest testi, Devlet ve Seçimler sekmesi için masaüstü ve mobil Playwright testleri geçti. Aday başvurusu, pusula ve makam devri sonraki geliştirme diliminde.
+
+- Belediye başkanlığı için aktif bir partinin belirlediği 18 yaşını doldurmuş aday kendi başvurusunu onaylıyor. Başvuru ilanla açılıyor ve planlanan oylamadan üç gerçek gün önce kapanıyor. Aday başına dönem içinde tek başvuru, parti başına belediye içinde tek aday kaydı var. Onaylı adaylar ilgili belediye altında listeleniyor. Kampanya ve oy verme akışı sonraki dilime kaldı.
+- Belediye adaylığı masaüstü ve mobil Playwright akışlarında doğrulandı. İki takvim Vitest testi ve PostgreSQL'de kapalı süre ile mükerrer kayıt kontrolü geçti.

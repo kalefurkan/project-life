@@ -11,7 +11,7 @@ const surfaceLayers=12;
  */
 export const pat = {
   plain:0, brick:1, tiles:2, planks:3, slabs:4, grass:5, asphalt:6, glass:7, lamp:8, water:9,
-  stone:10, leaves:11, metal:12, sheet:13, soil:14, flat:15, check:16, parquet:17, carpet:18, screen:19, flag:20, paint:21, bark:22, pine:23,
+  stone:10, leaves:11, metal:12, sheet:13, soil:14, flat:15, check:16, parquet:17, carpet:18, screen:19, flag:20, paint:21, bark:22, pine:23, officeDark:24, officeWarm:25, officeCool:26,
 } as const;
 export type Pattern = keyof typeof pat;
 
@@ -62,11 +62,11 @@ vec3 surface(vec3 c) {
   } else if(k==4) { c*=photo(p,3.,2.2); kRough=.9; }
   else if(k==5) {
     c*=photo(p,4.,5.)*(.88+.24*noise(p*.32)); c=mix(c,c*vec3(1.16,1.1,.72),smoothstep(.5,.8,noise(p*.17+7.))*.4); kRough=1.;
-  } else if(k==6) { c*=photo(p,0.,3.)*(.96+.06*noise(p*.6)); kRough=.94; } else if(k==7) {
+  } else if(k==6) { c*=photo(p,0.,3.)*(.96+.06*noise(p*.6)); kRough=.94; } else if(k==7 || k>=24) {
     vec2 q=p; float band=fract(dot(q,vec2(.23,.31))); vec3 day=c*mix(.75,1.5,smoothstep(.0,.9,fract(vWorld.y*.31+.2)));
     day+=.14*smoothstep(.42,.5,band)*(1.-smoothstep(.56,.64,band));
     float lit=step(.42,hash(floor(vWorld.xz*.55)+floor(vWorld.y*.55)*3.7));
-    c=mix(day,vec3(.07,.1,.17),uNight*.8); kGlow=uNight*lit*.9*uOutdoor; kRough=.16;
+    c=mix(day,vec3(.07,.1,.17),uNight*.8); kGlow=uNight*(k==7?lit*.9:k==24?0.:k==25?.72:.54)*uOutdoor; kRough=.16;
   } else if(k==8) { kGlow=mix(.25,1.15,uNight); kRough=.6; }
   else if(k==9) {
     float w=noise(p*1.6+vec2(uTime*.35,uTime*.22))*.6+noise(p*3.7-vec2(uTime*.4,uTime*.16))*.4;
@@ -124,7 +124,7 @@ function dress(material:T.MeshStandardMaterial) {
     shader.fragmentShader=fragmentHead+"\n"+shader.fragmentShader
       .replace('#include <color_fragment>',fragmentColor)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=kRough;')
-      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=(int(vPat+.5)==7?vec3(1.,.58,.2)*.7:diffuseColor.rgb)*kGlow;');
+      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=(int(vPat+.5)==26?vec3(.55,.72,1.):(int(vPat+.5)==7||int(vPat+.5)==25)?vec3(1.,.58,.2)*.7:diffuseColor.rgb)*kGlow;');
   };
   material.customProgramCacheKey=()=>'life-kit';
   return material;
