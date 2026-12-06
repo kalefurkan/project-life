@@ -28,7 +28,20 @@ export type MunicipalElectionState=MunicipalElectionCalendar & {
   myCampaignTopics:string[];
   myVotingOffice:string|null;
   hasVoted:boolean;
+  latestResults:MunicipalElectionResults|null;
 };
 export type MunicipalApplication={officeId:string;votingStartsAt:string};
 
 export type MunicipalBallot={candidateId:string;votingStartsAt:string};
+
+export type MunicipalResultCandidate={name:string;partyName:string;votes:number;winner:boolean};
+export type MunicipalElectionResults={
+  votingStartsAt:string;
+  termEndsAt:string;
+  publishedAt:string;
+  contests:{
+    officeId:string;
+    status:'elected'|'tie'|'no_votes';
+    candidates:MunicipalResultCandidate[];
+  }[];
+};

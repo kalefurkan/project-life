@@ -94,8 +94,36 @@ test('an approved candidate can campaign and the local voter can cast one secret
     expect(visible.candidacies[0]).not.toHaveProperty('votes');
     const {rows:[total]}=await db.query('SELECT votes FROM municipal_vote_totals WHERE candidate_id=$1',[characterId]);
     expect(total.votes).toBe(1);
+
+    const closedAt=new Date(Date.now()-3*86_400_000).toISOString();
+    await db.query('DELETE FROM municipal_vote_totals WHERE candidate_id=$1',[characterId]);
+    await db.query('UPDATE municipal_candidacies SET election_at=$1 WHERE character_id=$2',[closedAt,characterId]);
+    await db.query('INSERT INTO municipal_vote_totals(election_at,candidate_id,votes) VALUES($1,$2,1)',[closedAt,characterId]);
+    await db.query('UPDATE municipal_vote_receipts SET election_at=$1 WHERE user_id=(SELECT user_id FROM characters WHERE id=$2)',[closedAt,characterId]);
+    await db.query("INSERT INTO government_offices(office_id,character_id) VALUES('minister_education',$1)",[characterId]);
+    await db.query('UPDATE municipal_election_calendar SET first_vote_at=$1',[closedAt]);
+    const [result,repeated]=await Promise.all([read(),read()]);
+    expect(result.latestResults).toEqual(repeated.latestResults);
+    expect(result.latestResults?.contests.find(contest=>contest.officeId==='mayor_kiyi')).toMatchObject({
+      status:'elected',candidates:[{name,partyName,votes:1,winner:true}],
+    });
+    expect(result.latestResults?.contests.filter(contest=>contest.status==='no_votes')).toHaveLength(3);
+    const {rows:offices}=await db.query('SELECT office_id FROM government_offices WHERE character_id=$1',[characterId]);
+    expect(offices).toEqual([{office_id:'mayor_kiyi'}]);
+    await db.query('UPDATE users SET is_admin=true WHERE id=(SELECT user_id FROM characters WHERE id=$1)',[characterId]);
+    const changed=await page.request.post('/api/admin/government',{headers,data:{officeId:'mayor_kiyi',name:null}});
+    expect(await changed.json()).toEqual({code:'OFFICE_ELECTED_TERM'});
+    await page.getByRole('button',{name:'Kurumlar',exact:true}).click();
+    await expect(page.getByRole('region',{name:'Makamlarım'})).toContainText('Kıyı Belediyesi Başkanı');
+    await page.getByRole('button',{name:'Seçimler',exact:true}).click();
+    const results=page.getByRole('region',{name:'Son belediye seçim sonuçları'});
+    await expect(results).toContainText(name+' · '+partyName+' · 1 oy · Kazanan');
+    await results.getByText('Kıyı Belediyesi',{exact:true}).scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('belediye-secim-sonuclari.png')});
   } finally {
     await db.query('UPDATE municipal_election_calendar SET first_vote_at=$1',[initial.first_vote_at]);
+    await db.query('DELETE FROM municipal_election_results WHERE election_at IN (SELECT election_at FROM municipal_candidacies WHERE character_id=$1)',[characterId]);
+    await db.query('DELETE FROM government_offices WHERE character_id=$1',[characterId]);
     await db.query('DELETE FROM municipal_vote_totals WHERE candidate_id=$1',[characterId]);
     await db.query('DELETE FROM municipal_vote_receipts WHERE user_id=(SELECT user_id FROM characters WHERE id=$1)',[characterId]);
     await db.query('DELETE FROM municipal_candidacies WHERE party_id=$1',[party.id]);

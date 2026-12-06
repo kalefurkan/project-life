@@ -1,17 +1,15 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,districtOfRow,districts,partyPolicies} from '@life/game-config';
+import {ageRequirements,districtOfRow,partyPolicies} from '@life/game-config';
 import {isOutdoor,specOf} from '@life/world-system';
 import type {MunicipalApplication,MunicipalBallot,MunicipalCampaignPublication,MunicipalCandidacy,MunicipalElectionCalendar,MunicipalElectionState} from '@life/shared';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
 import {transaction} from './transaction.ts';
 
-const realDay=24*60*60*1000;
+import {latestMunicipalResults,municipalContests as contests,realDay,settleMunicipalElections,votingDuration} from './municipal-results.ts';
 const announcementLead=7*realDay;
 const campaignLead=3*realDay;
-const votingDuration=2*realDay;
-const contests=districts.map(district=>({officeId:`mayor_${district.id}`,municipality:district.municipality}));
 
 export function municipalElectionCalendar(firstVoteAt:number,cycleDays:number,now:number):MunicipalElectionCalendar {
   const cycle=cycleDays*realDay;
@@ -83,7 +81,7 @@ async function state(db:Pool|PoolClient,current:Awaited<ReturnType<typeof contex
     myCandidacy:mine?.officeId??null,myNominations:own.map(row=>row.office_id),
     myCampaignTopics:current.eligible&&mine?.may_publish&&current.calendar.phase==='campaign'
       ?mine.topics.filter(topic=>!published.includes(topic)):[],
-    myVotingOffice:current.votingOffice,hasVoted,
+    myVotingOffice:current.votingOffice,hasVoted,latestResults:await latestMunicipalResults(db),
     candidacies:rows.map(row=>({
       candidateId:row.character_id,
       officeId:row.officeId,name:row.name,partyName:row.partyName,
@@ -113,6 +111,7 @@ export function registerElections(api:FastifyInstance,db:Pool,identity:(request:
   api.get('/elections/municipal',async(request,reply)=>{
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
+    await settleMunicipalElections(db);
     return state(db,await context(db,user.id));
   });
 

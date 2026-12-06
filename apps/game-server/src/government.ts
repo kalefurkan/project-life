@@ -94,6 +94,12 @@ export async function governmentState(client:Db,character:string|null):Promise<G
 /** Manager appointment until §22 elections: by exact character name, or empty to hand the office back to the NPC deputy. */
 export async function appoint(client:Db,officeId:string,name:string|null,by:string) {
   if(!officeOf.has(officeId)) throw new Refused('OFFICE_UNKNOWN');
+  if(officeId.startsWith('mayor_')) {
+    await client.query('LOCK TABLE government_offices IN SHARE ROW EXCLUSIVE MODE');
+    const elected=await client.query(`
+      SELECT 1 FROM municipal_election_results WHERE office_id=$1 AND term_ends_at>clock_timestamp() LIMIT 1`,[officeId]);
+    if(elected.rowCount) throw new Refused('OFFICE_ELECTED_TERM');
+  }
   if(name===null) {await client.query('DELETE FROM government_offices WHERE office_id=$1',[officeId]);return;}
   const {rows:[c]}=await client.query<{id:string;age:number}>(`SELECT id,${ageOf('')} AS age FROM characters WHERE name=$1`,[name]);
   if(!c) throw new Refused('CHARACTER_UNKNOWN');

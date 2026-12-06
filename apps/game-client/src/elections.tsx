@@ -26,6 +26,7 @@ const applicationErrors:Record<string,string>={
   CAMPAIGN_ALREADY_PUBLISHED:'Bu konuda etkinlik duyurusu zaten yayımlandı.',
 };
 
+const resultLabels={elected:'Başkan seçildi',tie:'Oylar eşit · NPC vekil',no_votes:'Geçerli oy yok · NPC vekil'};
 const policy=(topic:string)=>partyPolicies[topic as keyof typeof partyPolicies]??topic;
 
 export function ElectionsPanel() {
@@ -89,6 +90,20 @@ export function ElectionsPanel() {
       </dl>
       <small>Saatler Türkiye saatiyle gösterilir. Aday başvurusu {calendar.applicationsOpen?'açık':'kapalı'}.</small>
     </section>
+    {calendar.latestResults&&<section className="shift-task" aria-label="Son belediye seçim sonuçları">
+      <strong>Son belediye seçim sonuçları</strong>
+      <small>İlan · {date.format(new Date(calendar.latestResults.publishedAt))}</small>
+      <small>Dönem sonu · {date.format(new Date(calendar.latestResults.termEndsAt))}</small>
+      {calendar.latestResults.contests.map(result=><div className="election-contest" key={result.officeId}>
+        <strong>{calendar.contests.find(contest=>contest.officeId===result.officeId)?.municipality}</strong>
+        <small>{resultLabels[result.status]}</small>
+        {result.candidates.length>0&&<ul className="company-payroll">
+          {result.candidates.map(candidate=><li key={candidate.partyName}>
+            {candidate.name} · {candidate.partyName} · {candidate.votes} oy{candidate.winner?' · Kazanan':''}
+          </li>)}
+        </ul>}
+      </div>)}
+    </section>}
     {calendar.phase==='voting_window'&&<section className="shift-task" aria-label="Gizli oy pusulası">
       <strong>Gizli oy pusulası</strong>
       {ballotOffice&&<small>{ballotOffice.municipality} · Kayıtlı mahallene göre</small>}

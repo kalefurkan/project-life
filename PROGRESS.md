@@ -605,3 +605,5 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - §22 belediye başkanlığı kampanya dönemi aday başvurusu kapanınca başlar ve oylamaya kadar üç gerçek gün sürer. Seçimler ekranı onaylı adayın kurgu parti programını, vaatlerini ve dönem etkinliklerini gösterir. Onaylı aday kendi partisinin programındaki her konuda bir kez ücretsiz duyuru yayımlayabilir. Dönem sınırları, uygunluk, program dışı konu ve mükerrer duyuru Chrome masaüstü ve mobilde sınandı.
 
 - §22 belediye pusulası açık oylama sırasında 18 yaşını doldurmuş oyuncuya kayıtlı mahallesinin belediye adaylarını gösterir. Hesap başına tek oy alınır. Katılım kaydı aday seçimini içermez ve oylar aday başına toplam olarak saklanır. Sonuç ilanı, devir ve çoklu hesap veya bot denetimi açık. TypeScript, iki Vitest ve dört masaüstü/mobil Playwright testi geçti.
+
+- §22 belediye seçimleri sandık kapanınca sunucuda sonuçlandırılıyor. Aday ve toplam oy sayısı ilan ediliyor, tek kazanan bir sonraki seçim dönemine kadar makamı devralıyor. Sıfır oyda veya birincilik eşitliğinde NPC vekil görev alıyor. Seçim döneminde yönetici belediye başkanlığına atama yapamıyor.

@@ -115,3 +115,5 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 `municipal_campaign_events` (041), kampanya etkinliği duyurularını aday ve seçim dönemiyle ilişkilendirir. Aday aynı dönem ve konuda bir kez duyuru yapabilir.
 
 `municipal_vote_receipts` (042) seçim dönemi başına hesap katılımını, `municipal_vote_totals` ise aday başına toplam oyu saklar. Bir oy aynı işlem içinde her iki tabloya yansır. Seçmenin tercihine ait kayıt tutulmaz.
+
+`municipal_election_results` (043) kapanmış seçimlerin belediye başına sonuçlarını ve adayların toplu oylarını saklar. Sunucu katılım ve toplam oy eşitliğini doğrular. Sonuçların yazılması ve makam devri tek veritabanı işlemi içinde gerçekleşir.

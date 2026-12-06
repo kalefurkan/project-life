@@ -1,4 +1,5 @@
 import {expect,test} from 'vitest';
+import {municipalOutcome} from '../apps/game-server/src/municipal-results';
 import {municipalElectionCalendar} from '../apps/game-server/src/elections';
 
 const day=86_400_000;
@@ -23,4 +24,12 @@ test('advances at the close and preserves the configured cadence across missed r
   expect(calendar(first+90*day).round).toBe(4);
   const custom=calendar(first+2*day,21);
   expect(Date.parse(custom.votingStartsAt)).toBe(first+21*day);
+});
+
+
+test('requires a unique winner with at least one vote',()=>{
+  expect(municipalOutcome([])).toEqual({status:'no_votes',winnerIndex:-1});
+  expect(municipalOutcome([0,0])).toEqual({status:'no_votes',winnerIndex:-1});
+  expect(municipalOutcome([2,2,1])).toEqual({status:'tie',winnerIndex:-1});
+  expect(municipalOutcome([1,3,2])).toEqual({status:'elected',winnerIndex:1});
 });

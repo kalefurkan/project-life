@@ -14,7 +14,7 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
   const [state,setState]=useState<GovernmentState>();
   const [note,setNote]=useState(''), [busy,setBusy]=useState(false), [value,setValue]=useState('');
   const load=useCallback(()=>request<GovernmentState>('government').then(setState).catch(()=>undefined),[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(()=>{if(view==='government') void load();},[load,view]);
   const navigation=<nav className="bank-actions government-nav" aria-label="Devlet bölümleri">
     <button className="account-secondary" aria-pressed={view==='government'} onClick={()=>setView('government')}>Kurumlar</button>
     <button className="account-secondary" aria-pressed={view==='parties'} onClick={()=>setView('parties')}>Partiler</button>
@@ -37,7 +37,7 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
     <section className="shift-task" aria-label="Ülke">
       <strong>{state.country}</strong>
       <small>Kurgusal bir ülke. İller: {state.provinces.map(p=>p.name+(p.played?' (oynanan)':'')).join(' · ')}</small>
-      <small>Makamları şimdilik yönetici atar. Belediye seçim takvimi Seçimler sekmesinde. Oyuncunun olmadığı makamı NPC vekil tutar, vekil karar vermez.</small>
+      <small>Belediye başkanlığı takvimi ve sonuçları Seçimler sekmesinde. Oyuncunun olmadığı makamı NPC vekil tutar, vekil karar vermez.</small>
     </section>
 
     <section className="shift-task" aria-label="Makamlarım">

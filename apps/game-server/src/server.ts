@@ -1,6 +1,7 @@
 import Fastify,{type FastifyError} from 'fastify';
 import pg from 'pg';
 import {registerAccounts} from './accounts.ts';
+import {settleMunicipalElections} from './municipal-results.ts';
 import {startRooms,type Rooms} from './rooms.ts';
 
 export function createServer(logger=false, databaseUrl?:string, secureCookies=false, roomPort?:number) {
@@ -15,7 +16,26 @@ export function createServer(logger=false, databaseUrl?:string, secureCookies=fa
     const pool=new pg.Pool({connectionString:databaseUrl,max:10,connectionTimeoutMillis:3000});
     pool.on('error',error=>server.log.error(error,'Idle database connection failed'));
     let rooms:Rooms|undefined;
-    server.addHook('onClose',async()=>{await rooms?.close();await pool.end();});
+    let electionTimer:ReturnType<typeof setInterval>|undefined;
+    let pendingElection:Promise<void>|undefined;
+    server.addHook('onReady',async()=>{
+      const settle=()=>{
+        if(pendingElection) return pendingElection;
+        pendingElection=settleMunicipalElections(pool)
+          .catch(error=>server.log.error({err:error},'Municipal election settlement failed'))
+          .finally(()=>{pendingElection=undefined;});
+        return pendingElection;
+      };
+      await settle();
+      electionTimer=setInterval(()=>void settle(),15_000);
+      electionTimer.unref();
+    });
+    server.addHook('onClose',async()=>{
+      clearInterval(electionTimer);
+      await pendingElection;
+      await rooms?.close();
+      await pool.end();
+    });
     registerAccounts(server,pool,secureCookies);
     if(roomPort!==undefined) {
       server.addHook('onReady',async()=>{rooms=await startRooms(pool,roomPort);});
