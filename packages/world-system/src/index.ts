@@ -349,3 +349,5 @@ const publicFacilityRooms:Partial<Record<string,readonly RoomZone[]>>={
 };
 export const isPublicFacility=(kind:string)=>Object.hasOwn(publicFacilityRooms,kind);
 export const publicFacilitySite=(zone:HoodZone,kind:string)=>doorsOf(zone).find(door=>publicFacilityRooms[kind]?.includes(door.room))?.at;
+
+export {municipalSite,reservesMunicipalGround} from './municipal-sites.ts';

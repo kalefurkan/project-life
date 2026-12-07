@@ -116,6 +116,7 @@ const messages:Record<string,string>={
   MUNICIPAL_SHIFT_ACTIVE:'Devam eden vardiya sırasında kadro kapatılamaz.',
   MUNICIPAL_SHIFT_PAID:'Bu oyun gününün belediye vardiyası tamamlandı.',
   MUNICIPAL_TENDER_NEEDS_ALLOCATION:'İhale yayımlamak için onaylı ödenek gerekiyor.',
+  MUNICIPAL_NEW_SITE_UNAVAILABLE:'Bu mahallede proje için uygun boş alan yok.',
   PUBLIC_FACILITY_SITE:'Seçilen mahallede bu türde bir kamu tesisi yok.',
   MUNICIPAL_WORK_SITE:'İşlem için proje mahallesindeki çalışma noktasına git.',
   MUNICIPAL_WORK_PERMISSION:'Yalnızca yüklenici şirketin sahibi ve çalışanları saha işi yapabilir.',

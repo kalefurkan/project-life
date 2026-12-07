@@ -2,7 +2,7 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {ageRequirements,country,decisions,deputyOf,districtOfRow,districts,governmentElectionFor,municipalProjectKinds,stateInstitutions,offices,type Office,type Power} from '@life/game-config';
 import type {GovernmentCommand,GovernmentDecision,GovernmentState,MunicipalImprovement,MunicipalProjectProposal} from '@life/shared';
-import {hoodIds,isOutdoor,isPublicFacility,publicFacilitySite,specOf} from '@life/world-system';
+import {hoodIds,isOutdoor,isPublicFacility,municipalSite,publicFacilitySite,specOf} from '@life/world-system';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
 import {actMunicipalBudget,allocationSchema,municipalBudgetState} from './municipal-budgets.ts';
@@ -69,6 +69,16 @@ async function act(client:PoolClient,character:string,body:GovernmentCommand) {
     const mayor=await client.query("SELECT 1 FROM government_offices WHERE office_id=$1 AND character_id=$2 FOR SHARE",
       [`mayor_${district.id}`,character]);
     if(!mayor.rowCount) throw new Refused('PROJECT_WRONG_DISTRICT');
+    if(body.project==='new_road'||body.project==='new_park') {
+      if(!municipalSite(body.hood,body.project)) throw new Refused('MUNICIPAL_NEW_SITE_UNAVAILABLE');
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',[`municipal-site:${body.hood}:${body.project}`]);
+      const existing=await client.query(`
+        SELECT 1 FROM municipal_project_proposals p LEFT JOIN municipal_allocations a ON a.proposal_id=p.id AND a.status='approved'
+        LEFT JOIN tenders t ON t.municipal_allocation_id=a.id
+        WHERE p.hood=$1 AND p.kind=$2 AND p.status<>'returned' AND coalesce(t.status,'open') NOT IN ('void','failed')`,
+      [body.hood,body.project]);
+      if(existing.rowCount) throw new Refused('PROJECT_ALREADY_SUBMITTED');
+    }
     const proposed=await client.query(`
       INSERT INTO municipal_project_proposals(district_id,hood,kind,proposer_id)
       VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`,[district.id,body.hood,body.project,character]);

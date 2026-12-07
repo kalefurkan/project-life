@@ -1,6 +1,6 @@
 import type {CompanyTender} from './index.ts';
 
-export type MunicipalImprovement='park'|'street_maintenance'|'public_space'|'road'|'hospital'|'school'|'police_station'|'military_facility';
+export type MunicipalImprovement='park'|'street_maintenance'|'public_space'|'road'|'new_road'|'new_park'|'hospital'|'school'|'police_station'|'military_facility';
 
 export type MunicipalBudget={districtId:string;ceilingMinor:number;approvedMinor:number;pendingMinor:number};
 export type MunicipalAllocation={

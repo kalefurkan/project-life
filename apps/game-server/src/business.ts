@@ -173,7 +173,7 @@ export async function found(client:PoolClient,who:Who,body:Extract<CompanyAction
     [companyId,who.id,name,body.companyKind,sector,account,body.capitalMinor,body.logo,body.color]);
   if(!rowCount) throw reject('NAME_TAKEN');
   await pay(client,who.id,account,body.capitalMinor,'company_capital');
-  await pay(client,who.id,'wage_guarantee',cost.registration,'company_fee');
+  await pay(client,who.id,'treasury',cost.registration,'company_fee');
   await pay(client,who.id,'treasury',cost.licence,'company_licence');
   await pay(client,who.id,'market',cost.site,'company_site');
   await client.query('INSERT INTO company_licences(company_id,licence,fee_minor) VALUES ($1,$2,$3)',[companyId,sector,cost.licence]);
@@ -239,7 +239,7 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       const form=formOf(next);
       if(next==='holding'&&(await ownList(client,id)).some(item=>item.kind==='holding')) throw reject('COMPANY_EXISTS');
       if(licenceMissing(form.documents,await documentsOf(client,id))) throw reject('COMPANY_DOCUMENT');
-      await spend(client,company,'wage_guarantee',businessRules.registrationMinor,'company_fee');
+      await spend(client,company,'treasury',businessRules.registrationMinor,'company_fee');
       if(company.balanceMinor<form.capitalMinor) throw reject('CAPITAL_LOW');
       await client.query('UPDATE companies SET kind=$2 WHERE id=$1',[company.id,next]);
       return true;

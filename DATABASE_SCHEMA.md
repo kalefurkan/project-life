@@ -146,3 +146,5 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 `public_administration`, `public_administration_votes` ve `public_budget_comments` (058) teklif, makam görevi, oylama ve bütçe görüşü kayıtlarını saklar. Belediye kadroları `municipal_vacancies` ve `municipal_applications` tablolarında tutulur. Aktif kadro ve aday başına tekillik kuralları ile satır kilitleri, eşzamanlı işe alım ve ödeme yarışlarını önler.
 
 `fiscal_rate_changes` (059), onaylı kamu kaydına referansla yürürlük başlangıcını tutar. Oranlar baz puanla saklanır. Mülkün vadesi geçmiş vergisi bakım borcundan ayrıdır. Şirketin kurumlar vergisi imleci ve tahsil edilemeyen vergi tutarı bakiye ile aynı işlemde güncellenir. Yeni vergi ve ruhsat transferlerinde alıcı hazine olmak zorundadır. Kamu ihale bedelleri kişisel cüzdan ve banka hesaplarına gönderilemez.
+
+060 göçü yeni park ve bağlantı yolu proje türlerini açar. Harita planına göre her proje türünün mahallede en çok bir uygun alanı vardır. Aynı alanda eşzamanlı teklif sunulması sunucuda engellenir. Önceki kayıt harcı hareketleri saklanır, yeni hareketler yalnızca hazineye gider.

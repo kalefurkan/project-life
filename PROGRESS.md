@@ -642,3 +642,4 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - §23 tamamlandı. Belediye personeli ve hizmetleri, kaymakam/vali görevleri, milletvekili teklif ve görüşmeleri, bakanlık politikası ve görevleri, devlet başkanı bütçe, yatırım ve bakan atama akışları bağlandı. Tavanlar ve makam yetkileri sunucuda denetlenir.
 
 - §24 tamamlandı. Ulusal vergi yasası ve yerel oran önerisi onaydan sonra tarihli tahsilat kuralına dönüşür. Şirketler kapanan oyun gününün pozitif nakit faaliyet kârından vergi öder. Hazine raporunda tüm vergi ve kamu gider sınıfları ile yürürlükteki ve bekleyen oranlar izlenir. Tesis iyileştirmeleri güvenli mevcut yerleşimlerde ihale edilir.
+- §24 denetiminde saptanan iki açık kapatıldı. Kuruluş ve şirket tür değişikliği harçları hazineye gider. Bağlantı yolu ve yeni park özgün boş alanlarında ihale edilir, saha kabulünden sonra mahalle sahnesinde görünür.

@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {expect,test} from 'vitest';
 import {country,decisions,districtOfRow,districts,gameDayIndex,gameDayMs,offices} from '../packages/game-config/src/index';
 import type {GovernmentState} from '../packages/shared/src/index';
-import {arrivalOf,hoodIds,publicFacilitySite,specOf} from '../packages/world-system/src/index';
+import {arrivalOf,hoodIds,municipalSite,publicFacilitySite,specOf} from '../packages/world-system/src/index';
 import {collectCorporateTax} from '../apps/game-server/src/corporate-tax';
 import {lockCompany} from '../apps/game-server/src/company';
 import {incomeTax,propertyTaxBetween,rateOf} from '../apps/game-server/src/fiscal';
@@ -287,6 +287,43 @@ run('public officers can staff services, review budgets, legislate and confirm c
     for(const deputy of deputies.slice(0,3)) expect((await vote(deputy,localTax.id)).status).toBe(200);
     expect((await mayor.look()).records.find(r=>r.id===localTax.id)?.status).toBe('approved');
 
+    const {rows:[newCompany]}=await db.query("INSERT INTO ledger_accounts(id) VALUES($1) RETURNING id",['fixture-sites:'+randomUUID()]);
+    const {rows:[contractor]}=await db.query(`INSERT INTO companies(owner_id,name,kind,sector,account_id)
+      VALUES($1,$2,'sole','construction',$3) RETURNING id`,[candidate.id,'Kamu Yapı '+tag,newCompany.id]);
+    for(const kind of ['new_road','new_park'] as const) {
+      const hood='n_karacam', site=municipalSite(hood,kind)!;
+      expect(site).toBeDefined();
+      const proposal={kind:'propose_municipal_project',project:kind,hood};
+      expect((await mayor.act(proposal)).status).toBe(200);
+      expect((await mayor.act(proposal)).body).toEqual({code:'PROJECT_ALREADY_SUBMITTED'});
+      const proposed=(await mayor.look()).municipalProjects.find(p=>p.kind===kind&&p.hood===hood)!;
+      expect((await county.act({kind:'review_municipal_project',proposalId:proposed.id,approve:true})).status).toBe(200);
+      expect((await mayor.act({kind:'request_municipal_allocation',proposalId:proposed.id,amountMinor:10000})).status).toBe(200);
+      const allocation=(await mayor.look()).allocations.find(a=>a.proposalId===proposed.id)!;
+      expect((await finance.act({kind:'decide_municipal_allocation',allocationId:allocation.id,approve:true})).status).toBe(200);
+      expect((await mayor.act({kind:'publish_municipal_tender',allocationId:allocation.id})).status).toBe(200);
+      const tenderId=(await mayor.look()).allocations.find(a=>a.id===allocation.id)!.tenderId!;
+      await db.query("UPDATE tenders SET status='awarded' WHERE id=$1",[tenderId]);
+      await db.query(`INSERT INTO tender_bids(tender_id,company_id,amount_minor,bond_minor,status)
+        VALUES($1,$2,8000,1000,'won')`,[tenderId,contractor.id]);
+      await db.query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) VALUES('tender_bonds','treasury',1000,'tender_bond')");
+      await place(candidate.headers,{zone:hood,...arrivalOf(hood)});
+      const start={kind:'start_municipal_work',tenderId};
+      expect((await candidate.act(start)).body).toEqual({code:'MUNICIPAL_WORK_SITE'});
+      await place(candidate.headers,{zone:hood,x:site.x,z:site.z});
+      await place(county.headers,{zone:hood,x:site.x,z:site.z});
+      for(let i=0;i<3;i++) {
+        expect((await candidate.act(start)).status).toBe(200);
+        await db.query("UPDATE municipal_tender_work SET ready_at=clock_timestamp()-interval '1 second' WHERE tender_id=$1",[tenderId]);
+        expect((await candidate.act({kind:'finish_municipal_work',tenderId})).status).toBe(200);
+      }
+      expect((await county.act({kind:'accept_municipal_delivery',tenderId})).status).toBe(200);
+      expect((await mayor.act(proposal)).body).toEqual({code:'PROJECT_ALREADY_SUBMITTED'});
+    }
+    const completedSites=await server.inject({method:'GET',url:'/api/government/improvements?hood=n_karacam'});
+    expect(completedSites.json()).toEqual(['new_park','new_road']);
+
+
     const law=await create(deputies[0],'tax_law','national','income',800,'Gelir vergisi yasası');
     const day=gameDayIndex(Date.now());
     for(const deputy of deputies.slice(1)) expect((await vote(deputy,law.id)).status).toBe(200);
@@ -384,6 +421,10 @@ run('public officers can staff services, review budgets, legislate and confirm c
     await db.query('DELETE FROM public_administration WHERE author_id=ANY($1)',[all]);
     await db.query('DELETE FROM municipal_applications WHERE vacancy_id IN(SELECT id FROM municipal_vacancies WHERE created_by=ANY($1))',[all]);
     await db.query('DELETE FROM municipal_vacancies WHERE created_by=ANY($1)',[all]);
+    await db.query(`DELETE FROM tender_bids WHERE tender_id IN(SELECT t.id FROM tenders t JOIN municipal_allocations a
+      ON a.id=t.municipal_allocation_id WHERE a.proposer_id=ANY($1))`,[all]);
+    await db.query('DELETE FROM tenders WHERE municipal_allocation_id IN(SELECT id FROM municipal_allocations WHERE proposer_id=ANY($1))',[all]);
+    await db.query('DELETE FROM municipal_allocations WHERE proposer_id=ANY($1)',[all]);
     await db.query('DELETE FROM municipal_project_proposals WHERE proposer_id=ANY($1)',[all]);
     await db.query('DELETE FROM municipal_council_results WHERE election_at=$1 AND district_id=\'yayla\'',[fixtureElection]);
     await db.query('DELETE FROM government_offices WHERE character_id=ANY($1)',[all]);

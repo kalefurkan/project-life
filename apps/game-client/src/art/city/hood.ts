@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {buildingKinds,hood,hoodEdge,plotEdge,seaStart,specOf,type Hood,type Opening} from '@life/world-system';
+import {buildingKinds,hood,hoodEdge,plotEdge,reservesMunicipalGround,seaStart,specOf,type Hood,type Opening} from '@life/world-system';
 import type {HoodZone} from '@life/shared';
 import {parasol} from '../buildings';
 import {bakeShade,dice,Kit} from '../kit';
@@ -84,7 +84,7 @@ export function neighbourhood(id:HoodZone) {
   }
   // Bushes and the horizon: woods, hills or the skyline of the next blocks.
   const busy=(x:number,z:number)=>h.items.some(i=>Math.abs(i.x-x)<i.w/2+1.2&&Math.abs(i.z-z)<i.d/2+1.2)||h.roads.some(r=>r.along==='x'?Math.abs(z-r.z)<4.6:Math.abs(x-r.x)<4.6)||[...h.doors.map(d=>d.at),...Object.values(h.spots).map(s=>s.stand),...Object.values(h.places),depot,staging,...h.garage.bays,h.station,h.garage.sign,...h.cars].some(p=>Math.hypot(p.x-x,p.z-z)<3.4)||h.sea&&z>seaStart-3;
-  for(let i=0;i<460;i++) {const x=(roll()-.5)*88,z=(roll()-.5)*72;if(!busy(x,z)) detail(k,h,x,z,i,roll);}
+  for(let i=0;i<460;i++) {const x=(roll()-.5)*88,z=(roll()-.5)*72;if(!busy(x,z)&&!reservesMunicipalGround(id,x,z)) detail(k,h,x,z,i,roll);}
   const skyline=['Metropol','Teknopark','Plaza'].includes(h.theme), walls=[0x52687a,0x3f5566,0x6d7f8b,0x8e9aa2,0xb5a78f];
   for(let i=0;i<100;i++) {
     const side=i%4,t=roll()*2-1,out=.8+roll()*4.2,x=side<2?t*(ex+5):(side===2?-1:1)*(ex+out),z=side<2?(side?1:-1)*(ez+out):t*(ez+5);

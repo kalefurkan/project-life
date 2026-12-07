@@ -102,6 +102,7 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §23: Milletvekili yasa teklifleri ve bütçe görüşü, bakanlık politikası ve görevleri, devlet başkanı atama ile yatırım yetkileri
 - [x] §24: Altı vergi ve ruhsat tahsilatı, oran sınırları ve tarihli mevzuat
 - [x] §24: Kamu bütçesi, harcama sınıfları, ihale rezervi ve hazine raporu
+- [x] §24: Şirket kayıt harcının hazineye aktarılması, boş alanda yeni park ve yeni bağlantı yolu
 - [ ] §25: Kolluk yetkileri ve itiraz
 - [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
 - [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri

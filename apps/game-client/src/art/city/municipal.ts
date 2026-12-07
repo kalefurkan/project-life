@@ -1,4 +1,4 @@
-import {hood,park,publicFacilitySite,roads} from '@life/world-system';
+import {hood,municipalSite,park,publicFacilitySite,roads} from '@life/world-system';
 import type {HoodZone,MunicipalImprovement} from '@life/shared';
 import {Kit} from '../kit';
 import {flowers} from '../props';
@@ -6,6 +6,41 @@ import {flowers} from '../props';
 /** Low-profile improvements follow the authored public spaces and road layout. */
 export function municipalImprovements(id:HoodZone,completed:readonly MunicipalImprovement[]) {
   const k=new Kit(), plan=id==='district'?undefined:hood(id);
+  if(completed.includes('new_road')) {
+    const link=municipalSite(id,'new_road');
+    if(link) {
+      const horizontal=link.along==='x';
+      k.flat(0x405058,link.x,.076,link.z,horizontal?link.length:link.width,horizontal?link.width:link.length,{pat:'asphalt'});
+      for(const side of [-1,1]) {
+        const edge=side*(link.width/2+.36);
+        k.flat(0xcfbfaa,link.x+(horizontal?0:edge),.07,link.z+(horizontal?edge:0),
+          horizontal?link.length:.72,horizontal?.72:link.length,{pat:'slabs'});
+      }
+      for(let offset=-link.length/2+1.8;offset<link.length/2-1;offset+=2.4) {
+        k.flat(0xf2e4bc,link.x+(horizontal?offset:0),.082,link.z+(horizontal?0:offset),
+          horizontal?1.15:.10,horizontal?.10:1.15,{pat:'flat'});
+      }
+    }
+  }
+  if(completed.includes('new_park')) {
+    const site=municipalSite(id,'new_park');
+    if(site) {
+      const {x,z,w,d}=site;
+      k.flat(0x84ae62,x,.036,z,w,d,{pat:'grass'});
+      k.flat(0xd7c4a3,x,.051,z,1.45,d,{pat:'slabs'});
+      k.flat(0xd7c4a3,x,.053,z,w,1.35,{pat:'slabs'});
+      for(const side of [-1,1]) {
+        const benchX=x+side*2, benchZ=z-1.48;
+        for(const dx of [-.55,.55]) k.block(0x45544a,benchX+dx,.04,benchZ,.13,.36,.44,{pat:'metal'});
+        k.block(0xab7949,benchX,.39,benchZ,1.45,.1,.49,{bevel:.04,pat:'planks'});
+        k.block(0xab7949,benchX,.49,benchZ-.21,1.45,.3,.09,{pat:'planks'});
+        const bedX=x+side*2.04, bedZ=z+1.62;
+        k.block(0xb9a78b,bedX,.036,bedZ,1.9,.18,1.15,{bevel:.07,pat:'stone'});
+        k.flat(0x715536,bedX,.22,bedZ,1.73,1,{pat:'soil'});
+        k.at(bedX,.22,bedZ,0,()=>flowers(k,0,0,1.55,.82,41+side));
+      }
+    }
+  }
   if(completed.includes('park')) {
     const bed=plan?.items.find(item=>item.kind==='park')??(plan?{...plan.places.rest,w:3,d:2.2}:park);
     const span=Math.min(4,bed.w*.56);

@@ -1,11 +1,11 @@
-import {isOutdoor,isPublicFacility,publicFacilitySite} from '@life/world-system';
+import {isOutdoor,isPublicFacility,municipalSite,publicFacilitySite} from '@life/world-system';
 import {TreasuryPanel} from './treasury';
 import {PublicAdministration} from './public-administration';
 import {ElectionsPanel} from './elections';
 import {PartiesPanel} from './parties';
 import {useCallback,useEffect,useState} from 'react';
 import {buildRules,decisions,municipalProjectKinds,municipalWorkSteps,type Power} from '@life/game-config';
-import type {GovernmentCommand,GovernmentOffice,GovernmentState} from '@life/shared';
+import type {GovernmentCommand,GovernmentOffice,GovernmentState,HoodZone,Point} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 
 const holderText=(o:GovernmentOffice)=>o.holder?o.holder.name:`${o.deputy} (NPC vekil)`;
@@ -30,7 +30,7 @@ function AllocationRequest({busy,available,send}:{busy:boolean;available:number;
 }
 
 /** §20: the fictional state — its levels, institutions and offices, and decisions that need more than one office. */
-export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:{character:string;onBalanceChange:()=>void;onMunicipalDelivery:()=>void}) {
+export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery,onWalk}:{character:string;onBalanceChange:()=>void;onMunicipalDelivery:()=>void;onWalk:(hood:HoodZone,point:Point)=>void}) {
   const [view,setView]=useState<'government'|'parties'|'elections'|'treasury'>('government');
   const [state,setState]=useState<GovernmentState>();
   const [note,setNote]=useState(''), [busy,setBusy]=useState(false), [value,setValue]=useState('');
@@ -63,8 +63,11 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
   const powers=[...new Set(mine.flatMap(o=>o.powers))] as Power[];
   const mayor=mine.find(o=>o.institution==='municipality');
   const district=state.districts.find(d=>d.id===mayor?.area);
-  const projectHoods=district?.hoods.filter(item=>!isPublicFacility(projectKind)
-    ||isOutdoor(item.id)&&publicFacilitySite(item.id,projectKind))??[];
+  const projectHoods=district?.hoods.filter(item=>{
+    if(!isOutdoor(item.id)) return false;
+    if(projectKind==='new_road'||projectKind==='new_park') return Boolean(municipalSite(item.id,projectKind));
+    return !isPublicFacility(projectKind)||Boolean(publicFacilitySite(item.id,projectKind));
+  })??[];
   const hood=projectHoods.find(h=>h.id===projectHood)?.id??projectHoods[0]?.id??'';
   const institutions=[...new Map(state.offices.filter(o=>o.institution!=='headman'&&o.institution!=='municipality'&&o.institution!=='district_governorship').map(o=>[o.institution,o.institutionName])).entries()];
   return <div className="government">
@@ -142,14 +145,18 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
           {state.allocations.filter(item=>item.districtId===budget.districtId).map(item=>{
             const steps=municipalWorkSteps[item.project as keyof typeof municipalWorkSteps];
             const tenderId=item.tenderId;
+            const site=(item.project==='new_road'||item.project==='new_park')&&isOutdoor(item.hood)
+              ?municipalSite(item.hood,item.project):undefined;
             return <div key={item.id} className="election-contest">
             <strong>{projectTitle(item.project)} · {area?.hoods.find(h=>h.id===item.hood)?.name} · {money(item.amountMinor)}</strong>
             <small>{allocationStatus[item.status]} · Öneren {item.proposer}{item.decidedBy&&' · Karar veren '+item.decidedBy}</small>
             {item.tenderStatus&&<small>İhale · {municipalTenderStatus[item.tenderStatus]}</small>}
             {item.contractor&&<small>Yüklenici {item.contractor}</small>}
             {item.tenderStatus==='delivered'&&item.paidMinor!==null&&<small>Kabul eden {item.acceptedBy} · Ödenen {money(item.paidMinor)}</small>}
+            {site&&(item.tenderStatus==='awarded'||item.tenderStatus==='delivered')&&<button className="account-secondary"
+              onClick={()=>onWalk(item.hood as HoodZone,site)}>Proje alanına git</button>}
             {item.tenderStatus==='awarded'&&tenderId&&steps&&<>
-              <small>Saha işi {item.progress}/{steps.length} · {isPublicFacility(item.project)?'Tesis girişi':'Mahalle varış noktası'}</small>
+              <small>Saha işi {item.progress}/{steps.length} · {site?'Yeni proje alanı':isPublicFacility(item.project)?'Tesis girişi':'Mahalle varış noktası'}</small>
               {item.progress===steps.length&&<small>Kaymakamın sahada kabulü bekleniyor.</small>}
               {item.crew&&item.progress<steps.length&&<>
                 <small>{steps[item.progress]} · {buildRules.unitSeconds} saniye</small>

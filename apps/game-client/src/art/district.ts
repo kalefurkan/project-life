@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,doorsOf,gatesOf,openingsOf,districtEdge,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
+import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,reservesMunicipalGround,doorsOf,gatesOf,openingsOf,districtEdge,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
 import {building,parasol,planter} from './buildings';
@@ -158,7 +158,7 @@ export function district() {
   const taken=[...doorsOf('district').map(d=>d.at),starterLodging,...courierDestinations.map(c=>c.point),...garages.flatMap(g=>[g.stand,g.sign,...g.bays])];
   for(let i=0;i<170;i++) {
     const x=(roll()-.5)*96,z=(roll()-.5)*80;
-    if(Math.abs(x)<23&&Math.abs(z)<18||buildings.some(b=>Math.abs(x-b.x)<b.w/2+1&&Math.abs(z-b.z)<b.d/2+1)||roads.some(r=>r.along==='x'?Math.abs(z-r.z)<r.width/2+2.2:Math.abs(x-r.x)<r.width/2+2.2)
+    if(reservesMunicipalGround('district',x,z)||Math.abs(x)<23&&Math.abs(z)<18||buildings.some(b=>Math.abs(x-b.x)<b.w/2+1&&Math.abs(z-b.z)<b.d/2+1)||roads.some(r=>r.along==='x'?Math.abs(z-r.z)<r.width/2+2.2:Math.abs(x-r.x)<r.width/2+2.2)
       ||taken.some(p=>Math.hypot(p.x-x,p.z-z)<2)||Math.abs(x-lake.x)<12&&Math.abs(z-lake.z)<6.5) continue;
     bush(k,x,z,i,.7+roll()*.5);
   }

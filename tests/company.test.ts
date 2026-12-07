@@ -438,6 +438,13 @@ run('founding checks the place, the capital, the sector, the licence and the hol
     // The form grows step by step; the holding needs its document and then takes a second company.
     expect((await r.act(owner,{kind:'convert_company'})).body.company!.kind).toBe('limited');
     expect((await r.act(owner,{kind:'convert_company'})).body.company!.kind).toBe('joint');
+    expect((await db.query(`SELECT t.debit_account,t.amount_minor FROM ledger_transfers t
+      WHERE t.reason='company_fee' AND t.credit_account IN (
+        SELECT account_id FROM companies WHERE id=$1 UNION ALL SELECT 'wallet:'||owner_id FROM companies WHERE id=$1
+      ) ORDER BY t.created_at`,[first.id])).rows).toEqual(Array.from({length:3},()=>({
+        debit_account:'treasury',amount_minor:registration,
+      })));
+
     expect((await r.act(owner,{kind:'convert_company'})).body.code).toBe('COMPANY_DOCUMENT');
     expect((await r.act(owner,{...base,name:uniqueMarket()})).body.code).toBe('COMPANY_EXISTS');
     await certify(owner.headers,'management');
@@ -621,7 +628,7 @@ run('a bankrupt company pays earned wages from its assets and then from the guar
     await db.query("UPDATE payroll_records SET created_at=now()-interval '25 hours' WHERE company_id=$1 AND status='unpaid'",[id]);
     const [ownerWallet,workerWallet]=[await r.wallet(owner),await r.wallet(worker)];
     // The fund itself is never empty here: founding paid into it.
-    await db.query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) VALUES ('wage_guarantee','treasury',20000,'company_fee')");
+    await db.query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) VALUES ('wage_guarantee','treasury',20000,'starting_grant')");
     await businessSweep(pool,Date.now(),[id]);
     expect(await r.state(owner)).toMatchObject({company:null,lastClosed:{reason:'bankrupt'}});
     expect(await r.wallet(worker)).toBe(workerWallet+5000+1000);

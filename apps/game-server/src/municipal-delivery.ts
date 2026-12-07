@@ -1,7 +1,7 @@
 import type {PoolClient} from 'pg';
 import {buildRules,gameDayIndex,municipalWorkReach,municipalWorkSteps} from '@life/game-config';
 import type {MunicipalDeliveryCommand} from '@life/shared';
-import {arrivalOf,isOutdoor,publicFacilitySite} from '@life/world-system';
+import {arrivalOf,isOutdoor,municipalSite,publicFacilitySite} from '@life/world-system';
 import {receive} from './business.ts';
 import {lockCompany,settlePayroll} from './company.ts';
 import {Refused} from './finance.ts';
@@ -19,7 +19,7 @@ async function requireSite(client:PoolClient,character:string,hood:string,kind:s
   const live=seats.get(character);
   const position=live??(await client.query<{zone:string;x:number;z:number}>(
     'SELECT zone,x,z FROM character_positions WHERE character_id=$1',[character])).rows[0];
-  const site=publicFacilitySite(hood,kind)??arrivalOf(hood);
+  const site=(kind==='new_road'||kind==='new_park'?municipalSite(hood,kind):publicFacilitySite(hood,kind))??arrivalOf(hood);
   if(!position||position.zone!==hood||Math.hypot(position.x-site.x,position.z-site.z)>municipalWorkReach) {
     throw new Refused('MUNICIPAL_WORK_SITE');
   }
