@@ -13,6 +13,7 @@ import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,typ
 import {solidMaterial,shadeOff,world as shading} from './art/kit';
 import {traffic} from './art/traffic';
 import {crane} from './art/crane';
+import {municipalImprovements} from './art/city/municipal';
 import {plotSolids,plotsGroup} from './art/city/plots';
 import {cargoCrate,driveable,motorcycle,type Driveable} from './art/vehicles';
 import type {Controls, SceneState} from './scene-state';
@@ -301,6 +302,20 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       plotted=plotsGroup(lots,controls.plots!.list);group.add(plotted);
       staff();
     };
+    let improvementList=controls.improvements?.hood===id?controls.improvements.list:[];
+    let improvements=municipalImprovements(id,improvementList);
+    group.add(improvements);
+    const updateImprovements=()=>{
+      const next=controls.improvements;
+      if(next?.hood!==id||next.list===improvementList) return;
+      const changed=next.list.join()!==improvementList.join();
+      improvementList=next.list;
+      if(!changed) return;
+      improvements.removeFromParent();
+      improvements.traverse(node=>{if(node instanceof T.Mesh) node.geometry.dispose();});
+      improvements=municipalImprovements(id,improvementList);
+      group.add(improvements);
+    };
     for(const {at} of doorsOf(id)) {const mark=doorMarker.clone();mark.position.set(at.x,.132,at.z);group.add(mark);}
     for(const at of [stationOf(id),...gatesOf(id).map(gate=>gate.at)]) {const mark=doorMarker.clone();mark.scale.setScalar(1.8);mark.position.set(at.x,.132,at.z);group.add(mark);}
     for(const kind of Object.keys(activitySpots) as ActivityKind[]) {const spot=activityAt(kind,id);if(spot) ring(group,kind,spot,.14);}
@@ -315,6 +330,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         pathBudget=1;
         for(const npc of npcs) npc.tick(dt,time);
         replot();
+        updateImprovements();
         for(const {model,phase} of workers) if(near(model.group)) model.animate(time+phase,{pose:'work'});
         tower?.tick(time);drawn.tick?.(time,dt);
         for(const {bird,phase,r,h} of birds) {

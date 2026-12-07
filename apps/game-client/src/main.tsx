@@ -29,7 +29,7 @@ import {borderSpots,closing,companyDesk,hotspotsFor} from './world-actions';
 import {nearActivity,Needs,NeedsPanel} from './needs';
 import {activeQuest,ProfilePanel,useCalendar,useProfile} from './profile';
 import {CompanyPanel,useCompany} from './company';
-import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,HoodZone,Passage,PlotStage,Point,PresenceReply,Zone} from '@life/shared';
+import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,PresenceReply,Zone} from '@life/shared';
 import {CityMap,CityPlan,travelProblem} from './map';
 import {Icon,type IconName} from './icons';
 import '@fontsource-variable/plus-jakarta-sans';
@@ -60,6 +60,16 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     const timer=setInterval(load,15_000);
     return ()=>{abort.abort();clearInterval(timer);};
   },[origin,plotTick]);
+  const [improvementTick,setImprovementTick]=useState(0);
+  useEffect(()=>{
+    if(pagesPreview) return;
+    const abort=new AbortController();
+    const load=()=>request<MunicipalImprovement[]>('government/improvements?hood='+origin,{signal:abort.signal})
+      .then(list=>{if(!abort.signal.aborted) controls.current.improvements={hood:origin,list};}).catch(()=>undefined);
+    void load();
+    const timer=setInterval(load,10_000);
+    return ()=>{abort.abort();clearInterval(timer);};
+  },[origin,improvementTick]);
   const calendar=useCalendar(!pagesPreview);
   const profile=useProfile(character?.id,life.state?.revision,zone,life.reload,onOutfit);
   const quest=activeQuest(profile.state);
@@ -413,7 +423,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     {!ready&&<Loading error={error}/>}
     <dialog ref={dialog} className={panel==='map'?'map-dialog':''} onCancel={()=>setPanel(null)} onClose={()=>setPanel(null)}>
       {panel&&<><div className="dialog-head"><i className="dialog-icon"><Icon name={panelIcons[panel]}/></i><h2>{panel==='map'?tr.map:panel==='bag'?'Çanta':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye':panel==='barber'?'Berber hizmeti':panel==='construction'?'Şantiye işi':panel==='office'?'Ofis vardiyası':panel==='chat'?'Sohbet':panel==='profile'?'Profil ve görevler':panel==='needs'?'İhtiyaçlar':panel==='skills'?'Beceriler':panel==='education'?'Eğitim':panel==='jobs'?'Meslekler':panel==='career'?'Kariyer ağacı':panel==='mini'?'Mini görev':panel==='openings'?'Açık fırsatlar':panel==='property'?'Tapu ve mülkler':panel==='build'?'İnşaat ve müteahhitlik':panel==='state'?'Devlet ve yönetim':panel==='company'?'Şirket ve iş ilanları':panel==='work'?'Market kariyeri':'Kontroller'}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat"><Icon name="close"/></button></div>
-      {panel==='state'&&character?<GovernmentPanel character={character.id} onBalanceChange={life.reload}/>:panel==='property'?<PropertyPanel hood={isOutdoor(zone)?zone:'district'} onChange={life.reload} onBuild={()=>setPanel('build')}/>:panel==='build'?<ConstructionPanel onChange={()=>{life.reload();setPlotTick(value=>value+1);}} onWalk={(hood,at)=>{setPanel(null);go(hood,at);}}/>:panel==='openings'?<Openings {...openings}/>:panel==='mini'&&duty?<MiniPanel work={work} duty={duty} onDone={text=>{setNote(text);setPanel(null);}}/>:panel==='career'?<CareerPanel work={work} zone={zone}/>:panel==='jobs'?<WorkPanel work={work} zone={zone} age={age} onWalk={id=>{if(id==='street') {const spot=spotOf('street',Object.keys(workplaces.street.spots)[0],here);go(spot.zone,spot.spot.stand);} else {const to=workplaces[id];go(to.zone,Object.values(to.spots)[0].stand);}}} onJobs={()=>{go('jobs');}}/>:panel==='education'?<EducationPanel onStarted={()=>setPanel(null)} data={education} zone={zone} age={age} onWalk={campus=>{go(campus);}} onSit={()=>{controls.current.navigate=mySeat;}}/>:panel==='skills'?<SkillsPanel onStarted={()=>setPanel(null)} data={skillData} zone={zone} onWalk={()=>go('lodging')}/>:panel==='needs'?<NeedsPanel onStarted={()=>setPanel(null)} life={life} near={near} zone={zone} onWalk={walkToActivity}/>:panel==='profile'?<ProfilePanel profile={profile} name={name} day={calendar?.day} onEducation={()=>setPanel('education')} onJobs={()=>setPanel('jobs')}/>:panel==='chat'?<ChatPanel adult={age>=cityChatRules.generalMinAge} messages={chatMessages} connected={chatConnected} error={chatError} send={(channel,phrase)=>{
+      {panel==='state'&&character?<GovernmentPanel onMunicipalDelivery={()=>setImprovementTick(tick=>tick+1)} character={character.id} onBalanceChange={life.reload}/>:panel==='property'?<PropertyPanel hood={isOutdoor(zone)?zone:'district'} onChange={life.reload} onBuild={()=>setPanel('build')}/>:panel==='build'?<ConstructionPanel onChange={()=>{life.reload();setPlotTick(value=>value+1);}} onWalk={(hood,at)=>{setPanel(null);go(hood,at);}}/>:panel==='openings'?<Openings {...openings}/>:panel==='mini'&&duty?<MiniPanel work={work} duty={duty} onDone={text=>{setNote(text);setPanel(null);}}/>:panel==='career'?<CareerPanel work={work} zone={zone}/>:panel==='jobs'?<WorkPanel work={work} zone={zone} age={age} onWalk={id=>{if(id==='street') {const spot=spotOf('street',Object.keys(workplaces.street.spots)[0],here);go(spot.zone,spot.spot.stand);} else {const to=workplaces[id];go(to.zone,Object.values(to.spots)[0].stand);}}} onJobs={()=>{go('jobs');}}/>:panel==='education'?<EducationPanel onStarted={()=>setPanel(null)} data={education} zone={zone} age={age} onWalk={campus=>{go(campus);}} onSit={()=>{controls.current.navigate=mySeat;}}/>:panel==='skills'?<SkillsPanel onStarted={()=>setPanel(null)} data={skillData} zone={zone} onWalk={()=>go('lodging')}/>:panel==='needs'?<NeedsPanel onStarted={()=>setPanel(null)} life={life} near={near} zone={zone} onWalk={walkToActivity}/>:panel==='profile'?<ProfilePanel profile={profile} name={name} day={calendar?.day} onEducation={()=>setPanel('education')} onJobs={()=>setPanel('jobs')}/>:panel==='chat'?<ChatPanel adult={age>=cityChatRules.generalMinAge} messages={chatMessages} connected={chatConnected} error={chatError} send={(channel,phrase)=>{
         setChatError(cityChat.current?.sendChat(channel,phrase)?'':'Şehir odasına bağlantı kesildi.');
       }}/>:panel==='company'?<CompanyPanel company={company} registered={Boolean(character)} perform={perform} onDesk={walkToDesk} zone={zone} onHall={walkToHall}/>:panel==='map'?<>
         <h3 className="map-title">{specOf[isOutdoor(zone)?zone:origin].name} {specOf[isOutdoor(zone)?zone:origin].growth?'gelişim alanı':'mahallesi'}</h3>

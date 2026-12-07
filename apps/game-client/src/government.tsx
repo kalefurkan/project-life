@@ -27,7 +27,7 @@ function AllocationRequest({busy,available,send}:{busy:boolean;available:number;
 }
 
 /** §20: the fictional state — its levels, institutions and offices, and decisions that need more than one office. */
-export function GovernmentPanel({character,onBalanceChange}:{character:string;onBalanceChange:()=>void}) {
+export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:{character:string;onBalanceChange:()=>void;onMunicipalDelivery:()=>void}) {
   const [view,setView]=useState<'government'|'parties'|'elections'>('government');
   const [state,setState]=useState<GovernmentState>();
   const [note,setNote]=useState(''), [busy,setBusy]=useState(false), [value,setValue]=useState('');
@@ -49,7 +49,7 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
     const feedback=['request_municipal_allocation','decide_municipal_allocation','publish_municipal_tender','start_municipal_work','finish_municipal_work','accept_municipal_delivery'].includes(body.kind)?setBudgetNote:
       body.kind==='propose_municipal_project'||body.kind==='review_municipal_project'?setProjectNote:setNote;
     setBusy(true);feedback('');
-    submitAccount<GovernmentState>('government/action',body).then(next=>{setState(next);feedback(done);})
+    submitAccount<GovernmentState>('government/action',body).then(next=>{setState(next);feedback(done);if(body.kind==='accept_municipal_delivery') onMunicipalDelivery();})
       .catch(error=>feedback(error instanceof AccountError?error.message:'İşlem yapılamadı.')).finally(()=>setBusy(false));
   };
   const byId=new Map(state.offices.map(o=>[o.id,o]));

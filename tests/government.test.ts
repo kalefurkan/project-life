@@ -165,6 +165,8 @@ run('the mayor proposes within their district and only its district governor can
     const pool=new Pool({connectionString:databaseUrl,max:1});
     try {await tenderSweep(pool,day);} finally {await pool.end();}
 
+    const improvements=(hood:string)=>server.inject({method:'GET',url:'/api/government/improvements?hood='+hood});
+    expect((await improvements('n_marti')).json()).toEqual([]);
     const start={kind:'start_municipal_work',tenderId}, finish={kind:'finish_municipal_work',tenderId};
     const accept={kind:'accept_municipal_delivery',tenderId};
     expect((await mayor.act(start)).body).toEqual({code:'MUNICIPAL_WORK_PERMISSION'});
@@ -187,6 +189,9 @@ run('the mayor proposes within their district and only its district governor can
     expect((await outsider.look()).allocations.find(a=>a.id===approved.id)).toMatchObject({
       tenderStatus:'delivered',progress:3,paidMinor:offer,acceptedBy:reviewer.name,
     });
+    expect((await improvements('n_marti')).json()).toEqual([approved.project]);
+    expect((await improvements('district')).json()).toEqual([]);
+    expect((await improvements('missing')).statusCode).toBe(400);
     expect((await db.query('SELECT balance_minor FROM companies WHERE id=$1',[company.id])).rows[0].balance_minor).toBe(fund+offer);
     expect((await db.query("SELECT amount_minor FROM ledger_transfers WHERE debit_account=$1 AND reason='tender_payment'",[account])).rows)
       .toEqual([{amount_minor:offer}]);

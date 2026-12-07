@@ -1,7 +1,7 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {ageRequirements,country,decisions,deputyOf,districtOfRow,districts,governmentElectionFor,municipalProjectKinds,stateInstitutions,offices,type Office,type Power} from '@life/game-config';
-import type {GovernmentCommand,GovernmentDecision,GovernmentState,MunicipalProjectProposal} from '@life/shared';
+import type {GovernmentCommand,GovernmentDecision,GovernmentState,MunicipalImprovement,MunicipalProjectProposal} from '@life/shared';
 import {hoodIds,isOutdoor,specOf} from '@life/world-system';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
@@ -179,6 +179,17 @@ export function registerGovernment(api:FastifyInstance,db:Pool,identity:(request
     const {rows:[c]}=await db.query<{id:string}>('SELECT id FROM characters WHERE user_id=$1',[user.id]);
     return c?.id??null;
   }
+  api.get<{Querystring:{hood:string}}>('/government/improvements',{
+    schema:{querystring:{type:'object',required:['hood'],properties:{hood:{enum:hoodIds}}}},
+  },async(request)=>{
+    const {rows}=await db.query<{kind:MunicipalImprovement}>(`
+      SELECT DISTINCT p.kind FROM municipal_project_proposals p
+      JOIN municipal_allocations a ON a.proposal_id=p.id
+      JOIN tenders t ON t.municipal_allocation_id=a.id
+      WHERE p.hood=$1 AND t.kind='municipal' AND t.status='delivered'
+      ORDER BY p.kind`,[request.query.hood]);
+    return rows.map(row=>row.kind);
+  });
   api.get('/government',async(request,reply)=>{
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
