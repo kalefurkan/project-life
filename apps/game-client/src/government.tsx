@@ -1,3 +1,4 @@
+import {PublicAdministration} from './public-administration';
 import {ElectionsPanel} from './elections';
 import {PartiesPanel} from './parties';
 import {useCallback,useEffect,useState} from 'react';
@@ -35,6 +36,7 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
   const [projectHood,setProjectHood]=useState('');
   const [projectNote,setProjectNote]=useState('');
   const [budgetNote,setBudgetNote]=useState('');
+  const [publicNote,setPublicNote]=useState('');
   const load=useCallback(()=>request<GovernmentState>('government').then(setState).catch(()=>undefined),[]);
   useEffect(()=>{if(view==='government') void load();},[load,view]);
   const navigation=<nav className="bank-actions government-nav" aria-label="Devlet bölümleri">
@@ -45,11 +47,11 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
   if(view==='parties') return <>{navigation}<PartiesPanel character={character} onBalanceChange={onBalanceChange}/></>;
   if(view==='elections') return <>{navigation}<ElectionsPanel/></>;
   if(!state) return <p className="account-description" role="status">Devlet kayıtları yükleniyor…</p>;
-  const send=(body:GovernmentCommand,done:string)=>{
-    const feedback=['request_municipal_allocation','decide_municipal_allocation','publish_municipal_tender','start_municipal_work','finish_municipal_work','accept_municipal_delivery'].includes(body.kind)?setBudgetNote:
+  const send=(body:GovernmentCommand,done:string,publicAction=false)=>{
+    const feedback=publicAction?setPublicNote:['request_municipal_allocation','decide_municipal_allocation','publish_municipal_tender','start_municipal_work','finish_municipal_work','accept_municipal_delivery'].includes(body.kind)?setBudgetNote:
       body.kind==='propose_municipal_project'||body.kind==='review_municipal_project'?setProjectNote:setNote;
     setBusy(true);feedback('');
-    submitAccount<GovernmentState>('government/action',body).then(next=>{setState(next);feedback(done);if(body.kind==='accept_municipal_delivery') onMunicipalDelivery();})
+    submitAccount<GovernmentState>('government/action',body).then(next=>{setState(next);feedback(done);if(body.kind==='accept_municipal_delivery') onMunicipalDelivery();if(body.kind==='finish_municipal_shift') onBalanceChange();})
       .catch(error=>feedback(error instanceof AccountError?error.message:'İşlem yapılamadı.')).finally(()=>setBusy(false));
   };
   const byId=new Map(state.offices.map(o=>[o.id,o]));
@@ -123,7 +125,7 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
           <summary>{area?.municipality} · Kullanılabilir {money(available)}</summary>
           <ul className="company-payroll">
             <li>Tavan {money(budget.ceilingMinor)}</li>
-            <li>Ayrılan ödenek {money(budget.approvedMinor)}</li>
+            <li>Proje ve personel taahhütleri {money(budget.approvedMinor)}</li>
             <li>Onay bekleyen {money(budget.pendingMinor)}</li>
           </ul>
           {mayor?.area===budget.districtId&&proposals.map(project=><div key={project.id} className="election-contest">
@@ -164,6 +166,8 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
         </details>;
       })}
     </section>
+
+    <PublicAdministration state={state} busy={busy} note={publicNote} send={(body,done)=>send(body,done,true)}/>
 
     <section className="shift-task" aria-label="Kararlar">
       <strong>Kararlar</strong>

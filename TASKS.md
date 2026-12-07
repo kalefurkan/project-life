@@ -97,7 +97,10 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §23: Onaylı ödenekten belediye ihalesi yayımlama ve kapalı teklif seçimi
 - [x] §23: İhale kazananının mahallede süreli saha işi, kaymakam kabulü ve tekil ödeme
 - [x] §23: Teslimi kabul edilen projelerin mahalle sahnesinde kalıcı 3B görünümü
-- [ ] §23–25: vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
+- [x] §23: Belediye personeli, hizmet emirleri ve meclis onaylı yerel vergi önerileri
+- [x] §23: Kaymakam ve vali koordinasyonu, kurum denetimi, görev raporu ve kamu bütçe tavanları
+- [x] §23: Milletvekili yasa teklifleri ve bütçe görüşü, bakanlık politikası ve görevleri, devlet başkanı atama ile yatırım yetkileri
+- [ ] §24–25: Vergi ve yasa kararlarının ekonomik uygulanması, genel kamu bütçesi ve kolluk kuralları
 - [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
 - [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri
 - [x] Kent yenilemesi 3: NPC görev döngüsü (kapıdan girip çıkma, bank/meydan/durakta bekleme), iç mekânda aynı NPC

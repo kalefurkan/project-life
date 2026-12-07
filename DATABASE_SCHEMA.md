@@ -140,3 +140,7 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 `tenders.municipal_allocation_id` (056), `municipal` türündeki ihaleyi tek bir onaylı proje ödeneğine bağlar. İhale tavanı yayımlanırken ödenekten alınır. Günlük tek ihale kuralı mal ve inşaat ihalelerinde devam eder.
 
 `municipal_tender_work` (057) saha adımlarının sunucu başlama ve tamamlanma kayıtlarını tutar. Her adım bir kez tamamlanabilir. İhalede kabul eden kaymakam, zaman ve şirket ödeme transferinin kimliği saklanır.
+
+`public_budget_limits` (058) ülke, il ve bakanlık tavanlarını tutar. Belediye tavanı proje ödenekleriyle personel taahhütlerini birlikte kapsar. Açık veya aktif kadro için tüm vardiya ücretleri, kapanan kadro için gerçekleşen ücretler hesaba katılır.
+
+`public_administration`, `public_administration_votes` ve `public_budget_comments` (058) teklif, makam görevi, oylama ve bütçe görüşü kayıtlarını saklar. Belediye kadroları `municipal_vacancies` ve `municipal_applications` tablolarında tutulur. Aktif kadro ve aday başına tekillik kuralları ile satır kilitleri, eşzamanlı işe alım ve ödeme yarışlarını önler.

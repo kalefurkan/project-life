@@ -102,8 +102,18 @@ test('a manager appoints a headman from the account window, who then sees the of
     await expect(work.getByRole('button',{name:'Adımı başlat'})).toBeVisible();
     await expect(work).toContainText('Alanı hazırla');
     await work.screenshot({path:info.outputPath('belediye-saha-isi.png')});
+    const publicAdmin=page.getByRole('region',{name:'Kamu yönetimi',exact:true});
+    await expect(publicAdmin.getByLabel('Yetki')).toContainText('Yerel vergi önerisi');
+    await publicAdmin.getByLabel('Vardiya sayısı').fill('3');
+    await publicAdmin.getByRole('button',{name:'Kadro ilanı aç'}).click();
+    await expect(publicAdmin.getByRole('status')).toHaveText('Kadro ilanı yayımlandı.');
+    const vacancy=publicAdmin.locator('.election-contest').filter({hasText:'Park ve bahçe görevlisi'});
+    await expect(vacancy).toContainText('Başvuruya açık');
+    await vacancy.screenshot({path:info.outputPath('belediye-personel-ilani.png')});
+
 
   } finally {
+    await testDb().query('DELETE FROM municipal_vacancies WHERE created_by=$1',[id]);
     await testDb().query('DELETE FROM tender_bids WHERE tender_id IN (SELECT id FROM tenders WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1))',[id]);
     await testDb().query('DELETE FROM tenders WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1)',[id]);
     await testDb().query('DELETE FROM municipal_allocations WHERE proposer_id=$1',[id]);

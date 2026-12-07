@@ -206,3 +206,135 @@ run('the mayor proposes within their district and only its district governor can
     await server.close();
   }
 });
+
+run('public officers can staff services, review budgets, legislate and confirm cabinet appointments',async()=>{
+  const server=createServer(false,databaseUrl), db=testDb();
+  const tag=[...randomUUID().slice(0,6)].map(ch=>'abcdefghijklmnop'[parseInt(ch,16)]).join('');
+  const roles=['mayor_yayla','kaymakam_yayla','governor','president','minister_finance',
+    'deputy_1','deputy_2','deputy_3','deputy_4','deputy_5'];
+  const people=[];
+  for(const [index] of [...roles,'worker','candidate'].entries()) {
+    people.push(await person(server,`Kamu${'abcdefghijkl'[index]} ${tag}`));
+  }
+  const [mayor,county,governor,president,finance,...others]=people;
+  const deputies=others.slice(0,5), [worker,candidate]=others.slice(5);
+  const all=people.map(item=>item.id), fixtureElection=new Date('2090-01-01T00:00:00Z');
+  const create=async(actor:typeof mayor,action:string,scope:string,target='',value=0,title=action.replaceAll('_',' '))=>{
+    const result=await actor.act({kind:'create_public_record',action,scope,target,title,detail:'Yetki ve bütçe denetimi için gerekçe.',value});
+    expect(result.status,JSON.stringify(result.body.code)).toBe(200);
+    return (result.body as GovernmentState).records.find(row=>row.author===actor.name&&row.title===title&&row.scope===scope)!;
+  };
+  const vote=(actor:typeof mayor,id:string,approve=true)=>actor.act({kind:'vote_public_record',id,approve});
+  const complete=(actor:typeof mayor,id:string)=>actor.act({kind:'complete_public_record',id,outcome:'Hizmet yerinde kontrol edilerek tamamlandı.'});
+  try {
+    for(const [index,office] of roles.entries()) {
+      await db.query('INSERT INTO government_offices(office_id,character_id) VALUES($1,$2)',[office,people[index].id]);
+    }
+    const open={kind:'open_municipal_vacancy',district:'yayla',role:'parks',shifts:2};
+    expect((await county.act(open)).body).toEqual({code:'PUBLIC_PERMISSION'});
+    expect((await mayor.act({...open,district:'kiyi'})).body).toEqual({code:'PUBLIC_PERMISSION'});
+    expect((await mayor.act(open)).status).toBe(200);
+    const vacancy=(await worker.look()).vacancies.find(item=>item.role==='parks'&&item.districtId==='yayla')!;
+    const hire={kind:'hire_municipal_worker',id:vacancy.id,candidateId:worker.id};
+    expect((await mayor.act(hire)).body).toEqual({code:'MUNICIPAL_APPLICANT_UNAVAILABLE'});
+    expect((await worker.act({kind:'apply_municipal_vacancy',id:vacancy.id})).status).toBe(200);
+    expect((await worker.look()).vacancies.find(v=>v.id===vacancy.id)?.applicants).toEqual([]);
+    expect((await mayor.look()).vacancies.find(v=>v.id===vacancy.id)?.applicants).toEqual([{id:worker.id,name:worker.name}]);
+    expect((await mayor.act(hire)).status).toBe(200);
+    const service=await create(mayor,'service','yayla',vacancy.id);
+    expect((await complete(mayor,service.id)).body).toEqual({code:'PUBLIC_PERMISSION'});
+    expect((await complete(worker,service.id)).status).toBe(200);
+    const start={kind:'start_municipal_shift',id:vacancy.id}, finish={kind:'finish_municipal_shift',id:vacancy.id};
+    await place(worker.headers,{zone:'district',x:0,z:0});
+    expect((await worker.act(start)).body).toEqual({code:'MUNICIPAL_SHIFT_LOCATION'});
+    await place(worker.headers,{zone:'n_karacam',...arrivalOf('n_karacam')});
+    expect((await worker.act(start)).status).toBe(200);
+    expect((await worker.act(finish)).body).toEqual({code:'WORK_NOT_READY'});
+    await db.query("UPDATE municipal_vacancies SET ready_at=clock_timestamp()-interval '1 second' WHERE id=$1",[vacancy.id]);
+    const payments=await Promise.all([worker.act(finish),worker.act(finish)]);
+    expect(payments.map(result=>result.status).sort()).toEqual([200,409]);
+    expect((await db.query("SELECT count(*)::int AS n FROM ledger_transfers WHERE debit_account=$1 AND reason='payroll'",['wallet:'+worker.id])).rows[0].n).toBe(1);
+
+    const coordination=await create(county,'district_coordination','yayla','mayor_yayla');
+    expect((await complete(governor,coordination.id)).body).toEqual({code:'PUBLIC_PERMISSION'});
+    expect((await complete(mayor,coordination.id)).status).toBe(200);
+    const provincial=await create(governor,'provincial_coordination','cinar','kaymakam_yayla');
+    expect((await complete(county,provincial.id)).status).toBe(200);
+    const inspection=await create(county,'district_inspection','yayla','mayor_yayla');
+    expect((await complete(county,inspection.id)).status).toBe(200);
+    const admin=await create(county,'district_administration','yayla','mayor_yayla');
+    expect((await complete(mayor,admin.id)).status).toBe(200);
+    expect((await mayor.act({kind:'propose_municipal_project',project:'park',hood:'n_karacam'})).status).toBe(200);
+    const project=(await mayor.look()).municipalProjects.find(p=>p.proposer===mayor.name)!;
+    const audit=await create(governor,'project_audit','cinar',project.id);
+    expect((await complete(governor,audit.id)).status).toBe(200);
+
+    const candidates=deputies.slice(0,3).map(d=>({candidateId:d.id,winner:true}));
+    await db.query(`INSERT INTO municipal_council_results(election_at,district_id,term_ends_at,candidates)
+      VALUES($1,'yayla',$1::timestamptz+interval '30 days',$2)`,[fixtureElection,JSON.stringify(candidates)]);
+    expect((await mayor.act({kind:'create_public_record',action:'local_tax',scope:'yayla',target:'property',
+      title:'Mülk oranı',detail:'Yerel vergi önerisi',value:501})).body).toEqual({code:'POWER_BOUNDS'});
+    const localTax=await create(mayor,'local_tax','yayla','property',250);
+    expect((await vote(finance,localTax.id)).body).toEqual({code:'PUBLIC_PERMISSION'});
+    for(const deputy of deputies.slice(0,3)) expect((await vote(deputy,localTax.id)).status).toBe(200);
+    expect((await mayor.look()).records.find(r=>r.id===localTax.id)?.status).toBe('approved');
+
+    const tight=await create(governor,'district_budget','yayla','',7500,'Yetersiz bütçe');
+    expect((await vote(finance,tight.id)).body).toEqual({code:'PUBLIC_BUDGET_LIMIT'});
+    const local=await create(governor,'district_budget','yayla','',3000000);
+    expect((await vote(finance,local.id)).status).toBe(200);
+    expect((await mayor.look()).budgets.find(b=>b.districtId==='yayla')?.ceilingMinor).toBe(3000000);
+    const province=await create(governor,'provincial_budget','cinar','',26000000);
+    expect((await vote(finance,province.id)).status).toBe(200);
+    const budget=await create(president,'national_budget','national','',100000000);
+    expect((await deputies[0].act({kind:'discuss_public_record',id:budget.id,text:'İl bütçesi korunmalı.'})).status).toBe(200);
+    expect((await vote(worker,budget.id)).body).toEqual({code:'PUBLIC_PERMISSION'});
+    for(const deputy of deputies.slice(0,4)) expect((await vote(deputy,budget.id)).status).toBe(200);
+    const bill=await create(deputies[0],'bill','national');
+    expect((await vote(deputies[0],bill.id)).body).toEqual({code:'PUBLIC_PERMISSION'});
+    expect((await vote(deputies[1],bill.id)).status).toBe(200);
+    expect((await vote(deputies[1],bill.id)).body).toEqual({code:'VOTE_CAST'});
+    for(const deputy of deputies.slice(2)) expect((await vote(deputy,bill.id)).status).toBe(200);
+    const cabinet=await create(president,'cabinet','minister_interior','',0,candidate.name);
+    for(const deputy of deputies.slice(0,4)) expect((await vote(deputy,cabinet.id)).status).toBe(200);
+    expect((await candidate.look()).mine).toContain('minister_interior');
+
+    const investment=await create(president,'investment','yayla','',100000);
+    for(const deputy of deputies.slice(0,4)) expect((await vote(deputy,investment.id)).status).toBe(200);
+    expect((await mayor.look()).budgets.find(b=>b.districtId==='yayla')?.ceilingMinor).toBe(3100000);
+    const ministry=await create(candidate,'ministry_budget','minister_interior','',6000000);
+    const mandate=await create(candidate,'ministry_policy','minister_interior','duty_limit',1);
+    expect((await vote(president,mandate.id)).status).toBe(200);
+    expect((await complete(candidate,mandate.id)).status).toBe(200);
+    const duty=await create(candidate,'ministry_duty','minister_interior','governor');
+    expect((await candidate.act({kind:'create_public_record',action:'ministry_duty',scope:'minister_interior',target:'police_chief',
+      title:'İkinci görev',detail:'Sınır doluyken ek görev.',value:0})).body).toEqual({code:'PUBLIC_DUTY_LIMIT'});
+    expect((await complete(governor,duty.id)).status).toBe(200);
+    const direction=await create(president,'presidential_direction','national');
+    // Give a previously unappointed participant the speakership for independent approval.
+    await db.query("INSERT INTO government_offices(office_id,character_id) VALUES('speaker',$1)",[worker.id]);
+    expect((await vote(worker,ministry.id)).status).toBe(200);
+    expect((await vote(president,ministry.id)).status).toBe(200);
+    expect((await vote(worker,direction.id)).status).toBe(200);
+    expect((await vote(finance,direction.id)).status).toBe(200);
+    expect((await complete(candidate,direction.id)).status).toBe(200);
+    const state=await worker.look();
+    expect(state.publicLimits.find(row=>row.scope==='minister_interior')?.ceilingMinor).toBe(6000000);
+    expect(state.records.find(row=>row.id===bill.id)?.status).toBe('approved');
+    expect(state.records.find(row=>row.id===budget.id)?.comments).toHaveLength(1);
+    expect(state.records.find(row=>row.id===direction.id)?.status).toBe('completed');
+  } finally {
+    await db.query('DELETE FROM public_budget_comments WHERE record_id IN(SELECT id FROM public_administration WHERE author_id=ANY($1))',[all]);
+    await db.query('DELETE FROM public_administration_votes WHERE record_id IN(SELECT id FROM public_administration WHERE author_id=ANY($1))',[all]);
+    await db.query('DELETE FROM public_administration WHERE author_id=ANY($1)',[all]);
+    await db.query('DELETE FROM municipal_applications WHERE vacancy_id IN(SELECT id FROM municipal_vacancies WHERE created_by=ANY($1))',[all]);
+    await db.query('DELETE FROM municipal_vacancies WHERE created_by=ANY($1)',[all]);
+    await db.query('DELETE FROM municipal_project_proposals WHERE proposer_id=ANY($1)',[all]);
+    await db.query('DELETE FROM municipal_council_results WHERE election_at=$1 AND district_id=\'yayla\'',[fixtureElection]);
+    await db.query('DELETE FROM government_offices WHERE character_id=ANY($1)',[all]);
+    await db.query("UPDATE municipal_budgets SET ceiling_minor=2500000 WHERE district_id='yayla'");
+    await db.query("UPDATE public_budget_limits SET ceiling_minor=25000000 WHERE scope='cinar'");
+    await db.query("UPDATE public_budget_limits SET ceiling_minor=5000000 WHERE scope='minister_interior'");
+    await server.close();
+  }
+},60000);

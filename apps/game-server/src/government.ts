@@ -7,11 +7,17 @@ import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
 import {actMunicipalBudget,allocationSchema,municipalBudgetState} from './municipal-budgets.ts';
 import {actMunicipalDelivery,municipalDeliverySchema} from './municipal-delivery.ts';
+import {actMunicipalStaff,municipalStaffState} from './municipal-staff.ts';
+import {actPublicRecord,publicAdministrationSchema,publicAdministrationState} from './public-administration.ts';
 import {transaction} from './transaction.ts';
 
 type Db=Pick<PoolClient,'query'>;
 /** Every office: the fixed ones and a headman for each neighbourhood. */
 export const allOffices:Office[]=[...offices,...hoodIds.map(id=>({id:`headman_${id}`,title:`${specOf[id].name} Muhtarı`,institution:'headman' as const,level:'neighbourhood' as const,area:id,powers:[] as Power[]}))];
+const publicOffices=allOffices.map(office=>({
+  id:office.id,institution:office.institution,level:office.level,area:office.institution==='headman'&&isOutdoor(office.area)
+    ?districtOfRow(specOf[office.area].row).id:office.area,
+}));
 const officeOf=new Map(allOffices.map(item=>[item.id,item]));
 
 /** Lets open decisions run out; a decision past its time without every yes is expired. */
@@ -35,6 +41,18 @@ async function act(client:PoolClient,character:string,body:GovernmentCommand) {
   await expire(client);
   const mine=await officesOf(client,character);
   switch(body.kind) {
+  case 'create_public_record':
+  case 'vote_public_record':
+  case 'complete_public_record':
+  case 'discuss_public_record':
+    return actPublicRecord(client,character,mine,body,publicOffices,appoint);
+  case 'open_municipal_vacancy':
+  case 'apply_municipal_vacancy':
+  case 'hire_municipal_worker':
+  case 'end_municipal_vacancy':
+  case 'start_municipal_shift':
+  case 'finish_municipal_shift':
+    return actMunicipalStaff(client,character,body);
   case 'start_municipal_work':
   case 'finish_municipal_work':
   case 'accept_municipal_delivery':
@@ -124,13 +142,15 @@ export async function governmentState(client:Db,character:string|null):Promise<G
     ORDER BY (p.status='submitted' AND EXISTS(
       SELECT 1 FROM government_offices g WHERE g.character_id=$1 AND g.office_id='kaymakam_'||p.district_id
     )) DESC,p.status='submitted' DESC,p.created_at DESC,p.id LIMIT 40`,[character]);
-  return {country:country.name,provinces:country.provinces,municipalProjects,...await municipalBudgetState(client,character),councilMemberships:councilMemberships.map(row=>({
+  const current=character?await officesOf(client,character):[];
+  return {country:country.name,provinces:country.provinces,municipalProjects,
+    ...await publicAdministrationState(client,character,current),vacancies:await municipalStaffState(client,character),...await municipalBudgetState(client,character),councilMemberships:councilMemberships.map(row=>({
     districtId:row.districtId,termEndsAt:row.termEndsAt.toISOString(),
   })),
     districts:districts.map(d=>({id:d.id,name:d.name,municipality:d.municipality,hoods:hoodIds.filter(id=>districtOfRow(specOf[id].row).id===d.id).map(id=>({id,name:specOf[id].name}))})),
     offices:allOffices.map(o=>{const h=byOffice.get(o.id);return {id:o.id,title:o.title,institution:o.institution,institutionName:stateInstitutions[o.institution].name,level:o.level,area:o.area,selection:governmentElectionFor(o.id)?'elected':'appointed',
       holder:h?{name:h.name,since:new Date(h.since).toISOString()}:null,deputy:deputyOf(o.id),powers:o.powers};}),
-    mine:character?await officesOf(client,character):[],
+    mine:current,
     decisions:list.map(d=>({id:d.id,power:d.power,name:decisions[d.power]?.name??d.power,value:Number(d.value),proposer:d.proposer,status:d.status,
       createdAt:new Date(d.createdAt).toISOString(),expiresAt:new Date(d.expiresAt).toISOString(),
       votes:decisions[d.power].approvers.map(office=>{const v=votes.find(row=>row.decision===d.id&&row.office===office);
@@ -161,6 +181,7 @@ export async function appoint(client:Db,officeId:string,name:string|null,by:stri
 
 const schema={oneOf:[
   ...allocationSchema,
+  ...publicAdministrationSchema,
   municipalDeliverySchema,
   {type:'object',additionalProperties:false,required:['kind','project','hood'],
     properties:{kind:{const:'propose_municipal_project'},project:{enum:Object.keys(municipalProjectKinds)},hood:{enum:hoodIds}}},

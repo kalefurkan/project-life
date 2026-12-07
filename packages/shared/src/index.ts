@@ -1,3 +1,4 @@
+import type {PublicAdministrationCommand,PublicAdministrationState} from './public-administration.ts';
 import type {MunicipalAllocation,MunicipalBudget,MunicipalBudgetCommand,MunicipalDeliveryCommand} from './municipal-budgets.ts';
 export type Point = {x:number; z:number};
 export type Rect = Point & {w:number; d:number};
@@ -367,14 +368,14 @@ export type GovernmentOffice={id:string;title:string;institution:string;institut
   holder:{name:string;since:string}|null;deputy:string;powers:string[];selection:'elected'|'appointed'};
 export type GovernmentDecision={id:string;power:string;name:string;value:number;proposer:string;status:'open'|'passed'|'rejected'|'expired';
   createdAt:string;expiresAt:string;votes:{office:string;title:string;approve:boolean|null;npc:boolean}[]};
-export type GovernmentState={country:string;councilMemberships:{districtId:string;termEndsAt:string}[];provinces:{id:string;name:string;played:boolean}[];
+export type GovernmentState=PublicAdministrationState&{country:string;councilMemberships:{districtId:string;termEndsAt:string}[];provinces:{id:string;name:string;played:boolean}[];
   districts:{id:string;name:string;municipality:string;hoods:{id:string;name:string}[]}[];
   offices:GovernmentOffice[];mine:string[];decisions:GovernmentDecision[];municipalProjects:MunicipalProjectProposal[];budgets:MunicipalBudget[];allocations:MunicipalAllocation[]};
 export type MunicipalProjectProposal={
   id:string;districtId:string;hood:string;kind:string;proposer:string;
   status:'submitted'|'reviewed'|'returned';reviewer:string|null;
 };
-export type GovernmentCommand=MunicipalBudgetCommand|MunicipalDeliveryCommand|{kind:'propose_municipal_project';project:string;hood:string}
+export type GovernmentCommand=PublicAdministrationCommand|MunicipalBudgetCommand|MunicipalDeliveryCommand|{kind:'propose_municipal_project';project:string;hood:string}
   |{kind:'review_municipal_project';proposalId:string;approve:boolean}
   |{kind:'propose';power:string;value:number}|{kind:'vote';decisionId:string;approve:boolean}|{kind:'resign'};
 
@@ -383,3 +384,5 @@ export * from './parties.ts';
 export * from './elections.ts';
 
 export * from './municipal-budgets.ts';
+
+export * from './public-administration.ts';

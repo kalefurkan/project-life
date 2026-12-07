@@ -89,3 +89,42 @@ export const municipalWorkSteps={
   public_space:['Alanı hazırla','Ortak kullanım alanını düzenle','Donatıları kontrol et'],
 } as const;
 export const municipalWorkReach=4;
+
+export const municipalJobs={
+  parks:'Park ve bahçe görevlisi',
+  roads:'Yol ve kaldırım bakım görevlisi',
+  public_space:'Kamusal alan görevlisi',
+} as const;
+export const municipalWageMinor=7500;
+
+export const publicActions={
+  service:'Belediye hizmet emri',
+  district_coordination:'İlçe hizmet koordinasyonu',
+  district_inspection:'İlçe kurum denetimi',
+  district_administration:'İlçe idari görevi',
+  provincial_coordination:'İl kamu kurumları koordinasyonu',
+  project_audit:'Kamu projesi denetimi',
+  local_tax:'Yerel vergi önerisi',
+  district_budget:'Belediye bütçe tavanı',
+  provincial_budget:'İl bütçesi',
+  ministry_budget:'Bakanlık bütçesi',
+  ministry_policy:'Bakanlık politikası',
+  ministry_duty:'Bakanlık kurumsal görevi',
+  bill:'Yasa teklifi',
+  national_budget:'Devlet bütçesi',
+  cabinet:'Bakan ataması',
+  investment:'Kamu yatırım ödeneği',
+  presidential_direction:'Devlet başkanı kararı',
+} as const;
+export type PublicAction=keyof typeof publicActions;
+export const cabinetOffices=offices.filter(item=>item.institution==='ministry');
+
+export const ministryDutyTargets:Record<string,readonly string[]>={
+  minister_interior:['governor','police_chief'],
+  minister_finance:['governor','tax_director','bank_director'],
+  minister_economy:['governor','bank_director'],
+  minister_justice:['chief_prosecutor','court_president'],
+  minister_defence:['commander'],
+  minister_education:['governor'],
+};
+export const ministryDutyLimit={default:8,min:1,max:20} as const;

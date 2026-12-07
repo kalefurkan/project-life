@@ -1,8 +1,9 @@
 import type {PoolClient} from 'pg';
 import type {MunicipalAllocation,MunicipalBudget,MunicipalBudgetCommand} from '@life/shared';
-import {businessRules,gameDayIndex,municipalProjectKinds} from '@life/game-config';
+import {businessRules,gameDayIndex,municipalProjectKinds,municipalWageMinor} from '@life/game-config';
 import {isOutdoor,specOf} from '@life/world-system';
 import {Refused} from './finance.ts';
+import {districtCommitments} from './municipal-staff.ts';
 
 type Db=Pick<PoolClient,'query'>;
 
@@ -28,11 +29,7 @@ async function checkAvailable(client:Db,district:string,amount:number) {
   // Every approval uses the same district lock before reading approved commitments.
   const {rows:[budget]}=await client.query<{ceiling_minor:number}>(
     'SELECT ceiling_minor FROM municipal_budgets WHERE district_id=$1 FOR UPDATE',[district]);
-  const {rows:[used]}=await client.query<{amount:string}>(`
-    SELECT coalesce(sum(a.amount_minor),0) AS amount FROM municipal_allocations a
-    JOIN municipal_project_proposals p ON p.id=a.proposal_id
-    WHERE p.district_id=$1 AND a.status='approved'`,[district]);
-  if(amount+Number(used.amount)>budget.ceiling_minor) throw new Refused('MUNICIPAL_BUDGET_LIMIT');
+  if(amount+await districtCommitments(client,district)>budget.ceiling_minor) throw new Refused('MUNICIPAL_BUDGET_LIMIT');
 }
 
 export async function actMunicipalBudget(client:Db,character:string,body:MunicipalBudgetCommand) {
@@ -86,12 +83,14 @@ export async function actMunicipalBudget(client:Db,character:string,body:Municip
 export async function municipalBudgetState(client:Db,character:string|null) {
   const {rows:budgets}=await client.query<MunicipalBudget&{approved:string;pending:string}>(`
     SELECT b.district_id AS "districtId",b.ceiling_minor AS "ceilingMinor",
-      coalesce(sum(a.amount_minor) FILTER(WHERE a.status='approved'),0) AS approved,
+      coalesce(sum(a.amount_minor) FILTER(WHERE a.status='approved'),0)
+      + $1::bigint*coalesce((SELECT sum(CASE WHEN v.state IN ('open','active') THEN v.shifts ELSE v.paid_shifts END)
+        FROM municipal_vacancies v WHERE v.district_id=b.district_id),0) AS approved,
       coalesce(sum(a.amount_minor) FILTER(WHERE a.status='pending'),0) AS pending
     FROM municipal_budgets b
     LEFT JOIN municipal_project_proposals p ON p.district_id=b.district_id
     LEFT JOIN municipal_allocations a ON a.proposal_id=p.id
-    GROUP BY b.district_id,b.ceiling_minor ORDER BY b.district_id`);
+    GROUP BY b.district_id,b.ceiling_minor ORDER BY b.district_id`,[municipalWageMinor]);
   const {rows:allocations}=await client.query<MunicipalAllocation>(`
     SELECT a.id,p.id AS "proposalId",p.district_id AS "districtId",p.kind AS project,p.hood,
            a.amount_minor AS "amountMinor",a.status,author.name AS proposer,reviewer.name AS "decidedBy",t.status AS "tenderStatus",
