@@ -633,3 +633,5 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 
 - Belediye başkanı kendi belediyesinin mahallesi için park, yol ve kaldırım bakımı veya kamusal alan düzenlemesi önerebilir. İlgili kaymakam öneriyi inceler veya iade eder. Açık mükerrer öneri, yetkisiz inceleme ve dış ilçe başvurusu sunucuda reddedilir. Ön inceleme henüz bütçe ayırmaz veya ihale açmaz.
 - Ardıçova anayasa konfigürasyonu başkan, milletvekili ve belediye başkanı için seçim, vali ve kaymakam için atama ayrımını tanımlar.
+
+- §23 belediye ödeneği: belediye başkanı kaymakam ön incelemesi biten projeye ödenek ister. Hazine ve Maliye Bakanı onaylar veya reddeder. Öneren kendi teklifini daha sonra bakan olsa da onaylayamaz. Belediye başına varsayılan ₺25.000 planlama tavanı var. Onay, bu tavandan proje ödeneği ayırır. Ödeme ve ihale sonraki dilimde.

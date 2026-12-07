@@ -117,9 +117,28 @@ run('the mayor proposes within their district and only its district governor can
     expect((await reviewer.act(review)).status).toBe(200);
     expect((await outsider.look()).municipalProjects.find(p=>p.id===project.id)).toMatchObject({status:'reviewed',reviewer:reviewer.name});
     expect((await reviewer.act(review)).body).toEqual({code:'PROJECT_REVIEW_CLOSED'});
+    const request=(proposalId:string)=>({kind:'request_municipal_allocation',proposalId,amountMinor:2_000_000});
+    expect((await outsider.act(request(project.id))).body).toEqual({code:'MUNICIPAL_BUDGET_PERMISSION'});
+    expect((await mayor.act(request(project.id))).status).toBe(200);
+    expect((await mayor.act(request(project.id))).body).toEqual({code:'MUNICIPAL_ALLOCATION_EXISTS'});
+    const secondProposal=await mayor.act({...proposal,project:'public_space'});
+    expect(secondProposal.status).toBe(200);
+    const second=(await mayor.look()).municipalProjects.find(p=>p.proposer===mayor.name&&p.kind==='public_space')!;
+    expect((await mayor.act(request(second.id))).body).toEqual({code:'MUNICIPAL_PROJECT_NOT_REVIEWED'});
+    expect((await reviewer.act({...review,proposalId:second.id})).status).toBe(200);
+    expect((await mayor.act(request(second.id))).status).toBe(200);
+    const allocations=(await mayor.look()).allocations.filter(a=>a.proposer===mayor.name);
+    const approve=(allocationId:string)=>({kind:'decide_municipal_allocation',allocationId,approve:true});
+    expect((await reviewer.act(approve(allocations[0].id))).body).toEqual({code:'MUNICIPAL_BUDGET_PERMISSION'});
+    await db.query("INSERT INTO government_offices(office_id,character_id) VALUES ('minister_finance',$1)",[outsider.id]);
+    const decisions=await Promise.all(allocations.map(a=>outsider.act(approve(a.id))));
+    expect(decisions.map(d=>d.status).sort()).toEqual([200,409]);
+    expect(decisions.find(d=>d.status===409)?.body).toEqual({code:'MUNICIPAL_BUDGET_LIMIT'});
+    expect((await mayor.look()).budgets.find(b=>b.districtId==='kiyi')).toMatchObject({ceilingMinor:2_500_000,approvedMinor:2_000_000});
   } finally {
+    await db.query('DELETE FROM municipal_allocations WHERE proposer_id=$1',[mayor.id]);
     await db.query('DELETE FROM municipal_project_proposals WHERE proposer_id=$1',[mayor.id]);
-    await db.query('DELETE FROM government_offices WHERE character_id=ANY($1)',[[mayor.id,reviewer.id]]);
+    await db.query('DELETE FROM government_offices WHERE character_id=ANY($1)',[[mayor.id,reviewer.id,outsider.id]]);
     await server.close();
   }
 });

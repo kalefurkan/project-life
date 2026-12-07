@@ -10,6 +10,21 @@ const projectStatus={submitted:'Ön inceleme bekliyor',reviewed:'Ön inceleme ta
 const projectTitle=(kind:string)=>municipalProjectKinds[kind as keyof typeof municipalProjectKinds]??kind;
 const statusText={open:'Onay bekliyor',passed:'Kabul edildi',rejected:'Reddedildi',expired:'Süresi doldu'} as const;
 
+const liraFormat=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'});
+const money=(minor:number)=>liraFormat.format(minor/100);
+const allocationStatus={pending:'Onay bekliyor',approved:'Ödenek ayrıldı',rejected:'Reddedildi'} as const;
+
+function AllocationRequest({busy,available,send}:{busy:boolean;available:number;send:(minor:number)=>void}) {
+  const [amount,setAmount]=useState('');
+  const minor=Math.round(Number(amount)*100);
+  const valid=Number.isSafeInteger(minor)&&minor>0&&minor<=available;
+  return <form className="company-form" onSubmit={event=>{event.preventDefault();if(valid&&!busy) send(minor);}}>
+    <label>Ödenek tutarı (₺)<input type="number" min=".01" step=".01" max={available/100}
+      value={amount} onChange={event=>setAmount(event.target.value)}/></label>
+    <button className="account-secondary" disabled={busy||!valid}>Ödenek iste</button>
+  </form>;
+}
+
 /** §20: the fictional state — its levels, institutions and offices, and decisions that need more than one office. */
 export function GovernmentPanel({character,onBalanceChange}:{character:string;onBalanceChange:()=>void}) {
   const [view,setView]=useState<'government'|'parties'|'elections'>('government');
@@ -18,6 +33,7 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
   const [projectKind,setProjectKind]=useState<keyof typeof municipalProjectKinds>('park');
   const [projectHood,setProjectHood]=useState('');
   const [projectNote,setProjectNote]=useState('');
+  const [budgetNote,setBudgetNote]=useState('');
   const load=useCallback(()=>request<GovernmentState>('government').then(setState).catch(()=>undefined),[]);
   useEffect(()=>{if(view==='government') void load();},[load,view]);
   const navigation=<nav className="bank-actions government-nav" aria-label="Devlet bölümleri">
@@ -29,7 +45,8 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
   if(view==='elections') return <>{navigation}<ElectionsPanel/></>;
   if(!state) return <p className="account-description" role="status">Devlet kayıtları yükleniyor…</p>;
   const send=(body:GovernmentCommand,done:string)=>{
-    const feedback=body.kind==='propose_municipal_project'||body.kind==='review_municipal_project'?setProjectNote:setNote;
+    const feedback=body.kind==='request_municipal_allocation'||body.kind==='decide_municipal_allocation'?setBudgetNote:
+      body.kind==='propose_municipal_project'||body.kind==='review_municipal_project'?setProjectNote:setNote;
     setBusy(true);feedback('');
     submitAccount<GovernmentState>('government/action',body).then(next=>{setState(next);feedback(done);})
       .catch(error=>feedback(error instanceof AccountError?error.message:'İşlem yapılamadı.')).finally(()=>setBusy(false));
@@ -90,6 +107,39 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
           </div>}
         </li>;
       })}</ul>:<small>Henüz öneri yok.</small>}
+    </section>
+
+    <section className="shift-task municipal-projects" aria-label="Belediye bütçeleri">
+      <strong>Belediye bütçeleri</strong>
+      <small>Onaylanan ödenek bütçe tavanından ayrılır. Harcama, ihale ve ödeme aşamasında gerçekleşir.</small>
+      {budgetNote&&<small role="status">{budgetNote}</small>}
+      {state.budgets.map(budget=>{
+        const area=state.districts.find(item=>item.id===budget.districtId);
+        const available=Math.max(0,budget.ceilingMinor-budget.approvedMinor);
+        const proposals=state.municipalProjects.filter(project=>project.districtId===budget.districtId&&project.status==='reviewed'
+          &&!state.allocations.some(a=>a.proposalId===project.id&&a.status!=='rejected'));
+        return <details key={budget.districtId} open={mayor?.area===budget.districtId||undefined}>
+          <summary>{area?.municipality} · Kullanılabilir {money(available)}</summary>
+          <ul className="company-payroll">
+            <li>Tavan {money(budget.ceilingMinor)}</li>
+            <li>Ayrılan ödenek {money(budget.approvedMinor)}</li>
+            <li>Onay bekleyen {money(budget.pendingMinor)}</li>
+          </ul>
+          {mayor?.area===budget.districtId&&proposals.map(project=><div key={project.id} className="election-contest">
+            <strong>{projectTitle(project.kind)} · {area?.hoods.find(item=>item.id===project.hood)?.name}</strong>
+            <AllocationRequest busy={busy} available={available} send={amountMinor=>send(
+              {kind:'request_municipal_allocation',proposalId:project.id,amountMinor},'Ödenek teklifi onaya gönderildi.')}/>
+          </div>)}
+          {state.allocations.filter(item=>item.districtId===budget.districtId).map(item=><div key={item.id} className="election-contest">
+            <strong>{projectTitle(item.project)} · {area?.hoods.find(h=>h.id===item.hood)?.name} · {money(item.amountMinor)}</strong>
+            <small>{allocationStatus[item.status]} · Öneren {item.proposer}{item.decidedBy&&' · Karar veren '+item.decidedBy}</small>
+            {item.status==='pending'&&state.mine.includes('minister_finance')&&<div className="bank-actions">
+              <button className="account-primary" disabled={busy} onClick={()=>send({kind:'decide_municipal_allocation',allocationId:item.id,approve:true},'Ödenek ayrıldı.')}>Ödeneği onayla</button>
+              <button className="account-secondary" disabled={busy} onClick={()=>send({kind:'decide_municipal_allocation',allocationId:item.id,approve:false},'Teklif reddedildi.')}>Teklifi reddet</button>
+            </div>}
+          </div>)}
+        </details>;
+      })}
     </section>
 
     <section className="shift-task" aria-label="Kararlar">

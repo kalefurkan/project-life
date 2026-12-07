@@ -5,6 +5,7 @@ import type {GovernmentCommand,GovernmentDecision,GovernmentState,MunicipalProje
 import {hoodIds,isOutdoor,specOf} from '@life/world-system';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
+import {actMunicipalBudget,allocationSchema,municipalBudgetState} from './municipal-budgets.ts';
 import {transaction} from './transaction.ts';
 
 type Db=Pick<PoolClient,'query'>;
@@ -33,6 +34,9 @@ async function act(client:Db,character:string,body:GovernmentCommand) {
   await expire(client);
   const mine=await officesOf(client,character);
   switch(body.kind) {
+  case 'request_municipal_allocation':
+  case 'decide_municipal_allocation':
+    return actMunicipalBudget(client,character,body);
   case 'propose_municipal_project': {
     if(!isOutdoor(body.hood)) throw new Refused('PROJECT_WRONG_DISTRICT');
     const district=districtOfRow(specOf[body.hood].row);
@@ -114,7 +118,7 @@ export async function governmentState(client:Db,character:string|null):Promise<G
     ORDER BY (p.status='submitted' AND EXISTS(
       SELECT 1 FROM government_offices g WHERE g.character_id=$1 AND g.office_id='kaymakam_'||p.district_id
     )) DESC,p.status='submitted' DESC,p.created_at DESC,p.id LIMIT 40`,[character]);
-  return {country:country.name,provinces:country.provinces,municipalProjects,councilMemberships:councilMemberships.map(row=>({
+  return {country:country.name,provinces:country.provinces,municipalProjects,...await municipalBudgetState(client),councilMemberships:councilMemberships.map(row=>({
     districtId:row.districtId,termEndsAt:row.termEndsAt.toISOString(),
   })),
     districts:districts.map(d=>({id:d.id,name:d.name,municipality:d.municipality,hoods:hoodIds.filter(id=>districtOfRow(specOf[id].row).id===d.id).map(id=>({id,name:specOf[id].name}))})),
@@ -150,6 +154,7 @@ export async function appoint(client:Db,officeId:string,name:string|null,by:stri
 }
 
 const schema={oneOf:[
+  ...allocationSchema,
   {type:'object',additionalProperties:false,required:['kind','project','hood'],
     properties:{kind:{const:'propose_municipal_project'},project:{enum:Object.keys(municipalProjectKinds)},hood:{enum:hoodIds}}},
   {type:'object',additionalProperties:false,required:['kind','proposalId','approve'],

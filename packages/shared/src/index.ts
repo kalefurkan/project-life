@@ -1,3 +1,4 @@
+import type {MunicipalAllocation,MunicipalBudget,MunicipalBudgetCommand} from './municipal-budgets.ts';
 export type Point = {x:number; z:number};
 export type Rect = Point & {w:number; d:number};
 export type Campus = 'school' | 'university' | 'police' | 'jobs';
@@ -368,15 +369,17 @@ export type GovernmentDecision={id:string;power:string;name:string;value:number;
   createdAt:string;expiresAt:string;votes:{office:string;title:string;approve:boolean|null;npc:boolean}[]};
 export type GovernmentState={country:string;councilMemberships:{districtId:string;termEndsAt:string}[];provinces:{id:string;name:string;played:boolean}[];
   districts:{id:string;name:string;municipality:string;hoods:{id:string;name:string}[]}[];
-  offices:GovernmentOffice[];mine:string[];decisions:GovernmentDecision[];municipalProjects:MunicipalProjectProposal[]};
+  offices:GovernmentOffice[];mine:string[];decisions:GovernmentDecision[];municipalProjects:MunicipalProjectProposal[];budgets:MunicipalBudget[];allocations:MunicipalAllocation[]};
 export type MunicipalProjectProposal={
   id:string;districtId:string;hood:string;kind:string;proposer:string;
   status:'submitted'|'reviewed'|'returned';reviewer:string|null;
 };
-export type GovernmentCommand={kind:'propose_municipal_project';project:string;hood:string}
+export type GovernmentCommand=MunicipalBudgetCommand|{kind:'propose_municipal_project';project:string;hood:string}
   |{kind:'review_municipal_project';proposalId:string;approve:boolean}
   |{kind:'propose';power:string;value:number}|{kind:'vote';decisionId:string;approve:boolean}|{kind:'resign'};
 
 export * from './parties.ts';
 
 export * from './elections.ts';
+
+export * from './municipal-budgets.ts';

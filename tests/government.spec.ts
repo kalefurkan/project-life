@@ -70,7 +70,17 @@ test('a manager appoints a headman from the account window, who then sees the of
     await expect(projects).toContainText('Ön inceleme bekliyor');
     await projects.scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('belediye-proje-onerisi.png')});
+    await testDb().query("UPDATE municipal_project_proposals SET status='reviewed',reviewed_by=$1,reviewed_at=clock_timestamp() WHERE proposer_id=$1",[id]);
+    await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
+    await page.getByRole('button',{name:'Devlet'}).click();
+    const budget=page.getByRole('region',{name:'Belediye bütçeleri'});
+    await budget.getByRole('spinbutton',{name:'Ödenek tutarı (₺)'}).fill('1500');
+    await budget.getByRole('button',{name:'Ödenek iste'}).click();
+    await expect(budget.getByRole('status')).toContainText('Ödenek teklifi onaya gönderildi.');
+    await budget.scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('belediye-odenegi.png')});
   } finally {
+    await testDb().query('DELETE FROM municipal_allocations WHERE proposer_id=$1',[id]);
     await testDb().query('DELETE FROM municipal_project_proposals WHERE proposer_id=$1',[id]);
     await testDb().query('DELETE FROM government_offices WHERE character_id=$1',[id]);
     await testDb().query('DELETE FROM government_offices WHERE office_id=$1',[office]);
