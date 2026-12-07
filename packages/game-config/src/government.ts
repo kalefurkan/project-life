@@ -65,3 +65,20 @@ export const governmentRules={
   deputyNames:['Kemal Vekil','Sevgi Vekil','Orhan Vekil','Nalan Vekil','Rıza Vekil','Ayten Vekil','Cemil Vekil','Leyla Vekil'],
 };
 export const deputyOf=(officeId:string)=>governmentRules.deputyNames[[...officeId].reduce((a,c)=>a+c.charCodeAt(0),0)%governmentRules.deputyNames.length];
+
+export const ardicovaConstitution={
+  electedPrefixes:{mayor_:'municipal',deputy_:'parliament'},
+  electedOffices:{president:'presidency'},
+  appointedInstitutions:['governorship','district_governorship'],
+} as const;
+
+export function governmentElectionFor(officeId:string) {
+  if(officeId==='president') return ardicovaConstitution.electedOffices.president;
+  return Object.entries(ardicovaConstitution.electedPrefixes).find(([prefix])=>officeId.startsWith(prefix))?.[1];
+}
+
+export const municipalProjectKinds={
+  park:'Mahalle parkı',
+  street_maintenance:'Yol ve kaldırım bakımı',
+  public_space:'Kamusal alan düzenlemesi',
+} as const;

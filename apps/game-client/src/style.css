@@ -477,3 +477,5 @@ main[data-far=true] .avatar-tag{display:none}
 .elections dt{font-weight:700}
 .elections dd{margin:0 0 5px;color:var(--muted)}
 .election-contest{display:grid;gap:5px;padding:10px 0;border-top:1px solid var(--line)}
+
+.municipal-projects{display:grid;gap:10px}

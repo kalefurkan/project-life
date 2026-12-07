@@ -132,3 +132,5 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 ## §22 ulusal seçimler ve parti oyları
 
 049, devlet başkanlığı takvimini ve iki ulusal seçimin aday, oy katılımı, toplam ve sonuç tablolarını ekler. 050, parti başkanlığı oylarını katılım ve aday toplamına ayırır. Önceden saklanmış oy tercihleri bu toplamlar hesaplandıktan sonra kaldırılır. 051 meclis kampanya duyurularına, 052 seçilmiş makamların başlangıç zamanına ve aktif belediye meclisi üyeliğine, 053 düzenli parti seçim tarihine karşılık gelir.
+
+`municipal_project_proposals` (054) belediyeye, mahalleye ve proje türüne bağlı öneriyi, öneren kişiyi ve kaymakamın inceleme kaydını saklar. Mahalle ve tür başına yalnızca bir açık öneri bulunabilir.

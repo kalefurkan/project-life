@@ -627,3 +627,9 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Genel seçimlerde onaylı adaylar kampanya duyurusu yayımlayabilir. Sandık kapanınca katılım sayısı aday toplamlarıyla karşılaştırılır. Sonuç, dönem sonu ve devir kaydedilir. Aynı karakter birden fazla yürütme veya parlamento makamı kazandığında en yeni seçim görevi uygulanır. Aynı anda kapanan seçimlerde öncelik devlet başkanlığı, milletvekilliği, belediye başkanlığı sırasındadır. Meclis üyeliği ayrı kayıtlıdır.
 - Gizli oy tercihi seçmen kaydında saklanmaz. Genel seçimlerde ilan öncesi açılmış hesap, siyasi katılım yaşı, istek sınırı ve hesap başına tek oy denetlenir. Premium alanları yazma şemasında kabul edilmez. Birden fazla olgun hesabın aynı gerçek kişiye ait olup olmadığını doğrulayan kimlik altyapısı yoktur.
 - PostgreSQL ile 185 Vitest ve seçim/Devlet/Partiler akışları için altı masaüstü ve mobil Playwright testi başarılı.
+
+
+## §23 — Belediye proje önerisi ve ön inceleme
+
+- Belediye başkanı kendi belediyesinin mahallesi için park, yol ve kaldırım bakımı veya kamusal alan düzenlemesi önerebilir. İlgili kaymakam öneriyi inceler veya iade eder. Açık mükerrer öneri, yetkisiz inceleme ve dış ilçe başvurusu sunucuda reddedilir. Ön inceleme henüz bütçe ayırmaz veya ihale açmaz.
+- Ardıçova anayasa konfigürasyonu başkan, milletvekili ve belediye başkanı için seçim, vali ve kaymakam için atama ayrımını tanımlar.

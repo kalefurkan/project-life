@@ -1,11 +1,13 @@
 import {ElectionsPanel} from './elections';
 import {PartiesPanel} from './parties';
 import {useCallback,useEffect,useState} from 'react';
-import {decisions,type Power} from '@life/game-config';
+import {decisions,municipalProjectKinds,type Power} from '@life/game-config';
 import type {GovernmentCommand,GovernmentOffice,GovernmentState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 
 const holderText=(o:GovernmentOffice)=>o.holder?o.holder.name:`${o.deputy} (NPC vekil)`;
+const projectStatus={submitted:'Ön inceleme bekliyor',reviewed:'Ön inceleme tamamlandı',returned:'İade edildi'} as const;
+const projectTitle=(kind:string)=>municipalProjectKinds[kind as keyof typeof municipalProjectKinds]??kind;
 const statusText={open:'Onay bekliyor',passed:'Kabul edildi',rejected:'Reddedildi',expired:'Süresi doldu'} as const;
 
 /** §20: the fictional state — its levels, institutions and offices, and decisions that need more than one office. */
@@ -13,6 +15,9 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
   const [view,setView]=useState<'government'|'parties'|'elections'>('government');
   const [state,setState]=useState<GovernmentState>();
   const [note,setNote]=useState(''), [busy,setBusy]=useState(false), [value,setValue]=useState('');
+  const [projectKind,setProjectKind]=useState<keyof typeof municipalProjectKinds>('park');
+  const [projectHood,setProjectHood]=useState('');
+  const [projectNote,setProjectNote]=useState('');
   const load=useCallback(()=>request<GovernmentState>('government').then(setState).catch(()=>undefined),[]);
   useEffect(()=>{if(view==='government') void load();},[load,view]);
   const navigation=<nav className="bank-actions government-nav" aria-label="Devlet bölümleri">
@@ -24,13 +29,17 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
   if(view==='elections') return <>{navigation}<ElectionsPanel/></>;
   if(!state) return <p className="account-description" role="status">Devlet kayıtları yükleniyor…</p>;
   const send=(body:GovernmentCommand,done:string)=>{
-    setBusy(true);setNote('');
-    submitAccount<GovernmentState>('government/action',body).then(next=>{setState(next);setNote(done);})
-      .catch(error=>setNote(error instanceof AccountError?error.message:'İşlem yapılamadı.')).finally(()=>setBusy(false));
+    const feedback=body.kind==='propose_municipal_project'||body.kind==='review_municipal_project'?setProjectNote:setNote;
+    setBusy(true);feedback('');
+    submitAccount<GovernmentState>('government/action',body).then(next=>{setState(next);feedback(done);})
+      .catch(error=>feedback(error instanceof AccountError?error.message:'İşlem yapılamadı.')).finally(()=>setBusy(false));
   };
   const byId=new Map(state.offices.map(o=>[o.id,o]));
   const mine=state.mine.map(id=>byId.get(id)!).filter(Boolean);
   const powers=[...new Set(mine.flatMap(o=>o.powers))] as Power[];
+  const mayor=mine.find(o=>o.institution==='municipality');
+  const district=state.districts.find(d=>d.id===mayor?.area);
+  const hood=district?.hoods.find(h=>h.id===projectHood)?.id??district?.hoods[0]?.id??'';
   const institutions=[...new Map(state.offices.filter(o=>o.institution!=='headman'&&o.institution!=='municipality'&&o.institution!=='district_governorship').map(o=>[o.institution,o.institutionName])).entries()];
   return <div className="government">
     {navigation}
@@ -54,6 +63,35 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
       {note&&<small role="status">{note}</small>}
     </section>
 
+    <section className="shift-task municipal-projects" aria-label="Belediye proje önerileri">
+      <strong>Belediye proje önerileri</strong>
+      {district&&<form className="company-form" onSubmit={event=>{
+        event.preventDefault();
+        if(hood&&!busy) send({kind:'propose_municipal_project',project:projectKind,hood},'Proje ön incelemeye gönderildi.');
+      }}>
+        <label>Proje türü<select value={projectKind} onChange={event=>setProjectKind(event.target.value as keyof typeof municipalProjectKinds)}>
+          {Object.entries(municipalProjectKinds).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        </select></label>
+        <label>Proje mahallesi<select value={hood} onChange={event=>setProjectHood(event.target.value)}>
+          {district.hoods.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>
+        <button className="account-primary" disabled={busy||!hood}>Proje öner</button>
+      </form>}
+      {projectNote&&<small role="status">{projectNote}</small>}
+      {state.municipalProjects.length?<ul className="company-payroll">{state.municipalProjects.map(project=>{
+        const area=state.districts.find(item=>item.id===project.districtId);
+        const neighbourhood=area?.hoods.find(item=>item.id===project.hood)?.name??project.hood;
+        return <li key={project.id}>
+          <strong>{projectTitle(project.kind)} · {neighbourhood}</strong>
+          <small>{projectStatus[project.status]} · Öneren {project.proposer}{project.reviewer&&' · İnceleyen '+project.reviewer}</small>
+          {project.status==='submitted'&&state.mine.includes(`kaymakam_${project.districtId}`)&&<div className="bank-actions">
+            <button className="account-primary" disabled={busy} onClick={()=>send({kind:'review_municipal_project',proposalId:project.id,approve:true},'Ön inceleme kaydedildi.')}>Ön incelemeyi tamamla</button>
+            <button className="account-secondary" disabled={busy} onClick={()=>send({kind:'review_municipal_project',proposalId:project.id,approve:false},'Öneri iade edildi.')}>İade et</button>
+          </div>}
+        </li>;
+      })}</ul>:<small>Henüz öneri yok.</small>}
+    </section>
+
     <section className="shift-task" aria-label="Kararlar">
       <strong>Kararlar</strong>
       {state.decisions.length?<ul className="company-payroll">{state.decisions.map(d=><li key={d.id} data-decision={d.status}>
@@ -68,7 +106,7 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
     <section className="shift-task" aria-label="Devlet kurumları">
       <strong>Devlet kurumları</strong>
       {institutions.map(([id,name])=><details key={id}><summary>{name}</summary><ul className="company-payroll">
-        {state.offices.filter(o=>o.institution===id).map(o=><li key={o.id} data-office={o.id}>{o.title} · {holderText(o)}</li>)}</ul></details>)}
+        {state.offices.filter(o=>o.institution===id).map(o=><li key={o.id} data-office={o.id}>{o.title} · {holderText(o)} · {o.selection==='elected'?'Seçim':'Atama'}</li>)}</ul></details>)}
     </section>
 
     <section className="shift-task" aria-label="Yönetim kademeleri">

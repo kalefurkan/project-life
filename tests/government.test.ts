@@ -95,3 +95,31 @@ run('offices are appointed by a manager, a critical decision needs every approvi
     await server.close();
   }
 });
+
+run('the mayor proposes within their district and only its district governor can review',async()=>{
+  const server=createServer(false,databaseUrl), db=testDb();
+  const tag=[...randomUUID().slice(0,6)].map(ch=>'abcdefghijklmnop'[parseInt(ch,16)]).join('');
+  const mayor=await person(server,'Başkan '+tag);
+  const reviewer=await person(server,'Kaymakam '+tag);
+  const outsider=await person(server,'Oyuncu '+tag);
+  try {
+    await db.query("INSERT INTO government_offices(office_id,character_id) VALUES ('mayor_kiyi',$1),('kaymakam_kiyi',$2)",[mayor.id,reviewer.id]);
+    const proposal={kind:'propose_municipal_project',project:'park',hood:'n_marti'};
+    expect((await outsider.act(proposal)).body).toEqual({code:'PROJECT_WRONG_DISTRICT'});
+    expect((await mayor.act({...proposal,hood:'district'})).body).toEqual({code:'PROJECT_WRONG_DISTRICT'});
+    expect((await mayor.act(proposal)).status).toBe(200);
+    expect((await mayor.act(proposal)).body).toEqual({code:'PROJECT_ALREADY_SUBMITTED'});
+    const project=(await outsider.look()).municipalProjects.find(p=>p.proposer===mayor.name)!;
+    expect(project.status).toBe('submitted');
+    const review={kind:'review_municipal_project',proposalId:project.id,approve:true};
+    expect((await outsider.act(review)).body).toEqual({code:'PROJECT_REVIEW_PERMISSION'});
+    expect((await mayor.act(review)).body).toEqual({code:'PROJECT_REVIEW_PERMISSION'});
+    expect((await reviewer.act(review)).status).toBe(200);
+    expect((await outsider.look()).municipalProjects.find(p=>p.id===project.id)).toMatchObject({status:'reviewed',reviewer:reviewer.name});
+    expect((await reviewer.act(review)).body).toEqual({code:'PROJECT_REVIEW_CLOSED'});
+  } finally {
+    await db.query('DELETE FROM municipal_project_proposals WHERE proposer_id=$1',[mayor.id]);
+    await db.query('DELETE FROM government_offices WHERE character_id=ANY($1)',[[mayor.id,reviewer.id]]);
+    await server.close();
+  }
+});

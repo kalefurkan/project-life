@@ -61,7 +61,18 @@ test('a manager appoints a headman from the account window, who then sees the of
     await page.screenshot({path:info.outputPath('state.png')});
     await mine.getByRole('button',{name:'Makamdan ayrıl'}).click();
     await expect(mine).toContainText('Bir devlet makamın yok.');
+    await testDb().query("INSERT INTO government_offices(office_id,character_id) VALUES ('mayor_kiyi',$1)",[id]);
+    await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
+    await page.getByRole('button',{name:'Devlet'}).click();
+    const projects=page.getByRole('region',{name:'Belediye proje önerileri'});
+    await projects.getByRole('combobox',{name:'Proje mahallesi'}).selectOption('n_marti');
+    await projects.getByRole('button',{name:'Proje öner'}).click();
+    await expect(projects).toContainText('Ön inceleme bekliyor');
+    await projects.scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('belediye-proje-onerisi.png')});
   } finally {
+    await testDb().query('DELETE FROM municipal_project_proposals WHERE proposer_id=$1',[id]);
+    await testDb().query('DELETE FROM government_offices WHERE character_id=$1',[id]);
     await testDb().query('DELETE FROM government_offices WHERE office_id=$1',[office]);
   }
 });

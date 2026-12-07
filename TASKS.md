@@ -92,6 +92,7 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §22: belediye meclisi kampanyası ve seçilen üyelerin görev kaydı
 - [x] §22: düzenli parti başkanlığı seçimi, gizli oy ve kapalı sandık sonuçları
 - [x] §22: ilan öncesi hesap koşulu, oy isteği sınırı, sayım mutabakatı ve premium giriş doğrulaması
+- [x] §23: anayasa konfigürasyonunda seçim ve atama ayrımı, belediye proje önerisi ve kaymakam ön incelemesi
 - [ ] §23–25: vergi, bütçe, yasa ve kolluk yetkileri; meslekteki vali/kaymakamın makama bağlanması
 - [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
 - [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri

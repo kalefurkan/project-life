@@ -1,8 +1,8 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,country,decisions,deputyOf,districtOfRow,districts,stateInstitutions,offices,type Office,type Power} from '@life/game-config';
-import type {GovernmentCommand,GovernmentDecision,GovernmentState} from '@life/shared';
-import {hoodIds,specOf} from '@life/world-system';
+import {ageRequirements,country,decisions,deputyOf,districtOfRow,districts,governmentElectionFor,municipalProjectKinds,stateInstitutions,offices,type Office,type Power} from '@life/game-config';
+import type {GovernmentCommand,GovernmentDecision,GovernmentState,MunicipalProjectProposal} from '@life/shared';
+import {hoodIds,isOutdoor,specOf} from '@life/world-system';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
 import {transaction} from './transaction.ts';
@@ -33,6 +33,30 @@ async function act(client:Db,character:string,body:GovernmentCommand) {
   await expire(client);
   const mine=await officesOf(client,character);
   switch(body.kind) {
+  case 'propose_municipal_project': {
+    if(!isOutdoor(body.hood)) throw new Refused('PROJECT_WRONG_DISTRICT');
+    const district=districtOfRow(specOf[body.hood].row);
+    const mayor=await client.query("SELECT 1 FROM government_offices WHERE office_id=$1 AND character_id=$2 FOR SHARE",
+      [`mayor_${district.id}`,character]);
+    if(!mayor.rowCount) throw new Refused('PROJECT_WRONG_DISTRICT');
+    const proposed=await client.query(`
+      INSERT INTO municipal_project_proposals(district_id,hood,kind,proposer_id)
+      VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`,[district.id,body.hood,body.project,character]);
+    if(!proposed.rowCount) throw new Refused('PROJECT_ALREADY_SUBMITTED');
+    return;
+  }
+  case 'review_municipal_project': {
+    const {rows:[proposal]}=await client.query<{district_id:string;status:string}>(`
+      SELECT district_id,status FROM municipal_project_proposals WHERE id=$1 FOR UPDATE`,[body.proposalId]);
+    if(!proposal||proposal.status!=='submitted') throw new Refused('PROJECT_REVIEW_CLOSED');
+    const reviewer=await client.query("SELECT 1 FROM government_offices WHERE office_id=$1 AND character_id=$2 FOR SHARE",
+      [`kaymakam_${proposal.district_id}`,character]);
+    if(!reviewer.rowCount) throw new Refused('PROJECT_REVIEW_PERMISSION');
+    await client.query(`
+      UPDATE municipal_project_proposals SET status=$2,reviewed_by=$3,reviewed_at=clock_timestamp() WHERE id=$1`,
+    [body.proposalId,body.approve?'reviewed':'returned',character]);
+    return;
+  }
   case 'resign': {
     if(!mine.length) throw new Refused('OFFICE_NONE');
     await client.query('DELETE FROM government_offices WHERE character_id=$1',[character]);
@@ -83,11 +107,18 @@ export async function governmentState(client:Db,character:string|null):Promise<G
   const {rows:councilMemberships}=character?await client.query<{districtId:string;termEndsAt:Date}>(`
     SELECT district_id AS "districtId",term_ends_at AS "termEndsAt" FROM municipal_council_members
     WHERE character_id=$1 AND term_ends_at>clock_timestamp()`,[character]):{rows:[]};
-  return {country:country.name,provinces:country.provinces,councilMemberships:councilMemberships.map(row=>({
+  const {rows:municipalProjects}=await client.query<MunicipalProjectProposal>(`
+    SELECT p.id,p.district_id AS "districtId",p.hood,p.kind,author.name AS proposer,p.status,reviewer.name AS reviewer
+    FROM municipal_project_proposals p JOIN characters author ON author.id=p.proposer_id
+    LEFT JOIN characters reviewer ON reviewer.id=p.reviewed_by
+    ORDER BY (p.status='submitted' AND EXISTS(
+      SELECT 1 FROM government_offices g WHERE g.character_id=$1 AND g.office_id='kaymakam_'||p.district_id
+    )) DESC,p.status='submitted' DESC,p.created_at DESC,p.id LIMIT 40`,[character]);
+  return {country:country.name,provinces:country.provinces,municipalProjects,councilMemberships:councilMemberships.map(row=>({
     districtId:row.districtId,termEndsAt:row.termEndsAt.toISOString(),
   })),
     districts:districts.map(d=>({id:d.id,name:d.name,municipality:d.municipality,hoods:hoodIds.filter(id=>districtOfRow(specOf[id].row).id===d.id).map(id=>({id,name:specOf[id].name}))})),
-    offices:allOffices.map(o=>{const h=byOffice.get(o.id);return {id:o.id,title:o.title,institution:o.institution,institutionName:stateInstitutions[o.institution].name,level:o.level,area:o.area,
+    offices:allOffices.map(o=>{const h=byOffice.get(o.id);return {id:o.id,title:o.title,institution:o.institution,institutionName:stateInstitutions[o.institution].name,level:o.level,area:o.area,selection:governmentElectionFor(o.id)?'elected':'appointed',
       holder:h?{name:h.name,since:new Date(h.since).toISOString()}:null,deputy:deputyOf(o.id),powers:o.powers};}),
     mine:character?await officesOf(client,character):[],
     decisions:list.map(d=>({id:d.id,power:d.power,name:decisions[d.power]?.name??d.power,value:Number(d.value),proposer:d.proposer,status:d.status,
@@ -99,8 +130,9 @@ export async function governmentState(client:Db,character:string|null):Promise<G
 /** Manager appointment until §22 elections: by exact character name, or empty to hand the office back to the NPC deputy. */
 export async function appoint(client:Db,officeId:string,name:string|null,by:string) {
   if(!officeOf.has(officeId)) throw new Refused('OFFICE_UNKNOWN');
-  if(officeId.startsWith('mayor_')||officeId.startsWith('deputy_')||officeId==='president') {
-    const results=officeId==='president'?'presidency_election_results':officeId.startsWith('deputy_')?'parliament_election_results':'municipal_election_results';
+  const election=governmentElectionFor(officeId);
+  if(election) {
+    const results=election+'_election_results';
     await client.query('LOCK TABLE government_offices IN SHARE ROW EXCLUSIVE MODE');
     const elected=await client.query(`
       SELECT 1 FROM ${results} WHERE office_id=$1 AND term_ends_at>clock_timestamp() LIMIT 1`,[officeId]);
@@ -118,6 +150,11 @@ export async function appoint(client:Db,officeId:string,name:string|null,by:stri
 }
 
 const schema={oneOf:[
+  {type:'object',additionalProperties:false,required:['kind','project','hood'],
+    properties:{kind:{const:'propose_municipal_project'},project:{enum:Object.keys(municipalProjectKinds)},hood:{enum:hoodIds}}},
+  {type:'object',additionalProperties:false,required:['kind','proposalId','approve'],
+    properties:{kind:{const:'review_municipal_project'},proposalId:{type:'string',format:'uuid'},approve:{type:'boolean'}}},
+
   {type:'object',additionalProperties:false,required:['kind','power','value'],properties:{kind:{const:'propose'},power:{enum:Object.keys(decisions)},value:{type:'integer',minimum:0,maximum:1000}}},
   {type:'object',additionalProperties:false,required:['kind','decisionId','approve'],properties:{kind:{const:'vote'},decisionId:{type:'string',format:'uuid'},approve:{type:'boolean'}}},
   {type:'object',additionalProperties:false,required:['kind'],properties:{kind:{const:'resign'}}},
