@@ -1,10 +1,15 @@
 import type {PoolClient} from 'pg';
 import type {MunicipalAllocation,MunicipalBudget,MunicipalBudgetCommand} from '@life/shared';
+import {businessRules,gameDayIndex,municipalProjectKinds} from '@life/game-config';
+import {isOutdoor,specOf} from '@life/world-system';
 import {Refused} from './finance.ts';
 
 type Db=Pick<PoolClient,'query'>;
 
 export const allocationSchema=[
+  {type:'object',additionalProperties:false,required:['kind','allocationId'],properties:{
+    kind:{const:'publish_municipal_tender'},allocationId:{type:'string',format:'uuid'},
+  }},
   {type:'object',additionalProperties:false,required:['kind','proposalId','amountMinor'],properties:{
     kind:{const:'request_municipal_allocation'},proposalId:{type:'string',format:'uuid'},amountMinor:{type:'integer',minimum:1,maximum:2147483647},
   }},
@@ -45,6 +50,26 @@ export async function actMunicipalBudget(client:Db,character:string,body:Municip
     return;
   }
 
+  if(body.kind==='publish_municipal_tender') {
+    const {rows:[allocation]}=await client.query<{
+      district_id:string;amount_minor:number;hood:string;kind:keyof typeof municipalProjectKinds
+    }>(`
+      SELECT p.district_id,p.hood,p.kind,a.amount_minor FROM municipal_allocations a
+      JOIN municipal_project_proposals p ON p.id=a.proposal_id
+      WHERE a.id=$1 AND a.status='approved' FOR SHARE OF a`,[body.allocationId]);
+    if(!allocation||!isOutdoor(allocation.hood)) throw new Refused('MUNICIPAL_TENDER_NEEDS_ALLOCATION');
+    await requireOffice(client,`mayor_${allocation.district_id}`,character);
+    const day=gameDayIndex(Date.now());
+    const closes=day+businessRules.tender.openDays;
+    const title=`${specOf[allocation.hood].name} · ${municipalProjectKinds[allocation.kind]}`;
+    const {rowCount}=await client.query(`
+      INSERT INTO tenders(day,kind,title,quantity,max_minor,closes_day,due_day,municipal_allocation_id)
+      VALUES($1,'municipal',$2,1,$3,$4,$5,$6) ON CONFLICT(municipal_allocation_id) DO NOTHING`,
+    [day,title,allocation.amount_minor,closes,closes+businessRules.tender.deliverDays,body.allocationId]);
+    if(!rowCount) throw new Refused('MUNICIPAL_TENDER_EXISTS');
+    return;
+  }
+
   await requireOffice(client,'minister_finance',character);
   const {rows:[allocation]}=await client.query<{district_id:string;amount_minor:number;proposer_id:string}>(`
     SELECT p.district_id,a.amount_minor,a.proposer_id FROM municipal_allocations a
@@ -58,7 +83,7 @@ export async function actMunicipalBudget(client:Db,character:string,body:Municip
   [body.allocationId,body.approve?'approved':'rejected',character]);
 }
 
-export async function municipalBudgetState(client:Db) {
+export async function municipalBudgetState(client:Db,character:string|null) {
   const {rows:budgets}=await client.query<MunicipalBudget&{approved:string;pending:string}>(`
     SELECT b.district_id AS "districtId",b.ceiling_minor AS "ceilingMinor",
       coalesce(sum(a.amount_minor) FILTER(WHERE a.status='approved'),0) AS approved,
@@ -69,10 +94,24 @@ export async function municipalBudgetState(client:Db) {
     GROUP BY b.district_id,b.ceiling_minor ORDER BY b.district_id`);
   const {rows:allocations}=await client.query<MunicipalAllocation>(`
     SELECT a.id,p.id AS "proposalId",p.district_id AS "districtId",p.kind AS project,p.hood,
-           a.amount_minor AS "amountMinor",a.status,author.name AS proposer,reviewer.name AS "decidedBy"
+           a.amount_minor AS "amountMinor",a.status,author.name AS proposer,reviewer.name AS "decidedBy",t.status AS "tenderStatus",
+           t.id AS "tenderId",coalesce(t.municipal_progress,0) AS progress,c.name AS contractor,
+           CASE WHEN t.status='delivered' THEN b.amount_minor END AS "paidMinor",inspector.name AS "acceptedBy",
+           coalesce(c.owner_id=$1,false) OR EXISTS(
+             SELECT 1 FROM company_staff s WHERE s.company_id=c.id AND s.character_id=$1 AND s.ended_at IS NULL
+           ) AS crew,
+           EXISTS(SELECT 1 FROM municipal_tender_work w WHERE w.tender_id=t.id AND w.character_id=$1
+             AND w.step=t.municipal_progress+1 AND w.done_at IS NULL) AS "workStarted",
+           EXISTS(SELECT 1 FROM government_offices g WHERE g.office_id='kaymakam_'||p.district_id AND g.character_id=$1)
+           AND NOT EXISTS(SELECT 1 FROM municipal_tender_work w WHERE w.tender_id=t.id AND w.character_id=$1 AND w.done_at IS NOT NULL)
+           AS "canInspect"
     FROM municipal_allocations a JOIN municipal_project_proposals p ON p.id=a.proposal_id
     JOIN characters author ON author.id=a.proposer_id LEFT JOIN characters reviewer ON reviewer.id=a.decided_by
-    ORDER BY a.status='pending' DESC,a.proposed_at DESC,a.id LIMIT 40`);
+    LEFT JOIN tenders t ON t.municipal_allocation_id=a.id
+    LEFT JOIN tender_bids b ON b.tender_id=t.id AND b.status IN ('won','delivered')
+    LEFT JOIN companies c ON c.id=b.company_id
+    LEFT JOIN characters inspector ON inspector.id=t.municipal_accepted_by
+    ORDER BY (t.status='awarded') DESC NULLS LAST,a.status='pending' DESC,a.proposed_at DESC,a.id LIMIT 40`,[character]);
   return {budgets:budgets.map(({districtId,ceilingMinor,approved,pending})=>({
     districtId,ceilingMinor,approvedMinor:Number(approved),pendingMinor:Number(pending),
   })),allocations};

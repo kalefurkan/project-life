@@ -1,10 +1,12 @@
 import {randomUUID} from 'node:crypto';
+import {createRequire} from 'node:module';
 import {expect,test} from 'vitest';
-import {country,decisions,districtOfRow,districts,offices} from '../packages/game-config/src/index';
+import {country,decisions,districtOfRow,districts,gameDayIndex,offices} from '../packages/game-config/src/index';
 import type {GovernmentState} from '../packages/shared/src/index';
-import {hoodIds,specOf} from '../packages/world-system/src/index';
+import {arrivalOf,hoodIds,specOf} from '../packages/world-system/src/index';
+import {tenderSweep} from '../apps/game-server/src/business';
 import {createServer} from '../apps/game-server/src/server';
-import {grow,testDb} from './support';
+import {grow,place,testDb} from './support';
 
 const databaseUrl=process.env.LIFE_TEST_DATABASE_URL;
 const run=databaseUrl?test:test.skip;
@@ -134,8 +136,65 @@ run('the mayor proposes within their district and only its district governor can
     const decisions=await Promise.all(allocations.map(a=>outsider.act(approve(a.id))));
     expect(decisions.map(d=>d.status).sort()).toEqual([200,409]);
     expect(decisions.find(d=>d.status===409)?.body).toEqual({code:'MUNICIPAL_BUDGET_LIMIT'});
+    const approved=(await mayor.look()).allocations.find(a=>a.proposer===mayor.name&&a.status==='approved')!;
+    const pending=allocations.find(a=>a.id!==approved.id)!;
+    const publish=(allocationId:string)=>({kind:'publish_municipal_tender',allocationId});
+    expect((await mayor.act(publish(pending.id))).body).toEqual({code:'MUNICIPAL_TENDER_NEEDS_ALLOCATION'});
+    expect((await outsider.act(publish(approved.id))).body).toEqual({code:'MUNICIPAL_BUDGET_PERMISSION'});
+    const tenderResults=await Promise.all([mayor.act(publish(approved.id)),mayor.act(publish(approved.id))]);
+    expect(tenderResults.map(result=>result.status).sort()).toEqual([200,409]);
+    expect(tenderResults.find(result=>result.status===409)?.body).toEqual({code:'MUNICIPAL_TENDER_EXISTS'});
+    expect((await mayor.look()).allocations.find(a=>a.id===approved.id)?.tenderStatus).toBe('open');
+    const {rows}=await db.query("SELECT kind,max_minor,status FROM tenders WHERE municipal_allocation_id=$1",[approved.id]);
+    expect(rows).toEqual([{kind:'municipal',max_minor:2_000_000,status:'open'}]);
+    const tenderId=(await mayor.look()).allocations.find(a=>a.id===approved.id)!.tenderId!;
+    const fund=500_000, offer=140_000, account='fixture-company:'+randomUUID();
+    await db.query('INSERT INTO ledger_accounts(id) VALUES ($1)',[account]);
+    const {rows:[company]}=await db.query(
+      "INSERT INTO companies(owner_id,name,kind,sector,account_id,balance_minor) VALUES($1,$2,'sole','construction',$3,$4) RETURNING id",
+      [outsider.id,'Yapı '+tag,account,fund]);
+    await db.query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) VALUES($1,'treasury',$2,'company_funding')",
+      [account,fund]);
+    await place(outsider.headers,{zone:'w_hall',x:0,z:0});
+    const bid=await server.inject({method:'POST',url:'/api/company/action',headers:outsider.headers,
+      payload:{kind:'bid_tender',tenderId,amountMinor:offer,requestId:randomUUID()}});
+    expect(bid.statusCode,bid.body).toBe(200);
+    const day=gameDayIndex(Date.now());
+    await db.query('UPDATE tenders SET closes_day=$2 WHERE id=$1',[tenderId,day]);
+    const {Pool}=createRequire(new URL('../apps/game-server/package.json',import.meta.url))('pg');
+    const pool=new Pool({connectionString:databaseUrl,max:1});
+    try {await tenderSweep(pool,day);} finally {await pool.end();}
+
+    const start={kind:'start_municipal_work',tenderId}, finish={kind:'finish_municipal_work',tenderId};
+    const accept={kind:'accept_municipal_delivery',tenderId};
+    expect((await mayor.act(start)).body).toEqual({code:'MUNICIPAL_WORK_PERMISSION'});
+    expect((await outsider.act(start)).body).toEqual({code:'MUNICIPAL_WORK_SITE'});
+    expect((await reviewer.act(accept)).body).toEqual({code:'MUNICIPAL_WORK_INCOMPLETE'});
+    const site={zone:'n_marti' as const,...arrivalOf('n_marti')};
+    await place(outsider.headers,site);
+    for(let step=1;step<=3;step++) {
+      expect((await outsider.act(start)).status).toBe(200);
+      expect((await outsider.act(finish)).body).toEqual({code:'WORK_NOT_READY'});
+      await db.query("UPDATE municipal_tender_work SET ready_at=clock_timestamp()-interval '1 second' WHERE tender_id=$1 AND step=$2",[tenderId,step]);
+      expect((await outsider.act(finish)).status).toBe(200);
+    }
+    expect((await outsider.act(accept)).body).toEqual({code:'MUNICIPAL_ACCEPT_PERMISSION'});
+    await place(reviewer.headers,{zone:'w_hall',x:0,z:0});
+    expect((await reviewer.act(accept)).body).toEqual({code:'MUNICIPAL_WORK_SITE'});
+    await place(reviewer.headers,site);
+    const receipts=await Promise.all([reviewer.act(accept),reviewer.act(accept)]);
+    expect(receipts.map(r=>r.status).sort()).toEqual([200,409]);
+    expect((await outsider.look()).allocations.find(a=>a.id===approved.id)).toMatchObject({
+      tenderStatus:'delivered',progress:3,paidMinor:offer,acceptedBy:reviewer.name,
+    });
+    expect((await db.query('SELECT balance_minor FROM companies WHERE id=$1',[company.id])).rows[0].balance_minor).toBe(fund+offer);
+    expect((await db.query("SELECT amount_minor FROM ledger_transfers WHERE debit_account=$1 AND reason='tender_payment'",[account])).rows)
+      .toEqual([{amount_minor:offer}]);
+
     expect((await mayor.look()).budgets.find(b=>b.districtId==='kiyi')).toMatchObject({ceilingMinor:2_500_000,approvedMinor:2_000_000});
   } finally {
+    await db.query('DELETE FROM tender_bids WHERE tender_id IN (SELECT id FROM tenders WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1))',[mayor.id]);
+    await db.query('DELETE FROM tenders WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1)',[mayor.id]);
     await db.query('DELETE FROM municipal_allocations WHERE proposer_id=$1',[mayor.id]);
     await db.query('DELETE FROM municipal_project_proposals WHERE proposer_id=$1',[mayor.id]);
     await db.query('DELETE FROM government_offices WHERE character_id=ANY($1)',[[mayor.id,reviewer.id,outsider.id]]);

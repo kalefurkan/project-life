@@ -82,3 +82,10 @@ export const municipalProjectKinds={
   street_maintenance:'Yol ve kaldırım bakımı',
   public_space:'Kamusal alan düzenlemesi',
 } as const;
+
+export const municipalWorkSteps={
+  park:['Alanı hazırla','Yeşil alanı düzenle','Park donatılarını yerleştir'],
+  street_maintenance:['Yüzeyi hazırla','Yol ve kaldırımı onar','Geçişi kontrol et'],
+  public_space:['Alanı hazırla','Ortak kullanım alanını düzenle','Donatıları kontrol et'],
+} as const;
+export const municipalWorkReach=4;

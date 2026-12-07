@@ -1,4 +1,4 @@
-import type {MunicipalAllocation,MunicipalBudget,MunicipalBudgetCommand} from './municipal-budgets.ts';
+import type {MunicipalAllocation,MunicipalBudget,MunicipalBudgetCommand,MunicipalDeliveryCommand} from './municipal-budgets.ts';
 export type Point = {x:number; z:number};
 export type Rect = Point & {w:number; d:number};
 export type Campus = 'school' | 'university' | 'police' | 'jobs';
@@ -163,7 +163,7 @@ export type CompanyApplicant={id:string; listingId:string; title:string; name:st
   documents:string[]; skillLevel:number|null};   // papers held and the level in the advert's skill, for the review
 export type CompanyTrade={stock:number; demandRemaining:number; stockLimit:number; demand:number; product:string; unitPriceMinor:number; usualMinor:number; batchCostMinor:number};
 export type CompanyDeal={id:string;partner:string;mine:boolean;selling:boolean;quantity:number;unitMinor:number;status:'pending'|'accepted'|'refused'|'withdrawn'};
-export type CompanyTender={id:string;kind:'goods'|'build';title:string;quantity:number;maxMinor:number;minutesLeft:number;status:'open'|'awarded'|'delivered'|'failed'|'void';bids:number;winner:string|null;
+export type CompanyTender={id:string;kind:'goods'|'build'|'municipal';title:string;quantity:number;maxMinor:number;minutesLeft:number;status:'open'|'awarded'|'delivered'|'failed'|'void';bids:number;winner:string|null;
   bid:{amountMinor:number;bondMinor:number;status:'sealed'|'won'|'lost'|'delivered'|'failed'}|null};
 /** The books and possessions of a company. None of it belongs to the owner's own accounts. */
 export type CompanyBusiness={
@@ -374,7 +374,7 @@ export type MunicipalProjectProposal={
   id:string;districtId:string;hood:string;kind:string;proposer:string;
   status:'submitted'|'reviewed'|'returned';reviewer:string|null;
 };
-export type GovernmentCommand=MunicipalBudgetCommand|{kind:'propose_municipal_project';project:string;hood:string}
+export type GovernmentCommand=MunicipalBudgetCommand|MunicipalDeliveryCommand|{kind:'propose_municipal_project';project:string;hood:string}
   |{kind:'review_municipal_project';proposalId:string;approve:boolean}
   |{kind:'propose';power:string;value:number}|{kind:'vote';decisionId:string;approve:boolean}|{kind:'resign'};
 

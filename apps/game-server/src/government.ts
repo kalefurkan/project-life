@@ -6,6 +6,7 @@ import {hoodIds,isOutdoor,specOf} from '@life/world-system';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
 import {actMunicipalBudget,allocationSchema,municipalBudgetState} from './municipal-budgets.ts';
+import {actMunicipalDelivery,municipalDeliverySchema} from './municipal-delivery.ts';
 import {transaction} from './transaction.ts';
 
 type Db=Pick<PoolClient,'query'>;
@@ -30,10 +31,15 @@ async function apply(client:Db,power:Power,value:number) {
   if(power==='npc_share') await client.query('UPDATE supply_settings SET npc_share=$1,updated_at=clock_timestamp()',[value/100]);
 }
 
-async function act(client:Db,character:string,body:GovernmentCommand) {
+async function act(client:PoolClient,character:string,body:GovernmentCommand) {
   await expire(client);
   const mine=await officesOf(client,character);
   switch(body.kind) {
+  case 'start_municipal_work':
+  case 'finish_municipal_work':
+  case 'accept_municipal_delivery':
+    return actMunicipalDelivery(client,character,body);
+  case 'publish_municipal_tender':
   case 'request_municipal_allocation':
   case 'decide_municipal_allocation':
     return actMunicipalBudget(client,character,body);
@@ -118,7 +124,7 @@ export async function governmentState(client:Db,character:string|null):Promise<G
     ORDER BY (p.status='submitted' AND EXISTS(
       SELECT 1 FROM government_offices g WHERE g.character_id=$1 AND g.office_id='kaymakam_'||p.district_id
     )) DESC,p.status='submitted' DESC,p.created_at DESC,p.id LIMIT 40`,[character]);
-  return {country:country.name,provinces:country.provinces,municipalProjects,...await municipalBudgetState(client),councilMemberships:councilMemberships.map(row=>({
+  return {country:country.name,provinces:country.provinces,municipalProjects,...await municipalBudgetState(client,character),councilMemberships:councilMemberships.map(row=>({
     districtId:row.districtId,termEndsAt:row.termEndsAt.toISOString(),
   })),
     districts:districts.map(d=>({id:d.id,name:d.name,municipality:d.municipality,hoods:hoodIds.filter(id=>districtOfRow(specOf[id].row).id===d.id).map(id=>({id,name:specOf[id].name}))})),
@@ -155,6 +161,7 @@ export async function appoint(client:Db,officeId:string,name:string|null,by:stri
 
 const schema={oneOf:[
   ...allocationSchema,
+  municipalDeliverySchema,
   {type:'object',additionalProperties:false,required:['kind','project','hood'],
     properties:{kind:{const:'propose_municipal_project'},project:{enum:Object.keys(municipalProjectKinds)},hood:{enum:hoodIds}}},
   {type:'object',additionalProperties:false,required:['kind','proposalId','approve'],

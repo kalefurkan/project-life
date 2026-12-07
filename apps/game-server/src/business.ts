@@ -32,12 +32,13 @@ async function spend(client:PoolClient,company:Company,to:string,amount:number,r
   await client.query('UPDATE companies SET balance_minor=balance_minor-$2 WHERE id=$1',[company.id,amount]);
   company.balanceMinor-=amount;
 }
-async function receive(client:PoolClient,company:Company,from:string,amount:number,reason:Parameters<typeof transfer>[4]) {
+export async function receive(client:PoolClient,company:Company,from:string,amount:number,reason:Parameters<typeof transfer>[4]) {
   if(amount<=0) return;
   if(company.balanceMinor+amount>limit) throw reject('COMPANY_BALANCE_LIMIT');
-  await transfer(client,company.accountId,from,amount,reason);
+  const payment=await transfer(client,company.accountId,from,amount,reason);
   await client.query('UPDATE companies SET balance_minor=balance_minor+$2 WHERE id=$1',[company.id,amount]);
   company.balanceMinor+=amount;
+  return payment;
 }
 async function pay(client:PoolClient,id:string,to:string,amount:number,reason:Parameters<typeof transfer>[4]) {
   if(!amount) return;
@@ -120,7 +121,11 @@ export async function marketOf(client:PoolClient,characterId:string,day:number,o
        (SELECT count(*)::int FROM tender_bids WHERE tender_id=t.id) AS bids,
        (SELECT w.name FROM tender_bids b JOIN companies w ON w.id=b.company_id WHERE b.tender_id=t.id AND b.status IN ('won','delivered','failed') LIMIT 1) AS winner,
        m.amount_minor AS amount,m.bond_minor AS bond,m.status AS mark
-     FROM tenders t LEFT JOIN tender_bids m ON m.tender_id=t.id AND m.company_id=$1 WHERE t.day BETWEEN $2::bigint-6 AND $2::bigint ORDER BY (t.status='open') DESC,t.day DESC LIMIT 6`,[own??null,day]);
+     FROM tenders t LEFT JOIN tender_bids m ON m.tender_id=t.id AND m.company_id=$1
+     WHERE t.id IN (SELECT id FROM tenders WHERE kind<>'municipal' AND day BETWEEN $2::bigint-6 AND $2::bigint
+       ORDER BY (status='open') DESC,day DESC,id LIMIT 6)
+       OR (t.kind='municipal' AND (t.status IN ('open','awarded') OR t.due_day>=$2::bigint-6))
+     ORDER BY (t.status='open') DESC,t.day DESC,t.id`,[own??null,day]);
   return {documents:await documentsOf(client,characterId),companies,canFound:canAdd(companies),lastClosed:last??null,directory,forSale,fundMinor:await sum(client,'wage_guarantee'),
     tenders:tenders.map(({closes,due,amount,bond,mark,...item})=>({...item,minutesLeft:minutesUntil(Number(item.status==='open'?closes:due)+(item.status==='open'?0:1)),
       bid:amount===null?null:{amountMinor:amount,bondMinor:bond,status:mark}}))};
@@ -409,7 +414,7 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       const company=await lockManagedCompany(client,id,body.kind);
       const {rows:[tender]}=await client.query<{max:number;closes:string;kind:string}>("SELECT max_minor AS max,closes_day AS closes,kind FROM tenders WHERE id=$1 AND status='open' FOR UPDATE",[body.tenderId]);
       if(!tender||Number(tender.closes)<=day) throw reject('TENDER_CLOSED');
-      if(tender.kind==='build'&&company.sector!=='construction') throw reject('CONTRACTOR_REQUIRED');
+      if(tender.kind!=='goods'&&company.sector!=='construction') throw reject('CONTRACTOR_REQUIRED');
       if(body.amountMinor>tender.max) throw reject('TENDER_MAX');
       if((await client.query('SELECT 1 FROM tender_bids b JOIN companies c ON c.id=b.company_id WHERE b.tender_id=$1 AND c.owner_id=$2',[body.tenderId,company.ownerId])).rowCount) throw reject('TENDER_BID_DONE');
       const bond=Math.max(1,Math.round(tender.max*businessRules.tender.bond));
@@ -495,10 +500,18 @@ export async function liquidate(client:PoolClient,company:Company) {
     if(earned) await client.query("INSERT INTO payroll_records(staff_id,company_id,character_id,day,amount_minor,status) VALUES ($1,$2,$3,$4,$5,'unpaid') ON CONFLICT DO NOTHING",[item.staff,company.id,item.character,item.day,earned]);
     await client.query('DELETE FROM company_shifts WHERE id=$1',[item.shift]);
   }
-  const {rows:bids}=await client.query<{id:string;tender:string;bond:number;status:string}>("SELECT id,tender_id AS tender,bond_minor AS bond,status FROM tender_bids WHERE company_id=$1 AND status IN ('sealed','won') FOR UPDATE",[company.id]);
+  const {rows:bids}=await client.query<{id:string;tender:string;bond:number;status:string;kind:string}>(`
+    SELECT b.id,b.tender_id AS tender,b.bond_minor AS bond,b.status,t.kind
+    FROM tender_bids b JOIN tenders t ON t.id=b.tender_id
+    WHERE b.company_id=$1 AND b.status IN ('sealed','won') FOR UPDATE OF b`,[company.id]);
   for(const bid of bids) {
-    if(bid.status==='sealed') {await receive(client,company,'tender_bonds',bid.bond,'tender_refund');await client.query("UPDATE tender_bids SET status='lost' WHERE id=$1",[bid.id]);}
-    else await forfeit(client,bid);
+    if(bid.status==='won'&&bid.kind!=='municipal') {
+      await forfeit(client,bid);
+      continue;
+    }
+    await receive(client,company,'tender_bonds',bid.bond,'tender_refund');
+    await client.query("UPDATE tender_bids SET status='lost' WHERE id=$1",[bid.id]);
+    if(bid.status==='won') await client.query("UPDATE tenders SET status='void' WHERE id=$1",[bid.tender]);
   }
   await receive(client,company,'market',await assetsOf(client,company),'company_assets');
   await client.query('DELETE FROM company_vehicles WHERE company_id=$1',[company.id]);
@@ -581,13 +594,14 @@ export async function tenderSweep(db:Pool,day:number) {
   for(const {id} of rows) await transaction(db,async client=>{
     // Companies before the tender, as everywhere else.
     await client.query('SELECT 1 FROM companies WHERE id IN (SELECT company_id FROM tender_bids WHERE tender_id=$1) ORDER BY id FOR UPDATE',[id]);
-    const {rows:[row]}=await client.query<{status:string}>("SELECT status FROM tenders WHERE id=$1 AND ((status='open' AND closes_day<=$2) OR (status='awarded' AND due_day<$2)) FOR UPDATE",[id,day]);
+    const {rows:[row]}=await client.query<{status:string;kind:string}>("SELECT status,kind FROM tenders WHERE id=$1 AND ((status='open' AND closes_day<=$2) OR (status='awarded' AND due_day<$2)) FOR UPDATE",[id,day]);
     if(!row) return;
     const {rows:bids}=await client.query<{id:string;tender:string;company:string;bond:number;status:string}>(
       "SELECT id,tender_id AS tender,company_id AS company,bond_minor AS bond,status FROM tender_bids WHERE tender_id=$1 AND status IN ('sealed','won') ORDER BY amount_minor,created_at,id",[id]);
-    if(row.status==='awarded') {for(const bid of bids) await forfeit(client,bid);return;}
-    const [best,...others]=bids;
-    for(const bid of others) {
+    if(row.status==='awarded'&&row.kind!=='municipal') {for(const bid of bids) await forfeit(client,bid);return;}
+    // An expired municipal contract returns the bond without paying the contract price.
+    const best=row.status==='open'?bids.shift():undefined;
+    for(const bid of bids) {
       const company=await lockCompany(client,'id',bid.company);
       if(company) await receive(client,company,'tender_bonds',bid.bond,'tender_refund');
       await client.query("UPDATE tender_bids SET status='lost' WHERE id=$1",[bid.id]);

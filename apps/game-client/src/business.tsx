@@ -166,12 +166,13 @@ export function Trading({company,state,mine,perform,zone,onHall}:Props) {
     {!here&&<GoHall onHall={onHall}/>}
     {state.tenders.map(item=>{const minor=parseMoney(bids[item.id]??'');return <section className="shift-task" key={item.id} aria-label={item.title}>
       <strong>{item.title}</strong><small>{item.quantity} adet {item.status==='open'?`· tavan ${money(item.maxMinor)} `:''}· {tenderStatus[item.status]}{['open','awarded'].includes(item.status)&&` · ${left(item.minutesLeft)}`} · {item.bids} teklif{item.winner&&` · ${item.winner}`}</small>
+      {item.kind==='municipal'&&<small>Belediye projesi · Saha işi Devlet menüsündeki Belediye bütçeleri bölümünden yürütülür. Ödeme ve teminat iadesi teslim kabulünde yapılır. Süre aşımında yalnızca teminat iade edilir.</small>}
       {item.bid&&<small role="status">{bidStatus[item.bid.status]} · {money(item.bid.amountMinor)}</small>}
-      {can('bid_tender')&&item.status==='open'&&!item.bid&&item.kind==='build'&&mine.sector!=='construction'&&<small>İnşaat ihalesi: yalnızca inşaat sektöründeki şirketler teklif verebilir.</small>}
-      {can('bid_tender')&&item.status==='open'&&!item.bid&&(item.kind!=='build'||mine.sector==='construction')&&<div className="company-form"><label>Teklif (₺)<input value={bids[item.id]??''} inputMode="decimal" maxLength={8} placeholder="0,00" onChange={event=>setBids({...bids,[item.id]:event.target.value})}/></label>
+      {can('bid_tender')&&item.status==='open'&&!item.bid&&item.kind!=='goods'&&mine.sector!=='construction'&&<small>İnşaat ihalesi: yalnızca inşaat sektöründeki şirketler teklif verebilir.</small>}
+      {can('bid_tender')&&item.status==='open'&&!item.bid&&(item.kind==='goods'||mine.sector==='construction')&&<div className="company-form"><label>Teklif (₺)<input value={bids[item.id]??''} inputMode="decimal" maxLength={8} placeholder="0,00" onChange={event=>setBids({...bids,[item.id]:event.target.value})}/></label>
         <button className="account-secondary" disabled={busy||!here||minor<1||minor>item.maxMinor} onClick={paper(perform,company,'Teklif zarfa konuyor','Teklif verildi',{kind:'bid_tender',tenderId:item.id,amountMinor:minor})}>Teklif ver</button></div>}
       {item.kind==='build'&&item.bid?.status==='won'&&item.status==='awarded'&&<small>İnşaat ihalesi: aşamalar İnşaat panelinden yürütülür; teslimde bedel ve teminat ödenir.</small>}
-      {can('deliver_tender')&&item.kind!=='build'&&item.bid?.status==='won'&&item.status==='awarded'&&<button className="account-primary" disabled={busy||mine.trade.stock<item.quantity} onClick={()=>perform({label:'Mallar teslim ediliyor',seconds:stepSeconds.deliver,pose:'stock',prop:'box',run:()=>company.act({kind:'deliver_tender',tenderId:item.id}),done:'İhale teslim edildi'})}>Teslim et · {mine.trade.stock}/{item.quantity}</button>}
+      {can('deliver_tender')&&item.kind==='goods'&&item.bid?.status==='won'&&item.status==='awarded'&&<button className="account-primary" disabled={busy||mine.trade.stock<item.quantity} onClick={()=>perform({label:'Mallar teslim ediliyor',seconds:stepSeconds.deliver,pose:'stock',prop:'box',run:()=>company.act({kind:'deliver_tender',tenderId:item.id}),done:'İhale teslim edildi'})}>Teslim et · {mine.trade.stock}/{item.quantity}</button>}
     </section>;})}
   </>;
 }

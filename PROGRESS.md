@@ -635,3 +635,5 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Ardıçova anayasa konfigürasyonu başkan, milletvekili ve belediye başkanı için seçim, vali ve kaymakam için atama ayrımını tanımlar.
 
 - §23 belediye ödeneği: belediye başkanı kaymakam ön incelemesi biten projeye ödenek ister. Hazine ve Maliye Bakanı onaylar veya reddeder. Öneren kendi teklifini daha sonra bakan olsa da onaylayamaz. Belediye başına varsayılan ₺25.000 planlama tavanı var. Onay, bu tavandan proje ödeneği ayırır. Ödeme ve ihale sonraki dilimde.
+
+- §23: Belediye başkanı onaylı ödenek üzerinden ihale yayımlayabilir. İnşaat şirketleri mevcut kapalı teklif ekranından teklif verir. Kazanan şirket üç süreli saha adımını projenin mahallesinde yürütür. Kaymakamın sahada kabulü sözleşme bedeli ile teminat iadesini aynı işlemde işletir.

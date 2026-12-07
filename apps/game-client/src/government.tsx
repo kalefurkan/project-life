@@ -1,7 +1,7 @@
 import {ElectionsPanel} from './elections';
 import {PartiesPanel} from './parties';
 import {useCallback,useEffect,useState} from 'react';
-import {decisions,municipalProjectKinds,type Power} from '@life/game-config';
+import {buildRules,decisions,municipalProjectKinds,municipalWorkSteps,type Power} from '@life/game-config';
 import type {GovernmentCommand,GovernmentOffice,GovernmentState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 
@@ -12,6 +12,7 @@ const statusText={open:'Onay bekliyor',passed:'Kabul edildi',rejected:'Reddedild
 
 const liraFormat=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'});
 const money=(minor:number)=>liraFormat.format(minor/100);
+const municipalTenderStatus={open:'Teklif alınıyor',awarded:'Kazanan belirlendi',delivered:'Teslim edildi',failed:'Başarısız',void:'Kapandı'} as const;
 const allocationStatus={pending:'Onay bekliyor',approved:'Ödenek ayrıldı',rejected:'Reddedildi'} as const;
 
 function AllocationRequest({busy,available,send}:{busy:boolean;available:number;send:(minor:number)=>void}) {
@@ -45,7 +46,7 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
   if(view==='elections') return <>{navigation}<ElectionsPanel/></>;
   if(!state) return <p className="account-description" role="status">Devlet kayıtları yükleniyor…</p>;
   const send=(body:GovernmentCommand,done:string)=>{
-    const feedback=body.kind==='request_municipal_allocation'||body.kind==='decide_municipal_allocation'?setBudgetNote:
+    const feedback=['request_municipal_allocation','decide_municipal_allocation','publish_municipal_tender','start_municipal_work','finish_municipal_work','accept_municipal_delivery'].includes(body.kind)?setBudgetNote:
       body.kind==='propose_municipal_project'||body.kind==='review_municipal_project'?setProjectNote:setNote;
     setBusy(true);feedback('');
     submitAccount<GovernmentState>('government/action',body).then(next=>{setState(next);feedback(done);})
@@ -130,14 +131,36 @@ export function GovernmentPanel({character,onBalanceChange}:{character:string;on
             <AllocationRequest busy={busy} available={available} send={amountMinor=>send(
               {kind:'request_municipal_allocation',proposalId:project.id,amountMinor},'Ödenek teklifi onaya gönderildi.')}/>
           </div>)}
-          {state.allocations.filter(item=>item.districtId===budget.districtId).map(item=><div key={item.id} className="election-contest">
+          {state.allocations.filter(item=>item.districtId===budget.districtId).map(item=>{
+            const steps=municipalWorkSteps[item.project as keyof typeof municipalWorkSteps];
+            const tenderId=item.tenderId;
+            return <div key={item.id} className="election-contest">
             <strong>{projectTitle(item.project)} · {area?.hoods.find(h=>h.id===item.hood)?.name} · {money(item.amountMinor)}</strong>
             <small>{allocationStatus[item.status]} · Öneren {item.proposer}{item.decidedBy&&' · Karar veren '+item.decidedBy}</small>
+            {item.tenderStatus&&<small>İhale · {municipalTenderStatus[item.tenderStatus]}</small>}
+            {item.contractor&&<small>Yüklenici {item.contractor}</small>}
+            {item.tenderStatus==='delivered'&&item.paidMinor!==null&&<small>Kabul eden {item.acceptedBy} · Ödenen {money(item.paidMinor)}</small>}
+            {item.tenderStatus==='awarded'&&tenderId&&steps&&<>
+              <small>Saha işi {item.progress}/{steps.length} · Mahalle varış noktası</small>
+              {item.progress===steps.length&&<small>Kaymakamın sahada kabulü bekleniyor.</small>}
+              {item.crew&&item.progress<steps.length&&<>
+                <small>{steps[item.progress]} · {buildRules.unitSeconds} saniye</small>
+                <button className="account-secondary" disabled={busy} onClick={()=>item.workStarted
+                  ?send({kind:'finish_municipal_work',tenderId},'Saha adımı tamamlandı.')
+                  :send({kind:'start_municipal_work',tenderId},'Saha adımı başladı.')}>
+                  {item.workStarted?'Adımı tamamla':'Adımı başlat'}
+                </button>
+              </>}
+              {item.canInspect&&!item.crew&&item.progress===steps.length&&<button className="account-primary" disabled={busy}
+                onClick={()=>send({kind:'accept_municipal_delivery',tenderId},'Teslim kabul edildi ve yükleniciye ödeme yapıldı.')}>Teslimi kabul et ve öde</button>}
+            </>}
+            {item.status==='approved'&&!item.tenderStatus&&mayor?.area===budget.districtId&&<button className="account-primary"
+              disabled={busy} onClick={()=>send({kind:'publish_municipal_tender',allocationId:item.id},'Belediye ihalesi yayımlandı.')}>İhaleyi yayımla</button>}
             {item.status==='pending'&&state.mine.includes('minister_finance')&&<div className="bank-actions">
               <button className="account-primary" disabled={busy} onClick={()=>send({kind:'decide_municipal_allocation',allocationId:item.id,approve:true},'Ödenek ayrıldı.')}>Ödeneği onayla</button>
               <button className="account-secondary" disabled={busy} onClick={()=>send({kind:'decide_municipal_allocation',allocationId:item.id,approve:false},'Teklif reddedildi.')}>Teklifi reddet</button>
             </div>}
-          </div>)}
+          </div>;})}
         </details>;
       })}
     </section>

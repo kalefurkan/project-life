@@ -136,3 +136,7 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 `municipal_project_proposals` (054) belediyeye, mahalleye ve proje türüne bağlı öneriyi, öneren kişiyi ve kaymakamın inceleme kaydını saklar. Mahalle ve tür başına yalnızca bir açık öneri bulunabilir.
 
 `municipal_budgets` ve `municipal_allocations` (055) belediye tavanı ile projeye ayrılan ödeneği ve mali onayın denetim kaydını tutar. Eşzamanlı onaylar belediye satırı kilidiyle sıralanır. Ödenek, muhasebe transferi değildir.
+
+`tenders.municipal_allocation_id` (056), `municipal` türündeki ihaleyi tek bir onaylı proje ödeneğine bağlar. İhale tavanı yayımlanırken ödenekten alınır. Günlük tek ihale kuralı mal ve inşaat ihalelerinde devam eder.
+
+`municipal_tender_work` (057) saha adımlarının sunucu başlama ve tamamlanma kayıtlarını tutar. Her adım bir kez tamamlanabilir. İhalede kabul eden kaymakam, zaman ve şirket ödeme transferinin kimliği saklanır.

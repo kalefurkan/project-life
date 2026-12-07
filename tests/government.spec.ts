@@ -79,7 +79,33 @@ test('a manager appoints a headman from the account window, who then sees the of
     await expect(budget.getByRole('status')).toContainText('Ödenek teklifi onaya gönderildi.');
     await budget.scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('belediye-odenegi.png')});
+    await testDb().query("UPDATE municipal_allocations SET status='approved',decided_by=$1,decided_at=clock_timestamp() WHERE proposer_id=$1",[id]);
+    await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
+    await page.getByRole('button',{name:'Devlet'}).click();
+    await budget.getByRole('button',{name:'İhaleyi yayımla'}).click();
+    await expect(budget.getByText('İhale · Teklif alınıyor')).toBeVisible();
+    await budget.getByText('İhale · Teklif alınıyor').scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('belediye-ihalesi.png')});
+    const account='fixture-company:'+randomUUID();
+    await testDb().query('INSERT INTO ledger_accounts(id) VALUES($1)',[account]);
+    const {rows:[company]}=await testDb().query(
+      "INSERT INTO companies(owner_id,name,kind,sector,account_id) VALUES($1,$2,'sole','construction',$3) RETURNING id",
+      [id,'Saha Ekibi '+name,account]);
+    const {rows:[tender]}=await testDb().query(`
+      UPDATE tenders SET status='awarded' WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1)
+      RETURNING id`,[id]);
+    await testDb().query("INSERT INTO tender_bids(tender_id,company_id,amount_minor,bond_minor,status) VALUES($1,$2,100000,15000,'won')",
+      [tender.id,company.id]);
+    await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
+    await page.getByRole('button',{name:'Devlet'}).click();
+    const work=budget.locator('.election-contest').filter({hasText:'Saha işi 0/3'});
+    await expect(work.getByRole('button',{name:'Adımı başlat'})).toBeVisible();
+    await expect(work).toContainText('Alanı hazırla');
+    await work.screenshot({path:info.outputPath('belediye-saha-isi.png')});
+
   } finally {
+    await testDb().query('DELETE FROM tender_bids WHERE tender_id IN (SELECT id FROM tenders WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1))',[id]);
+    await testDb().query('DELETE FROM tenders WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1)',[id]);
     await testDb().query('DELETE FROM municipal_allocations WHERE proposer_id=$1',[id]);
     await testDb().query('DELETE FROM municipal_project_proposals WHERE proposer_id=$1',[id]);
     await testDb().query('DELETE FROM government_offices WHERE character_id=$1',[id]);
