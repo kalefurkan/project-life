@@ -15,7 +15,8 @@ Makine: MacBook Air M4 (Mac16,12), 16 GB, macOS (Darwin 27.2), Apple Silicon.
 |---|---|
 | Sverchok, BlenderGIS, blender-osm, OSMnx, CadQuery, OpenSCAD, trimesh, manifold | Gereksiz: bpy betikleri yeterli; kurgusal kent; ek bağımlılık yükü |
 | infinigen | Çok GB, CUDA tercih eder, foto-gerçekçi üslup |
-| Hunyuan3D-2/2.1, TRELLIS, InstantMesh | CUDA / yüksek VRAM; Hunyuan bölgesel lisans kısıtı |
+| Hunyuan3D-2/2.1 | Lisans çıktının AB/BK/G.Kore'de gösterilmesini yasaklıyor (README macOS destekli diyor; engel lisans) |
+| TRELLIS, InstantMesh | NVIDIA/CUDA zorunlu |
 | MeshAnything | Ticari olmayan lisans |
 | TripoSR, Stable Fast 3D, Shap-E | Çalışabilir ama ana hat değil; kullanıcı isterse izole denenir |
 | KTX-Software (`toktx`) | Kurulmadı (Homebrew `ktx`); WebP yeterli. Kurulursa optimize.mjs KTX2'yi algılar — **not: algılama var, KTX2 dönüştürme adımı henüz yazılmadı** |
@@ -48,3 +49,6 @@ Ayrıntılı sayılar: `assets/registry/validation.json`, önizlemeler `assets/p
 - Önizleme küçük resimleri EEVEE ile ve oyunun ışığından farklıdır; nihai karar asset-lab ve oyun içi ekran görüntüsüyle verilir.
 - asset-lab'daki üçgen sayısı, LOD düğümleri gizlenerek ve indekssiz geometri dahil sayıldığı için validate.mjs'ten biraz farklı olabilir.
 - Gerçek mobil cihazda test yapılmadı (yalnız masaüstü Chrome).
+
+## Kaynak incelemesi (7 Ara 2026, ikinci tur)
+Tüm GitHub depolarının README ve LICENSE metinleri ile asset sitelerinin lisans sayfaları okundu; sonuçlar ASSET_SOURCES.md'de ✔/⚠ ile işaretli. Okunamayanlar: 5 site TLS sertifika hatası (bu ağ), blender.org ailesi Cloudflare 403, Mixamo. İlk turda bu belgede genel bilgiye dayanan ifadeler vardı; düzeltildi.
