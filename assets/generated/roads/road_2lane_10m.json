@@ -1,0 +1,13 @@
+{
+  "generator": "props.road",
+  "params": {
+    "lods": false
+  },
+  "size": [
+    7.399999618530273,
+    10.0,
+    0.15000000596046448
+  ],
+  "triangles": 72,
+  "lods": []
+}

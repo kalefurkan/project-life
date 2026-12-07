@@ -1,0 +1,23 @@
+{
+  "generator": "building",
+  "params": {
+    "width": 8,
+    "depth": 7,
+    "floors": 3,
+    "facade": "plaster",
+    "roof": "gable",
+    "segment": "economy",
+    "use": "residential",
+    "seed": 11
+  },
+  "size": [
+    8.600000381469727,
+    8.0,
+    11.239999771118164
+  ],
+  "triangles": 1016,
+  "lods": [
+    412,
+    111
+  ]
+}

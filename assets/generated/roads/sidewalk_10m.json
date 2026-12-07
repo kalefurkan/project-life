@@ -1,0 +1,14 @@
+{
+  "generator": "props.sidewalk",
+  "params": {
+    "lods": false,
+    "seed": 2
+  },
+  "size": [
+    2.5,
+    9.979999542236328,
+    0.15000000596046448
+  ],
+  "triangles": 880,
+  "lods": []
+}

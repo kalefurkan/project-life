@@ -1,0 +1,21 @@
+{
+  "name": "@life/asset-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Project Life asset pipeline: Blender batch generation, glTF optimisation, validation and registry. Not part of the game build.",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "optimize": "node optimize.mjs",
+    "validate": "node validate.mjs",
+    "registry": "node registry.mjs",
+    "all": "node generate.mjs && node optimize.mjs && node validate.mjs && node registry.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "meshoptimizer": "^1.2.0",
+    "sharp": "^0.35.6"
+  }
+}

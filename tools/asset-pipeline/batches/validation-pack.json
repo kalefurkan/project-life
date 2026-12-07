@@ -1,0 +1,20 @@
+{
+  "name": "validation-pack",
+  "about": "First validation pack (docs/assets/ASSET_INFRASTRUCTURE.md §11). Every entry is generated in Blender, never downloaded.",
+  "assets": [
+    {"id": "bld_res_economy_a", "category": "buildings", "generator": "building", "params": {"width": 8, "depth": 7, "floors": 3, "facade": "plaster", "roof": "gable", "segment": "economy", "use": "residential", "seed": 11}},
+    {"id": "bld_res_mid_b", "category": "buildings", "generator": "building", "params": {"width": 9, "depth": 8, "floors": 5, "facade": "brick", "roof": "flat", "segment": "mid", "use": "residential", "balconies": true, "seed": 3}},
+    {"id": "bld_com_lux_c", "category": "buildings", "generator": "building", "params": {"width": 12, "depth": 9, "floors": 4, "facade": "stone", "roof": "hip", "segment": "luxury", "use": "commercial", "door": "shopfront", "seed": 7}},
+    {"id": "road_2lane_10m", "category": "roads", "generator": "props.road", "params": {"lods": false}},
+    {"id": "sidewalk_10m", "category": "roads", "generator": "props.sidewalk", "params": {"lods": false, "seed": 2}},
+    {"id": "tree_broadleaf_a", "category": "nature", "generator": "props.tree", "params": {"seed": 4}},
+    {"id": "table_basic", "category": "furniture", "generator": "props.table", "params": {"seed": 1}},
+    {"id": "chair_basic", "category": "furniture", "generator": "props.chair", "params": {"seed": 1}},
+    {"id": "computer_desktop", "category": "electronics", "generator": "props.computer", "params": {}},
+    {"id": "shelf_market", "category": "furniture", "generator": "props.shelf", "params": {"seed": 2}},
+    {"id": "car_economy", "category": "vehicles", "generator": "props.car", "params": {"class": "economy", "seed": 2}},
+    {"id": "car_luxury", "category": "vehicles", "generator": "props.car", "params": {"class": "luxury", "seed": 1}},
+    {"id": "humanoid_casual", "category": "characters", "generator": "humanoid", "params": {"outfit": "casual", "seed": 2}},
+    {"id": "humanoid_worker", "category": "characters", "generator": "humanoid", "params": {"outfit": "worker", "seed": 5}}
+  ]
+}

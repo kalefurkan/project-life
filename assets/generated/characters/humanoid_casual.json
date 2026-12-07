@@ -1,0 +1,33 @@
+{
+  "generator": "humanoid",
+  "params": {
+    "outfit": "casual",
+    "seed": 2
+  },
+  "triangles": 1164,
+  "bones": [
+    "root",
+    "hips",
+    "spine",
+    "chest",
+    "neck",
+    "head",
+    "armL",
+    "foreL",
+    "handL",
+    "legL",
+    "shinL",
+    "footL",
+    "armR",
+    "foreR",
+    "handR",
+    "legR",
+    "shinR",
+    "footR"
+  ],
+  "clips": [
+    "walk",
+    "run",
+    "sit"
+  ]
+}

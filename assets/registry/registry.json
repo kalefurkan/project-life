@@ -1,0 +1,550 @@
+{
+  "generatedAt": "2026-12-07",
+  "count": 14,
+  "duplicates": [],
+  "assets": [
+    {
+      "assetId": "bld_com_lux_c",
+      "name": "bld com lux c",
+      "category": "buildings",
+      "subcategory": "commercial",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (building) params {\"width\":12,\"depth\":9,\"floors\":4,\"facade\":\"stone\",\"roof\":\"hip\",\"segment\":\"luxury\",\"use\":\"commercial\",\"door\":\"shopfront\",\"seed\":7}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/buildings/bld_com_lux_c.blend",
+      "runtimeFile": [
+        "assets/optimized/web/buildings/bld_com_lux_c.glb",
+        "assets/optimized/mobile/buildings/bld_com_lux_c.glb",
+        "assets/optimized/low/buildings/bld_com_lux_c.glb"
+      ],
+      "thumbnail": "assets/previews/bld_com_lux_c.png",
+      "triangleCount": 2072,
+      "textureResolution": 0,
+      "fileSize": 183112,
+      "lodLevels": 3,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          12.6,
+          10.4,
+          14.78
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "5161673cd73250dd5d32ac6dd8f31c2d935d621fdc4e87ce294f85fa1eeb81ec",
+      "tags": [
+        "buildings",
+        "luxury"
+      ]
+    },
+    {
+      "assetId": "bld_res_economy_a",
+      "name": "bld res economy a",
+      "category": "buildings",
+      "subcategory": "residential",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (building) params {\"width\":8,\"depth\":7,\"floors\":3,\"facade\":\"plaster\",\"roof\":\"gable\",\"segment\":\"economy\",\"use\":\"residential\",\"seed\":11}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/buildings/bld_res_economy_a.blend",
+      "runtimeFile": [
+        "assets/optimized/web/buildings/bld_res_economy_a.glb",
+        "assets/optimized/mobile/buildings/bld_res_economy_a.glb",
+        "assets/optimized/low/buildings/bld_res_economy_a.glb"
+      ],
+      "thumbnail": "assets/previews/bld_res_economy_a.png",
+      "triangleCount": 1016,
+      "textureResolution": 0,
+      "fileSize": 98648,
+      "lodLevels": 3,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          8.6,
+          8,
+          11.24
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "e7067203f1246c0ec0c0328ca62c69606f399252a3816d7f1e42d83dbad5a9a7",
+      "tags": [
+        "buildings",
+        "economy"
+      ]
+    },
+    {
+      "assetId": "bld_res_mid_b",
+      "name": "bld res mid b",
+      "category": "buildings",
+      "subcategory": "residential",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (building) params {\"width\":9,\"depth\":8,\"floors\":5,\"facade\":\"brick\",\"roof\":\"flat\",\"segment\":\"mid\",\"use\":\"residential\",\"balconies\":true,\"seed\":3}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/buildings/bld_res_mid_b.blend",
+      "runtimeFile": [
+        "assets/optimized/web/buildings/bld_res_mid_b.glb",
+        "assets/optimized/mobile/buildings/bld_res_mid_b.glb",
+        "assets/optimized/low/buildings/bld_res_mid_b.glb"
+      ],
+      "thumbnail": "assets/previews/bld_res_mid_b.png",
+      "triangleCount": 2720,
+      "textureResolution": 0,
+      "fileSize": 245468,
+      "lodLevels": 3,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          9.18,
+          8.99,
+          15.6
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4c321baf5a6fdeae60946f51dfd1a2680b2d55657360ebb53be976180c46683a",
+      "tags": [
+        "buildings",
+        "mid"
+      ]
+    },
+    {
+      "assetId": "humanoid_casual",
+      "name": "humanoid casual",
+      "category": "characters",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (humanoid) params {\"outfit\":\"casual\",\"seed\":2}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/characters/humanoid_casual.blend",
+      "runtimeFile": [
+        "assets/optimized/web/characters/humanoid_casual.glb",
+        "assets/optimized/mobile/characters/humanoid_casual.glb",
+        "assets/optimized/low/characters/humanoid_casual.glb"
+      ],
+      "thumbnail": "assets/previews/humanoid_casual.png",
+      "triangleCount": 1164,
+      "textureResolution": 0,
+      "fileSize": 91552,
+      "lodLevels": 1,
+      "collisionMesh": null,
+      "animationClips": [
+        "walk",
+        "run",
+        "sit"
+      ],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "36e329ef13d4b5b739a9719e9ab2f86bd6e63dec9bd77452e417e304607f0634",
+      "tags": [
+        "characters"
+      ]
+    },
+    {
+      "assetId": "humanoid_worker",
+      "name": "humanoid worker",
+      "category": "characters",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (humanoid) params {\"outfit\":\"worker\",\"seed\":5}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/characters/humanoid_worker.blend",
+      "runtimeFile": [
+        "assets/optimized/web/characters/humanoid_worker.glb",
+        "assets/optimized/mobile/characters/humanoid_worker.glb",
+        "assets/optimized/low/characters/humanoid_worker.glb"
+      ],
+      "thumbnail": "assets/previews/humanoid_worker.png",
+      "triangleCount": 1236,
+      "textureResolution": 0,
+      "fileSize": 93828,
+      "lodLevels": 1,
+      "collisionMesh": null,
+      "animationClips": [
+        "walk",
+        "run",
+        "sit"
+      ],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "37e5cfc3e1084427c8cfa056b44912ca96bff16acc1968a74f517663603c5f24",
+      "tags": [
+        "characters"
+      ]
+    },
+    {
+      "assetId": "computer_desktop",
+      "name": "computer desktop",
+      "category": "electronics",
+      "subcategory": "computer",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.computer) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/electronics/computer_desktop.blend",
+      "runtimeFile": [
+        "assets/optimized/web/electronics/computer_desktop.glb",
+        "assets/optimized/mobile/electronics/computer_desktop.glb",
+        "assets/optimized/low/electronics/computer_desktop.glb"
+      ],
+      "thumbnail": "assets/previews/computer_desktop.png",
+      "triangleCount": 200,
+      "textureResolution": 0,
+      "fileSize": 20436,
+      "lodLevels": 2,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.785,
+          0.48,
+          0.459
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "ca18995f7df0d517b15ea406f987f3d8cfdf10855bb587c421f2e6667ea5717a",
+      "tags": [
+        "electronics"
+      ]
+    },
+    {
+      "assetId": "chair_basic",
+      "name": "chair basic",
+      "category": "furniture",
+      "subcategory": "chair",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.chair) params {\"seed\":1}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/furniture/chair_basic.blend",
+      "runtimeFile": [
+        "assets/optimized/web/furniture/chair_basic.glb",
+        "assets/optimized/mobile/furniture/chair_basic.glb",
+        "assets/optimized/low/furniture/chair_basic.glb"
+      ],
+      "thumbnail": "assets/previews/chair_basic.png",
+      "triangleCount": 160,
+      "textureResolution": 0,
+      "fileSize": 15236,
+      "lodLevels": 2,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.44,
+          0.44,
+          0.92
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1c1f49174f74044ddb00016cfd85d2eb38b5c3ede9fe86782600d6cdf49d0c54",
+      "tags": [
+        "furniture"
+      ]
+    },
+    {
+      "assetId": "shelf_market",
+      "name": "shelf market",
+      "category": "furniture",
+      "subcategory": "shelf",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.shelf) params {\"seed\":2}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/furniture/shelf_market.blend",
+      "runtimeFile": [
+        "assets/optimized/web/furniture/shelf_market.glb",
+        "assets/optimized/mobile/furniture/shelf_market.glb",
+        "assets/optimized/low/furniture/shelf_market.glb"
+      ],
+      "thumbnail": "assets/previews/shelf_market.png",
+      "triangleCount": 864,
+      "textureResolution": 0,
+      "fileSize": 73020,
+      "lodLevels": 2,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1,
+          0.9,
+          1.742
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "882270941cf5698edca2aec25179ca50b4b75d141192ef4b52f12d58cce570c5",
+      "tags": [
+        "furniture"
+      ]
+    },
+    {
+      "assetId": "table_basic",
+      "name": "table basic",
+      "category": "furniture",
+      "subcategory": "table",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.table) params {\"seed\":1}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/furniture/table_basic.blend",
+      "runtimeFile": [
+        "assets/optimized/web/furniture/table_basic.glb",
+        "assets/optimized/mobile/furniture/table_basic.glb",
+        "assets/optimized/low/furniture/table_basic.glb"
+      ],
+      "thumbnail": "assets/previews/table_basic.png",
+      "triangleCount": 92,
+      "textureResolution": 0,
+      "fileSize": 9304,
+      "lodLevels": 2,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.2,
+          0.75,
+          0.75
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "552992922519d5543f22fc50e344df3bf3c3eace18ff23aa4b48c071edeef605",
+      "tags": [
+        "furniture"
+      ]
+    },
+    {
+      "assetId": "tree_broadleaf_a",
+      "name": "tree broadleaf a",
+      "category": "nature",
+      "subcategory": "tree",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.tree) params {\"seed\":4}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/nature/tree_broadleaf_a.blend",
+      "runtimeFile": [
+        "assets/optimized/web/nature/tree_broadleaf_a.glb",
+        "assets/optimized/mobile/nature/tree_broadleaf_a.glb",
+        "assets/optimized/low/nature/tree_broadleaf_a.glb"
+      ],
+      "thumbnail": "assets/previews/tree_broadleaf_a.png",
+      "triangleCount": 128,
+      "textureResolution": 0,
+      "fileSize": 7868,
+      "lodLevels": 2,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.523,
+          3.685,
+          5.889
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "2da8b2dfc0ba189cd1e62f6823c889bf0fc80eba37fa8450901887d50c42b504",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "road_2lane_10m",
+      "name": "road 2lane 10m",
+      "category": "roads",
+      "subcategory": "road",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.road) params {\"lods\":false}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/roads/road_2lane_10m.blend",
+      "runtimeFile": [
+        "assets/optimized/web/roads/road_2lane_10m.glb",
+        "assets/optimized/mobile/roads/road_2lane_10m.glb",
+        "assets/optimized/low/roads/road_2lane_10m.glb"
+      ],
+      "thumbnail": "assets/previews/road_2lane_10m.png",
+      "triangleCount": 72,
+      "textureResolution": 0,
+      "fileSize": 6376,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          7.4,
+          10,
+          0.15
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "c637a55c8c07a6af2bc2a59bbc1615a6c87c31f7353024a85a7ba38447288348",
+      "tags": [
+        "roads"
+      ]
+    },
+    {
+      "assetId": "sidewalk_10m",
+      "name": "sidewalk 10m",
+      "category": "roads",
+      "subcategory": "sidewalk",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.sidewalk) params {\"lods\":false,\"seed\":2}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/roads/sidewalk_10m.blend",
+      "runtimeFile": [
+        "assets/optimized/web/roads/sidewalk_10m.glb",
+        "assets/optimized/mobile/roads/sidewalk_10m.glb",
+        "assets/optimized/low/roads/sidewalk_10m.glb"
+      ],
+      "thumbnail": "assets/previews/sidewalk_10m.png",
+      "triangleCount": 880,
+      "textureResolution": 0,
+      "fileSize": 53164,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.5,
+          9.98,
+          0.15
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "495297f8997e170c4a52426433c9cb7f49b29194fbc6ceaa7a301b1158b682f9",
+      "tags": [
+        "roads"
+      ]
+    },
+    {
+      "assetId": "car_economy",
+      "name": "car economy",
+      "category": "vehicles",
+      "subcategory": "car",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.car) params {\"class\":\"economy\",\"seed\":2}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/vehicles/car_economy.blend",
+      "runtimeFile": [
+        "assets/optimized/web/vehicles/car_economy.glb",
+        "assets/optimized/mobile/vehicles/car_economy.glb",
+        "assets/optimized/low/vehicles/car_economy.glb"
+      ],
+      "thumbnail": "assets/previews/car_economy.png",
+      "triangleCount": 536,
+      "textureResolution": 0,
+      "fileSize": 29844,
+      "lodLevels": 2,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.94,
+          1.72,
+          1.45
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "2b067b492428c59310916111df8d536392a0742229599ae76820b0b58b7df2fa",
+      "tags": [
+        "vehicles"
+      ]
+    },
+    {
+      "assetId": "car_luxury",
+      "name": "car luxury",
+      "category": "vehicles",
+      "subcategory": "car",
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (props.car) params {\"class\":\"luxury\",\"seed\":1}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-07",
+      "sourceFile": "assets/source/vehicles/car_luxury.blend",
+      "runtimeFile": [
+        "assets/optimized/web/vehicles/car_luxury.glb",
+        "assets/optimized/mobile/vehicles/car_luxury.glb",
+        "assets/optimized/low/vehicles/car_luxury.glb"
+      ],
+      "thumbnail": "assets/previews/car_luxury.png",
+      "triangleCount": 540,
+      "textureResolution": 0,
+      "fileSize": 29952,
+      "lodLevels": 2,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.94,
+          1.92,
+          1.38
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "3b925410ff7e023086931f37e174280b913b48363697c5d69415935dde72c4b6",
+      "tags": [
+        "vehicles"
+      ]
+    }
+  ]
+}

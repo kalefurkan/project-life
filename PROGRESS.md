@@ -1,5 +1,12 @@
 # İlerleme — 1 Aralık 2026
 
+## 7 Aralık 2026 — 3D asset altyapısı
+
+- Blender 5.3 + uv kuruldu; Blender MCP (`mcp-for-blender`, localhost, telemetri kapalı) `.mcp.json` ile eklendi.
+- `tools/generators` (bina, prop, insan+kıyafet+walk/run/sit) ve `tools/asset-pipeline` (generate/optimize/validate/registry) yazıldı; 20 proje skill'i `.claude/skills/project-life-*`.
+- Doğrulama paketi: 14 asset, 3 profil, 42/42 Khronos validator + bütçe geçti; `asset-lab.html` web/mobile/low 14/14 yüklendi, 0 hata. Ayrıntı: `docs/assets/INSTALLATION_REPORT.md`.
+- Test edilmeyen: Blender MCP canlı bağlantısı (Blender arayüzü açılmadı), gerçek mobil cihaz, KTX2.
+
 ## Tamamlanan
 
 - Faz 0 ve Faz 1'in ilk oynanabilir dilimi. Yeni pnpm workspace, strict TypeScript ve yerel React/Vite istemcisi.

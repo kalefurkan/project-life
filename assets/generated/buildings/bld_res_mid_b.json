@@ -1,0 +1,24 @@
+{
+  "generator": "building",
+  "params": {
+    "width": 9,
+    "depth": 8,
+    "floors": 5,
+    "facade": "brick",
+    "roof": "flat",
+    "segment": "mid",
+    "use": "residential",
+    "balconies": true,
+    "seed": 3
+  },
+  "size": [
+    9.180000305175781,
+    8.989999771118164,
+    15.600000381469727
+  ],
+  "triangles": 2720,
+  "lods": [
+    1160,
+    278
+  ]
+}
