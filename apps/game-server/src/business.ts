@@ -1,6 +1,9 @@
+import {collectCorporateTax} from './corporate-tax.ts';
+import {rateOf,licenceRateFor,reserveNationalTender} from './fiscal.ts';
+import {fiscalCharge} from '@life/game-config';
 import {randomUUID} from 'node:crypto';
 import type {Pool,PoolClient} from 'pg';
-import {taxOf,taxRules,bankNumber,businessRules,companyCampaigns,companyRules,companySites,companyTradeRules,companyVehicles,foundingCost,formOf,gameDayIndex,gameDayMs,licenceMissing,nextForm,priceFactor,sectorGoods,sectorLicences,sitesFor,taxNumber,tenderTitles,
+import {bankNumber,businessRules,companyCampaigns,companyRules,companySites,companyTradeRules,companyVehicles,foundingCost,formOf,gameDayIndex,gameDayMs,licenceMissing,nextForm,priceFactor,sectorGoods,sectorLicences,sitesFor,taxNumber,tenderTitles,
   type CampaignId,type CompanyFormId,type SectorId,type VehicleId} from '@life/game-config';
 import type {CompanyAction,CompanyBusiness,CompanyState,CompanyTender,CompanyTrade,Zone} from '@life/shared';
 import {affordsRaise,clean,lockCompany,lockManagedCompany,money,promoteStaff,reject,settlePayroll,validName,type Company} from './company.ts';
@@ -159,6 +162,7 @@ export async function found(client:PoolClient,who:Who,body:Extract<CompanyAction
   const documents=await documentsOf(client,who.id);
   if(licenceMissing(form.documents,documents)||licenceMissing(sectorLicences[sector].documents,documents)) throw reject('COMPANY_DOCUMENT');
   const cost=foundingCost(sector,body.site), state=await lockState(client,who.id);
+  cost.licence=fiscalCharge(cost.licence,await licenceRateFor(client,who.id));
   if(state.balanceMinor<body.capitalMinor+cost.registration+cost.licence+cost.site) throw reject('INSUFFICIENT_FUNDS');
   await mustBeIn(client,who.id,'w_hall');
   const companyId=randomUUID(), account='company:'+companyId;
@@ -170,7 +174,7 @@ export async function found(client:PoolClient,who:Who,body:Extract<CompanyAction
   if(!rowCount) throw reject('NAME_TAKEN');
   await pay(client,who.id,account,body.capitalMinor,'company_capital');
   await pay(client,who.id,'wage_guarantee',cost.registration,'company_fee');
-  await pay(client,who.id,'wage_guarantee',cost.licence,'company_licence');
+  await pay(client,who.id,'treasury',cost.licence,'company_licence');
   await pay(client,who.id,'market',cost.site,'company_site');
   await client.query('INSERT INTO company_licences(company_id,licence,fee_minor) VALUES ($1,$2,$3)',[companyId,sector,cost.licence]);
   await client.query('INSERT INTO company_sites(company_id,site,main) VALUES ($1,$2,true)',[companyId,body.site]);
@@ -189,7 +193,7 @@ export async function trade(client:PoolClient,company:Company,kind:'produce_good
   const quantity=Math.min(now.stock,now.demandRemaining);
   if(!now.stock) throw reject('COMPANY_STOCK_EMPTY');
   if(!quantity) throw reject('COMPANY_DEMAND_FILLED');
-  const revenue=quantity*now.unitPriceMinor, vat=taxOf(revenue,taxRules.vat);
+  const revenue=quantity*now.unitPriceMinor, vat=fiscalCharge(revenue,await rateOf(client,'sales',day));
   await receive(client,company,'market',revenue,'company_sale');
   // VAT on the sale goes straight to the treasury.
   if(vat) {
@@ -350,7 +354,10 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
       const drivers=await client.query('SELECT 1 FROM character_certificates WHERE certificate=$2 AND character_id=ANY($1::uuid[])',[[id,...rows.map(row=>row.id)],model.document]);
       if(!drivers.rowCount) throw reject('VEHICLE_DRIVER');
       if(Number((await client.query('SELECT 1 FROM company_vehicles WHERE company_id=$1',[company.id])).rowCount)>=businessRules.maxVehicles) throw reject('VEHICLE_LIMIT');
+      const tax=fiscalCharge(model.priceMinor,await rateOf(client,'vehicle',day));
+      if((await money(client,company)).withdrawableMinor<model.priceMinor+tax) throw reject('COMPANY_FUNDS_LOW');
       await spend(client,company,'market',model.priceMinor,'company_vehicle');
+      if(tax) await spend(client,company,'treasury',tax,'vehicle_tax');
       await client.query('INSERT INTO company_vehicles(company_id,model) VALUES ($1,$2)',[company.id,body.model]);
       return true;
     }
@@ -519,6 +526,7 @@ export async function liquidate(client:PoolClient,company:Company) {
   await client.query('DELETE FROM company_sites WHERE company_id=$1',[company.id]);
   const {rowCount:debts}=await client.query("SELECT 1 FROM payroll_records WHERE company_id=$1 AND status='unpaid'",[company.id]);
   await settlePayroll(client,company);
+  await collectCorporateTax(client,company,gameDayIndex(Date.now()));
   const unpaid=async()=>Number((await client.query("SELECT 1 FROM payroll_records WHERE company_id=$1 AND status='unpaid'",[company.id])).rowCount);
   const bankrupt=Boolean(debts&&await unpaid());
   if(bankrupt) {
@@ -571,6 +579,14 @@ async function payFromFund(client:PoolClient,companyId:string) {
 /** Background pass: bankruptcies, what closed companies still owe, and public tenders. */
 export async function businessSweep(db:Pool,now=Date.now(),only?:string[]) {
   const day=gameDayIndex(now);
+  const {rows:taxable}=await db.query<{id:string}>(`
+    SELECT id FROM companies WHERE closed_at IS NULL
+      AND (corporate_tax_day IS NULL OR corporate_tax_day<$1 OR corporate_tax_due_minor>0 AND balance_minor>0)
+      AND ($2::uuid[] IS NULL OR id=ANY($2::uuid[]))`,[day-1,only??null]);
+  for(const {id} of taxable) await transaction(db,async client=>{
+    const company=await lockCompany(client,'id',id);
+    if(company) await collectCorporateTax(client,company,day-1);
+  });
   const {rows:late}=await db.query<{id:string}>(
     `SELECT DISTINCT c.id FROM companies c JOIN payroll_records p ON p.company_id=c.id WHERE c.closed_at IS NULL AND p.status='unpaid'
      AND p.created_at<clock_timestamp()-$1*interval '1 hour' AND ($2::uuid[] IS NULL OR c.id=ANY($2::uuid[]))`,[businessRules.arrearsHours,only??null]);
@@ -588,8 +604,13 @@ export async function businessSweep(db:Pool,now=Date.now(),only?:string[]) {
 }
 export async function tenderSweep(db:Pool,day:number) {
   const {tender}=businessRules, quantity=tender.quantity[day%tender.quantity.length];
-  await db.query('INSERT INTO tenders(day,title,quantity,max_minor,closes_day,due_day) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
-    [day,tenderTitles[day%tenderTitles.length],quantity,quantity*tender.unitMinor,day+tender.openDays,day+tender.openDays+tender.deliverDays]);
+  const max=quantity*tender.unitMinor;
+  await transaction(db,async client=>{
+    const existing=await client.query("SELECT 1 FROM tenders WHERE day=$1 AND kind='goods'",[day]);
+    if(existing.rowCount||!await reserveNationalTender(client,max,day)) return;
+    await client.query('INSERT INTO tenders(day,title,quantity,max_minor,closes_day,due_day) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
+      [day,tenderTitles[day%tenderTitles.length],quantity,max,day+tender.openDays,day+tender.openDays+tender.deliverDays]);
+  });
   const {rows}=await db.query<{id:string}>("SELECT id FROM tenders WHERE (status='open' AND closes_day<=$1) OR (status='awarded' AND due_day<$1)",[day]);
   for(const {id} of rows) await transaction(db,async client=>{
     // Companies before the tender, as everywhere else.

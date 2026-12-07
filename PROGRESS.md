@@ -640,3 +640,5 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - §23: Kabul edilen park, yol bakımı ve kamusal alan projeleri mahalle sahnesinde kalıcı olarak görünür. İstemciler güncel durumu mahalle bazında alır.
 
 - §23 tamamlandı. Belediye personeli ve hizmetleri, kaymakam/vali görevleri, milletvekili teklif ve görüşmeleri, bakanlık politikası ve görevleri, devlet başkanı bütçe, yatırım ve bakan atama akışları bağlandı. Tavanlar ve makam yetkileri sunucuda denetlenir.
+
+- §24 tamamlandı. Ulusal vergi yasası ve yerel oran önerisi onaydan sonra tarihli tahsilat kuralına dönüşür. Şirketler kapanan oyun gününün pozitif nakit faaliyet kârından vergi öder. Hazine raporunda tüm vergi ve kamu gider sınıfları ile yürürlükteki ve bekleyen oranlar izlenir. Tesis iyileştirmeleri güvenli mevcut yerleşimlerde ihale edilir.

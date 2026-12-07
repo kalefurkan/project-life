@@ -1,3 +1,5 @@
+import {rateOf} from './fiscal.ts';
+import {fiscalCharge} from '@life/game-config';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {driveModels,rentalModels,type DriveModelId} from '@life/game-config';
@@ -34,9 +36,11 @@ export async function takeVehicle(db:Pool,id:string,wanted:{model?:DriveModelId;
     const fee=driveModels[model].feeMinor!;
     if(fee) {
       const state=await lockState(client,id);
-      if(state.balanceMinor<fee) return 'INSUFFICIENT_FUNDS';
+      const tax=fiscalCharge(fee,await rateOf(client,'vehicle'));
+      if(state.balanceMinor<fee+tax) return 'INSUFFICIENT_FUNDS';
       await transfer(client,'treasury','wallet:'+id,fee,'vehicle_rental');
-      await client.query('UPDATE life_state SET balance_minor=balance_minor-$2,revision=revision+1 WHERE character_id=$1',[id,fee]);
+      if(tax) await transfer(client,'treasury','wallet:'+id,tax,'vehicle_tax');
+      await client.query('UPDATE life_state SET balance_minor=balance_minor-$2,revision=revision+1 WHERE character_id=$1',[id,fee+tax]);
     }
     return {model,owner:id,label:''};
   });
@@ -53,7 +57,7 @@ export function registerVehicles(api:FastifyInstance,db:Pool,identity:(request:F
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
     const {rows:[character]}=await db.query<{id:string}>('SELECT id FROM characters WHERE user_id=$1',[user.id]);
     if(!character) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
-    const state:GarageState={company:await companyVehiclesOf(db,character.id),documents:(await documentsOf(db,character.id)).filter(id=>id.startsWith('driving_'))};
+    const state:GarageState={vehicleTaxBps:await rateOf(db,'vehicle'),company:await companyVehiclesOf(db,character.id),documents:(await documentsOf(db,character.id)).filter(id=>id.startsWith('driving_'))};
     return state;
   });
 }

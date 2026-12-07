@@ -1,8 +1,9 @@
 import type {PoolClient} from 'pg';
-import {ageRequirements,buildRules,districtOfRow,gameDayIndex,municipalWageMinor,taxOf,taxRules} from '@life/game-config';
+import {ageRequirements,buildRules,districtOfRow,gameDayIndex,municipalWageMinor} from '@life/game-config';
 import type {MunicipalVacancy,PublicAdministrationCommand} from '@life/shared';
 import {isOutdoor,specOf} from '@life/world-system';
 import {ageSql} from './age.ts';
+import {incomeTax} from './fiscal.ts';
 import {afterWage,Refused} from './finance.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
@@ -18,8 +19,11 @@ export async function lockOffice(client:Db,office:string,character:string) {
 
 export async function districtCommitments(client:Db,district:string) {
   const {rows:[row]}=await client.query<{amount:string}>(`
-    SELECT coalesce((SELECT sum(a.amount_minor) FROM municipal_allocations a
-      JOIN municipal_project_proposals p ON p.id=a.proposal_id WHERE p.district_id=$1 AND a.status='approved'),0)
+    SELECT coalesce((SELECT sum(CASE WHEN t.status IN ('void','failed') THEN 0
+        WHEN t.status='delivered' THEN b.amount_minor ELSE a.amount_minor END) FROM municipal_allocations a
+      JOIN municipal_project_proposals p ON p.id=a.proposal_id
+      LEFT JOIN tenders t ON t.municipal_allocation_id=a.id
+      LEFT JOIN tender_bids b ON b.tender_id=t.id AND b.status='delivered' WHERE p.district_id=$1 AND a.status='approved'),0)
     + $2::bigint*coalesce((SELECT sum(CASE WHEN state IN ('open','active') THEN shifts ELSE paid_shifts END)
       FROM municipal_vacancies WHERE district_id=$1),0) AS amount`,[district,municipalWageMinor]);
   return Number(row.amount);
@@ -93,10 +97,9 @@ export async function actMunicipalStaff(client:PoolClient,character:string,body:
     return;
   }
   if(job.active_day===null||Number(job.active_day)!==day||!job.ready) throw new Refused('WORK_NOT_READY');
-  const tax=taxOf(municipalWageMinor,taxRules.income), net=municipalWageMinor-tax;
   await lockState(client,character);
   await transfer(client,'wallet:'+character,'treasury',municipalWageMinor,'payroll');
-  if(tax) await transfer(client,'treasury','wallet:'+character,tax,'income_tax');
+  const net=municipalWageMinor-await incomeTax(client,character,municipalWageMinor,day);
   await client.query('UPDATE life_state SET balance_minor=balance_minor+$2,revision=revision+1 WHERE character_id=$1',[character,net]);
   await afterWage(client,character,net);
   await client.query(`

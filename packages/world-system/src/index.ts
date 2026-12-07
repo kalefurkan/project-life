@@ -343,3 +343,9 @@ export function wanderPoints(zone:Zone):Point[] {
   for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++) {const p={x:i*x/3,z:j*z/3};if(walkable(zone,p,.5)) out.push(p);}
   return out;
 }
+
+const publicFacilityRooms:Partial<Record<string,readonly RoomZone[]>>={
+  hospital:['w_hospital'],school:['school','university'],police_station:['police','w_station'],military_facility:['w_barracks'],
+};
+export const isPublicFacility=(kind:string)=>Object.hasOwn(publicFacilityRooms,kind);
+export const publicFacilitySite=(zone:HoodZone,kind:string)=>doorsOf(zone).find(door=>publicFacilityRooms[kind]?.includes(door.room))?.at;

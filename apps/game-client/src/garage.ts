@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {driveModels,driveRules,rentalModels,type DriveModelId} from '@life/game-config';
+import {driveModels,driveRules,fiscalCharge,rentalModels,type DriveModelId} from '@life/game-config';
 import {vehicleDistance} from '@life/game-engine';
 import type {CharacterProfile,GarageState,Point,Zone} from '@life/shared';
 import {distance,garagesOf,isOutdoor} from '@life/world-system';
@@ -41,8 +41,11 @@ export function vehicleSpots(w:World):Hotspot[] {
   const garage=nearGarage(w.zone,w.position);
   if(garage&&w.garage) {
     const allowed=(id:DriveModelId)=>{const {document}=driveModels[id];return !document||w.garage!.documents.includes(document);};
-    const options:Option[]=rentalModels.map(id=>({id,label:`${driveModels[id].name} · ${driveModels[id].feeMinor?'₺ '+formatBalance(driveModels[id].feeMinor):'ücretsiz'}${allowed(id)?'':' · ehliyet gerekli'}`,
-      disabled:w.busy||!allowed(id)||(w.balance??0)<driveModels[id].feeMinor,run:()=>w.act({action:'take',model:id,garage:garage.id})}));
+    const options:Option[]=rentalModels.map(id=>{
+      const model=driveModels[id], price=model.feeMinor+fiscalCharge(model.feeMinor,w.garage!.vehicleTaxBps);
+      return {id,label:`${model.name} · ${price?'₺ '+formatBalance(price):'ücretsiz'}${allowed(id)?'':' · ehliyet gerekli'}`,
+        disabled:w.busy||!allowed(id)||(w.balance??0)<price,run:()=>w.act({action:'take',model:id,garage:garage.id})};
+    });
     for(const item of w.garage.company) if(!w.vehicles?.has(item.id)) options.push({id:item.id,label:`${driveModels[item.model].name} · ${item.company}${allowed(item.model)?'':' · ehliyet gerekli'}`,
       disabled:w.busy||!allowed(item.model),run:()=>w.act({action:'take',vehicleId:item.id,garage:garage.id})});
     list.push({id:'garage',at:garage.stand,stand:garage.stand,reach:1.8,y:2.8,title:garage.name,options});

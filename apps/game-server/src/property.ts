@@ -1,8 +1,9 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
+import {fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
 import type {PropertyCommand,PropertyState,PropertyView} from '@life/shared';
 import {zoneIds} from '@life/world-system';
+import {fiscalDistrict,propertyTaxBetween,rateOf} from './fiscal.ts';
 import {grantLoan,Refused} from './finance.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
@@ -16,9 +17,9 @@ import {transaction} from './transaction.ts';
  */
 type Db=Pick<PoolClient,'query'>;
 type Row={id:string;hood:string;type:string;owner:string|null;ownerName:string|null;development:number;use:string;sale:number|null;rent:number|null;
-  tenant:string|null;tenantName:string|null;rentPaidDay:number|null;chargedDay:number;arrears:number;buildType:string|null;buildDoneDay:number|null;reserved:boolean};
+  tenant:string|null;tenantName:string|null;rentPaidDay:number|null;chargedDay:number;arrears:number;taxArrears:number;buildType:string|null;buildDoneDay:number|null;reserved:boolean};
 const select=`SELECT p.id,p.hood,p.type,p.owner_id AS owner,o.name AS "ownerName",p.development,p.use,p.sale_minor::float8 AS sale,p.rent_minor::float8 AS rent,
-  p.tenant_id AS tenant,t.name AS "tenantName",p.rent_paid_day AS "rentPaidDay",p.charged_day AS "chargedDay",p.arrears_minor::float8 AS arrears,
+  p.tenant_id AS tenant,t.name AS "tenantName",p.rent_paid_day AS "rentPaidDay",p.charged_day AS "chargedDay",p.arrears_minor::float8 AS arrears,p.tax_arrears_minor::float8 AS "taxArrears",
   p.build_type AS "buildType",p.build_done_day AS "buildDoneDay",p.reserved
   FROM properties p LEFT JOIN characters o ON o.id=p.owner_id LEFT JOIN characters t ON t.id=p.tenant_id`;
 const id={type:'string',minLength:5,maxLength:60};
@@ -43,7 +44,6 @@ function stockOf(propertyId:string) {
   if(type==='unit'&&/^\d+-\d+$/.test(unit??'')) {const [n,k]=unit.split('-');return {id:propertyId,hood,type:'apartment',lot:`Arsa ${n}, daire ${k}`};}
   return propertyStock(hood).find(item=>item.id===propertyId&&item.type===type);
 }
-const dailyCost=(type:string,development:number)=>propertyTypes[type].upkeepMinor+Math.floor(propertyValue(type,development)*propertyRules.taxRate);
 
 async function bankBalance(client:Db,character:string) {
   const {rows:[row]}=await client.query<{bank:number}>('SELECT bank_balance_minor AS bank FROM life_state WHERE character_id=$1',[character]);
@@ -103,14 +103,16 @@ async function settle(client:PoolClient,row:Row,day:number) {
   }
   if(row.owner&&row.chargedDay<day) {
     await lockState(client,row.owner);
-    const owed=row.arrears+dailyCost(row.type,row.development)*(day-row.chargedDay);
+    const upkeepDue=row.arrears-row.taxArrears+propertyTypes[row.type].upkeepMinor*(day-row.chargedDay);
+    const taxDue=row.taxArrears+await propertyTaxBetween(client,row.hood,propertyValue(row.type,row.development),row.chargedDay,day);
+    const owed=upkeepDue+taxDue;
     const paid=Math.min(owed,Math.max(0,await bankBalance(client,row.owner)));
-    const upkeep=Math.min(paid,propertyTypes[row.type].upkeepMinor*(day-row.chargedDay)+row.arrears), tax=paid-upkeep;
+    const tax=Math.min(paid,taxDue), upkeep=paid-tax;
     if(paid) await moveBank(client,row.owner,-paid);
     if(upkeep) await transfer(client,'market','bank:'+row.owner,upkeep,'property_upkeep');
     if(tax) await transfer(client,'treasury','bank:'+row.owner,tax,'property_tax');
-    row.arrears=owed-paid;row.chargedDay=day;
-    await client.query('UPDATE properties SET charged_day=$2,arrears_minor=$3 WHERE id=$1',[row.id,day,row.arrears]);
+    row.arrears=owed-paid;row.taxArrears=taxDue-tax;row.chargedDay=day;
+    await client.query('UPDATE properties SET charged_day=$2,arrears_minor=$3,tax_arrears_minor=$4 WHERE id=$1',[row.id,day,row.arrears,row.taxArrears]);
   }
 }
 
@@ -138,7 +140,7 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
       await moveBank(client,row.owner,price);
       await transfer(client,'bank:'+row.owner,'bank:'+character,price,'property_sale');
     } else await payFromBank(client,character,price,'market','property_purchase');
-    await client.query('UPDATE properties SET owner_id=$2,sale_minor=NULL,charged_day=$3,arrears_minor=0,bought_at=clock_timestamp() WHERE id=$1',[row.id,character,day]);
+    await client.query('UPDATE properties SET owner_id=$2,sale_minor=NULL,charged_day=$3,arrears_minor=0,tax_arrears_minor=0,bought_at=clock_timestamp() WHERE id=$1',[row.id,character,day]);
     return;
   }
   case 'list_sale': {
@@ -158,9 +160,10 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     await moveBank(client,character,price);
     await transfer(client,'bank:'+character,'market',price,'property_sale');
     // Unpaid upkeep and tax come out of the sale.
-    if(own.arrears) await payFromBank(client,character,own.arrears,'treasury','property_tax');
+    if(own.taxArrears) await payFromBank(client,character,own.taxArrears,'treasury','property_tax');
+    if(own.arrears>own.taxArrears) await payFromBank(client,character,own.arrears-own.taxArrears,'market','property_upkeep');
     await client.query('DELETE FROM property_furniture WHERE property_id=$1',[own.id]);
-    await client.query('UPDATE properties SET owner_id=NULL,sale_minor=NULL,rent_minor=NULL,arrears_minor=0 WHERE id=$1',[own.id]);
+    await client.query('UPDATE properties SET owner_id=NULL,sale_minor=NULL,rent_minor=NULL,arrears_minor=0,tax_arrears_minor=0 WHERE id=$1',[own.id]);
     return;
   }
   case 'rent_out': {
@@ -225,10 +228,10 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
   }
 }
 
-function view(row:Row|undefined,stock:{id:string;hood:string;type:string;lot:string},character:string,day:number,furnished:Record<string,string>):PropertyView {
+function view(row:Row|undefined,stock:{id:string;hood:string;type:string;lot:string},character:string,day:number,furnished:Record<string,string>,taxRate:number):PropertyView {
   const type=row?.type??stock.type, rule=propertyTypes[type], development=row?.development??0;
   return {id:stock.id,hood:stock.hood,lot:stock.lot,type,floors:rule.floors,area:rule.area,valueMinor:propertyValue(type,development),
-    baseRentMinor:rule.rentMinor,upkeepMinor:rule.upkeepMinor,taxMinor:Math.floor(propertyValue(type,development)*propertyRules.taxRate),development,
+    baseRentMinor:rule.rentMinor,upkeepMinor:rule.upkeepMinor,taxMinor:fiscalCharge(propertyValue(type,development),taxRate),development,
     use:row?.use??rule.uses[0],owner:row?.ownerName??null,mine:row?.owner===character,tenant:row?.tenantName??null,renting:row?.tenant===character,
     saleMinor:row?row.owner?row.sale:propertyValue(type,development):propertyValue(type,0),cityOwned:!row?.owner,rentMinor:row?.rent??null,
     arrearsMinor:row?.arrears??0,building:row?.buildType?{type:row.buildType,daysLeft:Math.max(0,(row.buildDoneDay??day)-day)}:null,furniture:furnished};
@@ -241,12 +244,15 @@ export async function propertyState(client:Db,character:string,hood:string|undef
   const {rows:items}=await client.query<{id:string;slot:string;item:string}>('SELECT property_id AS id,slot,item FROM property_furniture WHERE property_id=ANY($1)',[ids]);
   const furnishedOf=(propertyId:string)=>Object.fromEntries(items.filter(item=>item.id===propertyId).map(item=>[item.slot,item.item]));
   const byId=new Map(rows.map(row=>[row.id,row]));
-  const make=(row:Row)=>view(row,stockOf(row.id)!,character,day,furnishedOf(row.id));
+  const locations=new Set([...rows.map(row=>row.hood),...(hood?[hood]:[])]);
+  const rates=new Map(await Promise.all([...locations].map(async location=>
+    [location,await rateOf(client,'property',day,fiscalDistrict(location))] as const)));
+  const make=(row:Row)=>view(row,stockOf(row.id)!,character,day,furnishedOf(row.id),rates.get(row.hood)!);
   return {
     // Rows whose id the stock no longer knows (land that used to lie inside the neighbourhoods) are left out.
     owned:rows.filter(row=>row.owner===character&&stockOf(row.id)).map(make),
     rented:rows.filter(row=>row.tenant===character&&stockOf(row.id)).map(make),
-    hood:hood?propertyStock(hood).map(stock=>view(byId.get(stock.id),stock,character,day,furnishedOf(stock.id))):[],
+    hood:hood?propertyStock(hood).map(stock=>view(byId.get(stock.id),stock,character,day,furnishedOf(stock.id),rates.get(stock.hood)!)):[],
   };
 }
 

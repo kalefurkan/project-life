@@ -1,9 +1,14 @@
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {expect,test} from 'vitest';
-import {country,decisions,districtOfRow,districts,gameDayIndex,offices} from '../packages/game-config/src/index';
+import {country,decisions,districtOfRow,districts,gameDayIndex,gameDayMs,offices} from '../packages/game-config/src/index';
 import type {GovernmentState} from '../packages/shared/src/index';
-import {arrivalOf,hoodIds,specOf} from '../packages/world-system/src/index';
+import {arrivalOf,hoodIds,publicFacilitySite,specOf} from '../packages/world-system/src/index';
+import {collectCorporateTax} from '../apps/game-server/src/corporate-tax';
+import {lockCompany} from '../apps/game-server/src/company';
+import {incomeTax,propertyTaxBetween,rateOf} from '../apps/game-server/src/fiscal';
+import {takeVehicle} from '../apps/game-server/src/vehicles';
+import {transaction} from '../apps/game-server/src/transaction';
 import {tenderSweep} from '../apps/game-server/src/business';
 import {createServer} from '../apps/game-server/src/server';
 import {grow,place,testDb} from './support';
@@ -190,13 +195,16 @@ run('the mayor proposes within their district and only its district governor can
       tenderStatus:'delivered',progress:3,paidMinor:offer,acceptedBy:reviewer.name,
     });
     expect((await improvements('n_marti')).json()).toEqual([approved.project]);
+    const treasury=await server.inject({method:'GET',url:'/api/government/treasury'});
+    expect(treasury.statusCode).toBe(200);
+    expect(treasury.json().payments).toContainEqual({category:approved.project,amountMinor:offer});
     expect((await improvements('district')).json()).toEqual([]);
     expect((await improvements('missing')).statusCode).toBe(400);
     expect((await db.query('SELECT balance_minor FROM companies WHERE id=$1',[company.id])).rows[0].balance_minor).toBe(fund+offer);
     expect((await db.query("SELECT amount_minor FROM ledger_transfers WHERE debit_account=$1 AND reason='tender_payment'",[account])).rows)
       .toEqual([{amount_minor:offer}]);
 
-    expect((await mayor.look()).budgets.find(b=>b.districtId==='kiyi')).toMatchObject({ceilingMinor:2_500_000,approvedMinor:2_000_000});
+    expect((await mayor.look()).budgets.find(b=>b.districtId==='kiyi')).toMatchObject({ceilingMinor:2_500_000,approvedMinor:offer});
   } finally {
     await db.query('DELETE FROM tender_bids WHERE tender_id IN (SELECT id FROM tenders WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1))',[mayor.id]);
     await db.query('DELETE FROM tenders WHERE municipal_allocation_id IN (SELECT id FROM municipal_allocations WHERE proposer_id=$1)',[mayor.id]);
@@ -274,10 +282,56 @@ run('public officers can staff services, review budgets, legislate and confirm c
       VALUES($1,'yayla',$1::timestamptz+interval '30 days',$2)`,[fixtureElection,JSON.stringify(candidates)]);
     expect((await mayor.act({kind:'create_public_record',action:'local_tax',scope:'yayla',target:'property',
       title:'Mülk oranı',detail:'Yerel vergi önerisi',value:501})).body).toEqual({code:'POWER_BOUNDS'});
-    const localTax=await create(mayor,'local_tax','yayla','property',250);
+    const localTax=await create(mayor,'local_tax','yayla','property',3);
     expect((await vote(finance,localTax.id)).body).toEqual({code:'PUBLIC_PERMISSION'});
     for(const deputy of deputies.slice(0,3)) expect((await vote(deputy,localTax.id)).status).toBe(200);
     expect((await mayor.look()).records.find(r=>r.id===localTax.id)?.status).toBe('approved');
+
+    const law=await create(deputies[0],'tax_law','national','income',800,'Gelir vergisi yasası');
+    const day=gameDayIndex(Date.now());
+    for(const deputy of deputies.slice(1)) expect((await vote(deputy,law.id)).status).toBe(200);
+    expect((await mayor.look()).records.find(r=>r.id===law.id)?.status).toBe('open');
+    expect((await vote(finance,law.id)).status).toBe(200);
+    const treasury=await server.inject({method:'GET',url:'/api/government/treasury'});
+    expect(treasury.statusCode).toBe(200);
+    expect(treasury.json().rates).toContainEqual({scope:'national',kind:'income',basisPoints:500,pending:800,effectiveDay:day+1});
+    expect(treasury.json().rates).toContainEqual({scope:'yayla',kind:'property',basisPoints:0,pending:3,effectiveDay:day+1});
+    expect((await president.act({kind:'transfer_treasury',amount:100000})).status).toBe(400);
+    for(const kind of ['road','hospital','school','police_station','military_facility']) {
+      const site=hoodIds.find(hood=>districtOfRow(specOf[hood].row).id==='yayla'&&publicFacilitySite(hood,kind));
+      if(kind!=='road'&&!site) continue;
+      expect((await mayor.act({kind:'propose_municipal_project',project:kind,hood:site??'n_karacam'})).status).toBe(200);
+    }
+    const invalidFacility=hoodIds.find(hood=>districtOfRow(specOf[hood].row).id==='yayla'&&!publicFacilitySite(hood,'military_facility'));
+    expect((await mayor.act({kind:'propose_municipal_project',project:'military_facility',hood:invalidFacility})).body).toEqual({code:'PUBLIC_FACILITY_SITE'});
+    const {Pool}=createRequire(new URL('../apps/game-server/package.json',import.meta.url))('pg');
+    const pool=new Pool({connectionString:databaseUrl,max:2});
+    try {
+      expect(await rateOf(pool,'income',day)).toBe(500);
+      expect(await rateOf(pool,'income',day+1)).toBe(800);
+      expect(await propertyTaxBetween(pool,'n_karacam',100000,day,day+2)).toBe(230);
+      expect(await propertyTaxBetween(pool,'district',100000,day,day+2)).toBe(200);
+      await db.query("INSERT INTO character_certificates(character_id,certificate) VALUES($1,'driving_b')",[worker.id]);
+      expect(await takeVehicle(pool,worker.id,{model:'car'})).toMatchObject({model:'car'});
+      expect((await db.query("SELECT amount_minor FROM ledger_transfers WHERE reason='vehicle_tax' AND debit_account='treasury' AND credit_account=$1",['wallet:'+worker.id])).rows).toEqual([{amount_minor:25}]);
+
+      const account='fixture-fiscal:'+randomUUID(), effective=new Date((day-1)*gameDayMs+1000);
+      await db.query('INSERT INTO ledger_accounts(id) VALUES($1)',[account]);
+      const {rows:[firm]}=await db.query(`INSERT INTO companies(owner_id,name,kind,sector,account_id,balance_minor,corporate_tax_started_at)
+        VALUES($1,$2,'sole','retail',$3,80000,$4) RETURNING id`,[worker.id,'Vergi '+tag,account,effective]);
+      await db.query(`INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason,created_at)
+        VALUES($1,'market',100000,'company_sale',$2),('market',$1,20000,'company_production',$2)`,[account,effective]);
+      const collect=()=>transaction(pool,async client=>collectCorporateTax(client,(await lockCompany(client,'id',String(firm.id)))!,day-1));
+      await Promise.all([collect(),collect()]);
+      expect((await db.query("SELECT amount_minor FROM ledger_transfers WHERE reason='corporate_tax' AND debit_account='treasury' AND credit_account=$1",[account])).rows).toEqual([{amount_minor:4000}]);
+      await transaction(pool,async client=>{
+        await client.query('UPDATE fiscal_rate_changes SET effective_day=$1 WHERE record_id=$2',[day,law.id]);
+        const tax=await incomeTax(client,worker.id,1000,day);
+        expect(tax).toBe(80);
+        await client.query('UPDATE life_state SET balance_minor=balance_minor-$2 WHERE character_id=$1',[worker.id,tax]);
+      });
+    } finally {await pool.end();}
+
 
     const tight=await create(governor,'district_budget','yayla','',7500,'Yetersiz bütçe');
     expect((await vote(finance,tight.id)).body).toEqual({code:'PUBLIC_BUDGET_LIMIT'});
@@ -324,6 +378,7 @@ run('public officers can staff services, review budgets, legislate and confirm c
     expect(state.records.find(row=>row.id===budget.id)?.comments).toHaveLength(1);
     expect(state.records.find(row=>row.id===direction.id)?.status).toBe('completed');
   } finally {
+    await db.query('DELETE FROM fiscal_rate_changes WHERE record_id IN(SELECT id FROM public_administration WHERE author_id=ANY($1))',[all]);
     await db.query('DELETE FROM public_budget_comments WHERE record_id IN(SELECT id FROM public_administration WHERE author_id=ANY($1))',[all]);
     await db.query('DELETE FROM public_administration_votes WHERE record_id IN(SELECT id FROM public_administration WHERE author_id=ANY($1))',[all]);
     await db.query('DELETE FROM public_administration WHERE author_id=ANY($1)',[all]);

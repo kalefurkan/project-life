@@ -1,3 +1,5 @@
+import {isOutdoor,isPublicFacility,publicFacilitySite} from '@life/world-system';
+import {TreasuryPanel} from './treasury';
 import {PublicAdministration} from './public-administration';
 import {ElectionsPanel} from './elections';
 import {PartiesPanel} from './parties';
@@ -29,7 +31,7 @@ function AllocationRequest({busy,available,send}:{busy:boolean;available:number;
 
 /** §20: the fictional state — its levels, institutions and offices, and decisions that need more than one office. */
 export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:{character:string;onBalanceChange:()=>void;onMunicipalDelivery:()=>void}) {
-  const [view,setView]=useState<'government'|'parties'|'elections'>('government');
+  const [view,setView]=useState<'government'|'parties'|'elections'|'treasury'>('government');
   const [state,setState]=useState<GovernmentState>();
   const [note,setNote]=useState(''), [busy,setBusy]=useState(false), [value,setValue]=useState('');
   const [projectKind,setProjectKind]=useState<keyof typeof municipalProjectKinds>('park');
@@ -42,10 +44,12 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
   const navigation=<nav className="bank-actions government-nav" aria-label="Devlet bölümleri">
     <button className="account-secondary" aria-pressed={view==='government'} onClick={()=>setView('government')}>Kurumlar</button>
     <button className="account-secondary" aria-pressed={view==='parties'} onClick={()=>setView('parties')}>Partiler</button>
+    <button className="account-secondary" aria-pressed={view==='treasury'} onClick={()=>setView('treasury')}>Hazine</button>
     <button className="account-secondary" aria-pressed={view==='elections'} onClick={()=>setView('elections')}>Seçimler</button>
   </nav>;
   if(view==='parties') return <>{navigation}<PartiesPanel character={character} onBalanceChange={onBalanceChange}/></>;
   if(view==='elections') return <>{navigation}<ElectionsPanel/></>;
+  if(view==='treasury') return <>{navigation}<TreasuryPanel districts={state?.districts??[]}/></>;
   if(!state) return <p className="account-description" role="status">Devlet kayıtları yükleniyor…</p>;
   const send=(body:GovernmentCommand,done:string,publicAction=false)=>{
     const feedback=publicAction?setPublicNote:['request_municipal_allocation','decide_municipal_allocation','publish_municipal_tender','start_municipal_work','finish_municipal_work','accept_municipal_delivery'].includes(body.kind)?setBudgetNote:
@@ -59,7 +63,9 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
   const powers=[...new Set(mine.flatMap(o=>o.powers))] as Power[];
   const mayor=mine.find(o=>o.institution==='municipality');
   const district=state.districts.find(d=>d.id===mayor?.area);
-  const hood=district?.hoods.find(h=>h.id===projectHood)?.id??district?.hoods[0]?.id??'';
+  const projectHoods=district?.hoods.filter(item=>!isPublicFacility(projectKind)
+    ||isOutdoor(item.id)&&publicFacilitySite(item.id,projectKind))??[];
+  const hood=projectHoods.find(h=>h.id===projectHood)?.id??projectHoods[0]?.id??'';
   const institutions=[...new Map(state.offices.filter(o=>o.institution!=='headman'&&o.institution!=='municipality'&&o.institution!=='district_governorship').map(o=>[o.institution,o.institutionName])).entries()];
   return <div className="government">
     {navigation}
@@ -93,7 +99,7 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
           {Object.entries(municipalProjectKinds).map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </select></label>
         <label>Proje mahallesi<select value={hood} onChange={event=>setProjectHood(event.target.value)}>
-          {district.hoods.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+          {projectHoods.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
         <button className="account-primary" disabled={busy||!hood}>Proje öner</button>
       </form>}
@@ -143,7 +149,7 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery}:
             {item.contractor&&<small>Yüklenici {item.contractor}</small>}
             {item.tenderStatus==='delivered'&&item.paidMinor!==null&&<small>Kabul eden {item.acceptedBy} · Ödenen {money(item.paidMinor)}</small>}
             {item.tenderStatus==='awarded'&&tenderId&&steps&&<>
-              <small>Saha işi {item.progress}/{steps.length} · Mahalle varış noktası</small>
+              <small>Saha işi {item.progress}/{steps.length} · {isPublicFacility(item.project)?'Tesis girişi':'Mahalle varış noktası'}</small>
               {item.progress===steps.length&&<small>Kaymakamın sahada kabulü bekleniyor.</small>}
               {item.crew&&item.progress<steps.length&&<>
                 <small>{steps[item.progress]} · {buildRules.unitSeconds} saniye</small>

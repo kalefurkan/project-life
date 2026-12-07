@@ -1,6 +1,8 @@
+import {rateOf} from './fiscal.ts';
+import {fiscalCharge} from '@life/game-config';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {batchQuality,goodIds,goods,npcShare,supplyRules,taxOf,taxRules,type GoodId} from '@life/game-config';
+import {batchQuality,goodIds,goods,npcShare,supplyRules,type GoodId} from '@life/game-config';
 import type {HoodZone,SupplyCommand,SupplyState} from '@life/shared';
 import {roomHosts,specOf} from '@life/world-system';
 import {lockCompany,lockManagedCompany,money,type Company} from './company.ts';
@@ -111,6 +113,7 @@ export async function source(client:Db,order:Source) {
   const share=npcShare(sellers,await overrideOf(client));
   let npcUnits=sellers?Math.round(order.quantity*share):order.quantity, playerUnits=order.quantity-npcUnits;
   let goodsMinor=0, carryMinor=0;
+  const salesRate=toPlayer?await rateOf(client,'sales'):0;
   const record=async(seller:{id:string}|null,quality:number,quantity:number,from:string,paid:number,carry:number,carrier:{id:string}|null)=>{
     await client.query(`INSERT INTO supply_shipments(good,quality,quantity,seller_company,buyer_company,buyer_character,carrier_company,from_hood,to_hood,goods_minor,carry_minor,purpose)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
@@ -127,7 +130,7 @@ export async function source(client:Db,order:Source) {
     await order.pay(row.accountId,paid,toPlayer?(order.purpose==='furniture'?'furniture_purchase':'market_buy'):'supply_purchase');
     // The payer's money reached the seller's ledger account above; its balance column follows.
     await client.query('UPDATE companies SET balance_minor=balance_minor+$2 WHERE id=$1',[row.id,paid]);
-    if(toPlayer) {const tax=taxOf(paid,taxRules.vat);if(tax){await transfer(client as PoolClient,'treasury',row.accountId,tax,'vat');await client.query('UPDATE companies SET balance_minor=balance_minor-$2 WHERE id=$1',[row.id,tax]);}}
+    if(toPlayer) {const tax=fiscalCharge(paid,salesRate);if(tax){await transfer(client as PoolClient,'treasury',row.accountId,tax,'vat');await client.query('UPDATE companies SET balance_minor=balance_minor-$2 WHERE id=$1',[row.id,tax]);}}
     if(carry) await order.pay(carrier?carrier.accountId:'market',carry,'supply_carry');
     if(carry&&carrier) await client.query('UPDATE companies SET balance_minor=balance_minor+$2 WHERE id=$1',[carrier.id,carry]);
     if(order.buyer.company&&order.purpose==='input') await put(client,order.buyer.company.id,order.good,row.quality,n);
@@ -139,6 +142,8 @@ export async function source(client:Db,order:Source) {
   if(npcUnits) {
     const paid=(order.unitMinor??good.priceMinor)*npcUnits;
     await order.pay('market',paid,toPlayer?(order.purpose==='furniture'?'furniture_purchase':'market_buy'):'supply_purchase');
+    const tax=fiscalCharge(paid,salesRate);
+    if(tax) await transfer(client as PoolClient,'treasury','market',tax,'vat');
     if(order.buyer.company&&order.purpose==='input') await put(client,order.buyer.company.id,order.good,1,npcUnits);
     await record(null,1,npcUnits,order.toHood,paid,0,null);
     goodsMinor+=paid;

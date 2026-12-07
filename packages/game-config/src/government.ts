@@ -81,12 +81,22 @@ export const municipalProjectKinds={
   park:'Mahalle parkı',
   street_maintenance:'Yol ve kaldırım bakımı',
   public_space:'Kamusal alan düzenlemesi',
+  road:'Yol yapımı',
+  hospital:'Hastane iyileştirmesi',
+  school:'Okul iyileştirmesi',
+  police_station:'Polis merkezi iyileştirmesi',
+  military_facility:'Askerî tesis iyileştirmesi',
 } as const;
 
 export const municipalWorkSteps={
   park:['Alanı hazırla','Yeşil alanı düzenle','Park donatılarını yerleştir'],
   street_maintenance:['Yüzeyi hazırla','Yol ve kaldırımı onar','Geçişi kontrol et'],
   public_space:['Alanı hazırla','Ortak kullanım alanını düzenle','Donatıları kontrol et'],
+  road:['Güzergâhı hazırla','Yol yüzeyini tamamla','Bağlantıları kontrol et'],
+  hospital:['Giriş alanını hazırla','Hasta kabul çevresini düzenle','Erişimi kontrol et'],
+  school:['Okul çevresini hazırla','Öğrenci girişini düzenle','Güvenli geçişi kontrol et'],
+  police_station:['Hizmet girişini hazırla','Başvuru alanını düzenle','Erişimi kontrol et'],
+  military_facility:['Kamu hizmet alanını hazırla','Tesis çevresini düzenle','Teslim alanını kontrol et'],
 } as const;
 export const municipalWorkReach=4;
 
@@ -111,6 +121,7 @@ export const publicActions={
   ministry_policy:'Bakanlık politikası',
   ministry_duty:'Bakanlık kurumsal görevi',
   bill:'Yasa teklifi',
+  tax_law:'Ulusal vergi yasası',
   national_budget:'Devlet bütçesi',
   cabinet:'Bakan ataması',
   investment:'Kamu yatırım ödeneği',

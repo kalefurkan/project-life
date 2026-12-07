@@ -1,6 +1,7 @@
+import {incomeTax,reserveNationalTender} from './fiscal.ts';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {materialGoods,buildMachines,buildMaterials,buildRules,buildStages,gameDayIndex,propertyTypes,stageMaterials,stageWork,taxOf,taxRules,
+import {materialGoods,buildMachines,buildMaterials,buildRules,buildStages,gameDayIndex,propertyTypes,stageMaterials,stageWork,
   type BuildMachine,type BuildMaterial} from '@life/game-config';
 import type {ConstructionCommand,ConstructionProject,ConstructionState,PlotStage} from '@life/shared';
 import {zoneIds,lotsOf} from '@life/world-system';
@@ -261,12 +262,12 @@ async function act(client:PoolClient,character:string,body:ConstructionCommand,n
     if(!await onPlot(client,character,project.propertyId)) throw new Refused('WRONG_PLACE');
     const company=await lockCompany(client,'id',project.companyId);
     if(!company) throw new Refused('PROJECT_FORBIDDEN');
-    const pay=buildRules.unitPayMinor, tax=taxOf(pay,taxRules.income), cost=buildRules.cost;
+    const pay=buildRules.unitPayMinor, cost=buildRules.cost;
     const funds=await money(client,company);
     if(funds.withdrawableMinor<pay) throw new Refused('COMPANY_FUNDS_LOW');
     const paid=await transfer(client,'wallet:'+character,company.accountId,pay,'construction_wage');
     await client.query('UPDATE companies SET balance_minor=balance_minor-$2 WHERE id=$1',[company.id,pay]);
-    if(tax) await transfer(client,'treasury','wallet:'+character,tax,'income_tax');
+    const tax=await incomeTax(client,character,pay,day);
     await client.query(`UPDATE life_state SET balance_minor=balance_minor+$2,fullness=greatest(0,fullness-$3),hydration=greatest(0,hydration-$4),
       energy=greatest(0,energy-$5),revision=revision+1 WHERE character_id=$1`,[character,pay-tax,cost.fullness,cost.hydration,cost.energy]);
     await afterWage(client,character,pay-tax);
@@ -351,9 +352,11 @@ export async function buildTenderSweep(db:Pool,now=Date.now()) {
     const free=plots.filter(id=>!taken.some(row=>row.id===id));
     if(!free.length) return;
     const propertyId=free[day%free.length], type=rule.types[day%rule.types.length], plot=plotOf(propertyId)!;
+    const max=Math.round(propertyTypes[type].build!.costMinor*rule.margin);
+    if(!await reserveNationalTender(client,max,day)) return;
+    if((await client.query("SELECT 1 FROM tenders WHERE day=$1 AND kind='build'",[day])).rowCount) return;
     await client.query('INSERT INTO properties(id,hood,type,use,charged_day) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',[propertyId,plot.hood,'land','empty',day]);
     await client.query('UPDATE properties SET reserved=true WHERE id=$1',[propertyId]);
-    const max=Math.round(propertyTypes[type].build!.costMinor*rule.margin);
     await client.query(`INSERT INTO tenders(day,kind,title,quantity,max_minor,closes_day,due_day,property_id,build_type) VALUES ($1,'build',$2,1,$3,$4,$5,$6,$7)`,
       [day,`${propertyTypes[type].name} inşaatı`,max,day+rule.openDays,day+rule.openDays+rule.buildDays,propertyId,type]);
   });

@@ -1,7 +1,7 @@
 import type {PoolClient} from 'pg';
 import {buildRules,gameDayIndex,municipalWorkReach,municipalWorkSteps} from '@life/game-config';
 import type {MunicipalDeliveryCommand} from '@life/shared';
-import {arrivalOf,isOutdoor} from '@life/world-system';
+import {arrivalOf,isOutdoor,publicFacilitySite} from '@life/world-system';
 import {receive} from './business.ts';
 import {lockCompany,settlePayroll} from './company.ts';
 import {Refused} from './finance.ts';
@@ -14,12 +14,12 @@ export const municipalDeliverySchema={
   },
 };
 
-async function requireSite(client:PoolClient,character:string,hood:string) {
+async function requireSite(client:PoolClient,character:string,hood:string,kind:string) {
   if(!isOutdoor(hood)) throw new Refused('MUNICIPAL_WORK_SITE');
   const live=seats.get(character);
   const position=live??(await client.query<{zone:string;x:number;z:number}>(
     'SELECT zone,x,z FROM character_positions WHERE character_id=$1',[character])).rows[0];
-  const site=arrivalOf(hood);
+  const site=publicFacilitySite(hood,kind)??arrivalOf(hood);
   if(!position||position.zone!==hood||Math.hypot(position.x-site.x,position.z-site.z)>municipalWorkReach) {
     throw new Refused('MUNICIPAL_WORK_SITE');
   }
@@ -57,7 +57,7 @@ export async function actMunicipalDelivery(client:PoolClient,character:string,bo
       SELECT 1 FROM municipal_tender_work WHERE tender_id=$1 AND character_id=$2 AND done_at IS NOT NULL`,[body.tenderId,character]);
     if(!held||crew||worked) throw new Refused('MUNICIPAL_ACCEPT_PERMISSION');
     if(job.progress!==steps.length) throw new Refused('MUNICIPAL_WORK_INCOMPLETE');
-    await requireSite(client,character,job.hood);
+    await requireSite(client,character,job.hood,job.kind);
     const payment=await receive(client,company,'treasury',job.amount,'tender_payment');
     await receive(client,company,'tender_bonds',job.bond,'tender_refund');
     await client.query("UPDATE tender_bids SET status='delivered' WHERE id=$1",[job.bid]);
@@ -70,7 +70,7 @@ export async function actMunicipalDelivery(client:PoolClient,character:string,bo
 
   if(!crew) throw new Refused('MUNICIPAL_WORK_PERMISSION');
   if(job.progress>=steps.length) throw new Refused('MUNICIPAL_WORK_COMPLETE');
-  await requireSite(client,character,job.hood);
+  await requireSite(client,character,job.hood,job.kind);
   const step=job.progress+1;
   if(body.kind==='start_municipal_work') {
     await client.query(`

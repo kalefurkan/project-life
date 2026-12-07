@@ -12,6 +12,8 @@ import {source} from './supply.ts';
 import {locationGuard} from './location.ts';
 import {presenceBus} from './presence-bus.ts';
 import {randomInt} from 'node:crypto';
+import {fiscalCharge} from '@life/game-config';
+import {rateOf} from './fiscal.ts';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {bankRules,barberStyles,barberTools,constructionMaterials,marketProducts,marketShelves,marketTasks,officeDocuments,taskSkill,officeTasks,rules,shelfGoods,startNeeds} from '@life/game-config';
@@ -137,7 +139,11 @@ async function marketAction(client:PoolClient,id:string,state:StateRow,kind:'buy
       await source(client,{good:chain.good,quantity:chain.units,toHood:'district',buyer:{character:id},purpose:'shelf',
         unitMinor:Math.round(product.priceMinor/chain.units),
         pay:async(to,amount,reason)=>{if(amount>0){const t=await transfer(client,to,'wallet:'+id,amount,reason);transferId??=t;}}});
-    } else transferId=await transfer(client,'market','wallet:'+id,product.priceMinor,'market_buy');
+    } else {
+      transferId=await transfer(client,'market','wallet:'+id,product.priceMinor,'market_buy');
+      const tax=fiscalCharge(product.priceMinor,await rateOf(client,'sales'));
+      if(tax) await transfer(client,'treasury','market',tax,'vat');
+    }
     await client.query('UPDATE life_state SET balance_minor=balance_minor-$2 WHERE character_id=$1',[id,product.priceMinor]);
     await client.query(
       `INSERT INTO inventory_items(character_id,sku,quantity) VALUES ($1,$2,1)

@@ -53,7 +53,7 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §14 → §15: yan hakların ücrete ve ihtiyaçlara etkisi (şimdilik yalnız ilanda yazılı)
 - [x] §15: KDV ve gelir vergisi, premium para defteri ve makbuz tekilliği, ekonomi yönetim paneli
 - [ ] §15 → §36: premium satın alma ekranı ve mağaza doğrulaması
-- [ ] §15 → §17/§24: kira, mülk satışı, kamu harcamaları ekonomide
+- [x] §15 → §17/§24: kira, mülk satışı, kamu harcamaları ekonomide
 - [x] §16: oyuncular arası transfer, maaş hesabı, vadeli mevduat, ihtiyaç ve ticari kredi, günlük taksit, kredi notu ve gelire dayalı limit, gecikmede maaştan kesinti
 - [x] §16 → §17: konut kredisi mülk alımında kullanılır
 - [x] §17: mülk stoku (her mahallede aynı), alım-satım, kira, bakım/vergi, geliştirme, kullanım izni, arsaya inşa, yuvaya mobilya, eşzamanlı satış kilidi
@@ -100,7 +100,9 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §23: Belediye personeli, hizmet emirleri ve meclis onaylı yerel vergi önerileri
 - [x] §23: Kaymakam ve vali koordinasyonu, kurum denetimi, görev raporu ve kamu bütçe tavanları
 - [x] §23: Milletvekili yasa teklifleri ve bütçe görüşü, bakanlık politikası ve görevleri, devlet başkanı atama ile yatırım yetkileri
-- [ ] §24–25: Vergi ve yasa kararlarının ekonomik uygulanması, genel kamu bütçesi ve kolluk kuralları
+- [x] §24: Altı vergi ve ruhsat tahsilatı, oran sınırları ve tarihli mevzuat
+- [x] §24: Kamu bütçesi, harcama sınıfları, ihale rezervi ve hazine raporu
+- [ ] §25: Kolluk yetkileri ve itiraz
 - [x] Kent yenilemesi 1: her komşu mahalleye 2 bağlantı yolu; tünel, köprü ve viyadük geçitleri
 - [x] Kent yenilemesi 2: trafik ışıkları, kavşakta dönen ve sıraya giren araçlar, yeni araç türleri
 - [x] Kent yenilemesi 3: NPC görev döngüsü (kapıdan girip çıkma, bank/meydan/durakta bekleme), iç mekânda aynı NPC

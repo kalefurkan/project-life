@@ -187,6 +187,8 @@ export type CompanyManagement=
 export type CompanyCareer={xp:number;completedShifts:number;level:number;rank:string;badge:string|null;nextRank:{name:string;minXp:number;mode:'auto'|'employer'}|null;
   criteria:CareerCriterion[];performance:number;rating:number|null;pending:{id:string;name:string}|null;last:{name:string;status:'approved'|'refused';automatic:boolean}|null;canRequest:boolean;reviewedToday:boolean};
 export type CompanyState = {
+  licenceRateBps:number;
+  vehicleTaxBps:number;
   career:CompanyCareer;
   age:number;
   shift:{id:string; completedSteps:number; readyAt:string}|null;
@@ -272,7 +274,7 @@ export type EducationCommand={kind:'enroll'|'start_lesson'|'start_exam';course:s
 export type SkillCommand={kind:'start_study';skill:string}|{kind:'finish_study'|'cancel_study';id:string}|{kind:'promote';trade:TradeName};
 
 /** What a character may drive: vehicles of their company and the driving licences they hold. */
-export type GarageState={company:{id:string;model:'scooter'|'van'|'truck';companyId:string;company:string}[];documents:string[]};
+export type GarageState={vehicleTaxBps:number;company:{id:string;model:'scooter'|'van'|'truck';companyId:string;company:string}[];documents:string[]};
 
 export type HoodBranch='xp'|'wealth'|'education'|'career'|'quests';
 /** What one neighbourhood asks for and how much of it the character has. */
@@ -386,3 +388,5 @@ export * from './elections.ts';
 export * from './municipal-budgets.ts';
 
 export * from './public-administration.ts';
+
+export * from './fiscal.ts';

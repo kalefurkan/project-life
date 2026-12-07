@@ -83,13 +83,16 @@ export async function actMunicipalBudget(client:Db,character:string,body:Municip
 export async function municipalBudgetState(client:Db,character:string|null) {
   const {rows:budgets}=await client.query<MunicipalBudget&{approved:string;pending:string}>(`
     SELECT b.district_id AS "districtId",b.ceiling_minor AS "ceilingMinor",
-      coalesce(sum(a.amount_minor) FILTER(WHERE a.status='approved'),0)
+      coalesce(sum(CASE WHEN t.status IN ('void','failed') THEN 0 WHEN t.status='delivered' THEN bid.amount_minor ELSE a.amount_minor END)
+        FILTER(WHERE a.status='approved'),0)
       + $1::bigint*coalesce((SELECT sum(CASE WHEN v.state IN ('open','active') THEN v.shifts ELSE v.paid_shifts END)
         FROM municipal_vacancies v WHERE v.district_id=b.district_id),0) AS approved,
       coalesce(sum(a.amount_minor) FILTER(WHERE a.status='pending'),0) AS pending
     FROM municipal_budgets b
     LEFT JOIN municipal_project_proposals p ON p.district_id=b.district_id
     LEFT JOIN municipal_allocations a ON a.proposal_id=p.id
+    LEFT JOIN tenders t ON t.municipal_allocation_id=a.id
+    LEFT JOIN tender_bids bid ON bid.tender_id=t.id AND bid.status='delivered'
     GROUP BY b.district_id,b.ceiling_minor ORDER BY b.district_id`,[municipalWageMinor]);
   const {rows:allocations}=await client.query<MunicipalAllocation>(`
     SELECT a.id,p.id AS "proposalId",p.district_id AS "districtId",p.kind AS project,p.hood,

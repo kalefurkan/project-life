@@ -1,7 +1,8 @@
 import type {PoolClient} from 'pg';
-import {ageRequirements,cabinetOffices,districts,ministryDutyLimit,ministryDutyTargets,municipalJobs,publicActions,type PublicAction} from '@life/game-config';
+import {ageRequirements,cabinetOffices,districts,gameDayIndex,fiscalRules,localFiscalRules,ministryDutyLimit,ministryDutyTargets,municipalJobs,publicActions,type FiscalKind,type PublicAction} from '@life/game-config';
 import type {GovernmentOffice,PublicAdministrationCommand,PublicRecord} from '@life/shared';
 import {ageSql} from './age.ts';
+import {recordFiscalRate,reserveNationalTender} from './fiscal.ts';
 import {Refused} from './finance.ts';
 import {districtCommitments,lockOffice} from './municipal-staff.ts';
 
@@ -32,6 +33,7 @@ export const publicAdministrationSchema=[
 
 function voting(action:string) {
   switch(action) {
+    case 'tax_law': return {seats:[...chamber,'minister_finance'],quorum:5};
     case 'local_tax': return {seats:[],quorum:3};
     case 'district_budget': case 'provincial_budget': return approvals('minister_finance');
     case 'ministry_budget': return approvals('president','speaker');
@@ -57,7 +59,7 @@ function authorOffice(body:Create,mine:string[]) {
       if(cabinet) office=body.scope;break;
     case 'cabinet': if(cabinet) office='president';break;
     case 'investment': if(districtId) office='president';break;
-    case 'bill': if(body.scope==='national') office=mine.find(id=>chamber.includes(id));break;
+    case 'tax_law': case 'bill': if(body.scope==='national') office=mine.find(id=>chamber.includes(id));break;
     case 'national_budget': case 'presidential_direction': if(body.scope==='national') office='president';break;
   }
   if(!office||!mine.includes(office)) throw new Refused('PUBLIC_PERMISSION');
@@ -85,7 +87,8 @@ async function targetOffice(client:Db,body:Create,offices:Pick<GovernmentOffice,
     case 'provincial_coordination': return Boolean(target&&(target.institution==='district_governorship'||target.level==='province'&&target.id!=='governor'));
     case 'ministry_duty': return Boolean(target&&(target.id===body.scope||ministryDutyTargets[body.scope]?.includes(target.id)));
     case 'ministry_policy': return body.target==='duty_limit';
-    case 'local_tax': return ['property','business_licence'].includes(body.target);
+    case 'local_tax': return Object.hasOwn(localFiscalRules,body.target);
+    case 'tax_law': return Object.hasOwn(fiscalRules,body.target);
     default: return body.target==='';
   }
 }
@@ -142,6 +145,7 @@ async function applyBudget(client:Db,action:string,scope:string,value:number) {
   }
   if(!allowed) throw new Refused('PUBLIC_BUDGET_LIMIT');
   await client.query('UPDATE public_budget_limits SET ceiling_minor=$2 WHERE scope=$1',[scope,value]);
+  if(!await reserveNationalTender(client,0,gameDayIndex(Date.now()))) throw new Refused('PUBLIC_BUDGET_LIMIT');
 }
 
 export async function actPublicRecord(client:PoolClient,character:string,mine:string[],body:RecordCommand,
@@ -150,7 +154,9 @@ export async function actPublicRecord(client:PoolClient,character:string,mine:st
     const author=authorOffice(body,mine);
     await lockOffice(client,author,character);
     if(!await targetOffice(client,body,offices)) throw new Refused('PUBLIC_TARGET');
-    const validValue=isBudget(body.action)?body.value>0:body.action==='local_tax'?body.value<=500:
+    const rate=body.action==='tax_law'?fiscalRules[body.target as FiscalKind]:undefined;
+    const validValue=isBudget(body.action)?body.value>0:body.action==='local_tax'?body.value<=localFiscalRules[body.target as keyof typeof localFiscalRules]:
+      rate?body.value>=rate.min&&body.value<=rate.max:
       body.action==='ministry_policy'?body.value>=ministryDutyLimit.min&&body.value<=ministryDutyLimit.max:body.value===0;
     if(body.action==='ministry_duty') {
       await client.query('SELECT scope FROM public_budget_limits WHERE scope=$1 FOR UPDATE',[body.scope]);
@@ -211,12 +217,17 @@ export async function actPublicRecord(client:PoolClient,character:string,mine:st
     INSERT INTO public_administration_votes(record_id,office_id,character_id,approve) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`,
   [body.id,seat,character,body.approve]);
   if(!vote.rowCount) throw new Refused('VOTE_CAST');
-  const {rows:[count]}=await client.query<{yes:number;no:number}>(`
-    SELECT count(*) FILTER(WHERE approve)::int AS yes,count(*) FILTER(WHERE NOT approve)::int AS no
+  const {rows:[count]}=await client.query<{yes:number;no:number;finance:boolean|null}>(`
+    SELECT count(*) FILTER(WHERE approve)::int AS yes,count(*) FILTER(WHERE NOT approve)::int AS no,
+           bool_or(approve) FILTER(WHERE office_id='minister_finance') AS finance
     FROM public_administration_votes WHERE record_id=$1`,[body.id]);
   const seats=record.action==='local_tax'?5:rule.seats.filter(id=>id!==record.office_id).length;
-  const passed=count.yes>=rule.quorum, rejected=count.no>seats-rule.quorum;
+  const passed=count.yes>=rule.quorum&&(record.action!=='tax_law'||count.finance===true);
+  const rejected=count.no>seats-rule.quorum||record.action==='tax_law'&&count.finance===false;
   if(!passed&&!rejected) return;
+  if(passed&&['tax_law','local_tax'].includes(record.action)) {
+    await recordFiscalRate(client,body.id,record.scope,record.target,record.value);
+  }
   if(passed&&isBudget(record.action)) await applyBudget(client,record.action,record.scope,record.value);
   if(passed&&record.action==='cabinet') {
     const {rows:[author]}=await client.query<{user_id:string}>('SELECT user_id FROM characters WHERE id=$1',[record.author_id]);

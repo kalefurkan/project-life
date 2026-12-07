@@ -484,3 +484,5 @@ export const propertyValue=(type:string,level:number)=>Math.round(propertyTypes[
 export * from './government.ts';
 
 export * from './parties.ts';
+
+export * from './fiscal.ts';

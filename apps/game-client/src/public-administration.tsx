@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {buildRules,ministryDutyLimit,ministryDutyTargets,municipalJobs,municipalProjectKinds,municipalWageMinor,publicActions,type PublicAction} from '@life/game-config';
+import {buildRules,fiscalRules,localFiscalRules,ministryDutyLimit,ministryDutyTargets,municipalJobs,municipalProjectKinds,municipalWageMinor,publicActions,type PublicAction} from '@life/game-config';
 import type {GovernmentState,PublicAdministrationCommand} from '@life/shared';
 import {districtOfRow} from '@life/game-config';
 import {isOutdoor,specOf} from '@life/world-system';
@@ -47,7 +47,12 @@ function draftsOf(state:GovernmentState):Draft[] {
         drafts.push({scope:office.id,action:'ministry_duty',targets:names(state.offices.filter(o=>o.id===office.id||ministryDutyTargets[office.id]?.includes(o.id)))});
         break;
       case 'parliament':
-        if(office.id.startsWith('deputy_')) add('national',['bill']);
+        if(office.id.startsWith('deputy_')) {
+          add('national',['bill']);
+          drafts.push({action:'tax_law',scope:'national',targets:Object.entries(fiscalRules).map(([id,rule])=>({
+            id,label:`${rule.name} (%${rule.min/100}–%${rule.max/100})`,
+          }))});
+        }
         break;
       case 'presidency':
         add('national',['presidential_direction']);
@@ -72,7 +77,8 @@ export function PublicAdministration({state,busy,note,send}:Props) {
   const targetName=(target:string)=>state.offices.find(o=>o.id===target)?.title
     ??state.vacancies.find(v=>v.id===target)?.hired
     ??state.municipalProjects.find(v=>v.id===target)?.hood
-    ??({property:'Mülk vergisi',business_licence:'İşyeri ruhsatı',duty_limit:'Kurumsal görev sınırı'} as Record<string,string>)[target]??'Kayıtlı hedef';
+    ??fiscalRules[target as keyof typeof fiscalRules]?.name
+    ??({duty_limit:'Kurumsal görev sınırı'} as Record<string,string>)[target]??'Kayıtlı hedef';
   return <section className="shift-task" aria-label="Kamu yönetimi">
     <strong>Kamu yönetimi</strong>
     {note&&<small role="status">{note}</small>}
@@ -97,7 +103,10 @@ export function PublicAdministration({state,busy,note,send}:Props) {
         <label>{selected.action==='cabinet'?'Adayın tam karakter adı':'Başlık'}<input name="title" required minLength={3} maxLength={80}/></label>
         <label>Gerekçe veya görev açıklaması<input name="detail" required minLength={3} maxLength={500}/></label>
         {selected.budget&&<label>Tutar (₺)<input name="value" type="number" required min=".01" max="1000000" step=".01"/></label>}
-        {selected.action==='local_tax'&&<label>Önerilen yerel oran (%)<input name="value" type="number" required min="0" max="5" step=".01"/></label>}
+        {(selected.action==='local_tax'||selected.action==='tax_law')&&<>
+          <label>Önerilen oran (%)<input name="value" type="number" required min="0" max={selected.action==='local_tax'?localFiscalRules.business_licence/100:125} step=".01"/></label>
+          <small>{selected.action==='tax_law'?'Dört milletvekili ve Maliye Bakanı onayı gerekir.':'Belediye meclisinin üç kabul oyu gerekir.'} Kabul edilen oran ertesi oyun günü uygulanır.</small>
+        </>}
         {selected.action==='ministry_policy'&&<label>En fazla açık görev<input name="value" type="number" required min={ministryDutyLimit.min} max={ministryDutyLimit.max} step={1}/></label>}
         <button className="account-primary" disabled={busy||selected.targets?.length===0}>Kaydet</button>
         {selected.targets?.length===0&&<small>Bu işlem için uygun hedef bulunamadı.</small>}
@@ -108,7 +117,7 @@ export function PublicAdministration({state,busy,note,send}:Props) {
         <strong>{item.title} · {recordName(item.action)}</strong>
         <small>{scopeName(item.scope)} · {item.author} · {statusNames[item.status]}{item.target&&' · '+targetName(item.target)}</small>
         <small>{item.detail}</small>
-        {item.action==='local_tax'?<small>Önerilen oran %{(item.value/100).toLocaleString('tr-TR')} · Meclis önerisi</small>
+        {(item.action==='local_tax'||item.action==='tax_law')?<small>Önerilen oran %{(item.value/100).toLocaleString('tr-TR')}</small>
           :item.action==='ministry_policy'?<small>En fazla {item.value} açık görev</small>
           :item.value>0&&<small>{money(item.value)}</small>}
         {item.quorum>0&&<small>{item.yes} kabul, {item.no} ret · Gerekli kabul {item.quorum}</small>}

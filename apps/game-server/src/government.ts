@@ -2,13 +2,14 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {ageRequirements,country,decisions,deputyOf,districtOfRow,districts,governmentElectionFor,municipalProjectKinds,stateInstitutions,offices,type Office,type Power} from '@life/game-config';
 import type {GovernmentCommand,GovernmentDecision,GovernmentState,MunicipalImprovement,MunicipalProjectProposal} from '@life/shared';
-import {hoodIds,isOutdoor,specOf} from '@life/world-system';
+import {hoodIds,isOutdoor,isPublicFacility,publicFacilitySite,specOf} from '@life/world-system';
 import {ageOf} from './age.ts';
 import {Refused} from './finance.ts';
 import {actMunicipalBudget,allocationSchema,municipalBudgetState} from './municipal-budgets.ts';
 import {actMunicipalDelivery,municipalDeliverySchema} from './municipal-delivery.ts';
 import {actMunicipalStaff,municipalStaffState} from './municipal-staff.ts';
 import {actPublicRecord,publicAdministrationSchema,publicAdministrationState} from './public-administration.ts';
+import {treasuryState} from './fiscal.ts';
 import {transaction} from './transaction.ts';
 
 type Db=Pick<PoolClient,'query'>;
@@ -64,6 +65,7 @@ async function act(client:PoolClient,character:string,body:GovernmentCommand) {
   case 'propose_municipal_project': {
     if(!isOutdoor(body.hood)) throw new Refused('PROJECT_WRONG_DISTRICT');
     const district=districtOfRow(specOf[body.hood].row);
+    if(isPublicFacility(body.project)&&!publicFacilitySite(body.hood,body.project)) throw new Refused('PUBLIC_FACILITY_SITE');
     const mayor=await client.query("SELECT 1 FROM government_offices WHERE office_id=$1 AND character_id=$2 FOR SHARE",
       [`mayor_${district.id}`,character]);
     if(!mayor.rowCount) throw new Refused('PROJECT_WRONG_DISTRICT');
@@ -211,6 +213,7 @@ export function registerGovernment(api:FastifyInstance,db:Pool,identity:(request
       ORDER BY p.kind`,[request.query.hood]);
     return rows.map(row=>row.kind);
   });
+  api.get('/government/treasury',()=>treasuryState(db));
   api.get('/government',async(request,reply)=>{
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});

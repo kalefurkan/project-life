@@ -1,3 +1,4 @@
+import {fiscalCharge} from '@life/game-config';
 import {companyTradeRules,companyVehicles,type VehicleId,miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,CharacterProfile,EducationState,HoodZone,LifeState,Passage,Point,RoomZone,WorkZone,Zone} from '@life/shared';
 import {courierArrivalRadius,hoodOf,siteOf,spotOf,workplaces,workRooms,activityAt,activitySpots,distance,doorsOf,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
@@ -195,8 +196,11 @@ export function hotspotsFor(w:World):Hotspot[] {
   // A logistics lead or a director buys for the employer too.
   if((mineFirm||firm?.desk?.powers.includes('buy_vehicle'))&&zone==='w_gallery') {
     const spot=workRooms.w_gallery.spots.showroom;
-    list.push({id:'vehicles',at:spot.at,stand:spot.stand,reach:1.3,title:'Şirket aracı',options:(Object.keys(companyVehicles) as VehicleId[]).map(id=>({id,label:`${companyVehicles[id].name} · ₺ ${formatBalance(companyVehicles[id].priceMinor)}`,disabled:w.company.busy||(mineFirm??firm!.desk!.company).withdrawableMinor<companyVehicles[id].priceMinor,
-      run:step('Araç sözleşmesi imzalanıyor',3,'hand',spot,()=>w.company.act({kind:'buy_vehicle',model:id}),`${companyVehicles[id].name} şirketin oldu`,'paper')}))});
+    list.push({id:'vehicles',at:spot.at,stand:spot.stand,reach:1.3,title:'Şirket aracı',options:(Object.keys(companyVehicles) as VehicleId[]).map(id=>{
+      const model=companyVehicles[id], price=model.priceMinor+fiscalCharge(model.priceMinor,firm!.vehicleTaxBps);
+      return {id,label:`${model.name} · ₺ ${formatBalance(price)}`,disabled:w.company.busy||(mineFirm??firm!.desk!.company).withdrawableMinor<price,
+        run:step('Araç sözleşmesi imzalanıyor',3,'hand',spot,()=>w.company.act({kind:'buy_vehicle',model:id}),`${model.name} şirketin oldu`,'paper')};
+    })});
   }
   const site=mineFirm?.business.sites.find(item=>workplaces[item.site]?.zone===zone);
   if(mineFirm&&site&&zone in workRooms) {

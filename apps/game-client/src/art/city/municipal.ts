@@ -1,4 +1,4 @@
-import {hood,park,roads} from '@life/world-system';
+import {hood,park,publicFacilitySite,roads} from '@life/world-system';
 import type {HoodZone,MunicipalImprovement} from '@life/shared';
 import {Kit} from '../kit';
 import {flowers} from '../props';
@@ -21,11 +21,12 @@ export function municipalImprovements(id:HoodZone,completed:readonly MunicipalIm
       k.at(x,.19,z,0,()=>flowers(k,0,0,span*.35,.72,31+side));
     }
   }
-  if(completed.includes('street_maintenance')) {
+  if(completed.includes('road')||completed.includes('street_maintenance')) {
     const network=plan?.roads??roads;
+    const built=completed.includes('road');
     for(const road of network) {
       const horizontal=road.along==='x';
-      k.flat(0x4e5455,road.x,horizontal?.071:.075,road.z,
+      k.flat(built?0x394a52:0x4e5455,road.x,horizontal?.071:.075,road.z,
         horizontal?road.length:road.width,horizontal?road.width:road.length,{pat:'asphalt'});
       // Keep the repaved footpaths clear at intersections and preserve the existing paint and kerbs.
       const segments=Math.ceil(road.length/3), length=road.length/segments;
@@ -38,6 +39,11 @@ export function municipalImprovements(id:HoodZone,completed:readonly MunicipalIm
             ?Math.abs(x-other.x)<other.width/2+length/2&&Math.abs(z-other.z)<other.length/2
             :Math.abs(z-other.z)<other.width/2+length/2&&Math.abs(x-other.x)<other.length/2))) continue;
           k.flat(0xb6b8a6,x,.054,z,horizontal?length:1.12,horizontal?1.12:length,{pat:'slabs'});
+          if(built) {
+            const edge=side*(road.width/2+.31);
+            k.flat(0x485960,road.x+(horizontal?offset:edge),.077,road.z+(horizontal?edge:offset),
+              horizontal?length:.58,horizontal?.58:length,{pat:'asphalt'});
+          }
         }
       }
     }
@@ -52,6 +58,25 @@ export function municipalImprovements(id:HoodZone,completed:readonly MunicipalIm
       const x=square.x+side*(w/2-.5);
       k.block(0x817e70,x,.066,square.z-d/2+.48,.66,.24,.66,{pat:'stone',bevel:.08});
       k.at(x,.30,square.z-d/2+.48,0,()=>flowers(k,0,0,.48,.48,59+side));
+    }
+  }
+  const facilities={
+    hospital:{accent:0x277e83,paving:0xc6d7d3},
+    school:{accent:0xc79042,paving:0xe2cda7},
+    police_station:{accent:0x385f8e,paving:0xb5c5d4},
+    military_facility:{accent:0x707a48,paving:0xc4c0a4},
+  } as const;
+  for(const kind of completed) {
+    if(!Object.hasOwn(facilities,kind)) continue;
+    const site=publicFacilitySite(id,kind);
+    if(!site) continue;
+    const {accent,paving}=facilities[kind as keyof typeof facilities];
+    k.flat(paving,site.x,.091,site.z,4.1,2.4,{pat:'slabs'});
+    for(const side of [-1,1]) {
+      const x=site.x+side*1.71;
+      k.flat(accent,x,.094,site.z,.22,2.35,{pat:'flat'});
+      k.block(accent,x,.092,site.z,.42,.24,.75,{bevel:.06,pat:'paint'});
+      k.at(x,.33,site.z,0,()=>flowers(k,0,0,.32,.59,97+side));
     }
   }
   return k.build();

@@ -110,6 +110,13 @@ test('a manager appoints a headman from the account window, who then sees the of
     const vacancy=publicAdmin.locator('.election-contest').filter({hasText:'Park ve bahçe görevlisi'});
     await expect(vacancy).toContainText('Başvuruya açık');
     await vacancy.screenshot({path:info.outputPath('belediye-personel-ilani.png')});
+    await page.getByRole('dialog').getByRole('button',{name:'Hazine',exact:true}).click();
+    const treasury=page.getByRole('region',{name:'Kamu hazinesi',exact:true});
+    for(const label of ['Gelir vergisi','Kurumlar vergisi','Mülk vergisi','Satış vergisi','Araç vergisi','İşletme ruhsat bedeli']) {
+      await expect(treasury.getByText(label,{exact:false}).first()).toBeVisible();
+    }
+    await treasury.getByText('Yürürlükteki vergi ve ruhsat oranları').scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('kamu-hazinesi.png')});
 
 
   } finally {

@@ -1,7 +1,9 @@
+import {collectCorporateTax,reserveCorporateTax} from './corporate-tax.ts';
+import {incomeTax,licenceRateFor,rateOf} from './fiscal.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {taxOf,taxRules,departmentPowers,documentNames,listingRules,powersOf,skillLevel,skills,directorGate,missing,ageRequirements,companyCareerRules,companyCriteria,companyPerformance,careerRules,companyDepartments,companyRoles,companyCampaigns,companyColors,companyForms,companyLogos,companyRules,companySites,companyShiftRules,companyVehicles,businessRules,competence,formOf,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
+import {departmentPowers,documentNames,listingRules,powersOf,skillLevel,skills,directorGate,missing,ageRequirements,companyCareerRules,companyCriteria,companyPerformance,careerRules,companyDepartments,companyRoles,companyCampaigns,companyColors,companyForms,companyLogos,companyRules,companySites,companyShiftRules,companyVehicles,businessRules,competence,formOf,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
 import type {CompanyAction,CompanyApplicant,CompanyCareer,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
 import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
@@ -131,8 +133,7 @@ export async function settlePayroll(client:PoolClient,company:Company) {
     wallets.set(record.characterId,wallet+record.amount);
     const transferId=await transfer(client,'wallet:'+record.characterId,company.accountId,record.amount,'payroll');
     // Income tax is withheld from the wage as it is paid.
-    const tax=taxOf(record.amount,taxRules.income);
-    if(tax) await transfer(client,'treasury','wallet:'+record.characterId,tax,'income_tax');
+    const tax=await incomeTax(client,record.characterId,record.amount);
     await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[record.characterId,record.amount-tax]);
     await afterWage(client,record.characterId,record.amount-tax);
     await client.query("UPDATE payroll_records SET status='paid',transfer_id=$2,paid_at=clock_timestamp() WHERE id=$1",[record.id,transferId]);
@@ -328,7 +329,8 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
   const {rows:[wage]}=await client.query<NonNullable<CompanyState['lastWage']>>(
     `SELECT amount_minor AS "amountMinor",status FROM payroll_records
      WHERE character_id=$1 ORDER BY day DESC,created_at DESC,id DESC LIMIT 1`,[characterId]);
-  return {...await marketOf(client,characterId,gameDayIndex(now),company?.id),age:me.age,career:await careerOf(client,characterId,staffId,me.age,gameDayIndex(now)),management,secondManagement,desk,employment:employment??null,applications,listings,company:mine,
+  return {...await marketOf(client,characterId,gameDayIndex(now),company?.id),licenceRateBps:await licenceRateFor(client,characterId,gameDayIndex(now)),
+    vehicleTaxBps:await rateOf(client,'vehicle',gameDayIndex(now)),age:me.age,career:await careerOf(client,characterId,staffId,me.age,gameDayIndex(now)),management,secondManagement,desk,employment:employment??null,applications,listings,company:mine,
     shift:shift?{id:shift.id,completedSteps:shift.completedSteps,readyAt:shift.readyAt}:null,
     canStartShift:Boolean(staffId&&!shift&&await dayAvailable(client,staffId,gameDayIndex(now))),lastWage:wage??null};
 }
@@ -446,8 +448,10 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
         return;
       }
       await settlePayroll(client,company);
+      const day=gameDayIndex(now);
+      await collectCorporateTax(client,company,day-1);
       const funds=await money(client,company);
-      if(body.amountMinor>funds.withdrawableMinor) throw reject('RESERVE_REQUIRED');
+      if(body.amountMinor>funds.withdrawableMinor-await reserveCorporateTax(client,company,day)) throw reject('RESERVE_REQUIRED');
       await transfer(client,'wallet:'+id,company.accountId,body.amountMinor,'company_withdrawal');
       await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[id,body.amountMinor]);
       await client.query('UPDATE companies SET balance_minor=balance_minor-$2 WHERE id=$1',[company.id,body.amountMinor]);
