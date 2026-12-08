@@ -1,0 +1,19 @@
+{
+ "pack": "kenney-city-kit-suburban",
+ "id": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)",
+ "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "evidence": "License.txt in zip",
+ "commercialUse": true,
+ "attributionRequired": false,
+ "checked": "2026-12-07",
+ "items": [
+  "building-type-a.glb",
+  "building-type-b.glb",
+  "building-type-f.glb",
+  "building-type-n.glb",
+  "building-type-t.glb",
+  "fence-2x3.glb",
+  "planter.glb"
+ ]
+}

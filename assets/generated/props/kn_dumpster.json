@@ -1,0 +1,9 @@
+{
+ "id": "kn_dumpster",
+ "category": "props",
+ "source": "kenney-city-kit-roads",
+ "sourceFile": "dumpster.glb",
+ "scale": 10,
+ "license": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)"
+}

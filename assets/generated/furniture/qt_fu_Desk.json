@@ -1,0 +1,9 @@
+{
+ "id": "qt_fu_Desk",
+ "category": "furniture",
+ "source": "quaternius-phase1-sample",
+ "sourceFile": "fu_Desk.glb",
+ "scale": 0.8,
+ "license": "CC0-1.0",
+ "author": "Quaternius (quaternius.com)"
+}

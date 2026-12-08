@@ -1,0 +1,21 @@
+{
+ "pack": "kenney-nature-kit",
+ "id": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)",
+ "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "evidence": "License.txt in zip",
+ "commercialUse": true,
+ "attributionRequired": false,
+ "checked": "2026-12-07",
+ "items": [
+  "tree_default.glb",
+  "tree_oak.glb",
+  "tree_pineRoundA.glb",
+  "tree_palm.glb",
+  "tree_fat.glb",
+  "plant_bush.glb",
+  "rock_largeA.glb",
+  "grass.glb",
+  "flower_redA.glb"
+ ]
+}

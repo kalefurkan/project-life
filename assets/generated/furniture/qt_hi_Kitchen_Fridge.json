@@ -1,0 +1,9 @@
+{
+ "id": "qt_hi_Kitchen_Fridge",
+ "category": "furniture",
+ "source": "quaternius-phase1-sample",
+ "sourceFile": "hi_Kitchen_Fridge.glb",
+ "scale": 0.55,
+ "license": "CC0-1.0",
+ "author": "Quaternius (quaternius.com)"
+}

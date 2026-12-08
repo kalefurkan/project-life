@@ -1,0 +1,9 @@
+{
+ "id": "kn_hatchback_sports",
+ "category": "vehicles",
+ "source": "kenney-car-kit",
+ "sourceFile": "hatchback-sports.glb",
+ "scale": 1.75,
+ "license": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)"
+}

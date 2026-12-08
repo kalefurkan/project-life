@@ -1,0 +1,164 @@
+{
+ "pack": "quaternius-phase1-sample",
+ "prefix": "qt",
+ "dir": ".local/packs/q-glb",
+ "scale": 1,
+ "license": {
+  "id": "CC0-1.0",
+  "author": "Quaternius (quaternius.com)",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "evidence": "License.txt in each zip",
+  "commercialUse": true,
+  "attributionRequired": false
+ },
+ "items": [
+  {
+   "file": "car_Cop.glb",
+   "id": "car_Cop",
+   "category": "vehicles",
+   "yaw": 90
+  },
+  {
+   "file": "car_NormalCar1.glb",
+   "id": "car_NormalCar1",
+   "category": "vehicles",
+   "yaw": 90
+  },
+  {
+   "file": "car_SUV.glb",
+   "id": "car_SUV",
+   "category": "vehicles",
+   "yaw": 90
+  },
+  {
+   "file": "car_Taxi.glb",
+   "id": "car_Taxi",
+   "category": "vehicles",
+   "yaw": 90
+  },
+  {
+   "file": "dt_Building_Large_2.glb",
+   "id": "dt_Building_Large_2",
+   "category": "buildings"
+  },
+  {
+   "file": "dt_Building_Medium_2_001.glb",
+   "id": "dt_Building_Medium_2_001",
+   "category": "buildings"
+  },
+  {
+   "file": "dt_Building_Small_1.glb",
+   "id": "dt_Building_Small_1",
+   "category": "buildings"
+  },
+  {
+   "file": "dt_Prop_Bollard.glb",
+   "id": "dt_Prop_Bollard",
+   "category": "props"
+  },
+  {
+   "file": "dt_Sidewalk_Straight_3m.glb",
+   "id": "dt_Sidewalk_Straight_3m",
+   "category": "roads"
+  },
+  {
+   "file": "dt_Street_4Lane.glb",
+   "id": "dt_Street_4Lane",
+   "category": "roads"
+  },
+  {
+   "file": "dt_Street_4WayIntersection.glb",
+   "id": "dt_Street_4WayIntersection",
+   "category": "roads"
+  },
+  {
+   "file": "fu_Bookcase_Books.glb",
+   "id": "fu_Bookcase_Books",
+   "category": "furniture",
+   "scale": 0.8
+  },
+  {
+   "file": "fu_Desk.glb",
+   "id": "fu_Desk",
+   "category": "furniture",
+   "scale": 0.8
+  },
+  {
+   "file": "fu_OfficeChair.glb",
+   "id": "fu_OfficeChair",
+   "category": "furniture",
+   "scale": 0.8
+  },
+  {
+   "file": "hi_Bed_King.glb",
+   "id": "hi_Bed_King",
+   "category": "furniture",
+   "scale": 0.55
+  },
+  {
+   "file": "hi_Chair_1.glb",
+   "id": "hi_Chair_1",
+   "category": "furniture",
+   "scale": 0.55
+  },
+  {
+   "file": "hi_Couch_Medium1.glb",
+   "id": "hi_Couch_Medium1",
+   "category": "furniture",
+   "scale": 0.55
+  },
+  {
+   "file": "hi_Houseplant_1.glb",
+   "id": "hi_Houseplant_1",
+   "category": "furniture",
+   "scale": 0.55
+  },
+  {
+   "file": "hi_Kitchen_Fridge.glb",
+   "id": "hi_Kitchen_Fridge",
+   "category": "furniture",
+   "scale": 0.55
+  },
+  {
+   "file": "hi_Table_RoundLarge.glb",
+   "id": "hi_Table_RoundLarge",
+   "category": "furniture",
+   "scale": 0.55
+  },
+  {
+   "file": "men_Casual_Hoodie.glb",
+   "id": "men_Casual_Hoodie",
+   "category": "characters"
+  },
+  {
+   "file": "men_Suit.glb",
+   "id": "men_Suit",
+   "category": "characters"
+  },
+  {
+   "file": "men_Worker.glb",
+   "id": "men_Worker",
+   "category": "characters"
+  },
+  {
+   "file": "ual_Standard.glb",
+   "id": "ual_Standard",
+   "category": "characters"
+  },
+  {
+   "file": "women_Casual.glb",
+   "id": "women_Casual",
+   "category": "characters"
+  },
+  {
+   "file": "women_Formal.glb",
+   "id": "women_Formal",
+   "category": "characters"
+  },
+  {
+   "file": "women_Worker.glb",
+   "id": "women_Worker",
+   "category": "characters"
+  }
+ ]
+}

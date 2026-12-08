@@ -1,0 +1,9 @@
+{
+ "id": "kn_light_square",
+ "category": "props",
+ "source": "kenney-city-kit-roads",
+ "sourceFile": "light-square.glb",
+ "scale": 10,
+ "license": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)"
+}

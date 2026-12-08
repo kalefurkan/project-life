@@ -1,0 +1,9 @@
+{
+ "id": "kn_road_sign_stop",
+ "category": "props",
+ "source": "kenney-city-kit-roads",
+ "sourceFile": "road-sign-stop.glb",
+ "scale": 10,
+ "license": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)"
+}

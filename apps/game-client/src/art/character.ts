@@ -100,7 +100,9 @@ function gear(b:Body,look:Record<string,string>,{role,top}:Outfit,bust:number) {
 }
 /** Eye height of a look before height scaling, for cameras that frame the face. */
 export const eyeHeight=(look:Record<string,string>)=>sexInfo(sexOf(look)).eyes[0][1];
-export {humanReady} from './human-body';
+import {humanReady as baseReady} from './human-body';
+import {newChars,qtPerson,qtReady} from './character-q';
+export const humanReady=()=>newChars?Promise.all([baseReady(),qtReady()]).then(()=>{}):baseReady();
 export type Outfit={top:number;bottom?:number;shoes?:number;role?:UniformRole};
 const wearsHat=(look:Record<string,string>,role?:UniformRole)=>!!role&&['pilot','captain','soldier','guard','cap','farmer','chef','fire','worker','police'].includes(role)||(!role||role==='nurse')&&!!look.hat&&look.hat!=='Yok';
 function build(look:Record<string,string>,outfit:Outfit,age=16) {
@@ -193,6 +195,10 @@ export type Pose='none'|ActivityKind|Gesture|'work'|'talk'|'wave';
 export type Motion={speed?:number;riding?:boolean;carrying?:boolean;pose?:Pose;prop?:Prop;blink?:boolean};
 
 export function person(top:number,npc=false,look:Record<string,string>={},extra:Omit<Outfit,'top'>&{age?:number}={}) {
+  if(newChars) return qtPerson(top,look,extra) as unknown as ReturnType<typeof oldPerson>;
+  return oldPerson(top,npc,look,extra);
+}
+function oldPerson(top:number,npc=false,look:Record<string,string>={},extra:Omit<Outfit,'top'>&{age?:number}={}) {
   const {age,...clothes}=extra, outfit={top,...clothes};
   const key=JSON.stringify([look.hat,look.bag,look.accessory,look.faceModel,look.appearance,look.skin,look.hair,look.hairColor,look.face,look.eyes,look.beard,look.glasses,look.earring,outfit,(age??0)>=60]);
   let shared=cache.get(key);

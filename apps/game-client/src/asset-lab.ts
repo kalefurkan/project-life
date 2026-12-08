@@ -9,9 +9,9 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
  * triangles, size and errors. ?profile=web|mobile|low, ?clip=walk|run|sit.
  * Assets load lazily (import.meta.glob without eager), the pattern the game should use for optional assets.
  */
-const q=new URLSearchParams(location.search), profile=q.get('profile')??'web', clipName=q.get('clip')??'walk';
+const q=new URLSearchParams(location.search), profile=q.get('profile')??'web', clipName=q.get('clip')??'walk', only=q.get('only');
 const all=import.meta.glob('../../../assets/optimized/**/*.glb',{query:'?url',import:'default'}) as Record<string,()=>Promise<string>>;
-const files=Object.entries(all).filter(([k])=>k.includes(`/optimized/${profile}/`));
+const files=Object.entries(all).filter(([k])=>k.includes(`/optimized/${profile}/`)&&(!only||only.split(',').some(o=>k.split('/').pop()!.startsWith(o))));
 
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);
 r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;document.body.append(r.domElement);
@@ -48,6 +48,13 @@ await Promise.all(files.map(async([path,url])=>{
   } catch(e) {rows.push({name,ms:Math.round(performance.now()-t0),tris:0,kb:0,clips:'',error:String(e)});}
   show();
 }));
-(window as any).labReport=rows;(window as any).labReady=true;
+{ // ızgarayı kadraja al
+  const rowsN=Math.ceil(files.length/5), cx=Math.min(files.length,5)*15/2-7.5, cz=rowsN*15/2-7.5, d=Math.max(30,Math.max(5,rowsN)*15*.95);
+  controls.target.set(cx,1,cz);cam.position.set(cx+d*.55,d*.75,cz+d*.85);
+  const c=q.get('cam')?.split(',').map(Number); // ?cam=x,y,z,hedefX,hedefY,hedefZ
+  if(c?.length===6&&c.every(Number.isFinite)) {cam.position.set(c[0],c[1],c[2]);controls.target.set(c[3],c[4],c[5]);}
+  controls.update();
+}
+Object.assign(window as any,{labCam:cam,labControls:controls,labScene:scene});(window as any).labReport=rows;(window as any).labReady=true;
 const clock=new T.Clock();
 r.setAnimationLoop(()=>{const dt=clock.getDelta();for(const m of mixers) m.update(dt);r.render(scene,cam);});

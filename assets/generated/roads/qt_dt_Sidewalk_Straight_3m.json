@@ -1,0 +1,9 @@
+{
+ "id": "qt_dt_Sidewalk_Straight_3m",
+ "category": "roads",
+ "source": "quaternius-phase1-sample",
+ "sourceFile": "dt_Sidewalk_Straight_3m.glb",
+ "scale": 1,
+ "license": "CC0-1.0",
+ "author": "Quaternius (quaternius.com)"
+}

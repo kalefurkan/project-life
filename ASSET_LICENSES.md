@@ -19,3 +19,13 @@ Poly Haven yüzeyleri `.local/polyhaven/build-env.mjs` ile 512 piksellik ayrınt
 MakeHuman varlıkları `.local/makehuman/build-game.mjs` ile oyun iskeletine ağırlıklandırıldı, iki dokuya (`apps/game-client/src/art/textures/human-atlas-a.webp`, `human-atlas-b.webp`) toplandı ve `apps/game-client/src/art/human-body-data.ts` içine paketlendi. Kadın gündelik tişörtündeki MakeHuman logosu dokudan silindi; saç ve kıyafet dokuları renklendirme için griye çevrildi. Ham indirmeler (`system.zip`, `hair01.zip`, `base/`) depoya girmez, `.local/makehuman/` altında durur.
 
 Varlık seçimi aşamasında Kenney, Quaternius, Poly Haven, OpenGameArt ve ambientCG kaynakları değerlendirilecek. Her varlık eklenirken ilgili dosyanın lisansı ve varsa atıf koşulu kaydedilecek.
+
+## Değerlendirmede (asset-lab'da; oyun koduna henüz alınmadı)
+| Varlık | Kaynak | Lisans |
+|---|---|---|
+| City Kit Roads 2.2 — `road-straight`, `road-crossroad`, `road-intersection`, `road-bend-sidewalk`, `tile-high`, `light-square`, `road-sign-stop`, `construction-cone`, `dumpster` | Kenney (kenney.nl), zip içi `License.txt` | CC0 1.0 |
+| Car Kit 3.1 — `sedan`, `suv`, `taxi`, `police`, `ambulance`, `van`, `truck`, `hatchback-sports`, `garbage-truck` | Kenney, zip içi `License.txt` | CC0 1.0 |
+| Nature Kit 2.1 — `tree_default`, `tree_oak`, `tree_pineRoundA`, `tree_palm`, `tree_fat`, `plant_bush`, `rock_largeA`, `grass`, `flower_redA` | Kenney, zip içi `License.txt` | CC0 1.0 |
+| Quaternius paketleri (yalnız indirildi, model seçilmedi): Universal Animation Library [Standard], Downtown City MegaKit [Standard], Ultimate Modular Men, Ultimate Modular Women, Ultimate House Interior, Ultimate Furniture, Cars | Quaternius (quaternius.com, itch.io), zip içi `License.txt` | CC0 1.0 |
+| City Kit Commercial 2.1 — `building-a/e/j/l/n`, `building-skyscraper-b/d`, `low-detail-building-a` | Kenney, zip içi `License.txt` | CC0 1.0 |
+| City Kit Suburban — `building-type-a/b/f/n/t`, `fence-2x3`, `planter` | Kenney, zip içi `License.txt` | CC0 1.0 |

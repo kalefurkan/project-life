@@ -1,0 +1,20 @@
+{
+ "pack": "kenney-city-kit-commercial",
+ "id": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)",
+ "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "evidence": "License.txt in zip",
+ "commercialUse": true,
+ "attributionRequired": false,
+ "checked": "2026-12-07",
+ "items": [
+  "building-a.glb",
+  "building-e.glb",
+  "building-j.glb",
+  "building-l.glb",
+  "building-n.glb",
+  "building-skyscraper-b.glb",
+  "building-skyscraper-d.glb",
+  "low-detail-building-a.glb"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "id": "qt_dt_Street_4WayIntersection",
+ "category": "roads",
+ "source": "quaternius-phase1-sample",
+ "sourceFile": "dt_Street_4WayIntersection.glb",
+ "scale": 1,
+ "license": "CC0-1.0",
+ "author": "Quaternius (quaternius.com)"
+}

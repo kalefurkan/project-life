@@ -1,0 +1,9 @@
+{
+ "id": "qt_dt_Street_4Lane",
+ "category": "roads",
+ "source": "quaternius-phase1-sample",
+ "sourceFile": "dt_Street_4Lane.glb",
+ "scale": 1,
+ "license": "CC0-1.0",
+ "author": "Quaternius (quaternius.com)"
+}

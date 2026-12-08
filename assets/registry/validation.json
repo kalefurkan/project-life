@@ -33,6 +33,195 @@
     "issues": []
   },
   {
+    "file": "low/buildings/kn_building_a.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1086,
+    "kb": 21,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_e.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1436,
+    "kb": 26,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_j.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 4382,
+    "kb": 71,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 4382 > 3000"
+    ]
+  },
+  {
+    "file": "low/buildings/kn_building_l.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 2949,
+    "kb": 47,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_n.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 3633,
+    "kb": 53,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3633 > 3000"
+    ]
+  },
+  {
+    "file": "low/buildings/kn_building_skyscraper_b.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1099,
+    "kb": 21,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_skyscraper_d.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1366,
+    "kb": 26,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_type_a.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1026,
+    "kb": 21,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_type_b.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1400,
+    "kb": 27,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_type_f.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1411,
+    "kb": 28,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_type_n.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1326,
+    "kb": 26,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_building_type_t.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 1648,
+    "kb": 31,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/kn_low_detail_building_a.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 144,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/buildings/qt_dt_Building_Large_2.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 23764,
+    "kb": 579,
+    "errors": 0,
+    "warnings": 7,
+    "ok": false,
+    "issues": [
+      "triangles 23764 > 3000",
+      "size 579 KB > 150 KB"
+    ]
+  },
+  {
+    "file": "low/buildings/qt_dt_Building_Medium_2_001.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 18276,
+    "kb": 498,
+    "errors": 0,
+    "warnings": 7,
+    "ok": false,
+    "issues": [
+      "triangles 18276 > 3000",
+      "size 498 KB > 150 KB"
+    ]
+  },
+  {
+    "file": "low/buildings/qt_dt_Building_Small_1.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 11476,
+    "kb": 349,
+    "errors": 0,
+    "warnings": 8,
+    "ok": false,
+    "issues": [
+      "triangles 11476 > 3000",
+      "size 349 KB > 150 KB"
+    ]
+  },
+  {
     "file": "low/characters/humanoid_casual.glb",
     "profile": "low",
     "category": "characters",
@@ -55,6 +244,98 @@
     "issues": []
   },
   {
+    "file": "low/characters/qt_men_Casual_Hoodie.glb",
+    "profile": "low",
+    "category": "characters",
+    "triangles": 6206,
+    "kb": 1155,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1155 KB > 150 KB"
+    ]
+  },
+  {
+    "file": "low/characters/qt_men_Suit.glb",
+    "profile": "low",
+    "category": "characters",
+    "triangles": 7674,
+    "kb": 1190,
+    "errors": 0,
+    "warnings": 5,
+    "ok": false,
+    "issues": [
+      "size 1190 KB > 150 KB"
+    ]
+  },
+  {
+    "file": "low/characters/qt_men_Worker.glb",
+    "profile": "low",
+    "category": "characters",
+    "triangles": 5240,
+    "kb": 1139,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1139 KB > 150 KB"
+    ]
+  },
+  {
+    "file": "low/characters/qt_ual_Standard.glb",
+    "profile": "low",
+    "category": "characters",
+    "triangles": 13744,
+    "kb": 2248,
+    "errors": 0,
+    "warnings": 1,
+    "ok": false,
+    "issues": [
+      "triangles 13744 > 8000",
+      "size 2248 KB > 150 KB"
+    ]
+  },
+  {
+    "file": "low/characters/qt_women_Casual.glb",
+    "profile": "low",
+    "category": "characters",
+    "triangles": 6424,
+    "kb": 1090,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1090 KB > 150 KB"
+    ]
+  },
+  {
+    "file": "low/characters/qt_women_Formal.glb",
+    "profile": "low",
+    "category": "characters",
+    "triangles": 6108,
+    "kb": 1084,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1084 KB > 150 KB"
+    ]
+  },
+  {
+    "file": "low/characters/qt_women_Worker.glb",
+    "profile": "low",
+    "category": "characters",
+    "triangles": 6112,
+    "kb": 1089,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1089 KB > 150 KB"
+    ]
+  },
+  {
     "file": "low/electronics/computer_desktop.glb",
     "profile": "low",
     "category": "electronics",
@@ -70,6 +351,111 @@
     "profile": "low",
     "category": "furniture",
     "triangles": 160,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/furniture/qt_fu_Bookcase_Books.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 9508,
+    "kb": 122,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 9508 > 1200"
+    ]
+  },
+  {
+    "file": "low/furniture/qt_fu_Desk.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 1854,
+    "kb": 31,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 1854 > 1200"
+    ]
+  },
+  {
+    "file": "low/furniture/qt_fu_OfficeChair.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 1796,
+    "kb": 31,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 1796 > 1200"
+    ]
+  },
+  {
+    "file": "low/furniture/qt_hi_Bed_King.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 336,
+    "kb": 10,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/furniture/qt_hi_Chair_1.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 200,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/furniture/qt_hi_Couch_Medium1.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 506,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/furniture/qt_hi_Houseplant_1.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 211,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/furniture/qt_hi_Kitchen_Fridge.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 218,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/furniture/qt_hi_Table_RoundLarge.glb",
+    "profile": "low",
+    "category": "furniture",
+    "triangles": 418,
     "kb": 7,
     "errors": 0,
     "warnings": 0,
@@ -99,6 +485,105 @@
     "issues": []
   },
   {
+    "file": "low/nature/kn_flower_redA.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 72,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/nature/kn_grass.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 132,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/nature/kn_plant_bush.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 32,
+    "kb": 3,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/nature/kn_rock_largeA.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 80,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/nature/kn_tree_default.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 114,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/nature/kn_tree_fat.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 50,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/nature/kn_tree_oak.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 196,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/nature/kn_tree_palm.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 176,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/nature/kn_tree_pineRoundA.glb",
+    "profile": "low",
+    "category": "nature",
+    "triangles": 204,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "low/nature/tree_broadleaf_a.glb",
     "profile": "low",
     "category": "nature",
@@ -106,6 +591,171 @@
     "kb": 7,
     "errors": 0,
     "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/props/kn_construction_cone.glb",
+    "profile": "low",
+    "category": "props",
+    "triangles": 66,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/props/kn_dumpster.glb",
+    "profile": "low",
+    "category": "props",
+    "triangles": 234,
+    "kb": 11,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/props/kn_fence_2x3.glb",
+    "profile": "low",
+    "category": "props",
+    "triangles": 284,
+    "kb": 9,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/props/kn_light_square.glb",
+    "profile": "low",
+    "category": "props",
+    "triangles": 56,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/props/kn_planter.glb",
+    "profile": "low",
+    "category": "props",
+    "triangles": 204,
+    "kb": 8,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/props/kn_road_sign_stop.glb",
+    "profile": "low",
+    "category": "props",
+    "triangles": 104,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/props/qt_dt_Prop_Bollard.glb",
+    "profile": "low",
+    "category": "props",
+    "triangles": 164,
+    "kb": 16,
+    "errors": 0,
+    "warnings": 1,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/roads/kn_road_bend_sidewalk.glb",
+    "profile": "low",
+    "category": "roads",
+    "triangles": 149,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/roads/kn_road_crossroad.glb",
+    "profile": "low",
+    "category": "roads",
+    "triangles": 112,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/roads/kn_road_intersection.glb",
+    "profile": "low",
+    "category": "roads",
+    "triangles": 72,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/roads/kn_road_straight.glb",
+    "profile": "low",
+    "category": "roads",
+    "triangles": 44,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/roads/kn_tile_high.glb",
+    "profile": "low",
+    "category": "roads",
+    "triangles": 12,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/roads/qt_dt_Sidewalk_Straight_3m.glb",
+    "profile": "low",
+    "category": "roads",
+    "triangles": 34,
+    "kb": 15,
+    "errors": 0,
+    "warnings": 1,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/roads/qt_dt_Street_4Lane.glb",
+    "profile": "low",
+    "category": "roads",
+    "triangles": 132,
+    "kb": 75,
+    "errors": 0,
+    "warnings": 2,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/roads/qt_dt_Street_4WayIntersection.glb",
+    "profile": "low",
+    "category": "roads",
+    "triangles": 445,
+    "kb": 79,
+    "errors": 0,
+    "warnings": 2,
     "ok": true,
     "issues": []
   },
@@ -154,6 +804,175 @@
     "issues": []
   },
   {
+    "file": "low/vehicles/kn_ambulance.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 2472,
+    "kb": 33,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 2472 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/kn_garbage_truck.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 2614,
+    "kb": 38,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 2614 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/kn_hatchback_sports.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 1753,
+    "kb": 25,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 1753 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/kn_police.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 1930,
+    "kb": 29,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 1930 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/kn_sedan.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 1710,
+    "kb": 25,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 1710 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/kn_suv.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 2081,
+    "kb": 31,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 2081 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/kn_taxi.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 1730,
+    "kb": 24,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 1730 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/kn_truck.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 1740,
+    "kb": 25,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 1740 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/kn_van.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 1750,
+    "kb": 25,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 1750 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/qt_car_Cop.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 3073,
+    "kb": 67,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3073 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/qt_car_NormalCar1.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 2793,
+    "kb": 57,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 2793 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/qt_car_SUV.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 3136,
+    "kb": 65,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3136 > 1500"
+    ]
+  },
+  {
+    "file": "low/vehicles/qt_car_Taxi.glb",
+    "profile": "low",
+    "category": "vehicles",
+    "triangles": 3105,
+    "kb": 61,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3105 > 1500"
+    ]
+  },
+  {
     "file": "mobile/buildings/bld_com_lux_c.glb",
     "profile": "mobile",
     "category": "buildings",
@@ -187,6 +1006,191 @@
     "issues": []
   },
   {
+    "file": "mobile/buildings/kn_building_a.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 1252,
+    "kb": 23,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_e.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 1509,
+    "kb": 28,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_j.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 5246,
+    "kb": 80,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_l.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 3512,
+    "kb": 53,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_n.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 4350,
+    "kb": 61,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_skyscraper_b.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 1592,
+    "kb": 27,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_skyscraper_d.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 1892,
+    "kb": 33,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_type_a.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 1174,
+    "kb": 23,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_type_b.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 1748,
+    "kb": 32,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_type_f.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 1616,
+    "kb": 31,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_type_n.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 1612,
+    "kb": 30,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_building_type_t.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 2062,
+    "kb": 35,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/kn_low_detail_building_a.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 188,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/buildings/qt_dt_Building_Large_2.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 45122,
+    "kb": 971,
+    "errors": 0,
+    "warnings": 7,
+    "ok": false,
+    "issues": [
+      "triangles 45122 > 6000",
+      "size 971 KB > 250 KB"
+    ]
+  },
+  {
+    "file": "mobile/buildings/qt_dt_Building_Medium_2_001.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 25612,
+    "kb": 714,
+    "errors": 0,
+    "warnings": 7,
+    "ok": false,
+    "issues": [
+      "triangles 25612 > 6000",
+      "size 714 KB > 250 KB"
+    ]
+  },
+  {
+    "file": "mobile/buildings/qt_dt_Building_Small_1.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 18344,
+    "kb": 586,
+    "errors": 0,
+    "warnings": 8,
+    "ok": false,
+    "issues": [
+      "triangles 18344 > 6000",
+      "size 586 KB > 250 KB"
+    ]
+  },
+  {
     "file": "mobile/characters/humanoid_casual.glb",
     "profile": "mobile",
     "category": "characters",
@@ -209,6 +1213,98 @@
     "issues": []
   },
   {
+    "file": "mobile/characters/qt_men_Casual_Hoodie.glb",
+    "profile": "mobile",
+    "category": "characters",
+    "triangles": 6206,
+    "kb": 1155,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1155 KB > 250 KB"
+    ]
+  },
+  {
+    "file": "mobile/characters/qt_men_Suit.glb",
+    "profile": "mobile",
+    "category": "characters",
+    "triangles": 7674,
+    "kb": 1190,
+    "errors": 0,
+    "warnings": 5,
+    "ok": false,
+    "issues": [
+      "size 1190 KB > 250 KB"
+    ]
+  },
+  {
+    "file": "mobile/characters/qt_men_Worker.glb",
+    "profile": "mobile",
+    "category": "characters",
+    "triangles": 5240,
+    "kb": 1139,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1139 KB > 250 KB"
+    ]
+  },
+  {
+    "file": "mobile/characters/qt_ual_Standard.glb",
+    "profile": "mobile",
+    "category": "characters",
+    "triangles": 13744,
+    "kb": 2248,
+    "errors": 0,
+    "warnings": 1,
+    "ok": false,
+    "issues": [
+      "triangles 13744 > 8000",
+      "size 2248 KB > 250 KB"
+    ]
+  },
+  {
+    "file": "mobile/characters/qt_women_Casual.glb",
+    "profile": "mobile",
+    "category": "characters",
+    "triangles": 6424,
+    "kb": 1090,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1090 KB > 250 KB"
+    ]
+  },
+  {
+    "file": "mobile/characters/qt_women_Formal.glb",
+    "profile": "mobile",
+    "category": "characters",
+    "triangles": 6108,
+    "kb": 1084,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1084 KB > 250 KB"
+    ]
+  },
+  {
+    "file": "mobile/characters/qt_women_Worker.glb",
+    "profile": "mobile",
+    "category": "characters",
+    "triangles": 6112,
+    "kb": 1089,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1089 KB > 250 KB"
+    ]
+  },
+  {
     "file": "mobile/electronics/computer_desktop.glb",
     "profile": "mobile",
     "category": "electronics",
@@ -225,6 +1321,109 @@
     "category": "furniture",
     "triangles": 160,
     "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/furniture/qt_fu_Bookcase_Books.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 10948,
+    "kb": 133,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 10948 > 2500"
+    ]
+  },
+  {
+    "file": "mobile/furniture/qt_fu_Desk.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 2640,
+    "kb": 35,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 2640 > 2500"
+    ]
+  },
+  {
+    "file": "mobile/furniture/qt_fu_OfficeChair.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 2116,
+    "kb": 34,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/furniture/qt_hi_Bed_King.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 676,
+    "kb": 12,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/furniture/qt_hi_Chair_1.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 216,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/furniture/qt_hi_Couch_Medium1.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 1012,
+    "kb": 11,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/furniture/qt_hi_Houseplant_1.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 245,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/furniture/qt_hi_Kitchen_Fridge.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 404,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/furniture/qt_hi_Table_RoundLarge.glb",
+    "profile": "mobile",
+    "category": "furniture",
+    "triangles": 592,
+    "kb": 8,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -253,6 +1452,105 @@
     "issues": []
   },
   {
+    "file": "mobile/nature/kn_flower_redA.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 76,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/nature/kn_grass.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 132,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/nature/kn_plant_bush.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 32,
+    "kb": 3,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/nature/kn_rock_largeA.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 80,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/nature/kn_tree_default.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 114,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/nature/kn_tree_fat.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 50,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/nature/kn_tree_oak.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 196,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/nature/kn_tree_palm.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 186,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/nature/kn_tree_pineRoundA.glb",
+    "profile": "mobile",
+    "category": "nature",
+    "triangles": 204,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "mobile/nature/tree_broadleaf_a.glb",
     "profile": "mobile",
     "category": "nature",
@@ -260,6 +1558,171 @@
     "kb": 7,
     "errors": 0,
     "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/props/kn_construction_cone.glb",
+    "profile": "mobile",
+    "category": "props",
+    "triangles": 66,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/props/kn_dumpster.glb",
+    "profile": "mobile",
+    "category": "props",
+    "triangles": 234,
+    "kb": 12,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/props/kn_fence_2x3.glb",
+    "profile": "mobile",
+    "category": "props",
+    "triangles": 284,
+    "kb": 10,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/props/kn_light_square.glb",
+    "profile": "mobile",
+    "category": "props",
+    "triangles": 60,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/props/kn_planter.glb",
+    "profile": "mobile",
+    "category": "props",
+    "triangles": 204,
+    "kb": 9,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/props/kn_road_sign_stop.glb",
+    "profile": "mobile",
+    "category": "props",
+    "triangles": 104,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/props/qt_dt_Prop_Bollard.glb",
+    "profile": "mobile",
+    "category": "props",
+    "triangles": 190,
+    "kb": 42,
+    "errors": 0,
+    "warnings": 1,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/roads/kn_road_bend_sidewalk.glb",
+    "profile": "mobile",
+    "category": "roads",
+    "triangles": 220,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/roads/kn_road_crossroad.glb",
+    "profile": "mobile",
+    "category": "roads",
+    "triangles": 116,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/roads/kn_road_intersection.glb",
+    "profile": "mobile",
+    "category": "roads",
+    "triangles": 84,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/roads/kn_road_straight.glb",
+    "profile": "mobile",
+    "category": "roads",
+    "triangles": 44,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/roads/kn_tile_high.glb",
+    "profile": "mobile",
+    "category": "roads",
+    "triangles": 12,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/roads/qt_dt_Sidewalk_Straight_3m.glb",
+    "profile": "mobile",
+    "category": "roads",
+    "triangles": 60,
+    "kb": 41,
+    "errors": 0,
+    "warnings": 1,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/roads/qt_dt_Street_4Lane.glb",
+    "profile": "mobile",
+    "category": "roads",
+    "triangles": 252,
+    "kb": 226,
+    "errors": 0,
+    "warnings": 2,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/roads/qt_dt_Street_4WayIntersection.glb",
+    "profile": "mobile",
+    "category": "roads",
+    "triangles": 892,
+    "kb": 234,
+    "errors": 0,
+    "warnings": 2,
     "ok": true,
     "issues": []
   },
@@ -308,6 +1771,157 @@
     "issues": []
   },
   {
+    "file": "mobile/vehicles/kn_ambulance.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2804,
+    "kb": 35,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/kn_garbage_truck.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 3124,
+    "kb": 42,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3124 > 3000"
+    ]
+  },
+  {
+    "file": "mobile/vehicles/kn_hatchback_sports.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2088,
+    "kb": 29,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/kn_police.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2304,
+    "kb": 32,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/kn_sedan.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2032,
+    "kb": 28,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/kn_suv.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2474,
+    "kb": 35,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/kn_taxi.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2072,
+    "kb": 28,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/kn_truck.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2082,
+    "kb": 29,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/kn_van.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2082,
+    "kb": 29,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/qt_car_Cop.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 3232,
+    "kb": 68,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3232 > 3000"
+    ]
+  },
+  {
+    "file": "mobile/vehicles/qt_car_NormalCar1.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 2954,
+    "kb": 58,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/vehicles/qt_car_SUV.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 3294,
+    "kb": 66,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3294 > 3000"
+    ]
+  },
+  {
+    "file": "mobile/vehicles/qt_car_Taxi.glb",
+    "profile": "mobile",
+    "category": "vehicles",
+    "triangles": 3278,
+    "kb": 62,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3278 > 3000"
+    ]
+  },
+  {
     "file": "web/buildings/bld_com_lux_c.glb",
     "profile": "web",
     "category": "buildings",
@@ -341,6 +1955,191 @@
     "issues": []
   },
   {
+    "file": "web/buildings/kn_building_a.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 1252,
+    "kb": 70,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_e.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 1509,
+    "kb": 86,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_j.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 5246,
+    "kb": 282,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_l.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 3512,
+    "kb": 186,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_n.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 4350,
+    "kb": 219,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_skyscraper_b.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 1592,
+    "kb": 92,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_skyscraper_d.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 1892,
+    "kb": 108,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_type_a.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 1174,
+    "kb": 65,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_type_b.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 1748,
+    "kb": 95,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_type_f.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 1616,
+    "kb": 91,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_type_n.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 1612,
+    "kb": 90,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_building_type_t.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 2062,
+    "kb": 108,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/kn_low_detail_building_a.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 188,
+    "kb": 13,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/qt_dt_Building_Large_2.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 45122,
+    "kb": 3579,
+    "errors": 0,
+    "warnings": 7,
+    "ok": false,
+    "issues": [
+      "triangles 45122 > 6000",
+      "size 3579 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/buildings/qt_dt_Building_Medium_2_001.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 25612,
+    "kb": 2482,
+    "errors": 0,
+    "warnings": 7,
+    "ok": false,
+    "issues": [
+      "triangles 25612 > 6000",
+      "size 2482 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/buildings/qt_dt_Building_Small_1.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 18344,
+    "kb": 1994,
+    "errors": 0,
+    "warnings": 8,
+    "ok": false,
+    "issues": [
+      "triangles 18344 > 6000",
+      "size 1994 KB > 400 KB"
+    ]
+  },
+  {
     "file": "web/characters/humanoid_casual.glb",
     "profile": "web",
     "category": "characters",
@@ -363,6 +2162,98 @@
     "issues": []
   },
   {
+    "file": "web/characters/qt_men_Casual_Hoodie.glb",
+    "profile": "web",
+    "category": "characters",
+    "triangles": 6206,
+    "kb": 1559,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1559 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/characters/qt_men_Suit.glb",
+    "profile": "web",
+    "category": "characters",
+    "triangles": 7674,
+    "kb": 1718,
+    "errors": 0,
+    "warnings": 5,
+    "ok": false,
+    "issues": [
+      "size 1718 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/characters/qt_men_Worker.glb",
+    "profile": "web",
+    "category": "characters",
+    "triangles": 5240,
+    "kb": 1468,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1468 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/characters/qt_ual_Standard.glb",
+    "profile": "web",
+    "category": "characters",
+    "triangles": 13744,
+    "kb": 2651,
+    "errors": 0,
+    "warnings": 1,
+    "ok": false,
+    "issues": [
+      "triangles 13744 > 8000",
+      "size 2651 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/characters/qt_women_Casual.glb",
+    "profile": "web",
+    "category": "characters",
+    "triangles": 6424,
+    "kb": 1531,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1531 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/characters/qt_women_Formal.glb",
+    "profile": "web",
+    "category": "characters",
+    "triangles": 6108,
+    "kb": 1502,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1502 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/characters/qt_women_Worker.glb",
+    "profile": "web",
+    "category": "characters",
+    "triangles": 6112,
+    "kb": 1504,
+    "errors": 0,
+    "warnings": 4,
+    "ok": false,
+    "issues": [
+      "size 1504 KB > 400 KB"
+    ]
+  },
+  {
     "file": "web/electronics/computer_desktop.glb",
     "profile": "web",
     "category": "electronics",
@@ -379,6 +2270,110 @@
     "category": "furniture",
     "triangles": 160,
     "kb": 15,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/furniture/qt_fu_Bookcase_Books.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 10948,
+    "kb": 521,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 10948 > 2500",
+      "size 521 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/furniture/qt_fu_Desk.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 2640,
+    "kb": 111,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 2640 > 2500"
+    ]
+  },
+  {
+    "file": "web/furniture/qt_fu_OfficeChair.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 2116,
+    "kb": 101,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/furniture/qt_hi_Bed_King.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 676,
+    "kb": 23,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/furniture/qt_hi_Chair_1.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 216,
+    "kb": 12,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/furniture/qt_hi_Couch_Medium1.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 1012,
+    "kb": 22,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/furniture/qt_hi_Houseplant_1.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 245,
+    "kb": 9,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/furniture/qt_hi_Kitchen_Fridge.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 404,
+    "kb": 16,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/furniture/qt_hi_Table_RoundLarge.glb",
+    "profile": "web",
+    "category": "furniture",
+    "triangles": 592,
+    "kb": 22,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -407,6 +2402,105 @@
     "issues": []
   },
   {
+    "file": "web/nature/kn_flower_redA.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 76,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/nature/kn_grass.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 132,
+    "kb": 8,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/nature/kn_plant_bush.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 32,
+    "kb": 3,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/nature/kn_rock_largeA.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 80,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/nature/kn_tree_default.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 114,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/nature/kn_tree_fat.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 50,
+    "kb": 4,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/nature/kn_tree_oak.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 196,
+    "kb": 10,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/nature/kn_tree_palm.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 186,
+    "kb": 10,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/nature/kn_tree_pineRoundA.glb",
+    "profile": "web",
+    "category": "nature",
+    "triangles": 204,
+    "kb": 10,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "web/nature/tree_broadleaf_a.glb",
     "profile": "web",
     "category": "nature",
@@ -416,6 +2510,175 @@
     "warnings": 0,
     "ok": true,
     "issues": []
+  },
+  {
+    "file": "web/props/kn_construction_cone.glb",
+    "profile": "web",
+    "category": "props",
+    "triangles": 66,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/props/kn_dumpster.glb",
+    "profile": "web",
+    "category": "props",
+    "triangles": 234,
+    "kb": 18,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/props/kn_fence_2x3.glb",
+    "profile": "web",
+    "category": "props",
+    "triangles": 284,
+    "kb": 22,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/props/kn_light_square.glb",
+    "profile": "web",
+    "category": "props",
+    "triangles": 60,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/props/kn_planter.glb",
+    "profile": "web",
+    "category": "props",
+    "triangles": 204,
+    "kb": 15,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/props/kn_road_sign_stop.glb",
+    "profile": "web",
+    "category": "props",
+    "triangles": 104,
+    "kb": 9,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/props/qt_dt_Prop_Bollard.glb",
+    "profile": "web",
+    "category": "props",
+    "triangles": 190,
+    "kb": 140,
+    "errors": 0,
+    "warnings": 1,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/roads/kn_road_bend_sidewalk.glb",
+    "profile": "web",
+    "category": "roads",
+    "triangles": 220,
+    "kb": 14,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/roads/kn_road_crossroad.glb",
+    "profile": "web",
+    "category": "roads",
+    "triangles": 116,
+    "kb": 10,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/roads/kn_road_intersection.glb",
+    "profile": "web",
+    "category": "roads",
+    "triangles": 84,
+    "kb": 8,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/roads/kn_road_straight.glb",
+    "profile": "web",
+    "category": "roads",
+    "triangles": 44,
+    "kb": 6,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/roads/kn_tile_high.glb",
+    "profile": "web",
+    "category": "roads",
+    "triangles": 12,
+    "kb": 5,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/roads/qt_dt_Sidewalk_Straight_3m.glb",
+    "profile": "web",
+    "category": "roads",
+    "triangles": 60,
+    "kb": 135,
+    "errors": 0,
+    "warnings": 1,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/roads/qt_dt_Street_4Lane.glb",
+    "profile": "web",
+    "category": "roads",
+    "triangles": 252,
+    "kb": 748,
+    "errors": 0,
+    "warnings": 2,
+    "ok": false,
+    "issues": [
+      "size 748 KB > 400 KB"
+    ]
+  },
+  {
+    "file": "web/roads/qt_dt_Street_4WayIntersection.glb",
+    "profile": "web",
+    "category": "roads",
+    "triangles": 892,
+    "kb": 781,
+    "errors": 0,
+    "warnings": 2,
+    "ok": false,
+    "issues": [
+      "size 781 KB > 400 KB"
+    ]
   },
   {
     "file": "web/roads/road_2lane_10m.glb",
@@ -460,5 +2723,156 @@
     "warnings": 0,
     "ok": true,
     "issues": []
+  },
+  {
+    "file": "web/vehicles/kn_ambulance.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2804,
+    "kb": 102,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/kn_garbage_truck.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 3124,
+    "kb": 119,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3124 > 3000"
+    ]
+  },
+  {
+    "file": "web/vehicles/kn_hatchback_sports.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2088,
+    "kb": 75,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/kn_police.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2304,
+    "kb": 87,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/kn_sedan.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2032,
+    "kb": 71,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/kn_suv.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2474,
+    "kb": 94,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/kn_taxi.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2072,
+    "kb": 74,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/kn_truck.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2082,
+    "kb": 74,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/kn_van.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2082,
+    "kb": 74,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/qt_car_Cop.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 3232,
+    "kb": 182,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3232 > 3000"
+    ]
+  },
+  {
+    "file": "web/vehicles/qt_car_NormalCar1.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 2954,
+    "kb": 154,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/vehicles/qt_car_SUV.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 3294,
+    "kb": 184,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3294 > 3000"
+    ]
+  },
+  {
+    "file": "web/vehicles/qt_car_Taxi.glb",
+    "profile": "web",
+    "category": "vehicles",
+    "triangles": 3278,
+    "kb": 169,
+    "errors": 0,
+    "warnings": 0,
+    "ok": false,
+    "issues": [
+      "triangles 3278 > 3000"
+    ]
   }
 ]

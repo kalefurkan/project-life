@@ -1,0 +1,21 @@
+{
+ "pack": "kenney-city-kit-roads",
+ "id": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)",
+ "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "evidence": "License.txt in zip",
+ "commercialUse": true,
+ "attributionRequired": false,
+ "checked": "2026-12-07",
+ "items": [
+  "road-straight.glb",
+  "road-crossroad.glb",
+  "road-intersection.glb",
+  "road-bend-sidewalk.glb",
+  "tile-high.glb",
+  "light-square.glb",
+  "road-sign-stop.glb",
+  "construction-cone.glb",
+  "dumpster.glb"
+ ]
+}

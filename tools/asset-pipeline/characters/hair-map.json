@@ -1,0 +1,24 @@
+{
+  "_note": "Oluşturma ekranındaki 8 saç seçeneği → Quaternius paket kafası. hairMat: saç rengi uygulanacak malzeme(ler). shaved: saç malzemesi koyu ten rengine boyanır.",
+  "female": {
+    "Kısa":       {"head": "Adventurer_Head", "hairMat": ["Hair_Brown"]},
+    "Dalgalı":    {"head": "Formad_Head",     "hairMat": ["Red"]},
+    "Topuz":      {"head": "Soldier_Head",    "hairMat": ["Hair_Brown"]},
+    "Tıraşlı":    {"head": "Adventurer_Head", "hairMat": ["Hair_Brown"], "shaved": true},
+    "Uzun":       {"head": "Casual_Head",     "hairMat": ["Hair_Brown", "Hair_Blond"]},
+    "Kâkül":      {"head": "Suit_Head",       "hairMat": ["Hair_Brown", "Hair_Blond"]},
+    "Kıvırcık":   {"head": "Punk_Head",       "hairMat": ["Pink"]},
+    "At kuyruğu": {"head": "Soldier_Head",    "hairMat": ["Hair_Brown"]}
+  },
+  "male": {
+    "Kısa":       {"head": "Suit_Head",       "hairMat": ["Hair"]},
+    "Dalgalı":    {"head": "Casual2_Head",    "hairMat": ["Hair"]},
+    "Topuz":      {"head": "Casual2_Head",    "hairMat": ["Hair"]},
+    "Tıraşlı":    {"head": "Suit_Head",       "hairMat": ["Hair"], "shaved": true},
+    "Uzun":       {"head": "Adventurer_Head", "hairMat": ["Hair"]},
+    "Kâkül":      {"head": "Casual_Head",     "hairMat": ["Hair"]},
+    "Kıvırcık":   {"head": "Beach_Head",      "hairMat": ["Hair"]},
+    "At kuyruğu": {"head": "Casual2_Head",    "hairMat": ["Hair"]}
+  },
+  "excluded": ["Swat_Head", "SpaceSuit_Head", "King_Head", "Horse_Head", "Witch_Head", "Medieval_Head", "SciFi_Head", "Farmer_Head (şapka gömülü)", "Worker_Head (kask gömülü)"]
+}

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {person} from './art/character';
-import {humanReady} from './art/human-body';
+import {humanReady} from './art/character';
 
 /** Development page: the female and male model side by side from the front, three-quarter and side. */
 const q=new URLSearchParams(location.search);
