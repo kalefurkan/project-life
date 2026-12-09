@@ -245,40 +245,34 @@
     "file": "low/furniture/qt_fu_Bookcase_Books.glb",
     "profile": "low",
     "category": "furniture",
-    "triangles": 9508,
-    "kb": 122,
+    "triangles": 1108,
+    "kb": 28,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 9508 > 1200"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/furniture/qt_fu_Desk.glb",
     "profile": "low",
     "category": "furniture",
-    "triangles": 1854,
-    "kb": 31,
+    "triangles": 1094,
+    "kb": 26,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 1854 > 1200"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/furniture/qt_fu_OfficeChair.glb",
     "profile": "low",
     "category": "furniture",
-    "triangles": 1796,
-    "kb": 31,
+    "triangles": 1103,
+    "kb": 25,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 1796 > 1200"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/furniture/qt_hi_Bed_King.glb",

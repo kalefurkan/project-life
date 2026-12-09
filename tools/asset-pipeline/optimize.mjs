@@ -1,6 +1,7 @@
 // Optimises every GLB under assets/generated into assets/optimized/<profile>/ for the three quality profiles.
 // web: clean + WebP 1024 | mobile: + quantise + meshopt + WebP 512 | low: + simplify 50 % + WebP 256
 // KTX2/Basis needs the `toktx` binary (KTX-Software); used automatically when it is on PATH, else WebP.
+import {existsSync} from 'node:fs';
 import {NodeIO,Logger} from '@gltf-transform/core';
 import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
 import {dedup,weld,prune,resample,quantize,meshopt,simplify,textureCompress,instance} from '@gltf-transform/functions';
@@ -26,7 +27,8 @@ const files=walk(src).filter(f=>!relative(src,f).startsWith('characters/')); // 
 for(const file of files) {
   const rel=relative(src,file);
   for(const [name,p] of Object.entries(profiles)) {
-    const doc=await io.read(file);
+    const lowSrc=resolve(root,'assets/generated-low',rel); // hand-tuned low versions (low/build-low.sh)
+    const doc=await io.read(name==='low'&&existsSync(lowSrc)?lowSrc:file);
     const animated=doc.getRoot().listSkins().length>0;
     const steps=[dedup(),instance({min:3}),weld(),resample(),prune()];
     if(p.simplify&&!animated) steps.push(simplify({simplifier:MeshoptSimplifier,ratio:p.simplify,error:.01}));
