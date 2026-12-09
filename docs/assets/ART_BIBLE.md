@@ -1,78 +1,88 @@
 # Project Life — Art Bible
 
-Kaynak: oyundaki mevcut görünüm (`apps/game-client/src/art/*`, `CITY_DESIGN.md`). Yeni her asset bu kurallara uyar; ekonomik, orta ve lüks sınıf **aynı dilde** konuşur, fark malzeme ve detay yoğunluğundadır.
+Görsel yön **B: stilize low-poly** (karar 8 Ara 2026, `docs/assets/PIVOT_PHASE1.md`). Asset'ler hazır CC0 paketlerden gelir, kodla oyun ölçeğine ve bütçeye getirilir. Ekonomik, orta ve lüks sınıf **aynı dilde** konuşur; fark renk, malzeme ve detay yoğunluğundadır.
 
 ## 1. Genel dil
-- Gerçekçi oranlar, sade ve okunaklı formlar. Kenarlar hafif pahlı (bevel 2–4 cm), keskin CAD kenarı yok.
-- Yüzeyler: düz renk + gerçek fotoğraf doku katmanı (CC0) + hafif kirlenme. Logo, marka, gerçek yazı yok (tabelalar oyun içi adlarla).
+- Stilize low-poly: sade, tıknazca, okunaklı formlar; düz renkli yüzeyler, fotoğraf doku yok.
+- Gerçek marka, logo, plaka, gerçek yazı yok (tabelalar oyun içi adlarla).
 - Kamera izometriğe yakın üstten bakış: siluet ve çatı okunurluğu, ön cephe detayından önemlidir.
+- Paketler karıştırılırken tek kural: aynı sahnede aynı paket ailesinin renk doygunluğu. Kodla eklenen parçalar (saç, sakal, şapka, gözlük, eşya) aynı düz renk, faset görünümünde yapılır.
 
-## 2. Renk paleti (sRGB hex)
-| Grup | Tonlar |
-|---|---|
-| Sıva | `e8d7bd dcc3a1 efe3cf d9b49a c9b8a2 e6cfa8` |
-| Tuğla | `b0644a a45a44 c07a5a 9b5a46` |
-| Taş | `dcd2c0 cfc3ad e2d6bd` |
-| Kule kaplama | `52687a 3f5566 6d7f8b 2f4658 c9c4ba d8d2c4` |
-| Cam | `86aebf 6f9fc0 7cb8b4 9aa8c4 b7a98a a8c9a0` |
-| Çatı | kiremit `b5533c`, koyu kiremit `8a4a3a`, düz çatı `6f777c` |
-| Doğrama | `5a3a28 2f5a4a 3d5a6e 6b3a2a 2f3b44` |
-| Bitki | `5f8f4e 6f9a4b 4e7f45`, gövde `6b4a2f` |
-| Araç boyası | ekonomik: `d9c34a 3f7fb0 c94a3a e8e8e4`; lüks: `1d2530 e8e8e4 8f1f25` |
-| Marka/UI | `packages/game-config` içindeki `brand.palette` (tek kaynak) |
-Doygunluk orta; saf siyah ve saf beyaz yok (en koyu `161210`, en açık `fffaf0`).
+## 2. Kaynak paketler
+| Grup | Paket | Önek | İçe alma çarpanı | Seçim dosyası |
+|---|---|---|---|---|
+| Bina (ticari) | Kenney City Kit Commercial | `kn_` | ×10 | `tools/asset-pipeline/packs/kenney-city-kit-commercial.json` |
+| Bina (konut) | Kenney City Kit Suburban | `kn_` | ×10 | `…/kenney-city-kit-suburban.json` |
+| Yol, kaldırım | Kenney City Kit Roads | `kn_` | ×10 | `…/kenney-city-kit-roads.json` |
+| Doğa | Kenney Nature Kit | `kn_` | ×4 | `…/kenney-nature-kit.json` |
+| Araç | Kenney Car Kit | `kn_` | ×1,5 | `…/kenney-car-kit.json` |
+| Karakter | Quaternius Modular Men/Women + Universal Animation Library | `qt_char_` | ×1 | `tools/asset-pipeline/characters/` |
+| İç mekân, mobilya | Quaternius House Interior, Furniture | `qt_hi_`, `qt_fu_` | ×1 | `…/quaternius-sample.json` |
 
-## 3. Ölçek (metre)
+Lisans: hepsi CC0; kayıtlar `assets/licenses/` ve `ASSET_LICENSES.md`. Yeni paket ancak kullanıcı onayıyla (dosya adı, kaynak, boyut) indirilir.
+
+## 3. Renk
+- Paketin kendi paleti korunur; yeniden boyama yalnız oyun anlamı taşıyan yüzeylerde yapılır.
+- Karakter: ten, saç, göz, kıyafet (üst, alt, ayakkabı) kodla boyanır (`apps/game-client/src/art/character-q.ts` → `sets`, `skins`, `hairs`, `irises`). Meslek kıyafeti `roleSet` ile seçilir.
+- Araç boyası tonları: ekonomik `d9c34a 3f7fb0 c94a3a e8e8e4`; lüks `1d2530 e8e8e4 8f1f25`.
+- Marka/UI renkleri: `packages/game-config` → `brand.palette` (tek kaynak).
+- Doygunluk orta; saf siyah ve saf beyaz yok (en koyu `161210`, en açık `fffaf0`).
+
+## 4. Ölçek (metre)
 | Öğe | Değer |
 |---|---|
-| İnsan boyu | yetişkin 1,62–1,85 (varsayılan 1,75); omuz genişliği 0,40–0,46 |
-| Kapı | 1,0 × 2,2 tek, 1,7 çift; vitrin ≤ 4,0 |
-| Kat yüksekliği | zemin 3,2; normal kat 2,9 |
-| Pencere | konut 0,95 × 1,35; ticari zemin 1,6 × 2,0 |
+| İnsan boyu | yetişkin 1,62–1,85 (varsayılan 1,75); göz yüksekliği 1,62 |
+| Otomobil | sedan 3,8 × 1,9 × 2,2; kamyonet 4,1 × 2,0 × 2,3; çöp kamyonu 5,2 × 2,4 × 2,4 (Kenney oranı: gerçeğinden yüksek ve tıknaz, bilerek) |
+| Kapı | 1,0 × 2,2 tek, 1,7 çift |
 | Oturma yüksekliği | 0,45; masa 0,75; tezgâh 0,9 |
-| Şerit | 3,5 m; kaldırım 2,5 m; bordür 0,15 m |
-| Otomobil | ekonomik 3,9 × 1,7 × 1,45; lüks 4,9 × 1,9 × 1,4; teker Ø 0,66 |
+| Şerit | 3,5; kaldırım 2,5; bordür 0,15 |
+Ölçek, paket seçim dosyasındaki `scale` ile verilir; tek tek model için `items[].scale` kullanılır. Yeni grup eklenince boyut `asset-lab.html` panelinde karakter boyuna göre kontrol edilir.
 
-## 4. Geometri
-- Pivot: tabanın merkezi, z = 0 (Blender) / y = 0 (glTF). Ön yüz (kapı, yüz, far) Blender'da **−Y**'ye bakar; dışa aktarıcı bunu glTF **+Z**'ye çevirir, bu da oyundaki ön yön (`kit.ts`: `front=d/2`). Araçlar istisna: burun Blender **+X** (glTF +X), oyun aracı yön açısıyla döndürür.
-- Tek nesne = tek mesh (parçalar birleştirilir), malzeme başına bir primitive.
-- Gizli yüz ve gereksiz kesim yok; yuvarlak parçalar 8–16 segment.
+## 5. Geometri ve eksen
+- Pivot: tabanın merkezi, glTF y = 0 (`import-pack.mjs` taban-merkez pivotu kendisi kurar).
+- Ön yön glTF **+Z**; araçların burnu glTF **+X** (seçim dosyasında `yaw` ile ayarlanır), oyun aracı yön açısıyla döndürür.
+- Karakter tek GLB'dir, birden çok parçalı (kafalar, gövdeler, kıyafetler); oyun gerekeni gösterir, gerisini gizler.
 
-## 5. Malzeme
-- PBR metal/pürüzlülük. Adlandırma: `pl_<yüzey>_<ton|seed>` (ör. `pl_brick_3`, `pl_carpaint_luxury`).
-- Pürüzlülük: sıva .9, tuğla .85, taş .8, ahşap .6–.7, cam .05–.1, araç boyası .3 (lüks) / .45 (ekonomik), metal .3–.5 & metallic .5–.9.
+## 6. Malzeme
+- PBR metal/pürüzlülük, dokusuz düz renk (Principled BSDF taban rengi). Karakterde pürüzlülük 0,8, metalik 0.
+- Malzeme adları paketten gelir ve kod bu adlara dayanır (`Skin`, `Skin_Darker`, `Hair`, `Beard`, `Eye`, `Eyebrows`, kıyafet adları). Adı değiştirmek kodu bozar.
+- Birbirinin aynısı iki malzeme optimizasyonda birleşir: ayrı kalması gereken malzemenin rengi hafifçe farklı tutulur (örnek: `Beard`).
 - Emisyon yalnız lamba, ekran ve far için (gece `uNight` ile sürülür).
-- Oyun içinde `kit.ts` yolunda renk köşe rengidir, doku fotoğraf katmanı ortalaması 0,5'e normalize edilir: GLB dokuları da aynı parlaklıkta tutulur.
 
-## 6. Işık ve gölgelendirme
+## 7. Işık ve gölgelendirme
 - Oyun: Hemisphere + tek gölgeli Directional güneş, ACES, gece/gündüz `scene.ts` tarafından. Asset içine ışık konmaz.
-- Doku içine pişmiş gölge yok (AO hariç, en çok %30).
-- Önizleme: ortografik ¾ görünüm, güneş 50°, saydam arka plan (`pl.preview`).
+- Doku içine pişmiş gölge yok.
 
-## 7. Doku çözünürlükleri
-| Profil | Kahraman (karakter, lüks araç) | Normal | Küçük eşya |
-|---|---|---|---|
-| web | 1024 | 512 | 256 |
-| mobile | 512 | 512 | 256 |
-| low | 256 | 256 | 128 |
-Biçim WebP (KTX2/Basis, `toktx` kurulunca). Atlas tercih edilir.
+## 8. Dokular
+Paketler büyük ölçüde dokusuzdur. Doku gelirse WebP; profil sınırı web 1024, mobile 512, low 256 (`optimize.mjs`).
 
-## 8. LOD
-- LOD0 tam, LOD1 %50, LOD2 %20 üçgen; adlandırma `<ad>_LOD1`, `<ad>_LOD2` (aynı GLB içinde kardeş düğüm).
-- Geçiş mesafeleri (kamera): LOD1 > 45 m, LOD2 > 90 m, 150 m üstü gizle veya impostor.
+## 9. Profiller ve bütçe
+- Üç profil: `web`, `mobile`, `low`; sınırlar `docs/assets/PERFORMANCE_BUDGET.md`, denetim `tools/asset-pipeline/validate.mjs`.
+- LOD düğümü kullanılmaz; her profil kendi sürümünü alır. `low` otomatik %50 sadeleştirilir (iskeletli modeller hariç).
+- Otomatik sadeleştirme yetmezse elle sade sürüm: `tools/asset-pipeline/low/build-low.sh` → `assets/generated-<profil>/`; `optimize.mjs` o profilde bu kaynağı kullanır (kitaplık, masa, ofis koltuğu, çöp kamyonu).
+- Karakter dosyaları (`assets/optimized/characters/qt_char_*`) profil dışıdır, ~1,3 MB.
 
-## 9. Karakter iskeleti
-Kemik adları ve hiyerarşi `apps/game-client/src/art/human-body.ts` → `bones` ile **birebir**:
-`root, hips, spine, chest, neck, head, armL, foreL, handL, armR, foreR, handR, legL, shinL, footL, legR, shinR, footR`.
-Kıyafetler aynı iskelete ayrı skinned mesh olarak bağlanır; gövdenin altında kalan yüzler kıyafet tarafından gizlenir (MakeHuman `delete_verts`).
+## 10. Karakter
+- Üretim: `tools/asset-pipeline/characters/build-all.sh` (Blender) → paket kafaları, seçilen kıyafet gövdeleri, UAL kliplerinin uyarlanması, meshopt.
+- İskelet: Quaternius kemikleri (`Hips, Chest, Neck, Head, UpperArm.L/R, LowerArm.L/R, Wrist.L/R, UpperLeg.L/R, LowerLeg.L/R, Foot.L/R`). three.js noktaları siler: kodda `UpperArmL`, `WristR`.
+- Saç seçenekleri `characters/hair-map.json` ile paket kafalarına eşlenir; pakette olmayan biçimler (topuz, kıvırcık) ve sakal, şapka, gözlük kodla eklenir.
 
-## 10. Animasyon adlandırma
-Küçük harf, fiil: `idle, walk, run, sit, sit_idle, stand_up, wave, talk, work_<meslek>, carry, sleep, drive`. 30 fps, döngüler ilk ve son karede aynı poz. Kök hareketi klibe gömülmez (yerinde).
+## 11. Animasyon
+- Hareket ve günlük klipler Universal Animation Library'den uyarlanır (`characters/retarget-ual.py`), `U_` önekiyle: `U_Idle_Loop, U_Walk_Loop, U_Jog_Fwd_Loop, U_Sprint_Loop, U_Sitting_*, U_Driving_Loop, U_Fixing_Kneeling, U_PickUp_Table, U_Push_Loop, U_Dance_Loop, U_Idle_Talking_Loop`.
+- Kök hareketi klibe gömülmez (yerinde); adım hızı oyun hızına göre `timeScale` ile ayarlanır.
+- Klibi olmayan pozlar (telefon, yemek, temizlik…) kodla kol açısı olarak eklenir.
 
-## 11. Dosya adlandırma
-`<kategori kısaltması>_<tür>_<segment>_<harf>`: `bld_res_mid_b`, `veh_car_luxury`, `prop_bench_park_a`, `chr_humanoid_casual`, `cloth_top_worker`. Küçük harf, ASCII, alt çizgi. Kimlik (`assetId`) dosya adıyla aynıdır.
+## 12. Dosya adlandırma
+`<paket öneki>_<paketteki ad>`: `kn_sedan`, `kn_building_j`, `qt_hi_Bed_King`, `qt_char_male`. Küçük harfli önek, ASCII, alt çizgi. Kimlik (`assetId`) dosya adıyla aynıdır; kategori klasörü (`vehicles/`, `furniture/`…) seçim dosyasındaki `category`'den gelir.
 
-## 12. Premium görsel dil
-- Premium = daha iyi malzeme ve detay, **farklı stil değil**: metalik/sedefli boya, krom ve altın aksan (`d4af37` en çok %10 yüzey), ince ışık şeritleri, el yapımı doku.
-- Pay-to-win dengesi tasarım belgesindedir; görsel olarak premium eşya ilk bakışta tanınır ama ekonomik eşyayı çirkin göstermez.
+## 13. Yeni asset ekleme
+1. Önce mevcut paketlerde ara; yoksa yeni CC0 paket için kullanıcı onayı al.
+2. Seçim dosyasına ekle (`packs/*.json`: dosya, kimlik, kategori, gerekirse `scale`/`yaw`).
+3. `node import-pack.mjs packs/<dosya>.json` → `optimize` → `validate` → `registry`.
+4. Bütçe aşılırsa elle sade sürüm (§9).
+5. `asset-lab.html` ekran görüntüsüyle ölçek ve stil kontrolü.
+
+## 14. Premium görsel dil
+- Premium = daha iyi malzeme ve detay, **farklı stil değil**: metalik/sedefli boya, krom ve altın aksan (`d4af37` en çok %10 yüzey), ek parçalar (spoiler, jant, aksesuar) aynı low-poly dilde.
+- Pay-to-win dengesi tasarım belgesindedir; premium eşya ilk bakışta tanınır ama ekonomik eşyayı çirkin göstermez.
 - Gerçek marka, logo, plaka, ünlü tasarım kopyası yok.
