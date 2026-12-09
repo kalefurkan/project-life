@@ -99,7 +99,7 @@ function gear(b:Body,look:Record<string,string>,{role,top}:Outfit,bust:number) {
   if(look.accessory==='Papyon') {for(const s of [-1,1]) b.ball(0x9c2f3a,s*.035,1.39,.085+bust,.035,.026,.014,c);b.ball(0x7f2530,0,1.39,.092+bust,.013,.015,.014,c);}
 }
 /** Eye height of a look before height scaling, for cameras that frame the face. */
-export const eyeHeight=(look:Record<string,string>)=>sexInfo(sexOf(look)).eyes[0][1];
+export const eyeHeight=(look:Record<string,string>)=>newChars?1.62:sexInfo(sexOf(look)).eyes[0][1];
 import {humanReady as baseReady} from './human-body';
 import {newChars,qtPerson,qtReady} from './character-q';
 export const humanReady=()=>newChars?Promise.all([baseReady(),qtReady()]).then(()=>{}):baseReady();
