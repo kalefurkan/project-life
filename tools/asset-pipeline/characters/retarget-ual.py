@@ -5,15 +5,20 @@ a = sys.argv[sys.argv.index('--')+1:]
 char, ual, out = a[0], a[1], a[2]
 ref = a[3] if len(a) > 3 else 'A_TPose'
 CLIPS = ['Idle_Talking_Loop','Sitting_Enter','Sitting_Idle_Loop','Sitting_Talking_Loop','Sitting_Exit',
- 'Driving_Loop','Fixing_Kneeling','PickUp_Table','Push_Loop','Walk_Formal_Loop','Dance_Loop',
- 'Jog_Fwd_Loop','Crouch_Idle_Loop']
+ 'Driving_Loop','Fixing_Kneeling','PickUp_Table','Push_Loop','Dance_Loop',
+ 'Jog_Fwd_Loop','Walk_Loop','Sprint_Loop','Idle_Loop']
 M = {'Body':'pelvis','Hips':'pelvis','Abdomen':'spine_01','Torso':'spine_02','Chest':'spine_03',
  'Neck':'neck_01','Head':'Head','UpperLeg.L':'thigh_l','LowerLeg.L':'calf_l','Foot.L':'foot_l',
  'UpperLeg.R':'thigh_r','LowerLeg.R':'calf_r','Foot.R':'foot_r'}
 for s,u in (('L','l'),('R','r')):
     M.update({f'Shoulder.{s}':f'clavicle_{u}',f'UpperArm.{s}':f'upperarm_{u}',f'LowerArm.{s}':f'lowerarm_{u}',f'Wrist.{s}':f'hand_{u}'})
-    for f in ('Index','Middle','Ring','Pinky','Thumb'):
-        for i in (1,2,3): M[f'{f}{i}.{s}'] = f'{f.lower()}_0{i}_{u}'
+# Quaternius bodies are wider than the UAL mannequin, so arms swung on the mannequin's line cut into the torso.
+# Open each whole arm chain outward a little (world rotation about the forward axis).
+ABDUCT = 0.1
+ARM_SIDE = {}
+for s_,sign in (('L',-1),('R',1)):
+    for n in [f'UpperArm.{s_}',f'LowerArm.{s_}',f'Wrist.{s_}']+[f'{f}{i}.{s_}' for f in ('Index','Middle','Ring','Pinky','Thumb') for i in (1,2,3)]:
+        ARM_SIDE[n]=sign
 VIRTUAL_PARENT = {'Foot.L':'LowerLeg.L','Foot.R':'LowerLeg.R'}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -67,6 +72,7 @@ for name in CLIPS:
             sname = M.get(n)
             if sname:
                 rw = S[sname].to_3x3() @ SR[sname].to_3x3().inverted() @ TR[n].to_3x3()
+                if n in ARM_SIDE: rw = Matrix.Rotation(ARM_SIDE[n]*ABDUCT, 3, 'Y') @ rw
                 rot = (TW.to_3x3().inverted() @ rw).normalized()
             else:
                 rot = (D[p.name].to_3x3() @ (TRa[p.name].to_3x3().inverted() @ TRa[n].to_3x3())) if p else TRa[n].to_3x3()

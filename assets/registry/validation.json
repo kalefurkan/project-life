@@ -1,5 +1,27 @@
 [
   {
+    "file": "characters/qt_char_female.glb",
+    "profile": "characters",
+    "category": "qt_char_female.glb",
+    "triangles": 25432,
+    "kb": 1263,
+    "errors": 0,
+    "warnings": 16,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "characters/qt_char_male.glb",
+    "profile": "characters",
+    "category": "qt_char_male.glb",
+    "triangles": 29170,
+    "kb": 1329,
+    "errors": 0,
+    "warnings": 17,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "low/buildings/bld_com_lux_c.glb",
     "profile": "low",
     "category": "buildings",

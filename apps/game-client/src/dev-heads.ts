@@ -35,4 +35,4 @@ const draw=()=>{
     r.setViewport(p.x,p.y,p.w,p.h);r.setScissor(p.x,p.y,p.w,p.h);r.render(s,p.cam);
   }
 };
-(window as any).people=people;humanReady().then(()=>setTimeout(()=>{draw();(window as any).ready=true;},50));
+(window as any).people=people;(window as any).draw=draw;humanReady().then(()=>setTimeout(()=>{draw();(window as any).ready=true;},50));
