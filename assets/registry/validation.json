@@ -1677,28 +1677,23 @@
     "file": "web/furniture/qt_fu_Bookcase_Books.glb",
     "profile": "web",
     "category": "furniture",
-    "triangles": 10948,
-    "kb": 521,
+    "triangles": 2346,
+    "kb": 121,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 10948 > 2500",
-      "size 521 KB > 400 KB"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "web/furniture/qt_fu_Desk.glb",
     "profile": "web",
     "category": "furniture",
-    "triangles": 2640,
-    "kb": 111,
+    "triangles": 1681,
+    "kb": 84,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 2640 > 2500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "web/furniture/qt_fu_OfficeChair.glb",
