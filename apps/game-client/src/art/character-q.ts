@@ -54,7 +54,7 @@ const roleSet=(sex:Sex,role?:UniformRole)=>{
 };
 
 const CLIP:Record<string,string>={
-  idle:'U_Idle_Loop',walk:'U_Walk_Loop',run:'U_Jog_Fwd_Loop',wave:'Wave',talk:'U_Idle_Talking_Loop',social:'U_Idle_Talking_Loop',
+  idle:'Idle_Neutral',walk:'U_Walk_Loop',run:'U_Jog_Fwd_Loop',wave:'Wave',talk:'U_Idle_Talking_Loop',social:'U_Idle_Talking_Loop',
   rest:'U_Sitting_Idle_Loop',ride:'U_Driving_Loop',steer:'U_Driving_Loop',work:'Interact',hammer:'U_Fixing_Kneeling',
   pick:'U_PickUp_Table',stock:'U_PickUp_Table',sport:'U_Dance_Loop',type:'U_Sitting_Talking_Loop',read:'U_Sitting_Idle_Loop',
 };
@@ -208,7 +208,7 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
   let lastMotion:Motion={};
   if(loaded[sex]) mount(); else void qtReady().then(()=>{mount();api.animate(last+.5,lastMotion);});
   const play=(name:string,fade=.25)=>{
-    const next=actions[name]??actions.U_Idle_Loop;if(!next||current===name) return;
+    const next=actions[name]??actions.Idle_Neutral;if(!next||current===name) return;
     const prev=current?actions[current]:undefined;current=name;
     next.enabled=true;next.setEffectiveWeight(1);next.play();
     // Walk and run share a cycle phase, so switching between them keeps the feet in step.
@@ -234,8 +234,8 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
       moving=!riding&&(moving?smooth>.2:smooth>.5);
       const running=moving&&smooth>5.6;
       const key=sleeping?'idle':riding?'ride':running?'run':moving?'walk':pose==='none'?'idle':pose;
-      play(CLIP[key]??'U_Idle_Loop');
-      const act=actions[CLIP[key]??'U_Idle_Loop'];
+      play(CLIP[key]??'Idle_Neutral');
+      const act=actions[CLIP[key]??'Idle_Neutral'];
       // Cadence follows ground speed: NPC strolls (~1.7) play slower, the player's brisk walk (5) faster.
       if(act) act.timeScale=running?T.MathUtils.clamp(smooth/5,1,1.7):moving?T.MathUtils.clamp(.6+smooth*.2,.8,1.6):1;
       mixer.update(dt);

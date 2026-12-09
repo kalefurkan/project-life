@@ -6,7 +6,7 @@ char, ual, out = a[0], a[1], a[2]
 ref = a[3] if len(a) > 3 else 'A_TPose'
 CLIPS = ['Idle_Talking_Loop','Sitting_Enter','Sitting_Idle_Loop','Sitting_Talking_Loop','Sitting_Exit',
  'Driving_Loop','Fixing_Kneeling','PickUp_Table','Push_Loop','Dance_Loop',
- 'Jog_Fwd_Loop','Walk_Loop','Sprint_Loop','Idle_Loop']
+ 'Jog_Fwd_Loop','Walk_Loop','Sprint_Loop']
 M = {'Body':'pelvis','Hips':'pelvis','Abdomen':'spine_01','Torso':'spine_02','Chest':'spine_03',
  'Neck':'neck_01','Head':'Head','UpperLeg.L':'thigh_l','LowerLeg.L':'calf_l','Foot.L':'foot_l',
  'UpperLeg.R':'thigh_r','LowerLeg.R':'calf_r','Foot.R':'foot_r'}

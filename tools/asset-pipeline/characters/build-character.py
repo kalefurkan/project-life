@@ -6,7 +6,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 hm = json.load(open(os.path.join(here, 'hair-map.json')))
 heads = {v['head'] for v in hm[sex].values()}
 costume = {'male': ['Swat','SpaceSuit','King','Horse'], 'female': ['Witch','Medieval','SciFi']}[sex]
-keep_clips = {'Wave','Interact'}   # locomotion and idles come from UAL (retarget-ual.py)
+keep_clips = {'Wave','Interact','Idle_Neutral'}   # locomotion and idles come from UAL (retarget-ual.py)
 # Outfits the game can pick (see roleSet in art/character-q.ts); other bodies only cost bytes.
 bodies = {'male': ['Casual2','Suit','Worker','Farmer'], 'female': ['Casual','Suit','Worker','Soldier']}[sex]
 for o in list(bpy.data.objects):

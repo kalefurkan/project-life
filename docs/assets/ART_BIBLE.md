@@ -68,7 +68,7 @@ Paketler büyük ölçüde dokusuzdur. Doku gelirse WebP; profil sınırı web 1
 - Saç seçenekleri `characters/hair-map.json` ile paket kafalarına eşlenir; pakette olmayan biçimler (topuz, kıvırcık) ve sakal, şapka, gözlük kodla eklenir.
 
 ## 11. Animasyon
-- Hareket ve günlük klipler Universal Animation Library'den uyarlanır (`characters/retarget-ual.py`), `U_` önekiyle: `U_Idle_Loop, U_Walk_Loop, U_Jog_Fwd_Loop, U_Sprint_Loop, U_Sitting_*, U_Driving_Loop, U_Fixing_Kneeling, U_PickUp_Table, U_Push_Loop, U_Dance_Loop, U_Idle_Talking_Loop`.
+- Hareket ve günlük klipler Universal Animation Library'den uyarlanır (`characters/retarget-ual.py`), `U_` önekiyle; bekleme duruşu paketin kendi `Idle_Neutral` klibidir: `U_Walk_Loop, U_Jog_Fwd_Loop, U_Sprint_Loop, U_Sitting_*, U_Driving_Loop, U_Fixing_Kneeling, U_PickUp_Table, U_Push_Loop, U_Dance_Loop, U_Idle_Talking_Loop`.
 - Kök hareketi klibe gömülmez (yerinde); adım hızı oyun hızına göre `timeScale` ile ayarlanır.
 - Klibi olmayan pozlar (telefon, yemek, temizlik…) kodla kol açısı olarak eklenir.
 
