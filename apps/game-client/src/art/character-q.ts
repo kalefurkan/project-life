@@ -10,11 +10,12 @@ import {hairs,irises,skins} from './look';
 import {heldItem} from './character';
 
 /**
- * Stylised low-poly people (Quaternius Modular Men/Women, CC0) behind `?chars=new`. One GLB per sex holds the
+ * Stylised low-poly people (Quaternius Modular Men/Women, CC0) (default; `?chars=old` for the earlier people). One GLB per sex holds the
  * skeleton, every head and outfit part and the clips (pack + UAL retargets, see tools/asset-pipeline/characters).
  * Each person clones it, shows one head and one outfit, recolours its own copies of the materials and plays clips.
  */
-export const newChars=typeof location!=='undefined'&&new URLSearchParams(location.search).get('chars')==='new';
+/** Default since 10 Dec 2026; `?chars=old` brings back the earlier procedural people for comparison. */
+export const newChars=typeof location==='undefined'||new URLSearchParams(location.search).get('chars')!=='old';
 
 type Sex='male'|'female';
 type Motion={speed?:number;riding?:boolean;carrying?:boolean;pose?:string;prop?:string;blink?:boolean};
