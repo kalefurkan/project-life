@@ -84,10 +84,8 @@
     "kb": 71,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 4382 > 3000"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/buildings/kn_building_l.glb",
@@ -108,10 +106,8 @@
     "kb": 53,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3633 > 3000"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/buildings/kn_building_skyscraper_b.glb",
@@ -202,48 +198,6 @@
     "issues": []
   },
   {
-    "file": "low/buildings/qt_dt_Building_Large_2.glb",
-    "profile": "low",
-    "category": "buildings",
-    "triangles": 23764,
-    "kb": 579,
-    "errors": 0,
-    "warnings": 7,
-    "ok": false,
-    "issues": [
-      "triangles 23764 > 3000",
-      "size 579 KB > 150 KB"
-    ]
-  },
-  {
-    "file": "low/buildings/qt_dt_Building_Medium_2_001.glb",
-    "profile": "low",
-    "category": "buildings",
-    "triangles": 18276,
-    "kb": 498,
-    "errors": 0,
-    "warnings": 7,
-    "ok": false,
-    "issues": [
-      "triangles 18276 > 3000",
-      "size 498 KB > 150 KB"
-    ]
-  },
-  {
-    "file": "low/buildings/qt_dt_Building_Small_1.glb",
-    "profile": "low",
-    "category": "buildings",
-    "triangles": 11476,
-    "kb": 349,
-    "errors": 0,
-    "warnings": 8,
-    "ok": false,
-    "issues": [
-      "triangles 11476 > 3000",
-      "size 349 KB > 150 KB"
-    ]
-  },
-  {
     "file": "low/characters/humanoid_casual.glb",
     "profile": "low",
     "category": "characters",
@@ -264,98 +218,6 @@
     "warnings": 3,
     "ok": true,
     "issues": []
-  },
-  {
-    "file": "low/characters/qt_men_Casual_Hoodie.glb",
-    "profile": "low",
-    "category": "characters",
-    "triangles": 6206,
-    "kb": 1155,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1155 KB > 150 KB"
-    ]
-  },
-  {
-    "file": "low/characters/qt_men_Suit.glb",
-    "profile": "low",
-    "category": "characters",
-    "triangles": 7674,
-    "kb": 1190,
-    "errors": 0,
-    "warnings": 5,
-    "ok": false,
-    "issues": [
-      "size 1190 KB > 150 KB"
-    ]
-  },
-  {
-    "file": "low/characters/qt_men_Worker.glb",
-    "profile": "low",
-    "category": "characters",
-    "triangles": 5240,
-    "kb": 1139,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1139 KB > 150 KB"
-    ]
-  },
-  {
-    "file": "low/characters/qt_ual_Standard.glb",
-    "profile": "low",
-    "category": "characters",
-    "triangles": 13744,
-    "kb": 2248,
-    "errors": 0,
-    "warnings": 1,
-    "ok": false,
-    "issues": [
-      "triangles 13744 > 8000",
-      "size 2248 KB > 150 KB"
-    ]
-  },
-  {
-    "file": "low/characters/qt_women_Casual.glb",
-    "profile": "low",
-    "category": "characters",
-    "triangles": 6424,
-    "kb": 1090,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1090 KB > 150 KB"
-    ]
-  },
-  {
-    "file": "low/characters/qt_women_Formal.glb",
-    "profile": "low",
-    "category": "characters",
-    "triangles": 6108,
-    "kb": 1084,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1084 KB > 150 KB"
-    ]
-  },
-  {
-    "file": "low/characters/qt_women_Worker.glb",
-    "profile": "low",
-    "category": "characters",
-    "triangles": 6112,
-    "kb": 1089,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1089 KB > 150 KB"
-    ]
   },
   {
     "file": "low/electronics/computer_desktop.glb",
@@ -683,17 +545,6 @@
     "issues": []
   },
   {
-    "file": "low/props/qt_dt_Prop_Bollard.glb",
-    "profile": "low",
-    "category": "props",
-    "triangles": 164,
-    "kb": 16,
-    "errors": 0,
-    "warnings": 1,
-    "ok": true,
-    "issues": []
-  },
-  {
     "file": "low/roads/kn_road_bend_sidewalk.glb",
     "profile": "low",
     "category": "roads",
@@ -749,39 +600,6 @@
     "issues": []
   },
   {
-    "file": "low/roads/qt_dt_Sidewalk_Straight_3m.glb",
-    "profile": "low",
-    "category": "roads",
-    "triangles": 34,
-    "kb": 15,
-    "errors": 0,
-    "warnings": 1,
-    "ok": true,
-    "issues": []
-  },
-  {
-    "file": "low/roads/qt_dt_Street_4Lane.glb",
-    "profile": "low",
-    "category": "roads",
-    "triangles": 132,
-    "kb": 75,
-    "errors": 0,
-    "warnings": 2,
-    "ok": true,
-    "issues": []
-  },
-  {
-    "file": "low/roads/qt_dt_Street_4WayIntersection.glb",
-    "profile": "low",
-    "category": "roads",
-    "triangles": 445,
-    "kb": 79,
-    "errors": 0,
-    "warnings": 2,
-    "ok": true,
-    "issues": []
-  },
-  {
     "file": "low/roads/road_2lane_10m.glb",
     "profile": "low",
     "category": "roads",
@@ -833,10 +651,8 @@
     "kb": 33,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 2472 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/vehicles/kn_garbage_truck.glb",
@@ -846,10 +662,8 @@
     "kb": 38,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 2614 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/vehicles/kn_hatchback_sports.glb",
@@ -859,10 +673,8 @@
     "kb": 25,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 1753 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/vehicles/kn_police.glb",
@@ -872,10 +684,8 @@
     "kb": 29,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 1930 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/vehicles/kn_sedan.glb",
@@ -885,10 +695,8 @@
     "kb": 25,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 1710 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/vehicles/kn_suv.glb",
@@ -898,10 +706,8 @@
     "kb": 31,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 2081 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/vehicles/kn_taxi.glb",
@@ -911,10 +717,8 @@
     "kb": 24,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 1730 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/vehicles/kn_truck.glb",
@@ -924,10 +728,8 @@
     "kb": 25,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 1740 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "low/vehicles/kn_van.glb",
@@ -937,62 +739,8 @@
     "kb": 25,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 1750 > 1500"
-    ]
-  },
-  {
-    "file": "low/vehicles/qt_car_Cop.glb",
-    "profile": "low",
-    "category": "vehicles",
-    "triangles": 3073,
-    "kb": 67,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3073 > 1500"
-    ]
-  },
-  {
-    "file": "low/vehicles/qt_car_NormalCar1.glb",
-    "profile": "low",
-    "category": "vehicles",
-    "triangles": 2793,
-    "kb": 57,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 2793 > 1500"
-    ]
-  },
-  {
-    "file": "low/vehicles/qt_car_SUV.glb",
-    "profile": "low",
-    "category": "vehicles",
-    "triangles": 3136,
-    "kb": 65,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3136 > 1500"
-    ]
-  },
-  {
-    "file": "low/vehicles/qt_car_Taxi.glb",
-    "profile": "low",
-    "category": "vehicles",
-    "triangles": 3105,
-    "kb": 61,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3105 > 1500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "mobile/buildings/bld_com_lux_c.glb",
@@ -1171,48 +919,6 @@
     "issues": []
   },
   {
-    "file": "mobile/buildings/qt_dt_Building_Large_2.glb",
-    "profile": "mobile",
-    "category": "buildings",
-    "triangles": 45122,
-    "kb": 971,
-    "errors": 0,
-    "warnings": 7,
-    "ok": false,
-    "issues": [
-      "triangles 45122 > 6000",
-      "size 971 KB > 250 KB"
-    ]
-  },
-  {
-    "file": "mobile/buildings/qt_dt_Building_Medium_2_001.glb",
-    "profile": "mobile",
-    "category": "buildings",
-    "triangles": 25612,
-    "kb": 714,
-    "errors": 0,
-    "warnings": 7,
-    "ok": false,
-    "issues": [
-      "triangles 25612 > 6000",
-      "size 714 KB > 250 KB"
-    ]
-  },
-  {
-    "file": "mobile/buildings/qt_dt_Building_Small_1.glb",
-    "profile": "mobile",
-    "category": "buildings",
-    "triangles": 18344,
-    "kb": 586,
-    "errors": 0,
-    "warnings": 8,
-    "ok": false,
-    "issues": [
-      "triangles 18344 > 6000",
-      "size 586 KB > 250 KB"
-    ]
-  },
-  {
     "file": "mobile/characters/humanoid_casual.glb",
     "profile": "mobile",
     "category": "characters",
@@ -1233,98 +939,6 @@
     "warnings": 3,
     "ok": true,
     "issues": []
-  },
-  {
-    "file": "mobile/characters/qt_men_Casual_Hoodie.glb",
-    "profile": "mobile",
-    "category": "characters",
-    "triangles": 6206,
-    "kb": 1155,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1155 KB > 250 KB"
-    ]
-  },
-  {
-    "file": "mobile/characters/qt_men_Suit.glb",
-    "profile": "mobile",
-    "category": "characters",
-    "triangles": 7674,
-    "kb": 1190,
-    "errors": 0,
-    "warnings": 5,
-    "ok": false,
-    "issues": [
-      "size 1190 KB > 250 KB"
-    ]
-  },
-  {
-    "file": "mobile/characters/qt_men_Worker.glb",
-    "profile": "mobile",
-    "category": "characters",
-    "triangles": 5240,
-    "kb": 1139,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1139 KB > 250 KB"
-    ]
-  },
-  {
-    "file": "mobile/characters/qt_ual_Standard.glb",
-    "profile": "mobile",
-    "category": "characters",
-    "triangles": 13744,
-    "kb": 2248,
-    "errors": 0,
-    "warnings": 1,
-    "ok": false,
-    "issues": [
-      "triangles 13744 > 8000",
-      "size 2248 KB > 250 KB"
-    ]
-  },
-  {
-    "file": "mobile/characters/qt_women_Casual.glb",
-    "profile": "mobile",
-    "category": "characters",
-    "triangles": 6424,
-    "kb": 1090,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1090 KB > 250 KB"
-    ]
-  },
-  {
-    "file": "mobile/characters/qt_women_Formal.glb",
-    "profile": "mobile",
-    "category": "characters",
-    "triangles": 6108,
-    "kb": 1084,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1084 KB > 250 KB"
-    ]
-  },
-  {
-    "file": "mobile/characters/qt_women_Worker.glb",
-    "profile": "mobile",
-    "category": "characters",
-    "triangles": 6112,
-    "kb": 1089,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1089 KB > 250 KB"
-    ]
   },
   {
     "file": "mobile/electronics/computer_desktop.glb",
@@ -1650,17 +1264,6 @@
     "issues": []
   },
   {
-    "file": "mobile/props/qt_dt_Prop_Bollard.glb",
-    "profile": "mobile",
-    "category": "props",
-    "triangles": 190,
-    "kb": 42,
-    "errors": 0,
-    "warnings": 1,
-    "ok": true,
-    "issues": []
-  },
-  {
     "file": "mobile/roads/kn_road_bend_sidewalk.glb",
     "profile": "mobile",
     "category": "roads",
@@ -1712,39 +1315,6 @@
     "kb": 5,
     "errors": 0,
     "warnings": 0,
-    "ok": true,
-    "issues": []
-  },
-  {
-    "file": "mobile/roads/qt_dt_Sidewalk_Straight_3m.glb",
-    "profile": "mobile",
-    "category": "roads",
-    "triangles": 60,
-    "kb": 41,
-    "errors": 0,
-    "warnings": 1,
-    "ok": true,
-    "issues": []
-  },
-  {
-    "file": "mobile/roads/qt_dt_Street_4Lane.glb",
-    "profile": "mobile",
-    "category": "roads",
-    "triangles": 252,
-    "kb": 226,
-    "errors": 0,
-    "warnings": 2,
-    "ok": true,
-    "issues": []
-  },
-  {
-    "file": "mobile/roads/qt_dt_Street_4WayIntersection.glb",
-    "profile": "mobile",
-    "category": "roads",
-    "triangles": 892,
-    "kb": 234,
-    "errors": 0,
-    "warnings": 2,
     "ok": true,
     "issues": []
   },
@@ -1892,56 +1462,6 @@
     "warnings": 0,
     "ok": true,
     "issues": []
-  },
-  {
-    "file": "mobile/vehicles/qt_car_Cop.glb",
-    "profile": "mobile",
-    "category": "vehicles",
-    "triangles": 3232,
-    "kb": 68,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3232 > 3000"
-    ]
-  },
-  {
-    "file": "mobile/vehicles/qt_car_NormalCar1.glb",
-    "profile": "mobile",
-    "category": "vehicles",
-    "triangles": 2954,
-    "kb": 58,
-    "errors": 0,
-    "warnings": 0,
-    "ok": true,
-    "issues": []
-  },
-  {
-    "file": "mobile/vehicles/qt_car_SUV.glb",
-    "profile": "mobile",
-    "category": "vehicles",
-    "triangles": 3294,
-    "kb": 66,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3294 > 3000"
-    ]
-  },
-  {
-    "file": "mobile/vehicles/qt_car_Taxi.glb",
-    "profile": "mobile",
-    "category": "vehicles",
-    "triangles": 3278,
-    "kb": 62,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3278 > 3000"
-    ]
   },
   {
     "file": "web/buildings/bld_com_lux_c.glb",
@@ -2120,48 +1640,6 @@
     "issues": []
   },
   {
-    "file": "web/buildings/qt_dt_Building_Large_2.glb",
-    "profile": "web",
-    "category": "buildings",
-    "triangles": 45122,
-    "kb": 3579,
-    "errors": 0,
-    "warnings": 7,
-    "ok": false,
-    "issues": [
-      "triangles 45122 > 6000",
-      "size 3579 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/buildings/qt_dt_Building_Medium_2_001.glb",
-    "profile": "web",
-    "category": "buildings",
-    "triangles": 25612,
-    "kb": 2482,
-    "errors": 0,
-    "warnings": 7,
-    "ok": false,
-    "issues": [
-      "triangles 25612 > 6000",
-      "size 2482 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/buildings/qt_dt_Building_Small_1.glb",
-    "profile": "web",
-    "category": "buildings",
-    "triangles": 18344,
-    "kb": 1994,
-    "errors": 0,
-    "warnings": 8,
-    "ok": false,
-    "issues": [
-      "triangles 18344 > 6000",
-      "size 1994 KB > 400 KB"
-    ]
-  },
-  {
     "file": "web/characters/humanoid_casual.glb",
     "profile": "web",
     "category": "characters",
@@ -2182,98 +1660,6 @@
     "warnings": 3,
     "ok": true,
     "issues": []
-  },
-  {
-    "file": "web/characters/qt_men_Casual_Hoodie.glb",
-    "profile": "web",
-    "category": "characters",
-    "triangles": 6206,
-    "kb": 1559,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1559 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/characters/qt_men_Suit.glb",
-    "profile": "web",
-    "category": "characters",
-    "triangles": 7674,
-    "kb": 1718,
-    "errors": 0,
-    "warnings": 5,
-    "ok": false,
-    "issues": [
-      "size 1718 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/characters/qt_men_Worker.glb",
-    "profile": "web",
-    "category": "characters",
-    "triangles": 5240,
-    "kb": 1468,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1468 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/characters/qt_ual_Standard.glb",
-    "profile": "web",
-    "category": "characters",
-    "triangles": 13744,
-    "kb": 2651,
-    "errors": 0,
-    "warnings": 1,
-    "ok": false,
-    "issues": [
-      "triangles 13744 > 8000",
-      "size 2651 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/characters/qt_women_Casual.glb",
-    "profile": "web",
-    "category": "characters",
-    "triangles": 6424,
-    "kb": 1531,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1531 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/characters/qt_women_Formal.glb",
-    "profile": "web",
-    "category": "characters",
-    "triangles": 6108,
-    "kb": 1502,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1502 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/characters/qt_women_Worker.glb",
-    "profile": "web",
-    "category": "characters",
-    "triangles": 6112,
-    "kb": 1504,
-    "errors": 0,
-    "warnings": 4,
-    "ok": false,
-    "issues": [
-      "size 1504 KB > 400 KB"
-    ]
   },
   {
     "file": "web/electronics/computer_desktop.glb",
@@ -2600,17 +1986,6 @@
     "issues": []
   },
   {
-    "file": "web/props/qt_dt_Prop_Bollard.glb",
-    "profile": "web",
-    "category": "props",
-    "triangles": 190,
-    "kb": 140,
-    "errors": 0,
-    "warnings": 1,
-    "ok": true,
-    "issues": []
-  },
-  {
     "file": "web/roads/kn_road_bend_sidewalk.glb",
     "profile": "web",
     "category": "roads",
@@ -2664,43 +2039,6 @@
     "warnings": 0,
     "ok": true,
     "issues": []
-  },
-  {
-    "file": "web/roads/qt_dt_Sidewalk_Straight_3m.glb",
-    "profile": "web",
-    "category": "roads",
-    "triangles": 60,
-    "kb": 135,
-    "errors": 0,
-    "warnings": 1,
-    "ok": true,
-    "issues": []
-  },
-  {
-    "file": "web/roads/qt_dt_Street_4Lane.glb",
-    "profile": "web",
-    "category": "roads",
-    "triangles": 252,
-    "kb": 748,
-    "errors": 0,
-    "warnings": 2,
-    "ok": false,
-    "issues": [
-      "size 748 KB > 400 KB"
-    ]
-  },
-  {
-    "file": "web/roads/qt_dt_Street_4WayIntersection.glb",
-    "profile": "web",
-    "category": "roads",
-    "triangles": 892,
-    "kb": 781,
-    "errors": 0,
-    "warnings": 2,
-    "ok": false,
-    "issues": [
-      "size 781 KB > 400 KB"
-    ]
   },
   {
     "file": "web/roads/road_2lane_10m.glb",
@@ -2846,55 +2184,5 @@
     "warnings": 0,
     "ok": true,
     "issues": []
-  },
-  {
-    "file": "web/vehicles/qt_car_Cop.glb",
-    "profile": "web",
-    "category": "vehicles",
-    "triangles": 3232,
-    "kb": 182,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3232 > 3000"
-    ]
-  },
-  {
-    "file": "web/vehicles/qt_car_NormalCar1.glb",
-    "profile": "web",
-    "category": "vehicles",
-    "triangles": 2954,
-    "kb": 154,
-    "errors": 0,
-    "warnings": 0,
-    "ok": true,
-    "issues": []
-  },
-  {
-    "file": "web/vehicles/qt_car_SUV.glb",
-    "profile": "web",
-    "category": "vehicles",
-    "triangles": 3294,
-    "kb": 184,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3294 > 3000"
-    ]
-  },
-  {
-    "file": "web/vehicles/qt_car_Taxi.glb",
-    "profile": "web",
-    "category": "vehicles",
-    "triangles": 3278,
-    "kb": 169,
-    "errors": 0,
-    "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3278 > 3000"
-    ]
   }
 ]

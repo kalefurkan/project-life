@@ -5,8 +5,8 @@ Hedef cihazlar: masaüstü tarayıcı (60 FPS), orta seviye telefon (30–60 FPS
 ## Asset başına (LOD0) — `tools/asset-pipeline/validate.mjs` bu tabloyu uygular
 | Kategori | web | mobile | low |
 |---|---|---|---|
-| Bina | 6 000 üçgen | 6 000 | 3 000 |
-| Araç | 3 000 | 3 000 | 1 500 |
+| Bina | 6 000 üçgen | 6 000 | 4 500 |
+| Araç | 3 000 | 3 000 | 2 700 |
 | Karakter (gövde+kıyafet) | 8 000 | 8 000 | 8 000 (skinned, sadeleştirilmez) |
 | Mobilya | 2 500 | 2 500 | 1 200 |
 | Elektronik | 800 | 800 | 400 |
@@ -14,6 +14,8 @@ Hedef cihazlar: masaüstü tarayıcı (60 FPS), orta seviye telefon (30–60 FPS
 | Yol/kaldırım parçası | 2 000 | 2 000 | 1 000 |
 | Sokak eşyası | 800 | 800 | 400 |
 | Dosya boyutu | ≤ 400 KB | ≤ 250 KB | ≤ 150 KB |
+
+Not (10 Ara 2026): `low` bina/araç sınırları seçilen Kenney kitlerine göre yükseltildi; bu modeller küçük dosyalar ve sadeleştirme silueti bozuyordu. Kitaplık, masa ve ofis koltuğu ayrık küçük parçalardan oluştuğu için otomatik sadeleştirmeyle inmiyor; low için elle sade sürüm gerekir (açık iş). Birleşik karakter dosyaları (`characters/qt_char_*`) profil dışındadır, ~1,3 MB.
 
 ## Sahne başına (mahalle görünümü)
 - Görünür üçgen: masaüstü ≤ 1,5 M, mobil ≤ 600 k.

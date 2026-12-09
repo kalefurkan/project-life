@@ -22,7 +22,7 @@ const hasToktx=(()=>{try{execFileSync('toktx',['--version'],{stdio:'ignore'});re
 await MeshoptEncoder.ready;await MeshoptSimplifier.ready;
 const io=new NodeIO().setLogger(new Logger(Logger.Verbosity.WARN)).registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
 const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(pj(d,e.name)):e.name.endsWith('.glb')?[pj(d,e.name)]:[]);
-const files=walk(src);
+const files=walk(src).filter(f=>!relative(src,f).startsWith('characters/')); // characters/qt_char_* are optimised once by characters/build-all.sh
 for(const file of files) {
   const rel=relative(src,file);
   for(const [name,p] of Object.entries(profiles)) {

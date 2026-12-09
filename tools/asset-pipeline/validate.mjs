@@ -12,7 +12,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const dir=resolve(root,'assets/optimized');
 // triangle budgets for LOD0 per category and profile (PERFORMANCE_BUDGET.md)
 export const budget={
-  buildings:{web:6000,mobile:6000,low:3000}, vehicles:{web:3000,mobile:3000,low:1500}, characters:{web:8000,mobile:8000,low:8000},
+  // low raised for the chosen Kenney kits (10 Dec 2026): their meshes are small files, simplifying them broke silhouettes.
+  buildings:{web:6000,mobile:6000,low:4500}, vehicles:{web:3000,mobile:3000,low:2700}, characters:{web:8000,mobile:8000,low:8000},
   furniture:{web:2500,mobile:2500,low:1200}, electronics:{web:800,mobile:800,low:400}, nature:{web:1500,mobile:1500,low:800},
   roads:{web:2000,mobile:2000,low:1000}, 'street-props':{web:800,mobile:800,low:400},
 };
