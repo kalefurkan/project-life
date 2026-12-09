@@ -68,6 +68,6 @@ Sorun ve çözüm: eski FBX'lerde malzeme opaklığı 0 geliyordu (model görün
 ## Önerilen kombinasyon (Faz 2'ye girdi)
 - Karakter + animasyon: Quaternius Modular Men/Women (+UAL klipleri), silah mesh'leri gizlenecek, klipler ayrı dosyaya.
 - Bina: Kenney Commercial + Suburban. Yol/doğa/sokak: Kenney Roads + Nature.
-- Araç: **Kenney Car Kit (kullanıcı kararı, 8 Ara 2026)**. Meslek araçları (ambulans, itfaiye, çöp kamyonu, polis, taksi, kamyonet) hazır. Çarpan ×1,75 → ×1,5'e indirilecek (karaktere oran). Low profil bütçesi aşımı (1,7–2,6k > 1,5k) için karar gerekli.
+- Araç: **Kenney Car Kit (kullanıcı kararı, 8 Ara 2026)**. Meslek araçları (ambulans, itfaiye, çöp kamyonu, polis, taksi, kamyonet) hazır. Çarpan ×1,5 (karaktere oran; 10 Ara 2026 uygulandı). Low profil bütçesi aşımı (1,7–2,6k > 1,5k) için karar gerekli.
 - İç mekân: Quaternius House Interior + Furniture.
 - Downtown MegaKit: kullanılmıyor (stil + bütçe).

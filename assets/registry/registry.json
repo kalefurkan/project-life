@@ -2001,13 +2001,13 @@
       "thumbnail": null,
       "triangleCount": null,
       "textureResolution": 512,
-      "fileSize": 243484,
+      "fileSize": 243480,
       "lodLevels": 1,
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "2a9c59dfa20446a4cc857db6676c3de6c809440338b9590ef481c3ff86ce8099",
+      "version": 2,
+      "hash": "ae99a406a32feee741726df27e431f12a0c7e9cb9fb857cb7e551c212f565525",
       "tags": [
         "vehicles"
       ]
@@ -2038,8 +2038,8 @@
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "b82317c6c54634b9f028fa9c4f3ac25b5445ac7584ecab08abdaf7a93a2bd75e",
+      "version": 2,
+      "hash": "a15f33348f1e62cc3d9a48a7021569842b7f33f0b85c2ac4d31e40f0b8451a21",
       "tags": [
         "vehicles"
       ]
@@ -2065,13 +2065,13 @@
       "thumbnail": null,
       "triangleCount": null,
       "textureResolution": 512,
-      "fileSize": 208044,
+      "fileSize": 208040,
       "lodLevels": 1,
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "94c57723ae7210e6cf9bcec5e21df980bba22ed3670fe659c3e697e064c7c3e7",
+      "version": 2,
+      "hash": "1378c5cde22e96a2790dce95dc8c5eea70a3ef4c6f68644d6a6c7ecdec984cc2",
       "tags": [
         "vehicles"
       ]
@@ -2097,13 +2097,13 @@
       "thumbnail": null,
       "triangleCount": null,
       "textureResolution": 512,
-      "fileSize": 205100,
+      "fileSize": 205096,
       "lodLevels": 1,
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "e8cd55773b25522f8629b3b9d3e2cc951162e9e2e67ae0ce49349d777aaea1cd",
+      "version": 2,
+      "hash": "f4cd297770f1ab065e3e0fecd38ff9234ff4e7de97e0988ae346f14acbefb691",
       "tags": [
         "vehicles"
       ]
@@ -2129,13 +2129,13 @@
       "thumbnail": null,
       "triangleCount": null,
       "textureResolution": 512,
-      "fileSize": 182480,
+      "fileSize": 182476,
       "lodLevels": 1,
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "1c06f7cbf934f2616635507f1abc2394761579abf7f8f12cbc92281923309551",
+      "version": 2,
+      "hash": "c6ec4b4581a37e1a8306c3d7456c08d488e5f6b959c30d0ea728e22740f3cd91",
       "tags": [
         "vehicles"
       ]
@@ -2161,13 +2161,13 @@
       "thumbnail": null,
       "triangleCount": null,
       "textureResolution": 512,
-      "fileSize": 217172,
+      "fileSize": 217168,
       "lodLevels": 1,
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "e4d6623ff8b3ba7718156992cee19a6e99db1f2b73e3d85d2eebaf52a922838a",
+      "version": 2,
+      "hash": "555e9c57e1ab29e7afae373e8c01971459fa5f2e19947adf723723a5aa40845a",
       "tags": [
         "vehicles"
       ]
@@ -2193,13 +2193,13 @@
       "thumbnail": null,
       "triangleCount": null,
       "textureResolution": 512,
-      "fileSize": 185872,
+      "fileSize": 185868,
       "lodLevels": 1,
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "9ce4da7cfae92e7ae90b2687d71acab00f9481dfc1d6b6992a84944c40cbac40",
+      "version": 2,
+      "hash": "b3fae6a6ffbeafcd8f01f70c5159371716cd96a0235cb323b49b88af459d9c42",
       "tags": [
         "vehicles"
       ]
@@ -2225,13 +2225,13 @@
       "thumbnail": null,
       "triangleCount": null,
       "textureResolution": 512,
-      "fileSize": 186588,
+      "fileSize": 186584,
       "lodLevels": 1,
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "961937780abb59c8e4edb35b0c2022b338a872ef44bc51d0fb95cf14c7787c99",
+      "version": 2,
+      "hash": "af669a85efc6c95dbd4fe6c1baafd6009d5049c8034b419a3b2fa2af6d6a4858",
       "tags": [
         "vehicles"
       ]
@@ -2257,13 +2257,13 @@
       "thumbnail": null,
       "triangleCount": null,
       "textureResolution": 512,
-      "fileSize": 185928,
+      "fileSize": 185924,
       "lodLevels": 1,
       "collisionMesh": null,
       "animationClips": [],
       "qualityStatus": "draft",
-      "version": 1,
-      "hash": "8f6fcd210ac6d3c9062c920e19ea7b8ddc6b78c98a4ca7161a5d28b09ee87976",
+      "version": 2,
+      "hash": "a1c0c1aabcf029ed7f834202c5f05632c2b38c0ee86d2e058a7d3024830beb30",
       "tags": [
         "vehicles"
       ]
