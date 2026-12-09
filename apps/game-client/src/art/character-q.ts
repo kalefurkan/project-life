@@ -2,11 +2,12 @@ import * as T from 'three';
 import {GLTFLoader,type GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone as cloneSkinned} from 'three/examples/jsm/utils/SkeletonUtils.js';
-import type {UniformRole} from '@life/game-config';
+import type {UniformRole,Prop} from '@life/game-config';
 import maleUrl from '../../../../assets/optimized/characters/qt_char_male.glb?url';
 import femaleUrl from '../../../../assets/optimized/characters/qt_char_female.glb?url';
 import hairMap from '../../../../tools/asset-pipeline/characters/hair-map.json';
 import {hairs,irises,skins} from './look';
+import {heldItem} from './character';
 
 /**
  * Stylised low-poly people (Quaternius Modular Men/Women, CC0) behind `?chars=new`. One GLB per sex holds the
@@ -57,12 +58,82 @@ const CLIP:Record<string,string>={
   pick:'U_PickUp_Table',stock:'U_PickUp_Table',sport:'U_Dance_Loop',type:'U_Sitting_Talking_Loop',read:'U_Sitting_Idle_Loop',
 };
 
+
+const shade=(hex:number,k:number)=>new T.Color(hex).multiplyScalar(k).getHex();
+const ROLE_HAT:Record<string,number>={pilot:0x1b2538,captain:0x1b2b45,soldier:0x5b6a42,guard:0x22272d,police:0x1b2538};
+/** Hats, glasses, beards, bags and accessories: simple primitives fitted to the measured head and attached to bones. */
+function dress(root:T.Object3D,headMesh:T.Object3D|undefined,look:Record<string,string>,outfit:Outfit,hairCol:T.Color,owned:T.Material[]) {
+  const bone=(n:string)=>root.getObjectByName(n) as T.Bone|undefined;
+  const head=bone('Head'),chest=bone('Chest'),neck=bone('Neck');
+  if(!head||!chest||!headMesh) return {helmet:undefined as T.Object3D|undefined};
+  root.updateMatrixWorld(true);
+  const box=new T.Box3().setFromObject(headMesh), size=box.getSize(new T.Vector3()), mid=box.getCenter(new T.Vector3());
+  const mat=(color:number,rough=.7)=>{const m=new T.MeshStandardMaterial({color,roughness:rough});owned.push(m);return m;};
+  const put=(parent:T.Object3D,geo:T.BufferGeometry,color:number,wp:[number,number,number],scale:[number,number,number]=[1,1,1],rot:[number,number,number]=[0,0,0],rough=.7)=>{
+    const m=new T.Mesh(geo,mat(color,rough));m.castShadow=true;parent.add(m);
+    m.position.copy(parent.worldToLocal(new T.Vector3(...wp)));m.scale.set(...scale);m.rotation.set(...rot);return m;
+  };
+  const sph=new T.SphereGeometry(1,16,12), cyl=new T.CylinderGeometry(1,1,1,18), cube=new T.BoxGeometry(1,1,1), tor=new T.TorusGeometry(1,.14,6,20);
+  const hw=size.x*.5, top=box.max.y, face=box.max.z, cx=mid.x, cz=mid.z;
+  const eyeY=box.min.y+size.y*.5, noseY=box.min.y+size.y*.34;
+  const hat=(color:number,kind:'cap'|'beanie'|'brim'|'helmet',brimColor=color)=>{
+    const R=hw*1.06, cy=top-size.y*.3, H=size.y*.3;
+    if(kind==='beanie'){put(head,sph,color,[cx,cy,cz],[R,H,R*1.06]);put(head,sph,0xe9dcc4,[cx,top+size.y*.02,cz],[.03,.03,.03]);}
+    else if(kind==='brim'){put(head,sph,color,[cx,cy,cz],[R,H*.9,R*1.06]);put(head,cyl,brimColor,[cx,top-size.y*.36,cz],[R*1.9,.012,R*1.9]);}
+    else if(kind==='cap'){put(head,sph,color,[cx,cy,cz],[R,H,R*1.06]);put(head,cyl,shade(color,.8),[cx,top-size.y*.36,face+.03],[R*.75,.01,R*.7]);}
+    else {put(head,sph,color,[cx,cy,cz],[R*1.04,H*1.05,R*1.1],[0,0,0],.4);put(head,cyl,shade(color,.9),[cx,top-size.y*.36,cz],[R*1.12,.012,R*1.18]);}
+  };
+  const role=outfit.role;
+  if(role&&['pilot','captain','soldier','guard','police'].includes(role)) hat(ROLE_HAT[role]!,'cap');
+  else if(role==='cap') hat(shade(outfit.top,.85),'cap');
+  else if(role==='farmer') hat(0xd9b866,'brim',0xd9b866);
+  else if(role==='chef') hat(0xf6f4ee,'beanie');
+  else if(role==='fire') hat(0xc93a2f,'helmet');
+  else if(role==='worker') hat(0xe8b13a,'helmet');
+  else if(!role||role==='nurse') {
+    if(look.hat==='Bere') hat(0x9c3f4a,'beanie');
+    if(look.hat==='Kasket') hat(0x2f5f7c,'cap');
+    if(look.hat==='Hasır şapka') hat(0xe2c67e,'brim');
+    if(look.hat==='Fötr') hat(0x5a4a3c,'brim',0x5a4a3c);
+  }
+  if(look.glasses&&look.glasses!=='Yok') {
+    const sun=look.glasses==='Güneş', col=sun?0x15181b:0x2a2f34;
+    for(const sx of [-1,1]) {
+      const x=cx+sx*hw*.4;
+      const r=put(head,tor,col,[x,eyeY,face+.004],[hw*.2,hw*.18,hw*.2]);
+      if(sun) put(head,cyl,0x15181b,[x,eyeY,face+.004],[hw*.19,.006,hw*.16],[Math.PI/2,0,0]);
+    }
+    put(head,cube,col,[cx,eyeY+.005,face+.004],[hw*.18,.006,.006]);
+  }
+  if(look.faceModel==='Erkek'&&look.beard&&look.beard!=='Yok') {
+    const col=hairCol.getHex();
+    if(look.beard==='Bıyık'||look.beard==='Sakal') put(head,cube,col,[cx,noseY-.005,face-.003],[hw*.55,.016,.02]);
+    if(look.beard==='Sakal') put(head,sph,col,[cx,box.min.y+size.y*.2,face-hw*.5],[hw*.62,size.y*.11,hw*.4]);
+    if(look.beard==='Kirli sakal') put(head,sph,shade(col,1.1),[cx,box.min.y+size.y*.22,face-hw*.5],[hw*.55,size.y*.07,hw*.35]);
+  }
+  const hips=bone('Hips');
+  const hipsY=(hips?hips.getWorldPosition(new T.Vector3()).y:.95), chestY=chest.getWorldPosition(new T.Vector3()).y;
+  if(look.bag==='Sırt çantası') {put(chest,cube,0x3f7f78,[0,chestY-.02,-.2],[.32,.4,.16]);put(chest,cube,0x2f625c,[0,chestY-.12,-.29],[.22,.16,.05]);}
+  if(look.bag==='Omuz çantası') {put(hips??chest,cube,0x8a5a34,[.28,hipsY-.05,0],[.1,.22,.28]);put(chest,cube,0x6b4526,[-.12,chestY+.05,.12],[.04,.04,.04]);}
+  if(neck) {
+    const nY=neck.getWorldPosition(new T.Vector3()).y;
+    if(look.accessory==='Atkı') {put(neck,tor,0xc9533f,[0,nY+.01,0],[.13,.13,.13],[Math.PI/2,0,0]);put(chest,cube,0xc9533f,[.06,nY-.14,.1],[.07,.28,.03]);}
+    if(look.accessory==='Papyon') {for(const sx of [-1,1]) put(chest,cube,0x9c2f3a,[sx*.035,nY-.02,.11],[.045,.03,.02]);put(chest,cube,0x7f2530,[0,nY-.02,.12],[.015,.02,.02]);}
+    if(look.accessory==='Kolye') {put(chest,tor,0xd9b447,[0,nY-.09,.08],[.07,.09,.07],[Math.PI/2.4,0,0]);put(chest,sph,0x3f8fae,[0,nY-.2,.13],[.02,.026,.014]);}
+  }
+  if(look.accessory==='Kulaklık') {put(head,tor,0x2a2f34,[cx,top-size.y*.3,cz],[hw*1.12,hw*1.12,hw*1.12],[0,0,0]);for(const sx of [-1,1]) put(head,cyl,0xe86a4a,[cx+sx*hw*1.1,eyeY,cz],[.035,.02,.035],[0,0,Math.PI/2]);}
+  // Scooter helmet, shown only while riding.
+  const helmet=put(head,sph,0xd9833f,[cx,top-size.y*.3,cz],[hw*1.14,size.y*.62,hw*1.2],[0,0,0],.3);helmet.visible=false;
+  return {helmet};
+}
+
 export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit,'top'>&{age?:number}={}) {
   const group=new T.Group(), sex:Sex=look.faceModel==='Erkek'?'male':'female';
   const outfit:Outfit={top,...extra};
   let mixer:T.AnimationMixer|undefined, actions:Record<string,T.AnimationAction>={}, current:string|undefined, last=0;
   const owned:T.Material[]=[];
-  let headBone:T.Object3D|undefined;
+  let headBone:T.Object3D|undefined, helmet:T.Object3D|undefined, handR:T.Object3D|undefined, chestB:T.Object3D|undefined;
+  const bones:Record<string,T.Object3D>={}, held:Record<string,T.Group>={};
   const wide=look.build==='İnce'?.92:look.build==='Geniş'?1.12:1, tall=look.height==='Kısa'?.94:look.height==='Uzun'?1.06:1;
   group.scale.set(wide,tall,wide);
   const mount=()=>{
@@ -105,6 +176,10 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
       headBone.scale.set(f[0]!*a,f[1]!,f[2]!*a);
     }
     group.add(root);
+    root.updateMatrixWorld(true);
+    helmet=dress(root,root.getObjectByName(hair.head),look,outfit,hairCol,owned).helmet;
+    for(const n of ['Hips','Chest','Head','Neck','UpperArmL','UpperArmR','LowerArmL','LowerArmR','WristR']) {const b=root.getObjectByName(n);if(b) bones[n]=b;}
+    handR=bones.WristR;chestB=bones.Chest;
     mixer=new T.AnimationMixer(root);
     for(const clip of src.animations) actions[clip.name]=mixer.clipAction(clip);
   };
@@ -123,9 +198,29 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
       if(!mixer) {mount();if(!mixer) {last=time;return;}}
       const dt=Math.min(.1,Math.max(0,time-last));last=time;
       const {speed=0,riding=false,pose='none'}=motion;
-      const key=riding?'ride':speed>5?'run':speed>.3?'walk':pose==='none'?'idle':pose;
+      const sleeping=pose==='sleep';
+      group.rotation.x=T.MathUtils.lerp(group.rotation.x,sleeping?-Math.PI/2:0,Math.min(1,dt*6));
+      group.position.set(0,sleeping?.12:0,sleeping?.92:0);
+      const key=sleeping?'idle':riding?'ride':speed>5?'run':speed>.3?'walk':pose==='none'?'idle':pose;
       play(CLIP[key]??'Idle');
       mixer.update(dt);
+      if(helmet) helmet.visible=riding;
+      // Held items: boxes ride the chest, everything else the right hand.
+      const prop=riding?undefined:motion.prop as Prop|undefined;
+      if(prop&&!held[prop]) {const item=held[prop]=heldItem(prop);(prop==='box'?chestB:handR)?.add(item);if(prop!=='box') item.scale.setScalar(1/Math.max(.001,group.scale.y));}
+      for(const n in held) held[n]!.visible=n===prop;
+      // Poses without a clip: bend the arms on top of the idle clip.
+      const arm=(side:'L'|'R',up:number,fore:number)=>{
+        const a=bones['UpperArm'+side],f=bones['LowerArm'+side];if(!a||!f) return;
+        const q=side==='R'?1:-1;a.rotateZ(q*up);f.rotateZ(q*fore);
+      };
+      const bob=Math.sin(time*2.2);
+      if(pose==='phone') {arm('R',1.1,1.5);bones.Head?.rotateX(.35);}
+      else if(pose==='drink') {const u=T.MathUtils.smoothstep(Math.sin(time*2.2),-.9,-.2);arm('R',.5+.7*u,.8+.8*u);bones.Head?.rotateX(-.25*u);}
+      else if(pose==='eat') {const u=T.MathUtils.smoothstep(Math.sin(time*4),-.3,.5);arm('R',.5+.6*u,.8+1*u);bones.Head?.rotateX(Math.sin(time*11)*.04);}
+      else if(pose==='shower') {arm('R',2.2,1.4);arm('L',2.2,1.4);bones.Head?.rotateX(-.3);}
+      else if(pose==='cut'||pose==='stir'||pose==='sweep'||pose==='hammer') {arm('R',.9+bob*.1,1.2);arm('L',.7,1);bones.Head?.rotateX(.2);}
+      else if(pose==='hand'||pose==='stock'||pose==='type'||pose==='read') {arm('R',.8,1.3);arm('L',.8,1.3);bones.Head?.rotateX(.3);}
     }};
   return api;
 }

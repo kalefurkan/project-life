@@ -320,7 +320,7 @@ function oldPerson(top:number,npc=false,look:Record<string,string>={},extra:Omit
     bone.root.position.set(0,root[0]?.12:0,root[0]?.92:0);
   }};
 }
-function heldItem(prop:Prop) {
+export function heldItem(prop:Prop) {
   const group=new T.Group(), add=(geometry:T.BufferGeometry,color:number,x=0,y=0,z=0)=>{const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.5}));mesh.position.set(x,y,z);mesh.castShadow=true;group.add(mesh);return mesh;};
   if(prop==='box') {add(new T.BoxGeometry(.42,.3,.32),0xb98a56);add(new T.BoxGeometry(.43,.05,.1),0xe6d3a8);group.position.set(0,-.12,.38);return group;}
   if(prop==='water') {add(new T.CylinderGeometry(.038,.038,.17,12),0x6fc3e8);add(new T.CylinderGeometry(.02,.03,.05,10),0x2f7fb0,0,.1);}
