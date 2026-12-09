@@ -1367,14 +1367,12 @@
     "file": "mobile/vehicles/kn_garbage_truck.glb",
     "profile": "mobile",
     "category": "vehicles",
-    "triangles": 3124,
-    "kb": 42,
+    "triangles": 2798,
+    "kb": 41,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3124 > 3000"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "mobile/vehicles/kn_hatchback_sports.glb",
@@ -2084,14 +2082,12 @@
     "file": "web/vehicles/kn_garbage_truck.glb",
     "profile": "web",
     "category": "vehicles",
-    "triangles": 3124,
-    "kb": 119,
+    "triangles": 2798,
+    "kb": 107,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 3124 > 3000"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "web/vehicles/kn_hatchback_sports.glb",
