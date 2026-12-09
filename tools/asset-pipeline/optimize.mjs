@@ -27,8 +27,8 @@ const files=walk(src).filter(f=>!relative(src,f).startsWith('characters/')); // 
 for(const file of files) {
   const rel=relative(src,file);
   for(const [name,p] of Object.entries(profiles)) {
-    const lowSrc=resolve(root,'assets/generated-low',rel); // hand-tuned low versions (low/build-low.sh)
-    const doc=await io.read(name==='low'&&existsSync(lowSrc)?lowSrc:file);
+    const tuned=resolve(root,`assets/generated-${name}`,rel); // hand-tuned per-profile versions (low/build-low.sh)
+    const doc=await io.read(existsSync(tuned)?tuned:file);
     const animated=doc.getRoot().listSkins().length>0;
     const steps=[dedup(),instance({min:3}),weld(),resample(),prune()];
     if(p.simplify&&!animated) steps.push(simplify({simplifier:MeshoptSimplifier,ratio:p.simplify,error:.01}));

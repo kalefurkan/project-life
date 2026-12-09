@@ -15,7 +15,7 @@ Hedef cihazlar: masaüstü tarayıcı (60 FPS), orta seviye telefon (30–60 FPS
 | Sokak eşyası | 800 | 800 | 400 |
 | Dosya boyutu | ≤ 400 KB | ≤ 250 KB | ≤ 150 KB |
 
-Not (10 Ara 2026): `low` bina/araç sınırları seçilen Kenney kitlerine göre yükseltildi; bu modeller küçük dosyalar ve sadeleştirme silueti bozuyordu. Kitaplık, masa ve ofis koltuğunun `low` sürümü elle sadeleştirilir: `tools/asset-pipeline/low/build-low.sh` → `assets/generated-low/` (kitap sıraları raf başına renkli bloklara iner, kalan düzlemsel eritme + decimate); `optimize.mjs` low profilde bu kaynağı kullanır. Birleşik karakter dosyaları (`characters/qt_char_*`) profil dışındadır, ~1,3 MB.
+Not (10 Ara 2026): `low` bina/araç sınırları seçilen Kenney kitlerine göre yükseltildi; bu modeller küçük dosyalar ve sadeleştirme silueti bozuyordu. Kitaplık, masa ve ofis koltuğunun `low` (kitaplık ve masa `mobile` da) sürümü elle sadeleştirilir: `tools/asset-pipeline/low/build-low.sh` → `assets/generated-<profil>/` (kitap sıraları raf başına renkli bloklara iner, kalan düzlemsel eritme + decimate); `optimize.mjs` o profilde bu kaynağı kullanır. Birleşik karakter dosyaları (`characters/qt_char_*`) profil dışındadır, ~1,3 MB.
 
 ## Sahne başına (mahalle görünümü)
 - Görünür üçgen: masaüstü ≤ 1,5 M, mobil ≤ 600 k.

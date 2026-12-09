@@ -960,27 +960,23 @@
     "file": "mobile/furniture/qt_fu_Bookcase_Books.glb",
     "profile": "mobile",
     "category": "furniture",
-    "triangles": 10948,
-    "kb": 133,
+    "triangles": 2346,
+    "kb": 44,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 10948 > 2500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "mobile/furniture/qt_fu_Desk.glb",
     "profile": "mobile",
     "category": "furniture",
-    "triangles": 2640,
-    "kb": 35,
+    "triangles": 1681,
+    "kb": 32,
     "errors": 0,
     "warnings": 0,
-    "ok": false,
-    "issues": [
-      "triangles 2640 > 2500"
-    ]
+    "ok": true,
+    "issues": []
   },
   {
     "file": "mobile/furniture/qt_fu_OfficeChair.glb",
