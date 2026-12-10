@@ -487,3 +487,4 @@ export * from './parties.ts';
 
 export * from './fiscal.ts';
 export * from './police.ts';
+export * from './military.ts';
