@@ -2,7 +2,7 @@ import {incomeTax} from './fiscal.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,onTrack,tracksOpen,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
+import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,militaryRetirement,onTrack,tracksOpen,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
 import type {ShiftState,WorkCommand,WorkState,Zone} from '@life/shared';
 import {distance,isOutdoor,spotOf,workplaces} from '@life/world-system';
 import {ageSql} from './age.ts';
@@ -47,12 +47,14 @@ async function progressOf(client:Db,character:string):Promise<Record<string,Prog
   return Object.fromEntries(rows.map(({profession,...row})=>[profession,row]));
 }
 async function profile(client:Db,character:string) {
-  const {rows:[me]}=await client.query<{age:number;retired:boolean;hour:number;day:number;now:number;year:number;name:string}>(
-    `SELECT ${ageSql} AS age,retired_at IS NOT NULL AS retired,(game_days_now()-floor(game_days_now()))*24 AS hour,floor(game_days_now())::float8 AS day,game_days_now() AS now,floor(game_years_now())::float8 AS year,name FROM characters WHERE id=$1`,[character]);
+  const {rows:[me]}=await client.query<{age:number;retired:boolean;veteran:boolean;hour:number;day:number;now:number;year:number;name:string}>(
+    `SELECT ${ageSql} AS age,retired_at IS NOT NULL AS retired,officer_retired_at IS NOT NULL AS veteran,(game_days_now()-floor(game_days_now()))*24 AS hour,floor(game_days_now())::float8 AS day,game_days_now() AS now,floor(game_years_now())::float8 AS year,name FROM characters WHERE id=$1`,[character]);
   const progress=await progressOf(client,character), level=levelsOf(await skillXp(client,character));
   return {...me,progress,level,documents:await documentsOf(client,character),xp:Object.fromEntries(Object.entries(progress).map(([key,row])=>[key,row.xp]))};
 }
 type Profile=Awaited<ReturnType<typeof profile>>;
+/** A retired officer enters a security profession without its papers (§26). */
+const gateFor=(p:Profession,veteran:boolean):Profession=>veteran&&militaryRetirement.civilian.includes(p.id)?{...p,education:[],certificates:[]}:p;
 export async function employmentOf(client:Db,character:string) {
   const {rows:[row]}=await client.query<Job>('SELECT id,profession,hired_at AS "hiredAt",salary_minor AS "salaryMinor",shift,bonus_percent AS "bonusPercent",leave_days AS "leaveDays" FROM profession_employments WHERE character_id=$1 AND ended_at IS NULL',[character]);
   return row&&professions[row.profession]?row:undefined;
@@ -121,8 +123,11 @@ export async function uniformOf(client:Db,character:string) {
 }
 /** Retirement terms come from the professions served long enough: an earlier age and a better pension. */
 export async function retirementTerms(client:Db,character:string) {
-  const served=Object.entries(await progressOf(client,character)).filter(([key,row])=>professions[key]&&row.tasks>=professions[key].retirement.tasks).map(([key])=>professions[key].retirement);
-  return {age:Math.min(ageRequirements.retirement,...served.map(item=>item.age)),dailyMinor:Math.max(pensionRules.dailyMinor,...served.map(item=>item.dailyMinor))};
+  const all=await progressOf(client,character), served=Object.entries(all).filter(([key,row])=>professions[key]&&row.tasks>=professions[key].retirement.tasks).map(([key])=>professions[key].retirement);
+  // A colonel who served long enough may leave at any age, with a better pension (§26).
+  const army=all.soldier, colonel=Boolean(army&&army.track==='officer'&&army.rank>=militaryRetirement.colonelRank&&army.tasks>=militaryRetirement.colonelTasks);
+  if(colonel) served.push({age:0,tasks:0,dailyMinor:professions.soldier.retirement.dailyMinor*militaryRetirement.pensionFactor});
+  return {age:Math.min(ageRequirements.retirement,...served.map(item=>item.age)),dailyMinor:Math.max(pensionRules.dailyMinor,...served.map(item=>item.dailyMinor)),colonel};
 }
 /** Being without work, employed, self-employed, a founder or an employer. */
 async function statusesOf(client:Db,character:string,retired:boolean,job:string|undefined) {
@@ -218,7 +223,7 @@ async function workState(client:PoolClient,character:string):Promise<WorkState> 
     today:await doneToday(client,character,me.day),statuses:await statusesOf(client,character,me.retired,job?.profession),hour:me.hour,competence:points,
     payMinor:p&&job?job.salaryMinor??p.salary.start:0,promotion:p&&!p.career[row.rank+1]?['En yüksek unvan']:criteria.filter(item=>!item.ok).map(item=>`${item.name}: ${item.need}`),receipt:receipt??null,
     tracksOpen:job?tracksOpen(professions[job.profession],me.documents):[],
-    lacking:Object.fromEntries(Object.values(professions).map(item=>[item.id,lacking(item,me,skillName)] as const).filter(([,list])=>list.length))};
+    lacking:Object.fromEntries(Object.values(professions).map(item=>[item.id,lacking(gateFor(item,me.veteran),me,skillName)] as const).filter(([,list])=>list.length))};
 }
 
 async function hereOf(client:Db,character:string) {
@@ -261,14 +266,17 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     if(job) throw new Refused('JOB_EXISTS');
     if(me.age<p.minAge) throw new Refused('TOO_YOUNG');
     if(needed.length) {const {open}=await hoodsOf(client,character);if(needed.some(hood=>!open.includes(hood))) throw new Refused('HOOD_LOCKED');}
-    if(lacking(p,me,skillName).length) throw new Refused('JOB_NEEDS');
+    if(lacking(gateFor(p,me.veteran),me,skillName).length) throw new Refused('JOB_NEEDS');
     // A profession with ladders starts on the one kept from before, or the best the documents open.
     const kept=me.progress[p.id], track=p.tracks?kept?.track??tracksOpen(p,me.documents)[0]??null:null;
     if(p.tracks&&!track) throw new Refused('JOB_NEEDS');
     if(body.shift&&!shiftsOf(p).some(item=>item.id===body.shift)) throw new Refused('SHIFT_UNKNOWN');
     await client.query('INSERT INTO profession_employments(character_id,profession,salary_minor,shift,bonus_percent,leave_days) VALUES ($1,$2,$3,$4,$5,$6)',
-      [character,p.id,dayPay(onTrack(p,track),kept?.rank??0,competence(p.weights,me.level),100),shiftOf(p,body.shift).id,shiftRules.bonusPercent,shiftRules.leaveDays]);
-    await client.query('INSERT INTO profession_progress(character_id,profession,track) VALUES ($1,$2,$3) ON CONFLICT (character_id,profession) DO UPDATE SET track=coalesce(profession_progress.track,excluded.track)',[character,p.id,track]);
+      [character,p.id,dayPay(onTrack(p,track),Math.max(kept?.rank??0,me.veteran&&militaryRetirement.civilian.includes(p.id)?militaryRetirement.startRank:0),competence(p.weights,me.level),100),shiftOf(p,body.shift).id,shiftRules.bonusPercent,shiftRules.leaveDays]);
+    // ...and starts it with experience: one title up.
+    const start=me.veteran&&militaryRetirement.civilian.includes(p.id)?militaryRetirement.startRank:0;
+    await client.query(`INSERT INTO profession_progress(character_id,profession,track,rank) VALUES ($1,$2,$3,$4)
+      ON CONFLICT (character_id,profession) DO UPDATE SET track=coalesce(profession_progress.track,excluded.track),rank=greatest(profession_progress.rank,excluded.rank)`,[character,p.id,track,start]);
     await touch();
     return;
   }

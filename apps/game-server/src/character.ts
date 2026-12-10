@@ -1,6 +1,6 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ageRequirements,apprenticeshipRules,clothing,jobMinAge,pensionRules,skillGains,skillRules,starterClothing,starterQuests,tradeSkills} from '@life/game-config';
+import {ageRequirements,apprenticeshipRules,clothing,jobMinAge,militaryRetirement,pensionRules,skillGains,skillRules,starterClothing,starterQuests,tradeSkills} from '@life/game-config';
 import type {CharacterCommand,CharacterProgress,GameCalendar} from '@life/shared';
 import {ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
@@ -53,8 +53,8 @@ async function tasksSince(client:PoolClient,id:string,trade:Trade,since:Date) {
 }
 
 async function progress(client:PoolClient,id:string):Promise<CharacterProgress> {
-  const {rows:[me]}=await client.query<{age:number;outfit:string;retired:boolean}>(
-    `SELECT ${ageSql} AS age,outfit,retired_at IS NOT NULL AS retired FROM characters WHERE id=$1`,[id]);
+  const {rows:[me]}=await client.query<{age:number;outfit:string;retired:boolean;veteran:boolean}>(
+    `SELECT ${ageSql} AS age,outfit,retired_at IS NOT NULL AS retired,officer_retired_at IS NOT NULL AS veteran FROM characters WHERE id=$1`,[id]);
   const list=async(sql:string)=>(await client.query<{v:string}>(sql,[id])).rows.map(row=>row.v);
   const education=await list('SELECT level AS v FROM character_education WHERE character_id=$1 ORDER BY earned_at');
   const certificates=await list('SELECT certificate AS v FROM character_certificates WHERE character_id=$1 ORDER BY earned_at');
@@ -74,7 +74,8 @@ async function progress(client:PoolClient,id:string):Promise<CharacterProgress> 
     'SELECT trade,started_at AS started,completed_at IS NOT NULL AS completed FROM apprenticeships WHERE character_id=$1',[id]);
   const calendar=await readCalendar(client);
   const {rowCount:paidToday}=await client.query('SELECT 1 FROM pension_payments WHERE character_id=$1 AND day=$2',[id,Math.floor(calendar.day)]);
-  return {...me,education,certificates,wardrobe,calendar,
+  const {veteran,...mine}=me;
+  return {...mine,retiredAs:veteran?militaryRetirement.title:null,education,certificates,wardrobe,calendar,
     quests:starterQuests.map(quest=>({id:quest.id,done:facts[quest.id],claimed:claimed.includes(quest.id)})),
     apprenticeship:training?{trade:training.trade,completed:training.completed,progress:training.completed?apprenticeshipRules.tasks
       :Math.min(apprenticeshipRules.tasks,await tasksSince(client,id,training.trade,training.started))}:null,
@@ -140,7 +141,9 @@ async function perform(client:PoolClient,id:string,body:CharacterCommand) {
          OR EXISTS(SELECT 1 FROM construction_jobs WHERE character_id=$1 AND completed_at IS NULL) AS busy`,[id]);
       if(busy.busy) throw new Refused('RETIRE_BUSY');
       await client.query('UPDATE profession_employments SET ended_at=clock_timestamp() WHERE character_id=$1 AND ended_at IS NULL',[id]);
-      await client.query('UPDATE characters SET retired_at=clock_timestamp() WHERE id=$1',[id]);
+      // An officer (Teğmen and up) who retires becomes an "Emekli subay" for good.
+      await client.query(`UPDATE characters SET retired_at=clock_timestamp(),officer_retired_at=coalesce(officer_retired_at,
+        CASE WHEN EXISTS(SELECT 1 FROM profession_progress WHERE character_id=$1 AND profession='soldier' AND track='officer' AND rank>=1) THEN clock_timestamp() END) WHERE id=$1`,[id]);
       return;
     }
     case 'return_to_work':

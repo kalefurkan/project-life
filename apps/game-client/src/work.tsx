@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {contractStatuses,shiftOf,shiftRules,shiftsOf,authorities,documentNames,equipment,professionClasses,professionGroups,onTrack,professionRules,professions,skills,uniforms,workHours,workStatuses,type Gesture,type Profession,type ProfessionClass,type Prop,type SkillId} from '@life/game-config';
+import {contractStatuses,shiftOf,shiftRules,shiftsOf,authorities,documentNames,equipment,professionClasses,professionGroups,militaryRetirement,onTrack,professionRules,professions,skills,uniforms,workHours,workStatuses,type Gesture,type Profession,type ProfessionClass,type Prop,type SkillId} from '@life/game-config';
 import type {WorkCommand,WorkState,Zone} from '@life/shared';
 import {isOutdoor,portals,specOf,workplaces} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
@@ -85,7 +85,7 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
     ['Günlük maaş',`Başlangıç ₺ ${formatBalance(pick.salary.start)} · en az ₺ ${formatBalance(pick.salary.min)} · en çok ₺ ${formatBalance(pick.salary.max)}`],
     ['Çalışma saatleri',workHours[pick.hours].name],['Görevler',pick.duties.map(duty=>duty.name).join(', ')],['Üniforma',uniforms[pick.uniform].name],
     ['Ekipman',pick.equipment.map(id=>equipment[id].name).join(', ')],['Çalışma alanı',workplaces[pick.workplace].name],
-    ['Emeklilik',`${pick.retirement.tasks} görevden sonra ${pick.retirement.age} yaşında · günlük ₺ ${formatBalance(Math.max(1000,pick.retirement.dailyMinor))}`],
+    ['Emeklilik',`${pick.retirement.tasks} görevden sonra ${pick.retirement.age} yaşında · günlük ₺ ${formatBalance(Math.max(1000,pick.retirement.dailyMinor))}`+(pick.id==='soldier'?` · Albay ${militaryRetirement.colonelTasks} görevden sonra her yaşta, ${militaryRetirement.pensionFactor} kat maaşla`:'')+(militaryRetirement.civilian.includes(pick.id)?' · Emekli subaylar belgesiz, bir unvan yukarıdan başlar':'')],
     ...(pick.tracks?[['Kariyer hatları',Object.values(pick.tracks).map(t=>`${t.name}: ${t.career.map(step=>step.name).join(' → ')} (${t.needs.length?groups(t.needs):'belge gerekmez'})`).join(' · ')] as [string,string]]:[]),
     ['Yetkiler',pick.authorities.map(id=>authorities[id]+(pick.authorityRanks[id]?` (${pick.career[pick.authorityRanks[id]].name} ve üstü)`:'')).join(', ')],
   ];

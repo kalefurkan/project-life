@@ -1,10 +1,10 @@
 import {randomUUID} from 'node:crypto';
 import {describe,expect,test,vi} from 'vitest';
-import {militaryRules,militaryTaskKinds,seniority} from '../packages/game-config/src/index';
+import {militaryRetirement,militaryRules,militaryTaskKinds,professions,seniority} from '../packages/game-config/src/index';
 import {workplaces} from '../packages/world-system/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {boardOf} from '../apps/game-server/src/military';
-import {place,testDb} from './support';
+import {grow,place,teach,testDb} from './support';
 
 describe('§26 barracks duties',()=>{
   test('the board of a slot is the same everywhere and covers the duties of the plan',()=>{
@@ -78,6 +78,41 @@ describe('§26 barracks duties',()=>{
       // Off duty, the board is closed.
       await db.query('UPDATE work_shifts SET ended_at=clock_timestamp() WHERE character_id=$1',[major.id]);
       expect((await act(major,{kind:'take',task:second.id})).body.code).toBe('MILITARY_OFF_DUTY');
+    } finally {await server.close();}
+  });
+
+  run('a colonel who served long enough retires at any age as an Emekli subay and starts security work without papers',async()=>{
+    const server=createServer(false,process.env.LIFE_TEST_DATABASE_URL), write={'x-life-request':'1'}, db=testDb();
+    try {
+      const r=await server.inject({method:'POST',url:'/api/register',headers:write,payload:{email:`${randomUUID()}@example.test`,password:'Army-test-passphrase-5'}});
+      const headers={...write,cookie:String(r.headers['set-cookie']).split(';')[0]};
+      const id=(await server.inject({method:'POST',url:'/api/character',headers,payload:{name:'Nail Sarp',outfit:'sage'}})).json().character.id as string;
+      await server.inject({method:'GET',url:'/api/life',headers});
+      const me=async(body?:object)=>{const res=body?await server.inject({method:'POST',url:'/api/character/action',headers,payload:body}):await server.inject({method:'GET',url:'/api/character/progress',headers});return res.json();};
+      const work=async(body?:object)=>{const res=body?await server.inject({method:'POST',url:'/api/work/action',headers,payload:body}):await server.inject({method:'GET',url:'/api/work',headers});return res.json();};
+      await grow(headers,22);
+      await db.query("INSERT INTO profession_employments(character_id,profession) VALUES ($1,'soldier')",[id]);
+      // A colonel short of service still waits for the usual age.
+      await db.query("INSERT INTO profession_progress(character_id,profession,track,rank,tasks) VALUES ($1,'soldier','officer',$2,$3)",[id,militaryRetirement.colonelRank,militaryRetirement.colonelTasks-1]);
+      expect((await me()).retirement.colonel).toBe(false);
+      expect((await me({kind:'retire'})).code).toBe('TOO_YOUNG');
+      await db.query("UPDATE profession_progress SET tasks=$2 WHERE character_id=$1 AND profession='soldier'",[id,militaryRetirement.colonelTasks]);
+      const terms=(await me()).retirement;
+      expect(terms).toMatchObject({colonel:true,age:0,dailyMinor:professions.soldier.retirement.dailyMinor*militaryRetirement.pensionFactor});
+      const retired=await me({kind:'retire'});
+      expect(retired).toMatchObject({retired:true,retiredAs:'Emekli subay'});
+      // Back at work the title stays, and the security posts need no papers and start one title up.
+      expect((await me({kind:'return_to_work'})).retiredAs).toBe('Emekli subay');
+      const state=await work();
+      expect(state.lacking.safety??[]).not.toContain('İş güvenliği uzmanı sertifikası');
+      expect((state.lacking.safety??[]).some((item:string)=>/sertifika|lisans|diploma/i.test(item))).toBe(false);
+      await db.query("INSERT INTO character_hoods(character_id,hood,reason,points) SELECT $1,unnest($2::text[]),'growth',0 ON CONFLICT DO NOTHING",[id,['district']]);
+      expect(state.lacking.security??[]).toEqual(expect.not.arrayContaining([expect.stringMatching(/sertifika|lisans|diploma/i)]));
+      await teach(headers,Object.fromEntries(Object.keys(professions.security.skills).map(skill=>[skill,5000])));
+      await place(headers,{zone:'jobs',x:0,z:0});
+      const hired=await work({kind:'apply',profession:'security'});
+      expect(hired.employment?.profession,hired.code).toBe('security');
+      expect(hired.contract.position).toBe(professions.security.career[militaryRetirement.startRank].name);
     } finally {await server.close();}
   });
 });

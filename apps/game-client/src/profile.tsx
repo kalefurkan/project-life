@@ -80,7 +80,7 @@ export function ProfilePanel({profile,name,day,onEducation,onJobs}:{profile:Prof
   ];
   return <div className="company-panel">
     <section className="company-card" aria-label="Yaş ve takvim">
-      <div><strong>{name} · {state.age} yaş</strong><small>{state.retired?'Emekli':stage?.label}{day!==undefined&&` · Oyun günü ${day}`}</small></div>
+      <div><strong>{name} · {state.age} yaş</strong><small>{state.retired?state.retiredAs??'Emekli':stage?.label}{!state.retired&&state.retiredAs?` · ${state.retiredAs}`:''}{day!==undefined&&` · Oyun günü ${day}`}</small></div>
     </section>
 
     <h3>Başlangıç görevleri</h3>
@@ -128,8 +128,9 @@ export function ProfilePanel({profile,name,day,onEducation,onJobs}:{profile:Prof
 
     {state.age>=state.retirement.age&&<section className="shift-task" aria-label="Emeklilik">
       <strong>Emeklilik</strong>
+      {state.retirement.colonel&&!state.retired&&<p className="account-description">Albay olarak hizmet süreni doldurdun: yaşını beklemeden emekli olabilir, günde ₺ {formatBalance(state.retirement.dailyMinor)} emekli maaşı alırsın. Emekli subay olarak güvenlik mesleklerine belgesiz ve bir unvan yukarıdan başlarsın.</p>}
       {state.retired?<>
-        <p className="account-description">Her oyun günü ₺ {formatBalance(state.retirement.dailyMinor)} maaş alabilirsin. Varlıkların ve deneyimin korunur.</p>
+        <p className="account-description">Her oyun günü ₺ {formatBalance(state.retirement.dailyMinor)} maaş alabilirsin. Varlıkların ve deneyimin korunur.{state.retiredAs&&' Emekli subay olarak Güvenlik görevlisi ve İş güvenliği uzmanı mesleklerine belgesiz, bir unvan yukarıdan başlayabilirsin.'}</p>
         <button className="account-primary" disabled={busy||!state.pensionReady} onClick={()=>act({kind:'claim_pension'})}>{state.pensionReady?'Emekli maaşını al':'Bugünkü maaş alındı'}</button>
         <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'return_to_work'})}>Çalışmaya dön</button>
       </>:<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'retire'})}>Emekli ol</button>}

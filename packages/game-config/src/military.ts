@@ -25,3 +25,8 @@ export const militaryRules={
 };
 /** Who stands above whom: any officer above any NCO, any NCO above the enlisted, and inside a ladder the higher title. */
 export const seniority=(track:string|null,rank:number)=>({officer:200,nco:100,enlisted:0}[track??'officer']??0)+rank;
+/**
+ * §26 leaving the army. A colonel who has served long enough may retire at any age with a better pension; every officer
+ * who retires keeps the title "Emekli subay" and may start a security profession without its papers, one title up.
+ */
+export const militaryRetirement={colonelRank:6,colonelTasks:60,pensionFactor:2,title:'Emekli subay',civilian:['security','safety'],startRank:1};

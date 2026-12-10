@@ -41,7 +41,9 @@ export type CharacterProgress = {
   age:number; outfit:string; retired:boolean; education:string[]; certificates:string[]; wardrobe:string[];
   quests:{id:string; done:boolean; claimed:boolean}[];
   apprenticeship:{trade:'market'|'barber'|'office'; progress:number; completed:boolean}|null;
-  pensionReady:boolean; retirement:{age:number; dailyMinor:number}; calendar:GameCalendar;
+  pensionReady:boolean; retirement:{age:number; dailyMinor:number; colonel:boolean}; calendar:GameCalendar;
+  /** "Emekli subay" once an officer retired (§26); kept after returning to work. */
+  retiredAs:string|null;
 };
 export type CharacterCommand =
   | {kind:'equip'; itemId:string}
