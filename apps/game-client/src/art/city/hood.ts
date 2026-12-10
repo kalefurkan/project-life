@@ -3,7 +3,8 @@ import {buildingKinds,hood,hoodEdge,plotEdge,reservesMunicipalGround,seaStart,sp
 import type {HoodZone} from '@life/shared';
 import {parasol} from '../buildings';
 import {bakeShade,dice,Kit} from '../kit';
-import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,tree} from '../props';
+import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,rock,tree} from '../props';
+import {setReady} from '../photo-props';
 import {glowPools} from '../district';
 import {house,paint} from './houses';
 import {streets} from '../streets';
@@ -85,7 +86,8 @@ export function neighbourhood(id:HoodZone) {
   const {depot,staging}=h.site;
   k.block(0x8d6a45,depot.x,0,depot.z-1.3,.9,.14,1.2,{pat:'planks'});crate(k,depot.x,.14,depot.z-1.6);crate(k,depot.x,.14,depot.z-1);
   k.flat(0xe8b13a,staging.x,.06,staging.z,1.9,1.6,{pat:'flat'}).flat(0x5e5a56,staging.x,.065,staging.z,1.7,1.4,{pat:'asphalt'});
-  h.trees.forEach(({x,z},i)=>tree(k,x,z,treeIndex(h.woods,i+Math.floor(roll()*5))));
+  const palms=['Plaj','Marina','Villa','Burun'].includes(h.theme), rocky=['Orman','Dağ','Maden','Burun'].includes(h.theme);
+  h.trees.forEach(({x,z},i)=>{tree(k,x,z,treeIndex(h.woods,i+Math.floor(roll()*5)),palms&&i%3===0);if(rocky&&setReady&&i%5===2) rock(k,x+.9,z-.6,i);});
   h.lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
   jobBoard(k,h.street.jobs.at.x,h.street.jobs.at.z-1,0);
   h.lamps.forEach(([x,z,ry],i)=>{if(i%3===1) cat(k,x+Math.sin(ry+1)*.55,z+Math.cos(ry+1)*.55,ry+i,i);});

@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-10",
-  "count": 151,
+  "count": 170,
   "duplicates": [],
   "assets": [
     {
@@ -4530,6 +4530,747 @@
       "qualityStatus": "validated",
       "version": 1,
       "hash": "bd4f8ab37f566de2c863da5506d4baccbb4ac5a374e883869ee348028e3df618",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_autumn",
+      "name": "nt autumn",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_autumn.glb",
+        "assets/optimized/mobile/nature/nt_autumn.glb",
+        "assets/optimized/low/nature/nt_autumn.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 144,
+      "textureResolution": 0,
+      "fileSize": 6296,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.776,
+          2.634,
+          3.987
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "9102edb0f959ca240fc4285240128621d139860b4233b44a751bdc12daf633ea",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_autumn_red",
+      "name": "nt autumn red",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_autumn_red.glb",
+        "assets/optimized/mobile/nature/nt_autumn_red.glb",
+        "assets/optimized/low/nature/nt_autumn_red.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 124,
+      "textureResolution": 0,
+      "fileSize": 6260,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.772,
+          1.494,
+          4.727
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "bfb8b3e097d90366ff9f37196e82b48194f1d93211fcaefb2ec09bfc206c8c3f",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_birch",
+      "name": "nt birch",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_birch.glb",
+        "assets/optimized/mobile/nature/nt_birch.glb",
+        "assets/optimized/low/nature/nt_birch.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 140,
+      "textureResolution": 0,
+      "fileSize": 8676,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.834,
+          1.361,
+          4.2
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "756032f92cff3a4f817c2296a7834b08dc35e220eab140825bd38932ad099725",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_broad_a",
+      "name": "nt broad a",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_broad_a.glb",
+        "assets/optimized/mobile/nature/nt_broad_a.glb",
+        "assets/optimized/low/nature/nt_broad_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 144,
+      "textureResolution": 0,
+      "fileSize": 6304,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.782,
+          2.529,
+          3.936
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "cf09910a75976ea6ce491f69da6e730ecb10bac7f1afc576c87f459c2e5a9635",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_broad_b",
+      "name": "nt broad b",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_broad_b.glb",
+        "assets/optimized/mobile/nature/nt_broad_b.glb",
+        "assets/optimized/low/nature/nt_broad_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 124,
+      "textureResolution": 0,
+      "fileSize": 6256,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.693,
+          1.61,
+          4.957
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "fa75b8560777349600aab16881a79875b396a7a29ea2d189ce8339681c34257a",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_broad_c",
+      "name": "nt broad c",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_broad_c.glb",
+        "assets/optimized/mobile/nature/nt_broad_c.glb",
+        "assets/optimized/low/nature/nt_broad_c.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 124,
+      "textureResolution": 0,
+      "fileSize": 6256,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.399,
+          3.172,
+          3.305
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1595cf267b3e24b59f0596112b3c36e76d3fdaa346ec6cf31f39b8fb4cc6cf72",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_bush",
+      "name": "nt bush",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_bush.glb",
+        "assets/optimized/mobile/nature/nt_bush.glb",
+        "assets/optimized/low/nature/nt_bush.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 60,
+      "textureResolution": 0,
+      "fileSize": 3344,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.356,
+          0.727,
+          0.68
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0a873b18a4ca424377837614c93804eada798531f8e0e20d5fc501bf19c71c62",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_bush_flower",
+      "name": "nt bush flower",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_bush_flower.glb",
+        "assets/optimized/mobile/nature/nt_bush_flower.glb",
+        "assets/optimized/low/nature/nt_bush_flower.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 240,
+      "textureResolution": 0,
+      "fileSize": 8408,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.421,
+          0.741,
+          0.718
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "28a5ca24b6246eff608365fe173fad3ac3fe1469fee715f8b20e6d1b8cb26661",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_fruit",
+      "name": "nt fruit",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_fruit.glb",
+        "assets/optimized/mobile/nature/nt_fruit.glb",
+        "assets/optimized/low/nature/nt_fruit.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 304,
+      "textureResolution": 0,
+      "fileSize": 10712,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.495,
+          3.18,
+          2.916
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "a6334646e93c30ff6e47be2c36dbc8c563dde78c04240596ad59ada53fd00283",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_palm",
+      "name": "nt palm",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_palm.glb",
+        "assets/optimized/mobile/nature/nt_palm.glb",
+        "assets/optimized/low/nature/nt_palm.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 248,
+      "textureResolution": 0,
+      "fileSize": 14508,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.285,
+          3.203,
+          3.82
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "37b06514e6a2088467a73c5eade327eeaffb11a2a488aebb10946f38e96c64f5",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_pine_a",
+      "name": "nt pine a",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_pine_a.glb",
+        "assets/optimized/mobile/nature/nt_pine_a.glb",
+        "assets/optimized/low/nature/nt_pine_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 132,
+      "textureResolution": 0,
+      "fileSize": 9552,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.3,
+          2.3,
+          4.01
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "c7609ff8e82dd62802784908e9700dc4a8df3bbd7f57f87cd2ce8acfbebf80f2",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_pine_b",
+      "name": "nt pine b",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_pine_b.glb",
+        "assets/optimized/mobile/nature/nt_pine_b.glb",
+        "assets/optimized/low/nature/nt_pine_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 132,
+      "textureResolution": 0,
+      "fileSize": 9556,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.3,
+          2.3,
+          5.213
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "6f095f5f6a6f25113a1acafbbbce33c1a10b7ca6d0b9416aacd45bc6654e2477",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_poplar",
+      "name": "nt poplar",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_poplar.glb",
+        "assets/optimized/mobile/nature/nt_poplar.glb",
+        "assets/optimized/low/nature/nt_poplar.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 100,
+      "textureResolution": 0,
+      "fileSize": 5796,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.252,
+          1.191,
+          5.17
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "c50b673f76b513a7e24c8273686a26321158a5bc5fbae4b456b5068ca7b85c67",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_rock_a",
+      "name": "nt rock a",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_rock_a.glb",
+        "assets/optimized/mobile/nature/nt_rock_a.glb",
+        "assets/optimized/low/nature/nt_rock_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 40,
+      "textureResolution": 0,
+      "fileSize": 4732,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.275,
+          0.725,
+          0.621
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1ca384eb032af3451d757f7d0152c5779cf99862de011f0655cd914487de7eba",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "nt_rock_b",
+      "name": "nt rock b",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/nt_rock_b.glb",
+        "assets/optimized/mobile/nature/nt_rock_b.glb",
+        "assets/optimized/low/nature/nt_rock_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 60,
+      "textureResolution": 0,
+      "fileSize": 6544,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.939,
+          1.389,
+          1.005
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "a8071b007411a1885c03a8866b10869ec0d1e8182bac6ad8f2b8dab6cb5f2ba6",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "sf_bench",
+      "name": "sf bench",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/sf_bench.glb",
+        "assets/optimized/mobile/nature/sf_bench.glb",
+        "assets/optimized/low/nature/sf_bench.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 292,
+      "textureResolution": 0,
+      "fileSize": 18580,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.7,
+          0.525,
+          0.89
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "edf2f02c4aae8e96ca79c4c8bd1d79455109d49798d9be0fc7e781c5cb18f345",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "sf_bin",
+      "name": "sf bin",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/sf_bin.glb",
+        "assets/optimized/mobile/nature/sf_bin.glb",
+        "assets/optimized/low/nature/sf_bin.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 108,
+      "textureResolution": 0,
+      "fileSize": 3964,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.533,
+          0.56,
+          0.86
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "a2ce6415dc97f4d642d93ff055b28751068e0f249d0d2874925b77c589c3e914",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "sf_hydrant",
+      "name": "sf hydrant",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/sf_hydrant.glb",
+        "assets/optimized/mobile/nature/sf_hydrant.glb",
+        "assets/optimized/low/nature/sf_hydrant.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 96,
+      "textureResolution": 0,
+      "fileSize": 5908,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.34,
+          0.34,
+          0.69
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4cb4db98d94209c0eb36d56922e48655f2e72c4fbe670055a9b323e8cd7dbc4f",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "assetId": "sf_lamp",
+      "name": "sf lamp",
+      "category": "nature",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-nature) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/nature/sf_lamp.glb",
+        "assets/optimized/mobile/nature/sf_lamp.glb",
+        "assets/optimized/low/nature/sf_lamp.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 124,
+      "textureResolution": 0,
+      "fileSize": 7840,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0,
+          0,
+          3.75
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "474a996e4b060dafc1242528cc588e448de4bf492e9376f88281fa1b792251e9",
       "tags": [
         "nature"
       ]

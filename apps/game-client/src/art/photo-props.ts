@@ -1,19 +1,28 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 /**
  * Photo-scanned street furniture (CC0, Poly Haven), reduced by .local/polyhaven for the browser.
  * Every kind is drawn as instanced meshes, so a whole street of lamps costs one draw call per material.
  */
 const urls=import.meta.glob('./models/*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const url=(name:string)=>urls[`./models/${name}.glb`];
+// Phase 3 nature and street furniture set (tools/generators/city-nature.py), optimised for mobile.
+const setUrls=import.meta.glob('../../../../assets/optimized/mobile/nature/{nt,sf}_*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const url=(name:string)=>urls[`./models/${name}.glb`]??Object.entries(setUrls).find(([p])=>p.endsWith(`/${name}.glb`))?.[1];
+const oldCity=typeof location!=='undefined'&&new URLSearchParams(location.search).get('city')==='old';
+const own=(file:string,old:Spec,turn?:number):Spec=>oldCity?old:{file,turn};
+/** Tree kinds of the set; the game picks one per tree from the neighbourhood's woods. */
+export const treeKinds=['nt_broad_a','nt_broad_b','nt_broad_c','nt_autumn','nt_autumn_red','nt_pine_a','nt_pine_b','nt_poplar','nt_birch','nt_palm','nt_fruit'] as const;
 
 type Spec={file:string;mesh?:number;scale?:number;turn?:number;shadow?:boolean};
 export const photoKinds={
-  lamp:{file:'street_lamp_01',turn:Math.PI/2},
-  bench:{file:'painted_wooden_bench',scale:1.15},
-  bin:{file:'metal_trash_can',mesh:0},
-  hydrant:{file:'fire_hydrant',mesh:0},
+  lamp:own('sf_lamp',{file:'street_lamp_01',turn:Math.PI/2},Math.PI/2),
+  bench:own('sf_bench',{file:'painted_wooden_bench',scale:1.15}),
+  bin:own('sf_bin',{file:'metal_trash_can',mesh:0}),
+  hydrant:own('sf_hydrant',{file:'fire_hydrant',mesh:0}),
+  ...Object.fromEntries(treeKinds.map(k=>[k,{file:k}])) as Record<typeof treeKinds[number],Spec>,
+  nt_bush:{file:'nt_bush'},nt_bush_flower:{file:'nt_bush_flower'},nt_rock_a:{file:'nt_rock_a'},nt_rock_b:{file:'nt_rock_b'},
   utility:{file:'utility_box_01'},
   bag:{file:'trashbag'},
   box:{file:'cardboard_box_01'},
@@ -23,6 +32,7 @@ export const photoKinds={
   covered:{file:'covered_car'},
   shrubs:{file:'shrub_02'},
 } satisfies Record<string,Spec>;
+export const setReady=!oldCity;
 export type PhotoKind=keyof typeof photoKinds;
 export type PhotoPlacement={kind:PhotoKind;matrix:T.Matrix4};
 
@@ -30,7 +40,7 @@ const glass=new Set<T.MeshStandardMaterial>();let night=0;
 /** Called by the scene with the same night amount as the world material. */
 export function setPhotoNight(value:number) {if(value===night) return;night=value;for(const m of glass) m.emissiveIntensity=value*1.6;}
 type Part={geometry:T.BufferGeometry;material:T.Material};
-const loader=new GLTFLoader();
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const loaded=new Map<string,Promise<Part[]>>();
 /** The meshes of one kind, baked into model space with their feet on y = 0 and centred on the spot. */
 function parts(spec:Spec) {
@@ -44,7 +54,16 @@ function parts(spec:Spec) {
     const centre=new T.Vector3((box.min.x+box.max.x)/2,box.min.y,(box.min.z+box.max.z)/2);
     const fix=new T.Matrix4().makeRotationY(spec.turn??0).scale(new T.Vector3().setScalar(spec.scale??1)).multiply(new T.Matrix4().makeTranslation(-centre.x,-centre.y,-centre.z));
     return chosen.map(m=>{
-      const geometry=m.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(fix,m.matrixWorld));
+      // Optimised models store quantised (normalised integer) attributes; bake into floats before moving them.
+      const geometry=m.geometry.clone();
+      for(const name of Object.keys(geometry.attributes)) {
+        const a=geometry.getAttribute(name) as T.BufferAttribute;
+        if(a.array instanceof Float32Array) continue;
+        const f=new Float32Array(a.count*a.itemSize);
+        for(let i=0;i<a.count;i++) for(let c=0;c<a.itemSize;c++) f[i*a.itemSize+c]=a.getComponent(i,c);
+        geometry.setAttribute(name,new T.BufferAttribute(f,a.itemSize));
+      }
+      geometry.applyMatrix4(new T.Matrix4().multiplyMatrices(fix,m.matrixWorld));
       const material=m.material as T.MeshStandardMaterial;material.envMapIntensity=.55;
       // Lamp glass lights up at night.
       if(/glass/.test(material.name)&&spec.file.includes('lamp')) {material.emissive.set(0xffd9a0);material.emissiveIntensity=night*1.6;glass.add(material);}

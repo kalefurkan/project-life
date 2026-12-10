@@ -1,0 +1,10 @@
+{
+  "generator": "city-nature",
+  "kind": "sf_hydrant",
+  "size": [
+    0.34,
+    0.34,
+    0.69
+  ],
+  "triangles": 96
+}
