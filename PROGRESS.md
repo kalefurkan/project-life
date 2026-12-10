@@ -650,3 +650,8 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 
 - §24 tamamlandı. Ulusal vergi yasası ve yerel oran önerisi onaydan sonra tarihli tahsilat kuralına dönüşür. Şirketler kapanan oyun gününün pozitif nakit faaliyet kârından vergi öder. Hazine raporunda tüm vergi ve kamu gider sınıfları ile yürürlükteki ve bekleyen oranlar izlenir. Tesis iyileştirmeleri güvenli mevcut yerleşimlerde ihale edilir.
 - §24 denetiminde saptanan iki açık kapatıldı. Kuruluş ve şirket tür değişikliği harçları hazineye gider. Bağlantı yolu ve yeni park özgün boş alanlarında ihale edilir, saha kabulünden sonra mahalle sahnesinde görünür.
+
+## §25 — Polis teşkilatı
+
+- Rütbeler ana plandaki sekiz unvana getirildi: Polis öğrencisi, Polis memuru, Kıdemli polis, Komiser yardımcısı, Komiser, Başkomiser, Emniyet amiri, Emniyet müdürü. Kariyer kurallarına sekizinci basamak eşiği eklendi.
+- Yetkiler rütbeye bağlandı ve sunucuda `hasAuthority` ile denetleniyor: denetim ve ceza Polis memurundan, gözaltı Kıdemli polisten, olay raporu onayı Komiser yardımcısından, devriye görevlendirme Komiserden itibaren. Meslek panelinde her yetkinin açıldığı rütbe yazıyor.

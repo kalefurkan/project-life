@@ -64,7 +64,7 @@ export const authorities:Record<string,string>={
   accounts:'Mali kayıt tutma',code:'Yazılım yayınlama',design:'Tasarım onaylama',hire:'İşe alım önerme',credit:'Kredi dosyası hazırlama',defend:'Müvekkil temsil etme',teach:'Not verme',diagnose:'Tanı koyma',
   care:'Tedavi uygulama',dispense:'İlaç verme',manage:'Ekip yönetme',direct:'Şirket adına karar verme',drive:'Yolcu taşıma',haul:'Ağır yük taşıma',cargo:'Gönderi teslim etme',rail:'Tren kullanma',
   fly:'Uçak kullanma',sail:'Gemi kullanma',farm:'Ürün yetiştirme ve satma',animals:'Hayvan bakımı',fish:'Avlanma',food:'Gıda üretimi',mine:'Maden sahasına giriş',record:'Resmî kayıt açma',
-  inspect:'Denetim yapma',fine:'Ceza yazma',arrest:'Gözaltı yapma',defence:'Askerî bölgeye giriş',rescue:'Yangına müdahale',judge:'Karar verme',prosecute:'Soruşturma açma',tax:'Vergi incelemesi',
+  inspect:'Denetim yapma',review:'Olay raporu onaylama',assign:'Devriye görevlendirme',fine:'Ceza yazma',arrest:'Gözaltı yapma',defence:'Askerî bölgeye giriş',rescue:'Yangına müdahale',judge:'Karar verme',prosecute:'Soruşturma açma',tax:'Vergi incelemesi',
   district:'İlçe yönetimi',province:'İl yönetimi',city:'Belediye yönetimi',law:'Kanun önerme ve oylama',ministry:'Bakanlık yönetimi',state:'Devlet yönetimi',
 };
 
@@ -83,7 +83,9 @@ export type Profession={
   salary:{start:number;min:number;max:number};
   hours:WorkHours;duties:DutyType[];uniform:string;equipment:string[];workplace:string;
   career:CareerStep[];retirement:{age:number;tasks:number;dailyMinor:number};
-  authorities:string[];weights:SkillWeights;effort:number;selfEmployed:boolean;
+  authorities:string[];
+  /** The lowest title (career index) that may use a power; powers not listed come with the post. */
+  authorityRanks:Record<string,number>;weights:SkillWeights;effort:number;selfEmployed:boolean;
   /** Open posts are applied for; the others are filled by an election (§21) or an appointment (§20). */
   entry:'open'|'election'|'appointment';
 };
@@ -93,7 +95,8 @@ export const professionRules={
     {minXp:0,tasks:0,competence:0,performance:0,rating:0,shifts:0},{minXp:60,tasks:5,competence:1.8,performance:40,rating:2,shifts:1},
     {minXp:160,tasks:13,competence:2.6,performance:50,rating:3,shifts:2},{minXp:320,tasks:26,competence:3.4,performance:60,rating:3,shifts:3},
     {minXp:520,tasks:42,competence:3.8,performance:70,rating:4,shifts:5},{minXp:780,tasks:62,competence:4.2,performance:75,rating:4,shifts:7},
-    {minXp:1100,tasks:88,competence:4.6,performance:80,rating:4,shifts:9}],
+    {minXp:1100,tasks:88,competence:4.6,performance:80,rating:4,shifts:9},
+    {minXp:1480,tasks:120,competence:4.8,performance:85,rating:4,shifts:12}],
   /** The first four titles share the pay range of the post; every title above adds this much. */
   payRanks:3,payAbove:.15,
   /** Tired minds earn less, but never below the minimum of the post. */
@@ -214,7 +217,7 @@ function add(id:string,name:string,s:Short,...duties:string[]) {
   professions[id]={id,name,class:cls,groups:s.also?[group,s.also]:[group],minAge:s.a??18,education:groupsOf(s.edu??''),certificates:groupsOf(s.cert??''),skills:weigh(s.skill??''),experience:s.after??{},
     salary:{start,min:Math.round(start*.85/100)*100,max:s.pay[1]*100},hours:s.h??'day',duties:duties.map(duty),uniform:s.u,equipment:list(s.eq),workplace:s.at,
     career:stepsOf(id,s),retirement:{age,tasks,dailyMinor:Math.round(start*.12/100)*100},
-    authorities:list(s.can),weights:Object.fromEntries(Object.entries(weigh(s.w)).map(([skill,share])=>[skill,share/10])),effort:s.effort??1,selfEmployed:s.self??false,entry:s.entry??'open'};
+    authorities:list(s.can).map(id=>id.split('@')[0]),authorityRanks:Object.fromEntries(list(s.can).filter(id=>id.includes('@')).map(id=>{const [a,r]=id.split('@');return [a,Number(r)];})),weights:Object.fromEntries(Object.entries(weigh(s.w)).map(([skill,share])=>[skill,share/10])),effort:s.effort??1,selfEmployed:s.self??false,entry:s.entry??'open'};
 }
 
 // ————— Service
@@ -407,7 +410,7 @@ add('municipal','Belediye çalışanı',{edu:school,pay:[250,420],u:'cleaner',eq
   'Arıza ihbarı: counter=İhbarı al > desk=Ekibi ara > tools=Aracı hazırla','Park işi: tools=Malzemeyi al > planter=Fideyi hazırla > desk=İşi kapat');
 add('zabita','Zabıta',{edu:school,skill:'law2',pay:[300,500],u:'guard',eq:'radio,paper',at:'street',career:'Aday zabıta|Zabıta memuru|Kıdemli zabıta|Zabıta amiri',can:'inspect,fine',w:'law4,communication4,stamina2'},
   'Esnaf denetimi: market=Tezgâhı kontrol et > square=Esnafla konuş > market=Tutanak yaz','Düzen turu: park=Parkı gez > booth=Otoparkı kontrol et > square=Raporu yaz');
-add('police','Polis',{a:20,cert:'police',skill:'law2,strength2',pay:[360,640],h:'always',u:'police',eq:'radio,patrol',at:'station',career:'Aday polis|Polis memuru|Başpolis|Komiser',can:'arrest,fine,inspect',w:'law4,strength3,communication3',effort:1.2,old:[55,22]},
+add('police','Polis',{a:20,cert:'police',skill:'law2,strength2',pay:[360,640],h:'always',u:'police',eq:'radio,patrol',at:'station',career:'Polis öğrencisi|Polis memuru|Kıdemli polis|Komiser yardımcısı|Komiser',can:'inspect@1,fine@1,arrest@2,review@3,assign@4',w:'law4,strength3,communication3',effort:1.2,old:[55,22]},
   'Devriye: radio=Devriye yerini bul~map > street.square=Meydanı gez > street.park=Parkı gez','Olaya müdahale: radio=Anonsu dinle > street.market=Olaya müdahale et~incident > desk=Kaydı aç','Olay raporu: desk=Şikâyeti dinle > archive=Kaydı aç > desk=Raporu yaz~report','Trafik düzenleme: radio=Görevi al > street.square=Trafiği yönet~traffic > desk=Sonucu yaz');
 add('soldier','Asker',{a:20,cert:'military',skill:'military2,strength2',pay:[350,640],h:'always',u:'army',eq:'radio,paper',at:'barracks',career:'Teğmen|Üsteğmen|Yüzbaşı|Binbaşı',can:'defence',w:'military5,strength3,leadership2',effort:1.4,old:[50,20]},
   'Nöbet: gate=Nöbeti devral > radio=Telsizi dene > gate=Nöbeti devret','Eğitim: flag=İçtimaya katıl > course=Parkuru geç > map=Haritayı oku');

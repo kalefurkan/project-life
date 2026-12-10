@@ -105,7 +105,13 @@ const doneToday=async(client:Db,character:string,day:number)=>(await client.quer
 /** Whether the character holds a post that carries this power. Retired people hold none. */
 export async function hasAuthority(client:Db,character:string,authority:string) {
   const job=await employmentOf(client,character);
-  return Boolean(job&&professions[job.profession].authorities.includes(authority));
+  if(!job) return false;
+  const p=professions[job.profession];
+  if(!p.authorities.includes(authority)) return false;
+  const need=p.authorityRanks[authority]??0;
+  if(!need) return true;
+  const {rows:[row]}=await client.query<{rank:number}>('SELECT rank FROM profession_progress WHERE character_id=$1 AND profession=$2',[character,p.id]);
+  return (row?.rank??0)>=need;
 }
 /** The uniform shown to others while a duty is open. */
 export async function uniformOf(client:Db,character:string) {

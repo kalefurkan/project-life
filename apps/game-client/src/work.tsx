@@ -85,7 +85,7 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
     ['Çalışma saatleri',workHours[pick.hours].name],['Görevler',pick.duties.map(duty=>duty.name).join(', ')],['Üniforma',uniforms[pick.uniform].name],
     ['Ekipman',pick.equipment.map(id=>equipment[id].name).join(', ')],['Çalışma alanı',workplaces[pick.workplace].name],
     ['Emeklilik',`${pick.retirement.tasks} görevden sonra ${pick.retirement.age} yaşında · günlük ₺ ${formatBalance(Math.max(1000,pick.retirement.dailyMinor))}`],
-    ['Yetkiler',pick.authorities.map(id=>authorities[id]).join(', ')],
+    ['Yetkiler',pick.authorities.map(id=>authorities[id]+(pick.authorityRanks[id]?` (${pick.career[pick.authorityRanks[id]].name} ve üstü)`:'')).join(', ')],
   ];
   return <div className="company-panel skills-panel">
     <p className="account-description">Durumun: {state.statuses.map(id=>workStatuses[id as keyof typeof workStatuses]).join(', ')}</p>

@@ -435,3 +435,13 @@ run('a shop owner becomes salon owner, and a chain owner with a limited company 
     expect(state.career).toMatchObject({mode:'owner'});
   } finally {await r.server.close();}
 },40000);
+
+describe('§25 police ranks',()=>{
+  it('has the eight titles of the plan and opens powers by rank',()=>{
+    const p=professions.police;
+    expect(p.career.map(step=>step.name)).toEqual(['Polis öğrencisi','Polis memuru','Kıdemli polis','Komiser yardımcısı','Komiser','Başkomiser','Emniyet amiri','Emniyet müdürü']);
+    expect(p.authorityRanks).toEqual({inspect:1,fine:1,arrest:2,review:3,assign:4});
+    for(const [id,rank] of Object.entries(p.authorityRanks)) {expect(p.authorities).toContain(id);expect(p.career[rank]).toBeDefined();}
+    for(const q of Object.values(professions)) for(const step of q.career) expect(step.minXp,q.id+' '+step.name).toBeTypeOf('number');
+  });
+});
