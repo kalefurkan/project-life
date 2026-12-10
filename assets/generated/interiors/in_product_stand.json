@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "product_stand",
+  "size": [
+    0.81,
+    2.2,
+    1.9
+  ],
+  "triangles": 732
+}

@@ -257,8 +257,9 @@ export class Kit {
     return this;
   }
   /** A photo-scanned piece of street furniture standing at this spot. */
-  model(kind:PhotoKind,x:number,z:number,ry=0,y=0,scale=1,color?:number) {
-    this.photos.push({kind,color,matrix:this.stack[this.stack.length-1].clone().multiply(new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(scale,scale,scale)).setPosition(x,y,z))});
+  model(kind:PhotoKind,x:number,z:number,ry=0,y=0,scale:number|[number,number,number]=1,color?:number) {
+    const [sx,sy,sz]=typeof scale==='number'?[scale,scale,scale]:scale;
+    this.photos.push({kind,color,matrix:this.stack[this.stack.length-1].clone().multiply(new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(sx,sy,sz)).setPosition(x,y,z))});
     return this;
   }
   build(castShadow=true) {

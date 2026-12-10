@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "wait_a",
+  "size": [
+    0.96,
+    2.0,
+    0.88
+  ],
+  "triangles": 188
+}

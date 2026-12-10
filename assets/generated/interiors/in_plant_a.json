@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "plant_a",
+  "size": [
+    0.755,
+    0.733,
+    1.4
+  ],
+  "triangles": 252
+}

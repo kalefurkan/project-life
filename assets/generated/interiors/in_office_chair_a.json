@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "office_chair_a",
+  "size": [
+    0.571,
+    0.55,
+    1.11
+  ],
+  "triangles": 140
+}

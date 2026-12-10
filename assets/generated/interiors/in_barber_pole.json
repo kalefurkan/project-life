@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "barber_pole",
+  "size": [
+    0.28,
+    0.28,
+    1.48
+  ],
+  "triangles": 168
+}

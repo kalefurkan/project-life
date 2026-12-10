@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "low_cab_a",
+  "size": [
+    2.06,
+    0.98,
+    1.02
+  ],
+  "triangles": 192
+}

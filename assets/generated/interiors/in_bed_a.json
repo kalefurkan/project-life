@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "bed_a",
+  "size": [
+    1.5,
+    2.21,
+    1.05
+  ],
+  "triangles": 276
+}

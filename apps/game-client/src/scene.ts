@@ -6,7 +6,8 @@ import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {eyeHeight,humanReady,person,residents,type Pose} from './art/character';
 import {district} from './art/district';
-import {setPhotoNight} from './art/photo-props';
+import {setPhotoNight,setReady} from './art/photo-props';
+import {barberQ,classFurniture,lodgingQ,marketQ,officeQ,type RoomLook} from './art/rooms-q';
 import {neighbourhood} from './art/city/hood';
 import {overview} from './art/city/overview';
 import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
@@ -64,14 +65,23 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const mine=()=>inClothes(controls.uniform?'uniform:'+controls.uniform:undefined,avatarColor,look);
   let avatar=mine(), worn=controls.uniform;
   // Rooms are built when someone first walks in.
-  const makers:Partial<Record<Zone,()=>Room>>={market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,
-    school:()=>classroom('school'),university:()=>classroom('university'),police:()=>classroom('police'),jobs:()=>classroom('jobs')};
-  const rooms=new Map<Zone,Room>();
+  // Phase 3: every neighbourhood dresses its shops in its own kind and colour (see rooms-q.ts).
+  const lookOf=(from:HoodZone):RoomLook=>{
+    if(from==='district') return {style:0,tint:0,place:'Çınar'};
+    const h=hood(from), n=h.col*5+h.row*3+1;
+    return {style:n,tint:n*3+h.row,place:h.name};
+  };
+  const campus=(kind:'school'|'university'|'police'|'jobs',look:RoomLook)=>classroom(kind,setReady?(k,seat,trim)=>classFurniture(k,kind,seat,trim,look):undefined,look.place);
+  const makers:Partial<Record<Zone,(look:RoomLook)=>Room>>=setReady?{market:marketQ,barber:barberQ,office:officeQ,lodging:lodgingQ,
+    school:l=>campus('school',l),university:l=>campus('university',l),police:l=>campus('police',l),jobs:l=>campus('jobs',l)}:{market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,
+    school:l=>campus('school',l),university:l=>campus('university',l),police:l=>campus('police',l),jobs:l=>campus('jobs',l)};
+  const rooms=new Map<string,Room>();
+  const roomKey=(name:Zone)=>name.startsWith('w_')?name:name+'|'+origin;
   function roomFor(name:Zone) {
     if(isOutdoor(name)) return undefined;
-    let room=rooms.get(name);
+    let room=rooms.get(roomKey(name));
     if(!room) {
-      rooms.set(name,room=name.startsWith('w_')?workRoom(name as WorkZone):makers[name]!());
+      rooms.set(roomKey(name),room=name.startsWith('w_')?workRoom(name as WorkZone):makers[name]!(lookOf(origin)));
       scene.add(room.group);
       if(name==='barber') {
         const guest=person(0x77958d,true,residents[3].look);
@@ -823,7 +833,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     shading.uReveal.value=isOutdoor(zone)&&doing!=='sport'&&far<.02?metro(zone)?1.6:1:0;
     shading.uFocus.value.copy(avatar.group.position).setY(.9);
     shading.uToCamera.value.copy(viewDirection);
-    rooms.get(zone)?.face(viewDirection);
+    rooms.get(roomKey(zone))?.face(viewDirection);
     renderer.render(scene,camera);
     frames++;
     // A device that cannot keep up gets a slightly softer picture instead of a slower game.

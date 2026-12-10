@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "checkout_a",
+  "size": [
+    2.18,
+    1.15,
+    1.9
+  ],
+  "triangles": 136
+}

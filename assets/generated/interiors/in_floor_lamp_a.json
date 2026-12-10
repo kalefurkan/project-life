@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "floor_lamp_a",
+  "size": [
+    0.44,
+    0.44,
+    1.75
+  ],
+  "triangles": 116
+}

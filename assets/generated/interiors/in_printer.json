@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "printer",
+  "size": [
+    0.9,
+    1.0,
+    1.12
+  ],
+  "triangles": 112
+}

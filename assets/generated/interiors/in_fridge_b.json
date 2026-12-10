@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "fridge_b",
+  "size": [
+    1.5,
+    0.85,
+    2.3
+  ],
+  "triangles": 452
+}

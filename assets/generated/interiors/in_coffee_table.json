@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "coffee_table",
+  "size": [
+    0.99,
+    1.0,
+    0.43
+  ],
+  "triangles": 120
+}

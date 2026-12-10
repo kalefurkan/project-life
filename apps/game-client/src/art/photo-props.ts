@@ -8,10 +8,12 @@ import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
  */
 const urls=import.meta.glob('./models/*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 // Phase 3 nature and street furniture set (tools/generators/city-nature.py), optimised for mobile.
-const setUrls=import.meta.glob('../../../../assets/optimized/mobile/{nature,crossings,vehicles-q}/{nt,sf,cx,vh}_*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const setUrls=import.meta.glob('../../../../assets/optimized/mobile/{nature,crossings,vehicles-q,interiors}/{nt,sf,cx,vh,in}_*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const url=(name:string)=>urls[`./models/${name}.glb`]??Object.entries(setUrls).find(([p])=>p.endsWith(`/${name}.glb`))?.[1];
 const oldCity=typeof location!=='undefined'&&new URLSearchParams(location.search).get('city')==='old';
 const own=(file:string,old:Spec,turn?:number):Spec=>oldCity?old:{file,turn};
+/** Interior furniture of the set (tools/generators/city-interior.py); `in_paint` is the room theme's colour. */
+export const interiorKinds=['gondola_a','gondola_b','gondola_c','checkout_a','checkout_b','checkout_c','fridge_a','fridge_b','produce','baskets','trolley','barber_chair_a','barber_chair_b','barber_chair_c','station_a','station_b','station_c','wait_a','wait_b','product_stand','wash','barber_pole','desk_a','desk_b','desk_c','office_chair_a','office_chair_b','low_cab_a','low_cab_b','filing','printer','sofa_a','sofa_b','cooler','coffee_table','bed_a','bed_b','bed_c','nightstand','wardrobe_a','wardrobe_b','kitchen_a','kitchen_b','work_desk','class_desk_a','class_desk_b','school_chair_a','school_chair_b','teacher_desk','bookshelf','plant_a','plant_b','plant_c','floor_lamp_a','floor_lamp_b'] as const;
 /** Vehicle kinds of the set (tools/generators/city-vehicle.py); their `vh_paint` is repainted per car. */
 export const vehicleKinds=['car','hatch','suv','sports','cabrio','electric','limo','taxi','police','ambulance','van','minibus','bus','camper','pickup','jeep','truck','tanker','mixer','garbage','fire','tractor','motorbike','scooter'] as const;
 /** Tree kinds of the set; the game picks one per tree from the neighbourhood's woods. */
@@ -25,6 +27,7 @@ export const photoKinds={
   hydrant:own('sf_hydrant',{file:'fire_hydrant',mesh:0}),
   ...Object.fromEntries(treeKinds.map(k=>[k,{file:k}])) as Record<typeof treeKinds[number],Spec>,
   cx_tunnel:{file:'cx_tunnel'},cx_bridge:{file:'cx_bridge'},cx_viaduct:{file:'cx_viaduct'},cx_gantry:{file:'cx_gantry'},
+  ...Object.fromEntries(interiorKinds.map(k=>['in_'+k,{file:'in_'+k}])) as Record<`in_${typeof interiorKinds[number]}`,Spec>,
   ...Object.fromEntries(vehicleKinds.map(k=>['vh_'+k,{file:'vh_'+k}])) as Record<`vh_${typeof vehicleKinds[number]}`,Spec>,
   nt_bush:{file:'nt_bush'},nt_bush_flower:{file:'nt_bush_flower'},nt_rock_a:{file:'nt_rock_a'},nt_rock_b:{file:'nt_rock_b'},
   utility:{file:'utility_box_01'},
@@ -89,7 +92,7 @@ export function photoProps(list:PhotoPlacement[],castShadow=true) {
     parts(spec).then(list=>{
       for(const {geometry,material:base} of list) {
         // A painted vehicle gets its own copy of the body paint.
-        const material=color!==undefined&&base.name==='vh_paint'?paintOf(base as T.MeshStandardMaterial,color):base;
+        const material=color!==undefined&&/_paint$/.test(base.name)?paintOf(base as T.MeshStandardMaterial,color):base;
         const mesh=new T.InstancedMesh(geometry,material,matrices.length);
         matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
         mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();

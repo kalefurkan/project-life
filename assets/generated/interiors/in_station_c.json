@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "station_c",
+  "size": [
+    2.3,
+    0.82,
+    1.12
+  ],
+  "triangles": 260
+}

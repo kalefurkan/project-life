@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-10",
-  "count": 198,
+  "count": 253,
   "duplicates": [],
   "assets": [
     {
@@ -4400,6 +4400,2151 @@
       "hash": "552992922519d5543f22fc50e344df3bf3c3eace18ff23aa4b48c071edeef605",
       "tags": [
         "furniture"
+      ]
+    },
+    {
+      "assetId": "in_barber_chair_a",
+      "name": "in barber chair a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_barber_chair_a.glb",
+        "assets/optimized/mobile/interiors/in_barber_chair_a.glb",
+        "assets/optimized/low/interiors/in_barber_chair_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 376,
+      "textureResolution": 0,
+      "fileSize": 18916,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.98,
+          1.11,
+          1.66
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "150894809443cae6a0359588d7cd6b61c3f02d7ef336a5581854183cf441bc86",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_barber_chair_b",
+      "name": "in barber chair b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_barber_chair_b.glb",
+        "assets/optimized/mobile/interiors/in_barber_chair_b.glb",
+        "assets/optimized/low/interiors/in_barber_chair_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 388,
+      "textureResolution": 0,
+      "fileSize": 21600,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.9,
+          1,
+          1.46
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "66aad853277ef4cddf4c702e788c5b6c292a17eecf2ccec591b6d5f22b07902d",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_barber_chair_c",
+      "name": "in barber chair c",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_barber_chair_c.glb",
+        "assets/optimized/mobile/interiors/in_barber_chair_c.glb",
+        "assets/optimized/low/interiors/in_barber_chair_c.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 356,
+      "textureResolution": 0,
+      "fileSize": 18496,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1,
+          1.04,
+          1.64
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "b7217a34b8c1a1cad3f556a140048904d2c7bb04c582d500f32f98522b0f45a3",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_barber_pole",
+      "name": "in barber pole",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_barber_pole.glb",
+        "assets/optimized/mobile/interiors/in_barber_pole.glb",
+        "assets/optimized/low/interiors/in_barber_pole.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 168,
+      "textureResolution": 0,
+      "fileSize": 7956,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.28,
+          0.28,
+          1.48
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "b057d7dd5d4fe3b62c5489a04f8a792461a97afe201e04bbbce1f9ee4b4e291f",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_baskets",
+      "name": "in baskets",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_baskets.glb",
+        "assets/optimized/mobile/interiors/in_baskets.glb",
+        "assets/optimized/low/interiors/in_baskets.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 176,
+      "textureResolution": 0,
+      "fileSize": 11348,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.6,
+          0.42,
+          0.52
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "972186c593765c18e107db45158393b89e83897efa2c64e224e2728a7ca28d67",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_bed_a",
+      "name": "in bed a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_bed_a.glb",
+        "assets/optimized/mobile/interiors/in_bed_a.glb",
+        "assets/optimized/low/interiors/in_bed_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 276,
+      "textureResolution": 0,
+      "fileSize": 19052,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.5,
+          2.21,
+          1.05
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0a303feb7b75c74ba8d40a3eed33e2569d5cfe7d3ff63469cacd08b1a8967ea3",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_bed_b",
+      "name": "in bed b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_bed_b.glb",
+        "assets/optimized/mobile/interiors/in_bed_b.glb",
+        "assets/optimized/low/interiors/in_bed_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 308,
+      "textureResolution": 0,
+      "fileSize": 20980,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.6,
+          2.31,
+          0.95
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0c16642679614d9d13e4221cfdc17f5a78220b873ba3ded7acb76bddfdd2cba7",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_bed_c",
+      "name": "in bed c",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_bed_c.glb",
+        "assets/optimized/mobile/interiors/in_bed_c.glb",
+        "assets/optimized/low/interiors/in_bed_c.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 348,
+      "textureResolution": 0,
+      "fileSize": 22400,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.452,
+          2.22,
+          1.1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "8ac90dcd31ee63827cfd99c2bdabb53387d1ff9de3221219993a43b375e072bf",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_bookshelf",
+      "name": "in bookshelf",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_bookshelf.glb",
+        "assets/optimized/mobile/interiors/in_bookshelf.glb",
+        "assets/optimized/low/interiors/in_bookshelf.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 336,
+      "textureResolution": 0,
+      "fileSize": 23444,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.9,
+          2.2,
+          1.8
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "92794a292fbe8413092b86e01f8a87fec4d8a18ddcf4a2c61aee7b340946775e",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_checkout_a",
+      "name": "in checkout a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_checkout_a.glb",
+        "assets/optimized/mobile/interiors/in_checkout_a.glb",
+        "assets/optimized/low/interiors/in_checkout_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 136,
+      "textureResolution": 0,
+      "fileSize": 11440,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.18,
+          1.15,
+          1.9
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "ce61281c8f781ac639188a4bd649280689751388672bfea8de509159e2e215e6",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_checkout_b",
+      "name": "in checkout b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_checkout_b.glb",
+        "assets/optimized/mobile/interiors/in_checkout_b.glb",
+        "assets/optimized/low/interiors/in_checkout_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 276,
+      "textureResolution": 0,
+      "fileSize": 17000,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          1.06,
+          1.35
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "bfb64282183329d22a31e697feb35278d2a61213475fa82bef39f20c90a06661",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_checkout_c",
+      "name": "in checkout c",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_checkout_c.glb",
+        "assets/optimized/mobile/interiors/in_checkout_c.glb",
+        "assets/optimized/low/interiors/in_checkout_c.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 336,
+      "textureResolution": 0,
+      "fileSize": 22472,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          1.04,
+          1.03
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "f0795438a4feeb7338ddb1aa7267fe807a84b64111f641a5eade3b375dd3358d",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_class_desk_a",
+      "name": "in class desk a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_class_desk_a.glb",
+        "assets/optimized/mobile/interiors/in_class_desk_a.glb",
+        "assets/optimized/low/interiors/in_class_desk_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 104,
+      "textureResolution": 0,
+      "fileSize": 7640,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.5,
+          0.7,
+          0.73
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "305cda4083be29a025018edefaa97f2b79580770fe54c0e64679d6dd809c7733",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_class_desk_b",
+      "name": "in class desk b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_class_desk_b.glb",
+        "assets/optimized/mobile/interiors/in_class_desk_b.glb",
+        "assets/optimized/low/interiors/in_class_desk_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 104,
+      "textureResolution": 0,
+      "fileSize": 8416,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.5,
+          0.7,
+          0.74
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "8b5ba446695dda3842840a982cec5412cb376c24e190f74312879625df0e0083",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_coffee_table",
+      "name": "in coffee table",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_coffee_table.glb",
+        "assets/optimized/mobile/interiors/in_coffee_table.glb",
+        "assets/optimized/low/interiors/in_coffee_table.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 120,
+      "textureResolution": 0,
+      "fileSize": 4100,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.99,
+          1,
+          0.43
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "3a04da93603b533afd7e1dfdceeeb607d31fde6af407a1ffeeefac70680b6747",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_cooler",
+      "name": "in cooler",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_cooler.glb",
+        "assets/optimized/mobile/interiors/in_cooler.glb",
+        "assets/optimized/low/interiors/in_cooler.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 88,
+      "textureResolution": 0,
+      "fileSize": 3144,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.4,
+          0.4,
+          1.4
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "6085b8215f04e95f8e9e04059d7de07ca021bb3fa3fffef837abbea742d8418a",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_desk_a",
+      "name": "in desk a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_desk_a.glb",
+        "assets/optimized/mobile/interiors/in_desk_a.glb",
+        "assets/optimized/low/interiors/in_desk_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 200,
+      "textureResolution": 0,
+      "fileSize": 14892,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.85,
+          1.15,
+          1.34
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "ff72e04a8721caf84f395d32df8b2ce6c65f7621f9df1e55a10736d7007418f6",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_desk_b",
+      "name": "in desk b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_desk_b.glb",
+        "assets/optimized/mobile/interiors/in_desk_b.glb",
+        "assets/optimized/low/interiors/in_desk_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 216,
+      "textureResolution": 0,
+      "fileSize": 14700,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.9,
+          1.2,
+          1.24
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "999c81454ef9644f41b5e8e821e142fa52c98b30cc76c08fef0d0d8d663ef366",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_desk_c",
+      "name": "in desk c",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_desk_c.glb",
+        "assets/optimized/mobile/interiors/in_desk_c.glb",
+        "assets/optimized/low/interiors/in_desk_c.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 212,
+      "textureResolution": 0,
+      "fileSize": 15356,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.85,
+          1.15,
+          1.28
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "70e7ee4995f18726ed968d146e75dc1aaed1e8f54bf0cd743e5b7d0d88e9197e",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_filing",
+      "name": "in filing",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_filing.glb",
+        "assets/optimized/mobile/interiors/in_filing.glb",
+        "assets/optimized/low/interiors/in_filing.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 300,
+      "textureResolution": 0,
+      "fileSize": 17804,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.6,
+          1.04,
+          2.03
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "73ba902015763f86ea69bd95ea82af10c25c4dc22b7d5afb4e42ee0e1ef39353",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_floor_lamp_a",
+      "name": "in floor lamp a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_floor_lamp_a.glb",
+        "assets/optimized/mobile/interiors/in_floor_lamp_a.glb",
+        "assets/optimized/low/interiors/in_floor_lamp_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 116,
+      "textureResolution": 0,
+      "fileSize": 4852,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.44,
+          0.44,
+          1.75
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "9eb02d4b8e05fd9fb1e5ec5a5ae8c67f0774c429090dff3da67f157a41f2e746",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_floor_lamp_b",
+      "name": "in floor lamp b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_floor_lamp_b.glb",
+        "assets/optimized/mobile/interiors/in_floor_lamp_b.glb",
+        "assets/optimized/low/interiors/in_floor_lamp_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 92,
+      "textureResolution": 0,
+      "fileSize": 4436,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.39,
+          0.4,
+          1.78
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "c626ce4e4e222012e0b55bff6cfd9454609feccf4c5704895e42679a71bd00a5",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_fridge_a",
+      "name": "in fridge a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_fridge_a.glb",
+        "assets/optimized/mobile/interiors/in_fridge_a.glb",
+        "assets/optimized/low/interiors/in_fridge_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 776,
+      "textureResolution": 0,
+      "fileSize": 44100,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.5,
+          0.875,
+          2.34
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "c67ed168db17eaab1e08f3e5d1d09e2677fa98eb6636d87d2cef6195520319ce",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_fridge_b",
+      "name": "in fridge b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_fridge_b.glb",
+        "assets/optimized/mobile/interiors/in_fridge_b.glb",
+        "assets/optimized/low/interiors/in_fridge_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 452,
+      "textureResolution": 0,
+      "fileSize": 32232,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.5,
+          0.85,
+          2.3
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "56de01810bfac424dd5b9633b49636c94936b76a5b5bfae74e0cfbfb8ad6234e",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_gondola_a",
+      "name": "in gondola a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_gondola_a.glb",
+        "assets/optimized/mobile/interiors/in_gondola_a.glb",
+        "assets/optimized/low/interiors/in_gondola_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 524,
+      "textureResolution": 0,
+      "fileSize": 34700,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.24,
+          1.22,
+          1.76
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "d5128e7d02c6e6f727b34fac4e2e518e7b89344eefbbc93380d81e7fb0138245",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_gondola_b",
+      "name": "in gondola b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_gondola_b.glb",
+        "assets/optimized/mobile/interiors/in_gondola_b.glb",
+        "assets/optimized/low/interiors/in_gondola_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 2680,
+      "textureResolution": 0,
+      "fileSize": 119864,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.24,
+          1.24,
+          1.78
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "5b9f4d96e1f904279f75fab3b1a7928f3cf936be847df8dd9e1c5751b20c2c7c",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_gondola_c",
+      "name": "in gondola c",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_gondola_c.glb",
+        "assets/optimized/mobile/interiors/in_gondola_c.glb",
+        "assets/optimized/low/interiors/in_gondola_c.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 1320,
+      "textureResolution": 0,
+      "fileSize": 43448,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.17,
+          1.17,
+          1.72
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "02049ea506e43cea7f440a7926567964d792c43fc93239b7f86dc45dea18d1c6",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_kitchen_a",
+      "name": "in kitchen a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_kitchen_a.glb",
+        "assets/optimized/mobile/interiors/in_kitchen_a.glb",
+        "assets/optimized/low/interiors/in_kitchen_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 268,
+      "textureResolution": 0,
+      "fileSize": 12900,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.96,
+          1.64,
+          1.18
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "ce20652d49440872812e88e6c521bfa12753ed902ca58c4b86a19089d79a084c",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_kitchen_b",
+      "name": "in kitchen b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_kitchen_b.glb",
+        "assets/optimized/mobile/interiors/in_kitchen_b.glb",
+        "assets/optimized/low/interiors/in_kitchen_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 280,
+      "textureResolution": 0,
+      "fileSize": 14120,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.96,
+          1.64,
+          2.2
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "817401b5e781a6993aa80aaf5d8a10b92a836f21f483009844e5a93b272cf535",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_low_cab_a",
+      "name": "in low cab a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_low_cab_a.glb",
+        "assets/optimized/mobile/interiors/in_low_cab_a.glb",
+        "assets/optimized/low/interiors/in_low_cab_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 192,
+      "textureResolution": 0,
+      "fileSize": 14812,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          0.98,
+          1.02
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0b623c2207268b4c6793308250819befa84ee6d3322dd673aebf2c30664a595c",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_low_cab_b",
+      "name": "in low cab b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_low_cab_b.glb",
+        "assets/optimized/mobile/interiors/in_low_cab_b.glb",
+        "assets/optimized/low/interiors/in_low_cab_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 152,
+      "textureResolution": 0,
+      "fileSize": 14828,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          0.98,
+          1.06
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1f3bf6428dd700d397c795f491c53ca3145bc3a4305d0ba9264268888bb8d837",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_nightstand",
+      "name": "in nightstand",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_nightstand.glb",
+        "assets/optimized/mobile/interiors/in_nightstand.glb",
+        "assets/optimized/low/interiors/in_nightstand.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 76,
+      "textureResolution": 0,
+      "fileSize": 5408,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.5,
+          0.5,
+          0.92
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "228c6071fb944ec93382cc4f72f81a60ab2d60dca5f214a9fc55cc8bf38645c4",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_office_chair_a",
+      "name": "in office chair a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_office_chair_a.glb",
+        "assets/optimized/mobile/interiors/in_office_chair_a.glb",
+        "assets/optimized/low/interiors/in_office_chair_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 140,
+      "textureResolution": 0,
+      "fileSize": 9272,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.571,
+          0.55,
+          1.11
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "03fa7fc8ee084f516cf5582ed456e99b3c2f01840f2b808d39ebf52186591616",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_office_chair_b",
+      "name": "in office chair b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_office_chair_b.glb",
+        "assets/optimized/mobile/interiors/in_office_chair_b.glb",
+        "assets/optimized/low/interiors/in_office_chair_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 208,
+      "textureResolution": 0,
+      "fileSize": 13156,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.58,
+          0.555,
+          1.36
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "2ab659d26b3bb6c571bfd42e2768431ec20829256070b7a97acd5cc00071f14b",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_plant_a",
+      "name": "in plant a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_plant_a.glb",
+        "assets/optimized/mobile/interiors/in_plant_a.glb",
+        "assets/optimized/low/interiors/in_plant_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 252,
+      "textureResolution": 0,
+      "fileSize": 8128,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.755,
+          0.733,
+          1.4
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "a16bd8caa79418ac40f725edea57b9f51e12ffe2eb66dd3b6613cdc0b48fcab7",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_plant_b",
+      "name": "in plant b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_plant_b.glb",
+        "assets/optimized/mobile/interiors/in_plant_b.glb",
+        "assets/optimized/low/interiors/in_plant_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 212,
+      "textureResolution": 0,
+      "fileSize": 8196,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.703,
+          0.722,
+          1.8
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "c7705e58273c69f6da29ad6babf1b78dec9e905c2e79f36d50562bb49f9cab46",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_plant_c",
+      "name": "in plant c",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_plant_c.glb",
+        "assets/optimized/mobile/interiors/in_plant_c.glb",
+        "assets/optimized/low/interiors/in_plant_c.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 156,
+      "textureResolution": 0,
+      "fileSize": 9004,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.495,
+          0.52,
+          1.32
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "59f128f81a4decc5e576e188a8605a88348525bbf86a44c0ee7ff4abd0144b22",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_printer",
+      "name": "in printer",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_printer.glb",
+        "assets/optimized/mobile/interiors/in_printer.glb",
+        "assets/optimized/low/interiors/in_printer.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 112,
+      "textureResolution": 0,
+      "fileSize": 9108,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.9,
+          1,
+          1.12
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "65d2612b8fc8b313eb3a3896b489e89b71e3260c6e702f9b54b6b29b5af002d1",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_produce",
+      "name": "in produce",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_produce.glb",
+        "assets/optimized/mobile/interiors/in_produce.glb",
+        "assets/optimized/low/interiors/in_produce.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 296,
+      "textureResolution": 0,
+      "fileSize": 10748,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.8,
+          0.82,
+          0.87
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "a3003654b511e0257cd69987fe4ee8f4e029b1cdc3ffd82e4d00ce7ebaf899d7",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_product_stand",
+      "name": "in product stand",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_product_stand.glb",
+        "assets/optimized/mobile/interiors/in_product_stand.glb",
+        "assets/optimized/low/interiors/in_product_stand.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 732,
+      "textureResolution": 0,
+      "fileSize": 39860,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.81,
+          2.2,
+          1.9
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "071a480daf8ba91f9957136fd297e6f72da36c13c490604f0f1983f19df1cb1e",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_school_chair_a",
+      "name": "in school chair a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_school_chair_a.glb",
+        "assets/optimized/mobile/interiors/in_school_chair_a.glb",
+        "assets/optimized/low/interiors/in_school_chair_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 152,
+      "textureResolution": 0,
+      "fileSize": 10284,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.46,
+          0.46,
+          0.9
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "e64a9a5f64878207b7af05035d7c07ca54e8865863f2b958014d426b9faee757",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_school_chair_b",
+      "name": "in school chair b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_school_chair_b.glb",
+        "assets/optimized/mobile/interiors/in_school_chair_b.glb",
+        "assets/optimized/low/interiors/in_school_chair_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 96,
+      "textureResolution": 0,
+      "fileSize": 7632,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.46,
+          0.45,
+          0.93
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "599416f7ca6d6a84432ff40467c1756658346e06f65b3d44e1b14debeffa7aa5",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_sofa_a",
+      "name": "in sofa a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_sofa_a.glb",
+        "assets/optimized/mobile/interiors/in_sofa_a.glb",
+        "assets/optimized/low/interiors/in_sofa_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 232,
+      "textureResolution": 0,
+      "fileSize": 16128,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.93,
+          2.22,
+          0.78
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "97e3f317cff5a8154a4594211ec439b42b6a9eab049bb9464b2545de8b1180c3",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_sofa_b",
+      "name": "in sofa b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_sofa_b.glb",
+        "assets/optimized/mobile/interiors/in_sofa_b.glb",
+        "assets/optimized/low/interiors/in_sofa_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 124,
+      "textureResolution": 0,
+      "fileSize": 8892,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.9,
+          2.2,
+          0.85
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "94518a45fdd43cd8e49b01c3c64226a0236a5bfb5ce56bc9cb32eedcfe761f92",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_station_a",
+      "name": "in station a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_station_a.glb",
+        "assets/optimized/mobile/interiors/in_station_a.glb",
+        "assets/optimized/low/interiors/in_station_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 304,
+      "textureResolution": 0,
+      "fileSize": 21752,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.28,
+          0.805,
+          1.28
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "fe272b175a49807f291e970a40ad715015b081aef2bba2d91a25166f98891de3",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_station_b",
+      "name": "in station b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_station_b.glb",
+        "assets/optimized/mobile/interiors/in_station_b.glb",
+        "assets/optimized/low/interiors/in_station_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 264,
+      "textureResolution": 0,
+      "fileSize": 16620,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.2,
+          0.74,
+          1.08
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "dbc41e28cb88c7a17914c0f2932595617459ae397f3ba999071eb2f0bdb57146",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_station_c",
+      "name": "in station c",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_station_c.glb",
+        "assets/optimized/mobile/interiors/in_station_c.glb",
+        "assets/optimized/low/interiors/in_station_c.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 260,
+      "textureResolution": 0,
+      "fileSize": 17452,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.3,
+          0.82,
+          1.12
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "20a639ef8ccc13b2a2195f7ccf3daca6162043f8ec3a60413a86da65ee1c1e82",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_teacher_desk",
+      "name": "in teacher desk",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_teacher_desk.glb",
+        "assets/optimized/mobile/interiors/in_teacher_desk.glb",
+        "assets/optimized/low/interiors/in_teacher_desk.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 120,
+      "textureResolution": 0,
+      "fileSize": 9208,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.3,
+          0.88,
+          0.98
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "683bf3e4d9222c0c6f6f0e8cb799d877ce528885a3d16c3a20c78698e0b497d0",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_trolley",
+      "name": "in trolley",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_trolley.glb",
+        "assets/optimized/mobile/interiors/in_trolley.glb",
+        "assets/optimized/low/interiors/in_trolley.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 148,
+      "textureResolution": 0,
+      "fileSize": 9564,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.5,
+          0.845,
+          1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "d17b6a67139c53a6870fe8f6e2121495248f3e39fce0caea5868952226d1375c",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_wait_a",
+      "name": "in wait a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_wait_a.glb",
+        "assets/optimized/mobile/interiors/in_wait_a.glb",
+        "assets/optimized/low/interiors/in_wait_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 188,
+      "textureResolution": 0,
+      "fileSize": 12708,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.96,
+          2,
+          0.88
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1337a6b62cbc51657e7c40a9b5cb5ffe034c96aefd716ad87b8b0db60281aad5",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_wait_b",
+      "name": "in wait b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_wait_b.glb",
+        "assets/optimized/mobile/interiors/in_wait_b.glb",
+        "assets/optimized/low/interiors/in_wait_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 144,
+      "textureResolution": 0,
+      "fileSize": 10172,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.9,
+          2,
+          0.97
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "3b5dbf6a985d6485c62dfd9140d397b09f3c3270a63d1bf7a0ce68dc388a5d0c",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_wardrobe_a",
+      "name": "in wardrobe a",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_wardrobe_a.glb",
+        "assets/optimized/mobile/interiors/in_wardrobe_a.glb",
+        "assets/optimized/low/interiors/in_wardrobe_a.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 92,
+      "textureResolution": 0,
+      "fileSize": 7480,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.5,
+          0.845,
+          2
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "2a3fa12fc963fc742e01e402dc6c63f3dbabe29a03384f7b28996d023a8f271d",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_wardrobe_b",
+      "name": "in wardrobe b",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_wardrobe_b.glb",
+        "assets/optimized/mobile/interiors/in_wardrobe_b.glb",
+        "assets/optimized/low/interiors/in_wardrobe_b.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 48,
+      "textureResolution": 0,
+      "fileSize": 5360,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.5,
+          0.84,
+          2
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "df003371a4fd3a7fe126500e2773d2255b01527f8e792dd71d7193dd508962d7",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_wash",
+      "name": "in wash",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_wash.glb",
+        "assets/optimized/mobile/interiors/in_wash.glb",
+        "assets/optimized/low/interiors/in_wash.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 96,
+      "textureResolution": 0,
+      "fileSize": 7220,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.3,
+          0.6,
+          1.25
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "215fa223d905ed915ab8055633896ae6be8ac3901b26450a1969f9e6dacfd405",
+      "tags": [
+        "interiors"
+      ]
+    },
+    {
+      "assetId": "in_work_desk",
+      "name": "in work desk",
+      "category": "interiors",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-interior) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/interiors/in_work_desk.glb",
+        "assets/optimized/mobile/interiors/in_work_desk.glb",
+        "assets/optimized/low/interiors/in_work_desk.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 104,
+      "textureResolution": 0,
+      "fileSize": 8476,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.2,
+          0.6,
+          1.06
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0e8ff6b666bfa44b7a64c3c347f1369dfd9e6a43848675139dce3755fda42d37",
+      "tags": [
+        "interiors"
       ]
     },
     {

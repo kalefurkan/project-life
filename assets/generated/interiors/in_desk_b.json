@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "desk_b",
+  "size": [
+    1.9,
+    1.2,
+    1.24
+  ],
+  "triangles": 216
+}

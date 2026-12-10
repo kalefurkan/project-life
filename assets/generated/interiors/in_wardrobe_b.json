@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "wardrobe_b",
+  "size": [
+    1.5,
+    0.84,
+    2.0
+  ],
+  "triangles": 48
+}

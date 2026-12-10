@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "baskets",
+  "size": [
+    0.6,
+    0.42,
+    0.52
+  ],
+  "triangles": 176
+}

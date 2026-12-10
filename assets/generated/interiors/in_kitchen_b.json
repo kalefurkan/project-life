@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "kitchen_b",
+  "size": [
+    0.96,
+    1.64,
+    2.2
+  ],
+  "triangles": 280
+}

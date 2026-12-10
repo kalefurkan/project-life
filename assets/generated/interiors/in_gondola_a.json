@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "gondola_a",
+  "size": [
+    1.22,
+    1.22,
+    1.78
+  ],
+  "triangles": 524
+}

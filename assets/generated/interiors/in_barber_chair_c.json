@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "barber_chair_c",
+  "size": [
+    1.0,
+    1.04,
+    1.64
+  ],
+  "triangles": 356
+}

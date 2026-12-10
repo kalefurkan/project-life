@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "work_desk",
+  "size": [
+    1.2,
+    0.6,
+    1.06
+  ],
+  "triangles": 104
+}

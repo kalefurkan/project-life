@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "wash",
+  "size": [
+    1.3,
+    0.6,
+    1.25
+  ],
+  "triangles": 96
+}

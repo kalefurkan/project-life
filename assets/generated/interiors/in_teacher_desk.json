@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "teacher_desk",
+  "size": [
+    2.3,
+    0.88,
+    0.98
+  ],
+  "triangles": 120
+}

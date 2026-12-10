@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "produce",
+  "size": [
+    0.8,
+    0.82,
+    0.87
+  ],
+  "triangles": 296
+}
