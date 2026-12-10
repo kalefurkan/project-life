@@ -35,3 +35,4 @@ Kenney City Kit binaları kapısız ve tek kalıp olduğu için bırakıldı. Ü
 
 - 10 Ara 2026: yeni bina seti varsayılan oldu; eski yordamsal binalar `?city=old`.
 - 10 Ara 2026: kendi yol setimiz (`art/streets.ts`, kullanıcı kararı): düz asfalt, koyu oluk, 0,15 m bordür, bordür yanı açık bant, kaldırım plakaları; genişlik/veri değişmedi. Eski yollar `?city=old`.
+- 10 Ara 2026: mahalle yerleşimi rastgeleleşti (kullanıcı isteği): sınırda komşuyla buluşmayan sokaklar kayar; her satır şeridindeki ara sokaklar kendi konumuna kayar veya kalkar (şaşırtmalı bloklar, T kavşaklar); bina dizilerinde rastgele geri çekme, aralık ve boşluklar. Hizmet binası sığmazsa mahalle sakin düzene döner.

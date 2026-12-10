@@ -9,6 +9,9 @@ type Road={x:number;z:number;length:number;width:number;along:'x'|'z'};
 export function streets(k:Kit,list:readonly Road[],o:{pavement:number;extend:(r:Road)=>number;segment?:number}) {
   const asphalt=0x56585b, gutter=0x494b4e, kerb=0xd9d2c4, band=0xece4d3, line=0xf3ecd8, seg=o.segment??16;
   const near=(r:Road,px:number,pz:number,extra:number)=>list.some(q=>q!==r&&(q.along==='x'?Math.abs(pz-q.z)<q.width/2+extra&&Math.abs(px-q.x)<q.length/2:Math.abs(px-q.x)<q.width/2+extra&&Math.abs(pz-q.z)<q.length/2));
+  const joins=(r:Road,px:number,pz:number,s:number)=>list.some(q=>q!==r&&q.along!==r.along&&(r.along==='x'
+    ?Math.abs(px-q.x)<q.width/2+1.6&&r.z+s*(r.width/2+.5)>=q.z-q.length/2-.1&&r.z+s*(r.width/2+.5)<=q.z+q.length/2+.1
+    :Math.abs(pz-q.z)<q.width/2+1.6&&r.x+s*(r.width/2+.5)>=q.x-q.length/2-.1&&r.x+s*(r.width/2+.5)<=q.x+q.length/2+.1));
   for(const r of list) {
     const x=r.along==='x', length=r.length+o.extend(r), n=Math.ceil(length/seg);
     const at=(along:number,across:number,y:number,l:number,w:number)=>[r.x+(x?along:across),y,r.z+(x?across:along),x?l:w,x?w:l] as const;
@@ -24,9 +27,9 @@ export function streets(k:Kit,list:readonly Road[],o:{pavement:number;extend:(r:
     // Kerbs and centre dashes stop where another road crosses.
     for(let a=-length/2+1.2;a<length/2-1;a+=2.4) {
       const px=r.x+(x?a:0), pz=r.z+(x?0:a);
-      if(near(r,px,pz,1.6)) continue;
-      k.flat(line,px,.082,pz,x?1.2:.12,x?.12:1.2,{pat:'plain'});
-      for(const s of [-1,1]) k.box(kerb,px+(x?0:s*(r.width/2+.08)),.075,pz+(x?s*(r.width/2+.08):0),x?2.42:.2,.15,x?.2:2.42,{bevel:.025});
+      if(!near(r,px,pz,1.6)) k.flat(line,px,.082,pz,x?1.2:.12,x?.12:1.2,{pat:'plain'});
+      // A side street may join from one side only (a T junction): the kerb stays on the other side.
+      for(const s of [-1,1]) if(!joins(r,px,pz,s)) k.box(kerb,px+(x?0:s*(r.width/2+.08)),.075,pz+(x?s*(r.width/2+.08):0),x?2.42:.2,.15,x?.2:2.42,{bevel:.025});
     }
   }
 }

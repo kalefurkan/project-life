@@ -24,6 +24,7 @@ export const plotEdge={x:52,z:44};
 /** Where a neighbourhood lies on the one map of the city. */
 export const offsetOf=(id:HoodZone):Point=>({x:specOf[id].col*plotEdge.x*2,z:specOf[id].row*plotEdge.z*2});
 export const seaStart=17;
+const ex0=46,ez0=38;
 const dice=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const grid=[-23,0,23], lines=[-19,0,19], shore=[-20,2];
 const n=(id:string)=>`n_${id}` as HoodZone;
@@ -112,6 +113,42 @@ function meets(a:Spec,side:Face) {
   const flipped=new Set<typeof pairs[number]>();
   return chosen.map((p,pair)=>{const owns=(owner===a)!==flipped.has(p);return {to:b,mine:p.m,other:p.o,owns,at:owns?p.o:p.m,pair};});
 }
+/**
+ * Every plot gets its own street plan: a street that crosses no border moves a few metres off the common grid, so no
+ * two neighbourhoods share the same blocks. Streets that cross a border keep their place, so both sides still meet.
+ */
+const linkedOf=(s:Spec)=>{
+  const x=new Set<number>(),z=new Set<number>();
+  for(const side of [0,1,2,3] as Face[]) for(const m of meets(s,side)) (side%2?z:x).add(m.mine);
+  return {x,z};
+};
+const taken=new Set([-26,-23,0,23,27,-21.5,-19,3,19,22.8,9.6,26.2,-20,2]);
+{
+  const before=new Map(specs.map(s=>[s.id,linkedOf(s)]));
+  specs.forEach((s,i)=>{
+    if(s.id==='district'||s.growth) return;
+    const roll=dice(i*104729+7), linked=before.get(s.id)!;
+    // Landmarks keep their parts in fixed places, so the streets around them stay put; other blocks give or take a few metres.
+    const nearLandmark=(axis:'x'|'z',k:number)=>s.plan.some((line,r)=>axis==='x'?!(r===0&&s.cutNorth)&&/[a-z]/.test((line[k]??'')+(line[k+1]??'')):r===k||r===k+1?/[a-z]/.test(line):false);
+    const shift=(list:number[],keep:Set<number>,low:number,high:number,fixed:number[],axis:'x'|'z')=>{
+      const out=[...list];
+      out.forEach((v,k)=>{
+        if(keep.has(v)||fixed.includes(v)||nearLandmark(axis,k)) return;
+        const a=k>0?out[k-1]:low, b=k<out.length-1?out[k+1]:high, ga=v-a, gb=b-v;
+        for(let t=0;t<6;t++) {
+          const w=v+[-7,-5.5,-4,-2.5,2.5,4,5.5,7][Math.floor(roll()*8)];
+          if(!taken.has(w)&&w-a>=15&&b-w>=15) {out[k]=w;return;}
+        }
+      });
+      return out;
+    };
+    s.roadsX=shift(s.roadsX,linked.x,-ex0,ex0,[],'x');
+    s.roadsZ=shift(s.roadsZ,linked.z,-ez0,s.sea?seaStart:ez0,[...(s.sea?[s.roadsZ[s.roadsZ.length-1]]:[]),...(s.cutNorth?[s.roadsZ[0]]:[])],'z');
+  });
+}
+/** Which ends of each street meet a neighbour's street: those ends must reach the border. */
+const links=new Map(specs.map(s=>[s.id,(()=>{const ends={n:new Set<number>(),s:new Set<number>(),w:new Set<number>(),e:new Set<number>()};
+  for(const side of [0,1,2,3] as Face[]) for(const m of meets(s,side)) ends[(['s','e','n','w'] as const)[side]].add(m.mine);return ends;})()]));
 const lane=2.7;
 const hills=['Orman','Dağ','Maden'], water=['Balıkçı','Plaj','Marina','Liman','Tersane','Burun','Enerji'], dense=['Metropol','Teknopark','Sanayi','Lojistik','İstasyon','Kamu'];
 /** The same answer from both plots: it depends only on the two themes, the side and which crossing it is. */
@@ -172,24 +209,67 @@ export const services:[room:string,want:string[],name:string][]=[
   ['w_government',['civic','office','hall'],'Kamu Yönetimi'],['w_court',['civic','hall','office'],'Adliye'],['w_plaza',offices,'Plaza'],
 ];
 
-function build(spec:Spec,index:number):Hood {
+/** `calm` builds without cut streets and loose spacing: the fallback when the lively plan leaves a service without a house. */
+function build(spec:Spec,index:number,calm=false):Hood {
   const roll=dice(index*7919+17), {x:ex,z:ez}=hoodEdge, {roadsX,roadsZ}=spec;
   const items:Item[]=[],trees:Point[]=[],solids:Rect[]=[],cars:Hood['cars']=[],spots:Hood['spots']={};
-  const top=spec.cutNorth?roadsZ[0]:-ez, bottom=spec.sea?roadsZ[roadsZ.length-1]:ez;
-  const roads:Road[]=[...roadsZ.map(z=>({x:0,z,length:ex*2,width:4.4,along:'x' as const})),...roadsX.map(x=>({x,z:(top+bottom)/2,length:bottom-top,width:4.4,along:'z' as const}))];
+  const top=spec.cutNorth?roadsZ[0]:-ez, bottom=spec.sea?roadsZ[roadsZ.length-1]:ez, ends=links.get(spec.id)!;
+  // Each strip between two east–west streets gets its own north–south streets: they move a few metres or drop out, so
+  // blocks are staggered and of mixed sizes. Only a street piece that meets a neighbour at the border keeps its place,
+  // and pieces beside landmarks or the hub keep theirs, because those keep their parts in fixed places.
+  const zs=[-ez,...roadsZ,spec.sea?seaStart:ez];
+  const letterAt=(r:number,c:number)=>r===0&&spec.cutNorth?spec.plan[0]?.[0]??'N':spec.plan[r]?.[c]??'N';
+  const single=(r:number)=>r===0&&!!spec.cutNorth;
+  const loose=(l:string)=>!!fills[l]||'NPYX_'.includes(l), joinable=(l:string)=>!!fills[l]||l==='N';
+  const streetRoll=dice(index*15485863+101);
+  const strips=zs.slice(0,-1).map((z0,r)=>{
+    const z1=zs[r+1], inside=!single(r)&&z0>=top-.1&&z1<=bottom+.1;
+    const cuts:{x:number;at:number}[]=[];
+    if(!inside) return {z0,z1,cuts};
+    let dropped=false;
+    roadsX.forEach((base,k)=>{
+      const a=letterAt(r,k), b=letterAt(r,k+1), prev=cuts.length?cuts[cuts.length-1].x:-ex, next=k<roadsX.length-1?roadsX[k+1]:ex;
+      const fixed=calm||!!spec.growth||z0<=top+.1&&(ends.n.has(base)||!!spec.cutNorth)||z1>=bottom-.1&&(ends.s.has(base)||!!spec.sea)||!loose(a)||!loose(b);
+      if(!fixed&&!dropped&&joinable(a)&&joinable(b)&&streetRoll()<.42) {dropped=true;return;}
+      dropped=false;
+      let x=base;
+      if(!fixed) for(let t=0;t<5;t++) {
+        const w=base+[-5,-3.5,-2,2,3.5,5][Math.floor(streetRoll()*6)];
+        if(w-prev>=(cuts.length?18.4:12)&&next-w>=(k<roadsX.length-1?18.4:12)) {x=w;break;}
+      }
+      cuts.push({x,at:k});
+    });
+    return {z0,z1,cuts};
+  });
+  // Pieces that line up from one strip to the next run on as one street.
+  const pieces:{x:number;z0:number;z1:number}[]=[];
+  for(const st of strips) for(const c of st.cuts) {
+    const run=pieces.find(p=>Math.abs(p.x-c.x)<.01&&Math.abs(p.z1-st.z0)<.01);
+    if(run) run.z1=st.z1; else pieces.push({x:c.x,z0:st.z0,z1:st.z1});
+  }
+  const roads:Road[]=[...roadsZ.map(z=>({x:0,z,length:ex*2,width:4.4,along:'x' as const})),...pieces.map(p=>({x:p.x,z:(p.z0+p.z1)/2,length:p.z1-p.z0,width:4.4,along:'z' as const}))];
   const between=(a:number,b:number)=>a+(b-a)*roll(), pickOne=<T>(list:readonly T[])=>list[Math.floor(roll()*list.length)];
   const put=(kind:string,x:number,z:number,w:number,d:number,h:number,face:Face=0,extra:Partial<Item>={})=>{const item={kind,x,z,w,d,h,face,seed:Math.floor(roll()*1e6),...extra};items.push(item);return item;};
   const tree=(x:number,z:number)=>{if(items.every(i=>i.flat||Math.abs(i.x-x)>i.w/2+.9||Math.abs(i.z-z)>i.d/2+.9)) trees.push({x,z});};
   let hubCell:Rect={x:0,z:0,w:12,d:8};
   const north=spec.cutNorth?0:-1;
-  const bounds=(list:number[],low:number,high:number)=>[low,...list,high];
-  const zs=bounds(roadsZ,-ez,spec.sea?seaStart:ez);
-  spec.plan.forEach((line,row)=>{
-    const xs=row===0&&spec.cutNorth?[-ex,ex]:bounds(roadsX,-ex,ex), roadNorth=row>0, roadSouth=row<roadsZ.length;
-    for(let col=0;col<xs.length-1;col++) {
-      const letter=line[col]??'N', inX=(v:number)=>roadsX.includes(v)&&!(row===0&&north===0)?5.2:2;
-      const x0=xs[col]+inX(xs[col]),x1=xs[col+1]-inX(xs[col+1]),z0=zs[row]+(roadNorth?5.2:2),z1=zs[row+1]-(roadSouth?5.2:2);
-      const cell={x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0};
+  const blocks=strips.flatMap((st,row)=>{
+    const z0=st.z0+(row>0?5.2:2), z1=st.z1-(row<roadsZ.length?5.2:2), roadNorth=row>0, roadSouth=row<roadsZ.length;
+    if(single(row)) return [{letter:letterAt(row,0),row,x0:-ex+2,x1:ex-2,z0,z1,roadNorth,roadSouth,cell:{x:0,z:(z0+z1)/2,w:ex*2-4,d:z1-z0}}];
+    // A strip outside the reach of north–south streets (beside the sea) keeps the common columns.
+    const cuts=st.cuts.length||!roadsX.length?st.cuts:roadsX.map((x,at)=>({x,at,open:true}));
+    const edges=[{x:-ex,at:-1,road:false},...cuts.map(c=>({x:c.x,at:c.at,road:true})),{x:ex,at:roadsX.length,road:false}];
+    return edges.slice(0,-1).map((e,i)=>{
+      const f=edges[i+1], x0=e.x+(e.road?5.2:2), x1=f.x-(f.road?5.2:2);
+      const counts=new Map<string,number>();for(let c=e.at+1;c<=f.at;c++) {const l=letterAt(row,c);counts.set(l,(counts.get(l)??0)+(fills[l]?2:1));}
+      const letter=[...counts].sort((p,q)=>q[1]-p[1])[0]?.[0]??'N';
+      return {letter,row,x0,x1,z0,z1,roadNorth,roadSouth,cell:{x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0}};
+    });
+  });
+  // A neighbourhood with few blocks needs every metre of them for its services.
+  const sparse=calm||blocks.filter(b=>fills[b.letter]).length<5;
+  for(const b of blocks) {
+    const {letter,row,x0,x1,z0,z1,roadNorth,roadSouth,cell}=b;
       if(letter==='H') {hubCell=cell;continue;}
       const scatter=(count:number,margin=.6)=>{for(let i=0;i<count;i++) tree(x0+margin+roll()*(cell.w-margin*2),z0+margin+roll()*(cell.d-margin*2));};
       if(fills[letter]) {
@@ -198,16 +278,20 @@ function build(spec:Spec,index:number):Hood {
         for(const slot of rows) {
           const face=deep&&!through?(roadSouth?0:2):slot;
           const avail=deep?cell.d/2-1.4:cell.d;
-          for(let x=x0;;) {
+          // Each street front starts, steps back and breaks off in its own way, so no two blocks look alike.
+          const terrace=letter==='O'||letter==='R', step=terrace?.5:1.6;
+          for(let x=x0+(sparse?0:terrace?between(0,1):between(0,3));;) {
             const kind=pickOne(fills[letter]),size=buildingKinds[kind];
             const left=x1-x, w=Math.min(between(...size.w),left);
             if(w<Math.min(size.w[0]*.8,5)) break;
             const d=Math.min(between(...size.d),avail),h=between(...size.h);
-            const z=slot===0?z1-.2-d/2:z0+.2+d/2;
+            const back=sparse?0:Math.min(between(0,step),Math.max(0,avail-d-.2)), z=slot===0?z1-.2-back-d/2:z0+.2+back+d/2;
             put(kind,x+w/2,z,Math.round(w*10)/10,Math.round(d*10)/10,Math.round(h*10)/10,face,names[kind]?{name:pickOne(names[kind])}:{});
             // Gardens behind and a gap beside every building.
             if(avail-d>2.4) tree(x+w/2+between(-1,1),slot===0?z0+between(.6,1.4):z1-between(.6,1.4));
-            x+=w+(letter==='O'||letter==='R'?.1:letter==='T'?2.2:1.9);
+            x+=w+(terrace?(sparse?.1:between(.1,.6)):(letter==='T'?2.2:1.9)*(sparse?1:between(.7,1.6)));
+            // Now and then a gap with a tree: a yard, a passage or an empty lot.
+            if(!terrace&&!sparse&&roll()<.18&&x1-x>9) {const gap=between(3,6);tree(x+gap/2,slot===0?z1-1.4:z0+1.4);x+=gap;}
           }
         }
         if(!deep&&cell.d>14) scatter(Math.round(cell.w*cell.d/(spec.woods==='few'?60:30)));
@@ -223,8 +307,7 @@ function build(spec:Spec,index:number):Hood {
         const rows=Math.max(1,Math.floor(cell.d/9)),cols=Math.max(1,Math.floor(cell.w/12));
         for(let a=0;a<cols;a++) for(let b=0;b<rows;b++) put(spec.theme==='Bağ'?'vineyard':'field',x0+cell.w*(a+.5)/cols,z0+cell.d*(b+.5)/rows,cell.w/cols-1.6,cell.d/rows-1.6,0,0,{flat:true});
       } else landmark(letter,cell);
-    }
-  });
+  }
   /** A landmark keeps its parts in fixed places inside its block. */
   function landmark(letter:string,c:Rect) {
     const left=c.x-c.w/2,up=c.z-c.d/2;
@@ -351,6 +434,7 @@ function build(spec:Spec,index:number):Hood {
     else serve(room,['works','warehouse','barracks','barn','office','hall'],'');
   }
   if(!spec.growth) for(const [room,want,name] of services) serve(room,want,room==='market'?`${spec.name} Market`:name);
+  if(!calm&&(shared.size||missing.length)) return build(spec,index,true);
   const {gates,openings}=bordersOf(spec);
   const lamps:Hood['lamps']=[];
   for(const r of roads) for(let o=-r.length/2+5;o<r.length/2-3;o+=9.5) for(const s of [-1,1]) {
@@ -368,7 +452,7 @@ function build(spec:Spec,index:number):Hood {
   const walks:Point[][]=[];
   for(const r of roads) for(const s of [-1,1]) if(walks.length<14) {
     const half=r.length/2-6;
-    walks.push(r.along==='x'?[{x:-half,z:r.z+s*2.95},{x:half,z:r.z+s*2.95}]:[{x:r.x+s*2.95,z:r.z-half},{x:r.x+s*2.95,z:r.z+half}]);
+    walks.push(r.along==='x'?[{x:r.x-half,z:r.z+s*2.95},{x:r.x+half,z:r.z+s*2.95}]:[{x:r.x+s*2.95,z:r.z-half},{x:r.x+s*2.95,z:r.z+half}]);
   }
   if(spec.sea) walks.push([{x:-40,z:seaStart-.7},{x:40,z:seaStart-.7}]);
     const door=(room:string)=>doors.find(d=>d.room===room)?.at??(spec.growth?{x:station.x+4,z:station.z-2.6}:doors.find(d=>d.room===room)!.at);
