@@ -3,6 +3,7 @@ import {activitySpots,buildings,garages,constructionPoints,courierDestinations,f
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
 import {building,parasol,planter,styleOf} from './buildings';
+import {streets} from './streets';
 import {covered,newCity,placeBuildings,signOf} from './city-q';
 import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,jobBoard,lamp,roadSign,tree} from './props';
 
@@ -23,6 +24,8 @@ export function district() {
   for(let i=0;i<7;i++) for(let j=0;j<6;j++) k.flat(grass,(i-3)*W/7,-.02,(j-2.5)*D/6,W/7,D/6,{pat:'grass'});
   paveOpenings(k,openingsOf('district'),districtEdge);
   // Pavements first, then asphalt above them.
+  if(newCity) streets(k,roads,{pavement:walk,extend:r=>r.x===8?0:12,segment:18});
+  else {
   const sideways:[number,number,number,number][]=[];
   for(const r of roads) for(const side of [-1,1]) {
     const off=side*(r.width/2+.75);
@@ -41,6 +44,7 @@ export function district() {
       k.flat(0xf1e6c8,px,.08,pz,x?1.15:.1,x?.1:1.15,{pat:'flat'});
       for(const s of [-1,1]) k.box(curb,px+(x?0:s*(r.width/2+.06)),.06,pz+(x?s*(r.width/2+.06):0),x?2.4:.16,.12,x?.16:2.4,{bevel:.02});
     }
+  }
   }
   // Pedestrian crossings.
   const stripes=(x:number,z:number,along:'x'|'z',width:number)=>{for(let i=0;i<Math.floor(width/.56);i++) {const o=(i+.5)*.56-width/2;k.flat(0xf4efe2,along==='x'?x:x+o,.086,along==='x'?z+o:z,along==='x'?1.6:.32,along==='x'?.32:1.6,{pat:'flat'});}};

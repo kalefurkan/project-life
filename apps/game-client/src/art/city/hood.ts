@@ -6,6 +6,7 @@ import {bakeShade,dice,Kit} from '../kit';
 import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,tree} from '../props';
 import {glowPools} from '../district';
 import {house,paint} from './houses';
+import {streets} from '../streets';
 import {fit,modelFor,newCity,place,signOf,type Placement} from '../city-q';
 import {ambient,landmarks,type Moving} from './landmarks';
 import {vehicle} from './machines';
@@ -28,8 +29,10 @@ export function neighbourhood(id:HoodZone) {
       if(h.theme!=='Burun') for(let a=0;a<20;a++) k.cyl(0x46525a,(a-9.5)*4.6,.1,seaStart+.4,.16,.5,{seg:8});}
   }
   // Roads: pavement, asphalt, middle line, kerb and crossings.
+  if(newCity) streets(k,h.roads,{pavement,extend:()=>0});
   for(const r of h.roads) {
     const x=r.along==='x',length=r.length,n=Math.ceil(length/16);
+    if(!newCity) {
     for(let a=0;a<n;a++) {
       const o=((a+.5)/n-.5)*length;
       for(const s of [-1,1]) {const off=s*(r.width/2+.75);k.flat(pavement,r.x+(x?o:off),x?.05:.052,r.z+(x?off:o),x?length/n:1.5,x?1.5:length/n,{pat:'stone'});}
@@ -41,6 +44,7 @@ export function neighbourhood(id:HoodZone) {
       if(crossing(px,pz,1.6)) continue;
       k.flat(0xf1e6c8,px,.08,pz,x?1.15:.1,x?.1:1.15,{pat:'flat'});
       for(const s of [-1,1]) k.box(0xc9c3b6,px+(x?0:s*(r.width/2+.06)),.06,pz+(x?s*(r.width/2+.06):0),x?2.4:.16,.12,x?.16:2.4,{bevel:.02});
+    }
     }
     for(const q of h.roads) if(q.along!==r.along&&Math.abs((x?q.x-r.x:q.z-r.z))<r.length/2&&Math.abs((x?r.z-q.z:r.x-q.x))<q.length/2+1) for(const s of [-1,1]) {
       const at=s*(q.width/2+1.1);if(x?Math.abs(q.x+at)>ex:r.z+Math.abs(r.length/2)<q.z+at) continue;

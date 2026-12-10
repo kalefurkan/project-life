@@ -34,3 +34,4 @@ Kenney City Kit binaları kapısız ve tek kalıp olduğu için bırakıldı. Ü
 - Diğer mahalleler de `?city=new` ile bağlı (`art/city/hood.ts`): türün modeli, iş yeri odası olan binaya kendi modeli (w_port, w_mine…), buzhane → balık hali, plaj barı, kapalı çarşı; taban ölçüye uydurulur, renkler tohumla mahalle paletinden. Kontrol: `/asset-lab.html?hood=<id>&city=new`.
 
 - 10 Ara 2026: yeni bina seti varsayılan oldu; eski yordamsal binalar `?city=old`.
+- 10 Ara 2026: kendi yol setimiz (`art/streets.ts`, kullanıcı kararı): düz asfalt, koyu oluk, 0,15 m bordür, bordür yanı açık bant, kaldırım plakaları; genişlik/veri değişmedi. Eski yollar `?city=old`.
