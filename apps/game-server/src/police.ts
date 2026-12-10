@@ -28,7 +28,7 @@ export type PoliceCommand=
   |{kind:'appeal';citation:number;text:string}
   |{kind:'decide';citation:number;verdict:'upheld'|'cancelled';text:string};
 class Refused extends Error {}
-const hoods=():HoodZone[]=>['district',...hoodIds] as HoodZone[];
+const hoods=():HoodZone[]=>[...new Set(['district',...hoodIds])] as HoodZone[];
 const slotNow=()=>Math.floor(Date.now()/60000/policeRules.slotMinutes);
 const hash=(text:string)=>createHash('sha256').update(text).digest().readUInt32BE(0);
 const kinds=Object.keys(incidentKinds) as IncidentKind[];
@@ -71,7 +71,7 @@ async function nearbyOf(client:Db,character:string) {
   const list=rows.map(row=>({...row,...seats.get(row.id)??{}})).filter(row=>row.zone===me.zone&&distance(me,row)<=citationRules.reach)
     .sort((a,b)=>distance(me,a)-distance(me,b)).slice(0,8);
   return Promise.all(list.map(async row=>({id:row.id,name:row.name,
-    proven:(await Promise.all((Object.keys(violations) as ViolationKind[]).map(async kind=>await evidenceOf(client,row.id,kind)?kind:undefined))).filter(Boolean) as ViolationKind[]})));
+    proven:(await Promise.all((Object.keys(violations) as ViolationKind[]).map(async kind=>await evidenceOf(client,row.id,kind,character)?kind:undefined))).filter(Boolean) as ViolationKind[]})));
 }
 async function complainableOf(client:Db,character:string) {
   const list=pestersOf(character,citationRules.complaintMessages);
@@ -153,7 +153,7 @@ export async function detainedUntil(client:Db,character:string) {
   return row?.until??null;
 }
 /** The evidence for a violation, read from the server's own records; undefined when there is none. */
-async function evidenceOf(client:Db,target:string,kind:ViolationKind):Promise<Record<string,unknown>|undefined> {
+async function evidenceOf(client:Db,target:string,kind:ViolationKind,officer?:string):Promise<Record<string,unknown>|undefined> {
   if(kind==='business') {
     const {rows:[company]}=await client.query<{id:string;name:string;licensed:boolean;due:string}>(
       `SELECT c.id,c.name,EXISTS(SELECT 1 FROM company_licences l WHERE l.company_id=c.id AND l.licence=c.sector) AS licensed,c.corporate_tax_due_minor AS due
@@ -164,7 +164,8 @@ async function evidenceOf(client:Db,target:string,kind:ViolationKind):Promise<Re
   }
   if(kind==='disorder') {
     const {rows:[complaint]}=await client.query<{id:string;messages:number}>(
-      "SELECT id,messages FROM police_complaints WHERE target_id=$1 AND used_at IS NULL AND created_at>clock_timestamp()-interval '1 day' ORDER BY created_at LIMIT 1",[target]);
+      // An officer never fines on a complaint of their own.
+      "SELECT id,messages FROM police_complaints WHERE target_id=$1 AND used_at IS NULL AND created_at>clock_timestamp()-interval '1 day' AND victim_id IS DISTINCT FROM $2 ORDER BY created_at LIMIT 1",[target,officer??null]);
     return complaint?{complaint:Number(complaint.id),messages:complaint.messages}:undefined;
   }
   const here=await positionOf(client,target);
@@ -234,7 +235,7 @@ export async function policeAction(client:PoolClient,character:string,command:Po
     const repeat=await client.query("SELECT 1 FROM police_citations WHERE target_id=$1 AND kind=$2 AND status<>'cancelled' AND created_at>clock_timestamp()-$3*interval '1 millisecond'",
       [command.target,command.violation,citationRules.repeatMs]);
     if(repeat.rowCount) throw new Refused('CITE_REPEAT');
-    const evidence=await evidenceOf(client,command.target,command.violation);
+    const evidence=await evidenceOf(client,command.target,command.violation,character);
     if(!evidence) throw new Refused('EVIDENCE_MISSING');
     if(command.violation==='disorder') await client.query('UPDATE police_complaints SET used_at=clock_timestamp() WHERE id=$1',[evidence.complaint]);
     const {rows:[made]}=await client.query<{id:string}>(

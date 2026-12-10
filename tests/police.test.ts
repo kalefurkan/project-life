@@ -98,6 +98,9 @@ describe('§25 police incidents',()=>{
     expect((await view(victim)).complainable.map((p:{id:string})=>p.id)).toContain(pest.id);
     expect((await act(victim,{kind:'complain',target:pest.id})).status).toBe(200);
     expect((await act(victim,{kind:'complain',target:pest.id})).body.code).toBe('COMPLAINT_OPEN');
+    // An officer's own complaint is no evidence for that officer.
+    for(let i=0;i<citationRules.complaintMessages;i++) recordChat(rookie.id,[officer.id]);
+    expect((await act(officer,{kind:'complain',target:rookie.id})).status).toBe(200);
     // The officer must stand next to the person; a Polis öğrencisi cannot fine at all. A fresh corner each run keeps earlier runs out of the way.
     const bx=-40+Math.random()*60, bz=-30+Math.random()*50;
     await place(officer.headers,{zone:'district',x:bx,z:bz});
@@ -106,6 +109,7 @@ describe('§25 police incidents',()=>{
     await place(pest.headers,{zone:'district',x:bx+0.6,z:bz});
     await place(rookie.headers,{zone:'district',x:bx,z:bz+0.4});
     expect((await act(rookie,{kind:'cite',target:pest.id,violation:'disorder'})).body.code).toBe('POLICE_RANK');
+    expect((await act(officer,{kind:'cite',target:rookie.id,violation:'disorder'})).body.code).toBe('EVIDENCE_MISSING');
     // No evidence, no fine: the pest is not standing on anyone's land.
     expect((await act(officer,{kind:'cite',target:pest.id,violation:'trespass'})).body.code).toBe('EVIDENCE_MISSING');
     const near=(await view(officer)).nearby.find((p:{id:string})=>p.id===pest.id);
