@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {branchesOf,businessText,careerModes,companyCareerRules,documentNames,type CareerStep,type CompanyRank,type Profession} from '@life/game-config';
+import {branchesOf,businessText,careerModes,companyCareerRules,documentNames,onTrack,type CareerStep,type CompanyRank,type Profession} from '@life/game-config';
 import type {CareerCriterion,CompanyCareer,WorkState} from '@life/shared';
 import type {useWork} from './work';
 
@@ -40,8 +40,8 @@ export function Criteria({list,name}:{list:CareerCriterion[];name:string}) {
 export const stars=(rating:number|null)=>rating?`${show(rating)}/5`:'henüz yok';
 
 export function ProfessionCareer({p,state}:{p:Profession;state:WorkState}) {
-  const progress=state.progress[p.id];
-  return <Tree key={p.id} nodes={p.career.map(professionNode(p))} at={progress?progress.rank:null} title={`${p.name} kariyer ağacı`} branches={branchesOf(p.id)}/>;
+  const progress=state.progress[p.id], t=onTrack(p,progress?.track);
+  return <Tree key={p.id+(progress?.track??'')} nodes={t.career.map(professionNode(t))} at={progress?progress.rank:null} title={`${p.name} kariyer ağacı`} branches={branchesOf(p.id)}/>;
 }
 export const CompanyTree=({career,employed}:{career:CompanyCareer;employed:boolean})=>
   <Tree nodes={companyCareerRules.ranks.map(companyNode)} at={employed||career.completedShifts>0?career.level:null} title="Şirket kariyer ağacı"/>;

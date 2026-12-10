@@ -5,9 +5,12 @@ import {arrivalOf,isOutdoor,spotOf,portals,spawn,walkable,workRooms,workplaces,f
 import {findPath,initPhysics} from '../packages/game-engine/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {makeMini,solves} from '../apps/game-server/src/minis';
+import {hasAuthority} from '../apps/game-server/src/professions';
+import {onTrack,tracksOpen} from '../packages/game-config/src/index';
 import {stepLook} from '../apps/game-client/src/work';
 import type {WorkState,WorkZone} from '../packages/shared/src/index';
-import {certify,grow,place,teach,testDb,type At} from './support';
+import {certify,grow,place,teach,testDb,unlock,type At} from './support';
+import {hoodsForWork} from '../apps/game-server/src/hoods';
 
 const asked=`Market çalışanı|Kasiyer|Garson|Komi|Barista|Temizlik görevlisi|Kurye|Depo çalışanı|Otopark görevlisi|Resepsiyonist|Güvenlik görevlisi|Bahçıvan|Satış danışmanı|Otel çalışanı
 Elektrikçi|Su tesisatçısı|Marangoz|Boyacı|Kaynakçı|Oto tamircisi|Lastikçi|Makine operatörü|Fabrika işçisi|Üretim teknisyeni|Klima teknisyeni|Mobilya ustası|Berber|Kuaför|Aşçı|Fırıncı|Terzi
@@ -443,5 +446,52 @@ describe('§25 police ranks',()=>{
     expect(p.authorityRanks).toEqual({inspect:1,fine:1,arrest:2,review:3,assign:4});
     for(const [id,rank] of Object.entries(p.authorityRanks)) {expect(p.authorities).toContain(id);expect(p.career[rank]).toBeDefined();}
     for(const q of Object.values(professions)) for(const step of q.career) expect(step.minXp,q.id+' '+step.name).toBeTypeOf('number');
+  });
+});
+
+describe('§26 military ladders',()=>{
+  it('has three ladders in one profession, the officer one ending at colonel',()=>{
+    const p=professions.soldier, t=p.tracks!;
+    expect(t.officer!.career.map(step=>step.name)).toEqual(['Askerî öğrenci','Teğmen','Üsteğmen','Yüzbaşı','Binbaşı','Yarbay','Albay']);
+    expect(t.nco!.career[0].name).toBe('Astsubay adayı');
+    expect(t.enlisted!.career.map(step=>step.name)).toEqual(['Er','Onbaşı','Çavuş','Uzman çavuş']);
+    expect(tracksOpen(p,[])).toEqual(['enlisted']);
+    expect(tracksOpen(p,['high_school'])).toEqual(['nco','enlisted']);
+    expect(tracksOpen(p,['military','high_school'])).toEqual(['officer','nco','enlisted']);
+    expect(onTrack(p,'enlisted').salary.start).toBeLessThan(onTrack(p,'nco').salary.start);
+    expect(onTrack(p,'nco').salary.start).toBeLessThan(onTrack(p,'officer').salary.start);
+    expect(onTrack(p,'enlisted').authorities).toEqual(['defence']);
+    expect(onTrack(professions.police,null)).toBe(professions.police);
+  });
+  run('a soldier starts on the ladder the documents open and moves up only with new documents',async()=>{
+    const r=await rig();
+    try {
+      const p=professions.soldier;
+      await grow(r.headers,24);
+      await teach(r.headers,Object.fromEntries(Object.keys(p.skills).map(id=>[id,5000])));
+      await unlock(r.headers,...hoodsForWork(p));
+      await place(r.headers,at('jobs'));
+      const hired=await r.act({kind:'apply',profession:'soldier'});
+      expect(hired.body.employment?.profession,hired.body.code).toBe('soldier');
+      expect(hired.body.progress.soldier.track).toBe('enlisted');
+      expect(hired.body.contract?.position).toBe('Er');
+      expect(hired.body.tracksOpen).toEqual(['enlisted']);
+      expect(await hasAuthority(testDb() as never,r.id,'defence')).toBe(false);
+      expect((await r.act({kind:'switch_track',track:'nco'})).body.code).toBe('TRACK_LOCKED');
+      await certify(r.headers,'high_school');
+      const nco=await r.act({kind:'switch_track',track:'nco'});
+      expect(nco.body.progress.soldier).toMatchObject({track:'nco',rank:0});
+      expect(nco.body.contract?.position).toBe('Astsubay adayı');
+      expect((await r.act({kind:'switch_track',track:'enlisted'})).body.code).toBe('TRACK_LOWER');
+      await testDb().query("UPDATE profession_progress SET rank=3 WHERE character_id=$1 AND profession='soldier'",[r.id]);
+      expect(await hasAuthority(testDb() as never,r.id,'review')).toBe(true);
+      expect(await hasAuthority(testDb() as never,r.id,'assign')).toBe(false);
+      await certify(r.headers,'military');
+      expect((await r.act({kind:'switch_track',track:'officer'})).body.progress.soldier).toMatchObject({track:'officer',rank:0});
+      expect(await hasAuthority(testDb() as never,r.id,'defence')).toBe(false);
+      await testDb().query("UPDATE profession_progress SET rank=3 WHERE character_id=$1 AND profession='soldier'",[r.id]);
+      expect(await hasAuthority(testDb() as never,r.id,'assign')).toBe(true);
+      expect((await r.get()).contract?.position).toBe('Yüzbaşı');
+    } finally {await r.server.close();}
   });
 });

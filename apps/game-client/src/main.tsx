@@ -7,7 +7,7 @@ import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {createRoot} from 'react-dom/client';
 import {create} from 'zustand';
-import {shiftRules,professions,courses,educationRules,institutions,skillRules,skills,type SkillId,brand,campuses,type CampusId,needActivities,rules,topColor,tr} from '@life/game-config';
+import {shiftRules,professions,onTrack,courses,educationRules,institutions,skillRules,skills,type SkillId,brand,campuses,type CampusId,needActivities,rules,topColor,tr} from '@life/game-config';
 import {distance,lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
 import {nearestFree} from '@life/game-engine';
 import {useHoods} from './hoods';
@@ -373,7 +373,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     <header className="topbar">
       <section className="player" aria-label="Karakter profili">
         <div className="portrait" aria-hidden="true" style={{background:'#'+avatarColor.toString(16).padStart(6,'0')}}>{portrait?<img src={portrait} alt=""/>:name.slice(0,1).toLocaleUpperCase('tr')}</div>
-        <div><strong>{name}</strong><small>{age} yaş · {profile.state?.retired?'Emekli':post?post.career[work.state!.progress[post.id]?.rank??0].name:character?'Mahalle sakini':pagesPreview?'Önizleme':'Misafir'}</small></div>
+        <div><strong>{name}</strong><small>{age} yaş · {profile.state?.retired?'Emekli':post?onTrack(post,work.state!.progress[post.id]?.track).career[work.state!.progress[post.id]?.rank??0].name:character?'Mahalle sakini':pagesPreview?'Önizleme':'Misafir'}</small></div>
       </section>
       <div className="location"><Icon name="pin"/><span>{isOutdoor(zone)?zone==='district'?brand.district:`${specOf[zone].name} · ${specOf[zone].theme}`:zone==='market'?(origin==='district'?'Çınar Market':'Market'):zone==='barber'?(origin==='district'?'Çınar Berberi':'Berber'):zone==='lodging'?'Geçici konaklama':zone in campuses?campuses[zone as CampusId].room:zone in workRooms?workRooms[zone as WorkZone].name:origin==='district'?'Çınar Ofis':'Ofis'}{!isOutdoor(zone)&&origin!=='district'&&' · '+specOf[origin].name}</span></div>
       <div className="top-info"><div className="clock"><Icon name="clock"/><time aria-label="Oyun saati" title={calendar&&`Oyun günü ${calendar.day}`}>{calendar?.time??clock}</time></div><div className="wallet" aria-label={balance===undefined?'Cüzdan yükleniyor':`${formatBalance(balance)} oyun parası`}>{character

@@ -86,8 +86,10 @@ export type ContractState={employer:string;employee:string;position:string;salar
 export type ShiftState={id:string;startHour:number;endHour:number;worked:number;duties:number;failed:number;flags:number;nextDutyAt:string|null;attendUntil:string};
 export type WorkState={
   employment:{profession:string;hiredAt:string}|null;duty:DutyState|null;
-  progress:Record<string,{xp:number;tasks:number;rank:number}>;today:number;statuses:string[];hour:number;
+  progress:Record<string,{xp:number;tasks:number;rank:number;track:string|null}>;today:number;statuses:string[];hour:number;
   competence:number;payMinor:number;lacking:Record<string,string[]>;promotion:string[];
+  /** Ladders of the current profession that the documents open, best first (§26). */
+  tracksOpen:string[];
   career:ProfessionCareer|null;
   contract:ContractState|null;shift:ShiftState|null;shiftToday:boolean;
   lastDuty:{id:string;xp:number;passed:boolean}|null;
@@ -96,7 +98,7 @@ export type WorkState={
 export type CareerCriterion={key:string;name:string;need:string;have:string;ok:boolean};
 export type ProfessionCareer={rank:number;mode:'auto'|'employer'|'owner'|null;criteria:CareerCriterion[];performance:number;rating:number;shifts:number;
   pending:{id:string;name:string;answerAt:string}|null;last:{id:string;name:string;status:'approved'|'refused';mode:string;reason:string|null;at:string}|null};
-export type WorkCommand={kind:'apply';profession:string;shift?:string}|{kind:'set_shift';shift:string}|{kind:'resign'|'start_shift'|'end_shift'|'take_leave'|'start_duty'|'promote'|'withdraw_promotion'}|{kind:'open_mini';id:string}|{kind:'do_step';id:string;step:number;answer?:number[]}|{kind:'cancel_duty';id:string};
+export type WorkCommand={kind:'apply';profession:string;shift?:string}|{kind:'set_shift';shift:string}|{kind:'switch_track';track:'officer'|'nco'|'enlisted'}|{kind:'resign'|'start_shift'|'end_shift'|'take_leave'|'start_duty'|'promote'|'withdraw_promotion'}|{kind:'open_mini';id:string}|{kind:'do_step';id:string;step:number;answer?:number[]}|{kind:'cancel_duty';id:string};
 
 export type LifeState = {
   constructionXp:number;

@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {contractStatuses,shiftOf,shiftRules,shiftsOf,authorities,documentNames,equipment,professionClasses,professionGroups,professionRules,professions,skills,uniforms,workHours,workStatuses,type Gesture,type Profession,type ProfessionClass,type Prop,type SkillId} from '@life/game-config';
+import {contractStatuses,shiftOf,shiftRules,shiftsOf,authorities,documentNames,equipment,professionClasses,professionGroups,onTrack,professionRules,professions,skills,uniforms,workHours,workStatuses,type Gesture,type Profession,type ProfessionClass,type Prop,type SkillId} from '@life/game-config';
 import type {WorkCommand,WorkState,Zone} from '@life/shared';
 import {isOutdoor,portals,specOf,workplaces} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
@@ -71,7 +71,8 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
   const [chosen,setChosen]=useState<string>();
   useEffect(()=>{void load();},[load]);
   if(!state) return error?<p className="account-error" role="alert">{error}</p>:<p role="status" className="account-description">Meslekler yükleniyor…</p>;
-  const mine=state.employment&&professions[state.employment.profession], progress=mine&&state.progress[mine.id], deal=state.contract;
+  const progress=state.employment&&state.progress[state.employment.profession], mine=state.employment&&onTrack(professions[state.employment.profession],progress?.track), deal=state.contract;
+  const order=['officer','nco','enlisted'], up=mine&&progress?.track?state.tracksOpen.filter(id=>order.indexOf(id)<order.indexOf(progress.track!)).map(id=>mine.tracks![id as 'officer']!):[];
   const local=Object.keys(workplaces).filter(id=>workplaces[id].zone===zone&&!isOutdoor(zone));
   const pick=professions[chosen??'']??mine??Object.values(professions).find(p=>local.includes(p.workplace))??professions.market;
   const lack=state.lacking[pick.id]??[], here=zone==='jobs';
@@ -85,12 +86,13 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
     ['Çalışma saatleri',workHours[pick.hours].name],['Görevler',pick.duties.map(duty=>duty.name).join(', ')],['Üniforma',uniforms[pick.uniform].name],
     ['Ekipman',pick.equipment.map(id=>equipment[id].name).join(', ')],['Çalışma alanı',workplaces[pick.workplace].name],
     ['Emeklilik',`${pick.retirement.tasks} görevden sonra ${pick.retirement.age} yaşında · günlük ₺ ${formatBalance(Math.max(1000,pick.retirement.dailyMinor))}`],
+    ...(pick.tracks?[['Kariyer hatları',Object.values(pick.tracks).map(t=>`${t.name}: ${t.career.map(step=>step.name).join(' → ')} (${t.needs.length?groups(t.needs):'belge gerekmez'})`).join(' · ')] as [string,string]]:[]),
     ['Yetkiler',pick.authorities.map(id=>authorities[id]+(pick.authorityRanks[id]?` (${pick.career[pick.authorityRanks[id]].name} ve üstü)`:'')).join(', ')],
   ];
   return <div className="company-panel skills-panel">
     <p className="account-description">Durumun: {state.statuses.map(id=>workStatuses[id as keyof typeof workStatuses]).join(', ')}</p>
     {mine&&progress&&<section className="shift-task" aria-label="Mesleğim">
-      <strong>{mine.name} · {mine.career[progress.rank].name}</strong>
+      <strong>{mine.name} · {progress.track&&mine.tracks?.[progress.track as 'officer']?`${mine.tracks[progress.track as 'officer']!.name} · `:''}{mine.career[progress.rank].name}</strong>
       {deal&&<dl className="job-facts" aria-label="İş sözleşmesi">{([['İşveren',deal.employer],['Çalışan',deal.employee],['Meslek',mine.name],['Pozisyon',deal.position],['Maaş',`Günde ₺ ${formatBalance(deal.salaryMinor)}`],
         ['Çalışma süresi',`${deal.shiftHours} oyun saati`],['Vardiya',shiftOf(mine,deal.shift).name],['Prim',`En az ${deal.bonusDuties} görev, ${shiftRules.bonusHours.toLocaleString('tr-TR')} saat ve hatasız vardiyaya %${deal.bonusPercent}`],
         ['İşe giriş',new Date(deal.hiredAt).toLocaleDateString('tr-TR')],['İzin hakkı',`Oyun yılında ${deal.leaveDays} gün · kullanılan ${deal.leaveUsed}`],['Sözleşme durumu',contractStatuses[deal.status]]] as const)
@@ -104,6 +106,7 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
         {!state.shift&&<button className="account-secondary" disabled={busy||!deal?.leaveReady} onClick={()=>act({kind:'take_leave'})}>Ücretli izin kullan</button>}
         {state.duty?<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'cancel_duty',id:state.duty!.id})}>Görevi bırak</button>
           :<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'resign'})}>İşten ayrıl</button>}
+        {!state.shift&&!state.duty&&up.map(t=><button key={t.id} className="account-secondary" disabled={busy} onClick={()=>act({kind:'switch_track',track:t.id})}>{t.name} hattına geç ({t.career[0].name})</button>)}
       </div>
     </section>}
     {mine&&<Promotion p={mine} state={state} work={work} here={zone===workplaces[mine.workplace].zone}/>}
@@ -139,7 +142,7 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
 export function CareerPanel({work,zone}:{work:ReturnType<typeof useWork>;zone:Zone}) {
   const {state,load}=work;
   useEffect(()=>{void load();},[load]);
-  const mine=state?.employment&&professions[state.employment.profession];
+  const mine=state?.employment&&onTrack(professions[state.employment.profession],state.progress[state.employment.profession]?.track);
   if(!state||!mine) return <p className="account-description">Kariyerini görmek için önce bir meslekte işe gir.</p>;
   return <div className="company-panel skills-panel"><ProfessionCareer p={mine} state={state}/><Promotion p={mine} state={state} work={work} here={zone===workplaces[mine.workplace].zone}/></div>;
 }

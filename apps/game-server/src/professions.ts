@@ -2,7 +2,7 @@ import {incomeTax} from './fiscal.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
+import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,onTrack,tracksOpen,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
 import type {ShiftState,WorkCommand,WorkState,Zone} from '@life/shared';
 import {distance,isOutdoor,spotOf,workplaces} from '@life/world-system';
 import {ageSql} from './age.ts';
@@ -30,6 +30,7 @@ const only=(kind:string[],extra:Record<string,unknown>,optional:string[]=[])=>({
 const schema={oneOf:[
   only(['apply'],{profession:{enum:Object.keys(professions)},shift},['shift']),
   only(['set_shift'],{shift}),
+  only(['switch_track'],{track:{enum:['officer','nco','enlisted']}}),
   only(['resign','start_shift','end_shift','take_leave','start_duty','promote','withdraw_promotion'],{}),
   only(['do_step'],{id,step:{type:'integer',minimum:0,maximum:20},answer:{type:'array',maxItems:40,items:{type:'integer',minimum:0,maximum:1000}}},['answer']),
   only(['cancel_duty','open_mini'],{id}),
@@ -37,12 +38,12 @@ const schema={oneOf:[
 type Db=Pick<PoolClient,'query'>;
 type Job={id:string;profession:string;hiredAt:string;salaryMinor:number|null;shift:string|null;bonusPercent:number;leaveDays:number};
 type Open={id:string;employmentId:string;startDay:number;endDay:number;markDay:number;worked:number;duties:number;failed:number;flags:number};
-type Progress={xp:number;tasks:number;rank:number};
+type Progress={xp:number;tasks:number;rank:number;track:string|null};
 type Duty={id:string;profession:string;task:number;step:number;readyAt:string;ready:boolean;shiftId:string|null;mini:MiniTask|null;miniMs:number|null;tries:number};
 const skillName=(skill:SkillId)=>skills[skill].name;
 
 async function progressOf(client:Db,character:string):Promise<Record<string,Progress>> {
-  const {rows}=await client.query<Progress&{profession:string}>('SELECT profession,xp,tasks,rank FROM profession_progress WHERE character_id=$1',[character]);
+  const {rows}=await client.query<Progress&{profession:string}>('SELECT profession,xp,tasks,rank,track FROM profession_progress WHERE character_id=$1',[character]);
   return Object.fromEntries(rows.map(({profession,...row})=>[profession,row]));
 }
 async function profile(client:Db,character:string) {
@@ -107,12 +108,11 @@ const doneToday=async(client:Db,character:string,day:number)=>(await client.quer
 export async function hasAuthority(client:Db,character:string,authority:string) {
   const job=await employmentOf(client,character);
   if(!job) return false;
-  const p=professions[job.profession];
+  const {rows:[row]}=await client.query<{rank:number;track:string|null}>('SELECT rank,track FROM profession_progress WHERE character_id=$1 AND profession=$2',[character,job.profession]);
+  const p=onTrack(professions[job.profession],row?.track);
   if(!p.authorities.includes(authority)) return false;
   const need=p.authorityRanks[authority]??0;
-  if(!need) return true;
-  const {rows:[row]}=await client.query<{rank:number}>('SELECT rank FROM profession_progress WHERE character_id=$1 AND profession=$2',[character,p.id]);
-  return (row?.rank??0)>=need;
+  return !need||(row?.rank??0)>=need;
 }
 /** The uniform shown to others while a duty is open. */
 export async function uniformOf(client:Db,character:string) {
@@ -162,8 +162,8 @@ async function settleCareer(client:PoolClient,character:string) {
   await lockState(client,character);
   const job=await employmentOf(client,character);
   if(!job) return;
-  const p=professions[job.profession];
-  let me=await profile(client,character), row=me.progress[p.id]??none;
+  let me=await profile(client,character), row=me.progress[job.profession]??none;
+  const p=onTrack(professions[job.profession],row.track);
   if(me.retired) return;
   const points=competence(p.weights,me.level);
   const {rows:[ask]}=await client.query<{id:string;rank:number}>("SELECT id,to_rank AS rank FROM profession_promotions WHERE character_id=$1 AND status='pending' AND employment_id=$2 AND answer_day<=game_days_now()",[character,job.id]);
@@ -187,7 +187,7 @@ async function settleCareer(client:PoolClient,character:string) {
     await raise(client,character,job,p,row.rank+1,points);
   }
 }
-const none:Progress={xp:0,tasks:0,rank:0};
+const none:Progress={xp:0,tasks:0,rank:0,track:null};
 
 async function workState(client:PoolClient,character:string):Promise<WorkState> {
   const me=await profile(client,character), job=await employmentOf(client,character), duty=await dutyOf(client,character), open=await openShift(client,character);
@@ -198,7 +198,7 @@ async function workState(client:PoolClient,character:string):Promise<WorkState> 
     'SELECT id,xp_awarded AS xp,completed_at IS NOT NULL AS passed FROM profession_duties WHERE character_id=$1 AND (completed_at IS NOT NULL OR cancelled_at IS NOT NULL) ORDER BY greatest(completed_at,cancelled_at) DESC LIMIT 1',[character]);
   const {rows:[today]}=await client.query<{kind:string}>('SELECT kind FROM work_shifts WHERE character_id=$1 AND day=$2',[character,me.day]);
   const {rows:[calendar]}=await client.query<{minutes:number}>('SELECT real_minutes_per_day AS minutes FROM game_calendar');
-  const p=job&&professions[job.profession], row=job?me.progress[job.profession]??none:none, points=p?competence(p.weights,me.level):0;
+  const row=job?me.progress[job.profession]??none:none, p=job&&onTrack(professions[job.profession],row.track), points=p?competence(p.weights,me.level):0;
   const {rows:[{used,worked}]}=job?await client.query<{used:number;worked:number}>(
     "SELECT count(*) FILTER (WHERE kind='leave' AND year=$2)::int AS used,count(*) FILTER (WHERE kind='work' AND worked_hours>=$3)::int AS worked FROM work_shifts WHERE employment_id=$1",[job.id,me.year,shiftRules.hours/2]):{rows:[{used:0,worked:0}]};
   const facts=p?await careerFacts(client,character,p,row,points,me):null, criteria=p&&facts?careerCriteria(p,row.rank,facts,skillName):[];
@@ -217,6 +217,7 @@ async function workState(client:PoolClient,character:string):Promise<WorkState> 
     duty:duty?{id:duty.id,profession:duty.profession,task:duty.task,step:duty.step,readyAt:duty.readyAt,mini:duty.mini?.view??null,tries:duty.tries}:null,progress:me.progress,
     today:await doneToday(client,character,me.day),statuses:await statusesOf(client,character,me.retired,job?.profession),hour:me.hour,competence:points,
     payMinor:p&&job?job.salaryMinor??p.salary.start:0,promotion:p&&!p.career[row.rank+1]?['En yüksek unvan']:criteria.filter(item=>!item.ok).map(item=>`${item.name}: ${item.need}`),receipt:receipt??null,
+    tracksOpen:job?tracksOpen(professions[job.profession],me.documents):[],
     lacking:Object.fromEntries(Object.values(professions).map(item=>[item.id,lacking(item,me,skillName)] as const).filter(([,list])=>list.length))};
 }
 
@@ -261,10 +262,13 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     if(me.age<p.minAge) throw new Refused('TOO_YOUNG');
     if(needed.length) {const {open}=await hoodsOf(client,character);if(needed.some(hood=>!open.includes(hood))) throw new Refused('HOOD_LOCKED');}
     if(lacking(p,me,skillName).length) throw new Refused('JOB_NEEDS');
+    // A profession with ladders starts on the one kept from before, or the best the documents open.
+    const kept=me.progress[p.id], track=p.tracks?kept?.track??tracksOpen(p,me.documents)[0]??null:null;
+    if(p.tracks&&!track) throw new Refused('JOB_NEEDS');
     if(body.shift&&!shiftsOf(p).some(item=>item.id===body.shift)) throw new Refused('SHIFT_UNKNOWN');
     await client.query('INSERT INTO profession_employments(character_id,profession,salary_minor,shift,bonus_percent,leave_days) VALUES ($1,$2,$3,$4,$5,$6)',
-      [character,p.id,dayPay(p,me.progress[p.id]?.rank??0,competence(p.weights,me.level),100),shiftOf(p,body.shift).id,shiftRules.bonusPercent,shiftRules.leaveDays]);
-    await client.query('INSERT INTO profession_progress(character_id,profession) VALUES ($1,$2) ON CONFLICT DO NOTHING',[character,p.id]);
+      [character,p.id,dayPay(onTrack(p,track),kept?.rank??0,competence(p.weights,me.level),100),shiftOf(p,body.shift).id,shiftRules.bonusPercent,shiftRules.leaveDays]);
+    await client.query('INSERT INTO profession_progress(character_id,profession,track) VALUES ($1,$2,$3) ON CONFLICT (character_id,profession) DO UPDATE SET track=coalesce(profession_progress.track,excluded.track)',[character,p.id,track]);
     await touch();
     return;
   }
@@ -280,7 +284,19 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     throw new Refused('DUTY_MISSING');
   }
   if(!job) throw new Refused('JOB_MISSING');
-  const p=professions[job.profession], row=me.progress[p.id]??none, points=competence(p.weights,me.level);
+  const row=me.progress[job.profession]??none, p=onTrack(professions[job.profession],row.track), points=competence(p.weights,me.level);
+  if(body.kind==='switch_track') {
+    // Moving to a higher ladder (an NCO who finished the academy) starts it from its first title; going down is not offered.
+    const order=['officer','nco','enlisted'];
+    if(!p.tracks?.[body.track]||!tracksOpen(p,me.documents).includes(body.track)) throw new Refused('TRACK_LOCKED');
+    if(row.track&&order.indexOf(body.track)>=order.indexOf(row.track)) throw new Refused('TRACK_LOWER');
+    if(duty||open) throw new Refused('DUTY_ACTIVE');
+    await client.query("UPDATE profession_promotions SET status='withdrawn',decided_at=clock_timestamp() WHERE character_id=$1 AND status='pending'",[character]);
+    await client.query('UPDATE profession_progress SET track=$3,rank=0 WHERE character_id=$1 AND profession=$2',[character,p.id,body.track]);
+    await client.query('UPDATE profession_employments SET salary_minor=$2 WHERE id=$1',[job.id,dayPay(onTrack(p,body.track),0,points,100)]);
+    await touch();
+    return;
+  }
   if(body.kind==='resign') {
     if(duty) throw new Refused('DUTY_ACTIVE');
     if(open) await settle(client,character,open,job,state,me.now,'left');

@@ -64,7 +64,7 @@ export const authorities:Record<string,string>={
   accounts:'Mali kayıt tutma',code:'Yazılım yayınlama',design:'Tasarım onaylama',hire:'İşe alım önerme',credit:'Kredi dosyası hazırlama',defend:'Müvekkil temsil etme',teach:'Not verme',diagnose:'Tanı koyma',
   care:'Tedavi uygulama',dispense:'İlaç verme',manage:'Ekip yönetme',direct:'Şirket adına karar verme',drive:'Yolcu taşıma',haul:'Ağır yük taşıma',cargo:'Gönderi teslim etme',rail:'Tren kullanma',
   fly:'Uçak kullanma',sail:'Gemi kullanma',farm:'Ürün yetiştirme ve satma',animals:'Hayvan bakımı',fish:'Avlanma',food:'Gıda üretimi',mine:'Maden sahasına giriş',record:'Resmî kayıt açma',
-  inspect:'Denetim yapma',review:'Olay raporu onaylama',assign:'Devriye görevlendirme',fine:'Ceza yazma',arrest:'Gözaltı yapma',defence:'Askerî bölgeye giriş',rescue:'Yangına müdahale',judge:'Karar verme',prosecute:'Soruşturma açma',tax:'Vergi incelemesi',
+  inspect:'Denetim yapma',review:'Rapor onaylama',assign:'Görev atama',fine:'Ceza yazma',arrest:'Gözaltı yapma',defence:'Askerî bölgeye giriş',rescue:'Yangına müdahale',judge:'Karar verme',prosecute:'Soruşturma açma',tax:'Vergi incelemesi',
   district:'İlçe yönetimi',province:'İl yönetimi',city:'Belediye yönetimi',law:'Kanun önerme ve oylama',ministry:'Bakanlık yönetimi',state:'Devlet yönetimi',
 };
 
@@ -88,7 +88,12 @@ export type Profession={
   authorityRanks:Record<string,number>;weights:SkillWeights;effort:number;selfEmployed:boolean;
   /** Open posts are applied for; the others are filled by an election (§21) or an appointment (§20). */
   entry:'open'|'election'|'appointment';
+  /** Separate ladders inside one profession (§26); the one a person walks is kept with their progress. */
+  tracks?:Partial<Record<TrackId,Track>>;
 };
+export type TrackId='officer'|'nco'|'enlisted';
+/** A ladder inside a profession: its own titles, powers and pay, opened by the documents in `needs` (any one group). */
+export type Track={id:TrackId;name:string;career:CareerStep[];authorityRanks:Record<string,number>;payFactor:number;needs:string[][]};
 export const professionRules={
   dutiesPerDay:8,xpPerDuty:12,stepSeconds:3,reach:1.3,
   career:[
@@ -190,7 +195,7 @@ const higher:Record<string,string>={
   municipal:'Müdür yardımcısı|Birim müdürü',
   zabita:'Zabıta şube müdürü|Zabıta müdürü',
   police:'Başkomiser|Emniyet amiri|Emniyet müdürü',
-  soldier:'Yarbay|Albay|Tuğgeneral',
+  soldier:'Binbaşı|Yarbay|Albay',
   firefighter:'İtfaiye şube müdürü|İtfaiye müdürü',
   judge:'Yüksek mahkeme üyesi|Yüksek mahkeme daire başkanı',
   prosecutor:'Bölge başsavcı vekili|Bölge başsavcısı',
@@ -205,7 +210,8 @@ const higher:Record<string,string>={
   hvac:'Ekip yöneticisi|+Klima servisi işletmesi sahibi|++Klima servisi zinciri sahibi',
 };
 const sectorAt:Record<string,string>={market:'retail',gallery:'retail',site:'construction',depot:'logistics',garage:'logistics',port:'logistics'};
-const stepsOf=(id:string,s:Short):CareerStep[]=>[...s.career.split('|'),...(higher[id]??'').split('|').filter(Boolean)].map((title,i)=>{
+const stepsOf=(id:string,s:Short):CareerStep[]=>ladder(id,s,[...s.career.split('|'),...(higher[id]??'').split('|').filter(Boolean)]);
+const ladder=(id:string,s:Short,titles:string[]):CareerStep[]=>titles.map((title,i)=>{
   const marks=title.match(/^\+*/)![0].length;
   return {name:title.slice(marks),...professionRules.career[i],mode:marks?'owner':i>3||i===3&&!s.self?'employer':'auto',
     documents:i>3&&!marks&&cls!=='public'?[['management','uni_business']]:[],
@@ -412,8 +418,17 @@ add('zabita','Zabıta',{edu:school,skill:'law2',pay:[300,500],u:'guard',eq:'radi
   'Esnaf denetimi: market=Tezgâhı kontrol et > square=Esnafla konuş > market=Tutanak yaz','Düzen turu: park=Parkı gez > booth=Otoparkı kontrol et > square=Raporu yaz');
 add('police','Polis',{a:20,cert:'police',skill:'law2,strength2',pay:[360,640],h:'always',u:'police',eq:'radio,patrol',at:'station',career:'Polis öğrencisi|Polis memuru|Kıdemli polis|Komiser yardımcısı|Komiser',can:'inspect@1,fine@1,arrest@2,review@3,assign@4',w:'law4,strength3,communication3',effort:1.2,old:[55,22]},
   'Devriye: radio=Devriye yerini bul~map > street.square=Meydanı gez > street.park=Parkı gez','Olaya müdahale: radio=Anonsu dinle > street.market=Olaya müdahale et~incident > desk=Kaydı aç','Olay raporu: desk=Şikâyeti dinle > archive=Kaydı aç > desk=Raporu yaz~report','Trafik düzenleme: radio=Görevi al > street.square=Trafiği yönet~traffic > desk=Sonucu yaz');
-add('soldier','Asker',{a:20,cert:'military',skill:'military2,strength2',pay:[350,640],h:'always',u:'army',eq:'radio,paper',at:'barracks',career:'Teğmen|Üsteğmen|Yüzbaşı|Binbaşı',can:'defence',w:'military5,strength3,leadership2',effort:1.4,old:[50,20]},
+add('soldier','Asker',{a:20,skill:'strength2',pay:[350,640],h:'always',u:'army',eq:'radio,paper',at:'barracks',career:'Askerî öğrenci|Teğmen|Üsteğmen|Yüzbaşı',can:'defence@1,assign@3,review@3',w:'military5,strength3,leadership2',effort:1.4,old:[50,20]},
   'Nöbet: gate=Nöbeti devral > radio=Telsizi dene > gate=Nöbeti devret','Eğitim: flag=İçtimaya katıl > course=Parkuru geç > map=Haritayı oku');
+{
+  // One profession, three ladders (§26): the academy licence opens the officer ladder, a high-school diploma the NCO one, nothing the enlisted one.
+  const soldier=professions.soldier, short={pay:[350,640]} as Short, ranks=(spec:string)=>Object.fromEntries(list(spec).map(item=>{const [a,r]=item.split('@');return [a,Number(r)];}));
+  soldier.tracks={
+    officer:{id:'officer',name:'Subay',career:soldier.career,authorityRanks:soldier.authorityRanks,payFactor:1,needs:[['military']]},
+    nco:{id:'nco',name:'Astsubay',career:ladder('soldier',short,['Astsubay adayı','Astsubay çavuş','Üstçavuş','Başçavuş','Kıdemli başçavuş']),authorityRanks:ranks('defence@1,review@3'),payFactor:.8,needs:[['high_school','vocational_school']]},
+    enlisted:{id:'enlisted',name:'Erbaş',career:ladder('soldier',short,['Er','Onbaşı','Çavuş','Uzman çavuş']),authorityRanks:ranks('defence@1'),payFactor:.65,needs:[]},
+  };
+}
 add('firefighter','İtfaiyeci',{a:20,edu:school,cert:'safety',skill:'strength2,stamina2',pay:[340,600],h:'always',u:'fire',eq:'hose,radio',at:'fire',career:'Aday itfaiyeci|İtfaiyeci|İtfaiye çavuşu|İtfaiye amiri',can:'rescue',w:'strength4,stamina4,problem2',effort:1.5,old:[55,22]},
   'Müdahale: radio=İhbarı al > engine=Araca bin > hose=Yangını söndür','Hazırlık: engine=Suyu kontrol et > hose=Hortumu kur > ladder=Merdiveni dene');
 add('judge','Hâkim',{a:28,edu:'uni_law',skill:'law4',after:{lawyer:60},pay:[600,1050],u:'robe',eq:'gavel,book',at:'court',career:'Hâkim adayı|Hâkim|Kıdemli hâkim|Mahkeme başkanı',can:'judge',w:'law6,intelligence3,communication1'},
@@ -455,6 +470,21 @@ export function dayPay(p:Profession,rank:number,competence:number,motivation:num
 }
 const gate=(p:Profession):Gate=>({name:p.name,by:p.education.length?'diploma':p.certificates.some(group=>group.some(id=>/licence|driving|police|military|safety_expert/.test(id)))?'licence':'certificate',anyOf:[...p.education,...p.certificates]});
 const gated=Object.values(professions).filter(p=>p.education.length||p.certificates.length);
-export const professionGates=gated.filter(p=>p.entry==='open').map(gate);
+export const professionGates=[...gated.filter(p=>p.entry==='open').map(gate),
+  // A ladder opened by a document counts as a door too: the academy licence opens the officer ladder (§26).
+  ...Object.values(professions).flatMap(p=>Object.values(p.tracks??{}).filter(t=>t.needs.length).map(t=>({name:`${p.name} · ${t.name} hattı`,by:t.needs.flat().some(id=>/licence|military/.test(id))?'licence' as const:'diploma' as const,anyOf:t.needs})))];
 /** Posts that open with elections and appointments (§20–21). */
 export const futureGates=gated.filter(p=>p.entry!=='open').map(gate);
+
+const trackOrder:TrackId[]=['officer','nco','enlisted'];
+/** The ladders this character's documents open, best first. Professions without tracks have none. */
+export function tracksOpen(p:Profession,documents:readonly string[]):TrackId[] {
+  return trackOrder.filter(id=>{const t=p.tracks?.[id];return t&&(!t.needs.length||t.needs.some(group=>group.some(doc=>documents.includes(doc))));});
+}
+/** The profession as one ladder sees it: its titles, powers and pay. Without a track (or tracks) it is the profession itself. */
+export function onTrack(p:Profession,track:string|null|undefined):Profession {
+  const t=track?p.tracks?.[track as TrackId]:undefined;
+  if(!t) return p;
+  const f=(n:number)=>Math.round(n*t.payFactor/100)*100;
+  return {...p,career:t.career,authorityRanks:t.authorityRanks,authorities:p.authorities.filter(id=>id in t.authorityRanks),salary:{start:f(p.salary.start),min:f(p.salary.min),max:f(p.salary.max)}};
+}
