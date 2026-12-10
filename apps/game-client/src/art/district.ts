@@ -2,8 +2,8 @@ import * as T from 'three';
 import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,reservesMunicipalGround,doorsOf,gatesOf,openingsOf,districtEdge,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
-import {building,parasol,planter} from './buildings';
-import {choose,newCity,placeBuildings} from './city-q';
+import {building,parasol,planter,styleOf} from './buildings';
+import {covered,newCity,placeBuildings,signOf} from './city-q';
 import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,jobBoard,lamp,roadSign,tree} from './props';
 
 const curb=0xd6c7ad, walk=0xd9c4a0, grass=0x8fb35a;
@@ -104,18 +104,12 @@ export function district() {
     planter(k,x,z,.62);
     k.cyl(color,x,0,z,.33,.13,{seg:10});
   }
-  // Phase 3 pilot: Kenney buildings replace the procedural ones where a model fits the lot (`?city=new`).
-  const picks=newCity?choose(buildings):[], swapped=new Set(picks.map(p=>p.b.id));
+  // Phase 3 pilot: the city building set replaces procedural buildings (`?city=new`); name boards hang on the facade band.
+  const swapped=newCity?covered(buildings):[], ids=new Set(swapped.map(b=>b.id));
   buildings.forEach(b=>{
-    if(!swapped.has(b.id)) return building(k,b);
-    // A name board on a post at the lot's front corner keeps every place recognisable.
-    const sideways=b.face%2===1, w=sideways?b.d:b.w, d=sideways?b.w:b.d;
-    k.at(b.x,0,b.z,[0,Math.PI/2,Math.PI,-Math.PI/2][b.face]!,()=>{
-      const x=-w/2+.9, z=d/2+.5;
-      k.cyl(0x2f3b44,x,0,z,.06,2.6,{seg:8});
-      k.box(0x23282c,x,2.55,z,1.9,.56,.1);
-      k.sign(b.name,x,2.55,z+.06,1.8,.46,'#2f3b44');
-    });
+    if(!ids.has(b.id)) return building(k,b);
+    const sideways=b.face%2===1, d=sideways?b.w:b.d, sg=signOf(b.id), color=styleOf(b.id)?.sign??'#2f3b44';
+    if(sg) k.at(b.x,0,b.z,[0,Math.PI/2,Math.PI,-Math.PI/2][b.face]!,()=>{k.sign(b.name,0,sg.z,d/2+sg.out+.01,sg.w,sg.h,color);});
   });
   trees.forEach(({x,z},i)=>tree(k,x,z,i));
   lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
@@ -199,7 +193,7 @@ export function district() {
   const group=k.build();
   const shade=bakeShade([...buildings.map(b=>({...b,soft:2.6})),...trees.map(t=>({...t,w:.9,d:.9,soft:1.6})),...parkedCars.map(c=>({x:c.x,z:c.z,w:c.ry?1.4:3,d:c.ry?3:1.4,soft:.8})),{...fountain,soft:1},...lamps.map(([x,z])=>({x,z,w:.25,d:.25,soft:.5}))],112,96);
   group.add(glowPools(lamps));
-  if(picks.length) void placeBuildings(group,picks);
+  if(swapped.length) void placeBuildings(group,swapped);
   return {group,shade};
 }
 /** Warm pools of light under the street lamps; they fade in with the night. */

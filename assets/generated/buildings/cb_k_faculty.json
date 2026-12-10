@@ -1,0 +1,23 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_faculty",
+    "w": 13.0,
+    "d": 8.25,
+    "h": 8.0,
+    "template": "civic",
+    "flavor": "faculty"
+  },
+  "size": [
+    13.4,
+    9.65,
+    9.35
+  ],
+  "triangles": 1604,
+  "sign": {
+    "z": 8.2,
+    "w": 3.4960000000000004,
+    "h": 0.48,
+    "out": 0.18
+  }
+}

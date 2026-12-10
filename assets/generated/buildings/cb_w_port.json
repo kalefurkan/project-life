@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "w_port",
+    "w": 10,
+    "d": 8,
+    "h": 8,
+    "template": "harbour"
+  },
+  "size": [
+    10.4,
+    9.58,
+    9.35
+  ],
+  "triangles": 844,
+  "sign": {
+    "z": 4.475,
+    "w": 3.68,
+    "h": 0.44000000000000006,
+    "out": 0.21
+  }
+}

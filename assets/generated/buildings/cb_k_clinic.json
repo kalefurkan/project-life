@@ -1,0 +1,23 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_clinic",
+    "w": 13.0,
+    "d": 8.25,
+    "h": 10.0,
+    "template": "civic",
+    "flavor": "clinic"
+  },
+  "size": [
+    13.4,
+    9.65,
+    11.45
+  ],
+  "triangles": 2120,
+  "sign": {
+    "z": 10.200000000000001,
+    "w": 3.4960000000000004,
+    "h": 0.48,
+    "out": 0.18
+  }
+}

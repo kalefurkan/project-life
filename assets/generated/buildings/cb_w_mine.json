@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "w_mine",
+    "w": 10,
+    "d": 8,
+    "h": 9,
+    "template": "minehead"
+  },
+  "size": [
+    10.4,
+    8.85,
+    9.0
+  ],
+  "triangles": 696,
+  "sign": {
+    "z": 3.5,
+    "w": 3.3120000000000003,
+    "h": 0.4,
+    "out": 0.19999999999999998
+  }
+}

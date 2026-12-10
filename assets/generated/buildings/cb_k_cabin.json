@@ -1,0 +1,17 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_cabin",
+    "w": 5.75,
+    "d": 5.5,
+    "h": 4.5,
+    "template": "cabin"
+  },
+  "size": [
+    6.65,
+    7.35,
+    4.8
+  ],
+  "triangles": 388,
+  "sign": null
+}

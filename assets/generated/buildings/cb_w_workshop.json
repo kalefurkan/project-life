@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "w_workshop",
+    "w": 9,
+    "d": 7,
+    "h": 5,
+    "template": "workshop"
+  },
+  "size": [
+    9.4,
+    8.01,
+    5.75
+  ],
+  "triangles": 772,
+  "sign": {
+    "z": 3.975,
+    "w": 4.140000000000001,
+    "h": 0.44000000000000006,
+    "out": 0.22
+  }
+}

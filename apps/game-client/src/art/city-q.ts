@@ -2,94 +2,48 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type {Building} from '@life/world-system';
-import sizes from './kenney-buildings.json';
-import {wallColor} from './buildings';
+import table from './city-buildings.json';
+import {styleOf} from './buildings';
 
 /**
- * Phase 3 pilot: Kenney City Kit buildings (CC0) in the starting district behind `?city=new`.
- * Each lot gets the model whose footprint fits best; the model is scaled uniformly by at most ±20 % around
- * its pack's base size (commercial ×8, suburban ×6; the GLBs are imported at ×10 and ×6) and centred, so it never leaves the lot the game collides against. Name boards stay procedural.
+ * Phase 3 pilot behind `?city=new`: the Project Life city building set (tools/generators/city-building.py),
+ * one low-poly model per place, built for its lot so it needs no scaling. Materials are named by role
+ * (cb_wall, cb_trim, …) and painted here with the place's style colours, so every place keeps its identity.
  */
 export const newCity=typeof location!=='undefined'&&new URLSearchParams(location.search).get('city')==='new';
 
-const urls=import.meta.glob('../../../../assets/optimized/mobile/buildings/kn_building_*.glb',{query:'?url',import:'default',eager:true}) as Record<string,string>;
-const idOf=(path:string)=>path.split('/').pop()!.replace('.glb','');
-const commercial=/^kn_building_[a-n]$/, suburban=/^kn_building_type_[a-u]$/;
-/** Lots that keep their procedural look: construction site and greenhouse are gameplay props, not houses. */
-const keep=new Set(['site','greenhouse','barn']);
-const homes=new Set(['terrace','villa']);
+type Entry={size:number[];sign:{z:number;w:number;h:number;out:number}|null};
+const set=table as Record<string,Entry>;
+const urls=import.meta.glob('../../../../assets/optimized/mobile/buildings/cb_*.glb',{query:'?url',import:'default',eager:true}) as Record<string,string>;
+const urlOf=(id:string)=>Object.entries(urls).find(([p])=>p.endsWith(`/cb_${id}.glb`))?.[1];
 
-type Model={id:string;scene:T.Object3D};
-let models:Model[]|undefined;
-async function load():Promise<Model[]> {
-  if(models) return models;
-  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const list=await Promise.all(Object.entries(urls).filter(([p])=>commercial.test(idOf(p))||suburban.test(idOf(p))).map(async([p,url])=>{
-    const scene=(await loader.loadAsync(url)).scene;
-    scene.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});
-    return {id:idOf(p),scene};
-  }));
-  return models=list;
-}
+/** Lots the set covers; the rest keep their procedural building. */
+export const covered=(lots:readonly Building[])=>lots.filter(b=>set[b.id]&&urlOf(b.id));
+export const signOf=(id:string)=>set[id]?.sign??null;
 
-export type Pick={b:Building;model:string;scale:number};
-/** Chooses a model per lot from the static size table (kenney-buildings.json, written by the asset tools).
- *  Lots with no model in range keep their procedural building. */
-export function choose(lots:readonly Building[]):Pick[] {
-  const used=new Map<string,number>(), picks:Pick[]=[];
-  for(const b of [...lots].sort((p,q)=>q.w*q.d-p.w*p.d)) {
-    if(keep.has(b.id)) continue;
-    const sideways=b.face%2===1, w=sideways?b.d:b.w, d=sideways?b.w:b.d;
-    const home=homes.has(b.id), kind=home?suburban:commercial, base=home?1:.8;
-    let best:Pick|undefined, bestScore=Infinity;
-    const limit=Math.max(b.h*1.6,7.5); // Kenney floors are tall: prefer low models so streets stay visible from above
-    for(const [id,m] of Object.entries(sizes as Record<string,{w:number;d:number;h:number}>)) {
-      if(!kind.test(id)) continue;
-      const s=Math.min(w/m.w,d/m.d);
-      if(s/base<.8||s/base>1.2) continue;
-      const score=(w*d-s*s*m.w*m.d)/(w*d)+(used.get(id)??0)*.2+Math.max(0,m.h*s-limit)/limit*4;
-      if(score<bestScore) {bestScore=score;best={b,model:id,scale:s};}
-    }
-    if(best) {picks.push(best);used.set(best.model,(used.get(best.model)??0)+1);}
-  }
-  return picks;
-}
+type Style=NonNullable<ReturnType<typeof styleOf>>;
+const roles:Record<string,(s:Style)=>number|string>={
+  cb_wall:s=>s.wall, cb_trim:s=>s.trim, cb_frame:s=>s.frame, cb_roof:s=>s.roof, cb_plinth:s=>s.plinth??0x8b8a85, cb_accent:s=>s.sign,
+};
 
-/** Adds the chosen Kenney buildings to the group once the models have loaded. */
-export async function placeBuildings(group:T.Group,picks:Pick[]) {
-  const pool=await load();
-  for(const p of picks) {
-    const m=pool.find(x=>x.id===p.model);if(!m) continue;
-    const o=m.scene.clone();
-    o.scale.setScalar(p.scale);
-    o.position.set(p.b.x,0,p.b.z);
-    o.rotation.y=[0,Math.PI/2,Math.PI,-Math.PI/2][p.b.face]!;
-    o.name='kn:'+p.b.id;
-    const wall=wallColor(p.b.id);
-    if(wall!==undefined) tint(o,wall);
-    group.add(o);
-  }
-}
-
-/** Kenney models share one palette texture: repaint only the wall texels
- *  (pack palette: walls are the white swatch) with the place's facade colour, keeping windows, roofs and trims from the pack. */
-const tinted=new Map<number,T.Material>();
-function tint(o:T.Object3D,hex:number) {
-  o.traverse(c=>{
-    const mesh=c as T.Mesh;if(!mesh.isMesh) return;
-    let m=tinted.get(hex);
-    if(!m) {
-      const base=(mesh.material as T.MeshStandardMaterial).clone(), col=new T.Color(hex);
-      base.onBeforeCompile=sh=>{
-        sh.uniforms.uTint={value:col};
-        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uTint;')
-          .replace('#include <map_fragment>',`#include <map_fragment>
-          {vec3 c=diffuseColor.rgb;float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b));
-           if(hi>.6&&hi-lo<.15) diffuseColor.rgb=uTint;}`);
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+/** Loads each lot's model, paints it and adds it to the group. */
+export async function placeBuildings(group:T.Group,lots:readonly Building[]) {
+  await Promise.all(lots.map(async b=>{
+    const url=urlOf(b.id);if(!url) return;
+    const o=(await loader.loadAsync(url)).scene, style=styleOf(b.id);
+    o.traverse(c=>{
+      const mesh=c as T.Mesh;if(!mesh.isMesh) return;
+      mesh.castShadow=true;mesh.receiveShadow=true;
+      const paint=(m:T.Material)=>{
+        const role=roles[m.name];if(!role||!style) return m;
+        const copy=(m as T.MeshStandardMaterial).clone();copy.color.set(role(style));return copy;
       };
-      base.customProgramCacheKey=()=>'kn-tint';
-      tinted.set(hex,m=base);
-    }
-    mesh.material=m;
-  });
+      mesh.material=Array.isArray(mesh.material)?mesh.material.map(paint):paint(mesh.material);
+    });
+    o.position.set(b.x,0,b.z);
+    o.rotation.y=[0,Math.PI/2,Math.PI,-Math.PI/2][b.face]!;
+    o.name='cb:'+b.id;
+    group.add(o);
+  }));
 }

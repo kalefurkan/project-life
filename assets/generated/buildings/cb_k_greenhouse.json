@@ -1,0 +1,17 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_greenhouse",
+    "w": 9.5,
+    "d": 5.5,
+    "h": 3.2,
+    "template": "greenhouse"
+  },
+  "size": [
+    9.9,
+    6.3,
+    3.2
+  ],
+  "triangles": 296,
+  "sign": null
+}

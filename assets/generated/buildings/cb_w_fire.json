@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "w_fire",
+    "w": 12,
+    "d": 9,
+    "h": 6,
+    "template": "firestation"
+  },
+  "size": [
+    12.59,
+    9.85,
+    9.8
+  ],
+  "triangles": 1328,
+  "sign": {
+    "z": 4.125,
+    "w": 4.6000000000000005,
+    "h": 0.44000000000000006,
+    "out": 0.21
+  }
+}

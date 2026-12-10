@@ -25,3 +25,9 @@
 4. Kenney araçları trafikte ve meslek araçlarında.
 5. İç mekânlar (Quaternius).
 6. Diğer mahalleler, bayrağın varsayılan olması, FPS ölçümü.
+
+## Kendi bina setimiz (10 Ara 2026, kullanıcı kararı: "Blender'da kendi setimiz")
+Kenney City Kit binaları kapısız ve tek kalıp olduğu için bırakıldı. Üretici: `tools/generators/city-building.py`, toplu üretim: `python3 tools/generators/city-set.py` (Blender gerekir) → `assets/generated/buildings/cb_*.glb` + `apps/game-client/src/art/city-buildings.json` (boyut, tabela yeri).
+- Malzemeler role göre adlı (cb_wall, cb_trim, cb_frame, cb_roof, cb_plinth, cb_accent); oyun her yeri kendi stil renkleriyle boyar (duvar, kaplama, çerçeve, çatı, kaide, tente/tabela).
+- 59 model: Çınar'ın 20 yeri (arsasına birebir), diğer mahallelerin 25 bina türü (`k_*`, hoods.ts `buildingKinds` ortası), meslek iş yerleri (`w_*`: balık hali, liman, maden, istasyon, itfaiye, havalimanı terminali, atölye, fırın, kargo deposu, otobüs garajı, adliye, çiftlik evi) ve simge yapılar (plaj barı, kapalı çarşı).
+- Hepsi bütçe içinde (low ≤ ~1,7k üçgen). Çınar `?city=new` ile bağlı; diğer mahallelere bağlama sıradaki adım.

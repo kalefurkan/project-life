@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_barracks",
+    "w": 13.0,
+    "d": 6.5,
+    "h": 5.0,
+    "template": "barracks"
+  },
+  "size": [
+    13.7,
+    8.01,
+    6.0
+  ],
+  "triangles": 736,
+  "sign": {
+    "z": 3.375,
+    "w": 3.68,
+    "h": 0.36000000000000004,
+    "out": 0.19999999999999998
+  }
+}

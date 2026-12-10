@@ -1,0 +1,23 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "w_court",
+    "w": 13,
+    "d": 9,
+    "h": 8,
+    "template": "civic",
+    "flavor": "court"
+  },
+  "size": [
+    13.4,
+    10.4,
+    9.35
+  ],
+  "triangles": 1688,
+  "sign": {
+    "z": 8.2,
+    "w": 3.4960000000000004,
+    "h": 0.48,
+    "out": 0.18
+  }
+}

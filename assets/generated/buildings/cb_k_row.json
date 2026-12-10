@@ -1,0 +1,17 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_row",
+    "w": 5.75,
+    "d": 6.5,
+    "h": 6.25,
+    "template": "terrace"
+  },
+  "size": [
+    6.45,
+    7.95,
+    6.33
+  ],
+  "triangles": 860,
+  "sign": null
+}

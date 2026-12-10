@@ -1,0 +1,17 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_stone",
+    "w": 5.5,
+    "d": 6.25,
+    "h": 6.5,
+    "template": "stone"
+  },
+  "size": [
+    6.4,
+    7.15,
+    6.5
+  ],
+  "triangles": 536,
+  "sign": null
+}

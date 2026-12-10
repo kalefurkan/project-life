@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "w_garage",
+    "w": 13,
+    "d": 9,
+    "h": 6.5,
+    "template": "busgarage"
+  },
+  "size": [
+    13.4,
+    9.8,
+    6.5
+  ],
+  "triangles": 616,
+  "sign": {
+    "z": 4.425,
+    "w": 4.6000000000000005,
+    "h": 0.44000000000000006,
+    "out": 0.21
+  }
+}

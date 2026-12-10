@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "w_fishmarket",
+    "w": 9,
+    "d": 7,
+    "h": 5,
+    "template": "fishmarket"
+  },
+  "size": [
+    9.6,
+    7.6,
+    5.0
+  ],
+  "triangles": 444,
+  "sign": {
+    "z": 3.725,
+    "w": 3.68,
+    "h": 0.44000000000000006,
+    "out": 0.19999999999999998
+  }
+}

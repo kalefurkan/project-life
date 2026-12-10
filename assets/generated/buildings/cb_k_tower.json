@@ -1,0 +1,23 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_tower",
+    "w": 9.0,
+    "d": 7.6,
+    "h": 19.5,
+    "template": "tower",
+    "flavor": "tower"
+  },
+  "size": [
+    9.2,
+    8.9,
+    19.68
+  ],
+  "triangles": 584,
+  "sign": {
+    "z": 3.3,
+    "w": 3.68,
+    "h": 0.4,
+    "out": 0.28
+  }
+}

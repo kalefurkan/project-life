@@ -1,0 +1,17 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_villa",
+    "w": 8.0,
+    "d": 6.75,
+    "h": 5.7,
+    "template": "house"
+  },
+  "size": [
+    8.7,
+    8.2,
+    5.78
+  ],
+  "triangles": 476,
+  "sign": null
+}

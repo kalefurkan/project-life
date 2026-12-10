@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "beachbar",
+    "w": 6,
+    "d": 4,
+    "h": 3.6,
+    "template": "beachbar"
+  },
+  "size": [
+    7.2,
+    5.0,
+    3.7
+  ],
+  "triangles": 176,
+  "sign": {
+    "z": 2.35,
+    "w": 2.7600000000000002,
+    "h": 0.32000000000000006,
+    "out": 0.28
+  }
+}

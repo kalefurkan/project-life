@@ -1,0 +1,22 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "w_rail",
+    "w": 14,
+    "d": 8,
+    "h": 6,
+    "template": "station"
+  },
+  "size": [
+    14.6,
+    10.85,
+    6.0
+  ],
+  "triangles": 660,
+  "sign": {
+    "z": 3.6,
+    "w": 4.6000000000000005,
+    "h": 0.4,
+    "out": 1.38
+  }
+}

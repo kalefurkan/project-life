@@ -26,7 +26,7 @@ const styles:Record<string,Style>={
   barn:{wall:0xa8402f,pat:'planks',trim:0xf7efe0,frame:0x5d231b,roof:0x6b6f72,sign:'#5d231b'},
 };
 /** Facade colour of a place, so other building sets (Kenney pilot) keep each place's identity. */
-export const wallColor=(id:string)=>styles[id]?.wall;
+export const styleOf=(id:string):Style|undefined=>styles[id];
 const glass=0x7fa9bd, dark=0x2d3940;
 
 const blooms=[0xd9483b,0xe86a5a,0xf2c14e,0xe58ab0,0xffffff];

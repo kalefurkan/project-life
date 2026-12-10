@@ -1,0 +1,17 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_cottage",
+    "w": 5.75,
+    "d": 5.5,
+    "h": 4.3,
+    "template": "house"
+  },
+  "size": [
+    6.45,
+    6.95,
+    4.39
+  ],
+  "triangles": 368,
+  "sign": null
+}

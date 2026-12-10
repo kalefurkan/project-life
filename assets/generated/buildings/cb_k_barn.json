@@ -1,0 +1,17 @@
+{
+  "generator": "city-building",
+  "params": {
+    "id": "k_barn",
+    "w": 8.0,
+    "d": 6.5,
+    "h": 5.5,
+    "template": "barn"
+  },
+  "size": [
+    8.4,
+    6.83,
+    5.5
+  ],
+  "triangles": 248,
+  "sign": null
+}
