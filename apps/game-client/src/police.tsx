@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {policeRules} from '@life/game-config';
+import {citationRules,policeRules,violations,type ViolationKind} from '@life/game-config';
 import type {HoodZone,MiniView,Point,Zone} from '@life/shared';
 import {distance,specOf} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
@@ -8,10 +8,39 @@ import {flushPresence} from './presence';
 
 type Incident={id:string;hood:HoodZone;kind:string;name:string;how?:string;place:string;point:Point};
 export type PoliceState={onDuty:boolean;reviewer:boolean;open:(Incident&{mini:MiniView})|null;incidents:Incident[];
-  reports:{id:string;name:string;report:string;officer:string}[];lost:{id:number;item:string;owner:string}[];history:{id:string;name:string;review:string|null}[];nextSlotAt:string};
+  reports:{id:string;name:string;report:string;officer:string}[];lost:{id:number;item:string;owner:string}[];history:{id:string;name:string;review:string|null}[];nextSlotAt:string;
+  citations:{id:number;kind:ViolationKind;name:string;fine:number;paid:number;status:string;until:string|null;decision:string|null}[];detainedUntil:string|null;
+  nearby:{id:string;name:string;proven:ViolationKind[]}[];complainable:{id:string;name:string;messages:number}[]};
 const errors:Record<string,string>={POLICE_OFF_DUTY:'Önce polis vardiyasını başlat.',WRONG_PLACE:'Olay yerinde (veya karakolda) olmalısın.',INCIDENT_TAKEN:'Bu olaya başka bir polis bakıyor ya da açık bir olayın var.',
   INCIDENT_MISSING:'Olay artık geçerli değil.',MINI_WRONG:'Olay çözülemedi; yeniden dene.',REPORT_LENGTH:`Rapor ${policeRules.report.min}-${policeRules.report.max} karakter olmalı.`,
-  POLICE_RANK:'Rapor onaylamak için en az Komiser yardımcısı olmalısın.',REPORT_MISSING:'Rapor bulunamadı.',LOST_MISSING:'Eşya zaten teslim edilmiş.'};
+  POLICE_RANK:'Bu işlem için rütben yetmiyor.',DETAIN_RANK:'Gözaltı için en az Kıdemli polis olmalısın ve ihlal gözaltı gerektirmeli.',TARGET_FAR:'Kişinin yanında olmalısın.',
+  CITE_REPEAT:'Bu kişiye bugün aynı ihlalden ceza yazıldı.',EVIDENCE_MISSING:'Sunucu bu ihlal için kanıt bulamadı.',CITE_SELF:'Kendine ceza yazamazsın.',
+  COMPLAINT_EVIDENCE:`Şikâyet için son 10 dakikada bu kişiden en az ${citationRules.complaintMessages} mesaj almış olmalısın.`,COMPLAINT_OPEN:'Bu kişi hakkında açık şikâyetin var.',
+  FINE_MISSING:'Ödenecek ceza yok.',INSUFFICIENT_FUNDS:'Cüzdanında para yok.',REPORT_MISSING:'Rapor bulunamadı.',LOST_MISSING:'Eşya zaten teslim edilmiş.'};
+const money=(minor:number)=>'₺ '+(minor/100).toLocaleString('tr-TR');
+async function send<T>(command:object):Promise<{state?:T;note?:string}> {
+  try {await flushPresence();return {state:await submitAccount<T>('police/action',command)};}
+  catch(error) {return {note:error instanceof AccountError?errors[error.code]??'İşlem yapılamadı.':'Bağlantı kurulamadı.'};}
+}
+/** Fines, detention and complaints: every player sees this in the profile. */
+export function CitationsSection() {
+  const [state,setState]=useState<PoliceState>();
+  const [note,setNote]=useState('');
+  const load=useCallback(()=>request<PoliceState>('police').then(setState).catch(()=>{}),[]);
+  useEffect(()=>{void load();},[load]);
+  if(!state) return null;
+  const act=async(command:object,done:string)=>{const r=await send<PoliceState>(command);if(r.state) setState(r.state);else void load();setNote(r.note??done);};
+  if(!state.citations.length&&!state.complainable.length&&!state.detainedUntil) return null;
+  return <section className="company-card" aria-label="Cezalar ve şikâyetler">
+    <div><strong>Cezalar ve şikâyetler</strong></div>
+    {note&&<p role="status">{note}</p>}
+    {state.detainedUntil&&<p role="alert">Gözaltındasın: {new Date(state.detainedUntil).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} saatine kadar çalışamaz ve araç kullanamazsın.</p>}
+    {state.citations.map(item=><div className="product-row" key={item.id}><span>{item.name} · {money(item.fine)}{item.paid<item.fine&&item.status!=='cancelled'?` (kalan ${money(item.fine-item.paid)})`:''} · {({active:'geçerli',appealed:'itirazda',upheld:'itiraz reddedildi',cancelled:'iptal edildi'} as Record<string,string>)[item.status]}</span>
+      {item.paid<item.fine&&item.status!=='cancelled'&&<button type="button" onClick={()=>act({kind:'pay_fine',citation:item.id},'Ceza ödendi.')}>Öde</button>}</div>)}
+    {state.complainable.map(item=><div className="product-row" key={item.id}><span>{item.name} son 10 dakikada sana {item.messages} mesaj gönderdi.</span>
+      <button type="button" onClick={()=>act({kind:'complain',target:item.id},'Şikâyetin polise iletildi.')}>Şikâyet et</button></div>)}
+  </section>;
+}
 const hoodName=(hood:HoodZone)=>hood==='district'?'Çınar':specOf[hood]?.name??hood;
 
 export function PolicePanel({zone,here,onWalk}:{zone:Zone;here:Point;onWalk:(hood:HoodZone,at:Point)=>void}) {
@@ -46,6 +75,11 @@ export function PolicePanel({zone,here,onWalk}:{zone:Zone;here:Point;onWalk:(hoo
       {close(item)?<button type="button" disabled={busy} onClick={()=>act({kind:'claim',incident:item.id},'Olaya müdahale ediyorsun.')}>Müdahale et</button>
         :<button type="button" onClick={()=>onWalk(item.hood,item.point)}>Git</button>}
     </li>)}{!state.incidents.length&&<li>Şu an açık olay yok. Yeni olaylar {new Date(state.nextSlotAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} sularında.</li>}</ul>}
+    {state.onDuty&&state.nearby.length>0&&<><h3>Yakındaki kişiler</h3><ul className="police-list">{state.nearby.map(person=><li key={person.id}><span><b>{person.name}</b>
+      <small>{person.proven.length?person.proven.map(kind=>violations[kind].name).join(', '):'Kanıtlanmış ihlal yok'}</small></span>
+      {person.proven.map(kind=><span key={kind}><button type="button" disabled={busy} onClick={()=>act({kind:'cite',target:person.id,violation:kind},`${violations[kind].name} cezası yazıldı (${money(violations[kind].fineMinor)}).`)}>Ceza yaz · {money(violations[kind].fineMinor)}</button>
+        {violations[kind].detain&&<button type="button" disabled={busy} onClick={()=>act({kind:'cite',target:person.id,violation:kind,detain:true},'Ceza yazıldı, kişi gözaltına alındı.')}>Ceza + gözaltı</button>}</span>)}
+    </li>)}</ul></>}
     {state.lost.length>0&&<><h3>Karakoldaki kayıp eşyalar</h3><ul className="police-list">{state.lost.map(item=><li key={item.id}><span>{item.item} · sahibi {item.owner}</span>
       {state.onDuty&&zone==='w_station'&&<button type="button" disabled={busy} onClick={()=>act({kind:'return_lost',item:item.id},'Eşya sahibine teslim edildi.')}>Teslim et</button>}</li>)}</ul></>}
     {state.reviewer&&<><h3>Onay bekleyen raporlar</h3><ul className="police-list">{state.reports.map(item=><li key={item.id}><span><b>{item.name}</b> · {item.officer}<small>{item.report}</small></span>

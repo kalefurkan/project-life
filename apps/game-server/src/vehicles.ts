@@ -1,5 +1,6 @@
 import {rateOf} from './fiscal.ts';
 import {fiscalCharge} from '@life/game-config';
+import {detainedUntil} from './police.ts';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {driveModels,rentalModels,type DriveModelId} from '@life/game-config';
@@ -24,6 +25,7 @@ export type Taken={model:DriveModelId;owner:string;label:string};
 /** Takes a rental (and pays for it) or a company vehicle out of the garage; a refusal comes back as a code. */
 export async function takeVehicle(db:Pool,id:string,wanted:{model?:DriveModelId;vehicleId?:string}):Promise<Taken|string> {
   return transaction(db,async client=>{
+    if(await detainedUntil(client,id)) return 'DETAINED';
     if(wanted.vehicleId) {
       const car=(await companyVehiclesOf(client,id)).find(item=>item.id===wanted.vehicleId);
       if(!car) return 'VEHICLE_FOREIGN';

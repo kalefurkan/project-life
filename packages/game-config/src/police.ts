@@ -17,3 +17,20 @@ export const policeRules={
   lostItems:['Cüzdan','Anahtarlık','Telefon','Sırt çantası','Şemsiye','Gözlük'],
   owners:['Ayşe Hanım','Mehmet Bey','Zeynep Hanım','Ali Bey','Elif Hanım','Hasan Bey'],
 };
+
+/** Violations an officer may fine. Each needs evidence the server holds; amounts are fixed, never chosen by the officer. */
+export const violations={
+  business:{name:'Ruhsatsız iş yeri / vergi kaçağı',fineMinor:50_000,detain:false,how:'Şirketin sektör ruhsatı yok ya da vadesi geçmiş kurumlar veya emlak vergisi borcu var.'},
+  disorder:{name:'Kamu düzenini bozma',fineMinor:15_000,detain:true,how:'Bir oyuncu, son 10 dakikada en az 5 mesajıyla rahatsız edildiğini şikâyet etti.'},
+  trespass:{name:'İzinsiz mülke girme',fineMinor:20_000,detain:true,how:'Kişi şu an sahibi ya da kiracısı olmadığı bir arsanın içinde duruyor.'},
+} as const;
+export type ViolationKind=keyof typeof violations;
+export const citationRules={
+  /** Detention: one game hour (five real minutes), only together with a fine and only from Kıdemli polis up. */
+  detainMs:5*60_000,
+  /** The officer must stand this close to the person (metres); the same person cannot get the same fine twice a day. */
+  reach:6,repeatMs:24*60*60_000,
+  /** Harassment: messages heard from one sender within ten minutes before a complaint is accepted. */
+  complaintMessages:5,
+  appeal:{min:10,max:400},
+};

@@ -18,6 +18,7 @@ import {presenceBus} from './presence-bus.ts';
 import {seats} from './seats.ts';
 import {gainSkills,levelsOf,skillXp} from './skills.ts';
 import {transaction} from './transaction.ts';
+import {detainedUntil} from './police.ts';
 
 class Refused extends Error {
   code:string;
@@ -241,7 +242,7 @@ async function busyWith(client:Db,character:string) {
      EXISTS(SELECT 1 FROM need_activities WHERE character_id=$1 AND ended_at IS NULL) AS "ACTIVITY_ACTIVE",
      EXISTS(SELECT 1 FROM study_sessions WHERE character_id=$1 AND ended_at IS NULL) AS "STUDY_ACTIVE",
      EXISTS(SELECT 1 FROM course_lessons WHERE character_id=$1 AND ended_at IS NULL) AS "LESSON_ACTIVE"`,[character]);
-  return Object.keys(busy).find(code=>busy[code]);
+  return Object.keys(busy).find(code=>busy[code])??(await detainedUntil(client,character)?'DETAINED':undefined);
 }
 
 async function perform(client:PoolClient,character:string,body:WorkCommand) {

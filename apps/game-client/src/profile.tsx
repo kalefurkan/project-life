@@ -1,3 +1,4 @@
+import {CitationsSection} from './police';
 import {useCallback,useEffect,useState} from 'react';
 import {ageMilestones,ageRequirements,apprenticeshipRules,clothing,clothingSlots,documentNames,jobMinAge,pensionRules,starterProfile,starterQuests} from '@life/game-config';
 import type {CharacterCommand,CharacterProgress,GameCalendar,Zone} from '@life/shared';
@@ -133,6 +134,7 @@ export function ProfilePanel({profile,name,day,onEducation,onJobs}:{profile:Prof
         <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'return_to_work'})}>Çalışmaya dön</button>
       </>:<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'retire'})}>Emekli ol</button>}
     </section>}
+    <CitationsSection/>
     {error&&<p className="account-error" role="alert">{error}</p>}
   </div>;
 }

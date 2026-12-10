@@ -10,7 +10,7 @@ import {formatBalance} from './life';
 import type {VehicleRequest} from './move-net';
 
 const problems:Record<string,string>={
-  LICENCE_REQUIRED:'Bu aracı sürmek için ehliyetin yok. Ehliyeti sürücü kursundan alabilirsin.',INSUFFICIENT_FUNDS:'Kiralamak için paran yetmiyor.',VEHICLE_FOREIGN:'Bu araç başkasının.',
+  DETAINED:'Gözaltındasın; süre dolana kadar araç kullanamazsın.',LICENCE_REQUIRED:'Bu aracı sürmek için ehliyetin yok. Ehliyeti sürücü kursundan alabilirsin.',INSUFFICIENT_FUNDS:'Kiralamak için paran yetmiyor.',VEHICLE_FOREIGN:'Bu araç başkasının.',
   VEHICLE_OUT:'Bu araç şu an dışarıda.',VEHICLE_TAKEN:'Bu araçta başka biri var.',VEHICLE_GONE:'Araç otoparka çekilmiş.',GARAGE_FULL:'Otoparkta boş yer yok, biraz sonra dene.',
   VEHICLE_MOVING:'İnmek için önce dur.',NO_ROOM:'Kapıyı açacak yer yok, aracı biraz ilerlet.',HANDS_FULL:'Önce taşıdığın malzemeyi bırak.',BUSY:'Önce süren işi bitir.',FAR:'Araca yaklaş.',WRONG_PLACE:'Araçlar yalnızca mahallede sürülür.',
 };

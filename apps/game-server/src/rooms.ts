@@ -11,6 +11,7 @@ import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql} from './age.ts';
 import {chatted,openActivity,passTime} from './needs.ts';
+import {recordChat} from './chat-log.ts';
 import {hoodOpen} from './hoods.ts';
 import {recordVisit} from './character.ts';
 import {presenceBus} from './presence-bus.ts';
@@ -237,16 +238,17 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         }
       }
       const event:CityChatMessage={id:++this.#chatSequence,channel,name:sender.name,text};
-      let heard=0;
+      let heard=0;const heardBy:string[]=[];
       for(const recipient of this.clients) {
         const otherId=recipient.auth?.characterId;
         const other=otherId?this.state.players.get(otherId):undefined;
         if(!other||this.#pilots.get(otherId!)?.client!==recipient) continue;
         if(channel==='general'||(sender.zone===other.zone&&distance(sender,other)<=cityChatRules.radius)) {
           recipient.send('chat',event);
-          if(otherId!==id) heard++;
+          if(otherId!==id) {heard++;heardBy.push(otherId!);}
         }
       }
+      recordChat(id!,heardBy);
       if(heard) await chatted(db,id!).catch(error=>console.error('Chat effect failed:',error));
     }
 

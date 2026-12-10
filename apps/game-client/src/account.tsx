@@ -70,6 +70,7 @@ const messages:Record<string,string>={
   DELIVERY_ADDRESS:'Paket farklı bir adrese ait.',
   DELIVERY_EARLY:'Paket henüz teslim edilemez.',
   WORK_ACTIVE:'Zaten devam eden bir raf düzenleme işin var.',
+  DETAINED:'Gözaltındasın; süre dolana kadar çalışamazsın.',
   WORK_MISSING:'Önce raf düzenleme işini başlat.',
   WORK_EARLY:'Raf düzenleme süresi henüz dolmadı.',
   WORK_RANK_REQUIRED:'Fiyat kontrolü için önce raf düzenleme görevleriyle deneyim kazan.',

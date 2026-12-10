@@ -1,6 +1,9 @@
 import {randomUUID} from 'node:crypto';
 import {describe,expect,test} from 'vitest';
-import {policeRules} from '../packages/game-config/src/index';
+import {citationRules,policeRules,violations} from '../packages/game-config/src/index';
+import {recordChat} from '../apps/game-server/src/chat-log';
+import {lotsOf} from '../packages/world-system/src/index';
+import {zoneIds} from '../packages/world-system/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {incidentsOf} from '../apps/game-server/src/police';
 import {place,testDb} from './support';
@@ -67,6 +70,73 @@ describe('§25 police incidents',()=>{
       expect(lost).toBeDefined();
       expect((await act(officer,{kind:'return_lost',item:lost.id})).body.code).toBe('WRONG_PLACE');
     }
+    await server.close();
+  },60000);
+
+  run('fines need server evidence and the officer at the person; detention blocks work; complaints need real messages',async()=>{
+    const server=createServer(false,process.env.LIFE_TEST_DATABASE_URL), write={'x-life-request':'1'}, db=testDb();
+    const sign=async(name:string)=>{
+      const r=await server.inject({method:'POST',url:'/api/register',headers:write,payload:{email:`${randomUUID()}@example.test`,password:'Police-test-passphrase-5'}});
+      const headers={...write,cookie:String(r.headers['set-cookie']).split(';')[0]};
+      const id=(await server.inject({method:'POST',url:'/api/character',headers,payload:{name,outfit:'sage'}})).json().character.id as string;
+      await server.inject({method:'GET',url:'/api/life',headers});
+      return {headers,id};
+    };
+    const act=async(who:{headers:Record<string,string>},body:object)=>{const r=await server.inject({method:'POST',url:'/api/police/action',headers:who.headers,payload:body});return {status:r.statusCode,body:r.json()};};
+    const view=async(who:{headers:Record<string,string>})=>(await server.inject({method:'GET',url:'/api/police',headers:who.headers})).json();
+    const officer=await sign('Murat Demir'), rookie=await sign('Can Öz'), victim=await sign('Deniz Ak'), pest=await sign('Ozan Er'), owner=await sign('Ece Tan');
+    const hire=async(id:string,rank:number)=>{
+      const job=(await db.query("INSERT INTO profession_employments(character_id,profession) VALUES ($1,'police') RETURNING id",[id])).rows[0];
+      await db.query("INSERT INTO profession_progress(character_id,profession,rank) VALUES ($1,'police',$2) ON CONFLICT (character_id,profession) DO UPDATE SET rank=$2",[id,rank]);
+      await db.query('INSERT INTO work_shifts(character_id,employment_id,day,year,start_day,end_day,mark_day) SELECT $1,$2,floor(d),0,d,d+1,d FROM (SELECT game_days_now()::float8 AS d) t',[id,job.id]);
+    };
+    await hire(officer.id,2);await hire(rookie.id,0);
+    // Complaints: too few messages are not evidence; five are.
+    for(let i=0;i<citationRules.complaintMessages-1;i++) recordChat(pest.id,[victim.id]);
+    expect((await act(victim,{kind:'complain',target:pest.id})).body.code).toBe('COMPLAINT_EVIDENCE');
+    recordChat(pest.id,[victim.id]);
+    expect((await view(victim)).complainable.map((p:{id:string})=>p.id)).toContain(pest.id);
+    expect((await act(victim,{kind:'complain',target:pest.id})).status).toBe(200);
+    expect((await act(victim,{kind:'complain',target:pest.id})).body.code).toBe('COMPLAINT_OPEN');
+    // The officer must stand next to the person; a Polis öğrencisi cannot fine at all. A fresh corner each run keeps earlier runs out of the way.
+    const bx=-40+Math.random()*60, bz=-30+Math.random()*50;
+    await place(officer.headers,{zone:'district',x:bx,z:bz});
+    await place(pest.headers,{zone:'district',x:bx+30,z:bz});
+    expect((await act(officer,{kind:'cite',target:pest.id,violation:'disorder'})).body.code).toBe('TARGET_FAR');
+    await place(pest.headers,{zone:'district',x:bx+0.6,z:bz});
+    await place(rookie.headers,{zone:'district',x:bx,z:bz+0.4});
+    expect((await act(rookie,{kind:'cite',target:pest.id,violation:'disorder'})).body.code).toBe('POLICE_RANK');
+    // No evidence, no fine: the pest is not standing on anyone's land.
+    expect((await act(officer,{kind:'cite',target:pest.id,violation:'trespass'})).body.code).toBe('EVIDENCE_MISSING');
+    const near=(await view(officer)).nearby.find((p:{id:string})=>p.id===pest.id);
+    expect(near.proven).toEqual(['disorder']);
+    // Most of the wallet goes to the bank, so the fine is only partly paid at once.
+    const wallet=(await db.query('SELECT balance_minor FROM life_state WHERE character_id=$1',[pest.id])).rows[0].balance_minor as number;
+    const keep=5000, bank=await server.inject({method:'POST',url:'/api/life/action',headers:pest.headers,payload:{requestId:randomUUID(),kind:'deposit',amountMinor:wallet-keep}});
+    expect(bank.statusCode).toBe(200);
+    expect((await act(officer,{kind:'cite',target:pest.id,violation:'disorder',detain:true})).status).toBe(200);
+    expect((await act(officer,{kind:'cite',target:pest.id,violation:'disorder'})).body.code).toBe('CITE_REPEAT');
+    const mine=await view(pest);
+    expect(mine.detainedUntil).not.toBeNull();
+    expect(mine.citations[0]).toMatchObject({kind:'disorder',fine:violations.disorder.fineMinor,paid:keep,status:'active'});
+    expect((await db.query('SELECT balance_minor FROM life_state WHERE character_id=$1',[pest.id])).rows[0].balance_minor).toBe(0);
+    // Detained: no shift, no rented car.
+    await db.query("INSERT INTO profession_employments(character_id,profession) VALUES ($1,'market')",[pest.id]);
+    const shift=await server.inject({method:'POST',url:'/api/work/action',headers:pest.headers,payload:{kind:'start_shift'}});
+    expect(shift.json().code).toBe('DETAINED');
+    // The rest is paid later from the wallet.
+    expect((await act(pest,{kind:'pay_fine',citation:mine.citations[0].id})).body.code).toBe('INSUFFICIENT_FUNDS');
+    expect((await server.inject({method:'POST',url:'/api/life/action',headers:pest.headers,payload:{requestId:randomUUID(),kind:'withdraw',amountMinor:violations.disorder.fineMinor}})).statusCode).toBe(200);
+    expect((await act(pest,{kind:'pay_fine',citation:mine.citations[0].id})).status).toBe(200);
+    expect((await view(pest)).citations[0].paid).toBe(violations.disorder.fineMinor);
+    // Trespass: standing on land someone else owns is evidence.
+    const hood=zoneIds.find(id=>{try {return lotsOf(id as never).length>0;} catch {return false;}})!, lot=lotsOf(hood as never)[0];
+    await db.query("INSERT INTO properties(id,hood,type,owner_id,use,charged_day) VALUES ($1,$2,'land',$3,'empty',0) ON CONFLICT (id) DO UPDATE SET owner_id=$3,tenant_id=NULL",[lot.id,hood,owner.id]);
+    await place(officer.headers,{zone:hood as never,x:lot.x+1,z:lot.z});
+    await place(victim.headers,{zone:hood as never,x:lot.x,z:lot.z});
+    expect((await act(officer,{kind:'cite',target:victim.id,violation:'trespass'})).status).toBe(200);
+    await place(owner.headers,{zone:hood as never,x:lot.x,z:lot.z});
+    expect((await act(officer,{kind:'cite',target:owner.id,violation:'trespass'})).body.code).toBe('EVIDENCE_MISSING');
     await server.close();
   },60000);
 });
