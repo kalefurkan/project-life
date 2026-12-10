@@ -32,3 +32,5 @@ Kenney City Kit binaları kapısız ve tek kalıp olduğu için bırakıldı. Ü
 - 59 model: Çınar'ın 20 yeri (arsasına birebir), diğer mahallelerin 25 bina türü (`k_*`, hoods.ts `buildingKinds` ortası), meslek iş yerleri (`w_*`: balık hali, liman, maden, istasyon, itfaiye, havalimanı terminali, atölye, fırın, kargo deposu, otobüs garajı, adliye, çiftlik evi) ve simge yapılar (plaj barı, kapalı çarşı).
 - Hepsi bütçe içinde (low ≤ ~1,7k üçgen). Çınar `?city=new` ile bağlı; diğer mahallelere bağlama sıradaki adım.
 - Diğer mahalleler de `?city=new` ile bağlı (`art/city/hood.ts`): türün modeli, iş yeri odası olan binaya kendi modeli (w_port, w_mine…), buzhane → balık hali, plaj barı, kapalı çarşı; taban ölçüye uydurulur, renkler tohumla mahalle paletinden. Kontrol: `/asset-lab.html?hood=<id>&city=new`.
+
+- 10 Ara 2026: yeni bina seti varsayılan oldu; eski yordamsal binalar `?city=old`.

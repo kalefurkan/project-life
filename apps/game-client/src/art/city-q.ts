@@ -6,11 +6,12 @@ import table from './city-buildings.json';
 import {styleOf} from './buildings';
 
 /**
- * Phase 3 pilot behind `?city=new`: the Project Life city building set (tools/generators/city-building.py),
+ * Phase 3: the Project Life city building set (tools/generators/city-building.py),
  * one low-poly model per place, built for its lot so it needs no scaling. Materials are named by role
  * (cb_wall, cb_trim, …) and painted here with the place's style colours, so every place keeps its identity.
  */
-export const newCity=typeof location!=='undefined'&&new URLSearchParams(location.search).get('city')==='new';
+/** The building set is the default; `?city=old` shows the procedural buildings. */
+export const newCity=typeof location==='undefined'||new URLSearchParams(location.search).get('city')!=='old';
 
 type Entry={size:number[];sign:{z:number;w:number;h:number;out:number}|null};
 const set=table as Record<string,Entry>;
