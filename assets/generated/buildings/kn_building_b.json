@@ -1,0 +1,9 @@
+{
+ "id": "kn_building_b",
+ "category": "buildings",
+ "source": "kenney-city-kit-commercial",
+ "sourceFile": "building-b.glb",
+ "scale": 10,
+ "license": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)"
+}

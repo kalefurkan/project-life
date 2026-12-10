@@ -1,1 +1,101 @@
-{"pack":"kenney-city-kit-commercial","prefix":"kn","dir":".local/packs/kenney-city-kit-commercial/Models/GLB format","scale":10,"license":{"id":"CC0-1.0","author":"Kenney (www.kenney.nl)","url":"https://creativecommons.org/publicdomain/zero/1.0/","evidence":"License.txt in zip","commercialUse":true,"attributionRequired":false},"items":[{"file":"building-a.glb","id":"building_a","category":"buildings"},{"file":"building-e.glb","id":"building_e","category":"buildings"},{"file":"building-j.glb","id":"building_j","category":"buildings"},{"file":"building-l.glb","id":"building_l","category":"buildings"},{"file":"building-n.glb","id":"building_n","category":"buildings"},{"file":"building-skyscraper-b.glb","id":"building_skyscraper_b","category":"buildings"},{"file":"building-skyscraper-d.glb","id":"building_skyscraper_d","category":"buildings"},{"file":"low-detail-building-a.glb","id":"low_detail_building_a","category":"buildings"}]}
+{
+ "pack": "kenney-city-kit-commercial",
+ "prefix": "kn",
+ "dir": ".local/packs/kenney-city-kit-commercial/Models/GLB format",
+ "scale": 10,
+ "license": {
+  "id": "CC0-1.0",
+  "author": "Kenney (www.kenney.nl)",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "evidence": "License.txt in zip",
+  "commercialUse": true,
+  "attributionRequired": false
+ },
+ "items": [
+  {
+   "file": "building-a.glb",
+   "id": "building_a",
+   "category": "buildings"
+  },
+  {
+   "file": "building-e.glb",
+   "id": "building_e",
+   "category": "buildings"
+  },
+  {
+   "file": "building-j.glb",
+   "id": "building_j",
+   "category": "buildings"
+  },
+  {
+   "file": "building-l.glb",
+   "id": "building_l",
+   "category": "buildings"
+  },
+  {
+   "file": "building-n.glb",
+   "id": "building_n",
+   "category": "buildings"
+  },
+  {
+   "file": "building-skyscraper-b.glb",
+   "id": "building_skyscraper_b",
+   "category": "buildings"
+  },
+  {
+   "file": "building-skyscraper-d.glb",
+   "id": "building_skyscraper_d",
+   "category": "buildings"
+  },
+  {
+   "file": "low-detail-building-a.glb",
+   "id": "low_detail_building_a",
+   "category": "buildings"
+  },
+  {
+   "file": "building-b.glb",
+   "id": "building_b",
+   "category": "buildings"
+  },
+  {
+   "file": "building-c.glb",
+   "id": "building_c",
+   "category": "buildings"
+  },
+  {
+   "file": "building-d.glb",
+   "id": "building_d",
+   "category": "buildings"
+  },
+  {
+   "file": "building-f.glb",
+   "id": "building_f",
+   "category": "buildings"
+  },
+  {
+   "file": "building-g.glb",
+   "id": "building_g",
+   "category": "buildings"
+  },
+  {
+   "file": "building-h.glb",
+   "id": "building_h",
+   "category": "buildings"
+  },
+  {
+   "file": "building-i.glb",
+   "id": "building_i",
+   "category": "buildings"
+  },
+  {
+   "file": "building-k.glb",
+   "id": "building_k",
+   "category": "buildings"
+  },
+  {
+   "file": "building-m.glb",
+   "id": "building_m",
+   "category": "buildings"
+  }
+ ]
+}

@@ -1,1 +1,133 @@
-{"pack":"kenney-city-kit-suburban","prefix":"kn","dir":".local/packs/kenney-city-kit-suburban/Models/GLB format","scale":10,"license":{"id":"CC0-1.0","author":"Kenney (www.kenney.nl)","url":"https://creativecommons.org/publicdomain/zero/1.0/","evidence":"License.txt in zip","commercialUse":true,"attributionRequired":false},"items":[{"file":"building-type-a.glb","id":"building_type_a","category":"buildings"},{"file":"building-type-b.glb","id":"building_type_b","category":"buildings"},{"file":"building-type-f.glb","id":"building_type_f","category":"buildings"},{"file":"building-type-n.glb","id":"building_type_n","category":"buildings"},{"file":"building-type-t.glb","id":"building_type_t","category":"buildings"},{"file":"fence-2x3.glb","id":"fence_2x3","category":"props"},{"file":"planter.glb","id":"planter","category":"props"}]}
+{
+ "pack": "kenney-city-kit-suburban",
+ "prefix": "kn",
+ "dir": ".local/packs/kenney-city-kit-suburban/Models/GLB format",
+ "scale": 6,
+ "license": {
+  "id": "CC0-1.0",
+  "author": "Kenney (www.kenney.nl)",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "evidence": "License.txt in zip",
+  "commercialUse": true,
+  "attributionRequired": false
+ },
+ "items": [
+  {
+   "file": "building-type-a.glb",
+   "id": "building_type_a",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-b.glb",
+   "id": "building_type_b",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-f.glb",
+   "id": "building_type_f",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-n.glb",
+   "id": "building_type_n",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-t.glb",
+   "id": "building_type_t",
+   "category": "buildings"
+  },
+  {
+   "file": "fence-2x3.glb",
+   "id": "fence_2x3",
+   "category": "props",
+   "scale": 10
+  },
+  {
+   "file": "planter.glb",
+   "id": "planter",
+   "category": "props",
+   "scale": 10
+  },
+  {
+   "file": "building-type-c.glb",
+   "id": "building_type_c",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-d.glb",
+   "id": "building_type_d",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-e.glb",
+   "id": "building_type_e",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-g.glb",
+   "id": "building_type_g",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-h.glb",
+   "id": "building_type_h",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-i.glb",
+   "id": "building_type_i",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-j.glb",
+   "id": "building_type_j",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-k.glb",
+   "id": "building_type_k",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-l.glb",
+   "id": "building_type_l",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-m.glb",
+   "id": "building_type_m",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-o.glb",
+   "id": "building_type_o",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-p.glb",
+   "id": "building_type_p",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-q.glb",
+   "id": "building_type_q",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-r.glb",
+   "id": "building_type_r",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-s.glb",
+   "id": "building_type_s",
+   "category": "buildings"
+  },
+  {
+   "file": "building-type-u.glb",
+   "id": "building_type_u",
+   "category": "buildings"
+  }
+ ]
+}

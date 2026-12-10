@@ -1,0 +1,177 @@
+{
+ "kn_building_a": {
+  "w": 8.84,
+  "h": 12.93,
+  "d": 9.4
+ },
+ "kn_building_b": {
+  "w": 9.7,
+  "h": 12.93,
+  "d": 9.4
+ },
+ "kn_building_c": {
+  "w": 8.84,
+  "h": 8.93,
+  "d": 10.9
+ },
+ "kn_building_d": {
+  "w": 8.4,
+  "h": 12.93,
+  "d": 9
+ },
+ "kn_building_e": {
+  "w": 16.4,
+  "h": 8.93,
+  "d": 10.08
+ },
+ "kn_building_f": {
+  "w": 8.4,
+  "h": 16.93,
+  "d": 10.3
+ },
+ "kn_building_g": {
+  "w": 9.7,
+  "h": 16.93,
+  "d": 9.22
+ },
+ "kn_building_h": {
+  "w": 8.84,
+  "h": 12.93,
+  "d": 10.08
+ },
+ "kn_building_i": {
+  "w": 12.4,
+  "h": 16.8,
+  "d": 13.02
+ },
+ "kn_building_j": {
+  "w": 20.84,
+  "h": 16.93,
+  "d": 13.4
+ },
+ "kn_building_k": {
+  "w": 20.84,
+  "h": 14.7,
+  "d": 9.42
+ },
+ "kn_building_l": {
+  "w": 13.7,
+  "h": 22.7,
+  "d": 14.02
+ },
+ "kn_building_m": {
+  "w": 12.4,
+  "h": 31.5,
+  "d": 12.42
+ },
+ "kn_building_n": {
+  "w": 23.2,
+  "h": 24.8,
+  "d": 18.2
+ },
+ "kn_building_type_a": {
+  "w": 7.8,
+  "h": 5,
+  "d": 6.17
+ },
+ "kn_building_type_b": {
+  "w": 10.97,
+  "h": 6.83,
+  "d": 6.84
+ },
+ "kn_building_type_c": {
+  "w": 7.72,
+  "h": 6.2,
+  "d": 6.17
+ },
+ "kn_building_type_d": {
+  "w": 10.54,
+  "h": 7.43,
+  "d": 6.17
+ },
+ "kn_building_type_e": {
+  "w": 7.8,
+  "h": 6.83,
+  "d": 6.17
+ },
+ "kn_building_type_f": {
+  "w": 8.57,
+  "h": 6.83,
+  "d": 8.44
+ },
+ "kn_building_type_g": {
+  "w": 8.7,
+  "h": 4.61,
+  "d": 7.07
+ },
+ "kn_building_type_h": {
+  "w": 7.8,
+  "h": 4.42,
+  "d": 5.5
+ },
+ "kn_building_type_i": {
+  "w": 7.72,
+  "h": 4.42,
+  "d": 6.17
+ },
+ "kn_building_type_j": {
+  "w": 8.22,
+  "h": 6.23,
+  "d": 5.5
+ },
+ "kn_building_type_k": {
+  "w": 5.53,
+  "h": 6.9,
+  "d": 6.12
+ },
+ "kn_building_type_l": {
+  "w": 6.2,
+  "h": 6.3,
+  "d": 6.12
+ },
+ "kn_building_type_m": {
+  "w": 8.57,
+  "h": 4.42,
+  "d": 8.57
+ },
+ "kn_building_type_n": {
+  "w": 10.71,
+  "h": 6.83,
+  "d": 8.27
+ },
+ "kn_building_type_o": {
+  "w": 7.62,
+  "h": 6.83,
+  "d": 6.17
+ },
+ "kn_building_type_p": {
+  "w": 7.44,
+  "h": 5.51,
+  "d": 5.94
+ },
+ "kn_building_type_q": {
+  "w": 7.44,
+  "h": 5.51,
+  "d": 5.31
+ },
+ "kn_building_type_r": {
+  "w": 6.17,
+  "h": 6.85,
+  "d": 6.12
+ },
+ "kn_building_type_s": {
+  "w": 8.44,
+  "h": 6.83,
+  "d": 6.52
+ },
+ "kn_building_type_t": {
+  "w": 7.88,
+  "h": 6.94,
+  "d": 8.44
+ },
+ "kn_building_type_u": {
+  "w": 8.57,
+  "h": 6.83,
+  "d": 6.52
+ }
+}

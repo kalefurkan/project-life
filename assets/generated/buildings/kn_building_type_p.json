@@ -1,0 +1,9 @@
+{
+ "id": "kn_building_type_p",
+ "category": "buildings",
+ "source": "kenney-city-kit-suburban",
+ "sourceFile": "building-type-p.glb",
+ "scale": 6,
+ "license": "CC0-1.0",
+ "author": "Kenney (www.kenney.nl)"
+}

@@ -1,0 +1,24 @@
+# B yönü — Faz 3: şehir (Kenney), 10 Ara 2026
+
+## Kararlar (kullanıcı, 10 Ara 2026)
+- Sıra: önce binalar; yol ağı, doğa/sokak eşyası, araçlar ve iç mekân sonra.
+- Kapsam: tek mahalle pilotu (başlangıç mahallesi Çınar, `?city=new`), onaydan sonra diğer mahalleler.
+- Oturtma: arsaya en yakın model seçilir, en çok ±%20 tekdüze ölçeklenir ve ortalanır; uyan model yoksa yordamsal bina kalır.
+
+## Pilot (adım 1: binalar)
+- Modeller: Kenney Commercial `building_a`–`n` (taban ×8; GLB ×10 içe alınır) ve Suburban `building_type_a`–`u` (×6). Boyut tablosu `apps/game-client/src/art/kenney-buildings.json`.
+- Kod: `art/city-q.ts` (`choose`, `placeBuildings`), `art/district.ts` bayrakla bağlanır. İsim panosu her arsanın ön köşesinde direkte.
+- Yordamsal kalanlar: şantiye, sera, ahır (oyun nesnesi) ve uyan modeli olmayan Emlak Ofisi (4,6 m cephe).
+- Çarpışma ve kapı noktaları değişmez (arsa ölçüleri aynı, model arsadan taşmaz).
+
+## Pilotta görülenler
+- Kenney Commercial binaları açık gri cephe + koyu zemin kat; şehir eskisine göre renksiz ve tekdüze görünüyor.
+- Binalar eskilerinden yüksek (3–5 kat); kamerayı daha çok kapatıyor.
+
+## Sonraki adımlar
+1. Bina rengi/çeşitliliği kararı, yükseklik sınırı.
+2. Yol ve kaldırım (Kenney Roads), trafik ve NPC yolları korunarak.
+3. Doğa ve sokak eşyası (Kenney Nature; küçük eşyaya ayrı çarpan ~×5).
+4. Kenney araçları trafikte ve meslek araçlarında.
+5. İç mekânlar (Quaternius).
+6. Diğer mahalleler, bayrağın varsayılan olması, FPS ölçümü.
