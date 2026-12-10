@@ -20,7 +20,9 @@ MakeHuman varlıkları `.local/makehuman/build-game.mjs` ile oyun iskeletine ağ
 
 Varlık seçimi aşamasında Kenney, Quaternius, Poly Haven, OpenGameArt ve ambientCG kaynakları değerlendirilecek. Her varlık eklenirken ilgili dosyanın lisansı ve varsa atıf koşulu kaydedilecek.
 
-## Değerlendirmede (asset-lab'da; oyun koduna henüz alınmadı)
+## Değerlendirildi, depodan kaldırıldı (10 Ara 2026, Faz 5)
+Şehir kendi Blender üreticilerimizle (`tools/generators/city-*.py`) çizildiği için aşağıdaki Kenney modelleri ve Quaternius mobilyaları kullanılmadı ve depodan silindi (Git geçmişinde duruyor). Oyunda kalan dış kaynak: Quaternius Modular Men/Women karakterleri ve UAL animasyonları (CC0). Ham paketler `.local/packs` altında, Git dışında.
+
 | Varlık | Kaynak | Lisans |
 |---|---|---|
 | City Kit Roads 2.2 — `road-straight`, `road-crossroad`, `road-intersection`, `road-bend-sidewalk`, `tile-high`, `light-square`, `road-sign-stop`, `construction-cone`, `dumpster` | Kenney (kenney.nl), zip içi `License.txt` | CC0 1.0 |

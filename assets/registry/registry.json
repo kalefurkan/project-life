@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-10",
-  "count": 326,
+  "count": 250,
   "duplicates": [],
   "assets": [
     {
@@ -2425,1222 +2425,6 @@
       ]
     },
     {
-      "assetId": "kn_building_a",
-      "name": "kn building a",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_a.glb",
-        "assets/optimized/mobile/buildings/kn_building_a.glb",
-        "assets/optimized/low/buildings/kn_building_a.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 119640,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "600532065b2b0024826eaf4c90db2c92971cb83a3cf46ae9c4b18e5dc1dde47e",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_b",
-      "name": "kn building b",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_b.glb",
-        "assets/optimized/mobile/buildings/kn_building_b.glb",
-        "assets/optimized/low/buildings/kn_building_b.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 117096,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "674afa2cd65819c9736edd5796cdd601301b7850fde07780f09edc9abdcae0ec",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_c",
-      "name": "kn building c",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_c.glb",
-        "assets/optimized/mobile/buildings/kn_building_c.glb",
-        "assets/optimized/low/buildings/kn_building_c.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 113488,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "955f37c71ce24498e0b8f76d5a0d48b6a437f9f90e65b3c6e13e798b3391fb3e",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_d",
-      "name": "kn building d",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_d.glb",
-        "assets/optimized/mobile/buildings/kn_building_d.glb",
-        "assets/optimized/low/buildings/kn_building_d.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 105860,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "123ea7075879f8bbeff39dec2540ab959cf6265a151121f72b0e16763984459d",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_e",
-      "name": "kn building e",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_e.glb",
-        "assets/optimized/mobile/buildings/kn_building_e.glb",
-        "assets/optimized/low/buildings/kn_building_e.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 138896,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b0f7fb5e7b823e5c6069c815fb0f6b5586ebb593df7f07a3f4b1fd21b431100c",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_f",
-      "name": "kn building f",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_f.glb",
-        "assets/optimized/mobile/buildings/kn_building_f.glb",
-        "assets/optimized/low/buildings/kn_building_f.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 159752,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b1c9d29a07ceb38e3ac85bd1ad18b15664b464cc0af8de86472d1e793973caef",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_g",
-      "name": "kn building g",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_g.glb",
-        "assets/optimized/mobile/buildings/kn_building_g.glb",
-        "assets/optimized/low/buildings/kn_building_g.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 177056,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "444e30bb5a9711865ac050ead31888ca457eb3ec6444e3bd1b953ba44258272e",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_h",
-      "name": "kn building h",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_h.glb",
-        "assets/optimized/mobile/buildings/kn_building_h.glb",
-        "assets/optimized/low/buildings/kn_building_h.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 138192,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a59b0b65a9bb4a2b708356b507ab0bb03e443b7404c67ba9acddcc9bcc20045e",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_i",
-      "name": "kn building i",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_i.glb",
-        "assets/optimized/mobile/buildings/kn_building_i.glb",
-        "assets/optimized/low/buildings/kn_building_i.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 220416,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "506d34f8de91a7b6093986f4502e56030c593d8b478d4369327e64c3d93a6695",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_j",
-      "name": "kn building j",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_j.glb",
-        "assets/optimized/mobile/buildings/kn_building_j.glb",
-        "assets/optimized/low/buildings/kn_building_j.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 451328,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 1,
-      "hash": "59cd502ca6776c9edf343e1b1c344b4b52c87238b4064dd067562129ac7b6e35",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_k",
-      "name": "kn building k",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_k.glb",
-        "assets/optimized/mobile/buildings/kn_building_k.glb",
-        "assets/optimized/low/buildings/kn_building_k.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 257664,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "70a44ee5d7b945812e9456ad7b1d13727a991c157506300a09a8d330848c9b1e",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_l",
-      "name": "kn building l",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_l.glb",
-        "assets/optimized/mobile/buildings/kn_building_l.glb",
-        "assets/optimized/low/buildings/kn_building_l.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 301200,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "eaab8a69c4690c43485589d09b9e24f556bfa17ccec81dbe8ab6692916b9dd6e",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_m",
-      "name": "kn building m",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_m.glb",
-        "assets/optimized/mobile/buildings/kn_building_m.glb",
-        "assets/optimized/low/buildings/kn_building_m.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 311688,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1cb0d7e79672953b40c0a122a2b8c1ab717751239a4df07ff25ed88084df6a24",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_n",
-      "name": "kn building n",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_n.glb",
-        "assets/optimized/mobile/buildings/kn_building_n.glb",
-        "assets/optimized/low/buildings/kn_building_n.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 351920,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 1,
-      "hash": "0384430f77eb181cd58a1b2991f1a50d6090a38ebf31cfca967be60222382ada",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_skyscraper_b",
-      "name": "kn building skyscraper b",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_skyscraper_b.glb",
-        "assets/optimized/mobile/buildings/kn_building_skyscraper_b.glb",
-        "assets/optimized/low/buildings/kn_building_skyscraper_b.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 149180,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "bd65968f93498e1c6f06cc2d2cac89d866c2d3d2dbb8645019345c828a139cb8",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_skyscraper_d",
-      "name": "kn building skyscraper d",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_skyscraper_d.glb",
-        "assets/optimized/mobile/buildings/kn_building_skyscraper_d.glb",
-        "assets/optimized/low/buildings/kn_building_skyscraper_d.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 177860,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c586598a6b758d8dc360907c76422dbfb44ef6fb0fbdfaf972e3d6dc93bcaeb6",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_a",
-      "name": "kn building type a",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_a.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_a.glb",
-        "assets/optimized/low/buildings/kn_building_type_a.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 110192,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "85f432e1377644ba3f700302f5cf4bd1369072ad17349f4414236b8e7009a44b",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_b",
-      "name": "kn building type b",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_b.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_b.glb",
-        "assets/optimized/low/buildings/kn_building_type_b.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 158180,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "bb0df751b34202fd6c96088450ee63e42f59b05d94f464b86a34ee256b1a4b2d",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_c",
-      "name": "kn building type c",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_c.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_c.glb",
-        "assets/optimized/low/buildings/kn_building_type_c.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 111084,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f041a071f6c0fa0dc323cb9d2cd73bdc51cbb8f9305d578612c9132fb5649472",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_d",
-      "name": "kn building type d",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_d.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_d.glb",
-        "assets/optimized/low/buildings/kn_building_type_d.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 158860,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9240dddb9b0aff3dbce1fc5de36bd0c6b73a838907efb6c8b5ebd0c8dea0f564",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_e",
-      "name": "kn building type e",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_e.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_e.glb",
-        "assets/optimized/low/buildings/kn_building_type_e.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 157096,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "bcc0efc434ca7475244bb078f98d9702a3dafb709f9922e54971ce9f2a948ae6",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_f",
-      "name": "kn building type f",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_f.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_f.glb",
-        "assets/optimized/low/buildings/kn_building_type_f.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 149992,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "c6dd3f600f1b30a77421a481eb3fd9d0f6ac62c54e978cd77159bb3299ea7c44",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_g",
-      "name": "kn building type g",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_g.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_g.glb",
-        "assets/optimized/low/buildings/kn_building_type_g.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 105180,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "26cade032182e7a9b595fd2219b90f1d162c51ab92523d147dee361521f9a288",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_h",
-      "name": "kn building type h",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_h.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_h.glb",
-        "assets/optimized/low/buildings/kn_building_type_h.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 76948,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "70302d17213417ad436e8cb408173190c6eb2a8d04d1d28ed970363c8cdc7542",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_i",
-      "name": "kn building type i",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_i.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_i.glb",
-        "assets/optimized/low/buildings/kn_building_type_i.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 81348,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d9bfde1458bbb4537fd87c47221f60791b32b821dcbdfc17ada2031acb70d3d8",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_j",
-      "name": "kn building type j",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_j.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_j.glb",
-        "assets/optimized/low/buildings/kn_building_type_j.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 110980,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1bd92064e7f0969e25d2062fd7961604b3fe667099e358cbcb418ceed553d00e",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_k",
-      "name": "kn building type k",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_k.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_k.glb",
-        "assets/optimized/low/buildings/kn_building_type_k.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 100648,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "50a40fedaa310337d52f26c177feca38f552c94055ada2a3e9395b8ccc071206",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_l",
-      "name": "kn building type l",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_l.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_l.glb",
-        "assets/optimized/low/buildings/kn_building_type_l.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 120700,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "cd018c79fd8c126269891ee1c029fb89a5dec1e913a3050ddb886e49a16bbe02",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_m",
-      "name": "kn building type m",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_m.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_m.glb",
-        "assets/optimized/low/buildings/kn_building_type_m.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 108472,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6031f3e5bd8f78354d9ad5c83ff1fbd62e2b02f2c256db0009ae63faf36509a3",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_n",
-      "name": "kn building type n",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_n.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_n.glb",
-        "assets/optimized/low/buildings/kn_building_type_n.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 150928,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "21fc613a926318e1c4045f4861f05fba23f30d377ec9c4b0396639270be0794a",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_o",
-      "name": "kn building type o",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_o.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_o.glb",
-        "assets/optimized/low/buildings/kn_building_type_o.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 125888,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "7c6b04b81531f55f3bd422679dcad79af52256c22c6ae476cfbf19562800a334",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_p",
-      "name": "kn building type p",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_p.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_p.glb",
-        "assets/optimized/low/buildings/kn_building_type_p.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 120728,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "80ae2a4667751db45fdd573a819664214e52b931e1ed6ed7cb66a260217bf538",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_q",
-      "name": "kn building type q",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_q.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_q.glb",
-        "assets/optimized/low/buildings/kn_building_type_q.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 110160,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9908ce950dd62f6ffd5c89110a89ca7777f1966fb32b6d80f2c350f69b6fdd20",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_r",
-      "name": "kn building type r",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_r.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_r.glb",
-        "assets/optimized/low/buildings/kn_building_type_r.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 100012,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "06bc6a4ac6ef7a0e651b0cefd0407d5ed8244bb628f38ee1df18ee504b73c115",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_s",
-      "name": "kn building type s",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_s.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_s.glb",
-        "assets/optimized/low/buildings/kn_building_type_s.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 114640,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "07531d5c3667dc3df562b94362b2586791f2b5d421878b577d27a473f6ac0422",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_t",
-      "name": "kn building type t",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_t.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_t.glb",
-        "assets/optimized/low/buildings/kn_building_type_t.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 179020,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "7ef12b773a31a783552a12568527c8f365e91599da2d0a4110af626d49a91fe2",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_building_type_u",
-      "name": "kn building type u",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-10",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_building_type_u.glb",
-        "assets/optimized/mobile/buildings/kn_building_type_u.glb",
-        "assets/optimized/low/buildings/kn_building_type_u.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 129376,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f34d36a431b448c754ede7447ba9c7e0acdbce67e28b00e8e3e0da91873355af",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
-      "assetId": "kn_low_detail_building_a",
-      "name": "kn low detail building a",
-      "category": "buildings",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/buildings/kn_low_detail_building_a.glb",
-        "assets/optimized/mobile/buildings/kn_low_detail_building_a.glb",
-        "assets/optimized/low/buildings/kn_low_detail_building_a.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 25192,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "ec6428e1a89ac47878b106f35a4b57717f82075346640ff9f412bc20574a5508",
-      "tags": [
-        "buildings"
-      ]
-    },
-    {
       "assetId": "humanoid_casual",
       "name": "humanoid casual",
       "category": "characters",
@@ -4032,294 +2816,6 @@
       "qualityStatus": "validated",
       "version": 1,
       "hash": "1c1f49174f74044ddb00016cfd85d2eb38b5c3ede9fe86782600d6cdf49d0c54",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_fu_Bookcase_Books",
-      "name": "qt fu Bookcase Books",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_fu_Bookcase_Books.glb",
-        "assets/optimized/mobile/furniture/qt_fu_Bookcase_Books.glb",
-        "assets/optimized/low/furniture/qt_fu_Bookcase_Books.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 533140,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "f8726f33a89b24668d499a316cc00c99b6c93d3e180809dc1c2ae172486b0784",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_fu_Desk",
-      "name": "qt fu Desk",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_fu_Desk.glb",
-        "assets/optimized/mobile/furniture/qt_fu_Desk.glb",
-        "assets/optimized/low/furniture/qt_fu_Desk.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 110344,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "6e8357262603d907a243bb4b8f7c2b3a33fef2c43fc8cd9d76f82fb256a604b4",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_fu_OfficeChair",
-      "name": "qt fu OfficeChair",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_fu_OfficeChair.glb",
-        "assets/optimized/mobile/furniture/qt_fu_OfficeChair.glb",
-        "assets/optimized/low/furniture/qt_fu_OfficeChair.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 103684,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "ea28fb6e7b5fd2c4f4a2a978049095add2d10bcc3dbad735e32538c057bdd3f8",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_hi_Bed_King",
-      "name": "qt hi Bed King",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_hi_Bed_King.glb",
-        "assets/optimized/mobile/furniture/qt_hi_Bed_King.glb",
-        "assets/optimized/low/furniture/qt_hi_Bed_King.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 23544,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "25166ce11135c553ed9ff70c60baebde6e38b055ccf7b1503d4fde880308b932",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_hi_Chair_1",
-      "name": "qt hi Chair 1",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_hi_Chair_1.glb",
-        "assets/optimized/mobile/furniture/qt_hi_Chair_1.glb",
-        "assets/optimized/low/furniture/qt_hi_Chair_1.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 12204,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "0a775e7df3b0cf5e12b09d9bd187004c8022b45b90120efa9313f27d26f0c15e",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_hi_Couch_Medium1",
-      "name": "qt hi Couch Medium1",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_hi_Couch_Medium1.glb",
-        "assets/optimized/mobile/furniture/qt_hi_Couch_Medium1.glb",
-        "assets/optimized/low/furniture/qt_hi_Couch_Medium1.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 22160,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "948d7924b531dccef6a3161dc19bb555d669b585e3b3676d0ef1f074b8e45e13",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_hi_Houseplant_1",
-      "name": "qt hi Houseplant 1",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_hi_Houseplant_1.glb",
-        "assets/optimized/mobile/furniture/qt_hi_Houseplant_1.glb",
-        "assets/optimized/low/furniture/qt_hi_Houseplant_1.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 9624,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "bc6516dc8899a80b9d8512edba0a4803591272c54e212d2a53107038e24aade0",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_hi_Kitchen_Fridge",
-      "name": "qt hi Kitchen Fridge",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_hi_Kitchen_Fridge.glb",
-        "assets/optimized/mobile/furniture/qt_hi_Kitchen_Fridge.glb",
-        "assets/optimized/low/furniture/qt_hi_Kitchen_Fridge.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 16568,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "31f46673ced558f48ffbb7f21832920281e0f8d19c8146855a5577f775ea8b25",
-      "tags": [
-        "furniture"
-      ]
-    },
-    {
-      "assetId": "qt_hi_Table_RoundLarge",
-      "name": "qt hi Table RoundLarge",
-      "category": "furniture",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/furniture/qt_hi_Table_RoundLarge.glb",
-        "assets/optimized/mobile/furniture/qt_hi_Table_RoundLarge.glb",
-        "assets/optimized/low/furniture/qt_hi_Table_RoundLarge.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 22476,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 2,
-      "hash": "64fb19db52295c2484a219eefa509e213839f94a7492e5bfdefddf7714fa76fc",
       "tags": [
         "furniture"
       ]
@@ -6548,294 +5044,6 @@
       ]
     },
     {
-      "assetId": "kn_flower_redA",
-      "name": "kn flower redA",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_flower_redA.glb",
-        "assets/optimized/mobile/nature/kn_flower_redA.glb",
-        "assets/optimized/low/nature/kn_flower_redA.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 6724,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "5408dd221021a4b8ddb06bdbd899a1fd76eebd4e79769e06b9081e5a6c9870c5",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
-      "assetId": "kn_grass",
-      "name": "kn grass",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_grass.glb",
-        "assets/optimized/mobile/nature/kn_grass.glb",
-        "assets/optimized/low/nature/kn_grass.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 11288,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0be3073618ccf090a68246696abc65434a9c25dc38e5be585d648c577f3310da",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
-      "assetId": "kn_plant_bush",
-      "name": "kn plant bush",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_plant_bush.glb",
-        "assets/optimized/mobile/nature/kn_plant_bush.glb",
-        "assets/optimized/low/nature/kn_plant_bush.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 4168,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9c2cde55c4fdd7a408d569fcdd43d8f909a0310beba13aa273b9a395f826c859",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
-      "assetId": "kn_rock_largeA",
-      "name": "kn rock largeA",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_rock_largeA.glb",
-        "assets/optimized/mobile/nature/kn_rock_largeA.glb",
-        "assets/optimized/low/nature/kn_rock_largeA.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 7168,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "19d76b1b225c07ce6d8662791986c3120f0b3de15765d854e69a0955717c7f28",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
-      "assetId": "kn_tree_default",
-      "name": "kn tree default",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_tree_default.glb",
-        "assets/optimized/mobile/nature/kn_tree_default.glb",
-        "assets/optimized/low/nature/kn_tree_default.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 9024,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b5eec8693d698887891647a9b44641e5c5a19e8973da6d13fa6ee47eaba97f70",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
-      "assetId": "kn_tree_fat",
-      "name": "kn tree fat",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_tree_fat.glb",
-        "assets/optimized/mobile/nature/kn_tree_fat.glb",
-        "assets/optimized/low/nature/kn_tree_fat.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 5164,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b14c4e4fd54210213fbb667e7f6da0a28d72df25ff36efd320aa17397d66e299",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
-      "assetId": "kn_tree_oak",
-      "name": "kn tree oak",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_tree_oak.glb",
-        "assets/optimized/mobile/nature/kn_tree_oak.glb",
-        "assets/optimized/low/nature/kn_tree_oak.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 14260,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f88018440df771cb49fdd4346c7417c44ab43067a58b7a80afeed99cbccc5517",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
-      "assetId": "kn_tree_palm",
-      "name": "kn tree palm",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_tree_palm.glb",
-        "assets/optimized/mobile/nature/kn_tree_palm.glb",
-        "assets/optimized/low/nature/kn_tree_palm.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 13204,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d2315fae2d7d40cd8fa30825a0bd103b4e3a43dc70a5b3c39a5f9aae24f8b379",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
-      "assetId": "kn_tree_pineRoundA",
-      "name": "kn tree pineRoundA",
-      "category": "nature",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/nature/kn_tree_pineRoundA.glb",
-        "assets/optimized/mobile/nature/kn_tree_pineRoundA.glb",
-        "assets/optimized/low/nature/kn_tree_pineRoundA.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 0,
-      "fileSize": 14112,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "bd4f8ab37f566de2c863da5506d4baccbb4ac5a374e883869ee348028e3df618",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
       "assetId": "nt_autumn",
       "name": "nt autumn",
       "category": "nature",
@@ -7616,358 +5824,6 @@
       ]
     },
     {
-      "assetId": "kn_construction_cone",
-      "name": "kn construction cone",
-      "category": "props",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/props/kn_construction_cone.glb",
-        "assets/optimized/mobile/props/kn_construction_cone.glb",
-        "assets/optimized/low/props/kn_construction_cone.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 18200,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "eb49a2db17c1ad05905366face54e101e44311b268bce38322f7b68dc843b730",
-      "tags": [
-        "props"
-      ]
-    },
-    {
-      "assetId": "kn_dumpster",
-      "name": "kn dumpster",
-      "category": "props",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/props/kn_dumpster.glb",
-        "assets/optimized/mobile/props/kn_dumpster.glb",
-        "assets/optimized/low/props/kn_dumpster.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 34732,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "5893a53b22f0c69fa28ed6a75d2320e58477f75cc05e604a72393819c5b57471",
-      "tags": [
-        "props"
-      ]
-    },
-    {
-      "assetId": "kn_fence_2x3",
-      "name": "kn fence 2x3",
-      "category": "props",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/props/kn_fence_2x3.glb",
-        "assets/optimized/mobile/props/kn_fence_2x3.glb",
-        "assets/optimized/low/props/kn_fence_2x3.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 40092,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "3c44371ff554db0553c37937cac36b9f9abac0c0a52fbf6d62d386e7e8456890",
-      "tags": [
-        "props"
-      ]
-    },
-    {
-      "assetId": "kn_light_square",
-      "name": "kn light square",
-      "category": "props",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/props/kn_light_square.glb",
-        "assets/optimized/mobile/props/kn_light_square.glb",
-        "assets/optimized/low/props/kn_light_square.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 18300,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6b89659f61fc6215214801d9984f71207a95693e0aefbddff72850e0c54a8dbe",
-      "tags": [
-        "props"
-      ]
-    },
-    {
-      "assetId": "kn_planter",
-      "name": "kn planter",
-      "category": "props",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-08",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/props/kn_planter.glb",
-        "assets/optimized/mobile/props/kn_planter.glb",
-        "assets/optimized/low/props/kn_planter.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 31896,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "2aa2b008f1a9384a6490a3fdc87eee28e008a1fd03b8ef5546237a851fb30432",
-      "tags": [
-        "props"
-      ]
-    },
-    {
-      "assetId": "kn_road_sign_stop",
-      "name": "kn road sign stop",
-      "category": "props",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/props/kn_road_sign_stop.glb",
-        "assets/optimized/mobile/props/kn_road_sign_stop.glb",
-        "assets/optimized/low/props/kn_road_sign_stop.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 22000,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b7cffd314a96ea13570984a435ff3f1e3160eca7e05537e848a4f58485063584",
-      "tags": [
-        "props"
-      ]
-    },
-    {
-      "assetId": "kn_road_bend_sidewalk",
-      "name": "kn road bend sidewalk",
-      "category": "roads",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/roads/kn_road_bend_sidewalk.glb",
-        "assets/optimized/mobile/roads/kn_road_bend_sidewalk.glb",
-        "assets/optimized/low/roads/kn_road_bend_sidewalk.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 28300,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f43ff252a0edee59e3e1f0fbb0aac61fd136136e64d58b8e23ef2718c9bd70cc",
-      "tags": [
-        "roads"
-      ]
-    },
-    {
-      "assetId": "kn_road_crossroad",
-      "name": "kn road crossroad",
-      "category": "roads",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/roads/kn_road_crossroad.glb",
-        "assets/optimized/mobile/roads/kn_road_crossroad.glb",
-        "assets/optimized/low/roads/kn_road_crossroad.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 21352,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "27d6dd1e102c1628a46e47c5d985b4472f22b13f03904137945ff1ed51fbee4f",
-      "tags": [
-        "roads"
-      ]
-    },
-    {
-      "assetId": "kn_road_intersection",
-      "name": "kn road intersection",
-      "category": "roads",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/roads/kn_road_intersection.glb",
-        "assets/optimized/mobile/roads/kn_road_intersection.glb",
-        "assets/optimized/low/roads/kn_road_intersection.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 19172,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a3a093697fd49be67fcca2500565c2af1a8e25ea38dd34c2df8692f2cc7d9ff0",
-      "tags": [
-        "roads"
-      ]
-    },
-    {
-      "assetId": "kn_road_straight",
-      "name": "kn road straight",
-      "category": "roads",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/roads/kn_road_straight.glb",
-        "assets/optimized/mobile/roads/kn_road_straight.glb",
-        "assets/optimized/low/roads/kn_road_straight.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 16520,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "49cb175344a864dae66fbd5157a47900c4b9d5d77a46d12a02668a56c6f86067",
-      "tags": [
-        "roads"
-      ]
-    },
-    {
-      "assetId": "kn_tile_high",
-      "name": "kn tile high",
-      "category": "roads",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/roads/kn_tile_high.glb",
-        "assets/optimized/mobile/roads/kn_tile_high.glb",
-        "assets/optimized/low/roads/kn_tile_high.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 14088,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "validated",
-      "version": 1,
-      "hash": "50ec938ce6a47d86038ab8c192e11b8189ae58c5dcea2b694cf5fb97b018c83b",
-      "tags": [
-        "roads"
-      ]
-    },
-    {
       "assetId": "road_2lane_10m",
       "name": "road 2lane 10m",
       "category": "roads",
@@ -8119,294 +5975,6 @@
       "qualityStatus": "validated",
       "version": 1,
       "hash": "3b925410ff7e023086931f37e174280b913b48363697c5d69415935dde72c4b6",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_ambulance",
-      "name": "kn ambulance",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_ambulance.glb",
-        "assets/optimized/mobile/vehicles/kn_ambulance.glb",
-        "assets/optimized/low/vehicles/kn_ambulance.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 243480,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "ae99a406a32feee741726df27e431f12a0c7e9cb9fb857cb7e551c212f565525",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_garbage_truck",
-      "name": "kn garbage truck",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_garbage_truck.glb",
-        "assets/optimized/mobile/vehicles/kn_garbage_truck.glb",
-        "assets/optimized/low/vehicles/kn_garbage_truck.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 278012,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "a15f33348f1e62cc3d9a48a7021569842b7f33f0b85c2ac4d31e40f0b8451a21",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_hatchback_sports",
-      "name": "kn hatchback sports",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_hatchback_sports.glb",
-        "assets/optimized/mobile/vehicles/kn_hatchback_sports.glb",
-        "assets/optimized/low/vehicles/kn_hatchback_sports.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 208040,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "1378c5cde22e96a2790dce95dc8c5eea70a3ef4c6f68644d6a6c7ecdec984cc2",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_police",
-      "name": "kn police",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_police.glb",
-        "assets/optimized/mobile/vehicles/kn_police.glb",
-        "assets/optimized/low/vehicles/kn_police.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 205096,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "f4cd297770f1ab065e3e0fecd38ff9234ff4e7de97e0988ae346f14acbefb691",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_sedan",
-      "name": "kn sedan",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_sedan.glb",
-        "assets/optimized/mobile/vehicles/kn_sedan.glb",
-        "assets/optimized/low/vehicles/kn_sedan.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 182476,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "c6ec4b4581a37e1a8306c3d7456c08d488e5f6b959c30d0ea728e22740f3cd91",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_suv",
-      "name": "kn suv",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_suv.glb",
-        "assets/optimized/mobile/vehicles/kn_suv.glb",
-        "assets/optimized/low/vehicles/kn_suv.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 217168,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "555e9c57e1ab29e7afae373e8c01971459fa5f2e19947adf723723a5aa40845a",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_taxi",
-      "name": "kn taxi",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_taxi.glb",
-        "assets/optimized/mobile/vehicles/kn_taxi.glb",
-        "assets/optimized/low/vehicles/kn_taxi.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 185868,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "b3fae6a6ffbeafcd8f01f70c5159371716cd96a0235cb323b49b88af459d9c42",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_truck",
-      "name": "kn truck",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_truck.glb",
-        "assets/optimized/mobile/vehicles/kn_truck.glb",
-        "assets/optimized/low/vehicles/kn_truck.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 186584,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "af669a85efc6c95dbd4fe6c1baafd6009d5049c8034b419a3b2fa2af6d6a4858",
-      "tags": [
-        "vehicles"
-      ]
-    },
-    {
-      "assetId": "kn_van",
-      "name": "kn van",
-      "category": "vehicles",
-      "subcategory": null,
-      "sourceUrl": null,
-      "author": "Project Life (generated)",
-      "license": "Project Life original (generated in Blender)",
-      "licenseEvidence": "tools/generators (unknown) params {}",
-      "commercialUse": true,
-      "attributionRequired": false,
-      "acquiredOn": "2026-12-07",
-      "sourceFile": null,
-      "runtimeFile": [
-        "assets/optimized/web/vehicles/kn_van.glb",
-        "assets/optimized/mobile/vehicles/kn_van.glb",
-        "assets/optimized/low/vehicles/kn_van.glb"
-      ],
-      "thumbnail": null,
-      "triangleCount": null,
-      "textureResolution": 512,
-      "fileSize": 185924,
-      "lodLevels": 1,
-      "collisionMesh": null,
-      "animationClips": [],
-      "qualityStatus": "draft",
-      "version": 2,
-      "hash": "a1c0c1aabcf029ed7f834202c5f05632c2b38c0ee86d2e058a7d3024830beb30",
       "tags": [
         "vehicles"
       ]
@@ -9375,13 +6943,13 @@
         "size": [
           2.56,
           1.22,
-          1.29
+          1.17
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "78e6d3ed1199192b938e152ecd438b5133ddae8a5f5282ded6367f53c311325f",
+      "version": 2,
+      "hash": "685b5dd5a2856bc208ea936e4e904aebe35bbcc0e3e57f7123c6b5c7b3432dcb",
       "tags": [
         "workrooms"
       ]
@@ -9407,20 +6975,20 @@
       "thumbnail": null,
       "triangleCount": 488,
       "textureResolution": 0,
-      "fileSize": 30040,
+      "fileSize": 30036,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           1.35,
           2.095,
-          2.05
+          1.9
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "defd12aec8246e06fff29fc959573ad38afee64bab83edab471275dd39c58007",
+      "version": 2,
+      "hash": "8b125da86dc6f6047c39ae54e7e34d2235333b60e762e5ad3be9ebc1a5a79b52",
       "tags": [
         "workrooms"
       ]
@@ -9446,7 +7014,7 @@
       "thumbnail": null,
       "triangleCount": 268,
       "textureResolution": 0,
-      "fileSize": 20504,
+      "fileSize": 20460,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9458,8 +7026,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d46d2074eab92bc71b56e7fa494f472f97dc2e9af7044546cb8c608bfa19c758",
+      "version": 2,
+      "hash": "eb666ffed11625f104316ce02b1e07ada05fe47f0fb5c26f0758ca2ac7aa56ee",
       "tags": [
         "workrooms"
       ]
@@ -9485,20 +7053,20 @@
       "thumbnail": null,
       "triangleCount": 176,
       "textureResolution": 0,
-      "fileSize": 12568,
+      "fileSize": 12552,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           3,
           1.25,
-          2.6
+          2.4
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "edc6ebe94aaae2ef086dc10ad92ede29db1418f7cb58438ed896f95cbf6698f0",
+      "version": 2,
+      "hash": "79cc37a2ab1c6417f10f5bb42165d53c9634435877e13dc5df5c420c48081174",
       "tags": [
         "workrooms"
       ]
@@ -9531,13 +7099,13 @@
         "size": [
           3.845,
           1.85,
-          2.4
+          2.3
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "7329939ee0a3ad5662304016f157608078d391859cefcdb1b50b9817fefdd695",
+      "version": 2,
+      "hash": "76cd912a3d73bbf590c148043ef13ce301dd6cf80a77263a3f9c6d455e384ee9",
       "tags": [
         "workrooms"
       ]
@@ -9602,7 +7170,7 @@
       "thumbnail": null,
       "triangleCount": 472,
       "textureResolution": 0,
-      "fileSize": 23696,
+      "fileSize": 23708,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9614,8 +7182,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "5d0e7e3848e3439da60b1aa3bccb30872a9bd279154ac1dd48f1acf0f1b173fd",
+      "version": 2,
+      "hash": "2f50f28435a4591cc3dd88389e034738355a0179a614b94ae06a269d73d10a83",
       "tags": [
         "workrooms"
       ]
@@ -9648,13 +7216,13 @@
         "size": [
           1.8,
           0.8,
-          1.43
+          1.24
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a1d6c7b24853ad370e948848eb046548f293d9f49130fa581c3da86df896f2cd",
+      "version": 2,
+      "hash": "1eb9467b56b0ba86b8dd4b8ad6b4d96ade932a97bbe3c5362d7d330a6b37a278",
       "tags": [
         "workrooms"
       ]
@@ -9680,20 +7248,20 @@
       "thumbnail": null,
       "triangleCount": 328,
       "textureResolution": 0,
-      "fileSize": 19664,
+      "fileSize": 19676,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2.4,
           1.23,
-          2.5
+          2.1
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "814c3b2062f2ab97179c53278e799b15889977d1bc2165681f2efae975467ffc",
+      "version": 2,
+      "hash": "a1738b72c31585f209ad38a88a2491319732d23d80d2710ba9204dc9671117fd",
       "tags": [
         "workrooms"
       ]
@@ -9731,8 +7299,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "95dc0d61ace8093be5929ec2cbb5b9d474e413fef06c0788228e67c4e9e21040",
+      "version": 2,
+      "hash": "1b5821fbd31978371d30b9bc7e3a48022591fa9473ea3895c706504ff7dfcfec",
       "tags": [
         "workrooms"
       ]
@@ -9765,13 +7333,13 @@
         "size": [
           2.06,
           0.865,
-          1.38
+          1.24
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0bc03f4376f31e95efd6751d2f3b2855a504fdd384e91619813c596ac47ecdc6",
+      "version": 2,
+      "hash": "3827b6ae8d144b81f19b6830deccc959242f9c4392480862ab9dbd78aefdf570",
       "tags": [
         "workrooms"
       ]
@@ -9836,20 +7404,20 @@
       "thumbnail": null,
       "triangleCount": 252,
       "textureResolution": 0,
-      "fileSize": 14588,
+      "fileSize": 14572,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           3,
           1,
-          1.45
+          1.367
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "075413bfb8a3e3ea0d8b6a11e68ad27a70c3ee785e83257e2cf50133d06eda84",
+      "version": 2,
+      "hash": "953e172325fec06ebc22e425305dd32c93e45fbb192a9ecd6a2e2b520f1e74fd",
       "tags": [
         "workrooms"
       ]
@@ -9926,8 +7494,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "2aca0379ec58043df7ab7b38d4e8e483530577a4c41b6a4c236a83cacac439c2",
+      "version": 2,
+      "hash": "65c2590bd15a47ad81d2e27a562a8ed004ac72b9bd7b7df668f959009e9a5e1f",
       "tags": [
         "workrooms"
       ]
@@ -9960,13 +7528,13 @@
         "size": [
           1.8,
           1.275,
-          1.28
+          1.22
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c63bd116401ab4d2644a770d06ad462f1026a8df6794e0929359fbf53caf7222",
+      "version": 2,
+      "hash": "a1ff0569a20e9cccc6bf2c1cfd455a647714629c9cea3ca93123d6fce2e59307",
       "tags": [
         "workrooms"
       ]
@@ -9992,20 +7560,20 @@
       "thumbnail": null,
       "triangleCount": 308,
       "textureResolution": 0,
-      "fileSize": 18164,
+      "fileSize": 18180,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2.06,
           0.965,
-          1.12
+          1.1
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "59064da303f462b17a86a592726bf1be48f937d7c43ac722284e7ede1aae444b",
+      "version": 2,
+      "hash": "d7e8f71292d5527fdde2d7ea45b9c61e20a4144661a3989ca874def97c893a40",
       "tags": [
         "workrooms"
       ]
@@ -10043,8 +7611,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c2216114c10d46bef09f1c3de00465c68b2c2de51272cceb2c78b664d85c410a",
+      "version": 2,
+      "hash": "8756ef75e7e126f56d076e9a946aabb850b7b82795cb738b8b8bb803d1f5e408",
       "tags": [
         "workrooms"
       ]
@@ -10070,20 +7638,20 @@
       "thumbnail": null,
       "triangleCount": 544,
       "textureResolution": 0,
-      "fileSize": 23756,
+      "fileSize": 23760,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
-          3.103,
+          3.027,
           1.62,
-          2.032
+          1.95
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4841e7f1309c159e6effade63d0f0ee13bd63ba265cab00e505779788ffc7432",
+      "version": 2,
+      "hash": "0ded889eefb777042f657a7fe2e17bf946ee41a3e54e7f261fccaf00221fe2a5",
       "tags": [
         "workrooms"
       ]
@@ -10148,20 +7716,20 @@
       "thumbnail": null,
       "triangleCount": 124,
       "textureResolution": 0,
-      "fileSize": 7584,
+      "fileSize": 7588,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           1.52,
           0.6,
-          4.35
+          4.09
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "ee85e783dd67a19d361aec9ad941ef0d733a6143819c312efb8ea0e06d444562",
+      "version": 2,
+      "hash": "230b4a255bb511f16c29e8a4f567fd725ed63c71d3ee70c068b632f29dbfba39",
       "tags": [
         "workrooms"
       ]
@@ -10187,20 +7755,20 @@
       "thumbnail": null,
       "triangleCount": 668,
       "textureResolution": 0,
-      "fileSize": 25516,
+      "fileSize": 25532,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2.1,
           1.21,
-          2
+          1.96
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d21f9462997e647198940415e43c16030b79c3cc47bd1b4f5ead0a98ef7f0a86",
+      "version": 2,
+      "hash": "33aca06e873ae61a59ee0f9ac30921edc6cfe2357ee00e4007bd87e6c5d8cb8b",
       "tags": [
         "workrooms"
       ]
@@ -10265,7 +7833,7 @@
       "thumbnail": null,
       "triangleCount": 180,
       "textureResolution": 0,
-      "fileSize": 12944,
+      "fileSize": 12956,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -10277,8 +7845,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "21b396726395850579b5ea14565e547c2833ec52362d501090aa17901065143a",
+      "version": 2,
+      "hash": "b884a4430dceadf241c1a194ab25bd6fde733f7a1757f3d6bd7732bc107378ab",
       "tags": [
         "workrooms"
       ]
@@ -10355,8 +7923,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f67dbb2931846b653cd42ef92342fa8c44ffd8a84d1bb1eabd2fbe1a35046a82",
+      "version": 2,
+      "hash": "6f474c93241cb0d333e8415601d38ff4f7c00be55db2744c9cc3ef9d39818fa6",
       "tags": [
         "workrooms"
       ]
@@ -10382,20 +7950,20 @@
       "thumbnail": null,
       "triangleCount": 400,
       "textureResolution": 0,
-      "fileSize": 26472,
+      "fileSize": 26476,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           1.6,
           0.145,
-          2.32
+          1.8
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "8795148e52b7ab7fe795a571ddcf1550a054647d92c4f78759d5ec16ff178509",
+      "version": 2,
+      "hash": "61d85d3f32eac767360b9cc18d3fa1374368c36b70fb6301fb1a00c96b13a3d2",
       "tags": [
         "workrooms"
       ]
@@ -10421,20 +7989,20 @@
       "thumbnail": null,
       "triangleCount": 568,
       "textureResolution": 0,
-      "fileSize": 27012,
+      "fileSize": 27024,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2.06,
           0.865,
-          1.605
+          1.482
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "40ddfc22580a6a7578f6e54d1f9114ddfa8f86a8ff785a03074e2dc8eec8b6a6",
+      "version": 2,
+      "hash": "3f7b1530356575e3230899476faa497849b9b134f92af30dc8ed9025459aa7f1",
       "tags": [
         "workrooms"
       ]
@@ -10466,14 +8034,14 @@
         "type": "box",
         "size": [
           0.67,
-          0.727,
-          3.416
+          0.516,
+          2.472
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "348a6666aa8303c227d1844df431769b53b60e0ba2a84c00bb4f7a6ebdd6c425",
+      "version": 2,
+      "hash": "ce07507182c92c4f0fd9cd3232919f791f643f9c497b23b3797ba7b091466402",
       "tags": [
         "workrooms"
       ]
@@ -10544,14 +8112,14 @@
         "type": "box",
         "size": [
           1,
-          0.606,
-          1.272
+          0.6,
+          1.243
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "46ef478d5298242e235a2da7451ee70303e7cfa39f1fab30aa4ceab2df30ead4",
+      "version": 2,
+      "hash": "af42913ebfd94e7e2972fac82ed1be9a9512379a480cbd4ce7b61e0effcacc74",
       "tags": [
         "workrooms"
       ]
@@ -10589,8 +8157,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1f41529806b127b4ec6bce4032569ea9aff4d5e1f630031e921b16344edb1eb5",
+      "version": 2,
+      "hash": "80f3f0a5649b423492018f51aaeeaf7e3bf8c45656e21e3cd8228b22558026c4",
       "tags": [
         "workrooms"
       ]
@@ -10623,13 +8191,13 @@
         "size": [
           1.5,
           0.9,
-          1.54
+          1.52
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "cfbd0f54bb5551fa63dfdda79bb3aaa09dde63416ee91ed9d03041a9b176844c",
+      "version": 2,
+      "hash": "9c2a2d97646c1d424a33d6128acd7106b1eb81e17d0e41db5b76ff12c9909165",
       "tags": [
         "workrooms"
       ]
@@ -10655,20 +8223,20 @@
       "thumbnail": null,
       "triangleCount": 164,
       "textureResolution": 0,
-      "fileSize": 11776,
+      "fileSize": 11772,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2,
           0.164,
-          2.32
+          1.8
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a75b2dd27c68f9aac87f08c101620cb20a8154d75cad0adfbea2fa9af6c3b339",
+      "version": 2,
+      "hash": "7458c50570004b77bfcd0af73e78e54c71661e9954508ef14917f651d939d833",
       "tags": [
         "workrooms"
       ]
@@ -10740,13 +8308,13 @@
         "size": [
           2.4,
           1.875,
-          1.28
+          1.03
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d28da2a65123a3674032bd59183f47f64e767bfffa403fb235ae5534c86555bd",
+      "version": 2,
+      "hash": "14557566dbe3ab02638a920ffc4f9e0401af10a2b6105b725e69c0b012b9e81f",
       "tags": [
         "workrooms"
       ]
@@ -10823,8 +8391,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f3fabdc6145553971c5d8bca20cc1f168ca7c1b40af49d4af6b9b0461bb4ee23",
+      "version": 2,
+      "hash": "fc2734f054389a3f7a4cebf863c26e089c96893bf985e4ddb783525c37b79399",
       "tags": [
         "workrooms"
       ]
@@ -10850,20 +8418,20 @@
       "thumbnail": null,
       "triangleCount": 384,
       "textureResolution": 0,
-      "fileSize": 14876,
+      "fileSize": 14860,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2.2,
           0.525,
-          2.32
+          1.8
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f2c0d968ea853d7b69c30ad7a073b24e19178b854374b36d200c71cbb1cff410",
+      "version": 2,
+      "hash": "9fa211ea991f221d4f6b3956b1e23f687a23608206a819cdb085d5fc74e3d06d",
       "tags": [
         "workrooms"
       ]
@@ -10889,20 +8457,20 @@
       "thumbnail": null,
       "triangleCount": 152,
       "textureResolution": 0,
-      "fileSize": 13432,
+      "fileSize": 13448,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           1.4,
           0.55,
-          2.75
+          1.9
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "66a171b0c6f85e785ffc7766ed8eb87bad2df0449cafe3fbd1269533312cc823",
+      "version": 2,
+      "hash": "8b53a86c9d200b5de856bb490eae442e27589b9842dbccfd6597f6a4270e11fe",
       "tags": [
         "workrooms"
       ]
@@ -10940,8 +8508,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "5f4fab39e74f49f89eb0de0ee8eefcece3e8eb20242b2854cc647f486edfcae1",
+      "version": 2,
+      "hash": "4d1654d9c86018bd43c12274595022b31b205fc3d57e15c9babe9ba2e557e273",
       "tags": [
         "workrooms"
       ]
@@ -10967,20 +8535,20 @@
       "thumbnail": null,
       "triangleCount": 528,
       "textureResolution": 0,
-      "fileSize": 25720,
+      "fileSize": 25732,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2.06,
           0.865,
-          1.65
+          1.4
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6f01cf8725ba3749200ae83ef691ddf2b8f73a02a6d49e5cd381b0171377816d",
+      "version": 2,
+      "hash": "2f7942b33404887eb84e0d5feb0effdaff05b75b2c6fb51acb5ae5716bdab642",
       "tags": [
         "workrooms"
       ]
@@ -11006,20 +8574,20 @@
       "thumbnail": null,
       "triangleCount": 912,
       "textureResolution": 0,
-      "fileSize": 55180,
+      "fileSize": 55196,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2.2,
           0.6,
-          2.25
+          2.1
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "60011c59c2a1f508580700e3b47aa2da104e168bf191175eb572bfcf0885d315",
+      "version": 2,
+      "hash": "2cb88b56fa234490a59c85a33ba1aacf366d5c24697b7a57b6f8033bfa2b857d",
       "tags": [
         "workrooms"
       ]
@@ -11045,7 +8613,7 @@
       "thumbnail": null,
       "triangleCount": 256,
       "textureResolution": 0,
-      "fileSize": 12560,
+      "fileSize": 12576,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -11057,8 +8625,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d9ee88d7b4c44880c06ca165ede02928fe72439a63b037df1848d4c29e621a17",
+      "version": 2,
+      "hash": "31dc80d093b886b0a94347dc3a7a8d6b4a05b34f1a22bf442ec3a853a595c847",
       "tags": [
         "workrooms"
       ]
@@ -11084,7 +8652,7 @@
       "thumbnail": null,
       "triangleCount": 640,
       "textureResolution": 0,
-      "fileSize": 24464,
+      "fileSize": 24480,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -11096,8 +8664,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "ef4c617b626d1bfc669a5baa7b062cedbd71e38358f6abfe498a3f8114e28b31",
+      "version": 2,
+      "hash": "1614908f2651e35c9b18337db5dddc81a50359d1e4ea5b380fab02280b01cb65",
       "tags": [
         "workrooms"
       ]
@@ -11207,14 +8775,14 @@
         "type": "box",
         "size": [
           1,
-          0.606,
+          0.6,
           1.57
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "976f25721f1f1ba1e7b2c20b8110446d212da1ad25581e257d51269c33fa9770",
+      "version": 2,
+      "hash": "0c6560f8f1d082fa8902f32d859066924ef028fff9f9d871bb77a57a7ba560fa",
       "tags": [
         "workrooms"
       ]
@@ -11240,7 +8808,7 @@
       "thumbnail": null,
       "triangleCount": 328,
       "textureResolution": 0,
-      "fileSize": 22844,
+      "fileSize": 22860,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -11252,8 +8820,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0770d689a1fa6827479fae0eefb329cd88ffb9bb916f29d7027bbe6c621248dd",
+      "version": 2,
+      "hash": "8861bbb529459b156fddeedfdc7ab51a7c28a34745facce9e4a19e2c6dea28a4",
       "tags": [
         "workrooms"
       ]
@@ -11291,8 +8859,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "457e3d8db2ab38bd1a5df052c5bf1c17f3542caf19af10e77fe94dd4923f34c4",
+      "version": 2,
+      "hash": "fbc6f53198dd197a93831050f629435290442dbbe5312c249de5fc40f1045ca4",
       "tags": [
         "workrooms"
       ]
@@ -11364,13 +8932,13 @@
         "size": [
           1.8,
           1.03,
-          2.35
+          1.7
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "26443581f9062fa532450a0217973a5b87de9c4ed73f907e353347c424d02cf6",
+      "version": 2,
+      "hash": "c2f2a03239dace7b1182280d62f761fec71367c2cfaf2a41488edc93362571e2",
       "tags": [
         "workrooms"
       ]
@@ -11396,20 +8964,20 @@
       "thumbnail": null,
       "triangleCount": 320,
       "textureResolution": 0,
-      "fileSize": 19792,
+      "fileSize": 19808,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           1.86,
           0.965,
-          1.4
+          1.34
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "95fabab2c9c63d4a7899fcee1893784fbce3a36bf312ce0bc8d3fb3166c9ff9b",
+      "version": 2,
+      "hash": "8345b76e57569f6c1885997187fc20d533dc163d18e5235a39c185694cca8663",
       "tags": [
         "workrooms"
       ]
@@ -11513,20 +9081,20 @@
       "thumbnail": null,
       "triangleCount": 548,
       "textureResolution": 0,
-      "fileSize": 32496,
+      "fileSize": 32480,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           1.6,
           0.74,
-          2.04
+          2
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1660078fc9f735c478369206c95395d5ee2876a4b5dded96cfc1b0e264f130c7",
+      "version": 2,
+      "hash": "4b5773a7ec53922d05d53247758f32aa6a2c887faba6e3604c7b51d56725bd16",
       "tags": [
         "workrooms"
       ]
@@ -11630,7 +9198,7 @@
       "thumbnail": null,
       "triangleCount": 276,
       "textureResolution": 0,
-      "fileSize": 18580,
+      "fileSize": 18568,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -11642,8 +9210,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "197b8d7f11da76a626f922dedaa4be519976cca08990994d1152a77d4a7d379c",
+      "version": 2,
+      "hash": "9074eba28c0b39ffd09cf310da036aa8a5a17f63be382d28f67be61343158f34",
       "tags": [
         "workrooms"
       ]
@@ -11681,8 +9249,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6c8abb17bacd5ced4007d46f1a51adae23e350cd94695bed6da251b7ffdd28fc",
+      "version": 2,
+      "hash": "eaf04d0cbaae877e4102fbeecf682256438e23684f4effe8e805356444b50d98",
       "tags": [
         "workrooms"
       ]
@@ -11715,13 +9283,13 @@
         "size": [
           1.86,
           0.765,
-          1.26
+          1.24
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "e29fb08f9cb592150f3a5f1c1656f2a78b28ec590f84004358e1cce5c4423c1a",
+      "version": 2,
+      "hash": "2385bea798f76c7e63e09d5715c30771c6a642a42d96e228ed5a99be3dd0ebed",
       "tags": [
         "workrooms"
       ]
@@ -11747,7 +9315,7 @@
       "thumbnail": null,
       "triangleCount": 600,
       "textureResolution": 0,
-      "fileSize": 26064,
+      "fileSize": 26080,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -11759,8 +9327,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "999affb8cc6a0ab36f3b5bbe571f00ed414f3b0ce5d247220213cde1ccaba5d0",
+      "version": 2,
+      "hash": "eff0e092f8f916c8cfc20ff891e520705a757e18c1a7685ae9fb1e015cf503be",
       "tags": [
         "workrooms"
       ]
@@ -11793,13 +9361,13 @@
         "size": [
           1.227,
           1.745,
-          1.28
+          1.03
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d3129ea8aacdff470d43ab32cf1ddd8fe2129bcb77c0680c106fa91c54406812",
+      "version": 2,
+      "hash": "665c3c411643b2bce1ff0ef51e2270a6e6c2c04198e23e09173b1c047322aaad",
       "tags": [
         "workrooms"
       ]
@@ -11949,13 +9517,13 @@
         "size": [
           2.32,
           1.55,
-          2.3
+          1.98
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "36a93c7c297c0f5d5ab57b29edd8caf0ece76d39d3eef7af21e8916b0cb52049",
+      "version": 2,
+      "hash": "ac1f8aabbf8295c4fcb2c5112df114c74be6cf7111ab8ca19fec81d78d17cd82",
       "tags": [
         "workrooms"
       ]
@@ -11981,20 +9549,20 @@
       "thumbnail": null,
       "triangleCount": 960,
       "textureResolution": 0,
-      "fileSize": 28212,
+      "fileSize": 28228,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           4.6,
           1.74,
-          2.35
+          2.3
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "de2364965a7e287388a69fac1917efc15730616bbba2276c9271e80c420cb396",
+      "version": 2,
+      "hash": "7c9e903f85f939d980bac228d75dd44fecb3c727b324aa9a4d07e42f3aff9422",
       "tags": [
         "workrooms"
       ]
@@ -12059,7 +9627,7 @@
       "thumbnail": null,
       "triangleCount": 656,
       "textureResolution": 0,
-      "fileSize": 28112,
+      "fileSize": 28100,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -12071,8 +9639,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0de6dad029be4d8dbafa3f227335d64599b5aa96a551905db40eddcbd929279b",
+      "version": 2,
+      "hash": "80df4681be65718ab6d24e1d6ce3b35f05fd55e01d34995e4e5c737390b591c6",
       "tags": [
         "workrooms"
       ]
@@ -12137,20 +9705,20 @@
       "thumbnail": null,
       "triangleCount": 252,
       "textureResolution": 0,
-      "fileSize": 10732,
+      "fileSize": 10736,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           2,
           0.69,
-          2.32
+          1.8
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "43d0a1dcc81e4534867960a168a948e3bb6cb3f3e88c5e40edb2d0c74b049e83",
+      "version": 2,
+      "hash": "1b563f691276023ee211d71afebb7e4cabef51827f2e11518fa451879a76ef57",
       "tags": [
         "workrooms"
       ]
@@ -12176,20 +9744,20 @@
       "thumbnail": null,
       "triangleCount": 336,
       "textureResolution": 0,
-      "fileSize": 21884,
+      "fileSize": 21916,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
           1.86,
           0.965,
-          1.4
+          1.3
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "096264aecec93f5cd580c2b83081b1e7ad83a5c113645beb98da25feb961fa3a",
+      "version": 2,
+      "hash": "f8eb72e586c154cd37f3db7b3b0f0d37bcf579d3b6f1a7805e60a9ac18ef8e07",
       "tags": [
         "workrooms"
       ]
