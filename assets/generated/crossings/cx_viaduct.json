@@ -1,0 +1,10 @@
+{
+  "generator": "city-crossing",
+  "kind": "cx_viaduct",
+  "size": [
+    22.631,
+    4.2,
+    7.27
+  ],
+  "triangles": 1192
+}

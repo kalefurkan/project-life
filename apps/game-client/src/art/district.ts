@@ -2,6 +2,7 @@ import * as T from 'three';
 import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,reservesMunicipalGround,doorsOf,gatesOf,openingsOf,districtEdge,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
+import {setReady} from './photo-props';
 import {building,parasol,planter,styleOf} from './buildings';
 import {streets} from './streets';
 import {covered,newCity,placeBuildings,signOf} from './city-q';
@@ -182,8 +183,9 @@ export function district() {
   }
   for(const gate of gatesOf('district')) {
     const across=gate.side%2===0,x=across?gate.at.x:Math.sign(gate.at.x)*49,z=across?Math.sign(gate.at.z)*41:gate.at.z;
-    for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.2:0),0,z+(across?0:s*3.2),.12,4.6,{seg:8});
-    k.box(0x46525a,x,4.5,z,across?6.6:.2,.2,across?.2:6.6).at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
+    if(setReady) k.model('cx_gantry',x,z,across?0:Math.PI/2);
+    else {for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.2:0),0,z+(across?0:s*3.2),.12,4.6,{seg:8});k.box(0x46525a,x,4.5,z,across?6.6:.2,.2,across?.2:6.6);}
+    k.at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
   }
   // Photo-scanned street furniture (CC0, Poly Haven) on top of the drawn street.
   for(const [x,z,ry] of [[-12,34,0],[-7,34,Math.PI/2],[2,30.4,0]] as const) k.model('picnic',x,z,ry);

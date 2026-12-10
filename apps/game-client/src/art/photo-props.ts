@@ -8,7 +8,7 @@ import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
  */
 const urls=import.meta.glob('./models/*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 // Phase 3 nature and street furniture set (tools/generators/city-nature.py), optimised for mobile.
-const setUrls=import.meta.glob('../../../../assets/optimized/mobile/nature/{nt,sf}_*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const setUrls=import.meta.glob('../../../../assets/optimized/mobile/{nature,crossings}/{nt,sf,cx}_*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const url=(name:string)=>urls[`./models/${name}.glb`]??Object.entries(setUrls).find(([p])=>p.endsWith(`/${name}.glb`))?.[1];
 const oldCity=typeof location!=='undefined'&&new URLSearchParams(location.search).get('city')==='old';
 const own=(file:string,old:Spec,turn?:number):Spec=>oldCity?old:{file,turn};
@@ -22,6 +22,7 @@ export const photoKinds={
   bin:own('sf_bin',{file:'metal_trash_can',mesh:0}),
   hydrant:own('sf_hydrant',{file:'fire_hydrant',mesh:0}),
   ...Object.fromEntries(treeKinds.map(k=>[k,{file:k}])) as Record<typeof treeKinds[number],Spec>,
+  cx_tunnel:{file:'cx_tunnel'},cx_bridge:{file:'cx_bridge'},cx_viaduct:{file:'cx_viaduct'},cx_gantry:{file:'cx_gantry'},
   nt_bush:{file:'nt_bush'},nt_bush_flower:{file:'nt_bush_flower'},nt_rock_a:{file:'nt_rock_a'},nt_rock_b:{file:'nt_rock_b'},
   utility:{file:'utility_box_01'},
   bag:{file:'trashbag'},

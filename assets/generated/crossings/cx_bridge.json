@@ -1,0 +1,10 @@
+{
+  "generator": "city-crossing",
+  "kind": "cx_bridge",
+  "size": [
+    6.9,
+    7.1,
+    3.31
+  ],
+  "triangles": 1132
+}

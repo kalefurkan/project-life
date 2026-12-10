@@ -1,0 +1,10 @@
+{
+  "generator": "city-crossing",
+  "kind": "cx_gantry",
+  "size": [
+    7.5,
+    0.7,
+    4.97
+  ],
+  "triangles": 312
+}

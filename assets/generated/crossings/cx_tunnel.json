@@ -1,0 +1,10 @@
+{
+  "generator": "city-crossing",
+  "kind": "cx_tunnel",
+  "size": [
+    23.181,
+    9.4,
+    10.6
+  ],
+  "triangles": 2182
+}

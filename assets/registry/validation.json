@@ -1144,6 +1144,50 @@
     "issues": []
   },
   {
+    "file": "low/crossings/cx_bridge.glb",
+    "profile": "low",
+    "category": "crossings",
+    "triangles": 1132,
+    "kb": 21,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/crossings/cx_gantry.glb",
+    "profile": "low",
+    "category": "crossings",
+    "triangles": 264,
+    "kb": 7,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/crossings/cx_tunnel.glb",
+    "profile": "low",
+    "category": "crossings",
+    "triangles": 2122,
+    "kb": 50,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/crossings/cx_viaduct.glb",
+    "profile": "low",
+    "category": "crossings",
+    "triangles": 1144,
+    "kb": 18,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "low/electronics/computer_desktop.glb",
     "profile": "low",
     "category": "electronics",
@@ -2992,6 +3036,50 @@
     "issues": []
   },
   {
+    "file": "mobile/crossings/cx_bridge.glb",
+    "profile": "mobile",
+    "category": "crossings",
+    "triangles": 1132,
+    "kb": 21,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/crossings/cx_gantry.glb",
+    "profile": "mobile",
+    "category": "crossings",
+    "triangles": 312,
+    "kb": 8,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/crossings/cx_tunnel.glb",
+    "profile": "mobile",
+    "category": "crossings",
+    "triangles": 2182,
+    "kb": 51,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/crossings/cx_viaduct.glb",
+    "profile": "mobile",
+    "category": "crossings",
+    "triangles": 1192,
+    "kb": 18,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "mobile/electronics/computer_desktop.glb",
     "profile": "mobile",
     "category": "electronics",
@@ -4836,6 +4924,50 @@
     "kb": 89,
     "errors": 0,
     "warnings": 3,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/crossings/cx_bridge.glb",
+    "profile": "web",
+    "category": "crossings",
+    "triangles": 1132,
+    "kb": 61,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/crossings/cx_gantry.glb",
+    "profile": "web",
+    "category": "crossings",
+    "triangles": 312,
+    "kb": 16,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/crossings/cx_tunnel.glb",
+    "profile": "web",
+    "category": "crossings",
+    "triangles": 2182,
+    "kb": 130,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/crossings/cx_viaduct.glb",
+    "profile": "web",
+    "category": "crossings",
+    "triangles": 1192,
+    "kb": 63,
+    "errors": 0,
+    "warnings": 0,
     "ok": true,
     "issues": []
   },

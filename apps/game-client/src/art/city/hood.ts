@@ -96,8 +96,9 @@ export function neighbourhood(id:HoodZone) {
   for(const gate of h.gates) {
     // A sign bridge over the road tells which neighbourhood comes next.
     const across=gate.side%2===0,x=across?gate.at.x:Math.sign(gate.at.x)*(ex-.5),z=across?Math.sign(gate.at.z)*(ez-.5):gate.at.z;
-    for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.4:0),0,z+(across?0:s*3.4),.12,4.6,{seg:8});
-    k.box(0x46525a,x,4.5,z,across?7:.2,.2,across?.2:7);k.at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
+    if(setReady) k.model('cx_gantry',x,z,across?0:Math.PI/2);
+    else {for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.4:0),0,z+(across?0:s*3.4),.12,4.6,{seg:8});k.box(0x46525a,x,4.5,z,across?7:.2,.2,across?.2:7);}
+    k.at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
   }
   // Bushes and the horizon: woods, hills or the skyline of the next blocks.
   const busy=(x:number,z:number)=>h.items.some(i=>Math.abs(i.x-x)<i.w/2+1.2&&Math.abs(i.z-z)<i.d/2+1.2)||h.roads.some(r=>r.along==='x'?Math.abs(z-r.z)<4.6:Math.abs(x-r.x)<4.6)||[...h.doors.map(d=>d.at),...Object.values(h.spots).map(s=>s.stand),...Object.values(h.places),depot,staging,...h.garage.bays,h.station,h.garage.sign,...h.cars].some(p=>Math.hypot(p.x-x,p.z-z)<3.4)||h.sea&&z>seaStart-3;
@@ -133,7 +134,14 @@ export function paveOpenings(k:Kit,list:Opening[],edge:{x:number;z:number}) {
     } else {
       const [px,pz]=at(c,mid),[pw,pd]=size(wide,long);k.flat(0xcdbfa8,px,.053,pz,pw,pd,{pat:'slabs'});
     }
-    const [ax,az]=at(c,mid),[aw,ad]=size(road,long);k.flat(0x5e5a56,ax,.072+(o.kind==='bridge'?.06:0),az,aw,ad,{pat:'asphalt'});
+    const [ax,az]=at(c,mid),[aw,ad]=size(road,long);k.flat(0x5e5a56,ax,.072+(o.kind==='bridge'?(setReady?.09:.06):0),az,aw,ad,{pat:'asphalt'});
+    // Phase 3: tunnel, bridge and viaduct are models of the crossing set (tools/generators/city-crossing.py).
+    const ry=[0,Math.PI/2,Math.PI,-Math.PI/2][o.side];
+    if(setReady&&o.kind!=='road') {
+      const [mx,mz]=o.kind==='tunnel'?at(c,inner*sign+sign*4.5):at(c,mid);
+      k.model(o.kind==='tunnel'?'cx_tunnel':o.kind==='bridge'?'cx_bridge':'cx_viaduct',mx,mz,ry);
+      continue;
+    }
     if(o.kind==='tunnel') {
       // A stone portal at the border with the hill above it.
       for(const s of [-1,1]) {const [sx,sz]=at(c+s*(road/2+.6),edgeV-sign*.6),[sw,sd]=size(1.2,1.2);k.block(0x8c8478,sx,0,sz,sw,4.6,sd,{pat:'stone'});}
