@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {contractStatuses,shiftOf,shiftRules,shiftsOf,authorities,documentNames,equipment,professionClasses,professionGroups,professionRules,professions,skills,uniforms,workHours,workStatuses,type Gesture,type Profession,type ProfessionClass,type Prop,type SkillId} from '@life/game-config';
-import type {WorkCommand,WorkState,Zone} from '@life/shared';
+import type {HoodZone,Point,WorkCommand,WorkState,Zone} from '@life/shared';
+import {PolicePanel} from './police';
 import {isOutdoor,portals,specOf,workplaces} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
 import {ProfessionCareer,Promotion} from './career';
@@ -136,10 +137,10 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
 }
 
 /** The career of the current job, opened from the work place. */
-export function CareerPanel({work,zone}:{work:ReturnType<typeof useWork>;zone:Zone}) {
+export function CareerPanel({work,zone,here,onWalk}:{work:ReturnType<typeof useWork>;zone:Zone;here?:Point;onWalk?:(hood:HoodZone,at:Point)=>void}) {
   const {state,load}=work;
   useEffect(()=>{void load();},[load]);
   const mine=state?.employment&&professions[state.employment.profession];
   if(!state||!mine) return <p className="account-description">Kariyerini görmek için önce bir meslekte işe gir.</p>;
-  return <div className="company-panel skills-panel"><ProfessionCareer p={mine} state={state}/><Promotion p={mine} state={state} work={work} here={zone===workplaces[mine.workplace].zone}/></div>;
+  return <div className="company-panel skills-panel"><ProfessionCareer p={mine} state={state}/><Promotion p={mine} state={state} work={work} here={zone===workplaces[mine.workplace].zone}/>{mine.id==='police'&&here&&onWalk&&<PolicePanel zone={zone} here={here} onWalk={onWalk}/>}</div>;
 }

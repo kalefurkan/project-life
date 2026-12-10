@@ -51,7 +51,7 @@ async function profile(client:Db,character:string) {
   return {...me,progress,level,documents:await documentsOf(client,character),xp:Object.fromEntries(Object.entries(progress).map(([key,row])=>[key,row.xp]))};
 }
 type Profile=Awaited<ReturnType<typeof profile>>;
-async function employmentOf(client:Db,character:string) {
+export async function employmentOf(client:Db,character:string) {
   const {rows:[row]}=await client.query<Job>('SELECT id,profession,hired_at AS "hiredAt",salary_minor AS "salaryMinor",shift,bonus_percent AS "bonusPercent",leave_days AS "leaveDays" FROM profession_employments WHERE character_id=$1 AND ended_at IS NULL',[character]);
   return row&&professions[row.profession]?row:undefined;
 }

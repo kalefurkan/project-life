@@ -25,7 +25,7 @@ export function MiniPanel({work,duty,onDone}:{work:ReturnType<typeof useWork>;du
     {work.error&&<p className="account-error" role="alert">{work.error}</p>}
   </div>;
 }
-function Board({view,busy,onAnswer}:{view:MiniView;busy:boolean;onAnswer:(list:number[])=>void}) {
+export function Board({view,busy,onAnswer}:{view:MiniView;busy:boolean;onAnswer:(list:number[])=>void}) {
   const [given,setGiven]=useState<number[]>([]);
   const [hidden,setHidden]=useState(false);
   useEffect(()=>{
