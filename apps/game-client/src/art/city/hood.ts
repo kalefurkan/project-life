@@ -5,7 +5,8 @@ import {parasol} from '../buildings';
 import {bakeShade,dice,Kit} from '../kit';
 import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,tree} from '../props';
 import {glowPools} from '../district';
-import {house} from './houses';
+import {house,paint} from './houses';
+import {fit,modelFor,newCity,place,signOf,type Placement} from '../city-q';
 import {ambient,landmarks,type Moving} from './landmarks';
 import {vehicle} from './machines';
 
@@ -48,7 +49,17 @@ export function neighbourhood(id:HoodZone) {
   }
   paveOpenings(k,h.openings,hoodEdge);
   const stage={group:new T.Group(),moving:[] as Moving[],hood:h};
+  // Phase 3 pilot (`?city=new`): the city building set replaces procedural houses, workplaces and some landmarks.
+  const swaps:Placement[]=[];
   for(const item of h.items) {
+    const model=newCity?modelFor(item):undefined;
+    if(model) {
+      const r=dice(item.seed), pick=<T>(l:readonly T[])=>l[Math.floor(r()*l.length)], group=/shop|mall/.test(item.kind)?paint.shop:/tower|twin|spire|office|lab/.test(item.kind)?paint.tower:/works|warehouse|silo/.test(item.kind)?paint.works:/stone/.test(item.kind)?paint.stone:paint.home;
+      const scale=fit(model,item), sg=signOf(model);
+      swaps.push({model,x:item.x,z:item.z,face:item.face,scale,style:{wall:pick(group),pat:'plain',trim:pick([0xffffff,0xf3e6d2,0xfaf4e8]),frame:pick([0x5a3a28,0x2f5a4a,0x3d5a6e,0x6b3a2a]),roof:/row|villa|cottage|cabin|stone|barn|barracks|icehouse|beachbar/.test(item.kind)||item.room==='w_farm'?pick(paint.roof):pick([0x5f676c,0x6f777c,0x4f5a60]),sign:pick(paint.sign)}});
+      if(sg&&item.name) k.at(item.x,0,item.z,[0,Math.PI/2,Math.PI,-Math.PI/2][item.face]!,()=>{k.sign(item.name!,0,sg.z*scale[1],item.d/2+sg.out*scale[2]+.01,sg.w*scale[0],sg.h*scale[1],swaps[swaps.length-1]!.style!.sign as string);});
+      continue;
+    }
     if(buildingKinds[item.kind]) house(k,item,id==='n_altinkopru');
     else if(item.kind==='station') station(k,item.x,item.z,h.name,accents[0]);
     else landmarks[item.kind]?.(k,item,stage);
@@ -92,6 +103,7 @@ export function neighbourhood(id:HoodZone) {
     if(skyline&&i%3===0) {const high=8+roll()*12;k.block(walls[i%5],x,0,z,5,high,5,{pat:'glass'}).block(0x46535c,x,high,z,5.2,.4,5.2);for(let y=0;y<high-1;y+=2) k.block(0x46535c,x,y,z,5.14,.3,5.14);for(const ox of [-2.5,0,2.5]) for(const oz of [-2.5,0,2.5]) if(ox||oz) k.block(0x46535c,x+ox,0,z+oz,.26,high,.26);} else if(!(h.woods==='few'&&i%2)) tree(k,x,z,treeIndex(h.woods,i+300));
   }
   stage.group.add(k.build(),glowPools(h.lamps));
+  if(swaps.length) void place(stage.group,swaps);
   const shade=bakeShade([...h.items.filter(i=>!i.flat&&i.kind!=='reservoir'&&i.kind!=='sunbed').map(i=>({...i,soft:2.4})),...h.trees.map(t=>({...t,w:.9,d:.9,soft:1.6})),...h.lamps.map(([x,z])=>({x,z,w:.25,d:.25,soft:.5}))],112,96);
   return {group:stage.group,shade,tick(time:number,dt:number) {for(const move of stage.moving) move(time,dt);}};
 }

@@ -9,9 +9,9 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
  * triangles, size and errors. ?profile=web|mobile|low, ?clip=walk|run|sit.
  * Assets load lazily (import.meta.glob without eager), the pattern the game should use for optional assets.
  */
-const q=new URLSearchParams(location.search), profile=q.get('profile')??'web', clipName=q.get('clip')??'walk', only=q.get('only');
+const q=new URLSearchParams(location.search), profile=q.get('profile')??'web', clipName=q.get('clip')??'walk', only=q.get('only'), hoodId=q.get('hood');
 const all=import.meta.glob('../../../assets/optimized/**/*.glb',{query:'?url',import:'default'}) as Record<string,()=>Promise<string>>;
-const files=Object.entries(all).filter(([k])=>k.includes(`/optimized/${profile}/`)&&(!only||only.split(',').some(o=>k.split('/').pop()!.startsWith(o))));
+const files=hoodId?[]:Object.entries(all).filter(([k])=>k.includes(`/optimized/${profile}/`)&&(!only||only.split(',').some(o=>k.split('/').pop()!.startsWith(o))));
 
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);
 r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;document.body.append(r.domElement);
@@ -24,6 +24,13 @@ const cam=new T.PerspectiveCamera(35,innerWidth/innerHeight,.1,500);cam.position
 const controls=new OrbitControls(cam,r.domElement);controls.target.set(12,1,6);controls.update();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
 
+// ?hood=<id>&city=new: draws one neighbourhood (to check the city building set without unlocking it in the game).
+let hoodTick:((t:number,dt:number)=>void)|undefined;
+if(hoodId) {
+  const {neighbourhood}=await import('./art/city/hood');
+  const drawn=neighbourhood(hoodId as never);hoodTick=drawn.tick;scene.add(drawn.group);ground.visible=false;
+  Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:160});sun.position.set(-30,50,30);
+}
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const mixers:T.AnimationMixer[]=[];
 type Row={name:string;ms:number;tris:number;kb:number;clips:string;error?:string};
@@ -49,12 +56,15 @@ await Promise.all(files.map(async([path,url])=>{
   show();
 }));
 { // ızgarayı kadraja al
+  if(hoodId) {controls.target.set(0,0,0);cam.position.set(55,70,85);controls.update();}
+  else {
   const rowsN=Math.ceil(files.length/5), cx=Math.min(files.length,5)*15/2-7.5, cz=rowsN*15/2-7.5, d=Math.max(30,Math.max(5,rowsN)*15*.95);
   controls.target.set(cx,1,cz);cam.position.set(cx+d*.55,d*.75,cz+d*.85);
   const c=q.get('cam')?.split(',').map(Number); // ?cam=x,y,z,hedefX,hedefY,hedefZ
   if(c?.length===6&&c.every(Number.isFinite)) {cam.position.set(c[0],c[1],c[2]);controls.target.set(c[3],c[4],c[5]);}
   controls.update();
+  }
 }
 Object.assign(window as any,{labCam:cam,labControls:controls,labScene:scene});(window as any).labReport=rows;(window as any).labReady=true;
 const clock=new T.Clock();
-r.setAnimationLoop(()=>{const dt=clock.getDelta();for(const m of mixers) m.update(dt);r.render(scene,cam);});
+r.setAnimationLoop(()=>{const dt=clock.getDelta();for(const m of mixers) m.update(dt);hoodTick?.(clock.elapsedTime,dt);r.render(scene,cam);});

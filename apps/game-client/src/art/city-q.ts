@@ -27,23 +27,44 @@ const roles:Record<string,(s:Style)=>number|string>={
 };
 
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-/** Loads each lot's model, paints it and adds it to the group. */
-export async function placeBuildings(group:T.Group,lots:readonly Building[]) {
-  await Promise.all(lots.map(async b=>{
-    const url=urlOf(b.id);if(!url) return;
-    const o=(await loader.loadAsync(url)).scene, style=styleOf(b.id);
+const cache=new Map<string,Promise<T.Object3D>>();
+const load=(id:string)=>{let p=cache.get(id);if(!p) {p=loader.loadAsync(urlOf(id)!).then(g=>g.scene);cache.set(id,p);}return p;};
+
+export type Placement={model:string;x:number;z:number;face:number;scale:[number,number,number];style:Style|undefined};
+/** Loads, paints and adds models; one GLB is fetched once and cloned. */
+export async function place(group:T.Group,list:readonly Placement[]) {
+  await Promise.all(list.map(async p=>{
+    const o=(await load(p.model)).clone();
     o.traverse(c=>{
       const mesh=c as T.Mesh;if(!mesh.isMesh) return;
       mesh.castShadow=true;mesh.receiveShadow=true;
       const paint=(m:T.Material)=>{
-        const role=roles[m.name];if(!role||!style) return m;
-        const copy=(m as T.MeshStandardMaterial).clone();copy.color.set(role(style));return copy;
+        const role=roles[m.name];if(!role||!p.style) return m;
+        const copy=(m as T.MeshStandardMaterial).clone();copy.color.set(role(p.style));return copy;
       };
       mesh.material=Array.isArray(mesh.material)?mesh.material.map(paint):paint(mesh.material);
     });
-    o.position.set(b.x,0,b.z);
-    o.rotation.y=[0,Math.PI/2,Math.PI,-Math.PI/2][b.face]!;
-    o.name='cb:'+b.id;
+    o.position.set(p.x,0,p.z);
+    o.rotation.y=[0,Math.PI/2,Math.PI,-Math.PI/2][p.face]!;
+    o.scale.set(...p.scale);
+    o.name='cb:'+p.model;
     group.add(o);
   }));
+}
+
+/** Çınar: every covered lot has its own model, built to size. */
+export const placeBuildings=(group:T.Group,lots:readonly Building[])=>place(group,lots.map(b=>({model:b.id,x:b.x,z:b.z,face:b.face,scale:[1,1,1],style:styleOf(b.id)})));
+
+/** Other neighbourhoods: workplaces get their own building, everything else the model of its kind. */
+const workplaces:Record<string,string>={w_port:'w_port',w_mine:'w_mine',w_rail:'w_rail',w_fire:'w_fire',w_airport:'w_airport',w_workshop:'w_workshop',
+  w_bakery:'w_bakery',w_depot:'w_depot',w_garage:'w_garage',w_court:'w_court',w_farm:'w_farm'};
+const landmarks:Record<string,string>={icehouse:'w_fishmarket',beachbar:'beachbar',bazaar:'bazaar'};
+export function modelFor(item:{kind:string;room?:string}):string|undefined {
+  const id=(item.room&&workplaces[item.room])||landmarks[item.kind]||'k_'+item.kind;
+  return set[id]&&urlOf(id)?id:undefined;
+}
+/** How a model is stretched onto an item: footprint exactly, height from the item (landmarks keep their proportions). */
+export function fit(model:string,item:{kind:string;w:number;d:number;h:number}):[number,number,number] {
+  const [w,d,h]=set[model]!.size as [number,number,number], sx=item.w/w, sz=item.d/d;
+  return [sx,landmarks[item.kind]?(sx+sz)/2:item.h/h,sz];
 }
