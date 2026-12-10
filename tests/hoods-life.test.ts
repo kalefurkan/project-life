@@ -18,3 +18,11 @@ test('every workplace and service has a building of its own',()=>{
 test('every crossing joins two streets that line up exactly',()=>{
   for(const s of specs) for(const o of bordersOf(s).openings) expect(o.to-o.from,`${s.id} side ${o.side}`).toBeCloseTo(5.4,5);
 });
+
+test('the hub corner (sport, social, rest) never lies on a street',()=>{
+  for(const id of hoodIds) if(id!=='district') {
+    const h=hood(id);
+    for(const [name,p] of Object.entries(h.places)) for(const q of [{x:p.x-.35,z:p.z},{x:p.x+1.2,z:p.z+1}])
+      expect(h.roads.some(r=>r.along==='x'?Math.abs(q.z-r.z)<r.width/2+.5&&Math.abs(q.x-r.x)<r.length/2:Math.abs(q.x-r.x)<r.width/2+.5&&Math.abs(q.z-r.z)<r.length/2),`${id} ${name}`).toBe(false);
+  }
+});

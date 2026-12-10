@@ -129,7 +129,7 @@ const taken=new Set([-26,-23,0,23,27,-21.5,-19,3,19,22.8,9.6,26.2,-20,2]);
     if(s.id==='district'||s.growth) return;
     const roll=dice(i*104729+7), linked=before.get(s.id)!;
     // Landmarks keep their parts in fixed places, so the streets around them stay put; other blocks give or take a few metres.
-    const nearLandmark=(axis:'x'|'z',k:number)=>s.plan.some((line,r)=>axis==='x'?!(r===0&&s.cutNorth)&&/[a-z]/.test((line[k]??'')+(line[k+1]??'')):r===k||r===k+1?/[a-z]/.test(line):false);
+    const nearLandmark=(axis:'x'|'z',k:number)=>s.plan.some((line,r)=>axis==='x'?!(r===0&&s.cutNorth)&&/[a-zH]/.test((line[k]??'')+(line[k+1]??'')):r===k||r===k+1?/[a-zH]/.test(line):false);
     const shift=(list:number[],keep:Set<number>,low:number,high:number,fixed:number[],axis:'x'|'z')=>{
       const out=[...list];
       out.forEach((v,k)=>{
