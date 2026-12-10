@@ -211,6 +211,7 @@ export function glowPools(lamps:[number,number,number][]) {
   const mesh=new T.InstancedMesh(new T.PlaneGeometry(6.4,6.4).rotateX(-Math.PI/2),
     new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2}),lamps.length);
   lamps.forEach(([x,z,ry],i)=>mesh.setMatrixAt(i,new T.Matrix4().setPosition(x,.12,z)));
-  mesh.name='glow';mesh.renderOrder=2;
+  // Dark by day: the scene raises the opacity as night falls.
+  mesh.name='glow';mesh.renderOrder=2;mesh.material.opacity=0;mesh.visible=false;
   return mesh;
 }
