@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "hvac",
+  "size": [
+    2.0,
+    0.52,
+    2.0
+  ],
+  "triangles": 208
+}

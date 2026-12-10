@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "conveyor",
+  "size": [
+    3.0,
+    0.9,
+    1.03
+  ],
+  "triangles": 588
+}

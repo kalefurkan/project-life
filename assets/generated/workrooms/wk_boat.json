@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "boat",
+  "size": [
+    3.0,
+    1.25,
+    2.4
+  ],
+  "triangles": 176
+}

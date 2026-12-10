@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "stove",
+  "size": [
+    1.86,
+    0.94,
+    3.05
+  ],
+  "triangles": 600
+}

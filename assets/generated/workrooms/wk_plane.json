@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "plane",
+  "size": [
+    4.355,
+    4.2,
+    2.6
+  ],
+  "triangles": 640
+}

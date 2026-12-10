@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "lectern",
+  "size": [
+    1.0,
+    0.6,
+    1.243
+  ],
+  "triangles": 80
+}

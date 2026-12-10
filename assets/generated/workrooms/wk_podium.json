@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "podium",
+  "size": [
+    1.0,
+    0.6,
+    1.57
+  ],
+  "triangles": 144
+}

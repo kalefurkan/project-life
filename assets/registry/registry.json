@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-10",
-  "count": 253,
+  "count": 326,
   "duplicates": [],
   "assets": [
     {
@@ -5364,15 +5364,15 @@
       "collisionMesh": {
         "type": "box",
         "size": [
-          1.24,
           1.22,
-          1.76
+          1.22,
+          1.78
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d5128e7d02c6e6f727b34fac4e2e518e7b89344eefbbc93380d81e7fb0138245",
+      "version": 2,
+      "hash": "6ba74bb0ab2b9f6cb3ac6f0f482dbb0c9745f185745d53c4fff49d6464d709aa",
       "tags": [
         "interiors"
       ]
@@ -5398,20 +5398,20 @@
       "thumbnail": null,
       "triangleCount": 2680,
       "textureResolution": 0,
-      "fileSize": 119864,
+      "fileSize": 119868,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
         "size": [
+          1.2,
           1.24,
-          1.24,
-          1.78
+          1.8
         ]
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "5b9f4d96e1f904279f75fab3b1a7928f3cf936be847df8dd9e1c5751b20c2c7c",
+      "version": 2,
+      "hash": "4da5ebee8bff433844d6a15dc1c81586b77c4372224218d1c5c4b57da30e5041",
       "tags": [
         "interiors"
       ]
@@ -9345,6 +9345,2853 @@
       "hash": "0884d4ae0cfcfa3c79b27f94fc96b116a3659f88a98d91ccb6284b24607823fc",
       "tags": [
         "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "wk_animals",
+      "name": "wk animals",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_animals.glb",
+        "assets/optimized/mobile/workrooms/wk_animals.glb",
+        "assets/optimized/low/workrooms/wk_animals.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 812,
+      "textureResolution": 0,
+      "fileSize": 49400,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.56,
+          1.22,
+          1.29
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "78e6d3ed1199192b938e152ecd438b5133ddae8a5f5282ded6367f53c311325f",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_bed",
+      "name": "wk bed",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_bed.glb",
+        "assets/optimized/mobile/workrooms/wk_bed.glb",
+        "assets/optimized/low/workrooms/wk_bed.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 488,
+      "textureResolution": 0,
+      "fileSize": 30040,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.35,
+          2.095,
+          2.05
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "defd12aec8246e06fff29fc959573ad38afee64bab83edab471275dd39c58007",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_bench",
+      "name": "wk bench",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_bench.glb",
+        "assets/optimized/mobile/workrooms/wk_bench.glb",
+        "assets/optimized/low/workrooms/wk_bench.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 268,
+      "textureResolution": 0,
+      "fileSize": 20504,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          0.905,
+          1.78
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "d46d2074eab92bc71b56e7fa494f472f97dc2e9af7044546cb8c608bfa19c758",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_boat",
+      "name": "wk boat",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_boat.glb",
+        "assets/optimized/mobile/workrooms/wk_boat.glb",
+        "assets/optimized/low/workrooms/wk_boat.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 176,
+      "textureResolution": 0,
+      "fileSize": 12568,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3,
+          1.25,
+          2.6
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "edc6ebe94aaae2ef086dc10ad92ede29db1418f7cb58438ed896f95cbf6698f0",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_bus",
+      "name": "wk bus",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_bus.glb",
+        "assets/optimized/mobile/workrooms/wk_bus.glb",
+        "assets/optimized/low/workrooms/wk_bus.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 544,
+      "textureResolution": 0,
+      "fileSize": 19732,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.845,
+          1.85,
+          2.4
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "7329939ee0a3ad5662304016f157608078d391859cefcdb1b50b9817fefdd695",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_cart",
+      "name": "wk cart",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_cart.glb",
+        "assets/optimized/mobile/workrooms/wk_cart.glb",
+        "assets/optimized/low/workrooms/wk_cart.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 604,
+      "textureResolution": 0,
+      "fileSize": 18368,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.6,
+          1.05,
+          1.34
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4695fed3a4bf721db0eb6ff57abba558a92cffe73917450376075c2086b0a038",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_coffee",
+      "name": "wk coffee",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_coffee.glb",
+        "assets/optimized/mobile/workrooms/wk_coffee.glb",
+        "assets/optimized/low/workrooms/wk_coffee.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 472,
+      "textureResolution": 0,
+      "fileSize": 23696,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          0.865,
+          1.4
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "5d0e7e3848e3439da60b1aa3bccb30872a9bd279154ac1dd48f1acf0f1b173fd",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_computer",
+      "name": "wk computer",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_computer.glb",
+        "assets/optimized/mobile/workrooms/wk_computer.glb",
+        "assets/optimized/low/workrooms/wk_computer.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 288,
+      "textureResolution": 0,
+      "fileSize": 20436,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.8,
+          0.8,
+          1.43
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "a1d6c7b24853ad370e948848eb046548f293d9f49130fa581c3da86df896f2cd",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_containers",
+      "name": "wk containers",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_containers.glb",
+        "assets/optimized/mobile/workrooms/wk_containers.glb",
+        "assets/optimized/low/workrooms/wk_containers.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 328,
+      "textureResolution": 0,
+      "fileSize": 19664,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.4,
+          1.23,
+          2.5
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "814c3b2062f2ab97179c53278e799b15889977d1bc2165681f2efae975467ffc",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_conveyor",
+      "name": "wk conveyor",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_conveyor.glb",
+        "assets/optimized/mobile/workrooms/wk_conveyor.glb",
+        "assets/optimized/low/workrooms/wk_conveyor.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 588,
+      "textureResolution": 0,
+      "fileSize": 34036,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3,
+          0.9,
+          1.03
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "95dc0d61ace8093be5929ec2cbb5b9d474e413fef06c0788228e67c4e9e21040",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_counter",
+      "name": "wk counter",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_counter.glb",
+        "assets/optimized/mobile/workrooms/wk_counter.glb",
+        "assets/optimized/low/workrooms/wk_counter.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 264,
+      "textureResolution": 0,
+      "fileSize": 19704,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          0.865,
+          1.38
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0bc03f4376f31e95efd6751d2f3b2855a504fdd384e91619813c596ac47ecdc6",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_course",
+      "name": "wk course",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_course.glb",
+        "assets/optimized/mobile/workrooms/wk_course.glb",
+        "assets/optimized/low/workrooms/wk_course.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 168,
+      "textureResolution": 0,
+      "fileSize": 11492,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.5,
+          0.145,
+          1.22
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "dd71660710cd62275585977cb7816d935a368c44587c43fb0aeb0199658cb3cd",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_court",
+      "name": "wk court",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_court.glb",
+        "assets/optimized/mobile/workrooms/wk_court.glb",
+        "assets/optimized/low/workrooms/wk_court.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 252,
+      "textureResolution": 0,
+      "fileSize": 14588,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3,
+          1,
+          1.45
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "075413bfb8a3e3ea0d8b6a11e68ad27a70c3ee785e83257e2cf50133d06eda84",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_crane",
+      "name": "wk crane",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_crane.glb",
+        "assets/optimized/mobile/workrooms/wk_crane.glb",
+        "assets/optimized/low/workrooms/wk_crane.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 544,
+      "textureResolution": 0,
+      "fileSize": 32724,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.4,
+          1.4,
+          5.3
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "cc7cbf936093aea9f94d2ab58483c997cdd4ad3f11b89d013c125e61681bd11b",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_crates",
+      "name": "wk crates",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_crates.glb",
+        "assets/optimized/mobile/workrooms/wk_crates.glb",
+        "assets/optimized/low/workrooms/wk_crates.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 288,
+      "textureResolution": 0,
+      "fileSize": 18736,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          1.1,
+          1.595
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "2aca0379ec58043df7ab7b38d4e8e483530577a4c41b6a4c236a83cacac439c2",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_desk",
+      "name": "wk desk",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_desk.glb",
+        "assets/optimized/mobile/workrooms/wk_desk.glb",
+        "assets/optimized/low/workrooms/wk_desk.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 388,
+      "textureResolution": 0,
+      "fileSize": 24412,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.8,
+          1.275,
+          1.28
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "c63bd116401ab4d2644a770d06ad462f1026a8df6794e0929359fbf53caf7222",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_dough",
+      "name": "wk dough",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_dough.glb",
+        "assets/optimized/mobile/workrooms/wk_dough.glb",
+        "assets/optimized/low/workrooms/wk_dough.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 308,
+      "textureResolution": 0,
+      "fileSize": 18164,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          0.965,
+          1.12
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "59064da303f462b17a86a592726bf1be48f937d7c43ac722284e7ede1aae444b",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_drawing",
+      "name": "wk drawing",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_drawing.glb",
+        "assets/optimized/mobile/workrooms/wk_drawing.glb",
+        "assets/optimized/low/workrooms/wk_drawing.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 140,
+      "textureResolution": 0,
+      "fileSize": 11184,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.8,
+          0.902,
+          1.4
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "c2216114c10d46bef09f1c3de00465c68b2c2de51272cceb2c78b664d85c410a",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_excavator",
+      "name": "wk excavator",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_excavator.glb",
+        "assets/optimized/mobile/workrooms/wk_excavator.glb",
+        "assets/optimized/low/workrooms/wk_excavator.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 544,
+      "textureResolution": 0,
+      "fileSize": 23756,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.103,
+          1.62,
+          2.032
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4841e7f1309c159e6effade63d0f0ee13bd63ba265cab00e505779788ffc7432",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_field",
+      "name": "wk field",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_field.glb",
+        "assets/optimized/mobile/workrooms/wk_field.glb",
+        "assets/optimized/low/workrooms/wk_field.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 448,
+      "textureResolution": 0,
+      "fileSize": 12872,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.4,
+          2.4,
+          0.41
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "f04eb808c7d53407a353fb264d07e1079718ba149e8c6e5f1356b46b508d86ec",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_flag",
+      "name": "wk flag",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_flag.glb",
+        "assets/optimized/mobile/workrooms/wk_flag.glb",
+        "assets/optimized/low/workrooms/wk_flag.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 124,
+      "textureResolution": 0,
+      "fileSize": 7584,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.52,
+          0.6,
+          4.35
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "ee85e783dd67a19d361aec9ad941ef0d733a6143819c312efb8ea0e06d444562",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_forklift",
+      "name": "wk forklift",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_forklift.glb",
+        "assets/optimized/mobile/workrooms/wk_forklift.glb",
+        "assets/optimized/low/workrooms/wk_forklift.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 668,
+      "textureResolution": 0,
+      "fileSize": 25516,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.1,
+          1.21,
+          2
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "d21f9462997e647198940415e43c16030b79c3cc47bd1b4f5ead0a98ef7f0a86",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_formwork",
+      "name": "wk formwork",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_formwork.glb",
+        "assets/optimized/mobile/workrooms/wk_formwork.glb",
+        "assets/optimized/low/workrooms/wk_formwork.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 144,
+      "textureResolution": 0,
+      "fileSize": 10124,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.3,
+          1.13,
+          2.1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "bff7ca6a60bb3943c1816ebd8aa1a690b6a52354a986973c7558c7ecbaee1962",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_gate",
+      "name": "wk gate",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_gate.glb",
+        "assets/optimized/mobile/workrooms/wk_gate.glb",
+        "assets/optimized/low/workrooms/wk_gate.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 180,
+      "textureResolution": 0,
+      "fileSize": 12944,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          0.5,
+          2.16
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "21b396726395850579b5ea14565e547c2833ec52362d501090aa17901065143a",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_hose",
+      "name": "wk hose",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_hose.glb",
+        "assets/optimized/mobile/workrooms/wk_hose.glb",
+        "assets/optimized/low/workrooms/wk_hose.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 244,
+      "textureResolution": 0,
+      "fileSize": 7800,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.105,
+          0.52,
+          1.1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "37c14246b5dce8e2f337d79dd0e009c3e2e6f5a80cdd2e20fcfef1e8e138584d",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_hvac",
+      "name": "wk hvac",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_hvac.glb",
+        "assets/optimized/mobile/workrooms/wk_hvac.glb",
+        "assets/optimized/low/workrooms/wk_hvac.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 208,
+      "textureResolution": 0,
+      "fileSize": 12784,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          0.52,
+          2
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "f67dbb2931846b653cd42ef92342fa8c44ffd8a84d1bb1eabd2fbe1a35046a82",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_keys",
+      "name": "wk keys",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_keys.glb",
+        "assets/optimized/mobile/workrooms/wk_keys.glb",
+        "assets/optimized/low/workrooms/wk_keys.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 400,
+      "textureResolution": 0,
+      "fileSize": 26472,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.6,
+          0.145,
+          2.32
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "8795148e52b7ab7fe795a571ddcf1550a054647d92c4f78759d5ec16ff178509",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_lab",
+      "name": "wk lab",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_lab.glb",
+        "assets/optimized/mobile/workrooms/wk_lab.glb",
+        "assets/optimized/low/workrooms/wk_lab.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 568,
+      "textureResolution": 0,
+      "fileSize": 27012,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          0.865,
+          1.605
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "40ddfc22580a6a7578f6e54d1f9114ddfa8f86a8ff785a03074e2dc8eec8b6a6",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_ladder",
+      "name": "wk ladder",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_ladder.glb",
+        "assets/optimized/mobile/workrooms/wk_ladder.glb",
+        "assets/optimized/low/workrooms/wk_ladder.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 108,
+      "textureResolution": 0,
+      "fileSize": 6932,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.67,
+          0.727,
+          3.416
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "348a6666aa8303c227d1844df431769b53b60e0ba2a84c00bb4f7a6ebdd6c425",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_lamp",
+      "name": "wk lamp",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_lamp.glb",
+        "assets/optimized/mobile/workrooms/wk_lamp.glb",
+        "assets/optimized/low/workrooms/wk_lamp.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 948,
+      "textureResolution": 0,
+      "fileSize": 53740,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.6,
+          0.5,
+          1.82
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "564cb6af7f3cd7b8c54fe0aabe8736d410e122e11dfdd560445e2176388bee50",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_lectern",
+      "name": "wk lectern",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_lectern.glb",
+        "assets/optimized/mobile/workrooms/wk_lectern.glb",
+        "assets/optimized/low/workrooms/wk_lectern.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 80,
+      "textureResolution": 0,
+      "fileSize": 7080,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1,
+          0.606,
+          1.272
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "46ef478d5298242e235a2da7451ee70303e7cfa39f1fab30aa4ceab2df30ead4",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_lift",
+      "name": "wk lift",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_lift.glb",
+        "assets/optimized/mobile/workrooms/wk_lift.glb",
+        "assets/optimized/low/workrooms/wk_lift.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 160,
+      "textureResolution": 0,
+      "fileSize": 12412,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.2,
+          2.025,
+          2.3
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1f41529806b127b4ec6bce4032569ea9aff4d5e1f630031e921b16344edb1eb5",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_luggage",
+      "name": "wk luggage",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_luggage.glb",
+        "assets/optimized/mobile/workrooms/wk_luggage.glb",
+        "assets/optimized/low/workrooms/wk_luggage.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 360,
+      "textureResolution": 0,
+      "fileSize": 22220,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.5,
+          0.9,
+          1.54
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "cfbd0f54bb5551fa63dfdda79bb3aaa09dde63416ee91ed9d03041a9b176844c",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_map",
+      "name": "wk map",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_map.glb",
+        "assets/optimized/mobile/workrooms/wk_map.glb",
+        "assets/optimized/low/workrooms/wk_map.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 164,
+      "textureResolution": 0,
+      "fileSize": 11776,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          0.164,
+          2.32
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "a75b2dd27c68f9aac87f08c101620cb20a8154d75cad0adfbea2fa9af6c3b339",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_materials",
+      "name": "wk materials",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_materials.glb",
+        "assets/optimized/mobile/workrooms/wk_materials.glb",
+        "assets/optimized/low/workrooms/wk_materials.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 284,
+      "textureResolution": 0,
+      "fileSize": 19504,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.4,
+          1.2,
+          0.71
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "32ccb62d10b77f498ab1c160cbfd3f6b9065306dbaf80d29c5481842e7aa8d19",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_meeting",
+      "name": "wk meeting",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_meeting.glb",
+        "assets/optimized/mobile/workrooms/wk_meeting.glb",
+        "assets/optimized/low/workrooms/wk_meeting.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 568,
+      "textureResolution": 0,
+      "fileSize": 33968,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.4,
+          1.875,
+          1.28
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "d28da2a65123a3674032bd59183f47f64e767bfffa403fb235ae5534c86555bd",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_mixer",
+      "name": "wk mixer",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_mixer.glb",
+        "assets/optimized/mobile/workrooms/wk_mixer.glb",
+        "assets/optimized/low/workrooms/wk_mixer.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 312,
+      "textureResolution": 0,
+      "fileSize": 10564,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          1,
+          1.429
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "ccbf4e1e9f57a7ea7613fa856dae80d0295df90f7350be710061fb4948d598df",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_oven",
+      "name": "wk oven",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_oven.glb",
+        "assets/optimized/mobile/workrooms/wk_oven.glb",
+        "assets/optimized/low/workrooms/wk_oven.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 204,
+      "textureResolution": 0,
+      "fileSize": 13564,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          1.21,
+          2.7
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "f3fabdc6145553971c5d8bca20cc1f168ca7c1b40af49d4af6b9b0461bb4ee23",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_paint",
+      "name": "wk paint",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_paint.glb",
+        "assets/optimized/mobile/workrooms/wk_paint.glb",
+        "assets/optimized/low/workrooms/wk_paint.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 384,
+      "textureResolution": 0,
+      "fileSize": 14876,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.2,
+          0.525,
+          2.32
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "f2c0d968ea853d7b69c30ad7a073b24e19178b854374b36d200c71cbb1cff410",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_panel",
+      "name": "wk panel",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_panel.glb",
+        "assets/optimized/mobile/workrooms/wk_panel.glb",
+        "assets/optimized/low/workrooms/wk_panel.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 152,
+      "textureResolution": 0,
+      "fileSize": 13432,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.4,
+          0.55,
+          2.75
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "66a171b0c6f85e785ffc7766ed8eb87bad2df0449cafe3fbd1269533312cc823",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_parcels",
+      "name": "wk parcels",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_parcels.glb",
+        "assets/optimized/mobile/workrooms/wk_parcels.glb",
+        "assets/optimized/low/workrooms/wk_parcels.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 328,
+      "textureResolution": 0,
+      "fileSize": 23108,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.8,
+          1.2,
+          1.247
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "5f4fab39e74f49f89eb0de0ee8eefcece3e8eb20242b2854cc647f486edfcae1",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_pastry",
+      "name": "wk pastry",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_pastry.glb",
+        "assets/optimized/mobile/workrooms/wk_pastry.glb",
+        "assets/optimized/low/workrooms/wk_pastry.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 528,
+      "textureResolution": 0,
+      "fileSize": 25720,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.06,
+          0.865,
+          1.65
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "6f01cf8725ba3749200ae83ef691ddf2b8f73a02a6d49e5cd381b0171377816d",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_pharmacy",
+      "name": "wk pharmacy",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_pharmacy.glb",
+        "assets/optimized/mobile/workrooms/wk_pharmacy.glb",
+        "assets/optimized/low/workrooms/wk_pharmacy.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 912,
+      "textureResolution": 0,
+      "fileSize": 55180,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.2,
+          0.6,
+          2.25
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "60011c59c2a1f508580700e3b47aa2da104e168bf191175eb572bfcf0885d315",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_pipes",
+      "name": "wk pipes",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_pipes.glb",
+        "assets/optimized/mobile/workrooms/wk_pipes.glb",
+        "assets/optimized/low/workrooms/wk_pipes.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 256,
+      "textureResolution": 0,
+      "fileSize": 12560,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.8,
+          0.42,
+          1.7
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "d9ee88d7b4c44880c06ca165ede02928fe72439a63b037df1848d4c29e621a17",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_plane",
+      "name": "wk plane",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_plane.glb",
+        "assets/optimized/mobile/workrooms/wk_plane.glb",
+        "assets/optimized/low/workrooms/wk_plane.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 640,
+      "textureResolution": 0,
+      "fileSize": 24464,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.355,
+          4.2,
+          2.6
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "ef4c617b626d1bfc669a5baa7b062cedbd71e38358f6abfe498a3f8114e28b31",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_plans",
+      "name": "wk plans",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_plans.glb",
+        "assets/optimized/mobile/workrooms/wk_plans.glb",
+        "assets/optimized/low/workrooms/wk_plans.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 184,
+      "textureResolution": 0,
+      "fileSize": 12420,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.8,
+          0.9,
+          0.98
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "72c5ad775047b971018f091e11ba8368f154585fb715a1b4377b75ba120fb7e0",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_planter",
+      "name": "wk planter",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_planter.glb",
+        "assets/optimized/mobile/workrooms/wk_planter.glb",
+        "assets/optimized/low/workrooms/wk_planter.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 504,
+      "textureResolution": 0,
+      "fileSize": 22604,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          0.9,
+          0.84
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "6ebb65604c71450169ac5f50ba95bab7cb291957a2293430c4c8f0e112be3ff5",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_podium",
+      "name": "wk podium",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_podium.glb",
+        "assets/optimized/mobile/workrooms/wk_podium.glb",
+        "assets/optimized/low/workrooms/wk_podium.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 144,
+      "textureResolution": 0,
+      "fileSize": 11720,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1,
+          0.606,
+          1.57
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "976f25721f1f1ba1e7b2c20b8110446d212da1ad25581e257d51269c33fa9770",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_press",
+      "name": "wk press",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_press.glb",
+        "assets/optimized/mobile/workrooms/wk_press.glb",
+        "assets/optimized/low/workrooms/wk_press.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 328,
+      "textureResolution": 0,
+      "fileSize": 22844,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          1.32,
+          2.2
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0770d689a1fa6827479fae0eefb329cd88ffb9bb916f29d7027bbe6c621248dd",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_radio",
+      "name": "wk radio",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_radio.glb",
+        "assets/optimized/mobile/workrooms/wk_radio.glb",
+        "assets/optimized/low/workrooms/wk_radio.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 408,
+      "textureResolution": 0,
+      "fileSize": 27684,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.6,
+          1.275,
+          1.78
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "457e3d8db2ab38bd1a5df052c5bf1c17f3542caf19af10e77fe94dd4923f34c4",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_rebar",
+      "name": "wk rebar",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_rebar.glb",
+        "assets/optimized/mobile/workrooms/wk_rebar.glb",
+        "assets/optimized/low/workrooms/wk_rebar.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 164,
+      "textureResolution": 0,
+      "fileSize": 10044,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.4,
+          0.8,
+          0.726
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1128368d0f926edbb195dfbfce46e9dbaca0b57566cd9f0948e141e845f7d55a",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_safe",
+      "name": "wk safe",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_safe.glb",
+        "assets/optimized/mobile/workrooms/wk_safe.glb",
+        "assets/optimized/low/workrooms/wk_safe.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 276,
+      "textureResolution": 0,
+      "fileSize": 13828,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.8,
+          1.03,
+          2.35
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "26443581f9062fa532450a0217973a5b87de9c4ed73f907e353347c424d02cf6",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_saw",
+      "name": "wk saw",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_saw.glb",
+        "assets/optimized/mobile/workrooms/wk_saw.glb",
+        "assets/optimized/low/workrooms/wk_saw.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 320,
+      "textureResolution": 0,
+      "fileSize": 19792,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.86,
+          0.965,
+          1.4
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "95fabab2c9c63d4a7899fcee1893784fbce3a36bf312ce0bc8d3fb3166c9ff9b",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_seam",
+      "name": "wk seam",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_seam.glb",
+        "assets/optimized/mobile/workrooms/wk_seam.glb",
+        "assets/optimized/low/workrooms/wk_seam.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 332,
+      "textureResolution": 0,
+      "fileSize": 12520,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.894,
+          0.888,
+          2.04
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4ff9f6560fdf347c6a9ca4931c4b7941beb28e6b5245012874bf32b2f3c60702",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_seedlings",
+      "name": "wk seedlings",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_seedlings.glb",
+        "assets/optimized/mobile/workrooms/wk_seedlings.glb",
+        "assets/optimized/low/workrooms/wk_seedlings.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 552,
+      "textureResolution": 0,
+      "fileSize": 18084,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.2,
+          0.9,
+          1.18
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "062956261bdee264ee0de19cadd586000fd0365ae352372ac89a34e2dc0bacd1",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_server",
+      "name": "wk server",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_server.glb",
+        "assets/optimized/mobile/workrooms/wk_server.glb",
+        "assets/optimized/low/workrooms/wk_server.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 548,
+      "textureResolution": 0,
+      "fileSize": 32496,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.6,
+          0.74,
+          2.04
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1660078fc9f735c478369206c95395d5ee2876a4b5dded96cfc1b0e264f130c7",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_sewing",
+      "name": "wk sewing",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_sewing.glb",
+        "assets/optimized/mobile/workrooms/wk_sewing.glb",
+        "assets/optimized/low/workrooms/wk_sewing.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 304,
+      "textureResolution": 0,
+      "fileSize": 21460,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.6,
+          0.8,
+          1.18
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "736c5fb4ffeabcb67f455a632fe8c69c38b0447eeed091bc8e9fd8ebf4acbe08",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_shelf",
+      "name": "wk shelf",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_shelf.glb",
+        "assets/optimized/mobile/workrooms/wk_shelf.glb",
+        "assets/optimized/low/workrooms/wk_shelf.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 888,
+      "textureResolution": 0,
+      "fileSize": 53164,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.2,
+          0.6,
+          1.82
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4e146674ea034ba0fcb007bb1d30300810acf51bdeaeacc4bff81925d89904c3",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_ship",
+      "name": "wk ship",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_ship.glb",
+        "assets/optimized/mobile/workrooms/wk_ship.glb",
+        "assets/optimized/low/workrooms/wk_ship.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 276,
+      "textureResolution": 0,
+      "fileSize": 18580,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.8,
+          1.8,
+          3.06
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "197b8d7f11da76a626f922dedaa4be519976cca08990994d1152a77d4a7d379c",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_signal",
+      "name": "wk signal",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_signal.glb",
+        "assets/optimized/mobile/workrooms/wk_signal.glb",
+        "assets/optimized/low/workrooms/wk_signal.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 136,
+      "textureResolution": 0,
+      "fileSize": 8536,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.36,
+          0.36,
+          3.1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "6c8abb17bacd5ced4007d46f1a51adae23e350cd94695bed6da251b7ffdd28fc",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_sink",
+      "name": "wk sink",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_sink.glb",
+        "assets/optimized/mobile/workrooms/wk_sink.glb",
+        "assets/optimized/low/workrooms/wk_sink.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 484,
+      "textureResolution": 0,
+      "fileSize": 21204,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.86,
+          0.765,
+          1.26
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "e29fb08f9cb592150f3a5f1c1656f2a78b28ec590f84004358e1cce5c4423c1a",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_stove",
+      "name": "wk stove",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_stove.glb",
+        "assets/optimized/mobile/workrooms/wk_stove.glb",
+        "assets/optimized/low/workrooms/wk_stove.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 600,
+      "textureResolution": 0,
+      "fileSize": 26064,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.86,
+          0.94,
+          3.05
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "999affb8cc6a0ab36f3b5bbe571f00ed414f3b0ce5d247220213cde1ccaba5d0",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_table",
+      "name": "wk table",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_table.glb",
+        "assets/optimized/mobile/workrooms/wk_table.glb",
+        "assets/optimized/low/workrooms/wk_table.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 496,
+      "textureResolution": 0,
+      "fileSize": 19872,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.227,
+          1.745,
+          1.28
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "d3129ea8aacdff470d43ab32cf1ddd8fe2129bcb77c0680c106fa91c54406812",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_timber",
+      "name": "wk timber",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_timber.glb",
+        "assets/optimized/mobile/workrooms/wk_timber.glb",
+        "assets/optimized/low/workrooms/wk_timber.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 456,
+      "textureResolution": 0,
+      "fileSize": 10880,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.21,
+          0.9,
+          0.5
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "52a67984b7664c8ceff910fee5d4045be91e063d535e4e580d05cb0281373cc4",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_tools",
+      "name": "wk tools",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_tools.glb",
+        "assets/optimized/mobile/workrooms/wk_tools.glb",
+        "assets/optimized/low/workrooms/wk_tools.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 888,
+      "textureResolution": 0,
+      "fileSize": 51440,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.2,
+          0.6,
+          1.82
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "fda13b02805e0d09aa5c634e6a9f60c8516092c15c4083143e71718ba87baa71",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_track",
+      "name": "wk track",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_track.glb",
+        "assets/optimized/mobile/workrooms/wk_track.glb",
+        "assets/optimized/low/workrooms/wk_track.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 120,
+      "textureResolution": 0,
+      "fileSize": 9112,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.6,
+          1.8,
+          0.15
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "a381ca81927dc2331696262bd413b5b272bb17822e2862f41050b8ea34a26d01",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_tractor",
+      "name": "wk tractor",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_tractor.glb",
+        "assets/optimized/mobile/workrooms/wk_tractor.glb",
+        "assets/optimized/low/workrooms/wk_tractor.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 596,
+      "textureResolution": 0,
+      "fileSize": 21236,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.32,
+          1.55,
+          2.3
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "36a93c7c297c0f5d5ab57b29edd8caf0ece76d39d3eef7af21e8916b0cb52049",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_train",
+      "name": "wk train",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_train.glb",
+        "assets/optimized/mobile/workrooms/wk_train.glb",
+        "assets/optimized/low/workrooms/wk_train.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 960,
+      "textureResolution": 0,
+      "fileSize": 28212,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.6,
+          1.74,
+          2.35
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "de2364965a7e287388a69fac1917efc15730616bbba2276c9271e80c420cb396",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_tyres",
+      "name": "wk tyres",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_tyres.glb",
+        "assets/optimized/mobile/workrooms/wk_tyres.glb",
+        "assets/optimized/low/workrooms/wk_tyres.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 1152,
+      "textureResolution": 0,
+      "fileSize": 23476,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.84,
+          0.64,
+          0.865
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "7aa8a63327fb354b5e42b12296f7c9ff69b501575df52e3c3085c994c6802470",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_van",
+      "name": "wk van",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_van.glb",
+        "assets/optimized/mobile/workrooms/wk_van.glb",
+        "assets/optimized/low/workrooms/wk_van.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 656,
+      "textureResolution": 0,
+      "fileSize": 28112,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.565,
+          1.69,
+          1.95
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0de6dad029be4d8dbafa3f227335d64599b5aa96a551905db40eddcbd929279b",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_wall",
+      "name": "wk wall",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_wall.glb",
+        "assets/optimized/mobile/workrooms/wk_wall.glb",
+        "assets/optimized/low/workrooms/wk_wall.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 1452,
+      "textureResolution": 0,
+      "fileSize": 86580,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.78,
+          0.99,
+          1.18
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0e9dfe422b67fb14e707bfba910eaacd8460d46cfa9872b2e5b1fa157c78cab1",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_wash",
+      "name": "wk wash",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_wash.glb",
+        "assets/optimized/mobile/workrooms/wk_wash.glb",
+        "assets/optimized/low/workrooms/wk_wash.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 252,
+      "textureResolution": 0,
+      "fileSize": 10732,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2,
+          0.69,
+          2.32
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "43d0a1dcc81e4534867960a168a948e3bb6cb3f3e88c5e40edb2d0c74b049e83",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_weld",
+      "name": "wk weld",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_weld.glb",
+        "assets/optimized/mobile/workrooms/wk_weld.glb",
+        "assets/optimized/low/workrooms/wk_weld.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 336,
+      "textureResolution": 0,
+      "fileSize": 21884,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.86,
+          0.965,
+          1.4
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "096264aecec93f5cd580c2b83081b1e7ad83a5c113645beb98da25feb961fa3a",
+      "tags": [
+        "workrooms"
       ]
     }
   ]

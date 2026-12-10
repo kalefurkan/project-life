@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "lift",
+  "size": [
+    3.2,
+    2.025,
+    2.3
+  ],
+  "triangles": 160
+}

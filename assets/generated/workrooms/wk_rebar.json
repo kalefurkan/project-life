@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "rebar",
+  "size": [
+    2.4,
+    0.8,
+    0.726
+  ],
+  "triangles": 164
+}

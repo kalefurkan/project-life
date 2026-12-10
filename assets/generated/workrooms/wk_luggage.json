@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "luggage",
+  "size": [
+    1.5,
+    0.9,
+    1.52
+  ],
+  "triangles": 360
+}

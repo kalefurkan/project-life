@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "bench",
+  "size": [
+    2.0,
+    0.905,
+    1.78
+  ],
+  "triangles": 268
+}

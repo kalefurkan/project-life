@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "train",
+  "size": [
+    4.6,
+    1.74,
+    2.3
+  ],
+  "triangles": 960
+}
