@@ -146,6 +146,7 @@ function dress(root:T.Object3D,headMesh:T.Object3D|undefined,look:Record<string,
 export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit,'top'>&{age?:number}={}) {
   const group=new T.Group(), sex:Sex=look.faceModel==='Erkek'?'male':'female';
   const outfit:Outfit={top,...extra};
+  let body:T.Object3D|undefined;
   let mixer:T.AnimationMixer|undefined, actions:Record<string,T.AnimationAction>={}, current:string|undefined, last=0;
   const owned:T.Material[]=[];
   let eyeMat:T.MeshStandardMaterial|undefined;
@@ -197,7 +198,7 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
       const a=look.appearance==='Belirgin'?1.02:1;
       headBone.scale.set(f[0]!*a,f[1]!,f[2]!*a);
     }
-    group.add(root);
+    group.add(root);body=root;
     root.updateMatrixWorld(true);
     helmet=dress(root,root.getObjectByName(hair.head),look,outfit,trueHair,owned,hair).helmet;
     for(const n of ['Hips','Chest','Head','Neck','UpperArmL','UpperArmR','LowerArmL','LowerArmR','WristR']) {const b=root.getObjectByName(n);if(b) bones[n]=b;}
@@ -228,8 +229,8 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
       const dt=real>.004&&real<1?Math.min(.1,real):Math.min(.1,Math.max(0,time-last));last=time;
       const {speed=0,riding=false,pose='none'}=motion;
       const sleeping=pose==='sleep';
-      group.rotation.x=T.MathUtils.lerp(group.rotation.x,sleeping?-Math.PI/2:0,Math.min(1,dt*6));
-      group.position.set(0,sleeping?.12:0,sleeping?.92:0);
+      // Lying down turns the model inside the group: the scene owns the group's position (where the character walks).
+      if(body) {body.rotation.x=T.MathUtils.lerp(body.rotation.x,sleeping?-Math.PI/2:0,Math.min(1,dt*6));body.position.set(0,sleeping?.12:0,sleeping?.92:0);}
       smooth+=(speed-smooth)*Math.min(1,dt*8);
       moving=!riding&&(moving?smooth>.2:smooth>.5);
       const running=moving&&smooth>5.6;
