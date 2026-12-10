@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type {Building} from '@life/world-system';
 import sizes from './kenney-buildings.json';
+import {wallColor} from './buildings';
 
 /**
  * Phase 3 pilot: Kenney City Kit buildings (CC0) in the starting district behind `?city=new`.
@@ -41,11 +42,12 @@ export function choose(lots:readonly Building[]):Pick[] {
     const sideways=b.face%2===1, w=sideways?b.d:b.w, d=sideways?b.w:b.d;
     const home=homes.has(b.id), kind=home?suburban:commercial, base=home?1:.8;
     let best:Pick|undefined, bestScore=Infinity;
-    for(const [id,m] of Object.entries(sizes as Record<string,{w:number;d:number}>)) {
+    const limit=Math.max(b.h*1.6,7.5); // Kenney floors are tall: prefer low models so streets stay visible from above
+    for(const [id,m] of Object.entries(sizes as Record<string,{w:number;d:number;h:number}>)) {
       if(!kind.test(id)) continue;
       const s=Math.min(w/m.w,d/m.d);
       if(s/base<.8||s/base>1.2) continue;
-      const score=(w*d-s*s*m.w*m.d)/(w*d)+(used.get(id)??0)*.35;
+      const score=(w*d-s*s*m.w*m.d)/(w*d)+(used.get(id)??0)*.2+Math.max(0,m.h*s-limit)/limit*4;
       if(score<bestScore) {bestScore=score;best={b,model:id,scale:s};}
     }
     if(best) {picks.push(best);used.set(best.model,(used.get(best.model)??0)+1);}
@@ -63,6 +65,31 @@ export async function placeBuildings(group:T.Group,picks:Pick[]) {
     o.position.set(p.b.x,0,p.b.z);
     o.rotation.y=[0,Math.PI/2,Math.PI,-Math.PI/2][p.b.face]!;
     o.name='kn:'+p.b.id;
+    const wall=wallColor(p.b.id);
+    if(wall!==undefined) tint(o,wall);
     group.add(o);
   }
+}
+
+/** Kenney models share one palette texture: repaint only the wall texels
+ *  (pack palette: walls are the white swatch) with the place's facade colour, keeping windows, roofs and trims from the pack. */
+const tinted=new Map<number,T.Material>();
+function tint(o:T.Object3D,hex:number) {
+  o.traverse(c=>{
+    const mesh=c as T.Mesh;if(!mesh.isMesh) return;
+    let m=tinted.get(hex);
+    if(!m) {
+      const base=(mesh.material as T.MeshStandardMaterial).clone(), col=new T.Color(hex);
+      base.onBeforeCompile=sh=>{
+        sh.uniforms.uTint={value:col};
+        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uTint;')
+          .replace('#include <map_fragment>',`#include <map_fragment>
+          {vec3 c=diffuseColor.rgb;float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b));
+           if(hi>.6&&hi-lo<.15) diffuseColor.rgb=uTint;}`);
+      };
+      base.customProgramCacheKey=()=>'kn-tint';
+      tinted.set(hex,m=base);
+    }
+    mesh.material=m;
+  });
 }

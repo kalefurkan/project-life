@@ -15,8 +15,11 @@
 - Kenney Commercial binaları açık gri cephe + koyu zemin kat; şehir eskisine göre renksiz ve tekdüze görünüyor.
 - Binalar eskilerinden yüksek (3–5 kat); kamerayı daha çok kapatıyor.
 
+## Düzeltmeler (10 Ara 2026, kullanıcı onayı)
+- Renk: Kenney paletinin beyaz duvar tonu her binada o yerin eski cephe rengiyle boyanır (`buildings.ts` → `wallColor`); pencere, çatı ve süsler paketten kalır.
+- Yükseklik: model seçiminde arsanın oyun yüksekliğinin 1,6 katını (en az 7,5 m) aşan modellere ceza; küçük dükkânlar 2 katlı modellere düştü, galeri (derin arsa) hâlâ ~12 m.
+
 ## Sonraki adımlar
-1. Bina rengi/çeşitliliği kararı, yükseklik sınırı.
 2. Yol ve kaldırım (Kenney Roads), trafik ve NPC yolları korunarak.
 3. Doğa ve sokak eşyası (Kenney Nature; küçük eşyaya ayrı çarpan ~×5).
 4. Kenney araçları trafikte ve meslek araçlarında.
