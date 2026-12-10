@@ -33,4 +33,7 @@ export const citationRules={
   /** Harassment: messages heard from one sender within ten minutes before a complaint is accepted. */
   complaintMessages:5,
   appeal:{min:10,max:400},
+  /** An appeal is open for three real days after the fine; a judge has one real day to decide, then the server does. */
+  appealWindowMs:3*24*60*60_000,judgeWindowMs:24*60*60_000,
+  decision:{min:10,max:400},
 };

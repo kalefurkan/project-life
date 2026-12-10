@@ -10,13 +10,16 @@ type Incident={id:string;hood:HoodZone;kind:string;name:string;how?:string;place
 export type PoliceState={onDuty:boolean;reviewer:boolean;open:(Incident&{mini:MiniView})|null;incidents:Incident[];
   reports:{id:string;name:string;report:string;officer:string}[];lost:{id:number;item:string;owner:string}[];history:{id:string;name:string;review:string|null}[];nextSlotAt:string;
   citations:{id:number;kind:ViolationKind;name:string;fine:number;paid:number;status:string;until:string|null;decision:string|null}[];detainedUntil:string|null;
-  nearby:{id:string;name:string;proven:ViolationKind[]}[];complainable:{id:string;name:string;messages:number}[]};
+  nearby:{id:string;name:string;proven:ViolationKind[]}[];
+  appeals:{id:number;name:string;fine:number;appeal:string;evidence:Record<string,unknown>;officer:string;target:string}[]|null;complainable:{id:string;name:string;messages:number}[]};
 const errors:Record<string,string>={POLICE_OFF_DUTY:'Önce polis vardiyasını başlat.',WRONG_PLACE:'Olay yerinde (veya karakolda) olmalısın.',INCIDENT_TAKEN:'Bu olaya başka bir polis bakıyor ya da açık bir olayın var.',
   INCIDENT_MISSING:'Olay artık geçerli değil.',MINI_WRONG:'Olay çözülemedi; yeniden dene.',REPORT_LENGTH:`Rapor ${policeRules.report.min}-${policeRules.report.max} karakter olmalı.`,
   POLICE_RANK:'Bu işlem için rütben yetmiyor.',DETAIN_RANK:'Gözaltı için en az Kıdemli polis olmalısın ve ihlal gözaltı gerektirmeli.',TARGET_FAR:'Kişinin yanında olmalısın.',
   CITE_REPEAT:'Bu kişiye bugün aynı ihlalden ceza yazıldı.',EVIDENCE_MISSING:'Sunucu bu ihlal için kanıt bulamadı.',CITE_SELF:'Kendine ceza yazamazsın.',
   COMPLAINT_EVIDENCE:`Şikâyet için son 10 dakikada bu kişiden en az ${citationRules.complaintMessages} mesaj almış olmalısın.`,COMPLAINT_OPEN:'Bu kişi hakkında açık şikâyetin var.',
-  FINE_MISSING:'Ödenecek ceza yok.',INSUFFICIENT_FUNDS:'Cüzdanında para yok.',REPORT_MISSING:'Rapor bulunamadı.',LOST_MISSING:'Eşya zaten teslim edilmiş.'};
+  FINE_MISSING:'Ödenecek ceza yok (itirazdaki ceza karar çıkana kadar ödenmez).',APPEAL_LENGTH:`İtiraz ${citationRules.appeal.min}-${citationRules.appeal.max} karakter olmalı.`,
+  APPEAL_CLOSED:'Bu cezaya artık itiraz edilemez (3 günlük süre geçti ya da zaten itiraz edildi).',JUDGE_ONLY:'Yalnız hâkim karar verebilir.',DECISION_LENGTH:`Gerekçe ${citationRules.decision.min}-${citationRules.decision.max} karakter olmalı.`,
+  JUDGE_INVOLVED:'Tarafı olduğun cezaya karar veremezsin.',APPEAL_MISSING:'Bu itiraz zaten karara bağlanmış.',INSUFFICIENT_FUNDS:'Cüzdanında para yok.',REPORT_MISSING:'Rapor bulunamadı.',LOST_MISSING:'Eşya zaten teslim edilmiş.'};
 const money=(minor:number)=>'₺ '+(minor/100).toLocaleString('tr-TR');
 async function send<T>(command:object):Promise<{state?:T;note?:string}> {
   try {await flushPresence();return {state:await submitAccount<T>('police/action',command)};}
@@ -26,20 +29,35 @@ async function send<T>(command:object):Promise<{state?:T;note?:string}> {
 export function CitationsSection() {
   const [state,setState]=useState<PoliceState>();
   const [note,setNote]=useState('');
+  const [writing,setWriting]=useState<{id:number;mode:'appeal'|'upheld'|'cancelled'}|null>(null);
   const load=useCallback(()=>request<PoliceState>('police').then(setState).catch(()=>{}),[]);
   useEffect(()=>{void load();},[load]);
   if(!state) return null;
-  const act=async(command:object,done:string)=>{const r=await send<PoliceState>(command);if(r.state) setState(r.state);else void load();setNote(r.note??done);};
-  if(!state.citations.length&&!state.complainable.length&&!state.detainedUntil) return null;
+  const act=async(command:object,done:string)=>{const r=await send<PoliceState>(command);if(r.state) {setState(r.state);setWriting(null);} else void load();setNote(r.note??done);};
+  if(!state.citations.length&&!state.complainable.length&&!state.detainedUntil&&!state.appeals?.length) return null;
   return <section className="company-card" aria-label="Cezalar ve şikâyetler">
     <div><strong>Cezalar ve şikâyetler</strong></div>
     {note&&<p role="status">{note}</p>}
     {state.detainedUntil&&<p role="alert">Gözaltındasın: {new Date(state.detainedUntil).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} saatine kadar çalışamaz ve araç kullanamazsın.</p>}
     {state.citations.map(item=><div className="product-row" key={item.id}><span>{item.name} · {money(item.fine)}{item.paid<item.fine&&item.status!=='cancelled'?` (kalan ${money(item.fine-item.paid)})`:''} · {({active:'geçerli',appealed:'itirazda',upheld:'itiraz reddedildi',cancelled:'iptal edildi'} as Record<string,string>)[item.status]}</span>
-      {item.paid<item.fine&&item.status!=='cancelled'&&<button type="button" onClick={()=>act({kind:'pay_fine',citation:item.id},'Ceza ödendi.')}>Öde</button>}</div>)}
+      {item.paid<item.fine&&(item.status==='active'||item.status==='upheld')&&<button type="button" onClick={()=>act({kind:'pay_fine',citation:item.id},'Ceza ödendi.')}>Öde</button>}
+      {item.status==='active'&&<button type="button" onClick={()=>setWriting({id:item.id,mode:'appeal'})}>İtiraz et</button>}
+      {item.decision&&<small>Karar: {item.decision}</small>}
+      {writing?.id===item.id&&writing.mode==='appeal'&&<Reason label="İtiraz gerekçen" min={citationRules.appeal.min} max={citationRules.appeal.max} onSend={text=>act({kind:'appeal',citation:item.id,text},'İtirazın hâkime iletildi. 1 gün içinde bakılmazsa sunucu kanıta göre karar verir.')}/>}</div>)}
+    {state.appeals&&<><div><strong>Hâkim incelemesi bekleyen itirazlar</strong></div>{state.appeals.map(item=><div className="product-row" key={item.id}>
+      <span>{item.name} · {money(item.fine)} · polis {item.officer}, itiraz eden {item.target}<small>İtiraz: {item.appeal}</small><small>Kanıt: {Object.entries(item.evidence).map(([k,v])=>`${k}: ${String(v)}`).join(', ')}</small></span>
+      {writing?.id===item.id&&writing.mode!=='appeal'?<Reason label={writing.mode==='upheld'?'Cezayı onaylama gerekçesi':'İptal gerekçesi'} min={citationRules.decision.min} max={citationRules.decision.max}
+        onSend={text=>act({kind:'decide',citation:item.id,verdict:writing.mode,text},writing.mode==='upheld'?'Ceza onaylandı.':'Ceza iptal edildi, para iade edildi.')}/>
+        :<><button type="button" onClick={()=>setWriting({id:item.id,mode:'upheld'})}>Cezayı onayla</button><button type="button" onClick={()=>setWriting({id:item.id,mode:'cancelled'})}>İptal et</button></>}
+    </div>)}{!state.appeals.length&&<p>Bekleyen itiraz yok.</p>}</>}
     {state.complainable.map(item=><div className="product-row" key={item.id}><span>{item.name} son 10 dakikada sana {item.messages} mesaj gönderdi.</span>
       <button type="button" onClick={()=>act({kind:'complain',target:item.id},'Şikâyetin polise iletildi.')}>Şikâyet et</button></div>)}
   </section>;
+}
+function Reason({label,min,max,onSend}:{label:string;min:number;max:number;onSend:(text:string)=>void}) {
+  const [text,setText]=useState('');
+  return <div className="police-reason"><label>{label}<textarea value={text} maxLength={max} onChange={event=>setText(event.target.value)}/></label>
+    <button type="button" disabled={text.trim().length<min} onClick={()=>onSend(text)}>Gönder</button></div>;
 }
 const hoodName=(hood:HoodZone)=>hood==='district'?'Çınar':specOf[hood]?.name??hood;
 

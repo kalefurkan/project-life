@@ -24,7 +24,9 @@ export type PoliceCommand=
   |{kind:'return_lost';item:number}
   |{kind:'complain';target:string}
   |{kind:'cite';target:string;violation:ViolationKind;detain?:boolean}
-  |{kind:'pay_fine';citation:number};
+  |{kind:'pay_fine';citation:number}
+  |{kind:'appeal';citation:number;text:string}
+  |{kind:'decide';citation:number;verdict:'upheld'|'cancelled';text:string};
 class Refused extends Error {}
 const hoods=():HoodZone[]=>['district',...hoodIds] as HoodZone[];
 const slotNow=()=>Math.floor(Date.now()/60000/policeRules.slotMinutes);
@@ -77,6 +79,43 @@ async function complainableOf(client:Db,character:string) {
   const {rows}=await client.query<{id:string;name:string}>('SELECT id,name FROM characters WHERE id=ANY($1)',[list.map(item=>item.id)]);
   return rows.map(row=>({...row,messages:list.find(item=>item.id===row.id)!.messages}));
 }
+/** Closes a citation one way or the other. A cancelled one gives the money back and ends the detention. */
+async function settleAppeal(client:PoolClient,id:number,verdict:'upheld'|'cancelled',judge:string|null,text:string) {
+  const {rows:[row]}=await client.query<{target:string;paid:number}>(
+    `UPDATE police_citations SET status=$2,decided_by=$3,decided_at=clock_timestamp(),decision=$4,
+       detained_until=CASE WHEN $2='cancelled' THEN least(detained_until,clock_timestamp()) ELSE detained_until END
+     WHERE id=$1 AND status='appealed' RETURNING target_id AS target,paid_minor AS paid`,[id,verdict,judge,text]);
+  if(!row) return false;
+  if(verdict==='cancelled'&&row.paid>0) {
+    await client.query('UPDATE life_state SET balance_minor=balance_minor+$2 WHERE character_id=$1',[row.target,row.paid]);
+    await transfer(client,'wallet:'+row.target,'treasury',row.paid,'police_refund');
+  }
+  return true;
+}
+/**
+ * Appeals no judge took up in time are decided by the server on the evidence kept with the fine: it stands when that
+ * evidence still exists (the complaint, the land, the company or property record), and is cancelled when it does not.
+ */
+export async function decideOverdue(client:PoolClient) {
+  const {rows}=await client.query<{id:string;kind:ViolationKind;evidence:Record<string,unknown>}>(
+    "SELECT id,kind,evidence FROM police_citations WHERE status='appealed' AND appealed_at<clock_timestamp()-$1*interval '1 millisecond' ORDER BY appealed_at LIMIT 20 FOR UPDATE SKIP LOCKED",
+    [citationRules.judgeWindowMs]);
+  for(const row of rows) {
+    const e=row.evidence, ref=e.complaint??e.company??e.property;
+    const table=e.complaint?'police_complaints':e.company?'companies':'properties';
+    const stands=ref!==undefined&&Boolean((await client.query(`SELECT 1 FROM ${table} WHERE id::text=$1`,[String(ref)])).rowCount);
+    await settleAppeal(client,Number(row.id),stands?'upheld':'cancelled',null,
+      stands?'Süre içinde hâkim incelemedi; sunucu kayıtlı kanıtı geçerli buldu.':'Süre içinde hâkim incelemedi; kayıtlı kanıt artık bulunmadığı için ceza iptal edildi.');
+  }
+}
+async function appealsFor(client:Db,character:string) {
+  if(!await hasAuthority(client,character,'judge')) return null;
+  const {rows}=await client.query<{id:number;kind:ViolationKind;fine:number;appeal:string;evidence:unknown;officer:string;target:string;appealedAt:string}>(
+    `SELECT p.id::int AS id,p.kind,p.fine_minor AS fine,p.appeal,p.evidence,o.name AS officer,t.name AS target,p.appealed_at AS "appealedAt"
+     FROM police_citations p JOIN characters o ON o.id=p.officer_id JOIN characters t ON t.id=p.target_id
+     WHERE p.status='appealed' AND $1 NOT IN (p.officer_id,p.target_id) ORDER BY p.appealed_at LIMIT 20`,[character]);
+  return rows.map(row=>({...row,name:violations[row.kind].name}));
+}
 export async function policeState(client:Db,character:string) {
   const duty=await onDuty(client,character), slot=slotNow();
   const {rows:taken}=await client.query<{id:string}>('SELECT id FROM police_incidents WHERE id LIKE ANY($1)',[hoods().map(hood=>`${hood}:${slot}:%`)]);
@@ -95,7 +134,7 @@ export async function policeState(client:Db,character:string) {
     incidents:duty?hoods().flatMap(hood=>incidentsOf(hood,slot)).filter(item=>!busy.has(item.id)).map(item=>({...item,name:incidentKinds[item.kind].name,how:incidentKinds[item.kind].how})):[],
     reports:reports.map(row=>({...row,name:incidentKinds[row.kind].name})),lost,
     history:mineDone.map(row=>({...row,name:incidentKinds[row.kind].name})),
-    citations:await citationsOf(client,character),detainedUntil:await detainedUntil(client,character),
+    citations:await citationsOf(client,character),appeals:await appealsFor(client,character),detainedUntil:await detainedUntil(client,character),
     nearby:duty?await nearbyOf(client,character):[],
     complainable:await complainableOf(client,character),
     nextSlotAt:new Date((slot+1)*policeRules.slotMinutes*60000).toISOString(),
@@ -156,8 +195,26 @@ export async function policeAction(client:PoolClient,character:string,command:Po
     if(!rowCount) throw new Refused('COMPLAINT_OPEN');
     return;
   }
+  if(command.kind==='appeal') {
+    const text=command.text.trim();
+    if(text.length<citationRules.appeal.min||text.length>citationRules.appeal.max) throw new Refused('APPEAL_LENGTH');
+    const {rowCount}=await client.query(`UPDATE police_citations SET status='appealed',appeal=$3,appealed_at=clock_timestamp()
+      WHERE id=$1 AND target_id=$2 AND status='active' AND created_at>clock_timestamp()-$4*interval '1 millisecond'`,[command.citation,character,text,citationRules.appealWindowMs]);
+    if(!rowCount) throw new Refused('APPEAL_CLOSED');
+    return;
+  }
+  if(command.kind==='decide') {
+    const text=command.text.trim();
+    if(command.verdict!=='upheld'&&command.verdict!=='cancelled') throw new Refused('VERDICT_UNKNOWN');
+    if(!await hasAuthority(client,character,'judge')) throw new Refused('JUDGE_ONLY');
+    if(text.length<citationRules.decision.min||text.length>citationRules.decision.max) throw new Refused('DECISION_LENGTH');
+    const {rowCount}=await client.query("SELECT 1 FROM police_citations WHERE id=$1 AND $2 IN (officer_id,target_id)",[command.citation,character]);
+    if(rowCount) throw new Refused('JUDGE_INVOLVED');
+    if(!await settleAppeal(client,command.citation,command.verdict,character,text)) throw new Refused('APPEAL_MISSING');
+    return;
+  }
   if(command.kind==='pay_fine') {
-    const {rows:[row]}=await client.query<{owed:number}>("SELECT fine_minor-paid_minor AS owed FROM police_citations WHERE id=$1 AND target_id=$2 AND status<>'cancelled' FOR UPDATE",[command.citation,character]);
+    const {rows:[row]}=await client.query<{owed:number}>("SELECT fine_minor-paid_minor AS owed FROM police_citations WHERE id=$1 AND target_id=$2 AND status IN ('active','upheld') FOR UPDATE",[command.citation,character]);
     if(!row||row.owed<=0) throw new Refused('FINE_MISSING');
     if(!await collect(client,command.citation,character,row.owed)) throw new Refused('INSUFFICIENT_FUNDS');
     return;
@@ -188,6 +245,7 @@ export async function policeAction(client:PoolClient,character:string,command:Po
     return;
   }
   if(command.kind==='review') {
+    if(command.verdict!=='approved'&&command.verdict!=='returned') throw new Refused('VERDICT_UNKNOWN');
     if(!await hasAuthority(client,character,'review')) throw new Refused('POLICE_RANK');
     const {rowCount}=await client.query(`UPDATE police_incidents SET reviewed_by=$2,reviewed_at=clock_timestamp(),review=$3
       WHERE id=$1 AND solved_at IS NOT NULL AND reviewed_at IS NULL AND officer_id<>$2`,[command.incident,character,command.verdict]);
@@ -238,6 +296,7 @@ export function registerPolice(api:FastifyInstance,db:Pool,identity:(request:Fas
     return transaction(db,async client=>{
       const {rows:[character]}=await client.query<{id:string}>('SELECT id FROM characters WHERE user_id=$1',[user.id]);
       if(!character) return {status:404,body:{code:'CHARACTER_REQUIRED'}};
+      await decideOverdue(client);
       if(command) {
         await client.query('SAVEPOINT police');
         try {await policeAction(client,character.id,command);}
@@ -251,8 +310,8 @@ export function registerPolice(api:FastifyInstance,db:Pool,identity:(request:Fas
     });
   }
   const schema={type:'object',required:['kind'],properties:{
-    kind:{enum:['claim','solve','review','return_lost','complain','cite','pay_fine']},target:{type:'string',format:'uuid'},violation:{enum:Object.keys(violations)},detain:{type:'boolean'},citation:{type:'integer',minimum:1},incident:{type:'string',maxLength:80},item:{type:'integer',minimum:1},
-    answer:{type:'array',maxItems:40,items:{type:'integer',minimum:-1,maximum:100}},report:{type:'string',maxLength:policeRules.report.max+40},verdict:{enum:['approved','returned']},
+    kind:{enum:['claim','solve','review','return_lost','complain','cite','pay_fine','appeal','decide']},text:{type:'string',maxLength:500},target:{type:'string',format:'uuid'},violation:{enum:Object.keys(violations)},detain:{type:'boolean'},citation:{type:'integer',minimum:1},incident:{type:'string',maxLength:80},item:{type:'integer',minimum:1},
+    answer:{type:'array',maxItems:40,items:{type:'integer',minimum:-1,maximum:100}},report:{type:'string',maxLength:policeRules.report.max+40},verdict:{enum:['approved','returned','upheld','cancelled']},
   },additionalProperties:false};
   api.get('/police',async(request,reply)=>{const result=await handle(request);return reply.code(result.status).send(result.body);});
   api.post<{Body:PoliceCommand}>('/police/action',{schema:{body:schema}},async(request,reply)=>{const result=await handle(request,request.body);return reply.code(result.status).send(result.body);});

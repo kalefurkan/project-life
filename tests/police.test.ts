@@ -137,6 +137,33 @@ describe('§25 police incidents',()=>{
     expect((await act(officer,{kind:'cite',target:victim.id,violation:'trespass'})).status).toBe(200);
     await place(owner.headers,{zone:hood as never,x:lot.x,z:lot.z});
     expect((await act(officer,{kind:'cite',target:owner.id,violation:'trespass'})).body.code).toBe('EVIDENCE_MISSING');
+
+    // Appeals: the fined person appeals once; a judge who is not a party decides; a cancelled fine is refunded.
+    const trespass=(await view(victim)).citations[0];
+    const before=(await db.query('SELECT balance_minor FROM life_state WHERE character_id=$1',[victim.id])).rows[0].balance_minor as number;
+    expect((await act(victim,{kind:'appeal',citation:trespass.id,text:'kısa'})).body.code).toBe('APPEAL_LENGTH');
+    expect((await act(victim,{kind:'appeal',citation:trespass.id,text:'Arsanın sınırını bilmiyordum, yoldan geçiyordum.'})).status).toBe(200);
+    expect((await act(victim,{kind:'appeal',citation:trespass.id,text:'Arsanın sınırını bilmiyordum, yoldan geçiyordum.'})).body.code).toBe('APPEAL_CLOSED');
+    expect((await act(victim,{kind:'pay_fine',citation:trespass.id})).body.code).toBe('FINE_MISSING');
+    const judge=await sign('Leyla Şahin');
+    expect((await act(judge,{kind:'decide',citation:trespass.id,verdict:'cancelled',text:'Sınır işareti yoktu, kasıt görülmedi.'})).body.code).toBe('JUDGE_ONLY');
+    await db.query("INSERT INTO profession_employments(character_id,profession) VALUES ($1,'judge')",[judge.id]);
+    expect((await view(judge)).appeals.map((a:{id:number})=>a.id)).toContain(trespass.id);
+    expect((await act(judge,{kind:'decide',citation:trespass.id,verdict:'cancelled',text:'kısa'})).body.code).toBe('DECISION_LENGTH');
+    expect((await act(judge,{kind:'decide',citation:trespass.id,verdict:'cancelled',text:'Sınır işareti yoktu, kasıt görülmedi.'})).status).toBe(200);
+    expect((await act(judge,{kind:'decide',citation:trespass.id,verdict:'upheld',text:'Sınır işareti yoktu, kasıt görülmedi.'})).body.code).toBe('APPEAL_MISSING');
+    const after=await view(victim);
+    expect(after.citations[0]).toMatchObject({status:'cancelled',decision:'Sınır işareti yoktu, kasıt görülmedi.'});
+    expect((await db.query('SELECT balance_minor FROM life_state WHERE character_id=$1',[victim.id])).rows[0].balance_minor).toBe(before+trespass.paid);
+
+    // No judge in time: the server decides on the kept evidence. The disorder complaint still exists, so the fine stands.
+    const disorder=(await view(pest)).citations[0];
+    await db.query("UPDATE police_citations SET status='active' WHERE id=$1",[disorder.id]);
+    expect((await act(pest,{kind:'appeal',citation:disorder.id,text:'Sadece selam veriyordum, rahatsız etmek istemedim.'})).status).toBe(200);
+    await db.query("UPDATE police_citations SET appealed_at=appealed_at-interval '2 days' WHERE id=$1",[disorder.id]);
+    const decided=(await view(pest)).citations.find((c:{id:number})=>c.id===disorder.id);
+    expect(decided.status).toBe('upheld');
+    expect(decided.decision).toContain('sunucu');
     await server.close();
   },60000);
 });
