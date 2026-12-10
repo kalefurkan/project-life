@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "police",
+  "size": [
+    3.86,
+    2.0,
+    1.34
+  ],
+  "triangles": 504
+}

@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-10",
-  "count": 174,
+  "count": 198,
   "duplicates": [],
   "assets": [
     {
@@ -6264,6 +6264,942 @@
       "hash": "a1c0c1aabcf029ed7f834202c5f05632c2b38c0ee86d2e058a7d3024830beb30",
       "tags": [
         "vehicles"
+      ]
+    },
+    {
+      "assetId": "vh_ambulance",
+      "name": "vh ambulance",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_ambulance.glb",
+        "assets/optimized/mobile/vehicles-q/vh_ambulance.glb",
+        "assets/optimized/low/vehicles-q/vh_ambulance.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 540,
+      "textureResolution": 0,
+      "fileSize": 24056,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.76,
+          2.19,
+          2.26
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "98efcba32d507da4233c2154223f4dcd5e76c38f203b56c9661590a55c71964d",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_bus",
+      "name": "vh bus",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_bus.glb",
+        "assets/optimized/mobile/vehicles-q/vh_bus.glb",
+        "assets/optimized/low/vehicles-q/vh_bus.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 460,
+      "textureResolution": 0,
+      "fileSize": 18764,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          6.52,
+          2.48,
+          2.75
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4c18bedccd16c44a742047ad61bfe37b65c759fb205eddac31717efc6eb48d71",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_cabrio",
+      "name": "vh cabrio",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_cabrio.glb",
+        "assets/optimized/mobile/vehicles-q/vh_cabrio.glb",
+        "assets/optimized/low/vehicles-q/vh_cabrio.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 480,
+      "textureResolution": 0,
+      "fileSize": 19440,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.86,
+          2,
+          1.1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0d771afd957cf79e3fcc4cf4a4c5a9f5e14a4e4cbea08b39ea4b67017384be09",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_camper",
+      "name": "vh camper",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_camper.glb",
+        "assets/optimized/mobile/vehicles-q/vh_camper.glb",
+        "assets/optimized/low/vehicles-q/vh_camper.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 524,
+      "textureResolution": 0,
+      "fileSize": 22276,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.76,
+          2.19,
+          2.45
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "7f38e54148c7d24b37c268277415b2e139dcd368e9d4c3cc018f5c0d5b6bae4c",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_car",
+      "name": "vh car",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_car.glb",
+        "assets/optimized/mobile/vehicles-q/vh_car.glb",
+        "assets/optimized/low/vehicles-q/vh_car.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 468,
+      "textureResolution": 0,
+      "fileSize": 18064,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.86,
+          2,
+          1.25
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0db8f3f48020766d0cfacabf84d8582a3ac496f455eeb349213e0cf8247d5a9e",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_electric",
+      "name": "vh electric",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_electric.glb",
+        "assets/optimized/mobile/vehicles-q/vh_electric.glb",
+        "assets/optimized/low/vehicles-q/vh_electric.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 460,
+      "textureResolution": 0,
+      "fileSize": 17752,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.86,
+          2,
+          1.3
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4b524c8d530dcc704e4df8ec7137dac0593c01320fd7c99a2c436599ffa0a0e2",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_fire",
+      "name": "vh fire",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_fire.glb",
+        "assets/optimized/mobile/vehicles-q/vh_fire.glb",
+        "assets/optimized/low/vehicles-q/vh_fire.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 840,
+      "textureResolution": 0,
+      "fileSize": 34120,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.91,
+          2.33,
+          2.46
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "feb286db5c7e246c921a89e1fb1e2bebe1c37599aeee16b8237546ba711c8d19",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_garbage",
+      "name": "vh garbage",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_garbage.glb",
+        "assets/optimized/mobile/vehicles-q/vh_garbage.glb",
+        "assets/optimized/low/vehicles-q/vh_garbage.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 672,
+      "textureResolution": 0,
+      "fileSize": 24080,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.91,
+          2.33,
+          2.7
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "97ccf562e1767e258769f9c13bf63b4ed0ac0eda3f52b467b48ce5357fcec042",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_hatch",
+      "name": "vh hatch",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_hatch.glb",
+        "assets/optimized/mobile/vehicles-q/vh_hatch.glb",
+        "assets/optimized/low/vehicles-q/vh_hatch.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 460,
+      "textureResolution": 0,
+      "fileSize": 17760,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.26,
+          2,
+          1.3
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "eb00ca123814019afad60e83423c83538120bf6e62cd6ad2b6172c948c8bed47",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_jeep",
+      "name": "vh jeep",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_jeep.glb",
+        "assets/optimized/mobile/vehicles-q/vh_jeep.glb",
+        "assets/optimized/low/vehicles-q/vh_jeep.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 516,
+      "textureResolution": 0,
+      "fileSize": 19504,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.58,
+          2.11,
+          1.72
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "788771b0503d2eb3360dc8b40f94b67f363542ebb636bc804982fab3164de5b1",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_limo",
+      "name": "vh limo",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_limo.glb",
+        "assets/optimized/mobile/vehicles-q/vh_limo.glb",
+        "assets/optimized/low/vehicles-q/vh_limo.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 480,
+      "textureResolution": 0,
+      "fileSize": 18748,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          5.36,
+          2,
+          1.25
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "544cbfb3b6e03e5293134d8634d437b9a61a17a0f5e02aba6670a410599a11f6",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_minibus",
+      "name": "vh minibus",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_minibus.glb",
+        "assets/optimized/mobile/vehicles-q/vh_minibus.glb",
+        "assets/optimized/low/vehicles-q/vh_minibus.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 492,
+      "textureResolution": 0,
+      "fileSize": 19588,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.835,
+          2.19,
+          2.1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "1af4627ff4ff2be99658b7d5ebbb3ddc0813e689ba930df5575a28c947578e33",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_mixer",
+      "name": "vh mixer",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_mixer.glb",
+        "assets/optimized/mobile/vehicles-q/vh_mixer.glb",
+        "assets/optimized/low/vehicles-q/vh_mixer.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 672,
+      "textureResolution": 0,
+      "fileSize": 22412,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.91,
+          2.33,
+          2.322
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "feb3a8bfdb99e40d17921028ca9c237067049907d8baadbb46eb0d05f79d6e61",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_motorbike",
+      "name": "vh motorbike",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_motorbike.glb",
+        "assets/optimized/mobile/vehicles-q/vh_motorbike.glb",
+        "assets/optimized/low/vehicles-q/vh_motorbike.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 204,
+      "textureResolution": 0,
+      "fileSize": 11728,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.864,
+          0.62,
+          1.05
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "01cb7ad39f8aff680d15f48bb24ee224ac2ffc2d3bd12f30d82e72fe4f28b6d5",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_pickup",
+      "name": "vh pickup",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_pickup.glb",
+        "assets/optimized/mobile/vehicles-q/vh_pickup.glb",
+        "assets/optimized/low/vehicles-q/vh_pickup.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 488,
+      "textureResolution": 0,
+      "fileSize": 19504,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.06,
+          2.21,
+          1.72
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "cf7fec133f06dd626ee1c0d146ef5795786518e8e88bb6891ae539e37f437ee9",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_police",
+      "name": "vh police",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_police.glb",
+        "assets/optimized/mobile/vehicles-q/vh_police.glb",
+        "assets/optimized/low/vehicles-q/vh_police.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 504,
+      "textureResolution": 0,
+      "fileSize": 22304,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.86,
+          2,
+          1.34
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "59d0d9bbed9b1a0f68b201f9200fed482df1628ee30f1fc55284630003c5383e",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_scooter",
+      "name": "vh scooter",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_scooter.glb",
+        "assets/optimized/mobile/vehicles-q/vh_scooter.glb",
+        "assets/optimized/low/vehicles-q/vh_scooter.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 200,
+      "textureResolution": 0,
+      "fileSize": 11340,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.864,
+          0.62,
+          1.05
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "6a1da20b6fedb4c4a10ed9bcfb3c8bf79f4d269cdf6514fd91c90235fab89753",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_sports",
+      "name": "vh sports",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_sports.glb",
+        "assets/optimized/mobile/vehicles-q/vh_sports.glb",
+        "assets/optimized/low/vehicles-q/vh_sports.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 464,
+      "textureResolution": 0,
+      "fileSize": 17928,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.76,
+          2,
+          0.98
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "b249d310ba29cd517554059e732b0de21576f3b6b3d9bced72f8c441066b4991",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_suv",
+      "name": "vh suv",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_suv.glb",
+        "assets/optimized/mobile/vehicles-q/vh_suv.glb",
+        "assets/optimized/low/vehicles-q/vh_suv.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 472,
+      "textureResolution": 0,
+      "fileSize": 18672,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.06,
+          2.21,
+          1.72
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "e04487babc0eaec52f575f122839a524e95982806da7edf3cb1c960ce904696f",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_tanker",
+      "name": "vh tanker",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_tanker.glb",
+        "assets/optimized/mobile/vehicles-q/vh_tanker.glb",
+        "assets/optimized/low/vehicles-q/vh_tanker.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 688,
+      "textureResolution": 0,
+      "fileSize": 21936,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.91,
+          2.33,
+          2.35
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "08ddb2c56013f8640a43a9ff19bd4f429c42d05e2456e2421819cb5eb2635cde",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_taxi",
+      "name": "vh taxi",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_taxi.glb",
+        "assets/optimized/mobile/vehicles-q/vh_taxi.glb",
+        "assets/optimized/low/vehicles-q/vh_taxi.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 480,
+      "textureResolution": 0,
+      "fileSize": 19572,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          3.86,
+          2,
+          1.45
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "94d41709c63e73c3f2412fec830b476703eb3575f54c8e030fc337498bbd7654",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_tractor",
+      "name": "vh tractor",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_tractor.glb",
+        "assets/optimized/mobile/vehicles-q/vh_tractor.glb",
+        "assets/optimized/low/vehicles-q/vh_tractor.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 452,
+      "textureResolution": 0,
+      "fileSize": 16228,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.741,
+          2.16,
+          2.5
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "f20718edc2b5882e5340ca88a08cad457d6d3484c7c723cc9e29540e3816c226",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_truck",
+      "name": "vh truck",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_truck.glb",
+        "assets/optimized/mobile/vehicles-q/vh_truck.glb",
+        "assets/optimized/low/vehicles-q/vh_truck.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 672,
+      "textureResolution": 0,
+      "fileSize": 24108,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.91,
+          2.33,
+          2.7
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "5c668f1f6e4cc849243a75f0c7986399e534ea5aeaf8e052bd5944c6606f507a",
+      "tags": [
+        "vehicles-q"
+      ]
+    },
+    {
+      "assetId": "vh_van",
+      "name": "vh van",
+      "category": "vehicles-q",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-vehicle) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-10",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/vehicles-q/vh_van.glb",
+        "assets/optimized/mobile/vehicles-q/vh_van.glb",
+        "assets/optimized/low/vehicles-q/vh_van.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 456,
+      "textureResolution": 0,
+      "fileSize": 17584,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          4.56,
+          2.19,
+          2.1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "0884d4ae0cfcfa3c79b27f94fc96b116a3659f88a98d91ccb6284b24607823fc",
+      "tags": [
+        "vehicles-q"
       ]
     }
   ]

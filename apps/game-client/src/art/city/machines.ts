@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Kit} from '../kit';
 import {car} from '../props';
+import {setReady,vehicleKinds} from '../photo-props';
 
 /** Planes, ships, trains and heavy machines of the city package. They look along +x unless the comment says otherwise. */
 const dark=0x22292e, glass=0x3b5563, white=0xf4f5f3, steel=0x9aa7ad;
@@ -45,6 +46,8 @@ export function forklift(k:Kit) {k.block(0xe8a33b,-.3,.3,0,1.6,.8,1,{bevel:.08})
 export function baggage(k:Kit) {k.block(0xe8e2d2,1.5,.35,0,1,.7,1,{bevel:.08}).block(glass,1.4,1.05,0,.6,.4,.8,{pat:'glass'});for(const x of [0,-1.5]) {k.block(steel,x,.4,0,1.3,.1,1);for(let i=0;i<5;i++) k.block([0xc4453c,0x2f6f9f,0x3a3f46,0xe0a23a,0x6b5a4b][i],x-.4+(i%3)*.4,.5+(i>2?.35:0),(i%2)*.4-.2,.36,.34,.4);}for(const x of [1.8,1.2,.3,-.3,-1.2,-1.8]) for(const z of [-.5,.5]) k.cyl(dark,x,.2-.06,z,.2,.12,{rx:Math.PI/2,seg:10});}
 /** More road vehicles than the first set had. */
 export function vehicle(k:Kit,color:number,kind:string) {
+  // Phase 3: one model of the vehicle set per kind, painted with this car's colour.
+  if(setReady) {const id=(vehicleKinds as readonly string[]).includes(kind)?kind:'car';k.model(`vh_${id}` as never,0,0,0,0,1,color);return;}
   const wheels=(xs:number[],half:number,r:number)=>{for(const x of xs) for(const z of [-half,half]) k.cyl(dark,x,r,z,r,.24,{rx:Math.PI/2,seg:14}).cyl(0xb9c2c7,x,r,z+(z>0?.12:-.1),r*.55,.22,{rx:Math.PI/2,seg:10});};
   const lights=(x:number,y:number,half:number)=>{for(const z of [-half,half]) k.box(0xfff3cf,x,y,z,.08,.18,.32,{pat:'lamp'}).box(0xc4352f,-x,y,z,.08,.18,.2);};
   if(kind==='suv') {k.block(color,0,.36,0,3.5,.7,1.7,{bevel:.12,pat:'paint'}).block(color,-.35,1.06,0,2.5,.62,1.58,{bevel:.14,pat:'paint'}).box(glass,-.35,1.36,0,2.3,.44,1.62,{pat:'glass',bevel:.1}).block(dark,-.35,1.68,0,2,.08,1.3);for(const z of [-.6,.6]) k.block(steel,-.35,1.74,z,1.9,.07,.07);lights(1.74,.78,.55);wheels([-1.1,1.1],.78,.4);}

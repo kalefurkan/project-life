@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "motorbike",
+  "size": [
+    1.864,
+    0.62,
+    1.05
+  ],
+  "triangles": 204
+}

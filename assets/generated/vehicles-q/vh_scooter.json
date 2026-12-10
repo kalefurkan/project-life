@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "scooter",
+  "size": [
+    1.864,
+    0.62,
+    1.05
+  ],
+  "triangles": 200
+}

@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "sports",
+  "size": [
+    3.76,
+    2.0,
+    0.98
+  ],
+  "triangles": 464
+}

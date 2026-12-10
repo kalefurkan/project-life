@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "pickup",
+  "size": [
+    4.06,
+    2.21,
+    1.72
+  ],
+  "triangles": 488
+}

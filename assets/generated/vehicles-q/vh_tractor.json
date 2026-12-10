@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "tractor",
+  "size": [
+    2.741,
+    2.16,
+    2.5
+  ],
+  "triangles": 452
+}

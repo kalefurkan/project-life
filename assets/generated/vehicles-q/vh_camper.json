@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "camper",
+  "size": [
+    4.76,
+    2.19,
+    2.45
+  ],
+  "triangles": 524
+}

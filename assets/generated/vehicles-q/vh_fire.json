@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "fire",
+  "size": [
+    4.91,
+    2.33,
+    2.46
+  ],
+  "triangles": 840
+}

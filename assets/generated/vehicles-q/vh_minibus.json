@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "minibus",
+  "size": [
+    4.835,
+    2.19,
+    2.1
+  ],
+  "triangles": 492
+}

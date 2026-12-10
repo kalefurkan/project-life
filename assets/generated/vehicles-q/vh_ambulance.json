@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "ambulance",
+  "size": [
+    4.76,
+    2.19,
+    2.26
+  ],
+  "triangles": 540
+}

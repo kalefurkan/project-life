@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "electric",
+  "size": [
+    3.86,
+    2.0,
+    1.3
+  ],
+  "triangles": 460
+}

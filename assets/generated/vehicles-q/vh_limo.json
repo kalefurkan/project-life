@@ -1,0 +1,10 @@
+{
+  "generator": "city-vehicle",
+  "kind": "limo",
+  "size": [
+    5.36,
+    2.0,
+    1.25
+  ],
+  "triangles": 480
+}
