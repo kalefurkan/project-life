@@ -40,7 +40,7 @@ export function MilitaryPanel({zone,onWalk}:{zone:Zone;onWalk:()=>void}) {
     <p className="account-description">{state.me?.title} · Pano {minutes(state.nextSlotAt)} dakika sonra yenilenir. {free?'Atanmamış görevleri herkes alabilir.':`Atanmamış görevler ${minutes(state.freeAt)} dakika sonra herkese açılır.`}</p>
     {state.mine&&<section className="shift-task" aria-label="Elimdeki görev">
       <strong>{state.mine.name}{state.mine.by?` · ${state.mine.by} atadı`:''}</strong><small>{state.mine.how}</small>
-      {here?<><Board view={state.mine.mini} busy={busy} onAnswer={setAnswer}/>
+      {here?<><strong>{state.mine.mini.title}</strong><Board key={state.mine.id} view={state.mine.mini} busy={busy} onAnswer={setAnswer}/>
         <button className="account-primary" disabled={busy||!answer} onClick={()=>act({kind:'solve',task:state.mine!.id,answer},`Görev tamamlandı · +${militaryRules.xp} XP`)}>Görevi tamamla</button></>
         :<button className="account-primary" onClick={onWalk}>Kışlaya git</button>}
     </section>}

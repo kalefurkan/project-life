@@ -87,7 +87,7 @@ export function PolicePanel({zone,here,onWalk}:{zone:Zone;here:Point;onWalk:(hoo
       {!close(state.open)?<button type="button" onClick={()=>onWalk(state.open!.hood,state.open!.point)}>Olay yerine git</button>
         :answer?<><label>Olay raporu<textarea value={report} maxLength={policeRules.report.max} onChange={event=>setReport(event.target.value)} placeholder="Ne oldu, nasıl çözüldü?"/></label>
           <button type="button" disabled={busy||report.trim().length<policeRules.report.min} onClick={()=>act({kind:'solve',incident:state.open!.id,answer,report},'Olay çözüldü, rapor amire gönderildi.')}>Raporu gönder</button></>
-        :<Board view={state.open.mini} busy={busy} onAnswer={setAnswer}/>}
+        :<><strong>{state.open.mini.title}</strong><Board key={state.open.id} view={state.open.mini} busy={busy} onAnswer={setAnswer}/></>}
     </div>:state.onDuty&&<ul className="police-list">{[...state.incidents].sort((a,b)=>Number(b.hood===zone)-Number(a.hood===zone)||(a.hood===zone?distance(here,a.point)-distance(here,b.point):0)).slice(0,6).map(item=><li key={item.id}>
       <span><b>{item.name}</b> · {hoodName(item.hood)}, {item.place}<small>{item.how}</small></span>
       {close(item)?<button type="button" disabled={busy} onClick={()=>act({kind:'claim',incident:item.id},'Olaya müdahale ediyorsun.')}>Müdahale et</button>
