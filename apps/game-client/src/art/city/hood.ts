@@ -63,7 +63,7 @@ export function neighbourhood(id:HoodZone) {
     k.flat(accents[0],hubX,.042,hubZ+side*4.05,hubWidth,.25,{pat:'slabs'});
     k.flat(accents[1],hubX+side*(hubWidth/2-.25),.043,hubZ,.24,8.1,{pat:'slabs'});
   }
-  for(const b of g.bays) {k.flat(0x67625c,b.x,.052,b.z,4.9,2.4,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.4,.056,b.z,.09,2.4,{pat:'flat'});}
+  for(const b of g.bays) {k.flat(0x67625c,b.x,.053,b.z,4.9,2.4,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.4,.059,b.z,.09,2.4,{pat:'flat'});}
   k.cyl(0x33463f,g.sign.x,0,g.sign.z+.4,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z+.1,.6,1.1,.4,{bevel:.06});for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z+.4,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,3,.42,'#2a5fa8');});
   k.cyl(0xc4684a,sport.x,.02,sport.z,1.5,.05,{seg:26});for(const s of [-1,1]) k.cyl(0x2f5f7c,sport.x+s*.9,0,sport.z-1.1,.07,2.5,{seg:8});k.cyl(0xd8dde0,sport.x,1.46,sport.z-1.1,.045,1.9,{rz:-Math.PI/2,seg:8});
   parasol(k,social.x-1.1,social.z-.9,accents[0],0xffedcc);k.cyl(0xe9e2d4,social.x-1.1,.7,social.z-.9,.5,.06,{seg:18});bench(k,rest.x-.35,rest.z,Math.PI/2);bin(k,rest.x+1.2,rest.z+1);
@@ -118,7 +118,7 @@ export function paveOpenings(k:Kit,list:Opening[],edge:{x:number;z:number}) {
     } else {
       const [px,pz]=at(c,mid),[pw,pd]=size(wide,long);k.flat(0xcdbfa8,px,.053,pz,pw,pd,{pat:'slabs'});
     }
-    const [ax,az]=at(c,mid),[aw,ad]=size(road,long);k.flat(0x5e5a56,ax,.072+(o.kind==='bridge'?.09:0),az,aw,ad,{pat:'asphalt'});
+    const [ax,az]=at(c,mid),[aw,ad]=size(road,long);k.flat(0x5e5a56,ax,.073+(o.kind==='bridge'?.09:0),az,aw,ad,{pat:'asphalt'});
     // Phase 3: tunnel, bridge and viaduct are models of the crossing set (tools/generators/city-crossing.py).
     const ry=[0,Math.PI/2,Math.PI,-Math.PI/2][o.side];
     if(o.kind!=='road') {

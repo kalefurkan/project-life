@@ -109,7 +109,7 @@ export function district() {
   k.flat(0x67625c,23.9,.04,34.4,2.1,9,{pat:'asphalt'});k.flat(0x67625c,38,.04,26.2,16,3.4,{pat:'asphalt'});
   parkedCars.forEach(c=>k.at(c.x,.06,c.z,c.ry,()=>car(k,c.color,c.kind)));
   for(const g of garages) {
-    for(const b of g.bays) {k.flat(0x67625c,b.x,.052,b.z,5.2,2.5,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.5,.056,b.z,.09,2.4,{pat:'flat'});}
+    for(const b of g.bays) {k.flat(0x67625c,b.x,.053,b.z,5.2,2.5,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.5,.059,b.z,.09,2.4,{pat:'flat'});}
     k.flat(walk,g.stand.x,.05,(g.stand.z+g.sign.z)/2,1.4,Math.abs(g.sign.z-g.stand.z)+1,{pat:'slabs'});
     k.cyl(0x33463f,g.sign.x,0,g.sign.z,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z-.3,.6,1.1,.4,{bevel:.06}).box(0xdfeef5,g.sign.x,.85,g.sign.z-.51,.4,.28,.03,{pat:'screen'});
     for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,2.5,.42,'#2a5fa8');});

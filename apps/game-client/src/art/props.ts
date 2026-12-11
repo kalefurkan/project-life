@@ -7,7 +7,8 @@ const broadKinds=['nt_broad_a','nt_broad_b','nt_broad_c','nt_poplar','nt_broad_a
 export function tree(k:Kit,x:number,z:number,i:number,palm=false) {
   const roll=dice(i*977+13), kind=i%7, tall=.95+roll()*.35, turn=roll()*6;
   const id=palm?'nt_palm':kind===3||kind===6?(i%2?'nt_pine_b':'nt_pine_a'):i%11===5?(i%2?'nt_autumn_red':'nt_autumn'):broadKinds[Math.floor(i/7)%broadKinds.length];
-  k.cyl(0xb8a98d,x,0,z,.62,.05,{seg:14,pat:'soil'});
+  // The soil ring stands just above the pavement (.05) and the lawn, never in their plane.
+  k.cyl(0xb8a98d,x,0,z,.62,.064,{seg:14,pat:'soil'});
   k.model(id,x,z,turn,0,tall);
 }
 export function bush(k:Kit,x:number,z:number,i:number,s=1) {

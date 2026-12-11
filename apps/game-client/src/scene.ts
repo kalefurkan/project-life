@@ -812,7 +812,10 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const back=1+Math.max(0,1/zoom-1)*.5;
     camera.position.set(focus.x+Math.sin(angle)*48*back,42.7*back,focus.z+Math.cos(angle)*48*back);
     camera.lookAt(focus);
-    if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
+    // Depth range only as deep as the view needs: with 0.1–6000 the depth buffer could not tell layers a few
+    // millimetres apart (pavement, kerb band, parking lines) and they flickered as the camera turned.
+    const depth=Math.min(6000,64*back+400/Math.min(1,zoom));
+    if(camera.zoom!==zoom||camera.far!==depth){camera.zoom=zoom;camera.near=1;camera.far=depth;camera.updateProjectionMatrix();}
     // Draw the tag above rooftops when the character passes behind a building.
     placeLabel(badge,avatar.group,riding||own?2.55:doing==='sleep'?.75:doing==='sport'?2.75:2.1);
     const anchor=controls.anchor;
