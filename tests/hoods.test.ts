@@ -234,3 +234,14 @@ test('nobody is born in the four niche neighbourhoods of the east column',()=>{
   for(const id of niche) {expect(birthIds).not.toContain(id);expect(specOf[id].col).toBe(6);}
   expect(birthIds).toHaveLength(30);
 });
+
+test('§27 puts every neighbourhood in one of the ten regions of the plan, and every region in use',async()=>{
+    const {regions,regionOf,specs,hoodIds:all,growthIds:growth}=await import('../packages/world-system/src/index');
+    expect(Object.values(regions).map(region=>region.name)).toEqual(['Şehir merkezi','Konut bölgesi','Ticaret bölgesi','Sanayi bölgesi','Kamu kurumları bölgesi','Eğitim bölgesi','Tarım bölgesi','İnşaat bölgesi','Park ve sosyal alanlar','Ulaşım merkezi']);
+    // No neighbourhood falls back to the default: each one is named in the table on purpose.
+    const source=(await import('node:fs')).readFileSync(new URL('../packages/world-system/src/hoods.ts',import.meta.url),'utf8');
+    for(const id of all) expect(source.includes(`${id}:'`),id).toBe(true);
+    for(const id of growth) expect(regionOf(id)).toBe('construction');
+    expect(regionOf('district')).toBe('center');
+    expect(new Set(specs.map(spec=>regionOf(spec.id))).size).toBe(10);
+});

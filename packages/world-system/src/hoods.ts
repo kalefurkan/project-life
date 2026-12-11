@@ -81,6 +81,27 @@ for(const spec of specs) if(spec.id!=='district') {
   if(spec.col===2) spec.roadsX=spec.roadsX.map(x=>cinarX[x]??x);
   if(spec.row===2) spec.roadsZ=spec.roadsZ.map(z=>cinarZ[z]??z);
 }
+/** The ten regions of the starting city (§27). Every neighbourhood belongs to one; growth areas are the building region. */
+export const regions={
+  center:{name:'Şehir merkezi',color:'#c0504a'},residential:{name:'Konut bölgesi',color:'#3f9a9a'},commerce:{name:'Ticaret bölgesi',color:'#4a5a9a'},
+  industry:{name:'Sanayi bölgesi',color:'#8a6f5f'},public:{name:'Kamu kurumları bölgesi',color:'#7b8894'},education:{name:'Eğitim bölgesi',color:'#8a6fb0'},
+  farming:{name:'Tarım bölgesi',color:'#b59a3f'},construction:{name:'İnşaat bölgesi',color:'#c9823f'},social:{name:'Park ve sosyal alanlar',color:'#6aa83a'},
+  transport:{name:'Ulaşım merkezi',color:'#4f7fae'},
+} as const;
+export type RegionId=keyof typeof regions;
+const regionTable:Record<string,RegionId>={
+  district:'center',
+  n_yesilvadi:'residential',n_yildiz:'residential',n_marti:'residential',n_burun:'residential',n_begonvil:'residential',
+  n_kuleler:'commerce',n_altinkopru:'commerce',n_isiklar:'commerce',n_tashan:'commerce',n_devre:'commerce',n_gokyuzu:'commerce',
+  n_demirkoy:'industry',n_osb:'industry',n_maden:'industry',n_baraj:'industry',n_pruva:'industry',
+  n_cumhuriyet:'public',n_sifa:'public',n_nobettepe:'public',
+  n_bilgi:'education',
+  n_harman:'farming',n_baglar:'farming',
+  n_zafer:'social',n_perde:'social',n_arena:'social',n_kumsal:'social',n_yelken:'social',n_karacam:'social',n_goknar:'social',
+  ihlamur:'transport',n_hangar:'transport',n_gokkapi:'transport',n_liman:'transport',
+};
+/** The region a neighbourhood or growth area belongs to. */
+export const regionOf=(id:HoodZone):RegionId=>specs.find(spec=>spec.id===id)?.growth?'construction':regionTable[id]??'residential';
 /** The neighbourhoods. Growth areas are outdoor zones too, but no one lives in them and they offer no services. */
 export const hoodIds=specs.filter(spec=>!spec.growth).map(spec=>spec.id);
 /** Where a new character may be born: every neighbourhood except the niche ones. */

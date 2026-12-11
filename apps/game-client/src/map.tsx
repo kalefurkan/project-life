@@ -1,14 +1,12 @@
 import {useState,type MouseEvent} from 'react';
 import {brand,propertyRules,tr} from '@life/game-config';
-import {buildings,buildingKinds,distance,growthIds,hoodIds,lotsOf,doorsOf,edges,fareOf,fields,garagesOf,gatesOf,hood,zoneIds,hoodOf,isOutdoor,lake,offsetOf,park,plotEdge,portals,roads,seaStart,specOf,specs,stationOf,travelRules,walkRoute,workplaces,branches,branchCaps} from '@life/world-system';
+import {buildings,buildingKinds,distance,growthIds,hoodIds,regionOf,regions,lotsOf,doorsOf,edges,fareOf,fields,garagesOf,gatesOf,hood,zoneIds,hoodOf,isOutdoor,lake,offsetOf,park,plotEdge,portals,roads,seaStart,specOf,specs,stationOf,travelRules,walkRoute,workplaces,branches,branchCaps} from '@life/world-system';
 import type {HoodBranch,HoodsState,HoodZone,Passage,PlotStage,Point,Zone} from '@life/shared';
 import type {SceneState} from './scene-state';
 import {formatBalance} from './life';
 import {lacks,specialistNote} from './hoods';
 
 const kinds:Record<string,string>={market:'#1f9d7a',barber:'#d0564f',office:'#3f6fa8',bank:'#c79a3c',hospital:'#e07a73',school:'#d99b3a',cafe:'#b5763f',restaurant:'#c9593f',police:'#34588f',university:'#8a6fb0',government:'#7b8894'};
-const themes:Record<string,string>={Orman:'#3f7f55',Maden:'#7b6653',Enerji:'#4f8fb0',Dağ:'#5f8a6f',Bağ:'#8a5a8a',Tarım:'#b59a3f',Kampüs:'#8a6fb0',Banliyö:'#7aa35a',İstasyon:'#b5673f',Sanayi:'#8a6f5f',Lojistik:'#9a7a4f',Havaalanı:'#4f7fae',Teknopark:'#3f8f9f',Kamu:'#7b8894',
-  'Merkez mahalle':'#2f8f6f',Metropol:'#4a5a78',Spor:'#4f9a4b','Eski şehir':'#a8743f',Sağlık:'#d0706a',Askerî:'#66733f',Kültür:'#a85a7a',Balıkçı:'#3f8fae',Plaj:'#d0a84f',Marina:'#3f86b5',Liman:'#5a6f8f',Tersane:'#6f7f8a',Burun:'#4f90a0','Gelişim alanı':'#8fb56a',OSB:'#7a6a5a',Plaza:'#3a4a6a','Spor ve sosyal':'#3f9a6a',Villa:'#c08a5a'};
 const lots:Record<string,string>={lot:'#e8dcb4',park:'#8fbf6a',lake:'#5fb6d3',reservoir:'#5fb6d3',square:'#e6d8bd',parking:'#b9bfc2',field:'#b98f5c',vineyard:'#a8925c',runway:'#7d878c',apron:'#aab2b5',sand:'#ecdcae',promenade:'#e6d8bd',rails:'#a39a8c',platform:'#c9c0b0'};
 const problems:Record<string,string>={LOCKED:'Bu mahalle henüz kilitli. Haritada ne gerektiğini gör.',FAR:'Biraz daha yaklaş.',ZONE:'Buradan oraya geçilemiyor.',INSUFFICIENT_FUNDS:'Yol ücreti için paran yetmiyor.',HANDS_FULL:'Önce taşıdığın malzemeyi bırak.',ROAD_BLOCKED:'Sınırın öbür yanında yol dolu, biraz bekle.',WAY_CLOSED:'Yol şu an kapalı, yeniden dene.'};
 export const travelProblem=(code:string)=>problems[code]??'Yolculuk tamamlanamadı, yeniden dene.';
@@ -123,9 +121,10 @@ export function CityPlan({zone,origin,position,driving,busy,balance,goal,hoods,o
   return <section className="city-plan" aria-label="Kent planı">
     <h3 className="map-title">Kent planı · {hoodIds.length} mahalle · {growthIds.length} gelişim alanı</h3>
     {hoods&&<div className="growth" aria-label="Gelişim puanın"><b>Gelişim: {Object.values(hoods.points).reduce((a,b)=>a+b,0)} puan</b>{(Object.keys(branches) as HoodBranch[]).map(key=><label key={key}>{branches[key]}<meter value={hoods.points[key]} max={branchCaps[key]}/><span>{hoods.points[key]}/{branchCaps[key]}</span></label>)}</div>}
-    <div className="city-grid">{[...specs].sort((a,b)=>a.row-b.row||a.col-b.col).map(s=><button key={s.id} aria-pressed={s.id===chosen} aria-label={`${s.name}, ${s.theme}${s.id===here||open(s.id)?'':', kilitli'}`} className={[s.id===here&&'here',s.id!==here&&!open(s.id)&&'locked',s.id===goal&&'goal'].filter(Boolean).join(' ')} style={{background:themes[s.theme],gridColumn:s.col-Math.min(...columns)+1,gridRow:s.row-Math.min(...rows)+1}} onClick={()=>setChosen(s.id)}><b>{s.name}</b><small>{s.theme}</small></button>)}</div>
+    <div className="city-grid">{[...specs].sort((a,b)=>a.row-b.row||a.col-b.col).map(s=><button key={s.id} aria-pressed={s.id===chosen} aria-label={`${s.name}, ${regions[regionOf(s.id)].name}, ${s.theme}${s.id===here||open(s.id)?'':', kilitli'}`} className={[s.id===here&&'here',s.id!==here&&!open(s.id)&&'locked',s.id===goal&&'goal'].filter(Boolean).join(' ')} style={{background:regions[regionOf(s.id)].color,gridColumn:s.col-Math.min(...columns)+1,gridRow:s.row-Math.min(...rows)+1}} onClick={()=>setChosen(s.id)}><b>{s.name}</b><small>{s.theme}</small></button>)}</div>
+    <ul className="region-legend" aria-label="Bölgeler">{(Object.keys(regions) as (keyof typeof regions)[]).map(id=><li key={id}><i style={{background:regions[id].color}}/>{regions[id].name}</li>)}</ul>
     <div className="city-info">
-      <strong>{spec.name}</strong><span>{spec.about}</span>
+      <strong>{spec.name}</strong><span className="region-tag">{regions[regionOf(chosen)].name} · {spec.theme}</span><span>{spec.about}</span>
       {spec.growth&&<span>Kentin büyüdüğü yeşil alan: {propertyRules.landPerGrowthArea} arsa. Arsa Mülkler panelinden alınır, inşaat şirketiyle yapılır.</span>}
       {jobs.length>0&&<span>İş yerleri: {jobs.join(', ')}</span>}
       {closed?lock&&<><span className="lock-note"><b>Kilitli.</b> Açmak için: {lacks(lock).join(' ve ')||'gelişimini sürdür'}.</span><span>Gereken: {lock.need} puan (sende {lock.points}){lock.branchNeed>0&&` · ${branches[lock.branch]} ${lock.branchNeed} (sende ${lock.branchPoints})`}</span><span>{specialistNote(lock)}</span></>
