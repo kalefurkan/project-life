@@ -70,6 +70,13 @@ export async function openShift(client:Db,character:string) {
     FROM work_shifts WHERE character_id=$1 AND ended_at IS NULL`,[character]);
   return row;
 }
+/** A duty done outside the duty board (a barracks duty, a police incident) counts for the open shift like any other: hours, pay and bonus. */
+export async function creditShift(client:Db,character:string) {
+  const open=await openShift(client,character);
+  if(!open) return;
+  const {rows:[{now}]}=await client.query<{now:number}>('SELECT game_days_now()::float8 AS now');
+  await client.query('UPDATE work_shifts SET duties=duties+1,worked_hours=worked_hours+$2,mark_day=$3 WHERE id=$1',[open.id,credit(open,now),now]);
+}
 /** Nobody works two jobs at the same moment: an open shift keeps the other work closed. */
 export async function hasOpenDuty(client:Db,character:string) {
   const open=await openShift(client,character);

@@ -7,7 +7,7 @@ import {courierOf,distance,hoodIds,isOutdoor,lotsOf} from '@life/world-system';
 import {heardFrom,pestersOf} from './chat-log.ts';
 import {transfer} from './ledger.ts';
 import {makeMini,solves,type MiniTask} from './minis.ts';
-import {employmentOf,hasAuthority,openShift} from './professions.ts';
+import {creditShift,employmentOf,hasAuthority,openShift} from './professions.ts';
 import {seats} from './seats.ts';
 import {transaction} from './transaction.ts';
 
@@ -288,6 +288,7 @@ export async function policeAction(client:PoolClient,character:string,command:Po
       [item.id,policeRules.lostItems[h%policeRules.lostItems.length],policeRules.owners[(h>>>8)%policeRules.owners.length]]);
   }
   await addXp(client,character,policeRules.xp);
+  await creditShift(client,character);
 }
 
 export function registerPolice(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {

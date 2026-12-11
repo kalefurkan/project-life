@@ -57,6 +57,7 @@ describe('§25 police incidents',()=>{
     expect(solved.body.history[0].review).toBeNull();
     const {rows:[xp]}=await db.query("SELECT xp FROM profession_progress WHERE character_id=$1 AND profession='police'",[officer.id]);
     expect(xp.xp).toBeGreaterThanOrEqual(policeRules.xp);
+    expect((await db.query('SELECT duties FROM work_shifts WHERE character_id=$1 AND ended_at IS NULL',[officer.id])).rows[0].duties).toBe(1);
     // The officer cannot approve their own report; a Komiser yardımcısı (rank 3) can.
     expect((await act(officer,{kind:'review',incident:item.id,verdict:'approved'})).body.code).toBe('POLICE_RANK');
     await hire(chief.id,3,false);

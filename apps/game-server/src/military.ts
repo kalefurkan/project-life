@@ -5,7 +5,7 @@ import {militaryRules,militaryTaskKinds,onTrack,professions,seniority,type Milit
 import type {Zone} from '@life/shared';
 import {workplaces} from '@life/world-system';
 import {makeMini,solves,type MiniTask} from './minis.ts';
-import {employmentOf,hasAuthority,openShift} from './professions.ts';
+import {creditShift,employmentOf,hasAuthority,openShift} from './professions.ts';
 import {seats} from './seats.ts';
 import {transaction} from './transaction.ts';
 
@@ -118,6 +118,7 @@ export async function militaryAction(client:PoolClient,character:string,command:
   if(open.ms<open.task.minMs||!solves(open.task,command.answer)) throw new Refused('MINI_WRONG');
   await client.query('UPDATE military_tasks SET done_at=clock_timestamp(),xp_awarded=$2 WHERE id=$1',[item.id,militaryRules.xp]);
   await addXp(client,character,militaryRules.xp,true);
+  await creditShift(client,character);
   if(open.by) await addXp(client,open.by,militaryRules.assignXp,false);
 }
 

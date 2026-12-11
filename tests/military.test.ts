@@ -75,6 +75,10 @@ describe('§26 barracks duties',()=>{
       const xp=async(id:string)=>(await db.query("SELECT xp,tasks FROM profession_progress WHERE character_id=$1 AND profession='soldier'",[id])).rows[0];
       expect(await xp(lieutenant.id)).toMatchObject({xp:militaryRules.xp,tasks:1});
       expect(await xp(captain.id)).toMatchObject({xp:militaryRules.assignXp,tasks:0});
+      // The duty counts for the open shift like any other: one more duty, the hours since the last mark credited.
+      const {rows:[shift]}=await db.query('SELECT duties,worked_hours AS worked FROM work_shifts WHERE character_id=$1 AND ended_at IS NULL',[lieutenant.id]);
+      expect(shift.duties).toBe(1);
+      expect(shift.worked).toBeGreaterThan(0);
       // Off duty, the board is closed.
       await db.query('UPDATE work_shifts SET ended_at=clock_timestamp() WHERE character_id=$1',[major.id]);
       expect((await act(major,{kind:'take',task:second.id})).body.code).toBe('MILITARY_OFF_DUTY');
