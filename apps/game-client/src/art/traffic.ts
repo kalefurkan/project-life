@@ -3,7 +3,6 @@ import type {Point} from '@life/shared';
 import {Kit} from './kit';
 import {junctionsOf,roads as districtRoads,signalAt,stopAhead,type Hood,type Junction,type Road} from '@life/world-system';
 import {vehicle} from './city/machines';
-import {setReady} from './photo-props';
 
 /**
  * Street traffic: vehicles drive on the right-hand lane of the street grid, stop at red lights, queue behind each other,
@@ -49,11 +48,11 @@ export function traffic(h?:Hood) {
   let n=0;
   const cars:Car[]=streets.flatMap((s,i)=>(s.length<30?[1]:[1,-1,1,-1]).map((d,j):Car=>{
     const dir=d as 1|-1, [kind,color]=fleet[(n++*7+i)%fleet.length], key=kind+color;
-    // Set models arrive later, so every car builds its own (the loaded parts are shared); old drawn ones are cloned.
+    // Set models arrive later, so every car builds its own (the loaded parts are shared).
     let model=models.get(key);
-    if(!model) {const k=new Kit(99);vehicle(k,color,kind);model=k.build();if(!setReady) models.set(key,model);}
+    if(!model) {const k=new Kit(99);vehicle(k,color,kind);model=k.build();}
     // Built meshes keep their own matrices, so the wrapper moves them.
-    const holder=new T.Group();holder.add(setReady?model:model.clone());group.add(holder);
+    const holder=new T.Group();holder.add(model);group.add(holder);
     const span=s.to-s.from, at=s.from+((j*.47+i*.19)%1)*span;
     return {holder,half:halfOf(kind),road:i,dir,at,v:0,max:4.2+(i+j)%3*.5+(kind==='motorbike'?.8:0),seed:i*31+j*17,heading:0,turned:0};
   }));

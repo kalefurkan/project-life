@@ -12,11 +12,13 @@
 | Kıyafetler `female_casualsuit01`, `male_casualsuit01`, `female_elegantsuit01`, `male_elegantsuit01`, `male_worksuit01`, ayakkabılar `shoes01`, `shoes02` | MakeHuman sistem varlıkları | CC0 1.0 |
 
 | Yüzey fotoğrafları `asphalt_02`, `brick_wall_001`, `clay_roof_tiles`, `brick_pavement_02`, `aerial_grass_rock`, `cobblestone_01`, `checkered_pavement_tiles`, `beige_wall_001`, `brushed_concrete`, ağaç kabuğu `bark_platanus`, `pine_bark`, yaprak `leafy_grass` | Poly Haven (polyhaven.com) | CC0 1.0 |
-| Sokak eşyası modelleri `street_lamp_01`, `painted_wooden_bench`, `metal_trash_can`, `fire_hydrant`, `utility_box_01`, `trashbag`, `cardboard_box_01`, `concrete_road_barrier`, `water_manhole_cover`, `wooden_picnic_table`, `covered_car`, `shrub_02` | Poly Haven | CC0 1.0 |
+| Sokak eşyası modelleri `utility_box_01`, `trashbag`, `cardboard_box_01`, `concrete_road_barrier`, `water_manhole_cover`, `wooden_picnic_table`, `covered_car`, `shrub_02` | Poly Haven | CC0 1.0 |
 
 Poly Haven yüzeyleri `.local/polyhaven/build-env.mjs` ile 512 piksellik ayrıntı katmanlarına çevrilip `apps/game-client/src/art/textures/surfaces.webp` içinde toplandı. Modeller glTF-Transform ile sadeleştirildi, dokuları 512 piksel WebP yapıldı ve `apps/game-client/src/art/models/` altına kondu. Ham indirmeler ve yazar listesi (`sources.json`) `.local/polyhaven/` altında durur.
 
 MakeHuman varlıkları `.local/makehuman/build-game.mjs` ile oyun iskeletine ağırlıklandırıldı, iki dokuya (`apps/game-client/src/art/textures/human-atlas-a.webp`, `human-atlas-b.webp`) toplandı ve `apps/game-client/src/art/human-body-data.ts` içine paketlendi. Kadın gündelik tişörtündeki MakeHuman logosu dokudan silindi; saç ve kıyafet dokuları renklendirme için griye çevrildi. Ham indirmeler (`system.zip`, `hair01.zip`, `base/`) depoya girmez, `.local/makehuman/` altında durur.
+
+**11 Aralık 2026 (§28):** Eski görünüm (`?chars=old`, `?city=old`) kaldırıldı. MakeHuman tabanlı karakterler (`human-body-data.ts`, `human-atlas-a/b.webp`) ve Poly Haven `street_lamp_01`, `painted_wooden_bench`, `metal_trash_can`, `fire_hydrant` modelleri artık oyunda yok; yukarıdaki MakeHuman satırları yalnız git geçmişindeki sürümler içindir.
 
 Varlık seçimi aşamasında Kenney, Quaternius, Poly Haven, OpenGameArt ve ambientCG kaynakları değerlendirilecek. Her varlık eklenirken ilgili dosyanın lisansı ve varsa atıf koşulu kaydedilecek.
 

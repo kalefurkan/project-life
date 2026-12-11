@@ -10,8 +10,6 @@ const urls=import.meta.glob('./models/*.glb',{eager:true,query:'?url',import:'de
 // Phase 3 nature and street furniture set (tools/generators/city-nature.py), optimised for mobile.
 const setUrls=import.meta.glob('../../../../assets/optimized/mobile/{nature,crossings,vehicles-q,interiors,workrooms}/{nt,sf,cx,vh,in,wk}_*.glb',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const url=(name:string)=>urls[`./models/${name}.glb`]??Object.entries(setUrls).find(([p])=>p.endsWith(`/${name}.glb`))?.[1];
-const oldCity=typeof location!=='undefined'&&new URLSearchParams(location.search).get('city')==='old';
-const own=(file:string,old:Spec,turn?:number):Spec=>oldCity?old:{file,turn};
 /** Interior furniture of the set (tools/generators/city-interior.py); `in_paint` is the room theme's colour. */
 export const interiorKinds=['gondola_a','gondola_b','gondola_c','checkout_a','checkout_b','checkout_c','fridge_a','fridge_b','produce','baskets','trolley','barber_chair_a','barber_chair_b','barber_chair_c','station_a','station_b','station_c','wait_a','wait_b','product_stand','wash','barber_pole','desk_a','desk_b','desk_c','office_chair_a','office_chair_b','low_cab_a','low_cab_b','filing','printer','sofa_a','sofa_b','cooler','coffee_table','bed_a','bed_b','bed_c','nightstand','wardrobe_a','wardrobe_b','kitchen_a','kitchen_b','work_desk','class_desk_a','class_desk_b','school_chair_a','school_chair_b','teacher_desk','bookshelf','plant_a','plant_b','plant_c','floor_lamp_a','floor_lamp_b'] as const;
 /** Work-room equipment (tools/generators/city-work.py), one per piece the server places. */
@@ -23,10 +21,7 @@ export const treeKinds=['nt_broad_a','nt_broad_b','nt_broad_c','nt_autumn','nt_a
 
 type Spec={file:string;mesh?:number;scale?:number;turn?:number;shadow?:boolean};
 export const photoKinds={
-  lamp:own('sf_lamp',{file:'street_lamp_01',turn:Math.PI/2},Math.PI/2),
-  bench:own('sf_bench',{file:'painted_wooden_bench',scale:1.15}),
-  bin:own('sf_bin',{file:'metal_trash_can',mesh:0}),
-  hydrant:own('sf_hydrant',{file:'fire_hydrant',mesh:0}),
+  lamp:{file:'sf_lamp',turn:Math.PI/2},bench:{file:'sf_bench'},bin:{file:'sf_bin'},hydrant:{file:'sf_hydrant'},
   ...Object.fromEntries(treeKinds.map(k=>[k,{file:k}])) as Record<typeof treeKinds[number],Spec>,
   cx_tunnel:{file:'cx_tunnel'},cx_bridge:{file:'cx_bridge'},cx_viaduct:{file:'cx_viaduct'},cx_gantry:{file:'cx_gantry'},
   ...Object.fromEntries(workKinds.map(k=>['wk_'+k,{file:'wk_'+k}])) as Record<`wk_${typeof workKinds[number]}`,Spec>,
@@ -42,7 +37,6 @@ export const photoKinds={
   covered:{file:'covered_car'},
   shrubs:{file:'shrub_02'},
 } satisfies Record<string,Spec>;
-export const setReady=!oldCity;
 export type PhotoKind=keyof typeof photoKinds;
 export type PhotoPlacement={kind:PhotoKind;matrix:T.Matrix4;color?:number};
 

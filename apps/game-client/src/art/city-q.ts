@@ -10,8 +10,6 @@ import {styleOf} from './buildings';
  * one low-poly model per place, built for its lot so it needs no scaling. Materials are named by role
  * (cb_wall, cb_trim, …) and painted here with the place's style colours, so every place keeps its identity.
  */
-/** The building set is the default; `?city=old` shows the procedural buildings. */
-export const newCity=typeof location==='undefined'||new URLSearchParams(location.search).get('city')!=='old';
 
 type Entry={size:number[];sign:{z:number;w:number;h:number;out:number}|null};
 const set=table as Record<string,Entry>;

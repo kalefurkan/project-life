@@ -2,9 +2,9 @@ import * as T from 'three';
 import {workRooms,type Look} from '@life/world-system';
 import type {WorkZone} from '@life/shared';
 import {Kit,type Pattern} from './kit';
-import {room,chair,plant,picture,windowPane,type Room} from './interiors';
+import {room,chair,picture,windowPane,type Room} from './interiors';
 import {car,crate,fence,tree} from './props';
-import {setReady,workKinds,type PhotoKind} from './photo-props';
+import {workKinds,type PhotoKind} from './photo-props';
 import {vehicle as setVehicle} from './city/machines';
 
 /** Lying cylinders are given by their middle, or by their left end when turned along x. */
@@ -162,7 +162,7 @@ function drawSet(k:Tools,kind:string) {
 /** Builds a work room from its data: the same list the server uses for walls and places. */
 export function workRoom(zone:WorkZone):Room {
   const {name,edge,look,spots}=workRooms[zone], style=looks[look], w=edge.x*2, d=edge.z*2;
-  const fill=(k:Tools)=>{for(const {kind,at} of Object.values(spots)) k.at(at.x,0,at.z,0,()=>{markWorkArea(k,look,kind);(setReady?drawSet:draw[kind])(k,kind);dressStation(k,zone,look,kind);});};
+  const fill=(k:Tools)=>{for(const {kind,at} of Object.values(spots)) k.at(at.x,0,at.z,0,()=>{markWorkArea(k,look,kind);drawSet(k,kind);dressStation(k,zone,look,kind);});};
   if(look==='yard') {
     const k=new Tools();
     k.flat(0x7fa556,0,-.04,0,70,64,{pat:'grass'}).flat(style.floor.color,0,.02,0,w,d,{pat:style.floor.pat});
@@ -192,8 +192,7 @@ export function workRoom(zone:WorkZone):Room {
     if(zone==='w_bank') tools.flat(0xd1c2a1,0,.008,edge.z*.36,2.1,edge.z*1.22,{pat:'slabs'});
     fill(tools);
     if(look!=='mine') {
-      if(setReady) for(const [i,x] of [-edge.x+.4,edge.x-.4].entries()) tools.model((['in_plant_a','in_plant_b','in_plant_c'] as const)[(name.length+i)%3],x,edge.z-.5,i,0,1,[0xb86b4b,0xe8e4da,0x2a2f33][(name.length+i)%3]);
-      else {plant(tools,-edge.x+.4,edge.z-.5,1);plant(tools,edge.x-.4,edge.z-.5,1);}
+      for(const [i,x] of [-edge.x+.4,edge.x-.4].entries()) tools.model((['in_plant_a','in_plant_b','in_plant_c'] as const)[(name.length+i)%3],x,edge.z-.5,i,0,1,[0xb86b4b,0xe8e4da,0x2a2f33][(name.length+i)%3]);
     }
   },look==='mine'?{}:{
     north(k){k.sign(name,0,2.62,.2,4,.42,'#'+style.trim.toString(16).padStart(6,'0'));for(const x of [-4.8,4.8]) windowPane(k,x,1.8,1.6,1.1,0xffffff);},

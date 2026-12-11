@@ -2,13 +2,12 @@ import * as T from 'three';
 import {activitySpots,buildings,garages,constructionPoints,courierDestinations,fields,fountain,lake,park,parkedCars,reservesMunicipalGround,doorsOf,gatesOf,openingsOf,districtEdge,specOf,roads,starterLodging,trees,edges} from '@life/world-system';
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
-import {setReady} from './photo-props';
 import {building,parasol,planter,styleOf} from './buildings';
 import {streets} from './streets';
-import {covered,newCity,placeBuildings,signOf} from './city-q';
+import {covered,placeBuildings,signOf} from './city-q';
 import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,jobBoard,lamp,roadSign,tree} from './props';
 
-const curb=0xd6c7ad, walk=0xd9c4a0, grass=0x8fb35a;
+const walk=0xd9c4a0, grass=0x8fb35a;
 export const lamps:[number,number,number][]=[
   ...[-20,-13,-5,4,13,20].map((x):[number,number,number]=>[x,5.35,Math.PI/2]),
   ...[-44,-36,-30,31,38,45].map((x):[number,number,number]=>[x,5.4,Math.PI/2]),
@@ -25,28 +24,7 @@ export function district() {
   for(let i=0;i<7;i++) for(let j=0;j<6;j++) k.flat(grass,(i-3)*W/7,-.02,(j-2.5)*D/6,W/7,D/6,{pat:'grass'});
   paveOpenings(k,openingsOf('district'),districtEdge);
   // Pavements first, then asphalt above them.
-  if(newCity) streets(k,roads,{pavement:walk,extend:r=>r.x===8?0:12,segment:18});
-  else {
-  const sideways:[number,number,number,number][]=[];
-  for(const r of roads) for(const side of [-1,1]) {
-    const off=side*(r.width/2+.75);
-    if(r.along==='x') sideways.push([r.x,r.z+off,r.length+12,1.5]); else sideways.push([r.x+off,r.z,1.5,r.length+(r.x===8?0:12)]);
-  }
-  for(const [x,z,w,d] of sideways) {
-    const n=Math.ceil(Math.max(w,d)/18);
-    for(let i=0;i<n;i++) {const o=(i+.5)/n-.5;k.flat(walk,x+(w>d?o*w:0),.05,z+(d>w?o*d:0),w>d?w/n:w,d>w?d/n:d,{pat:'stone'});}
-  }
-  for(const r of roads) {
-    const n=Math.ceil(r.length/16), length=r.length+(r.x===8?0:12), x=r.along==='x';
-    for(let i=0;i<n;i++) {const o=((i+.5)/n-.5)*length;k.flat(0x5e5a56,r.x+(x?o:0),x?.07:.074,r.z+(x?0:o),x?length/n:r.width,x?r.width:length/n,{pat:'asphalt'});}
-    for(let o=-length/2+1;o<length/2;o+=2.4) {
-      const px=r.x+(x?o:0),pz=r.z+(x?0:o);
-      if(roads.some(q=>q!==r&&(q.along==='x'?Math.abs(pz-q.z)<q.width/2+1.4&&Math.abs(px-q.x)<q.length/2:Math.abs(px-q.x)<q.width/2+1.4&&Math.abs(pz-q.z)<q.length/2))) continue;
-      k.flat(0xf1e6c8,px,.08,pz,x?1.15:.1,x?.1:1.15,{pat:'flat'});
-      for(const s of [-1,1]) k.box(curb,px+(x?0:s*(r.width/2+.06)),.06,pz+(x?s*(r.width/2+.06):0),x?2.4:.16,.12,x?.16:2.4,{bevel:.02});
-    }
-  }
-  }
+  streets(k,roads,{pavement:walk,extend:r=>r.x===8?0:12,segment:18});
   // Pedestrian crossings.
   const stripes=(x:number,z:number,along:'x'|'z',width:number)=>{for(let i=0;i<Math.floor(width/.56);i++) {const o=(i+.5)*.56-width/2;k.flat(0xf4efe2,along==='x'?x:x+o,.086,along==='x'?z+o:z,along==='x'?1.6:.32,along==='x'?.32:1.6,{pat:'flat'});}};
   for(const x of [-11,-1,12.2]) stripes(x,3,'x',3.2);
@@ -110,7 +88,7 @@ export function district() {
     k.cyl(color,x,0,z,.33,.13,{seg:10});
   }
   // Phase 3 pilot: the city building set replaces procedural buildings (`?city=new`); name boards hang on the facade band.
-  const swapped=newCity?covered(buildings):[], ids=new Set(swapped.map(b=>b.id));
+  const swapped=covered(buildings), ids=new Set(swapped.map(b=>b.id));
   buildings.forEach(b=>{
     if(!ids.has(b.id)) return building(k,b);
     const sideways=b.face%2===1, d=sideways?b.w:b.d, sg=signOf(b.id), color=styleOf(b.id)?.sign??'#2f3b44';
@@ -183,8 +161,7 @@ export function district() {
   }
   for(const gate of gatesOf('district')) {
     const across=gate.side%2===0,x=across?gate.at.x:Math.sign(gate.at.x)*49,z=across?Math.sign(gate.at.z)*41:gate.at.z;
-    if(setReady) k.model('cx_gantry',x,z,across?0:Math.PI/2);
-    else {for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.2:0),0,z+(across?0:s*3.2),.12,4.6,{seg:8});k.box(0x46525a,x,4.5,z,across?6.6:.2,.2,across?.2:6.6);}
+    k.model('cx_gantry',x,z,across?0:Math.PI/2);
     k.at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
   }
   // Photo-scanned street furniture (CC0, Poly Haven) on top of the drawn street.

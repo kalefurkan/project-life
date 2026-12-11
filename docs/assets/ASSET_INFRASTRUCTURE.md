@@ -9,7 +9,7 @@ Bu belge Project Life'ın 3D ve görsel asset üretim altyapısının giriş nok
 | Motor | Three.js r184, Vite 7, React 19 HUD; pnpm monorepo (`apps/game-client`, `apps/game-server`, `packages/*`) |
 | Render | WebGLRenderer, ACES tone mapping, PCF gölge (gölge haritası elle güncelleniyor), uyarlanır piksel oranı (`src/scene.ts`) |
 | Dünya geometrisi | Çoğu bina, araç ve çevre **kodla** üretiliyor: `src/art/kit.ts` (tek paylaşılan malzeme, köşe rengi + desen kimliği `aPat`, shader içinde fotoğraf doku katmanları) |
-| Dış asset | Poly Haven CC0: 12 katmanlı yüzey dokusu (`art/textures/surfaces.webp`), 12 sokak eşyası GLB (`art/models/`, InstancedMesh). MakeHuman CC0 karakter gövdeleri (`art/human-body*.ts`, kaynaklar `.local/makehuman`) |
+| Dış asset | Poly Haven CC0: 12 katmanlı yüzey dokusu (`art/textures/surfaces.webp`), 8 sokak eşyası GLB (`art/models/`, InstancedMesh). Karakterler Quaternius CC0 (`art/character-q.ts`); MakeHuman gövdeleri 11 Ara 2026 kaldırıldı |
 | Format | Çalışma zamanı: GLB + WebP; karakterler sıkıştırılmış base64 dizilerle TS içinde |
 | Lisans kaydı | `ASSET_LICENSES.md` (kök) — dış her asset buraya da yazılır |
 

@@ -6,11 +6,11 @@ import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {eyeHeight,humanReady,person,residents,type Pose} from './art/character';
 import {district} from './art/district';
-import {setPhotoNight,setReady} from './art/photo-props';
+import {setPhotoNight} from './art/photo-props';
 import {barberQ,classFurniture,lodgingQ,marketQ,officeQ,type RoomLook} from './art/rooms-q';
 import {neighbourhood} from './art/city/hood';
 import {overview} from './art/city/overview';
-import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
+import {classroom,restPoses,type Room} from './art/interiors';
 import {freeSigns,solidMaterial,shadeOff,world as shading} from './art/kit';
 import {traffic} from './art/traffic';
 import {crane} from './art/crane';
@@ -71,9 +71,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const h=hood(from), n=h.col*5+h.row*3+1;
     return {style:n,tint:n*3+h.row,place:h.name};
   };
-  const campus=(kind:'school'|'university'|'police'|'jobs',look:RoomLook)=>classroom(kind,setReady?(k,seat,trim)=>classFurniture(k,kind,seat,trim,look):undefined,look.place);
-  const makers:Partial<Record<Zone,(look:RoomLook)=>Room>>=setReady?{market:marketQ,barber:barberQ,office:officeQ,lodging:lodgingQ,
-    school:l=>campus('school',l),university:l=>campus('university',l),police:l=>campus('police',l),jobs:l=>campus('jobs',l)}:{market,barber:barbershop,office:officeInterior,lodging:lodgingInterior,
+  const campus=(kind:'school'|'university'|'police'|'jobs',look:RoomLook)=>classroom(kind,(k,seat,trim)=>classFurniture(k,kind,seat,trim,look),look.place);
+  const makers:Partial<Record<Zone,(look:RoomLook)=>Room>>={market:marketQ,barber:barberQ,office:officeQ,lodging:lodgingQ,
     school:l=>campus('school',l),university:l=>campus('university',l),police:l=>campus('police',l),jobs:l=>campus('jobs',l)};
   const rooms=new Map<string,Room>();
   const roomKey=(name:Zone)=>name.startsWith('w_')?name:name+'|'+origin;

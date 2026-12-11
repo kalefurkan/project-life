@@ -4,11 +4,10 @@ import type {HoodZone} from '@life/shared';
 import {parasol} from '../buildings';
 import {bakeShade,dice,Kit} from '../kit';
 import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,rock,tree} from '../props';
-import {setReady} from '../photo-props';
 import {glowPools} from '../district';
 import {house,paint} from './houses';
 import {streets} from '../streets';
-import {fit,modelFor,newCity,place,signOf,type Placement} from '../city-q';
+import {fit,modelFor,place,signOf,type Placement} from '../city-q';
 import {ambient,landmarks,type Moving} from './landmarks';
 import {vehicle} from './machines';
 
@@ -30,23 +29,9 @@ export function neighbourhood(id:HoodZone) {
       if(h.theme!=='Burun') for(let a=0;a<20;a++) k.cyl(0x46525a,(a-9.5)*4.6,.1,seaStart+.4,.16,.5,{seg:8});}
   }
   // Roads: pavement, asphalt, middle line, kerb and crossings.
-  if(newCity) streets(k,h.roads,{pavement,extend:()=>0});
+  streets(k,h.roads,{pavement,extend:()=>0});
   for(const r of h.roads) {
-    const x=r.along==='x',length=r.length,n=Math.ceil(length/16);
-    if(!newCity) {
-    for(let a=0;a<n;a++) {
-      const o=((a+.5)/n-.5)*length;
-      for(const s of [-1,1]) {const off=s*(r.width/2+.75);k.flat(pavement,r.x+(x?o:off),x?.05:.052,r.z+(x?off:o),x?length/n:1.5,x?1.5:length/n,{pat:'stone'});}
-      k.flat(0x5e5a56,r.x+(x?o:0),x?.07:.074,r.z+(x?0:o),x?length/n:r.width,x?r.width:length/n,{pat:'asphalt'});
-    }
-    const crossing=(px:number,pz:number,extra:number)=>h.roads.some(q=>q!==r&&(q.along==='x'?Math.abs(pz-q.z)<q.width/2+extra&&Math.abs(px-q.x)<q.length/2:Math.abs(px-q.x)<q.width/2+extra&&Math.abs(pz-q.z)<q.length/2));
-    for(let o=-length/2+1;o<length/2;o+=2.4) {
-      const px=r.x+(x?o:0),pz=r.z+(x?0:o);
-      if(crossing(px,pz,1.6)) continue;
-      k.flat(0xf1e6c8,px,.08,pz,x?1.15:.1,x?.1:1.15,{pat:'flat'});
-      for(const s of [-1,1]) k.box(0xc9c3b6,px+(x?0:s*(r.width/2+.06)),.06,pz+(x?s*(r.width/2+.06):0),x?2.4:.16,.12,x?.16:2.4,{bevel:.02});
-    }
-    }
+    const x=r.along==='x';
     for(const q of h.roads) if(q.along!==r.along&&Math.abs((x?q.x-r.x:q.z-r.z))<r.length/2&&Math.abs((x?r.z-q.z:r.x-q.x))<q.length/2+1) for(const s of [-1,1]) {
       const at=s*(q.width/2+1.1);if(x?Math.abs(q.x+at)>ex:r.z+Math.abs(r.length/2)<q.z+at) continue;
       for(let a=0;a<7;a++) {const o=(a+.5)*.6-2.1;k.flat(0xf4efe2,x?q.x+at:r.x+o,.086,x?r.z+o:q.z+at,x?1.3:.34,x?.34:1.3,{pat:'flat'});}
@@ -54,10 +39,10 @@ export function neighbourhood(id:HoodZone) {
   }
   paveOpenings(k,h.openings,hoodEdge);
   const stage={group:new T.Group(),moving:[] as Moving[],hood:h};
-  // Phase 3 pilot (`?city=new`): the city building set replaces procedural houses, workplaces and some landmarks.
+  // The city building set replaces procedural houses, workplaces and some landmarks.
   const swaps:Placement[]=[];
   for(const item of h.items) {
-    const model=newCity?modelFor(item):undefined;
+    const model=modelFor(item);
     if(model) {
       const r=dice(item.seed), pick=<T>(l:readonly T[])=>l[Math.floor(r()*l.length)], group=/shop|mall/.test(item.kind)?paint.shop:/tower|twin|spire|office|lab/.test(item.kind)?paint.tower:/works|warehouse|silo/.test(item.kind)?paint.works:/stone/.test(item.kind)?paint.stone:paint.home;
       const scale=fit(model,item), sg=signOf(model);
@@ -87,7 +72,7 @@ export function neighbourhood(id:HoodZone) {
   k.block(0x8d6a45,depot.x,0,depot.z-1.3,.9,.14,1.2,{pat:'planks'});crate(k,depot.x,.14,depot.z-1.6);crate(k,depot.x,.14,depot.z-1);
   k.flat(0xe8b13a,staging.x,.06,staging.z,1.9,1.6,{pat:'flat'}).flat(0x5e5a56,staging.x,.065,staging.z,1.7,1.4,{pat:'asphalt'});
   const palms=['Plaj','Marina','Villa','Burun'].includes(h.theme), rocky=['Orman','Dağ','Maden','Burun'].includes(h.theme);
-  h.trees.forEach(({x,z},i)=>{tree(k,x,z,treeIndex(h.woods,i+Math.floor(roll()*5)),palms&&i%3===0);if(rocky&&setReady&&i%5===2) rock(k,x+.9,z-.6,i);});
+  h.trees.forEach(({x,z},i)=>{tree(k,x,z,treeIndex(h.woods,i+Math.floor(roll()*5)),palms&&i%3===0);if(rocky&&i%5===2) rock(k,x+.9,z-.6,i);});
   h.lamps.forEach(([x,z,ry])=>lamp(k,x,z,ry));
   jobBoard(k,h.street.jobs.at.x,h.street.jobs.at.z-1,0);
   h.lamps.forEach(([x,z,ry],i)=>{if(i%3===1) cat(k,x+Math.sin(ry+1)*.55,z+Math.cos(ry+1)*.55,ry+i,i);});
@@ -96,8 +81,7 @@ export function neighbourhood(id:HoodZone) {
   for(const gate of h.gates) {
     // A sign bridge over the road tells which neighbourhood comes next.
     const across=gate.side%2===0,x=across?gate.at.x:Math.sign(gate.at.x)*(ex-.5),z=across?Math.sign(gate.at.z)*(ez-.5):gate.at.z;
-    if(setReady) k.model('cx_gantry',x,z,across?0:Math.PI/2);
-    else {for(const s of [-1,1]) k.cyl(0x46525a,x+(across?s*3.4:0),0,z+(across?0:s*3.4),.12,4.6,{seg:8});k.box(0x46525a,x,4.5,z,across?7:.2,.2,across?.2:7);}
+    k.model('cx_gantry',x,z,across?0:Math.PI/2);
     k.at(x,4,z,[Math.PI,-Math.PI/2,0,Math.PI/2][gate.side],()=>{k.box(0x1f5f4c,0,0,0,5,.95,.14).sign(specOf[gate.to].name,0,0,.09,4.8,.8,'#1f5f4c');});
   }
   // Bushes and the horizon: woods, hills or the skyline of the next blocks.
@@ -126,7 +110,7 @@ export function paveOpenings(k:Kit,list:Opening[],edge:{x:number;z:number}) {
     const across=o.side%2===0, sign=o.side<2?1:-1, inner=across?edge.z:edge.x, outer=across?plotEdge.z:plotEdge.x, mid=(inner+outer)/2*sign, long=outer-inner, wide=o.to-o.from, c=(o.from+o.to)/2;
     // (u: along the border, v: across it) → world x/z.
     const at=(u:number,v:number):[number,number]=>across?[u,v]:[v,u], size=(u:number,v:number):[number,number]=>across?[u,v]:[v,u];
-    const road=o.to-o.from-1, edgeV=outer*sign;
+    const road=o.to-o.from-1;
     if(o.kind==='bridge') {
       // Water runs along the border under a deck with railings.
       const [dx,dz]=at(c,mid),[dw,dd]=size(wide,long+.4);k.block(0xb9b2a4,dx,0,dz,dw,.12,dd,{pat:'slabs'});
@@ -134,37 +118,13 @@ export function paveOpenings(k:Kit,list:Opening[],edge:{x:number;z:number}) {
     } else {
       const [px,pz]=at(c,mid),[pw,pd]=size(wide,long);k.flat(0xcdbfa8,px,.053,pz,pw,pd,{pat:'slabs'});
     }
-    const [ax,az]=at(c,mid),[aw,ad]=size(road,long);k.flat(0x5e5a56,ax,.072+(o.kind==='bridge'?(setReady?.09:.06):0),az,aw,ad,{pat:'asphalt'});
+    const [ax,az]=at(c,mid),[aw,ad]=size(road,long);k.flat(0x5e5a56,ax,.072+(o.kind==='bridge'?.09:0),az,aw,ad,{pat:'asphalt'});
     // Phase 3: tunnel, bridge and viaduct are models of the crossing set (tools/generators/city-crossing.py).
     const ry=[0,Math.PI/2,Math.PI,-Math.PI/2][o.side];
-    if(setReady&&o.kind!=='road') {
+    if(o.kind!=='road') {
       const [mx,mz]=o.kind==='tunnel'?at(c,inner*sign+sign*4.5):at(c,mid);
       k.model(o.kind==='tunnel'?'cx_tunnel':o.kind==='bridge'?'cx_bridge':'cx_viaduct',mx,mz,ry);
       continue;
-    }
-    if(o.kind==='tunnel') {
-      // A stone portal at the border with the hill above it.
-      for(const s of [-1,1]) {const [sx,sz]=at(c+s*(road/2+.6),edgeV-sign*.6),[sw,sd]=size(1.2,1.2);k.block(0x8c8478,sx,0,sz,sw,4.6,sd,{pat:'stone'});}
-      const [tx,tz]=at(c,edgeV-sign*.6),[tw,td]=size(road+2.4,1.4);k.block(0x8c8478,tx,4.6,tz,tw,1.1,td,{pat:'stone'});
-      const [hx,hz]=at(c,edgeV+sign*.4),[hw,hd]=size(road+8,2.2);k.block(0x5f8a4a,hx,5.7,hz,hw,2.2,hd);
-      const [ix,iz]=at(c,edgeV-sign*.05),[iw,id]=size(road,.1);k.box(0x1d2226,ix,2.3,iz,iw,4.6,id);
-    }
-    if(o.kind==='viaduct') {
-      // A raised road runs along the border high above this crossing, on piers in the closed strip.
-      // Only over the crossing itself, so it never runs into the buildings beside the border.
-      const span=wide+3;
-      const [vx,vz]=at(c,mid),[vw,vd]=size(span,4.2);k.block(0xbfc3c4,vx,6.2,vz,vw,.6,vd,{pat:'metal'});
-      for(const s of [-1,1]) {const [ex,ez]=at(c,mid+s*2.2),[ew,ed]=size(span,.2);k.block(0x7f8a90,ex,6.8,ez,ew,.7,ed,{pat:'metal'});}
-      for(const s of [-1,1]) {const [qx,qz]=at(c+s*(span/2-.7),mid),[qw,qd]=size(1.4,2.4);k.block(0xa9adae,qx,0,qz,qw,6.2,qd,{pat:'stone'});}
-      // A footbridge: at each end a flight of steps runs down beside the border to the pavement.
-      const steps=14, run=7, rise=6.2/steps;
-      for(const s of [-1,1]) for(let i=0;i<steps;i++) {
-        const u=c+s*(span/2+(i+.5)*run/steps), [tx,tz]=at(u,mid),[tw,td]=size(run/steps+.02,2.2);
-        k.block(0xbfc3c4,tx,0,tz,tw,6.2-i*rise,td,{pat:'stone'});
-      }
-      for(const s of [-1,1]) for(const side of [-1,1]) {
-        const [rx,rz]=at(c+s*(span/2+run/2),mid+side*1.1),[rw,rd]=size(run,.12);k.block(0x7f8a90,rx,3.4,rz,rw,.12,rd,{pat:'metal'});
-      }
     }
   }
 }

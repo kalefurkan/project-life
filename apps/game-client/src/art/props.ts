@@ -1,39 +1,18 @@
 import type {Kit} from './kit';
 import {dice} from './kit';
-import {setReady} from './photo-props';
 
 const iron=0x2f3b40, wood=0x9a6a3f;
-const greens=[[0x4f7d3c,0x5f9147,0x75a552],[0x3f7050,0x4e8560,0x66a074],[0x6f8f38,0x86a545,0xa0ba58],[0xb1702f,0xcb8a37,0xdda648]];
 const broadKinds=['nt_broad_a','nt_broad_b','nt_broad_c','nt_poplar','nt_broad_a','nt_birch','nt_fruit','nt_broad_b','nt_broad_c'] as const;
 /** A tree; `palm` for the seaside. With the Phase 3 set it is one instanced model, chosen and turned per tree. */
 export function tree(k:Kit,x:number,z:number,i:number,palm=false) {
   const roll=dice(i*977+13), kind=i%7, tall=.95+roll()*.35, turn=roll()*6;
-  if(setReady) {
-    const id=palm?'nt_palm':kind===3||kind===6?(i%2?'nt_pine_b':'nt_pine_a'):i%11===5?(i%2?'nt_autumn_red':'nt_autumn'):broadKinds[Math.floor(i/7)%broadKinds.length];
-    k.cyl(0xb8a98d,x,0,z,.62,.05,{seg:14,pat:'soil'});
-    k.model(id,x,z,turn,0,tall);
-    return;
-  }
-  k.at(x,0,z,turn,()=>{
-    k.cyl(0xb8a98d,0,0,0,.62,.05,{seg:14,pat:'soil'});
-    if(kind===3||kind===6) {
-      // Conifer.
-      k.cyl(0x654a36,0,0,0,.16,1,{seg:8,pat:'pine'});
-      for(let t=0;t<4;t++) k.cyl([0x2f5d46,0x366a4e,0x3d7656,0x46825f][t],0,(.65+t*.72)*tall,0,1.15-t*.25,1.15*tall,{top:.04,seg:10,pat:'leaves',ry:t});
-      return;
-    }
-    const tone=greens[i%11===5?3:i%3];
-    k.cyl(0x6b4f3a,0,0,0,.2,1.7*tall,{top:.6,seg:8,pat:'bark'});
-    for(const a of [.6,2.8,4.7]) k.box(0x6b4f3a,Math.cos(a)*.28,1.65*tall,Math.sin(a)*.28,.1,.8,.1,{rz:-Math.cos(a)*.6,rx:Math.sin(a)*.6,pat:'bark'});
-    const blobs=kind===1?[[0,2.6,0,.95],[0,3.4,0,.8],[0,4,0,.5],[.3,2.2,.2,.6]]:[[0,2.5,0,1.05],[.78,2.25,.25,.72],[-.72,2.3,-.2,.75],[.15,2.15,-.75,.68],[-.2,2.2,.76,.66],[.1,3.2,.05,.78],[.5,2.85,-.4,.55],[-.45,2.95,.4,.56]];
-    blobs.forEach(([bx,by,bz,r],n)=>k.ball(tone[(n+i)%3],bx,by*tall,bz,r,r*.86,r,{pat:'leaves'}));
-  });
+  const id=palm?'nt_palm':kind===3||kind===6?(i%2?'nt_pine_b':'nt_pine_a'):i%11===5?(i%2?'nt_autumn_red':'nt_autumn'):broadKinds[Math.floor(i/7)%broadKinds.length];
+  k.cyl(0xb8a98d,x,0,z,.62,.05,{seg:14,pat:'soil'});
+  k.model(id,x,z,turn,0,tall);
 }
 export function bush(k:Kit,x:number,z:number,i:number,s=1) {
-  const roll=dice(i*31+5), flower=[0xe58a9a,0xf2d06b,0xf4f0f0,0xb589d6][i%4];
-  if(setReady) {k.model(i%2?'nt_bush_flower':'nt_bush',x,z,roll()*6,0,s);return;}
-  for(let n=0;n<3;n++) k.ball(greens[(i+n)%2][n],x+(n-1)*.28*s,.24*s,z+(roll()-.5)*.2,.34*s,.3*s,.32*s,{pat:'leaves'});
-  if(i%2) for(let n=0;n<5;n++) k.ball(flower,x+(roll()-.5)*.8*s,.42*s+roll()*.1,z+(roll()-.5)*.5*s,.06);
+  const roll=dice(i*31+5);
+  k.model(i%2?'nt_bush_flower':'nt_bush',x,z,roll()*6,0,s);
 }
 export function flowers(k:Kit,x:number,z:number,w:number,d:number,seed:number) {
   const roll=dice(seed), colors=[0xe2566b,0xf0b43e,0xf6f1ea,0x9d6fc9,0xef8a4c];
@@ -43,7 +22,7 @@ export function flowers(k:Kit,x:number,z:number,w:number,d:number,seed:number) {
     k.ball(0x5c8a46,px,y-.1,pz,.1,.1,.1,{pat:'leaves'}).ball(colors[Math.floor(roll()*5)],px,y,pz,.065);
   }
 }
-/** Street lamp, bench, bin and hydrant: the Phase 3 set, or the photo-scanned CC0 models on `?city=old` (photo-props.ts). */
+/** Street lamp, bench, bin and hydrant of the Phase 3 set (photo-props.ts). */
 export function rock(k:Kit,x:number,z:number,i:number) {k.model(i%2?'nt_rock_b':'nt_rock_a',x,z,i*1.7,0,.8+(i%3)*.2);}
 export function lamp(k:Kit,x:number,z:number,ry:number) {k.model('lamp',x,z,ry);}
 export function bench(k:Kit,x:number,z:number,ry:number) {k.model('bench',x,z,ry);}
