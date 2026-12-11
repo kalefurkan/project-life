@@ -306,8 +306,14 @@ export class Kit {
     geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     geo.setIndex(index);geo.computeVertexNormals();
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
-    return new T.Mesh(geo,new T.MeshBasicMaterial({map}));
+    const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map}));mesh.name=signsName;
+    return mesh;
   }
+}
+const signsName='kit-signs';
+/** The sign board's material and its canvas belong to one build only; free them with the neighbourhood. */
+export function freeSigns(group:T.Object3D) {
+  group.traverse(node=>{if(node.name===signsName&&node instanceof T.Mesh) {const m=node.material as T.MeshBasicMaterial;m.map?.dispose();m.dispose();}});
 }
 
 /** Bakes a soft contact shadow map under everything that stands on the ground. */

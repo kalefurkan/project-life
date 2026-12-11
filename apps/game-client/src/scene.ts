@@ -11,7 +11,7 @@ import {barberQ,classFurniture,lodgingQ,marketQ,officeQ,type RoomLook} from './a
 import {neighbourhood} from './art/city/hood';
 import {overview} from './art/city/overview';
 import {barbershop,classroom,lodgingInterior,market,officeInterior,restPoses,type Room} from './art/interiors';
-import {solidMaterial,shadeOff,world as shading} from './art/kit';
+import {freeSigns,solidMaterial,shadeOff,world as shading} from './art/kit';
 import {traffic} from './art/traffic';
 import {crane} from './art/crane';
 import {municipalImprovements} from './art/city/municipal';
@@ -353,18 +353,19 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         for(const {model} of workers) model.dispose();
         group.removeFromParent();
         group.traverse(node=>{if(node instanceof T.Mesh&&node.geometry!==birdWing&&node.geometry!==ringShape&&node.geometry!==doorMarker.geometry) node.geometry.dispose();});
-        glow.material.map?.dispose();glow.material.dispose();drawn.shade.dispose();
+        freeSigns(group);glow.material.map?.dispose();glow.material.dispose();drawn.shade.dispose();
       }};
   }
   let town:ReturnType<typeof streets>;
   /** §27: the neighbourhood across the nearest border, drawn in full (no people or cars) while the player is close to it. */
   let nextDoor:{id:HoodZone;group:T.Group;shade:{dispose():void}}|undefined;
   const preloadReach=15;
+  let probeAt:Point|undefined;
   function dropAhead() {
     if(!nextDoor) return;
     nextDoor.group.removeFromParent();
     nextDoor.group.traverse(node=>{if(node instanceof T.Mesh) {node.geometry.dispose();if(node instanceof T.InstancedMesh) node.dispose();}});
-    nextDoor.shade.dispose();nextDoor=undefined;
+    freeSigns(nextDoor.group);nextDoor.shade.dispose();nextDoor=undefined;
   }
   /** The plot beyond the border the player is within reach of, if any. */
   function beyond(here:HoodZone,at:Point):HoodZone|undefined {
@@ -385,6 +386,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   if(import.meta.env.DEV) (window as unknown as {__lifeWorld?:unknown}).__lifeWorld={
     get zone() {return zone;},get position() {return {...position};},get nextDoor() {return nextDoor?.id;},
     memory:()=>({...renderer.info.memory}),
+    /** Pretend the player stands at a point for the border check (memory test); undefined gives the real position back. */
+    probe(at?:Point) {probeAt=at;},
   };
   function preload(here:HoodZone,at:Point) {
     let next=isOutdoor(zone)?beyond(here,at):undefined;
@@ -848,7 +851,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       view.label.hidden=far>.06||view.zone!==zone||(isOutdoor(zone)&&!visible(view.model.group));
       if(!view.label.hidden) placeLabel(view.label,view.model.group,1.8);
     }
-    if(isOutdoor(zone)) {preload(zone,position);city.tick(elapsed,zone,isOpen,far,nextDoor?.id);} else dropAhead();
+    if(isOutdoor(zone)) {preload(zone,probeAt??position);city.tick(elapsed,zone,isOpen,far,nextDoor?.id);} else dropAhead();
     if(nextDoor) nextDoor.group.visible=far<.5;
     for(const [id,plate] of plates) {
       plate.hidden=far<.3||!isOutdoor(zone);
