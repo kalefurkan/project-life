@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import {separateCoplanar} from './coplanar';
 
 /**
  * Photo-scanned street furniture (CC0, Poly Haven), reduced by .local/polyhaven for the browser.
@@ -51,7 +52,7 @@ function parts(spec:Spec) {
   const key=spec.file+'|'+(spec.mesh??'all');
   let p=loaded.get(key);
   if(!p) loaded.set(key,p=loader.loadAsync(url(spec.file)).then(gltf=>{
-    gltf.scene.updateMatrixWorld(true);
+    separateCoplanar(gltf.scene);
     const meshes:T.Mesh[]=[];gltf.scene.traverse(n=>{if((n as T.Mesh).isMesh) meshes.push(n as T.Mesh);});
     const chosen=spec.mesh===undefined?meshes:[meshes[spec.mesh]];
     const box=new T.Box3();for(const m of chosen) box.expandByObject(m);

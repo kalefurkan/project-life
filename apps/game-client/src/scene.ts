@@ -385,6 +385,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   if(import.meta.env.DEV) (window as unknown as {__lifeWorld?:unknown}).__lifeWorld={
     get zone() {return zone;},get position() {return {...position};},get nextDoor() {return nextDoor?.id;},
     memory:()=>({...renderer.info.memory}),
+    scene,
     /** Pretend the player stands at a point for the border check (memory test); undefined gives the real position back. */
     probe(at?:Point) {probeAt=at;},
   };

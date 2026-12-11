@@ -4,6 +4,7 @@ import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type {Building} from '@life/world-system';
 import table from './city-buildings.json';
 import {styleOf} from './buildings';
+import {separateCoplanar} from './coplanar';
 
 /**
  * Phase 3: the Project Life city building set (tools/generators/city-building.py),
@@ -27,7 +28,7 @@ const roles:Record<string,(s:Style)=>number|string>={
 
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache=new Map<string,Promise<T.Object3D>>();
-const load=(id:string)=>{let p=cache.get(id);if(!p) {p=loader.loadAsync(urlOf(id)!).then(g=>g.scene);cache.set(id,p);}return p;};
+const load=(id:string)=>{let p=cache.get(id);if(!p) {p=loader.loadAsync(urlOf(id)!).then(g=>{separateCoplanar(g.scene);return g.scene;});cache.set(id,p);}return p;};
 
 export type Placement={model:string;x:number;z:number;face:number;scale:[number,number,number];style:Style|undefined};
 /** Loads, paints and adds models; one GLB is fetched once and cloned. */
