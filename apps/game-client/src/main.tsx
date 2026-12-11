@@ -13,7 +13,7 @@ import {nearestFree} from '@life/game-engine';
 import {useHoods} from './hoods';
 import {Openings} from './openings';
 import {initial,type Controls,type SceneState} from './scene-state';
-import {AccountDialog,loadAccount,request} from './account';
+import {AccountDialog,loadAccount,request,submitAccount} from './account';
 import {createPresence,setInputSettle} from './presence';
 import {createMoveNet,type MoveNet,type VehicleRequest} from './move-net';
 import {nearGarage,useGarage,vehicleProblem,vehicleSpots} from './garage';
@@ -272,7 +272,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     controls.current.onBorder=to=>void travel({kind:'gate',to});
   });
   const vehicles=ready&&!running&&chatConnected?vehicleSpots({zone,position,character,garage:garage.state,vehicles:controls.current.vehicles,driving,balance:life.state?.balanceMinor,busy:boarding,act:order=>void vehicle(order)}):[];
-  const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,homePieces:inside?.pieces,zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
+  const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,homePieces:inside?.pieces,fridge:inside&&{id:inside.id,stock:inside.fridge,keeper:inside.canEdit,act:async command=>{await submitAccount('property/action',command);await loadInside();life.reload();}},zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
     enter:()=>{controls.current.interact=true;},open:setPanel,account:onAccount,bike,ride,
     startLesson:course=>{controls.current.navigate=mySeat;void education.act({kind:'start_lesson',course}).then(setNote);}}),
     // §18: a button over each building plot; the work itself is done from the construction panel while standing here.
@@ -298,7 +298,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       const {mountScene}=await import('./scene');
       if(abort.signal.aborted) return;
       await mountScene(canvas.current!,controls.current,state=>useWorld.setState(state),abort.signal,avatarColor,
-        saved&&{zone:saved.zone,x:saved.x,z:saved.z,origin:saved.origin},character?{...character.customization,age:String(age)}:undefined);
+        saved&&{zone:saved.zone,x:saved.x,z:saved.z,origin:saved.origin,place:saved.place},character?{...character.customization,age:String(age)}:undefined);
       if(abort.signal.aborted||!online||!saved) return;
       const net_=createMoveNet(controls.current);net.current=net_;
       // Steps taken before the room listens would be undone by its first answer, so the character waits for it (briefly).

@@ -202,6 +202,7 @@ const messages:Record<string,string>={
   PROPERTY_OWN:'Bu mülk zaten senin.',
   PROPERTY_NOT_FOR_SALE:'Bu mülk satışta değil.',
   PROPERTY_NOT_OWNER:'Bu mülk senin değil.',
+  FRIDGE_MISSING:'Önce bir mutfak dolabı al.',FRIDGE_FULL:'Buzdolabı dolu.',
   PROPERTY_NOT_HOME:'Yalnız daire, ev ve villaya davetli çağrılabilir.',
   GUEST_LIVES_HERE:'Bu kişi zaten bu evde oturuyor.',GUEST_LIMIT:'Davetli sınırına ulaştın.',HOME_CLOSED:'Bu eve girme iznin yok.',
   PROPERTY_MORTGAGED:'Konut kredisi kapanmadan mülk satılamaz.',

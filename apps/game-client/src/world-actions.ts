@@ -1,7 +1,7 @@
 import {fiscalCharge,propertyTypes} from '@life/game-config';
 import {companyTradeRules,companyVehicles,type VehicleId,miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,CharacterProfile,EducationState,HomeKey,HoodZone,PlaceActivity,LifeState,Passage,Point,RoomZone,WorkZone,Zone} from '@life/shared';
-import {courierArrivalRadius,hoodOf,siteOf,spotOf,workplaces,workRooms,activityAt,activitySpots,distance,doorsOf,homeDoorOf,seatReach,seatsOf,type HomePiece,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
+import {courierArrivalRadius,hoodOf,siteOf,spotOf,workplaces,workRooms,activityAt,activitySpots,distance,doorsOf,homeDoorOf,pieceRect,isHome,seatReach,seatsOf,type HomePiece,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
 import type {Hotspot,Option} from './hotspots';
 import {eating,formatBalance,itemName,type JobView,type Perform,type Step,type useLife} from './life';
 import type {useCompany} from './company';
@@ -30,6 +30,8 @@ export type World={
   homes:HomeKey[];
   /** §31: the furniture of the home the character is in; its sofa and table are seats. */
   homePieces?:HomePiece[];
+  /** §31: the home's fridge and what to do after it changed (reload the life state and the home). */
+  fridge?:{id:string;stock:{sku:string;quantity:number}[];keeper:boolean;act:(command:{kind:'fridge_put'|'fridge_eat';id:string;sku:string})=>Promise<void>};
   zone:Zone;origin:HoodZone;hoodOpen:(id:HoodZone)=>boolean;travel:(way:Passage)=>void;metro:()=>void;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
   open:(panel:JobView|'skills'|'education'|'jobs'|'career'|'mini'|'company')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
@@ -154,6 +156,18 @@ export function hotspotsFor(w:World):Hotspot[] {
     const food=marketProducts.filter(product=>state.inventory.some(item=>item.sku===product.sku));
     list.push({id:'kitchen',...kitchen,title:food.length?'Mutfak':'Mutfak: çantanda yiyecek yok',options:food.map(product=>({id:product.sku,label:product.sku==='water'?'Su iç':`${product.name} ye`,disabled:blocked,
       run:()=>perform({...eating(product.sku,life),face:kitchen.at})}))});
+  }
+
+  // §31: the fridge in a home's kitchen: food from the bag goes in (keeper), anyone who may be here eats from it.
+  const kitchenSet=w.homePieces?.find(piece=>piece.item==='kitchen_set'), fridge=w.fridge;
+  if(isHome(zone)&&kitchenSet&&fridge) {
+    const at=pieceRect(kitchenSet), stand={x:at.x+(kitchenSet.rot%2?(at.w/2+.6)*(w.position.x<at.x?-1:1):0),z:at.z+(kitchenSet.rot%2?0:(at.d/2+.6)*(w.position.z<at.z?-1:1))};
+    const stored=marketProducts.filter(product=>fridge.stock.some(item=>item.sku===product.sku));
+    const keepable=fridge.keeper?marketProducts.filter(product=>state.inventory.some(item=>item.sku===product.sku)):[];
+    const eat=(sku:string)=>{const base=eating(sku,life);return perform({...base,face:at,run:async()=>{try {await fridge.act({kind:'fridge_eat',id:fridge.id,sku});return '';} catch(error) {return error instanceof Error?error.message:'Yapılamadı.';}}});};
+    list.push({id:'fridge',at,stand,reach:1.4,y:1.9,title:stored.length||keepable.length?'Buzdolabı':'Buzdolabı boş',options:[
+      ...stored.map(product=>({id:'eat-'+product.sku,label:`${product.sku==='water'?'Su iç':`${product.name} ye`} · buzdolabında ${fridge.stock.find(item=>item.sku===product.sku)!.quantity}`,disabled:blocked,run:()=>eat(product.sku)})),
+      ...keepable.map(product=>({id:'put-'+product.sku,label:`${product.name} buzdolabına koy`,disabled:blocked,run:()=>void fridge.act({kind:'fridge_put',id:fridge.id,sku:product.sku}).then(()=>w.note(`${product.name} buzdolabına kondu`)).catch(error=>w.note(error instanceof Error?error.message:'Yapılamadı.'))}))]});
   }
 
   if(zone in campuses) {

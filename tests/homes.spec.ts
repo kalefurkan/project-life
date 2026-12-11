@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 import {homeDoorOf,zoneIds} from '../packages/world-system/src/index';
 import type {HoodZone} from '../packages/shared/src/index';
-import {credit,place,unlock} from './support';
+import {credit,place,testDb,unlock} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -76,6 +76,25 @@ test('a home is entered through the housing door by its owner and guests, not by
   expect((await guestPage.request.post('/api/property/action',{headers:write,data:{kind:'arrange',id,slot:first.slot,x:0,z:0,rot:0}})).status()).toBe(409);
   await page.screenshot({path:info.outputPath('arranged.png')});
   await editor.getByRole('button',{name:'Bitti'}).click();
+
+  // The fridge: water bought at the market goes in (keeper only) and the invited guest drinks it.
+  // (Buying needs the market; the bag is filled directly, as the market test does that part.)
+  const stock=(name:string)=>testDb().query("INSERT INTO inventory_items(character_id,sku,quantity) SELECT id,'water',1 FROM characters WHERE name=$1 ON CONFLICT (character_id,sku) DO UPDATE SET quantity=inventory_items.quantity+1",[name]);
+  const ownerName=(await testDb().query("SELECT c.name FROM characters c JOIN properties p ON p.owner_id=c.id WHERE p.id=$1",[id])).rows[0].name as string;
+  await stock(ownerName);
+  const put=async(at:Page,kind:string)=>at.request.post('/api/property/action',{headers:write,data:{kind,id,sku:'water'}});
+  expect((await put(guestPage,'fridge_put')).status()).toBe(409);           // a guest has nothing to store and no right to
+  expect((await put(page,'fridge_put')).status()).toBe(200);
+  expect(((await inside(page)) as Inside&{fridge:{sku:string;quantity:number}[]}).fridge).toEqual([{sku:'water',quantity:1}]);
+  await testDb().query("UPDATE life_state SET hydration=40 WHERE character_id=(SELECT id FROM characters WHERE name=$1)",[guestName]);
+  expect((await put(guestPage,'fridge_eat')).status()).toBe(200);
+  expect(((await inside(page)) as Inside&{fridge:unknown[]}).fridge).toEqual([]);
+  expect((await put(guestPage,'fridge_eat')).status()).toBe(409);           // empty now
+  // The kitchen offers it on screen as well: put a second one in and drink it from the fridge as the owner.
+  await stock(ownerName);
+  await page.reload();
+  await page.getByRole('button',{name:/buzdolabına koy/}).first().click({timeout:20000});
+  await expect.poll(async()=>(await inside(page) as Inside&{fridge:unknown[]}).fridge.length,{timeout:15000}).toBe(1);
 
   // Sitting: refused away from a seat, then the owner walks to the sofa and sits down for a moment.
   const away=await page.request.post('/api/life/activity',{headers:write,data:{kind:'start',activity:'sit'}});

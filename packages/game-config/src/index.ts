@@ -458,6 +458,8 @@ export const propertyUses:Record<string,string>={home:'Konut',office:'Ofis',shop
 export const propertyRules={
   /** §31: how many guests one home may have at a time. */
   guestLimit:12,
+  /** §31: how many of one product a home's fridge holds. */
+  fridgeLimit:20,
   /** Tax on the value, per game day. */
   taxRate:.001, cityBuyBack:.8, maxDevelopment:3, developCost:.25, developGain:.2, maxRentFactor:3,
   useChangeFeeMinor:5_000, mortgageDown:.2,

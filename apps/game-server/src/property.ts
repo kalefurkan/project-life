@@ -5,6 +5,7 @@ import type {HomeInside,HomeKey,HomeZone,PropertyCommand,PropertyState,PropertyV
 import {homeFinishes,homeLayout,homePieces,isHome,pieceProblem,zoneIds} from '@life/world-system';
 import {fiscalDistrict,propertyTaxBetween,rateOf} from './fiscal.ts';
 import {grantLoan,Refused} from './finance.ts';
+import {marketProducts} from '@life/game-config';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
 import {source} from './supply.ts';
@@ -36,6 +37,7 @@ const schema={oneOf:[
   only('furnish',{id,item:{type:'string',maxLength:30}}),
   only('arrange',{id,slot:{type:'string',maxLength:20},x:{type:'number',minimum:-10,maximum:10},z:{type:'number',minimum:-10,maximum:10},rot:{type:'integer',minimum:0,maximum:3}}),
   only('finish',{id,wall:{type:'integer',minimum:0,maximum:20},floor:{type:'integer',minimum:0,maximum:20}}),
+  only('fridge_put',{id,sku:{type:'string',maxLength:20}}),only('fridge_eat',{id,sku:{type:'string',maxLength:20}}),
   only('invite',{id,name:{type:'string',minLength:2,maxLength:60}}),only('uninvite',{id,name:{type:'string',minLength:2,maxLength:60}}),
 ]};
 
@@ -249,6 +251,37 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
       [row.id,piece.slot,...(piece.slot===body.slot?[next.x,next.z,next.rot]:[piece.x,piece.z,piece.rot])]);
     return;
   }
+  // §31: the home's fridge. Food goes in from the bag (keeper only) and anybody who may enter eats from it.
+  case 'fridge_put': case 'fridge_eat': {
+    if(!row||!isHome(row.type)) throw new Refused('PROPERTY_NOT_HOME');
+    const product=marketProducts.find(item=>item.sku===body.sku);
+    if(!product) throw new Refused('ITEM_MISSING');
+    const kitchen=(await piecesOf(client,row.id)).some(piece=>piece.item==='kitchen_set');
+    if(!kitchen) throw new Refused('FRIDGE_MISSING');
+    if(body.kind==='fridge_put') {
+      if((row.tenant??row.owner)!==character) throw new Refused('PROPERTY_NOT_OWNER');
+      const {rows:[have]}=await client.query<{quantity:number}>('SELECT quantity FROM inventory_items WHERE character_id=$1 AND sku=$2 FOR UPDATE',[character,body.sku]);
+      if(!have) throw new Refused('ITEM_MISSING');
+      const {rows:[stored]}=await client.query<{quantity:number}>('SELECT quantity FROM property_fridge WHERE property_id=$1 AND sku=$2',[row.id,body.sku]);
+      if((stored?.quantity??0)>=propertyRules.fridgeLimit) throw new Refused('FRIDGE_FULL');
+      if(have.quantity===1) await client.query('DELETE FROM inventory_items WHERE character_id=$1 AND sku=$2',[character,body.sku]);
+      else await client.query('UPDATE inventory_items SET quantity=quantity-1 WHERE character_id=$1 AND sku=$2',[character,body.sku]);
+      await client.query('INSERT INTO property_fridge(property_id,sku,quantity) VALUES ($1,$2,1) ON CONFLICT (property_id,sku) DO UPDATE SET quantity=property_fridge.quantity+1',[row.id,body.sku]);
+      return;
+    }
+    // Eating needs somebody who is allowed in the home.
+    if(!await homeAccess(client,character,row.hood,row.id)) throw new Refused('HOME_CLOSED');
+    const {rows:[stored]}=await client.query<{quantity:number}>('SELECT quantity FROM property_fridge WHERE property_id=$1 AND sku=$2 FOR UPDATE',[row.id,body.sku]);
+    if(!stored) throw new Refused('ITEM_MISSING');
+    const {rows:[state]}=await client.query<{fullness:number;hydration:number;energy:number}>('SELECT fullness,hydration,energy FROM life_state WHERE character_id=$1',[character]);
+    const {effect}=product;
+    if((!effect.fullness||state.fullness===100)&&(!effect.hydration||state.hydration===100)&&(!effect.energy||state.energy===100)) throw new Refused('NEEDS_FULL');
+    if(stored.quantity===1) await client.query('DELETE FROM property_fridge WHERE property_id=$1 AND sku=$2',[row.id,body.sku]);
+    else await client.query('UPDATE property_fridge SET quantity=quantity-1 WHERE property_id=$1 AND sku=$2',[row.id,body.sku]);
+    await client.query('UPDATE life_state SET fullness=least(100,fullness+$2),hydration=least(100,hydration+$3),energy=least(100,energy+$4),revision=revision+1 WHERE character_id=$1',
+      [character,effect.fullness,effect.hydration,effect.energy]);
+    return;
+  }
   // §31: the owner and the tenant decide who else comes in. A rented-out home is the tenant's to share.
   case 'invite': case 'uninvite': {
     if(!row||!isHome(row.type)) throw new Refused('PROPERTY_NOT_HOME');
@@ -287,7 +320,8 @@ export async function homeInside(client:Db,character:string,propertyId:string):P
     `SELECT p.type,p.owner_id AS owner,p.tenant_id AS tenant,p.wall_finish AS wall,p.floor_finish AS floor FROM properties p WHERE p.id=$1 AND (p.owner_id=$2 OR p.tenant_id=$2
        OR EXISTS (SELECT 1 FROM property_guests g WHERE g.property_id=p.id AND g.guest_id=$2))`,[propertyId,character]);
   if(!row||!isHome(row.type)) return undefined;
-  return {id:propertyId,type:row.type,canEdit:(row.tenant??row.owner)===character,wall:row.wall,floor:row.floor,pieces:homeLayout(row.type,await piecesOf(client,propertyId))};
+  const {rows:fridge}=await client.query<{sku:string;quantity:number}>('SELECT sku,quantity FROM property_fridge WHERE property_id=$1 ORDER BY sku',[propertyId]);
+  return {id:propertyId,type:row.type,canEdit:(row.tenant??row.owner)===character,fridge,wall:row.wall,floor:row.floor,pieces:homeLayout(row.type,await piecesOf(client,propertyId))};
 }
 /** Every home the character may enter, its own first. */
 export async function homesOf(client:Db,character:string):Promise<HomeKey[]> {
