@@ -357,6 +357,47 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       }};
   }
   let town:ReturnType<typeof streets>;
+  /** §27: the neighbourhood across the nearest border, drawn in full (no people or cars) while the player is close to it. */
+  let nextDoor:{id:HoodZone;group:T.Group;shade:{dispose():void}}|undefined;
+  const preloadReach=15;
+  function dropAhead() {
+    if(!nextDoor) return;
+    nextDoor.group.removeFromParent();
+    nextDoor.group.traverse(node=>{if(node instanceof T.Mesh) {node.geometry.dispose();if(node instanceof T.InstancedMesh) node.dispose();}});
+    nextDoor.shade.dispose();nextDoor=undefined;
+  }
+  /** The plot beyond the border the player is within reach of, if any. */
+  function beyond(here:HoodZone,at:Point):HoodZone|undefined {
+    const mine=specOf[here], gaps=[[plotEdge.x-at.x,1,0],[plotEdge.x+at.x,-1,0],[plotEdge.z-at.z,0,1],[plotEdge.z+at.z,0,-1]].sort((a,b)=>a[0]-b[0]);
+    const across=(dc:number,dr:number)=>zoneIds.find(item=>specOf[item].col===mine.col+dc&&specOf[item].row===mine.row+dr);
+    // In a corner two borders are near: keep the one already drawn until the player moves clearly away from it,
+    // so the neighbours are not rebuilt back and forth.
+    const kept=gaps.find(([,dc,dr])=>nextDoor&&across(dc,dr)===nextDoor.id);
+    if(kept&&kept[0]<=preloadReach+5) return nextDoor!.id;
+    for(const [gap,dc,dr] of gaps) {
+      if(gap>preloadReach) break;
+      const id=across(dc,dr);
+      if(id) return id;
+    }
+    return undefined;
+  }
+  // Development and tests only: what is drawn and how much the GPU holds (§27 memory check).
+  if(import.meta.env.DEV) (window as unknown as {__lifeWorld?:unknown}).__lifeWorld={
+    get zone() {return zone;},get position() {return {...position};},get nextDoor() {return nextDoor?.id;},
+    memory:()=>({...renderer.info.memory}),
+  };
+  function preload(here:HoodZone,at:Point) {
+    let next=isOutdoor(zone)?beyond(here,at):undefined;
+    // A locked neighbour lies under clouds: nothing there would be seen, so it stays a simple shape.
+    if(next&&!isOpen(next)) next=undefined;
+    if(nextDoor?.id===next) return;
+    dropAhead();
+    if(!next) return;
+    const drawn=next==='district'?district():neighbourhood(next), o=offsetOf(next), h=offsetOf(here);
+    drawn.group.position.set(o.x-h.x,0,o.z-h.z);
+    scene.add(drawn.group);
+    nextDoor={id:next,group:drawn.group,shade:drawn.shade};
+  }
   const city=overview();
   scene.add(city.group);
   const plates=new Map(zoneIds.map(id=>{
@@ -807,7 +848,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       view.label.hidden=far>.06||view.zone!==zone||(isOutdoor(zone)&&!visible(view.model.group));
       if(!view.label.hidden) placeLabel(view.label,view.model.group,1.8);
     }
-    if(isOutdoor(zone)) city.tick(elapsed,zone,isOpen,far);
+    if(isOutdoor(zone)) {preload(zone,position);city.tick(elapsed,zone,isOpen,far,nextDoor?.id);} else dropAhead();
+    if(nextDoor) nextDoor.group.visible=far<.5;
     for(const [id,plate] of plates) {
       plate.hidden=far<.3||!isOutdoor(zone);
       if(plate.hidden||!isOutdoor(zone)) continue;
@@ -860,7 +902,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   }
   frame=requestAnimationFrame(draw);
   signal.addEventListener('abort',()=>{
-    controls.pose=undefined;city.dispose();disposed=true;
+    controls.pose=undefined;dropAhead();city.dispose();disposed=true;
     cancelAnimationFrame(frame); observer.disconnect(); physics.dispose(); skyMap.dispose(); pmrem.dispose(); renderer.dispose();
     scene.traverse(node=>{
       if(!(node instanceof T.Mesh)) return;

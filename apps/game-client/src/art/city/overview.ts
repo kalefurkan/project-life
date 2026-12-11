@@ -69,14 +69,14 @@ export function overview() {
   }
   return {group,
     /** `far` is 0 in the streets and 1 when the whole city is in view. */
-    tick(time:number,here:HoodZone,open:(id:HoodZone)=>boolean,far:number) {
+    tick(time:number,here:HoodZone,open:(id:HoodZone)=>boolean,far:number,detailed?:HoodZone) {
       const o=offsetOf(here), mine=specOf[here];
       cloudStuff.opacity=T.MathUtils.lerp(.28,.95,Math.min(1,far*3));
       group.position.set(-o.x,0,-o.z);
       for(const [id,part] of parts) {
         const own=id===here, free=own||open(id);
         const beside=Math.max(Math.abs(specOf[id].col-mine.col),Math.abs(specOf[id].row-mine.row))<=1||far>0;
-        part.town.visible=!own&&beside;
+        part.town.visible=!own&&beside&&!(id===detailed&&far<.5);
         part.frame.visible=far>.12;
         for(const bar of part.frame.children) bar.renderOrder=own?10:free?9:8;
         const line=own?lines.here:free?lines.open:lines.locked, wide=1+far*1.4;
