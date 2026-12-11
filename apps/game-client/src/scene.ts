@@ -4,7 +4,7 @@ import {errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,
 import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
-import {eyeHeight,humanReady,person,residents,type Pose} from './art/character';
+import {adults,eyeHeight,humanReady,person,residents,type Pose} from './art/character';
 import {showWorld} from './art/character-q';
 import {district} from './art/district';
 import {setPhotoNight} from './art/photo-props';
@@ -98,7 +98,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       if(name.startsWith('w_')) {
         const post=Object.values(professions).find(p=>'w_'+p.workplace===name&&p.entry==='open'), edge=workRooms[name as WorkZone].edge;
         const index=Object.keys(workRooms).indexOf(name);
-        const worker=inClothes(post&&'uniform:'+post.uniform,0x3a5068,residents[index%residents.length].look);
+        const staff=adults(), worker=inClothes(post&&'uniform:'+post.uniform,0x3a5068,staff[index%staff.length]!.look);
         worker.group.position.set(6,0,edge.z-2);worker.group.rotation.y=-Math.PI/2;
         for(let i=1;i<20;i++) worker.animate(i*.1,{pose:'read',prop:'paper'});
         room.group.add(worker.group);

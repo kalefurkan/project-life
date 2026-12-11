@@ -285,7 +285,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       const {mountScene}=await import('./scene');
       if(abort.signal.aborted) return;
       await mountScene(canvas.current!,controls.current,state=>useWorld.setState(state),abort.signal,avatarColor,
-        saved&&{zone:saved.zone,x:saved.x,z:saved.z,origin:saved.origin},character?.customization);
+        saved&&{zone:saved.zone,x:saved.x,z:saved.z,origin:saved.origin},character?{...character.customization,age:String(age)}:undefined);
       if(abort.signal.aborted||!online||!saved) return;
       const net_=createMoveNet(controls.current);net.current=net_;
       // Steps taken before the room listens would be undone by its first answer, so the character waits for it (briefly).

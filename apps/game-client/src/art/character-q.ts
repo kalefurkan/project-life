@@ -163,7 +163,10 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
   const skinCol=new T.Color(), eyeBase=new T.Color(), lidCol=new T.Color();
   let headBone:T.Object3D|undefined, helmet:T.Object3D|undefined, handR:T.Object3D|undefined, chestB:T.Object3D|undefined;
   const bones:Record<string,T.Object3D>={}, held:Record<string,T.Group>={};
-  const wide=look.build==='İnce'?.92:look.build==='Geniş'?1.12:1, tall=look.height==='Kısa'?.94:look.height==='Uzun'?1.06:1;
+  // §29 age stages: a child is about 70 % of the adult height with a larger head, a teenager a little under adult size.
+  const age=extra.age??(Number(look.age)||30), stage=age<13?'child':age<18?'teen':'adult';
+  const young=stage==='child'?{tall:.7,wide:.74,head:1.2}:stage==='teen'?{tall:.93,wide:.92,head:1.06}:{tall:1,wide:1,head:1};
+  const wide=(look.build==='İnce'?.92:look.build==='Geniş'?1.12:1)*young.wide, tall=(look.height==='Kısa'?.94:look.height==='Uzun'?1.06:1)*young.tall;
   group.scale.set(wide,tall,wide);
   const mount=()=>{
     const src=loaded[sex];if(!src||mixer) return;
@@ -206,7 +209,9 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
     if(headBone) {
       const f=look.face==='Yuvarlak'?[1.05,.98,1.03]:look.face==='Köşeli'?[1.03,1.02,.99]:[1,1,1];
       const a=look.appearance==='Belirgin'?1.02:1;
-      headBone.scale.set(f[0]!*a,f[1]!,f[2]!*a);
+      // The larger young head is set against the body's own scale, so it keeps its shape.
+      const h=young.head;
+      headBone.scale.set(f[0]!*a*h*young.tall/young.wide,f[1]!*h,f[2]!*a*h*young.tall/young.wide);
     }
     group.add(root);body=root;
     root.updateMatrixWorld(true);

@@ -48,6 +48,8 @@ export function heldItem(prop:Prop) {
 }
 
 /** Stand-in residents: varied looks, clothes and jobs. */
+/** Grown-ups only: shop, office and work-room staff. */
+export const adults=()=>residents.filter(r=>(r.extra.age??30)>=18);
 export const residents:{look:Record<string,string>;extra:Omit<Outfit,'top'>&{age?:number};top:number}[]=[
   {look:{faceModel:'Kadın',hair:'Uzun',hairColor:'Kumral',skin:'Açık',eyes:'Yeşil',bag:'Omuz çantası'},top:0xc05a6b,extra:{bottom:0x3b3f55}},
   {look:{faceModel:'Erkek',hair:'Kısa',hairColor:'Siyah',skin:'Buğday',beard:'Kirli sakal',face:'Köşeli'},top:0x2f4a66,extra:{bottom:0x22303c,shoes:0x2a211b,role:'office'}},
@@ -60,6 +62,10 @@ export const residents:{look:Record<string,string>;extra:Omit<Outfit,'top'>&{age
   {look:{faceModel:'Kadın',hair:'Dalgalı',hairColor:'Sarı',skin:'Açık',build:'İnce',hat:'Hasır şapka'},top:0x8c6fb0,extra:{bottom:0x2d2f3a}},
   {look:{faceModel:'Kadın',hair:'Topuz',hairColor:'Siyah',skin:'Buğday'},top:0x22324c,extra:{bottom:0x1b2538,shoes:0x17171a,role:'pilot'}},
   {look:{faceModel:'Erkek',hair:'Kısa',hairColor:'Kır',skin:'Bronz',beard:'Sakal'},top:0x27517a,extra:{bottom:0xe6e4da,role:'captain'}},
+  // §29: children and teenagers walk the streets too, drawn with their own proportions (character-q.ts `stageOf`).
+  {look:{faceModel:'Kadın',hair:'At kuyruğu',hairColor:'Kahve',skin:'Buğday',bag:'Sırt çantası'},top:0xe8a33c,extra:{bottom:0x3c5a8a,age:9}},
+  {look:{faceModel:'Erkek',hair:'Kısa',hairColor:'Siyah',skin:'Esmer'},top:0x4aa36b,extra:{bottom:0x2f3b52,age:11}},
+  {look:{faceModel:'Erkek',hair:'Kıvırcık',hairColor:'Kumral',skin:'Açık',accessory:'Kulaklık'},top:0x5a6fb5,extra:{bottom:0x2a2d33,age:15}},
   {look:{faceModel:'Erkek',hair:'Tıraşlı',hairColor:'Siyah',skin:'Esmer'},top:0x5b6a42,extra:{bottom:0x4b5838,shoes:0x2d2a20,role:'soldier'}},
   {look:{faceModel:'Kadın',hair:'At kuyruğu',hairColor:'Kahve',skin:'Açık'},top:0x9a6a3c,extra:{bottom:0x3f5a77,role:'farmer'}},
   {look:{faceModel:'Erkek',hair:'Dalgalı',hairColor:'Kahve',skin:'Bronz',beard:'Sakal',hat:'Bere',accessory:'Atkı'},top:0x5d7f4a,extra:{bottom:0x6d5b43}},

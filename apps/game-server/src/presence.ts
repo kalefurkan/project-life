@@ -8,6 +8,7 @@ import {seats} from './seats.ts';
 import {recordVisit} from './character.ts';
 import {hoodOpen} from './hoods.ts';
 import {issueTicket} from './tickets.ts';
+import {ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
 
@@ -110,10 +111,10 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
     if(limited(user.id)) return reply.header('Retry-After','1').code(429).send({code:'TRY_LATER'});
-    const {rows:[character]}=await db.query<{id:string;name:string;outfit:string;customization:Record<string,string>}>(
-      'SELECT id,name,outfit,customization FROM characters WHERE user_id=$1',[user.id]);
+    const {rows:[character]}=await db.query<{id:string;name:string;outfit:string;customization:Record<string,string>;age:number}>(
+      `SELECT id,name,outfit,customization,${ageSql} AS age FROM characters WHERE user_id=$1`,[user.id]);
     if(!character) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
-    const ticket=issueTicket({characterId:character.id,name:character.name,outfit:character.outfit,customization:Object.fromEntries(Object.entries(character.customization).filter(([key])=>key!=='background'&&key!=='hometown'))});
+    const ticket=issueTicket({characterId:character.id,name:character.name,outfit:character.outfit,customization:{...Object.fromEntries(Object.entries(character.customization).filter(([key])=>key!=='background'&&key!=='hometown')),age:String(character.age)}});
     if(!ticket) return reply.header('Retry-After','5').code(429).send({code:'TRY_LATER'});
     return {ticket};
   });
