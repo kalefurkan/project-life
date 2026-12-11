@@ -5,6 +5,7 @@ import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {eyeHeight,humanReady,person,residents,type Pose} from './art/character';
+import {showWorld} from './art/character-q';
 import {district} from './art/district';
 import {setPhotoNight} from './art/photo-props';
 import {barberQ,classFurniture,lodgingQ,marketQ,officeQ,type RoomLook} from './art/rooms-q';
@@ -385,6 +386,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   if(import.meta.env.DEV) (window as unknown as {__lifeWorld?:unknown}).__lifeWorld={
     get zone() {return zone;},get position() {return {...position};},get nextDoor() {return nextDoor?.id;},
     memory:()=>({...renderer.info.memory}),
+    /** Draw calls and triangles of the last frame, shadow passes included (§29 budget). */
+    frame:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
     scene,
     /** Draws a neighbourhood's streets on their own (not added to the scene) so tests can inspect them. */
     draw:(id:HoodZone)=>(id==='district'?district():neighbourhood(id)).group,
@@ -903,6 +906,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const minutes=(540+Math.floor((now-started)*1440/(rules.minutesPerDay*60_000)))%1440;
       const clock=`${twoDigits(Math.floor(minutes/60))}:${twoDigits(minutes%60)}`;
       const portal=nearbyPortal();
+      showWorld();
       update({zone,origin,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,others,far:far>.1,speed:controls.driving?Math.abs(controls.driving.v):0,fps:Math.round(frames*1000/(now-report))});
       frames=0;report=now;
     }

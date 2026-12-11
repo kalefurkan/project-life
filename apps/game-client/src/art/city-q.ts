@@ -5,6 +5,7 @@ import type {Building} from '@life/world-system';
 import table from './city-buildings.json';
 import {styleOf} from './buildings';
 import {separateCoplanar} from './coplanar';
+import {mergeByClass,type Part} from './merge';
 
 /**
  * Phase 3: the Project Life city building set (tools/generators/city-building.py),
@@ -31,25 +32,31 @@ const cache=new Map<string,Promise<T.Object3D>>();
 const load=(id:string)=>{let p=cache.get(id);if(!p) {p=loader.loadAsync(urlOf(id)!).then(g=>{separateCoplanar(g.scene);return g.scene;});cache.set(id,p);}return p;};
 
 export type Placement={model:string;x:number;z:number;face:number;scale:[number,number,number];style:Style|undefined};
-/** Loads, paints and adds models; one GLB is fetched once and cloned. */
+/**
+ * Loads, paints and adds models; one GLB is fetched once. All placements of one call are merged into one mesh per
+ * material class (§29 draw call budget): every building has its own colours, so they cannot share an instance, but a
+ * whole neighbourhood of buildings then costs a handful of draw calls instead of eight per building.
+ */
 export async function place(group:T.Group,list:readonly Placement[]) {
-  await Promise.all(list.map(async p=>{
-    const o=(await load(p.model)).clone();
-    o.traverse(c=>{
+  const templates=new Map(await Promise.all([...new Set(list.map(p=>p.model))].map(async id=>{const o=await load(id);o.updateMatrixWorld(true);return [id,o] as const;})));
+  const parts:Part[]=[], at=new T.Matrix4(), turn=new T.Quaternion(), up=new T.Vector3(0,1,0);
+  for(const p of list) {
+    at.compose(new T.Vector3(p.x,0,p.z),turn.setFromAxisAngle(up,[0,Math.PI/2,Math.PI,-Math.PI/2][p.face]!),new T.Vector3(...p.scale));
+    templates.get(p.model)!.traverse(c=>{
       const mesh=c as T.Mesh;if(!mesh.isMesh) return;
-      mesh.castShadow=true;mesh.receiveShadow=true;
-      const paint=(m:T.Material)=>{
-        const role=roles[m.name];if(!role||!p.style) return m;
-        const copy=(m as T.MeshStandardMaterial).clone();copy.color.set(role(p.style));return copy;
-      };
-      mesh.material=Array.isArray(mesh.material)?mesh.material.map(paint):paint(mesh.material);
+      for(const m of [mesh.material].flat()) {
+        const role=roles[m.name];let material=m;
+        if(role&&p.style) {const copy=(m as T.MeshStandardMaterial).clone();copy.color.set(role(p.style));material=copy;}
+        parts.push({geometry:mesh.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(at,mesh.matrixWorld)),material});
+      }
     });
-    o.position.set(p.x,0,p.z);
-    o.rotation.y=[0,Math.PI/2,Math.PI,-Math.PI/2][p.face]!;
-    o.scale.set(...p.scale);
-    o.name='cb:'+p.model;
-    group.add(o);
-  }));
+  }
+  const merged=mergeByClass(parts), kept=new Set(merged.map(m=>m.geometry));
+  for(const {geometry,material} of merged) {
+    const mesh=new T.Mesh(geometry,material);mesh.name='buildings';mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;
+    group.add(mesh);
+  }
+  for(const {geometry} of parts) if(!kept.has(geometry)) geometry.dispose();
 }
 
 /** Çınar: every covered lot has its own model, built to size. */

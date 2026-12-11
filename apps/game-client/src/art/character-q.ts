@@ -8,6 +8,7 @@ import femaleUrl from '../../../../assets/optimized/characters/qt_char_female.gl
 import hairMap from '../../../../tools/asset-pipeline/characters/hair-map.json';
 import {hairs,irises,skins} from './look';
 import {heldItem} from './character';
+import {mergeSkinned} from './merge';
 
 /**
  * Stylised low-poly people (Quaternius Modular Men/Women, CC0) (default; `?chars=old` for the earlier people). One GLB per sex holds the
@@ -23,7 +24,16 @@ type Outfit={top:number;bottom?:number;shoes?:number;role?:UniformRole};
 
 const loaded:Partial<Record<Sex,GLTF>>={};
 let waiting:Promise<void>|undefined;
+/**
+ * §29 first download budget: the two character models (2.6 MB with every outfit part and clip) wait until the scene has
+ * drawn the neighbourhood once, so the street appears first and people step in a moment later.
+ */
+let shown:()=>void=()=>{};
+const worldShown=new Promise<void>(resolve=>{shown=resolve;});
+export const showWorld=()=>shown();
 export const qtReady=()=>waiting??=(async()=>{
+  await worldShown;
+  performance.mark('life-characters');
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [m,f]=await Promise.all([loader.loadAsync(maleUrl),loader.loadAsync(femaleUrl)]);
   loaded.male=m;loaded.female=f;
@@ -201,6 +211,8 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
     group.add(root);body=root;
     root.updateMatrixWorld(true);
     helmet=dress(root,root.getObjectByName(hair.head),look,outfit,trueHair,owned,hair).helmet;
+    // §29 draw call budget: body, outfit and hair parts become one skinned mesh; the blinking eyes stay apart.
+    owned.push(...mergeSkinned(root,m=>m===eyeMat));
     for(const n of ['Hips','Chest','Head','Neck','UpperArmL','UpperArmR','LowerArmL','LowerArmR','WristR']) {const b=root.getObjectByName(n);if(b) bones[n]=b;}
     handR=bones.WristR;chestB=bones.Chest;
     mixer=new T.AnimationMixer(root);

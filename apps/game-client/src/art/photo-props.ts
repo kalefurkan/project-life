@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import {mergeByClass,type Part} from './merge';
 import {separateCoplanar} from './coplanar';
 
 /**
@@ -44,7 +45,6 @@ export type PhotoPlacement={kind:PhotoKind;matrix:T.Matrix4;color?:number};
 const glass=new Set<T.MeshStandardMaterial>();let night=0;
 /** Called by the scene with the same night amount as the world material. */
 export function setPhotoNight(value:number) {if(value===night) return;night=value;for(const m of glass) m.emissiveIntensity=value*1.6;}
-type Part={geometry:T.BufferGeometry;material:T.Material};
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const loaded=new Map<string,Promise<Part[]>>();
 /** The meshes of one kind, baked into model space with their feet on y = 0 and centred on the spot. */
@@ -58,7 +58,7 @@ function parts(spec:Spec) {
     const box=new T.Box3();for(const m of chosen) box.expandByObject(m);
     const centre=new T.Vector3((box.min.x+box.max.x)/2,box.min.y,(box.min.z+box.max.z)/2);
     const fix=new T.Matrix4().makeRotationY(spec.turn??0).scale(new T.Vector3().setScalar(spec.scale??1)).multiply(new T.Matrix4().makeTranslation(-centre.x,-centre.y,-centre.z));
-    return chosen.map(m=>{
+    const raw:Part[]=chosen.map(m=>{
       // Optimised models store quantised (normalised integer) attributes; bake into floats before moving them.
       const geometry=m.geometry.clone();
       for(const name of Object.keys(geometry.attributes)) {
@@ -74,6 +74,8 @@ function parts(spec:Spec) {
       if(/glass/.test(material.name)&&spec.file.includes('lamp')) {material.emissive.set(0xffd9a0);material.emissiveIntensity=night*1.6;glass.add(material);}
       return {geometry,material};
     });
+    // Painted bodies and lamp glass stay apart: they are changed per use and at night.
+    return mergeByClass(raw,m=>/_paint$/.test(m.name)||glass.has(m as T.MeshStandardMaterial));
   }));
   return p;
 }
@@ -85,19 +87,30 @@ export function photoProps(list:PhotoPlacement[],castShadow=true) {
   const group=new T.Group();group.name='photo-props';
   const byKind=new Map<string,{kind:PhotoKind;color?:number;matrices:T.Matrix4[]}>();
   for(const p of list) {const key=p.kind+'|'+(p.color??'');let l=byKind.get(key);if(!l) byKind.set(key,l={kind:p.kind,color:p.color,matrices:[]});l.matrices.push(p.matrix);}
-  for(const {kind,color,matrices} of byKind.values()) {
-    const spec:Spec=photoKinds[kind];
-    parts(spec).then(list=>{
+  // §29 draw call budget: everything that only differs in colour is merged into one static mesh per material class for
+  // the whole group (shadow casters and the rest apart); painted bodies and lamp glass stay instanced, they change per use.
+  void Promise.all([...byKind.values()].map(async entry=>({...entry,list:await parts(photoKinds[entry.kind]).catch(()=>[] as Part[])}))).then(kinds=>{
+    const pools:Record<'cast'|'flat',Part[]>={cast:[],flat:[]};
+    for(const {kind,color,matrices,list} of kinds) {
+      const spec:Spec=photoKinds[kind], shadow=castShadow&&spec.shadow!==false;
       for(const {geometry,material:base} of list) {
+        if(base.name==='merged') {for(const m of matrices) pools[shadow?'cast':'flat'].push({geometry:geometry.clone().applyMatrix4(m),material:base});continue;}
         // A painted vehicle gets its own copy of the body paint.
         const material=color!==undefined&&/_paint$/.test(base.name)?paintOf(base as T.MeshStandardMaterial,color):base;
         const mesh=new T.InstancedMesh(geometry,material,matrices.length);
         matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
         mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
-        mesh.castShadow=castShadow&&spec.shadow!==false;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;
+        mesh.castShadow=shadow;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;
         group.add(mesh);
       }
-    }).catch(()=>{});
-  }
+    }
+    for(const [kind,pool] of Object.entries(pools)) {
+      const merged=mergeByClass(pool), kept=new Set(merged.map(p=>p.geometry));
+      for(const {geometry,material} of merged) {
+        const mesh=new T.Mesh(geometry,material);mesh.castShadow=kind==='cast';mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;group.add(mesh);
+      }
+      for(const {geometry} of pool) if(!kept.has(geometry)) geometry.dispose();
+    }
+  }).catch(()=>{});
   return group;
 }

@@ -23,6 +23,10 @@ Not (10 Ara 2026): `low` bina/araç sınırları seçilen Kenney kitlerine göre
 - Doku belleği: mobil ≤ 128 MB GPU.
 - Gölge: tek yönlü güneş, harita 2048 (mobil 1024), güncelleme 30 Hz (mobil 15 Hz) — mevcut `scene.ts` davranışı.
 
+## Otomatik denetim (§29, 11 Ara 2026)
+`tests/budget.spec.ts` 34 mahallenin her birini masaüstü (1440×960) ve mobil (393×852) görünümde açar; en yoğun karedeki çizim çağrısını (gölge geçişi dahil), görünür üçgeni ve karakterlerden önce indirilen model/doku boyutunu ölçer, yukarıdaki sınırları aşan mahallede kalır. İlk ölçüm (birleştirmeden önce): masaüstü 244–552 çağrı, mobil 106–302, ilk indirme ~6 MB. Bugün: masaüstü 109–244, mobil 47–112 çağrı; üçgen en çok 541 k (Çınar); ilk indirme 0,4–2,1 MB.
+Nasıl: `art/merge.ts` yalnız rengi farklı malzemeleri köşe rengine pişirip birleştirir (bina seti mahalle başına tek parça, sokak eşyaları grup başına tek parça, karakterin gövde/kıyafet/saç parçaları tek iskeletli parça; göz, boyalı araç gövdesi ve lamba camı ayrı). Karakter modelleri (2,6 MB) sokak ilk kez çizildikten sonra iner. Poly Haven eşyaları meshopt + 256 px WebP, zemin dokusu WebP kalite 60.
+
 ## Yükleme
 - Başlangıçta yalnız oyuncunun mahallesi ve HUD; diğer asset grupları `import.meta.glob` (eager değil) ile istenince yüklenir.
 - İlk anlamlı kare için asset indirme ≤ 3 MB (mobil).
