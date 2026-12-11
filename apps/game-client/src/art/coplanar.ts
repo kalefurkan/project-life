@@ -9,7 +9,7 @@ import * as T from 'three';
  */
 const lift=.004;
 
-type Face={mesh:T.Mesh;verts:number[];area:number;flat:[number,number][]};
+type Face={mesh:T.Mesh;part:string;verts:number[];area:number;flat:[number,number][]};
 const v=new T.Vector3(), a=new T.Vector3(), b=new T.Vector3(), c=new T.Vector3(), n=new T.Vector3();
 
 /** Quantised (normalised integer) attributes become plain floats so vertices can be moved. */
@@ -39,12 +39,11 @@ export function separateCoplanar(root:T.Object3D) {
   root.updateMatrixWorld(true);
   const meshes:T.Mesh[]=[];
   root.traverse(o=>{if((o as T.Mesh).isMesh) meshes.push(o as T.Mesh);});
-  if(meshes.length<2) return 0;
   const planes=new Map<string,Face[]>();
   for(const mesh of meshes) {
     // Meshes may share one geometry; each gets its own before anything moves.
     mesh.geometry=mesh.geometry.clone();floats(mesh.geometry);
-    const g=mesh.geometry, p=g.getAttribute('position'), idx=g.index, count=idx?idx.count:p.count;
+    const g=mesh.geometry, p=g.getAttribute('position'), col=g.getAttribute('color'), idx=g.index, count=idx?idx.count:p.count;
     for(let i=0;i<count;i+=3) {
       const ids=[0,1,2].map(k=>idx?idx.getX(i+k):i+k);
       a.fromBufferAttribute(p,ids[0]!).applyMatrix4(mesh.matrixWorld);b.fromBufferAttribute(p,ids[1]!).applyMatrix4(mesh.matrixWorld);c.fromBufferAttribute(p,ids[2]!).applyMatrix4(mesh.matrixWorld);
@@ -54,25 +53,27 @@ export function separateCoplanar(root:T.Object3D) {
       const e1=(Math.abs(n.x)>.9?v.set(0,1,0):v.set(1,0,0)).clone().cross(n).normalize(), e2=n.clone().cross(e1);
       const flat=[a,b,c].map(q=>[q.dot(e1),q.dot(e2)] as [number,number]);
       let list=planes.get(key);if(!list) planes.set(key,list=[]);
-      list.push({mesh,verts:ids,area,flat});
+      // A mesh painted with vertex colours holds several parts; each colour counts as its own part.
+      const part=col?`${mesh.id}|${[0,1,2].map(k=>Math.round(col.getComponent(ids[0]!,k)*64)).join(',')}`:`${mesh.id}`;
+      list.push({mesh,part,verts:ids,area,flat});
     }
   }
   const moved=new Set<T.Mesh>();
   for(const [key,faces] of planes) {
     if(faces.length<2) continue;
-    const byMesh=new Map<T.Mesh,Face[]>();
-    for(const f of faces) {let l=byMesh.get(f.mesh);if(!l) byMesh.set(f.mesh,l=[]);l.push(f);}
-    if(byMesh.size<2) continue;
+    const byPart=new Map<string,Face[]>();
+    for(const f of faces) {let l=byPart.get(f.part);if(!l) byPart.set(f.part,l=[]);l.push(f);}
+    if(byPart.size<2) continue;
     // Largest surface first; each later part that overlaps one before it moves one step further out.
-    const order=[...byMesh].map(([mesh,list])=>({mesh,list,area:list.reduce((s,f)=>s+f.area,0)})).sort((x,y)=>y.area-x.area);
-    const steps=new Map<T.Mesh,number>([[order[0]!.mesh,0]]);
+    const order=[...byPart].map(([part,list])=>({part,mesh:list[0]!.mesh,list,area:list.reduce((s,f)=>s+f.area,0)})).sort((x,y)=>y.area-x.area);
+    const steps=new Map<string,number>([[order[0]!.part,0]]);
     for(let i=1;i<order.length;i++) {
       const part=order[i]!;let step=0;
       for(let j=0;j<i;j++) {
         const under=order[j]!;
-        if(part.list.some(f=>under.list.some(u=>overlaps(f.flat,u.flat)))) step=Math.max(step,steps.get(under.mesh)!+1);
+        if(part.list.some(f=>under.list.some(u=>overlaps(f.flat,u.flat)))) step=Math.max(step,steps.get(under.part)!+1);
       }
-      steps.set(part.mesh,step);
+      steps.set(part.part,step);
       if(!step) continue;
       moved.add(part.mesh);
       const [nx,ny,nz]=key.split('|')[0]!.split(',').map(Number);

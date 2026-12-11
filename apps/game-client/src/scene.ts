@@ -386,6 +386,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     get zone() {return zone;},get position() {return {...position};},get nextDoor() {return nextDoor?.id;},
     memory:()=>({...renderer.info.memory}),
     scene,
+    /** Draws a neighbourhood's streets on their own (not added to the scene) so tests can inspect them. */
+    draw:(id:HoodZone)=>(id==='district'?district():neighbourhood(id)).group,
     /** Pretend the player stands at a point for the border check (memory test); undefined gives the real position back. */
     probe(at?:Point) {probeAt=at;},
   };
