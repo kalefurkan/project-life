@@ -3,7 +3,7 @@ import {buildingKinds,hood,hoodEdge,plotEdge,reservesMunicipalGround,seaStart,sp
 import type {HoodZone} from '@life/shared';
 import {parasol} from '../buildings';
 import {bakeShade,dice,Kit} from '../kit';
-import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,rock,tree} from '../props';
+import {bench,bin,bush,cat,crate,flowers,hydrant,jobBoard,lamp,roadSign,rock,tree} from '../props';
 import {glowPools} from '../district';
 import {house,paint} from './houses';
 import {streets} from '../streets';
@@ -35,6 +35,11 @@ export function neighbourhood(id:HoodZone) {
     for(const q of h.roads) if(q.along!==r.along&&Math.abs((x?q.x-r.x:q.z-r.z))<r.length/2&&Math.abs((x?r.z-q.z:r.x-q.x))<q.length/2+1) for(const s of [-1,1]) {
       const at=s*(q.width/2+1.1);if(x?Math.abs(q.x+at)>ex:r.z+Math.abs(r.length/2)<q.z+at) continue;
       for(let a=0;a<7;a++) {const o=(a+.5)*.6-2.1;k.flat(0xf4efe2,x?q.x+at:r.x+o,.086,x?r.z+o:q.z+at,x?1.3:.34,x?.34:1.3,{pat:'flat'});}
+      // §28: every crossing gets a pedestrian sign on one kerb and a stop sign for drivers coming in on the other,
+      // both on the pavement and turned toward the traffic that reaches the junction from this side.
+      const along=(x?q.x:q.z)+at, side=r.width/2+1, face=x?s*Math.PI/2:(s>0?0:Math.PI);
+      const put=(a:number,c:number,kind:'stop'|'walk')=>roadSign(k,x?a:r.x+c,x?r.z+c:a,face,kind);
+      put(along,-s*side,'walk');put(along+s*1.4,s*side,'stop');
     }
   }
   paveOpenings(k,h.openings,hoodEdge);
@@ -64,6 +69,7 @@ export function neighbourhood(id:HoodZone) {
     k.flat(accents[1],hubX+side*(hubWidth/2-.25),.043,hubZ,.24,8.1,{pat:'slabs'});
   }
   for(const b of g.bays) {k.flat(0x67625c,b.x,.053,b.z,4.9,2.4,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.4,.059,b.z,.09,2.4,{pat:'flat'});}
+  roadSign(k,g.sign.x+1.3,g.sign.z+.4,0,'park');
   k.cyl(0x33463f,g.sign.x,0,g.sign.z+.4,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z+.1,.6,1.1,.4,{bevel:.06});for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z+.4,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,3,.42,'#2a5fa8');});
   k.cyl(0xc4684a,sport.x,.02,sport.z,1.5,.05,{seg:26});for(const s of [-1,1]) k.cyl(0x2f5f7c,sport.x+s*.9,0,sport.z-1.1,.07,2.5,{seg:8});k.cyl(0xd8dde0,sport.x,1.46,sport.z-1.1,.045,1.9,{rz:-Math.PI/2,seg:8});
   parasol(k,social.x-1.1,social.z-.9,accents[0],0xffedcc);k.cyl(0xe9e2d4,social.x-1.1,.7,social.z-.9,.5,.06,{seg:18});bench(k,rest.x-.35,rest.z,Math.PI/2);bin(k,rest.x+1.2,rest.z+1);
