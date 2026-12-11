@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "bread_rack",
+  "size": [
+    1.2,
+    0.6,
+    1.92
+  ],
+  "triangles": 868
+}

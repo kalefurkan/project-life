@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "drinks",
+  "size": [
+    1.0,
+    0.8,
+    1.06
+  ],
+  "triangles": 1488
+}

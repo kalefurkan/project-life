@@ -913,6 +913,17 @@
     "issues": []
   },
   {
+    "file": "low/interiors/in_bread_rack.glb",
+    "profile": "low",
+    "category": "interiors",
+    "triangles": 868,
+    "kb": 23,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "low/interiors/in_checkout_a.glb",
     "profile": "low",
     "category": "interiors",
@@ -990,6 +1001,17 @@
     "issues": []
   },
   {
+    "file": "low/interiors/in_deli.glb",
+    "profile": "low",
+    "category": "interiors",
+    "triangles": 600,
+    "kb": 19,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "low/interiors/in_desk_a.glb",
     "profile": "low",
     "category": "interiors",
@@ -1017,6 +1039,17 @@
     "category": "interiors",
     "triangles": 212,
     "kb": 12,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/interiors/in_drinks.glb",
+    "profile": "low",
+    "category": "interiors",
+    "triangles": 1488,
+    "kb": 35,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -3674,6 +3707,17 @@
     "issues": []
   },
   {
+    "file": "mobile/interiors/in_bread_rack.glb",
+    "profile": "mobile",
+    "category": "interiors",
+    "triangles": 868,
+    "kb": 23,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "mobile/interiors/in_checkout_a.glb",
     "profile": "mobile",
     "category": "interiors",
@@ -3751,6 +3795,17 @@
     "issues": []
   },
   {
+    "file": "mobile/interiors/in_deli.glb",
+    "profile": "mobile",
+    "category": "interiors",
+    "triangles": 600,
+    "kb": 19,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "mobile/interiors/in_desk_a.glb",
     "profile": "mobile",
     "category": "interiors",
@@ -3778,6 +3833,17 @@
     "category": "interiors",
     "triangles": 212,
     "kb": 12,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/interiors/in_drinks.glb",
+    "profile": "mobile",
+    "category": "interiors",
+    "triangles": 1488,
+    "kb": 35,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -6435,6 +6501,17 @@
     "issues": []
   },
   {
+    "file": "web/interiors/in_bread_rack.glb",
+    "profile": "web",
+    "category": "interiors",
+    "triangles": 868,
+    "kb": 44,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "web/interiors/in_checkout_a.glb",
     "profile": "web",
     "category": "interiors",
@@ -6512,6 +6589,17 @@
     "issues": []
   },
   {
+    "file": "web/interiors/in_deli.glb",
+    "profile": "web",
+    "category": "interiors",
+    "triangles": 600,
+    "kb": 28,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "web/interiors/in_desk_a.glb",
     "profile": "web",
     "category": "interiors",
@@ -6539,6 +6627,17 @@
     "category": "interiors",
     "triangles": 212,
     "kb": 19,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/interiors/in_drinks.glb",
+    "profile": "web",
+    "category": "interiors",
+    "triangles": 1488,
+    "kb": 101,
     "errors": 0,
     "warnings": 0,
     "ok": true,

@@ -168,6 +168,54 @@ def build(kind):
         c = rnd.choice(m['goods'][:4] + [m['leaf2']])
         for f in range(12):
             ball(c, -.26 + (f % 4) * .17, .78, -.2 + (f // 4) * .2, .09)
+    elif k == 'deli':  # §29 food: 1.6 x .8 glass deli counter with cheese wheels, olives, sausages and a scale
+        crust, cheese, olive, salami = M('cheese_rind', 'e8c766', .6), M('cheese', 'f4e3a6', .6), M('olive', '4d4a2a', .4), M('salami', '9c3a35', .6)
+        box(m['white'], 0, 0, 0, 1.6, .85, .8)
+        box(m['paint'], 0, .1, .41, 1.6, .5, .02)
+        box(m['metal'], 0, .85, 0, 1.6, .04, .8)
+        for x in (-.55, -.15):
+            cyl(crust, x, .89, .05, .17, .12, 16)
+            box(cheese, x + .05, .89, .19, .14, .1, .06)
+        for x in (.22, .42):
+            box(m['white'], x, .89, .08, .18, .05, .26)
+            for o in range(6):
+                ball(olive, x - .05 + (o % 2) * .1, .96, -.01 + (o // 2) * .08, .035)
+        for i in range(3):
+            P.append(pl.cyl('c', salami, .45, -(-.1 + i * .1), .94, .045, .3, 10, axis='X'))
+        box(m['glass'], 0, .89, .1, 1.56, .4, .02)
+        box(m['glass'], 0, 1.29, -.08, 1.56, .02, .38)
+        box(m['metal'], .55, .89, -.28, .26, .08, .2)
+        box(m['black'], .55, .97, -.22, .14, .1, .02)
+    elif k == 'drinks':  # 1 x .8 stack of drink crates: water packs, soda bottles, a juice tray
+        water, soda, juice = M('water_pack', '9fd3ea', .2, .1), M('soda', 'c8322f', .4), M('juice', 'e98a2a', .5)
+        box(m['wood'], 0, 0, 0, 1, .12, .8)
+        for i, (c, x) in enumerate(((water, -.26), (soda, .26))):
+            for lv in range(3 - i):
+                box(m['paint'] if i else m['white'], x, .12 + lv * .32, 0, .46, .06, .76, .01)
+                for bx in range(3):
+                    for bz in range(4):
+                        cyl(c, x - .15 + bx * .15, .18 + lv * .32, -.28 + bz * .19, .055, .22 if i else .24, 6)
+        box(juice, .26, .82, 0, .44, .16, .7, .01)
+        box(m['white'], .26, .9, .355, .3, .06, .01)
+    elif k == 'bread_rack':  # 1.2 x .6 wooden bread rack: loaves, simit rings and buns in baskets, a price board
+        crust, dark_crust, simit = M('crust', 'c98a45', .8), M('crust_dark', '8f5a2e', .8), M('simit', 'b8763a', .8)
+        for x in (-.58, .58):
+            box(m['dark'], x, 0, 0, .04, 1.6, .6)
+        for lv, y in enumerate((.3, .75, 1.2)):
+            box(m['dark'], 0, y, 0, 1.16, .03, .58)
+            for b in range(2):
+                box(m['light'], -.28 + b * .56, y + .03, 0, .5, .1, .5, .02)
+                if lv == 0:
+                    for i in range(3):
+                        ball(crust, -.28 + b * .56 - .14 + i * .14, y + .18, 0, .06, .07, .2)
+                elif lv == 1:
+                    for i in range(4):
+                        ball(simit, -.28 + b * .56 - .1 + (i % 2) * .2, y + .15, -.1 + (i // 2) * .2, .08, .03, .08)
+                else:
+                    for i in range(6):
+                        ball(dark_crust if i % 2 else crust, -.28 + b * .56 - .15 + (i % 3) * .15, y + .16, -.1 + (i // 3) * .2, .065, .05, .065)
+        box(m['black'], 0, 1.62, .1, .9, .3, .03)
+        box(m['white'], 0, 1.7, .12, .7, .08, .01)
     elif k == 'baskets':
         for i in range(4):
             box(m['paint'], 0, i * .12, 0, .6, .16, .42, .04)
@@ -479,7 +527,7 @@ def build(kind):
     return o, size
 
 
-KINDS = ['gondola_a', 'gondola_b', 'gondola_c', 'checkout_a', 'checkout_b', 'checkout_c', 'fridge_a', 'fridge_b', 'produce', 'baskets', 'trolley',
+KINDS = ['gondola_a', 'gondola_b', 'gondola_c', 'checkout_a', 'checkout_b', 'checkout_c', 'fridge_a', 'fridge_b', 'produce', 'baskets', 'trolley', 'deli', 'drinks', 'bread_rack',
          'barber_chair_a', 'barber_chair_b', 'barber_chair_c', 'station_a', 'station_b', 'station_c', 'wait_a', 'wait_b', 'product_stand', 'wash', 'barber_pole',
          'desk_a', 'desk_b', 'desk_c', 'office_chair_a', 'office_chair_b', 'low_cab_a', 'low_cab_b', 'filing', 'printer', 'sofa_a', 'sofa_b', 'cooler', 'coffee_table',
          'bed_a', 'bed_b', 'bed_c', 'nightstand', 'wardrobe_a', 'wardrobe_b', 'kitchen_a', 'kitchen_b', 'work_desk',

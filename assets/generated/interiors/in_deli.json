@@ -1,0 +1,10 @@
+{
+  "generator": "city-interior",
+  "kind": "deli",
+  "size": [
+    1.6,
+    0.82,
+    1.31
+  ],
+  "triangles": 600
+}

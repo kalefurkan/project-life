@@ -39,6 +39,9 @@ export function marketQ(look:RoomLook):Room {
     const green=decor.market[1];
     for(let i=0;i<6;i++) put(k,'produce',green.x,green.z-green.d/2+(i+.5)*green.d/6,0,[green.w/.8,1,green.d/6/.82]);
     put(k,'baskets',-1.9,3.9,0,1,s===1?0x7c2f2c:0xc23f3a);
+    // §29 food: deli counter, drink crates and the bread rack (decor.market 2-4); they face into the shop.
+    const [deli,drinks,bread]=decor.market.slice(2) as [typeof cold,typeof cold,typeof cold];
+    put(k,'deli',deli.x,deli.z,-Math.PI/2);put(k,'drinks',drinks.x,drinks.z,-Math.PI/2);put(k,'bread_rack',bread.x,bread.z,Math.PI/2);
     if(s!==1) put(k,'trolley',-2.9,3.8,Math.PI/2,1,tint);
     plantAt(k,5.2,4.1,look.tint);
     if(s===2) {plantAt(k,-5.2,3.9,look.tint+1,1.2);plantAt(k,5.2,-3.2,look.tint+2);}
