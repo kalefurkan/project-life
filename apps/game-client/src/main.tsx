@@ -31,8 +31,9 @@ import {borderSpots,closing,companyDesk,hotspotsFor} from './world-actions';
 import {nearActivity,Needs,NeedsPanel} from './needs';
 import {activeQuest,ProfilePanel,useCalendar,useProfile} from './profile';
 import {CompanyPanel,useCompany} from './company';
-import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,HomeKey,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,PresenceReply,Zone} from '@life/shared';
+import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,HomeInside,HomeKey,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,PresenceReply,Zone} from '@life/shared';
 import {CityMap,CityPlan,travelProblem} from './map';
+import {HomeEditor} from './home-editor';
 import {Icon,type IconName} from './icons';
 import '@fontsource-variable/plus-jakarta-sans';
 import './style.css';
@@ -53,7 +54,12 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const avatarColor=topColor(character?.outfit);
   const canvas=useRef<HTMLDivElement>(null);
   const controls=useRef<Controls>({direction:{x:0,z:0},sprint:false,interact:false,zoom:0,rotate:false});
-  const {zone,origin,ready,visited,position,fps,clock,others,speed,far}=useWorld();
+  const {zone,origin,place,ready,visited,position,fps,clock,others,speed,far}=useWorld();
+  // §31: the inside of the home the character stands in; the scene draws it and the owner may rearrange it.
+  const [inside,setInside]=useState<HomeInside>(), [arranging,setArranging]=useState(false);
+  const loadInside=()=>isHome(zone)&&place?request<HomeInside>('property/home?id='+encodeURIComponent(place)).then(value=>{setInside(value);}).catch(()=>setInside(undefined)):Promise.resolve(setInside(undefined));
+  useEffect(()=>{void loadInside();setArranging(false);},[zone,place]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>{controls.current.home=inside&&{...inside,selected:arranging?controls.current.home?.selected??inside.pieces[0]?.slot:undefined};},[inside,arranging]);
   useEffect(()=>{if(character&&isOutdoor(zone)) void loadHomes();},[character?.id,zone]); // eslint-disable-line react-hooks/exhaustive-deps
   const here=hoodOf(zone,origin);
   // §18: the building plots of the neighbourhood in view; checked again every little while, and after every construction step.
@@ -410,6 +416,9 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       <div className="dpad" aria-label="Yön kontrolleri">
         {compass.map(([arrow,x,z],i)=><button key={arrow} aria-label={['Yukarı','Sol','Aşağı','Sağ'][i]} onPointerDown={e=>{capture(e);controls.current.direction={x,z};}} onLostPointerCapture={()=>controls.current.direction={x:0,z:0}}>{arrow}</button>)}
       </div>
+      {arranging&&inside&&<HomeEditor home={inside} step={(dx,dz)=>controls.current.screenStep?.(dx,dz)??{x:dx,z:dz}}
+        onSelect={slot=>{if(controls.current.home) controls.current.home={...controls.current.home,selected:slot};}} onChange={loadInside} onClose={()=>setArranging(false)}/>}
+      {inside?.canEdit&&!arranging&&<button type="button" className="home-arrange" onClick={()=>setArranging(true)}>Evi düzenle</button>}
       <div className="action">
         {driving&&<><output className="speed" aria-label="Hız">{Math.round(speed*3.6)} km/sa</output>
           <span className="drive-help">W gaz · S fren/geri · A D direksiyon · E in</span>

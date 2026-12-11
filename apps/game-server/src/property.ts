@@ -1,8 +1,8 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
-import type {HomeKey,HomeZone,PropertyCommand,PropertyState,PropertyView} from '@life/shared';
-import {isHome,zoneIds} from '@life/world-system';
+import type {HomeInside,HomeKey,HomeZone,PropertyCommand,PropertyState,PropertyView} from '@life/shared';
+import {homeFinishes,homeLayout,homePieces,isHome,pieceProblem,zoneIds} from '@life/world-system';
 import {fiscalDistrict,propertyTaxBetween,rateOf} from './fiscal.ts';
 import {grantLoan,Refused} from './finance.ts';
 import {transfer} from './ledger.ts';
@@ -34,6 +34,8 @@ const schema={oneOf:[
   only('change_use',{id,use:{type:'string',maxLength:20}}),
   only('build',{id,type:{type:'string',maxLength:30}}),
   only('furnish',{id,item:{type:'string',maxLength:30}}),
+  only('arrange',{id,slot:{type:'string',maxLength:20},x:{type:'number',minimum:-10,maximum:10},z:{type:'number',minimum:-10,maximum:10},rot:{type:'integer',minimum:0,maximum:3}}),
+  only('finish',{id,wall:{type:'integer',minimum:0,maximum:20},floor:{type:'integer',minimum:0,maximum:20}}),
   only('invite',{id,name:{type:'string',minLength:2,maxLength:60}}),only('uninvite',{id,name:{type:'string',minLength:2,maxLength:60}}),
 ]};
 
@@ -223,7 +225,28 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
       pay:async(to,amount,reason)=>{if(amount<=0)return;await moveBank(client,character,-amount);await transfer(client as PoolClient,to,'bank:'+character,amount,reason);left-=amount;}});
     // Rounding: what the units did not cover goes to the shop counter (the NPC market).
     if(left>0) await payFromBank(client,character,left,'market','furniture_purchase');
-    await client.query('INSERT INTO property_furniture(property_id,slot,item) VALUES ($1,$2,$3) ON CONFLICT (property_id,slot) DO UPDATE SET item=EXCLUDED.item',[row.id,item.slot,body.item]);
+    // A new piece has no place yet: the layout finds it one, and the owner may move it after.
+    await client.query('INSERT INTO property_furniture(property_id,slot,item) VALUES ($1,$2,$3) ON CONFLICT (property_id,slot) DO UPDATE SET item=EXCLUDED.item,x=NULL,z=NULL,rot=NULL',
+      // A home holds one of every piece (it is moved freely); a workplace one piece per area.
+      [row.id,isHome(row.type)?body.item:item.slot,body.item]);
+    return;
+  }
+  // §31: the owner (or the tenant living there) moves the furniture and picks the wall and floor. Moving is free.
+  case 'arrange': case 'finish': {
+    if(!row||!isHome(row.type)) throw new Refused('PROPERTY_NOT_HOME');
+    if((row.tenant??row.owner)!==character) throw new Refused('PROPERTY_NOT_OWNER');
+    if(body.kind==='finish') {
+      if(body.wall>=homeFinishes.walls.length||body.floor>=homeFinishes.floors.length) throw new Refused('FINISH_UNKNOWN');
+      await client.query('UPDATE properties SET wall_finish=$2,floor_finish=$3 WHERE id=$1',[row.id,body.wall,body.floor]);return;
+    }
+    const pieces=homeLayout(row.type,await piecesOf(client,row.id)), mine=pieces.find(piece=>piece.slot===body.slot);
+    if(!mine) throw new Refused('FURNITURE_UNKNOWN');
+    const snap=(value:number)=>Math.round(value/.25)*.25, next={...mine,x:snap(body.x),z:snap(body.z),rot:body.rot};
+    const problem=pieceProblem(row.type,next,pieces.filter(piece=>piece.slot!==body.slot));
+    if(problem) throw new Refused('PIECE_'+problem);
+    // Placing one piece fixes the others where they are now, so nothing jumps around after the move.
+    for(const piece of pieces) await client.query('UPDATE property_furniture SET x=$3,z=$4,rot=$5 WHERE property_id=$1 AND slot=$2',
+      [row.id,piece.slot,...(piece.slot===body.slot?[next.x,next.z,next.rot]:[piece.x,piece.z,piece.rot])]);
     return;
   }
   // §31: the owner and the tenant decide who else comes in. A rented-out home is the tenant's to share.
@@ -252,6 +275,19 @@ export async function homeAccess(client:Db,character:string,hood:string,place:st
     `SELECT p.type,p.hood FROM properties p WHERE p.id=$1 AND (p.owner_id=$2 OR p.tenant_id=$2
        OR EXISTS (SELECT 1 FROM property_guests g WHERE g.property_id=p.id AND g.guest_id=$2))`,[place,character]);
   return row&&row.hood===hood&&isHome(row.type)&&stockOf(place)?row.type:undefined;
+}
+async function piecesOf(client:Db,propertyId:string) {
+  const {rows}=await client.query<{slot:string;item:string;x:number|null;z:number|null;rot:number|null}>(
+    'SELECT slot,item,x,z,rot FROM property_furniture WHERE property_id=$1 ORDER BY slot',[propertyId]);
+  return rows.filter(row=>homePieces[row.item]);
+}
+/** §31: the inside of a home for someone who may enter it; undefined for anybody else. */
+export async function homeInside(client:Db,character:string,propertyId:string):Promise<HomeInside|undefined> {
+  const {rows:[row]}=await client.query<{type:string;owner:string|null;tenant:string|null;wall:number;floor:number}>(
+    `SELECT p.type,p.owner_id AS owner,p.tenant_id AS tenant,p.wall_finish AS wall,p.floor_finish AS floor FROM properties p WHERE p.id=$1 AND (p.owner_id=$2 OR p.tenant_id=$2
+       OR EXISTS (SELECT 1 FROM property_guests g WHERE g.property_id=p.id AND g.guest_id=$2))`,[propertyId,character]);
+  if(!row||!isHome(row.type)) return undefined;
+  return {id:propertyId,type:row.type,canEdit:(row.tenant??row.owner)===character,wall:row.wall,floor:row.floor,pieces:homeLayout(row.type,await piecesOf(client,propertyId))};
 }
 /** Every home the character may enter, its own first. */
 export async function homesOf(client:Db,character:string):Promise<HomeKey[]> {
@@ -334,6 +370,12 @@ export function registerProperty(api:FastifyInstance,db:Pool,identity:(request:F
     const {id,status,code}=await who(request);
     if(!id) return reply.code(status).send({code});
     return {homes:await homesOf(db,id)};
+  });
+  api.get<{Querystring:{id?:string}}>('/property/home',async(request,reply)=>{
+    const {id,status,code}=await who(request);
+    if(!id) return reply.code(status).send({code});
+    const inside=request.query.id?await homeInside(db,id,request.query.id):undefined;
+    return inside??reply.code(404).send({code:'HOME_CLOSED'});
   });
   api.post<{Body:PropertyCommand&{hood?:string}}>('/property/action',{schema:{body:schema}},async(request,reply)=>{
     const {id,status,code}=await who(request);

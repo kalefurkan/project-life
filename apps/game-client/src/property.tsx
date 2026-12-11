@@ -64,7 +64,9 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
     </dl>
     {item.building&&<small>{typeName(item.building.type)} inşa ediliyor. Aşamaları İnşaat panelinden izlenir.</small>}
     {item.arrearsMinor>0&&<small>Ödenmemiş bakım ve vergi: {lira(item.arrearsMinor)}. Borç bitene kadar satış ve kiraya verme kapalı.</small>}
-    {slots.length>0&&<small>İç mekân: {slots.map(slot=>`${slot.name}: ${item.furniture[slot.id]?furniture[item.furniture[slot.id]].name:'boş'}`).join(' · ')}</small>}
+    {slots.length>0&&(isHome(item.type)
+      ?<small>Evdeki mobilyalar: {Object.values(item.furniture).map(key=>furniture[key]?.name??key).join(', ')||'yok'}. Yerlerini evin içinde “Evi düzenle” ile değiştirirsin.</small>
+      :<small>İç mekân: {slots.map(slot=>`${slot.name}: ${item.furniture[slot.id]?furniture[item.furniture[slot.id]].name:'boş'}`).join(' · ')}</small>)}
 
     {!item.mine&&item.saleMinor!==null&&<>
       <label>Konut kredisi<select value={days} onChange={event=>setDays(Number(event.target.value))}>
@@ -80,7 +82,7 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
 
     {(item.mine||item.renting)&&slots.length>0&&<>
       <label>Mobilya<select value={piece} onChange={event=>setPiece(event.target.value)}><option value="">Seç</option>
-        {Object.entries(furniture).filter(([,value])=>slots.some(slot=>slot.id===value.slot)).map(([key,value])=><option key={key} value={key}>{value.name} · {slots.find(slot=>slot.id===value.slot)!.name} · {lira(value.priceMinor)}</option>)}
+        {Object.entries(furniture).filter(([key,value])=>slots.some(slot=>slot.id===value.slot)&&!(isHome(item.type)&&Object.values(item.furniture).includes(key))).map(([key,value])=><option key={key} value={key}>{value.name} · {slots.find(slot=>slot.id===value.slot)!.name} · {lira(value.priceMinor)}</option>)}
       </select></label>
       <button type="button" className="account-secondary" disabled={busy||!piece} onClick={()=>send({kind:'furnish',id,item:piece},'Mobilya yerleştirildi.')}>Satın al ve yerleştir</button>
     </>}

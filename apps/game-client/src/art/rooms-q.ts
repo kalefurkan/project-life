@@ -1,5 +1,5 @@
-import type {HomeZone} from '@life/shared';
-import {barberFurniture,classDecor,classDesks,classSeats,decor,homePlans,officeFurniture,shelves,shower} from '@life/world-system';
+import type {HomeInside,HomeZone} from '@life/shared';
+import {barberFurniture,classDecor,classDesks,classSeats,decor,homeFinishes,homePieces,homePlans,pieceRect,officeFurniture,shelves,shower} from '@life/world-system';
 import {dice,type Kit,type Pattern} from './kit';
 import {picture,room,windowPane,type Room} from './interiors';
 import type {PhotoKind} from './photo-props';
@@ -137,14 +137,28 @@ export function lodgingQ(look:RoomLook):Room {
  * §31: the inside of a flat, a house or a villa. The plan (walls, kitchen, bathroom) is the same for every property of a
  * type; the style and colours follow the property, and the owner's furniture is placed on top (see the furnishing step).
  */
-export function homeQ(zone:HomeZone,look:RoomLook):Room {
+export function homeQ(zone:HomeZone,look:RoomLook,inside?:HomeInside&{selected?:string}):Room {
   const plan=homePlans[zone], s=look.style%3, tint=pick(tints,look.tint);
-  const kind=[
+  const base=[
     {floor:{color:0xc79a68,pat:'parquet' as Pattern},wall:0xe9e1d0,trim:0xf4efe3,kitchen:'kitchen_a',walls:'plain' as Pattern,cabinet:0x4d6a63,partition:0xe9e1d0},
     {floor:{color:0xd8d2c8,pat:'tiles' as Pattern},wall:0xeeeae2,trim:0x2a2f33,kitchen:'kitchen_b',walls:'plain' as Pattern,cabinet:0x2a2f33,partition:0xdcd6cc},
     {floor:{color:0x8a6a4b,pat:'planks' as Pattern},wall:0xc98a6a,trim:0x2a2f33,kitchen:'kitchen_a',walls:'brick' as Pattern,cabinet:0x5a3e2a,partition:0xd9b99a},
   ][s];
+  // The owner's choice of wall colour and floor, if any, over the style of the building.
+  const wall=inside&&homeFinishes.walls[inside.wall], floor=inside&&homeFinishes.floors[inside.floor];
+  const kind={...base,wall:wall??base.wall,partition:wall??base.partition,
+    floor:floor?{color:floor==='carpet'?pick(tints,look.tint+3):floor==='tiles'||floor==='check'?0xe4ddd2:base.floor.color,pat:floor as Pattern}:base.floor};
   return room(plan.size.w,plan.size.d,kind.floor,kind.wall,kind.trim,2.8,k=>{
+    for(const piece of inside?.pieces??[]) {
+      const spec=homePieces[piece.item], rect=pieceRect(piece);
+      if(!spec) continue;
+      if(piece.slot===inside!.selected) k.block(0x2fd0b4,rect.x,.004,rect.z,rect.w+.24,.02,rect.d+.24);
+      if(!spec.model) {   // a shower cabin: tray, glass and the head
+        k.block(0xf4f6f5,rect.x,0,rect.z,rect.w,.12,rect.d,{bevel:.05}).box(0xcfe6ea,rect.x,1.05,rect.z-rect.d/2,rect.w,1.9,.04,{pat:'glass'}).cyl(0xb7c0c4,rect.x,2.12,rect.z,.2,.04,{seg:18});
+        continue;
+      }
+      put(k,spec.model,rect.x,rect.z,piece.rot*Math.PI/2,spec.scale??1,piece.item==='sofa'||piece.item==='bed'||piece.item==='wardrobe'?tint:piece.item==='kitchen_set'?kind.cabinet:undefined);
+    }
     for(const w of plan.walls) k.block(kind.partition,w.x,0,w.z,w.w,2.6,w.d,{bevel:.01});
     const kitchen=plan.kitchen;
     put(k,kind.kitchen,kitchen.x,kitchen.z,Math.PI/2,[kitchen.d/.9,1,kitchen.w/1.6],kind.cabinet);

@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {doorsOf,homeDoorOf,homePlans,homeZones,lotsOf,passage,portals,walkable,zoneIds} from '../packages/world-system/src/index';
+import {doorsOf,homeDoorOf,homeLayout,homePieces,homePlans,homeZones,lotsOf,passage,pieceProblem,pieceRect,portals,walkable,zoneIds} from '../packages/world-system/src/index';
 import {findPath} from '../packages/game-engine/src/index';
 import type {HoodZone} from '../packages/shared/src/index';
 
@@ -32,4 +32,26 @@ test('every room of a home plan can be walked to from the door',()=>{
       expect(findPath(room,spawn,part).length,`${room} ${part.name}`).toBeGreaterThan(0);
     }
   }
+});
+
+test('a full set of furniture finds a place in every home, clear of walls, doors and each other',()=>{
+  for(const room of homeZones) {
+    const pieces=homeLayout(room,Object.keys(homePieces).map(item=>({slot:item,item,x:null,z:null,rot:null})));
+    expect(pieces.length,room).toBe(Object.keys(homePieces).length);
+    for(const piece of pieces) expect(pieceProblem(room,piece,pieces.filter(other=>other!==piece)),`${room} ${piece.item}`).toBeUndefined();
+    // The door can still be reached from every room with all of it in place.
+    const blocked=pieces.map(pieceRect);
+    for(const part of homePlans[room].rooms) if(!blocked.some(r=>Math.abs(r.x-part.x)<r.w/2&&Math.abs(r.z-part.z)<r.d/2))
+      expect(findPath(room,portals[room].spawn,part).length,`${room} ${part.name}`).toBeGreaterThan(0);
+  }
+});
+
+test('a piece cannot be pushed through a wall, into the doorway or onto another piece',()=>{
+  const sofa={item:'sofa',x:0,z:0,rot:0};
+  expect(pieceProblem('apartment',{...sofa,x:4.4},[])).toBe('OUTSIDE');
+  expect(pieceProblem('apartment',{...sofa,z:portals.apartment.inside.z-.3,rot:1},[])).toBe('DOORWAY');
+  expect(pieceProblem('apartment',{...sofa,x:2},[])).toBe('BLOCKED');                       // the bathroom wall
+  expect(pieceProblem('apartment',sofa,[{item:'dining',x:.5,z:0,rot:0}])).toBe('BLOCKED');
+  expect(pieceProblem('house',{item:'wardrobe',x:1.95,z:-.95,rot:0},[])).not.toBeUndefined();  // the bedroom doorway
+  expect(pieceProblem('apartment',sofa,[])).toBeUndefined();
 });

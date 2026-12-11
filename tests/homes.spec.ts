@@ -26,6 +26,8 @@ test('a home is entered through the housing door by its owner and guests, not by
   await credit(owner,400_000);
   expect((await page.request.post('/api/life/action',{headers:write,data:{requestId:randomUUID(),kind:'deposit',amountMinor:400_000}})).status()).toBe(200);
   expect((await page.request.post('/api/property/action',{headers:write,data:{kind:'buy',id}})).status()).toBe(200);
+  for(const item of ['bed','sofa','kitchen_set'])
+    expect((await page.request.post('/api/property/action',{headers:write,data:{kind:'furnish',id,item}})).status()).toBe(200);
 
   const guestContext=await browser.newContext(), guestPage=await guestContext.newPage();
   const guestName=`Misafir ${letters()}`, guest=await join(guestPage,guestName);
@@ -51,6 +53,29 @@ test('a home is entered through the housing door by its owner and guests, not by
   await expect.poll(()=>page.evaluate(()=>(window as unknown as {__lifeWorld?:{scene:{getObjectByName(name:string):unknown}}}).__lifeWorld?.scene&&document.body.innerText),{timeout:15000}).toContain(guestName);
   await page.screenshot({path:info.outputPath('home.png')});
   await expect(page.locator('.location')).toContainText('Daire');
+
+  // The owner rearranges: the first piece moves one step and turns; the wall gets a new colour.
+  type Inside={pieces:{slot:string;item:string;x:number;z:number;rot:number}[];wall:number};
+  const inside=async(at:Page)=>(await (await at.request.get('/api/property/home?id='+encodeURIComponent(id))).json()) as Inside;
+  const before=await inside(page);
+  expect(before.pieces.map(piece=>piece.item).sort()).toEqual(['bed','kitchen_set','sofa']);
+  await page.getByRole('button',{name:'Evi düzenle'}).click();
+  const editor=page.getByRole('complementary',{name:'Ev düzeni'});
+  const first=before.pieces[0];
+  for(const arrow of ['Yukarı taşı','Aşağı taşı','Sola taşı','Sağa taşı']) {
+    await editor.getByRole('button',{name:arrow}).click();
+    await expect(editor.getByRole('button',{name:arrow})).toBeEnabled();
+  }
+  await editor.getByRole('button',{name:'Döndür'}).click();
+  await expect.poll(async()=>(await inside(page)).pieces.find(piece=>piece.slot===first.slot)?.rot,{timeout:10000}).not.toBe(first.rot);
+  await editor.getByLabel('Duvar rengi').selectOption({label:'Buz mavisi'});
+  await expect(editor.getByText('Duvarlar boyandı.')).toBeVisible({timeout:10000});
+  expect((await inside(page)).wall).toBe(3);
+  // A guest sees the same room but may not move anything.
+  expect((await inside(guestPage)).pieces).toEqual((await inside(page)).pieces);
+  expect((await guestPage.request.post('/api/property/action',{headers:write,data:{kind:'arrange',id,slot:first.slot,x:0,z:0,rot:0}})).status()).toBe(409);
+  await page.screenshot({path:info.outputPath('arranged.png')});
+  await editor.getByRole('button',{name:'Bitti'}).click();
   // Out through the same door, back in the neighbourhood the flat belongs to.
   await page.getByRole('button',{name:'Dışarı çık'}).click();
   await expect(page.locator('main')).toHaveAttribute('data-zone',hood,{timeout:15000});

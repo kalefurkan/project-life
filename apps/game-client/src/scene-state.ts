@@ -1,11 +1,11 @@
 import type {Gesture,Prop} from '@life/game-config';
-import type {ActivityKind,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,RoomZone,Zone} from '@life/shared';
+import type {ActivityKind,HomeInside,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,RoomZone,Zone} from '@life/shared';
 import type {Remote,RoomVehicle} from './city';
 import type {Drive} from '@life/game-engine';
 import {spawn} from '@life/world-system';
 
-export type SceneState = {zone:Zone; origin:HoodZone; position:Point; nearby:boolean; nearbyPortal:RoomZone|null; visited:boolean; ready:boolean; fps:number; clock:string; others:number; speed:number; far:boolean};
-export const initial:SceneState = {zone:'district',origin:'district',position:spawn,nearby:false,nearbyPortal:null,visited:false,ready:false,fps:0,clock:'09:00',others:0,speed:0,far:false};
+export type SceneState = {zone:Zone; origin:HoodZone; place:string; position:Point; nearby:boolean; nearbyPortal:RoomZone|null; visited:boolean; ready:boolean; fps:number; clock:string; others:number; speed:number; far:boolean};
+export const initial:SceneState = {zone:'district',origin:'district',place:'',position:spawn,nearby:false,nearbyPortal:null,visited:false,ready:false,fps:0,clock:'09:00',others:0,speed:0,far:false};
 export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:number; rotate:boolean; navigate?:Point; courierTarget?:Point; riding?:boolean; carrying?:boolean;
   /** The need activity the character is busy with, and whether a job shift is open. */
   activity?:ActivityKind;
@@ -52,6 +52,10 @@ export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:
   /** §18: what stands on the building plots of the neighbourhood in view, as the server last said. */
   improvements?:{hood:HoodZone;list:MunicipalImprovement[]};
   plots?:{hood:HoodZone;list:PlotStage[]};
+  /** §31: the inside of the home the character is in (its furniture, wall and floor) and the piece being moved. */
+  home?:HomeInside&{selected?:string};
+  /** Installed by the scene: a screen arrow (x right, z down) as one grid step in the room. */
+  screenStep?:(dx:number,dz:number)=>Point;
   /** Shows the whole city, or goes back to the character. */
   overview?:boolean;
   /** Which neighbourhoods are open, and what to write on the closed ones. */

@@ -391,3 +391,90 @@ export const isPublicFacility=(kind:string)=>Object.hasOwn(publicFacilityRooms,k
 export const publicFacilitySite=(zone:HoodZone,kind:string)=>doorsOf(zone).find(door=>publicFacilityRooms[kind]?.includes(door.room))?.at;
 
 export {municipalSite,reservesMunicipalGround} from './municipal-sites.ts';
+
+// ---- furnishing a home (§31) ---------------------------------------------------------------------------------------
+/**
+ * The pieces a home can hold: their footprint (w along x, d along z, before turning) and the model that draws them.
+ * One piece per furniture slot, as bought in the land registry. The owner moves them on a .25 m grid and turns them
+ * a quarter at a time; the server and the client check a layout with the same rule.
+ */
+export const homePieces:Record<string,{w:number;d:number;model:string;scale?:[number,number,number];room:number}>={
+  sofa:{w:1,d:2.2,model:'sofa_a',room:0},
+  tv_unit:{w:1.6,d:.5,model:'low_cab_a',scale:[.8,1,.54],room:0},
+  bed:{w:1.45,d:2.2,model:'bed_a',room:1},
+  wardrobe:{w:1.5,d:.8,model:'wardrobe_a',room:1},
+  kitchen_set:{w:.9,d:1.6,model:'kitchen_a',room:0},
+  dining:{w:1.2,d:1.2,model:'coffee_table',scale:[1.2,1,1.2],room:0},
+  shower:{w:1.1,d:1.1,model:'',room:0},
+  vanity:{w:1,d:.6,model:'wash',scale:[1/1.3,1,1],room:0},
+};
+export const homeGrid=.25;
+export type HomePiece={slot:string;item:string;x:number;z:number;rot:number};
+/** The rectangle a piece covers once turned. */
+export const pieceRect=(piece:{item:string;x:number;z:number;rot:number}):Rect=>{
+  const size=homePieces[piece.item]!, turned=piece.rot%2===1;
+  return {x:piece.x,z:piece.z,w:turned?size.d:size.w,d:turned?size.w:size.d};
+};
+const overlaps=(a:Rect,b:Rect,gap=0)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+gap&&Math.abs(a.z-b.z)<(a.d+b.d)/2+gap;
+/** Why a piece cannot stand there, or undefined when it can. Others are the pieces already in the home. */
+export function pieceProblem(zone:HomeZone,piece:{item:string;x:number;z:number;rot:number},others:{item:string;x:number;z:number;rot:number}[]):'OUTSIDE'|'BLOCKED'|'DOORWAY'|undefined {
+  if(!homePieces[piece.item]) return 'BLOCKED';
+  const rect=pieceRect(piece), edge=homePlans[zone].edge;
+  if(Math.abs(rect.x)+rect.w/2>edge.x-.05||Math.abs(rect.z)+rect.d/2>edge.z-.05) return 'OUTSIDE';
+  // The door and a step in front of it stay free, and so does every doorway between the rooms.
+  const door=portals[zone].inside;
+  if(overlaps(rect,{x:door.x,z:door.z,w:1.6,d:2})) return 'DOORWAY';
+  if(solid[zone].some(block=>overlaps(rect,block,.02))) return 'BLOCKED';
+  if(doorwaysOf(zone).some(gap=>overlaps(rect,gap))) return 'DOORWAY';
+  if(others.some(other=>overlaps(rect,pieceRect(other),.02))) return 'BLOCKED';
+  return undefined;
+}
+/** The openings in a plan's inner walls, as rectangles a person must be able to walk through. */
+const doorwayCache=new Map<HomeZone,Rect[]>();
+function doorwaysOf(zone:HomeZone):Rect[] {
+  const known=doorwayCache.get(zone);
+  if(known) return known;
+  const {walls,edge}=homePlans[zone], gaps:Rect[]=[];
+  doorwayCache.set(zone,gaps);
+  for(const w of walls) {
+    const vertical=w.d>w.w, start=vertical?w.z-w.d/2:w.x-w.w/2, end=vertical?w.z+w.d/2:w.x+w.w/2;
+    // Every wall ends either at the outer wall or at an opening: the openings are the free spans next to an end.
+    for(const [from,to] of [[start-1.3,start],[end,end+1.3]] as const) {
+      const lo=Math.max(from,vertical?-edge.z:-edge.x), hi=Math.min(to,vertical?edge.z:edge.x);
+      if(hi-lo<.3) continue;
+      const gap=vertical?{x:w.x,z:(lo+hi)/2,w:1.2,d:hi-lo}:{x:(lo+hi)/2,z:w.z,w:hi-lo,d:1.2};
+      if(!walls.some(other=>other!==w&&overlaps(gap,other,-.01))) gaps.push(gap);
+    }
+  }
+  return gaps;
+}
+const snap=(value:number)=>Math.round(value/homeGrid)*homeGrid;
+/**
+ * The home's furniture where it stands: pieces the owner has not placed yet get the first free spot near the room
+ * their slot belongs to. Deterministic, so the server and every visitor see the same room.
+ */
+export function homeLayout(zone:HomeZone,pieces:{slot:string;item:string;x:number|null;z:number|null;rot:number|null}[]):HomePiece[] {
+  const placed:HomePiece[]=[];
+  for(const piece of pieces) if(piece.x!==null&&piece.z!==null&&homePieces[piece.item]) placed.push({slot:piece.slot,item:piece.item,x:piece.x,z:piece.z,rot:piece.rot??0});
+  for(const piece of pieces) {
+    if(piece.x!==null&&piece.z!==null||!homePieces[piece.item]) continue;
+    const plan=homePlans[zone], want=plan.rooms[Math.min(homePieces[piece.item].room,plan.rooms.length-1)];
+    let best:HomePiece|undefined, least=Infinity;
+    for(let x=-plan.edge.x;x<=plan.edge.x;x+=homeGrid) for(let z=-plan.edge.z;z<=plan.edge.z;z+=homeGrid) for(const rot of [0,1]) {
+      const at={slot:piece.slot,item:piece.item,x:snap(x),z:snap(z),rot};
+      // Pieces like to stand against a wall: the distance to the nearest outer wall counts as well.
+      const r=pieceRect(at), wall=Math.min(plan.edge.x-Math.abs(r.x)-r.w/2,plan.edge.z-Math.abs(r.z)-r.d/2);
+      const score=Math.hypot(at.x-want.x,at.z-want.z)+wall*2;
+      if(score<least&&!pieceProblem(zone,at,placed)) {least=score;best=at;}
+    }
+    if(best) placed.push(best);
+  }
+  return placed;
+}
+/** Wall colours and floors the owner can choose from; index 0 means "as built". */
+export const homeFinishes={
+  walls:[null,0xe9e1d0,0xc9d6c4,0xd7e3ea,0xf0d9c4,0xb8c4d6,0xd9b99a,0x9fb8a0] as const,
+  floors:[null,'parquet','planks','tiles','carpet','check'] as const,
+  wallNames:['Yapıldığı gibi','Krem','Adaçayı','Buz mavisi','Şeftali','Lavanta','Kum','Yosun'],
+  floorNames:['Yapıldığı gibi','Parke','Ahşap tahta','Fayans','Halı','Damalı'],
+};

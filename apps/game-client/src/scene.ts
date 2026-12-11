@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
-import {isHome,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
+import {isHome,pieceRect,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
@@ -104,12 +104,15 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const makers:Partial<Record<Zone,(look:RoomLook)=>Room>>={market:marketQ,barber:barberQ,office:officeQ,lodging:lodgingQ,
     school:l=>campus('school',l),university:l=>campus('university',l),police:l=>campus('police',l),jobs:l=>campus('jobs',l)};
   const rooms=new Map<string,Room>();
-  const roomKey=(name:Zone)=>name.startsWith('w_')?name:isHome(name)?name+'|'+place:name+'|'+origin;
+  // §31: a home is drawn again whenever its furniture, wall or floor changes (homeDrawn is that version).
+  const homeNow=()=>controls.home&&controls.home.id===place?controls.home:undefined;
+  let homeDrawn='';
+  const roomKey=(name:Zone)=>name.startsWith('w_')?name:isHome(name)?name+'|'+place+'|'+homeDrawn:name+'|'+origin;
   function roomFor(name:Zone) {
     if(isOutdoor(name)) return undefined;
     let room=rooms.get(roomKey(name));
     if(!room) {
-      rooms.set(roomKey(name),room=name.startsWith('w_')?workRoom(name as WorkZone):isHome(name)?homeQ(name,homeLook(place)):makers[name]!(lookOf(origin)));
+      rooms.set(roomKey(name),room=name.startsWith('w_')?workRoom(name as WorkZone):isHome(name)?homeQ(name,homeLook(place),homeNow()):makers[name]!(lookOf(origin)));
       scene.add(room.group);
       if(name==='barber') {
         const guest=person(0x77958d,true,residents[3].look);
@@ -637,6 +640,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     return clear;
   }
   function moveTo(next:Zone,at:Point,from:HoodZone=origin,where=isHome(next)?place:'') {
+    if(where!==place||next!==zone) homeDrawn='-';
     place=where;
     if(isOutdoor(zone)&&isOutdoor(next)&&next!==zone) {
       // On the one map the camera stays where it is; only the neighbourhood that holds the zero point changes.
@@ -647,12 +651,17 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     zone=next;origin=hoodOf(next,from);
     visited ||= zone==='market';
     position={...at};
-    physics.dispose(); physics=createPhysics(zone,position); blocked='';
+    physics.dispose(); physics=createPhysics(zone,position,isHome(zone)?homeNow()?.pieces.map(pieceRect)??[]:[]); blocked='';
     showZone();
     route=[];marker.visible=false;
     resize();
   }
   controls.pose=()=>({zone,origin,position:{...position}});
+  // §31: an arrow on the screen as one step along the room's grid, whichever way the camera is turned.
+  controls.screenStep=(dx,dz)=>{
+    const x=dx*Math.cos(angle)+dz*Math.sin(angle), z=dz*Math.cos(angle)-dx*Math.sin(angle);
+    return Math.abs(x)>=Math.abs(z)?{x:Math.sign(x),z:0}:{x:0,z:Math.sign(z)};
+  };
   let last=performance.now(), report=last, frames=0, frame=0, elapsed=0;
   let lastStep=controls.step;
   let accumulator=0, walking=0, slow=0;
@@ -720,6 +729,16 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       // The way is planned again from the corrected place: the old corner points may now lie behind a wall.
       if(keepRoute?.length) {const goal=keepRoute[keepRoute.length-1];route=findPath(zone,position,goal);marker.visible=route.length>0;marker.position.set(goal.x,.115,goal.z);}
       if(!keepRoute&&!(isOutdoor(before)&&isOutdoor(fix.zone)&&before!==fix.zone&&hops(before,fix.zone)===1)) focus.copy(followed(fix.zone,fix));
+    }
+    if(isHome(zone)) {
+      const inside=homeNow(), key=inside?JSON.stringify([inside.wall,inside.floor,inside.pieces,inside.selected]):'';
+      if(key!==homeDrawn) {
+        const old=rooms.get(roomKey(zone));
+        if(old) {old.group.removeFromParent();rooms.delete(roomKey(zone));}
+        homeDrawn=key;showZone();
+        // The furniture stops the character like a wall does.
+        physics.dispose();physics=createPhysics(zone,position,inside?.pieces.map(pieceRect)??[]);
+      }
     }
     if(controls.interact) {controls.interact=false;interact();}
     if(controls.driving) controls.navigate=undefined;
@@ -940,7 +959,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const clock=`${twoDigits(Math.floor(minutes/60))}:${twoDigits(minutes%60)}`;
       const portal=nearbyPortal();
       showWorld();
-      update({zone,origin,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,others,far:far>.1,speed:controls.driving?Math.abs(controls.driving.v):0,fps:Math.round(frames*1000/(now-report))});
+      update({zone,origin,place,position,visited,clock,nearby:Boolean(portal),nearbyPortal:portal,ready:true,others,far:far>.1,speed:controls.driving?Math.abs(controls.driving.v):0,fps:Math.round(frames*1000/(now-report))});
       frames=0;report=now;
     }
     frame=requestAnimationFrame(draw);

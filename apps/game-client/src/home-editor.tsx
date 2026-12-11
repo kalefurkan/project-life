@@ -1,0 +1,62 @@
+import {useState} from 'react';
+import {furniture} from '@life/game-config';
+import type {HomeInside,PropertyCommand} from '@life/shared';
+import {homeFinishes,homeGrid,pieceProblem} from '@life/world-system';
+import {AccountError,submitAccount} from './account';
+
+const problems:Record<string,string>={PIECE_OUTSIDE:'Oraya sığmıyor.',PIECE_BLOCKED:'Orada başka bir şey var.',PIECE_DOORWAY:'Kapının ve geçitlerin önü boş kalmalı.'};
+
+/**
+ * §31: the owner (or the tenant living there) moves the furniture of the home on a grid and turns it, and picks the wall
+ * colour and the floor. It stays open beside the room, so every step can be seen; the server checks each move.
+ */
+export function HomeEditor({home,step,onSelect,onChange,onClose}:{home:HomeInside;step:(dx:number,dz:number)=>{x:number;z:number};
+  onSelect:(slot:string|undefined)=>void;onChange:()=>Promise<void>;onClose:()=>void}) {
+  const [chosen,setChosen]=useState(home.pieces[0]?.slot);
+  const [note,setNote]=useState(''), [busy,setBusy]=useState(false);
+  const piece=home.pieces.find(item=>item.slot===chosen);
+  const send=(command:PropertyCommand,done='')=>{
+    setBusy(true);setNote('');
+    submitAccount('property/action',command).then(()=>onChange()).then(()=>setNote(done))
+      .catch(error=>setNote(error instanceof AccountError?problems[error.code]??error.message:'Yapılamadı.')).finally(()=>setBusy(false));
+  };
+  const move=(dx:number,dz:number)=>{
+    if(!piece) return;
+    const d=step(dx,dz);
+    send({kind:'arrange',id:home.id,slot:piece.slot,x:piece.x+d.x*homeGrid,z:piece.z+d.z*homeGrid,rot:piece.rot});
+  };
+  /** Turning against a wall would not fit: the piece slides to the nearest spot where the turned piece does. */
+  const turn=()=>{
+    if(!piece) return;
+    const rot=(piece.rot+1)%4, others=home.pieces.filter(item=>item.slot!==piece.slot);
+    for(let ring=0;ring<=8;ring++) for(let i=-ring;i<=ring;i++) for(let j=-ring;j<=ring;j++) {
+      if(Math.max(Math.abs(i),Math.abs(j))!==ring) continue;
+      const at={item:piece.item,x:piece.x+i*homeGrid,z:piece.z+j*homeGrid,rot};
+      if(!pieceProblem(home.type,at,others)) return send({kind:'arrange',id:home.id,slot:piece.slot,x:at.x,z:at.z,rot});
+    }
+    setNote('Döndürünce sığacağı bir yer yok.');
+  };
+  const pick=(slot:string)=>{setChosen(slot);onSelect(slot);};
+  return <aside className="home-editor" aria-label="Ev düzeni">
+    <header><strong>Evi düzenle</strong><button type="button" className="account-secondary" onClick={onClose}>Bitti</button></header>
+    {home.pieces.length?<>
+      <label>Mobilya<select value={chosen} onChange={event=>pick(event.target.value)}>
+        {home.pieces.map(item=><option key={item.slot} value={item.slot}>{furniture[item.item]?.name??item.item}</option>)}
+      </select></label>
+      <div className="home-editor-pad" role="group" aria-label="Taşı">
+        <span/><button type="button" aria-label="Yukarı taşı" disabled={busy} onClick={()=>move(0,-1)}>↑</button><span/>
+        <button type="button" aria-label="Sola taşı" disabled={busy} onClick={()=>move(-1,0)}>←</button>
+        <button type="button" aria-label="Döndür" disabled={busy||!piece} onClick={turn}>⟳</button>
+        <button type="button" aria-label="Sağa taşı" disabled={busy} onClick={()=>move(1,0)}>→</button>
+        <span/><button type="button" aria-label="Aşağı taşı" disabled={busy} onClick={()=>move(0,1)}>↓</button><span/>
+      </div>
+    </>:<small>Evde mobilya yok. Mülkler panelinden satın alabilirsin.</small>}
+    <label>Duvar rengi<select value={home.wall} disabled={busy} onChange={event=>send({kind:'finish',id:home.id,wall:Number(event.target.value),floor:home.floor},'Duvarlar boyandı.')}>
+      {homeFinishes.wallNames.map((name,index)=><option key={name} value={index}>{name}</option>)}
+    </select></label>
+    <label>Zemin<select value={home.floor} disabled={busy} onChange={event=>send({kind:'finish',id:home.id,wall:home.wall,floor:Number(event.target.value)},'Zemin değişti.')}>
+      {homeFinishes.floorNames.map((name,index)=><option key={name} value={index}>{name}</option>)}
+    </select></label>
+    {note&&<small role="status">{note}</small>}
+  </aside>;
+}

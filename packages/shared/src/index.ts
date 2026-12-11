@@ -315,6 +315,8 @@ export type PropertyCommand =
   | {kind:'build';id:string;type:string}
   | {kind:'furnish';id:string;item:string}
   | {kind:'invite'|'uninvite';id:string;name:string}
+  | {kind:'arrange';id:string;slot:string;x:number;z:number;rot:number}
+  | {kind:'finish';id:string;wall:number;floor:number}
   | {kind:'cancel_sale'|'sell_city'|'stop_rent'|'rent'|'end_lease'|'develop';id:string};
 export type PropertyView = {
   id:string;hood:string;lot:string;type:string;floors:number;area:number;valueMinor:number;baseRentMinor:number;upkeepMinor:number;taxMinor:number;
@@ -327,6 +329,8 @@ export type PropertyView = {
 };
 /** §31: a home the character may walk into, through the housing door of its neighbourhood. */
 export type HomeKey = {id:string;hood:string;lot:string;type:HomeZone;role:'owner'|'tenant'|'guest';host:string|null};
+/** §31: what a home looks like inside, for everybody who may enter it. */
+export type HomeInside = {id:string;type:HomeZone;canEdit:boolean;wall:number;floor:number;pieces:{slot:string;item:string;x:number;z:number;rot:number}[]};
 export type PropertyState = {owned:PropertyView[];rented:PropertyView[];hood:PropertyView[];homes:HomeKey[]};
 
 /** §18 building and contracting. */
