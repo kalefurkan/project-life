@@ -114,7 +114,7 @@ const looks:Record<Look,{floor:{color:number;pat:Pattern};wall:number;trim:numbe
 const stationSigns:Partial<Record<string,string>>={
   counter:'Servis',stove:'Sıcak hazırlık',coffee:'Kahve',oven:'Fırın',lab:'Laboratuvar',
   pharmacy:'İlaç dolabı',safe:'Kasa',server:'Sunucu',press:'Pres',conveyor:'Üretim hattı',
-  sewing:'Dikim',lift:'Araç servisi',parcels:'Paket hazırlık',radio:'Telsiz',podium:'Kürsü',
+  sewing:'Dikim',lift:'Araç servisi',parcels:'Paket hazırlık',radio:'Telsiz',podium:'Kürsü',ballot:'Oy sandığı',booth:'Oy kabini',posters:'Seçim panosu',
   meeting:'Toplantı',sink:'Yıkama',
 };
 const stationColors:Record<Look,number>={

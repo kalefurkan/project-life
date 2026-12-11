@@ -1958,6 +1958,17 @@
     "issues": []
   },
   {
+    "file": "low/workrooms/wk_ballot.glb",
+    "profile": "low",
+    "category": "workrooms",
+    "triangles": 284,
+    "kb": 14,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "low/workrooms/wk_bed.glb",
     "profile": "low",
     "category": "workrooms",
@@ -1985,6 +1996,17 @@
     "category": "workrooms",
     "triangles": 176,
     "kb": 11,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/workrooms/wk_booth.glb",
+    "profile": "low",
+    "category": "workrooms",
+    "triangles": 104,
+    "kb": 10,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -2469,6 +2491,17 @@
     "category": "workrooms",
     "triangles": 144,
     "kb": 11,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "low/workrooms/wk_posters.glb",
+    "profile": "low",
+    "category": "workrooms",
+    "triangles": 342,
+    "kb": 17,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -4686,6 +4719,17 @@
     "issues": []
   },
   {
+    "file": "mobile/workrooms/wk_ballot.glb",
+    "profile": "mobile",
+    "category": "workrooms",
+    "triangles": 284,
+    "kb": 14,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "mobile/workrooms/wk_bed.glb",
     "profile": "mobile",
     "category": "workrooms",
@@ -4713,6 +4757,17 @@
     "category": "workrooms",
     "triangles": 176,
     "kb": 11,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/workrooms/wk_booth.glb",
+    "profile": "mobile",
+    "category": "workrooms",
+    "triangles": 104,
+    "kb": 10,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -5197,6 +5252,17 @@
     "category": "workrooms",
     "triangles": 144,
     "kb": 11,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "mobile/workrooms/wk_posters.glb",
+    "profile": "mobile",
+    "category": "workrooms",
+    "triangles": 392,
+    "kb": 17,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -7414,6 +7480,17 @@
     "issues": []
   },
   {
+    "file": "web/workrooms/wk_ballot.glb",
+    "profile": "web",
+    "category": "workrooms",
+    "triangles": 284,
+    "kb": 26,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "web/workrooms/wk_bed.glb",
     "profile": "web",
     "category": "workrooms",
@@ -7441,6 +7518,17 @@
     "category": "workrooms",
     "triangles": 176,
     "kb": 16,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/workrooms/wk_booth.glb",
+    "profile": "web",
+    "category": "workrooms",
+    "triangles": 104,
+    "kb": 12,
     "errors": 0,
     "warnings": 0,
     "ok": true,
@@ -7925,6 +8013,17 @@
     "category": "workrooms",
     "triangles": 144,
     "kb": 14,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/workrooms/wk_posters.glb",
+    "profile": "web",
+    "category": "workrooms",
+    "triangles": 392,
+    "kb": 30,
     "errors": 0,
     "warnings": 0,
     "ok": true,

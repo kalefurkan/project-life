@@ -532,6 +532,41 @@ def build(kind):
         cylx(WOOD, .5, 1.3, 0, .07, .2, 10)
         cylz(0xc49a4a, 0, .6, .48, .28, .04, 20)
         block(DARK, -.7, 1.18, -.1, .5, .02, .35)
+    elif k == 'ballot':
+        # §29 politics: a see-through ballot box with a slot, on a small table, and the seal on its front.
+        block(WOOD, 0, 0, 0, 1.2, .72, .6, .02)
+        for x in (-.55, .55):
+            for z in (-.25, .25):
+                cyl(0x4a545b, x, 0, z, .025, .72, 6)
+        block('glass', 0, .74, 0, .5, .46, .4, .01)
+        block(0x2f5f8a, 0, 1.2, 0, .54, .05, .44, .01)
+        box(DARK, 0, 1.23, 0, .26, .02, .03)
+        box(0xc8322f, 0, .97, .205, .2, .2, .01)
+        for i in range(4):
+            box(WHITE, -.12 + i * .08, .8 + (i % 2) * .05, -.02 + i * .03, .14, .003, .1, rz=.3 * (i - 1.5))
+    elif k == 'booth':
+        # A voting booth: three grey panels around a shelf, a curtain at the front and a pen on a string.
+        for x in (-.45, .45):
+            block(0xb8c0c5, x, 0, 0, .03, 1.9, .9)
+        block(0xb8c0c5, 0, 0, -.44, .93, 1.9, .03)
+        block(WOOD, 0, 1.0, -.25, .86, .04, .4)
+        block(0x2f5f8a, 0, 1.6, .44, .93, .3, .03)
+        block(0x6c8ea8, 0, .25, .44, .9, 1.3, .015)
+        box(WHITE, 0, 1.75, .46, .5, .12, .01)
+        cyl(DARK, .2, 1.04, -.2, .006, .14, 6)
+    elif k == 'posters':
+        # The election board: numbered party posters behind a frame.
+        for x in (-1.1, 1.1):
+            cyl(0x4a545b, x, 0, 0, .04, 2.1, 8)
+        block(0x39566b, 0, .8, 0, 2.3, 1.3, .06, .01)
+        cols = [0xc8322f, 0x2f6fb0, 0xe0a23a, 0x3f8f5a, 0x7a4fa0]
+        for i, c in enumerate(cols):
+            x = -.88 + i * .44
+            box(WHITE, x, 1.45, .04, .38, 1.05, .01)
+            box(c, x, 1.62, .05, .34, .58, .01)
+            ball(0xf1d9b8, x, 1.66, .055, .08, .1, .01)
+            box(c, x, 1.12, .05, .3, .1, .01)
+        box(WHITE, 0, 2.02, .04, 1.4, .14, .01)
     elif k == 'lab':
         cabinet(2, .8, 0xe2e8e8)
         for x, c in ((-.7, 0x5fb6d3), (-.4, 0x8fd06a), (-.1, 0xd8503f)):
@@ -752,7 +787,7 @@ KINDS = ['table', 'counter', 'desk', 'computer', 'shelf', 'sink', 'stove', 'coff
          'meeting', 'lift', 'tyres', 'panel', 'bench', 'pipes', 'saw', 'paint', 'weld', 'hvac', 'sewing', 'press', 'conveyor', 'crates', 'forklift', 'dough',
          'oven', 'materials', 'mixer', 'wall', 'formwork', 'plans', 'rebar', 'excavator', 'crane', 'drawing', 'server', 'lectern', 'podium', 'court', 'lab',
          'pharmacy', 'wash', 'bus', 'train', 'signal', 'track', 'plane', 'ship', 'boat', 'containers', 'field', 'seedlings', 'tractor', 'animals', 'lamp',
-         'seam', 'cart', 'timber', 'tools', 'planter', 'radio', 'flag', 'course', 'map', 'hose', 'ladder']
+         'seam', 'cart', 'timber', 'tools', 'planter', 'radio', 'flag', 'course', 'map', 'hose', 'ladder', 'ballot', 'booth', 'posters']
 
 if __name__ == '__main__':
     argv = sys.argv[sys.argv.index('--') + 1:]

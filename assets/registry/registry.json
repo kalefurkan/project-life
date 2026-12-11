@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-11",
-  "count": 250,
+  "count": 253,
   "duplicates": [],
   "assets": [
     {
@@ -6955,6 +6955,45 @@
       ]
     },
     {
+      "assetId": "wk_ballot",
+      "name": "wk ballot",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-11",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_ballot.glb",
+        "assets/optimized/mobile/workrooms/wk_ballot.glb",
+        "assets/optimized/low/workrooms/wk_ballot.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 284,
+      "textureResolution": 0,
+      "fileSize": 26032,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          1.2,
+          0.6,
+          1.25
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "4316c3526ca778ef73ab1051d0c33d312c7efcbc696875e0731d9dc73888238b",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
       "assetId": "wk_bed",
       "name": "wk bed",
       "category": "workrooms",
@@ -7067,6 +7106,45 @@
       "qualityStatus": "validated",
       "version": 3,
       "hash": "37b04e6b8bdf4ea4c2f1062af3baba9303685648e22bbad949aa4a1c95c488ef",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_booth",
+      "name": "wk booth",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-11",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_booth.glb",
+        "assets/optimized/mobile/workrooms/wk_booth.glb",
+        "assets/optimized/low/workrooms/wk_booth.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 104,
+      "textureResolution": 0,
+      "fileSize": 12424,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          0.93,
+          0.92,
+          1.9
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "93900b64dbe5789f520abdc2fdab523f863df158ce89df98a959c59419293565",
       "tags": [
         "workrooms"
       ]
@@ -8783,6 +8861,45 @@
       "qualityStatus": "validated",
       "version": 3,
       "hash": "66304ef89918cafec3b8a9a4909c0802ab6e33f2fa7d8696cbb58f301b8885fe",
+      "tags": [
+        "workrooms"
+      ]
+    },
+    {
+      "assetId": "wk_posters",
+      "name": "wk posters",
+      "category": "workrooms",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (city-work) params {}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-11",
+      "sourceFile": null,
+      "runtimeFile": [
+        "assets/optimized/web/workrooms/wk_posters.glb",
+        "assets/optimized/mobile/workrooms/wk_posters.glb",
+        "assets/optimized/low/workrooms/wk_posters.glb"
+      ],
+      "thumbnail": null,
+      "triangleCount": 392,
+      "textureResolution": 0,
+      "fileSize": 30424,
+      "lodLevels": 1,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          2.3,
+          0.104,
+          2.1
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "validated",
+      "version": 1,
+      "hash": "8ee5ba191f7416319cd432970675a3116924441c957ac01c533ea040250bc40f",
       "tags": [
         "workrooms"
       ]

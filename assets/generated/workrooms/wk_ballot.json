@@ -1,0 +1,10 @@
+{
+  "generator": "city-work",
+  "kind": "ballot",
+  "size": [
+    1.2,
+    0.6,
+    1.25
+  ],
+  "triangles": 284
+}

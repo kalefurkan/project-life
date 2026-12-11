@@ -8,7 +8,7 @@ export const furniture:Record<string,[w:number,d:number]>={
   paint:[2.2,.4],weld:[1.8,.9],hvac:[2,.4],sewing:[1.6,.8],press:[2,1.3],conveyor:[3,.9],crates:[2,1.1],forklift:[2.2,1.2],dough:[2,.9],oven:[2,1.1],materials:[2.2,1.3],mixer:[1.8,1.4],wall:[2.6,.5],
   formwork:[1.6,1.2],plans:[1.8,.9],rebar:[2.4,.9],excavator:[3.2,1.8],crane:[1.4,1.4],drawing:[1.8,.9],server:[1.6,.7],lectern:[1,.6],court:[2.8,.9],lab:[2,.8],pharmacy:[2.2,.6],taxi:[3.3,1.6],
   bus:[3.9,1.8],wash:[2,.5],train:[4,1.8],signal:[.5,.5],track:[0,0],plane:[3.8,2.2],ship:[3.8,1.9],containers:[2.4,1.4],boat:[3,1.4],field:[0,0],seedlings:[2.2,.9],tractor:[2.6,1.5],animals:[2.2,1.4],
-  lamp:[1.6,.5],seam:[2.4,.8],cart:[2,1.2],timber:[2.2,.8],tools:[2.2,.6],planter:[2,.9],radio:[1.6,.8],patrol:[3.3,1.6],flag:[.5,.5],course:[2.6,.6],map:[2,.4],engine:[3.8,1.8],hose:[1.2,.6],ladder:[1,.6],podium:[1.2,.7],
+  lamp:[1.6,.5],seam:[2.4,.8],cart:[2,1.2],timber:[2.2,.8],tools:[2.2,.6],planter:[2,.9],radio:[1.6,.8],patrol:[3.3,1.6],flag:[.5,.5],course:[2.6,.6],map:[2,.4],engine:[3.8,1.8],hose:[1.2,.6],ladder:[1,.6],podium:[1.2,.7],ballot:[1.2,.6],booth:[1,1],posters:[2.4,.4],
 };
 /** `zone` is set when the work happens out in a neighbourhood instead of in the work room. */
 export type WorkSpot={kind:string;at:Point;stand:Point;zone?:Zone};
@@ -35,7 +35,7 @@ export const workRooms:Record<WorkZone,WorkRoom>={
   w_hall:room('Belediye',{x:-16.8,z:0},'hall','archive:shelf tools desk:computer meeting planter counter'),
   w_site:room('Şantiye sahası',{x:17.8,z:17.5},'yard','crane excavator truck materials mixer wall plans rebar formwork'),
   w_gallery:room('Araç Galerisi ve servis',{x:29.5,z:-9},'garage','lift tyres parts:shelf showroom:car desk:computer showroom2:car'),
-  w_government:room('Kamu Yönetimi',{x:30.5,z:13},'hall','archive:shelf podium desk counter meeting'),
+  w_government:room('Kamu Yönetimi',{x:30.5,z:13},'hall','archive:shelf podium desk counter meeting ballot booth posters'),
   w_court:room('Adliye',{x:30.5,z:17},'hall','library:shelf bench:court archive:shelf lectern desk'),
   w_factory:room('Fabrika',{x:38,z:26.5},'garage','panel control:computer press conveyor crates forklift'),
   w_farm:room('Çiftlik',{x:-41,z:29.6},'yard','seedlings crates lab desk'),
