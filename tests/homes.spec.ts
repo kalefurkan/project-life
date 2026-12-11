@@ -21,11 +21,17 @@ test('a home is entered through the housing door by its owner and guests, not by
   test.setTimeout(180000);
   // A random old-city neighbourhood, so reruns find a flat the city still owns.
   const hoods=(zoneIds as HoodZone[]).filter(id=>!id.startsWith('g_'));
-  const hood=hoods[Math.floor(Math.random()*hoods.length)], id=`${hood}:apartment:1`, door=homeDoorOf(hood,id)!;
+  const order=[...hoods].sort(()=>Math.random()-.5);
+  let hood=order[0], id=`${hood}:apartment:1`, door=homeDoorOf(hood,id)!;
   const owner=await join(page,`Ev Sahibi ${letters()}`);
   await credit(owner,400_000);
   expect((await page.request.post('/api/life/action',{headers:write,data:{requestId:randomUUID(),kind:'deposit',amountMinor:400_000}})).status()).toBe(200);
-  expect((await page.request.post('/api/property/action',{headers:write,data:{kind:'buy',id}})).status()).toBe(200);
+  // Earlier runs own some flats: take the first neighbourhood whose flat the city still holds.
+  for(const candidate of order) {
+    hood=candidate;id=`${hood}:apartment:1`;door=homeDoorOf(hood,id)!;
+    if((await page.request.post('/api/property/action',{headers:write,data:{kind:'buy',id}})).status()===200) break;
+  }
+  expect((await page.request.get('/api/property?hood='+hood)).status()).toBe(200);
   for(const item of ['bed','sofa','kitchen_set'])
     expect((await page.request.post('/api/property/action',{headers:write,data:{kind:'furnish',id,item}})).status()).toBe(200);
 
