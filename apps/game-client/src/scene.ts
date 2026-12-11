@@ -65,6 +65,29 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const camera=new T.OrthographicCamera(-15,15,10,-10,.1,6000);
   const mine=()=>inClothes(controls.uniform?'uniform:'+controls.uniform:undefined,avatarColor,look);
   let avatar=mine(), worn=controls.uniform;
+  // §30: where a building (or anything) stands between the camera and the player, the hidden part of the character is
+  // drawn as a flat silhouette on top. The copies share the body's geometry and skeleton, so they move with it; they only
+  // pass the depth test where something nearer already covers the character.
+  const ghostMaterial=new T.MeshBasicMaterial({color:0x2fd0b4,transparent:true,opacity:.6,depthWrite:false,depthFunc:T.GreaterDepth,
+    // Only where none of the character itself is visible: the body marks its visible pixels in the stencil buffer, so
+    // hair over the head or a jacket over the arm never counts as a cover.
+    stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc});
+  const ghosted=new WeakSet<T.Object3D>();
+  function ghost(group:T.Object3D) {
+    const bodies:T.SkinnedMesh[]=[];
+    group.traverse(o=>{
+      const mesh=o as T.Mesh;
+      if(mesh.isMesh&&mesh.name!=='ghost') for(const m of [mesh.material].flat()) if(!m.stencilWrite) {m.stencilWrite=true;m.stencilRef=1;m.stencilZPass=T.ReplaceStencilOp;}
+      const m=o as T.SkinnedMesh;
+      if(m.isSkinnedMesh&&m.visible&&!ghosted.has(m)&&m.name!=='ghost') bodies.push(m);});
+    for(const body of bodies) {
+      ghosted.add(body);
+      const copy=new T.SkinnedMesh(body.geometry,ghostMaterial);
+      copy.name='ghost';copy.bind(body.skeleton,body.bindMatrix);copy.frustumCulled=false;copy.renderOrder=10;
+      copy.position.copy(body.position);copy.quaternion.copy(body.quaternion);copy.scale.copy(body.scale);
+      body.parent!.add(copy);
+    }
+  }
   // Rooms are built when someone first walks in.
   // Phase 3: every neighbourhood dresses its shops in its own kind and colour (see rooms-q.ts).
   const lookOf=(from:HoodZone):RoomLook=>{
@@ -822,6 +845,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const depth=Math.min(6000,64*back+400/Math.min(1,zoom));
     if(camera.zoom!==zoom||camera.far!==depth){camera.zoom=zoom;camera.near=1;camera.far=depth;camera.updateProjectionMatrix();}
     // Draw the tag above rooftops when the character passes behind a building.
+    ghost(avatar.group);
     placeLabel(badge,avatar.group,riding||own?2.55:doing==='sleep'?.75:doing==='sport'?2.75:2.1);
     const anchor=controls.anchor;
     if(anchor) {

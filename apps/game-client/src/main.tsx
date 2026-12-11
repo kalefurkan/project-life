@@ -408,6 +408,9 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
           <span className="drive-help">W gaz · S fren/geri · A D direksiyon · E in</span>
           <button className="run" aria-label="Fren" onPointerDown={e=>{capture(e);controls.current.pedal=-1;}} onLostPointerCapture={()=>controls.current.pedal=0}>Fren</button>
           <button className="run" aria-label="Gaz" onPointerDown={e=>{capture(e);controls.current.pedal=1;}} onLostPointerCapture={()=>controls.current.pedal=0}>Gaz</button></>}
+        {/* §30: the touch twin of the E key: the nearest door or spot; pale when there is nothing to use. */}
+        <button className="run act" aria-label="Etkileşim" disabled={!driving&&!spots.some(spot=>spot.options.some(option=>!(option as {disabled?:boolean}).disabled))}
+          onClick={()=>{const world=controls.current;if(!world.onAct?.()) world.interact=true;}}>Etkileşim</button>
         {!riding&&!carrying&&!driving&&<button className="run" aria-label="Koş" onPointerDown={e=>{capture(e);controls.current.sprint=true;}} onLostPointerCapture={()=>controls.current.sprint=false}>Koş</button>}
       </div>
     </div>

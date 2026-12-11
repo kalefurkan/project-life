@@ -311,6 +311,7 @@ main[data-far=true] .avatar-tag{display:none}
   .dpad button{touch-action:none;border-radius:14px;font-size:20px;font-weight:700}
   .dpad button:nth-child(1){grid-area:1/2}.dpad button:nth-child(2){grid-area:2/1}.dpad button:nth-child(3){grid-area:2/2}.dpad button:nth-child(4){grid-area:2/3}
   .dpad button:active,.action .run:active{background:var(--accent);color:var(--ink)}
+  .action .act:disabled{opacity:.45}
   /* A blur behind every card is too costly for phones. */
   .player,.location,.clock,.wallet,.mission,.openings,.needs,.map-card,.camera-tools,footer,.action button,.dpad button{backdrop-filter:none}
   dialog::backdrop{backdrop-filter:none}
