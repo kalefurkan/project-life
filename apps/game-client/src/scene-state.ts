@@ -62,6 +62,6 @@ export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:
   onBorder?:(to:HoodZone)=>void;
   onPortal?:(way:Passage,before:{zone:Zone; position:Point},after:{zone:Zone; position:Point})=>void};
 
-export type Correction = {zone:Zone; origin?:HoodZone; x:number; z:number; replay?:{dx:number; dz:number}[]; drive?:{id:string; h:number; v:number}};
+export type Correction = {zone:Zone; origin?:HoodZone; place?:string; x:number; z:number; replay?:{dx:number; dz:number}[]; drive?:{id:string; h:number; v:number}};
 /** One simulated step: the displacement applied (gas and steering in a vehicle), the mode it was applied in and where it ended. */
 export type StepRecord = {dx:number; dz:number; reach:number; sprint:boolean; riding:boolean; zone:Zone; x:number; z:number; drive?:boolean; h?:number; v?:number};

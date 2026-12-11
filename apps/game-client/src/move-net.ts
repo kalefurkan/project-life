@@ -2,7 +2,7 @@ import {driveRules,movementRules,type DriveModelId} from '@life/game-config';
 import type {HoodZone,Passage,Zone} from '@life/shared';
 import type {Controls,StepRecord} from './scene-state';
 
-type Ack = {seq:number; zone:Zone; origin?:HoodZone; x:number; z:number; dropped:number; drive?:{id:string;h:number;v:number}};
+type Ack = {seq:number; zone:Zone; origin?:HoodZone; place?:string; x:number; z:number; dropped:number; drive?:{id:string;h:number;v:number}};
 type VehicleReply = {seq:number; problem:string};
 export type VehicleRequest = {action:'take'|'enter'|'leave'; model?:DriveModelId; vehicleId?:string; garage?:string};
 export type RoomLike = {send:(type:string,message:unknown)=>void; onMessage:(type:string,callback:(message:never)=>void)=>unknown};
@@ -68,7 +68,7 @@ export function createMoveNet(controls:Controls) {
     for(const step of outbox) step.stale=true;
     stats.corrections++;
     if(import.meta.env.DEV) console.warn('Sunucu konumu düzeltti: girdi',JSON.stringify({seq:ack.seq,zone:[batch.zone,ack.zone],predicted:[batch.x,batch.z],server:[ack.x,ack.z],dropped:ack.dropped,steps:batch.steps.length,replay:replay.length}));
-    controls.correction={zone:ack.zone,origin:ack.origin,x:ack.x,z:ack.z,replay,drive:ack.drive};
+    controls.correction={zone:ack.zone,origin:ack.origin,place:ack.place,x:ack.x,z:ack.z,replay,drive:ack.drive};
   }
 
   controls.onTick=step=>{if(room) outbox.push(step);};

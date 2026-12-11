@@ -8,7 +8,7 @@ import {lacks,specialistNote} from './hoods';
 
 const kinds:Record<string,string>={market:'#1f9d7a',barber:'#d0564f',office:'#3f6fa8',bank:'#c79a3c',hospital:'#e07a73',school:'#d99b3a',cafe:'#b5763f',restaurant:'#c9593f',police:'#34588f',university:'#8a6fb0',government:'#7b8894'};
 const lots:Record<string,string>={lot:'#e8dcb4',park:'#8fbf6a',lake:'#5fb6d3',reservoir:'#5fb6d3',square:'#e6d8bd',parking:'#b9bfc2',field:'#b98f5c',vineyard:'#a8925c',runway:'#7d878c',apron:'#aab2b5',sand:'#ecdcae',promenade:'#e6d8bd',rails:'#a39a8c',platform:'#c9c0b0'};
-const problems:Record<string,string>={LOCKED:'Bu mahalle henüz kilitli. Haritada ne gerektiğini gör.',FAR:'Biraz daha yaklaş.',ZONE:'Buradan oraya geçilemiyor.',INSUFFICIENT_FUNDS:'Yol ücreti için paran yetmiyor.',HANDS_FULL:'Önce taşıdığın malzemeyi bırak.',ROAD_BLOCKED:'Sınırın öbür yanında yol dolu, biraz bekle.',WAY_CLOSED:'Yol şu an kapalı, yeniden dene.'};
+const problems:Record<string,string>={HOME_CLOSED:'Bu eve girme iznin yok.',LOCKED:'Bu mahalle henüz kilitli. Haritada ne gerektiğini gör.',FAR:'Biraz daha yaklaş.',ZONE:'Buradan oraya geçilemiyor.',INSUFFICIENT_FUNDS:'Yol ücreti için paran yetmiyor.',HANDS_FULL:'Önce taşıdığın malzemeyi bırak.',ROAD_BLOCKED:'Sınırın öbür yanında yol dolu, biraz bekle.',WAY_CLOSED:'Yol şu an kapalı, yeniden dene.'};
 export const travelProblem=(code:string)=>problems[code]??'Yolculuk tamamlanamadı, yeniden dene.';
 
 type Street={x:number;z:number;length:number;width:number;along:'x'|'z'};

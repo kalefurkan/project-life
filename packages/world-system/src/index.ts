@@ -1,4 +1,4 @@
-import type {HoodZone,Passage,Point,Rect,RoomZone,WorkZone,Zone} from '@life/shared';
+import type {HomeZone,HoodZone,Passage,Point,Rect,RoomZone,WorkZone,Zone} from '@life/shared';
 import {borderSolids,bordersOf,builtHoods,hood,hoodEdge,isOutdoor,offsetOf,plotEdge,roomHosts,specOf,specs,type Garage,type Gate} from './hoods.ts';
 import {roomSolid,workRooms} from './workplaces.ts';
 
@@ -91,10 +91,33 @@ export const officeFurniture:Rect[]=[
   ...[-3,0,3].map(x=>({x,z:-1.4,w:1.85,d:1.15})),
   ...[-3,0,3].map(x=>({x,z:1.5,w:2,d:.92})),
 ];
+// ---- homes (§31) ---------------------------------------------------------------------------------------------------
+/**
+ * The inside of a flat, a house and a villa. One plan per type; each property dresses it in its own style. They are
+ * entered through the housing door of the property's neighbourhood (the same door as the starter lodging).
+ */
+export const homeZones=['apartment','house','villa'] as const satisfies readonly HomeZone[];
+export const isHome=(zone:string):zone is HomeZone=>(homeZones as readonly string[]).includes(zone);
+type HomePlan={size:{w:number;d:number};edge:Point;walls:Rect[];kitchen:Rect;bath:Rect;rooms:{name:string;x:number;z:number}[]};
+const wall=.16;
+export const homePlans:Record<HomeZone,HomePlan>={
+  // One open room: a kitchen corner and a bathroom box.
+  apartment:{size:{w:9,d:7.4},edge:{x:4.45,z:3.65},walls:[{x:2,z:-2.3,w:wall,d:2.8}],
+    kitchen:{x:-3.75,z:-2.9,w:1.8,d:.7},bath:{x:3.4,z:-2.5,w:1.1,d:1.1},rooms:[{name:'Salon',x:-1,z:.5},{name:'Banyo',x:3.2,z:-1.5}]},
+  // A bedroom behind a wall with a doorway.
+  house:{size:{w:11,d:8.6},edge:{x:5.45,z:4.25},walls:[{x:1.2,z:-2.6,w:wall,d:3.3},{x:4.025,z:-.95,w:2.85,d:wall}],
+    kitchen:{x:-4.55,z:-3.5,w:1.8,d:.7},bath:{x:-4.8,z:1.9,w:1.1,d:1.1},rooms:[{name:'Salon',x:-2,z:.5},{name:'Yatak odası',x:3.4,z:-2.6}]},
+  // Two bedrooms and a wide hall.
+  villa:{size:{w:13.4,d:10},edge:{x:6.65,z:4.95},walls:[{x:-2,z:-3.3,w:wall,d:3.2},{x:2.4,z:-3.3,w:wall,d:3.2},{x:-4.975,z:-1.65,w:3.35,d:wall},{x:5.175,z:-1.65,w:2.95,d:wall}],
+    kitchen:{x:0,z:-4.55,w:2.6,d:.7},bath:{x:6,z:2.6,w:1.1,d:1.1},rooms:[{name:'Salon',x:0,z:1.5},{name:'Yatak odası',x:-4.4,z:-3.4},{name:'Çalışma odası',x:4.5,z:-3.4}]},
+};
+const homeSolid=(zone:HomeZone):Rect[]=>{const p=homePlans[zone];return [...p.walls,p.kitchen,p.bath];};
+const perHome=<T>(make:(zone:HomeZone)=>T)=>Object.fromEntries(homeZones.map(zone=>[zone,make(zone)])) as Record<HomeZone,T>;
+
 /** Çınar's own streets end here; the rest of its plot is the border strip. */
 export const districtEdge={x:50,z:42};
 const districtBorders=bordersOf(specOf.district);
-export const edges: Record<Zone,Point> = {district:plotEdge,market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},school:{x:5.6,z:5},university:{x:5.6,z:5},police:{x:5.6,z:5},jobs:{x:5.6,z:5},...perRoom(zone=>workRooms[zone].edge),...perHood(()=>plotEdge)};
+export const edges: Record<Zone,Point> = {district:plotEdge,market:{x:5.7,z:4.7},barber:{x:4.45,z:3.7},office:{x:5.5,z:5.6},lodging:{x:3.6,z:3.4},school:{x:5.6,z:5},university:{x:5.6,z:5},police:{x:5.6,z:5},jobs:{x:5.6,z:5},...perRoom(zone=>workRooms[zone].edge),...perHome(zone=>homePlans[zone].edge),...perHood(()=>plotEdge)};
 export const shower:Rect={x:2.7,z:.4,w:1.1,d:1.1};
 /** Furniture that only fills the rooms; it blocks walking like everything else. */
 export const decor: Record<'market'|'barber'|'office'|'lodging',Rect[]> = {
@@ -115,7 +138,7 @@ export const solid: Record<Zone,Rect[]> = {
   market:[...shelves,...decor.market],barber:[...barberFurniture,...decor.barber],office:[...officeFurniture,...decor.office],
   lodging:[{x:-1.9,z:-1.8,w:1.4,d:2.2},{x:2,z:-2,w:1.5,d:.8},shower,...decor.lodging],
   school:classroom,university:classroom,police:classroom,jobs:classroom,
-  ...perRoom(roomSolid),...perHood(h=>h.solids),
+  ...perRoom(roomSolid),...perHome(homeSolid),...perHood(h=>h.solids),
 };
 export const starterLodging = {x:-15,z:17.8};
 export const spawn = {x:-4,z:1};
@@ -132,7 +155,20 @@ export const portals: Record<RoomZone,{host:HoodZone;outside:Point;inside:Point;
   police:{host:'district',outside:{x:-30,z:-9},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
   jobs:{host:'district',outside:{x:14.2,z:25.5},inside:{x:0,z:4.4},spawn:{x:0,z:3.8}},
   ...perRoom(zone=>({host:roomHosts[zone]??'district' as const,outside:roomHosts[zone]?hood(roomHosts[zone]!).doors.find(d=>d.room===zone)!.at:workRooms[zone].outside,inside:{x:0,z:workRooms[zone].edge.z-.6},spawn:{x:0,z:workRooms[zone].edge.z-1}})),
+  ...perHome(zone=>({host:'district' as const,outside:starterLodging,inside:{x:0,z:homePlans[zone].edge.z-.6},spawn:{x:0,z:homePlans[zone].edge.z-1}})),
 };
+/**
+ * §31: where a home is entered from. In the old city that is the housing door; a flat in a block built on a growth-area
+ * plot (`g_x:unit:<plot>-<flat>`) opens from the front of its plot.
+ */
+export function homeDoorOf(zone:HoodZone,place:string|undefined):Point|undefined {
+  const unit=place?.match(/^([a-z_]+):unit:(\d+)-\d+$/);
+  if(unit) {
+    const lot=unit[1]===zone?lotsOf(zone)[Number(unit[2])-1]:undefined;
+    return lot&&nearestWalkable(zone,{x:lot.x,z:lot.z+lot.d/2+.4});
+  }
+  return doorsOf(zone).find(d=>d.room==='lodging')?.at;
+}
 export const patrols: Point[][] = [
   [{x:-11,z:-5},{x:7,z:-5},{x:7,z:.4},{x:-11,z:.4}],
   [{x:10.3,z:-7},{x:10.3,z:8.6},{x:5.6,z:8.6},{x:5.6,z:-7}],
@@ -209,7 +245,7 @@ export const garagesOf=(zone:HoodZone):Garage[]=>zone==='district'?districtGarag
 const doorLists=new Map<HoodZone,{room:RoomZone;at:Point}[]>();
 export function doorsOf(zone:HoodZone) {
   let list=doorLists.get(zone);
-  if(!list) doorLists.set(zone,list=zone==='district'?(Object.keys(portals) as RoomZone[]).filter(name=>portals[name].host==='district').map(room=>({room,at:portals[room].outside})):hood(zone).doors as {room:RoomZone;at:Point}[]);
+  if(!list) doorLists.set(zone,list=zone==='district'?(Object.keys(portals) as RoomZone[]).filter(name=>portals[name].host==='district'&&!isHome(name)).map(room=>({room,at:portals[room].outside})):hood(zone).doors as {room:RoomZone;at:Point}[]);
   return list;
 }
 export const gatesOf=(zone:HoodZone):Gate[]=>zone==='district'?districtBorders.gates:hood(zone).gates;
@@ -224,19 +260,22 @@ export const fareOf=(kind:'metro'|'taxi',from:HoodZone,to:HoodZone)=>kind==='met
 const clampTo=(value:number,middle:number,half:number)=>Math.max(middle-half,Math.min(middle+half,value));
 export type Passed={zone:Zone;origin:HoodZone;x:number;z:number;h?:number;fareMinor:number};
 /** The one rule for every change of place. Client, HTTP and room all ask it. */
-export function passage(from:{zone:Zone;origin:HoodZone;x:number;z:number},way:Passage,slack=0,driving=false):Passed|{reason:'ZONE'|'FAR'} {
+export function passage(from:{zone:Zone;origin:HoodZone;x:number;z:number;place?:string},way:Passage,slack=0,driving=false):Passed|{reason:'ZONE'|'FAR'} {
   const {zone,origin}=from;
   if(way.kind==='exit') {
     if(zone!==way.room||driving) return {reason:'ZONE'};
     if(distance(from,portals[way.room].inside)>travelRules.portalReach+slack) return {reason:'FAR'};
-    const door=doorsOf(origin).find(d=>d.room===way.room), home=door?origin:portals[way.room].host, out=door?.at??portals[way.room].outside;
+    const at=isHome(way.room)?homeDoorOf(origin,from.place):doorsOf(origin).find(d=>d.room===way.room)?.at;
+    const home=at?origin:portals[way.room].host, out=at??portals[way.room].outside;
     return {zone:home,origin:home,...out,fareMinor:0};
   }
   if(!isOutdoor(zone)) return {reason:'ZONE'};
   if(way.kind==='enter') {
-    const door=doorsOf(zone).find(d=>d.room===way.room);
+    // Which home may be entered is the server's question (property.ts); here only the door counts.
+    if(isHome(way.room)!==Boolean(way.place)) return {reason:'ZONE'};
+    const door=isHome(way.room)?homeDoorOf(zone,way.place):doorsOf(zone).find(d=>d.room===way.room)?.at;
     if(!door||driving) return {reason:'ZONE'};
-    if(distance(from,door.at)>travelRules.portalReach+slack) return {reason:'FAR'};
+    if(distance(from,door)>travelRules.portalReach+slack) return {reason:'FAR'};
     return {zone:way.room,origin:zone,...portals[way.room].spawn,fareMinor:0};
   }
   if(!isOutdoor(way.to)||way.to===zone) return {reason:'ZONE'};

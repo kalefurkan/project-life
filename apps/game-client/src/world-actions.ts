@@ -1,7 +1,7 @@
-import {fiscalCharge} from '@life/game-config';
+import {fiscalCharge,propertyTypes} from '@life/game-config';
 import {companyTradeRules,companyVehicles,type VehicleId,miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
-import type {ActivityKind,CharacterProfile,EducationState,HoodZone,LifeState,Passage,Point,RoomZone,WorkZone,Zone} from '@life/shared';
-import {courierArrivalRadius,hoodOf,siteOf,spotOf,workplaces,workRooms,activityAt,activitySpots,distance,doorsOf,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
+import type {ActivityKind,CharacterProfile,EducationState,HomeKey,HoodZone,LifeState,Passage,Point,RoomZone,WorkZone,Zone} from '@life/shared';
+import {courierArrivalRadius,hoodOf,siteOf,spotOf,workplaces,workRooms,activityAt,activitySpots,distance,doorsOf,homeDoorOf,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
 import type {Hotspot,Option} from './hotspots';
 import {eating,formatBalance,itemName,type JobView,type Perform,type Step,type useLife} from './life';
 import type {useCompany} from './company';
@@ -26,6 +26,8 @@ const doorNames:Partial<Record<Zone,string>>={market:'Markete gir',barber:'Berbe
 const nearDistrict=4.5;
 
 export type World={
+  /** §31: homes this character may enter; they open from the housing door of their own neighbourhood. */
+  homes:HomeKey[];
   zone:Zone;origin:HoodZone;hoodOpen:(id:HoodZone)=>boolean;travel:(way:Passage)=>void;metro:()=>void;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
   open:(panel:JobView|'skills'|'education'|'jobs'|'career'|'mini'|'company')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
@@ -47,7 +49,15 @@ export function hotspotsFor(w:World):Hotspot[] {
 
   // Doors, borders and the metro.
   if(isOutdoor(zone)) {
-    for(const {room,at} of doorsOf(zone)) if(near(at)) list.push({id:'door-'+room,at,stand:at,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[room]??(room in campuses?`${campuses[room as CampusId].name}: içeri gir`:`${workRooms[room as WorkZone].name}: içeri gir`),run:w.enter}]});
+    // §31: a home opens from the housing door (or, for a flat on a plot, the front of that plot).
+    const homeDoors=w.homes.filter(home=>home.hood===zone).map(home=>({home,at:homeDoorOf(zone as HoodZone,home.id)})).filter(item=>item.at&&near(item.at));
+    const homeOption=({home}:{home:HomeKey})=>({id:'home-'+home.id,label:home.role==='guest'?`${home.host??'Ev sahibi'} evine gir · ${home.lot}`:`Evime gir · ${propertyTypes[home.type].name}, ${home.lot}`,
+      run:()=>w.travel({kind:'enter',room:home.type,place:home.id})});
+    const sameSpot=(a:Point,b:Point)=>distance(a,b)<.05;
+    for(const {room,at} of doorsOf(zone)) if(near(at)) list.push({id:'door-'+room,at,stand:at,reach:1.5,y:2.6,options:[{id:'go',label:doorNames[room]??(room in campuses?`${campuses[room as CampusId].name}: içeri gir`:`${workRooms[room as WorkZone].name}: içeri gir`),run:w.enter},
+      ...homeDoors.filter(item=>sameSpot(item.at!,at)).map(homeOption)]});
+    for(const item of homeDoors) if(!doorsOf(zone).some(d=>sameSpot(d.at,item.at!)))
+      list.push({id:'home-'+item.home.id,at:item.at!,stand:item.at!,reach:1.5,y:2.6,options:[homeOption(item)]});
     list.push(...borderSpots(zone,position,w.travel,false,w.hoodOpen));
     const stop=stationOf(zone);
     // The job centre: every neighbourhood has the same notice board beside its station.

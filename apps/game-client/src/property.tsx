@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {financeRules,furniture,interiorSlots,propertyRules,propertyTypes,propertyUses} from '@life/game-config';
 import type {PropertyCommand,PropertyState,PropertyView} from '@life/shared';
-import {specOf} from '@life/world-system';
+import {isHome,specOf} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
 import {parseMoney} from './business';
 import {formatBalance} from './life';
@@ -51,7 +51,7 @@ export function PropertyPanel({hood:start,onChange,onBuild}:{hood:string;onChang
 function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(command:PropertyCommand,done:string)=>void;onBuild?:()=>void}) {
   const rule=propertyTypes[item.type];
   const [price,setPrice]=useState(''), [rent,setRent]=useState(''), [down,setDown]=useState(''), [days,setDays]=useState<number>(0);
-  const [use,setUse]=useState(item.use), [piece,setPiece]=useState('');
+  const [use,setUse]=useState(item.use), [piece,setPiece]=useState(''), [guest,setGuest]=useState('');
   const id=item.id, slots=rule.interior==='none'?[]:interiorSlots[rule.interior];
   return <section className="shift-task property-detail" aria-label="Mülk ayrıntısı">
     <strong>{typeName(item.type)} · {hoodName(item.hood)}</strong>
@@ -84,6 +84,14 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
       </select></label>
       <button type="button" className="account-secondary" disabled={busy||!piece} onClick={()=>send({kind:'furnish',id,item:piece},'Mobilya yerleştirildi.')}>Satın al ve yerleştir</button>
     </>}
+
+    {(item.mine||item.renting)&&isHome(item.type)&&<div className="property-guests" aria-label="Davetliler">
+      <small>Eve sen{item.tenant&&item.mine?', kiracın':''} ve davet ettiklerin girer; kapı bu mahallenin konut girişidir. {item.guests.length?'Davetliler:':'Davetli yok.'}</small>
+      {item.guests.map(name=><button type="button" key={name} className="account-secondary" disabled={busy} onClick={()=>send({kind:'uninvite',id,name},`${name} artık giremez.`)}>{name} · daveti kaldır</button>)}
+      <label>Davet edilecek kişinin adı<input value={guest} maxLength={60} onChange={event=>setGuest(event.target.value)}/></label>
+      <button type="button" className="account-secondary" disabled={busy||guest.trim().length<2||item.guests.length>=propertyRules.guestLimit}
+        onClick={()=>{send({kind:'invite',id,name:guest.trim()},`${guest.trim()} davet edildi.`);setGuest('');}}>Davet et</button>
+    </div>}
 
     {item.mine&&<>
       {item.saleMinor===null

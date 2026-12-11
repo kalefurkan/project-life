@@ -1,4 +1,5 @@
-import {barberFurniture,classDecor,classDesks,classSeats,decor,officeFurniture,shelves,shower} from '@life/world-system';
+import type {HomeZone} from '@life/shared';
+import {barberFurniture,classDecor,classDesks,classSeats,decor,homePlans,officeFurniture,shelves,shower} from '@life/world-system';
 import {dice,type Kit,type Pattern} from './kit';
 import {picture,room,windowPane,type Room} from './interiors';
 import type {PhotoKind} from './photo-props';
@@ -130,6 +131,33 @@ export function lodgingQ(look:RoomLook):Room {
   },{north(k){windowPane(k,.35,1.75,1.5,1.1,s===2?0x2a2f33:0xffffff,s===1?undefined:0xe0b184);picture(k,-1.9,1.8,.9,.6,0xe9dcc0,tint);},
     west(k){k.box(0xa87648,-.2,1.9,.22,1.6,.06,.3,{pat:'planks'});picture(k,2,1.7,.7,.9,0xf0e2c4,tint);},
     east(k){k.box(0xd7e8ea,-.45,1.2,.1,1.9,2.2,.04,{pat:'check'});k.cyl(0x8d6a48,1.8,1.7,.12,.36,.05,{rx:Math.PI/2,seg:24}).cyl(0xcfe1e8,1.8,1.7,.16,.31,.03,{rx:Math.PI/2,seg:24,pat:'glass'});}},'south',kind.walls);
+}
+
+/**
+ * §31: the inside of a flat, a house or a villa. The plan (walls, kitchen, bathroom) is the same for every property of a
+ * type; the style and colours follow the property, and the owner's furniture is placed on top (see the furnishing step).
+ */
+export function homeQ(zone:HomeZone,look:RoomLook):Room {
+  const plan=homePlans[zone], s=look.style%3, tint=pick(tints,look.tint);
+  const kind=[
+    {floor:{color:0xc79a68,pat:'parquet' as Pattern},wall:0xe9e1d0,trim:0xf4efe3,kitchen:'kitchen_a',walls:'plain' as Pattern,cabinet:0x4d6a63,partition:0xe9e1d0},
+    {floor:{color:0xd8d2c8,pat:'tiles' as Pattern},wall:0xeeeae2,trim:0x2a2f33,kitchen:'kitchen_b',walls:'plain' as Pattern,cabinet:0x2a2f33,partition:0xdcd6cc},
+    {floor:{color:0x8a6a4b,pat:'planks' as Pattern},wall:0xc98a6a,trim:0x2a2f33,kitchen:'kitchen_a',walls:'brick' as Pattern,cabinet:0x5a3e2a,partition:0xd9b99a},
+  ][s];
+  return room(plan.size.w,plan.size.d,kind.floor,kind.wall,kind.trim,2.8,k=>{
+    for(const w of plan.walls) k.block(kind.partition,w.x,0,w.z,w.w,2.6,w.d,{bevel:.01});
+    const kitchen=plan.kitchen;
+    put(k,kind.kitchen,kitchen.x,kitchen.z,Math.PI/2,[kitchen.d/.9,1,kitchen.w/1.6],kind.cabinet);
+    const bath=plan.bath;
+    k.block(0xbfd6da,bath.x,-.01,bath.z,bath.w+.4,.03,bath.d+.4,{pat:'check'}).block(0xf4f6f5,bath.x,0,bath.z,bath.w,.12,bath.d,{bevel:.05});
+    k.box(0xcfe6ea,bath.x,1.05,bath.z+bath.d/2,bath.w,1.9,.04,{pat:'glass'}).cyl(0xb7c0c4,bath.x,2.12,bath.z,.2,.04,{seg:18});
+    const hall=plan.rooms[0];
+    k.block(pick(tints,look.tint+2),hall.x,-.01,hall.z,2.6,.03,1.8,{pat:'carpet'});
+    plantAt(k,plan.edge.x-.5,plan.edge.z-.5,look.tint,1);
+    if(zone!=='apartment') plantAt(k,-plan.edge.x+.5,plan.edge.z-.5,look.tint+1,1.2);
+  },{north(k){windowPane(k,0,1.7,1.6,1.1,s===2?0x2a2f33:0xffffff,s===1?undefined:0xe0b184);if(zone==='villa') for(const x of [-4,4]) windowPane(k,x,1.7,1.4,1.1,0xffffff);},
+    west(k){windowPane(k,0,1.7,1.3,1,0xffffff);picture(k,2,1.7,.8,.6,0xf0e2c4,tint);},
+    east(k){windowPane(k,0,1.7,1.3,1,0xffffff);picture(k,-2,1.7,.9,.6,0xbcd0d6,tint);}},'south',kind.walls);
 }
 
 /** Classroom furniture by kind: the plan and the wall look stay in interiors.ts. */

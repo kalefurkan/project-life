@@ -11,8 +11,9 @@ import {issueTicket} from './tickets.ts';
 import {ageSql} from './age.ts';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
+import {homeAccess} from './property.ts';
 
-type Row = PresenceState & {origin:HoodZone; budget:number; elapsed:number};
+type Row = PresenceState & {origin:HoodZone; place?:string; budget:number; elapsed:number};
 type Claim = {zone:Zone; x:number; z:number; sequence:number};
 const roomNames=Object.keys(portals) as RoomZone[];
 export const zones:Zone[]=[...zoneIds,...roomNames];
@@ -23,7 +24,7 @@ const serverMargin=.25;
 
 export async function lockPosition(client:PoolClient,id:string):Promise<Row> {
   const read=()=>client.query<Row>(
-    `SELECT zone,origin,x,z,sequence::float8 AS sequence,budget,extract(epoch FROM clock_timestamp()-moved_at)::float8 AS elapsed
+    `SELECT zone,origin,place,x,z,sequence::float8 AS sequence,budget,extract(epoch FROM clock_timestamp()-moved_at)::float8 AS elapsed
      FROM character_positions WHERE character_id=$1 FOR UPDATE`,[id]
   );
   const {rows:[row]}=await read();
@@ -58,7 +59,7 @@ export async function payFare(client:PoolClient,id:string,fareMinor:number) {
 }
 
 const view=(row:Row,accepted:boolean,reason?:string):PresenceReply=>
-  ({zone:row.zone,origin:row.origin,x:row.x,z:row.z,sequence:row.sequence,accepted,...(reason?{reason}:{})});
+  ({zone:row.zone,origin:row.origin,place:row.place??"",x:row.x,z:row.z,sequence:row.sequence,accepted,...(reason?{reason}:{})});
 
 /** Pure movement rules: returns a rejection reason or the distance moved. */
 export function judgeMove(row:Row,claim:Claim,speed:number):{reason:string}|{moved:number;budget:number} {
@@ -73,13 +74,13 @@ export function judgeMove(row:Row,claim:Claim,speed:number):{reason:string}|{mov
   return {moved,budget:budget-moved};
 }
 
-async function writeMove(client:PoolClient,id:string,row:Row,next:Claim&{origin?:HoodZone},budget:number) {
-  const origin=next.origin??row.origin;
+async function writeMove(client:PoolClient,id:string,row:Row,next:Claim&{origin?:HoodZone;place?:string},budget:number) {
+  const origin=next.origin??row.origin, place=next.place??row.place??"";
   await client.query(
-    `UPDATE character_positions SET zone=$2,x=$3,z=$4,sequence=$5,budget=$6,origin=$7,moved_at=clock_timestamp() WHERE character_id=$1`,
-    [id,next.zone,next.x,next.z,next.sequence,budget,origin]
+    `UPDATE character_positions SET zone=$2,x=$3,z=$4,sequence=$5,budget=$6,origin=$7,place=$8,moved_at=clock_timestamp() WHERE character_id=$1`,
+    [id,next.zone,next.x,next.z,next.sequence,budget,origin,place]
   );
-  return view({...row,...next,origin,budget},true);
+  return view({...row,...next,origin,place,budget},true);
 }
 
 export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {
@@ -144,7 +145,7 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
   api.post<{Body:Claim&{way:Passage}}>('/presence/portal',{schema:{body:{
     type:'object',additionalProperties:false,required:['sequence','zone','x','z','way'],
     properties:{sequence,zone:{enum:zones},x:number,z:number,way:{type:'object',additionalProperties:false,required:['kind'],
-      properties:{kind:{enum:['enter','exit','gate','metro','taxi']},room:{enum:roomNames},to:{enum:zoneIds}}}},
+      properties:{kind:{enum:['enter','exit','gate','metro','taxi']},room:{enum:roomNames},to:{enum:zoneIds},place:{type:'string',minLength:5,maxLength:60}}}},
   }}},async(request,reply)=>{
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
@@ -159,12 +160,14 @@ export function registerPresence(api:FastifyInstance,db:Pool,identity:(request:F
       // The player must first legitimately stand where the client says it stands.
       const verdict=judgeMove(row,claim,await topSpeed(client,id,row.zone));
       if('reason' in verdict) return view(row,false,verdict.reason);
-      const passed=passage({...claim,origin:row.origin},way);
+      const passed=passage({...claim,origin:row.origin,place:row.place},way);
       if('reason' in passed) return view(row,false,passed.reason);
       if(isOutdoor(passed.zone)&&way.kind!=='exit'&&!await hoodOpen(client,id,passed.zone)) return view(row,false,'LOCKED');
+      const place=way.kind==='enter'&&way.place?way.place:'';
+      if(place&&await homeAccess(client,id,claim.zone,place)!==passed.zone) return view(row,false,'HOME_CLOSED');
       if(passed.fareMinor&&!await payFare(client,id,passed.fareMinor)) return view(row,false,'INSUFFICIENT_FUNDS');
       await recordVisit(client,id,passed.zone);
-      return writeMove(client,id,row,{sequence:claim.sequence,zone:passed.zone,x:passed.x,z:passed.z,origin:passed.origin},verdict.budget);
+      return writeMove(client,id,row,{sequence:claim.sequence,zone:passed.zone,x:passed.x,z:passed.z,origin:passed.origin,place},verdict.budget);
     });
     if(!result) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
     return result;

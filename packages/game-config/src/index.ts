@@ -454,6 +454,8 @@ export const propertyTypes:Record<string,PropertyRule>={
 export type PropertyType=keyof typeof propertyTypes;
 export const propertyUses:Record<string,string>={home:'Konut',office:'Ofis',shop:'Mağaza',restaurant:'Restoran',storage:'Depolama',production:'Üretim',hotel:'Konaklama',farm:'Tarım',empty:'Boş arsa'};
 export const propertyRules={
+  /** §31: how many guests one home may have at a time. */
+  guestLimit:12,
   /** Tax on the value, per game day. */
   taxRate:.001, cityBuyBack:.8, maxDevelopment:3, developCost:.25, developGain:.2, maxRentFactor:3,
   useChangeFeeMinor:5_000, mortgageDown:.2,

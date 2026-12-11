@@ -1,8 +1,8 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
-import type {PropertyCommand,PropertyState,PropertyView} from '@life/shared';
-import {zoneIds} from '@life/world-system';
+import type {HomeKey,HomeZone,PropertyCommand,PropertyState,PropertyView} from '@life/shared';
+import {isHome,zoneIds} from '@life/world-system';
 import {fiscalDistrict,propertyTaxBetween,rateOf} from './fiscal.ts';
 import {grantLoan,Refused} from './finance.ts';
 import {transfer} from './ledger.ts';
@@ -34,6 +34,7 @@ const schema={oneOf:[
   only('change_use',{id,use:{type:'string',maxLength:20}}),
   only('build',{id,type:{type:'string',maxLength:30}}),
   only('furnish',{id,item:{type:'string',maxLength:30}}),
+  only('invite',{id,name:{type:'string',minLength:2,maxLength:60}}),only('uninvite',{id,name:{type:'string',minLength:2,maxLength:60}}),
 ]};
 
 /** Splits a stock id and checks it is one the city really has. */
@@ -225,16 +226,53 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     await client.query('INSERT INTO property_furniture(property_id,slot,item) VALUES ($1,$2,$3) ON CONFLICT (property_id,slot) DO UPDATE SET item=EXCLUDED.item',[row.id,item.slot,body.item]);
     return;
   }
+  // §31: the owner and the tenant decide who else comes in. A rented-out home is the tenant's to share.
+  case 'invite': case 'uninvite': {
+    if(!row||!isHome(row.type)) throw new Refused('PROPERTY_NOT_HOME');
+    const keeper=row.tenant??row.owner;
+    if(keeper!==character&&row.owner!==character) throw new Refused('PROPERTY_NOT_OWNER');
+    const {rows:[guest]}=await client.query<{id:string}>('SELECT id FROM characters WHERE lower(name)=lower($1)',[body.name.trim()]);
+    if(!guest) throw new Refused('CHARACTER_UNKNOWN');
+    if(body.kind==='uninvite') {await client.query('DELETE FROM property_guests WHERE property_id=$1 AND guest_id=$2',[row.id,guest.id]);return;}
+    if(guest.id===row.owner||guest.id===row.tenant) throw new Refused('GUEST_LIVES_HERE');
+    const {rows:[{count}]}=await client.query<{count:number}>('SELECT count(*)::int AS count FROM property_guests WHERE property_id=$1',[row.id]);
+    if(count>=propertyRules.guestLimit) throw new Refused('GUEST_LIMIT');
+    await client.query('INSERT INTO property_guests(property_id,guest_id,invited_by) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',[row.id,guest.id,character]);
+    return;
+  }
   }
 }
 
-function view(row:Row|undefined,stock:{id:string;hood:string;type:string;lot:string},character:string,day:number,furnished:Record<string,string>,taxRate:number):PropertyView {
+/**
+ * §31: the home, if any, this character may walk into. `hood` is the neighbourhood whose housing door it stands at:
+ * a home is entered only in its own neighbourhood. Owner, tenant and invited guests may; nobody else.
+ */
+export async function homeAccess(client:Db,character:string,hood:string,place:string):Promise<HomeZone|undefined> {
+  const {rows:[row]}=await client.query<{type:string;hood:string}>(
+    `SELECT p.type,p.hood FROM properties p WHERE p.id=$1 AND (p.owner_id=$2 OR p.tenant_id=$2
+       OR EXISTS (SELECT 1 FROM property_guests g WHERE g.property_id=p.id AND g.guest_id=$2))`,[place,character]);
+  return row&&row.hood===hood&&isHome(row.type)&&stockOf(place)?row.type:undefined;
+}
+/** Every home the character may enter, its own first. */
+export async function homesOf(client:Db,character:string):Promise<HomeKey[]> {
+  const {rows}=await client.query<{id:string;hood:string;type:string;owner:string|null;tenant:string|null;host:string|null}>(
+    `SELECT p.id,p.hood,p.type,p.owner_id AS owner,p.tenant_id AS tenant,coalesce(t.name,o.name) AS host
+     FROM properties p LEFT JOIN characters o ON o.id=p.owner_id LEFT JOIN characters t ON t.id=p.tenant_id
+     WHERE p.owner_id=$1 OR p.tenant_id=$1 OR EXISTS (SELECT 1 FROM property_guests g WHERE g.property_id=p.id AND g.guest_id=$1)
+     ORDER BY p.id`,[character]);
+  const role=(row:typeof rows[number]):HomeKey['role']=>row.tenant===character?'tenant':row.owner===character?'owner':'guest';
+  return rows.filter(row=>isHome(row.type)&&stockOf(row.id)).map(row=>({id:row.id,hood:row.hood,lot:stockOf(row.id)!.lot,type:row.type as HomeZone,role:role(row),
+    host:role(row)==='guest'?row.host:null})).sort((a,b)=>Number(a.role==='guest')-Number(b.role==='guest'));
+}
+
+function view(row:Row|undefined,stock:{id:string;hood:string;type:string;lot:string},character:string,day:number,furnished:Record<string,string>,taxRate:number,guests:string[]=[]):PropertyView {
   const type=row?.type??stock.type, rule=propertyTypes[type], development=row?.development??0;
   return {id:stock.id,hood:stock.hood,lot:stock.lot,type,floors:rule.floors,area:rule.area,valueMinor:propertyValue(type,development),
     baseRentMinor:rule.rentMinor,upkeepMinor:rule.upkeepMinor,taxMinor:fiscalCharge(propertyValue(type,development),taxRate),development,
     use:row?.use??rule.uses[0],owner:row?.ownerName??null,mine:row?.owner===character,tenant:row?.tenantName??null,renting:row?.tenant===character,
     saleMinor:row?row.owner?row.sale:propertyValue(type,development):propertyValue(type,0),cityOwned:!row?.owner,rentMinor:row?.rent??null,
-    arrearsMinor:row?.arrears??0,building:row?.buildType?{type:row.buildType,daysLeft:Math.max(0,(row.buildDoneDay??day)-day)}:null,furniture:furnished};
+    arrearsMinor:row?.arrears??0,building:row?.buildType?{type:row.buildType,daysLeft:Math.max(0,(row.buildDoneDay??day)-day)}:null,furniture:furnished,
+    guests:row&&(row.owner===character||row.tenant===character)?guests:[]};
 }
 
 export async function propertyState(client:Db,character:string,hood:string|undefined,now=Date.now()):Promise<PropertyState> {
@@ -247,12 +285,15 @@ export async function propertyState(client:Db,character:string,hood:string|undef
   const locations=new Set([...rows.map(row=>row.hood),...(hood?[hood]:[])]);
   const rates=new Map(await Promise.all([...locations].map(async location=>
     [location,await rateOf(client,'property',day,fiscalDistrict(location))] as const)));
-  const make=(row:Row)=>view(row,stockOf(row.id)!,character,day,furnishedOf(row.id),rates.get(row.hood)!);
+  const {rows:guests}=await client.query<{id:string;name:string}>('SELECT g.property_id AS id,c.name FROM property_guests g JOIN characters c ON c.id=g.guest_id WHERE g.property_id=ANY($1) ORDER BY c.name',[ids]);
+  const guestsOf=(propertyId:string)=>guests.filter(guest=>guest.id===propertyId).map(guest=>guest.name);
+  const make=(row:Row)=>view(row,stockOf(row.id)!,character,day,furnishedOf(row.id),rates.get(row.hood)!,guestsOf(row.id));
   return {
     // Rows whose id the stock no longer knows (land that used to lie inside the neighbourhoods) are left out.
     owned:rows.filter(row=>row.owner===character&&stockOf(row.id)).map(make),
     rented:rows.filter(row=>row.tenant===character&&stockOf(row.id)).map(make),
-    hood:hood?propertyStock(hood).map(stock=>view(byId.get(stock.id),stock,character,day,furnishedOf(stock.id),rates.get(stock.hood)!)):[],
+    hood:hood?propertyStock(hood).map(stock=>view(byId.get(stock.id),stock,character,day,furnishedOf(stock.id),rates.get(stock.hood)!,guestsOf(stock.id))):[],
+    homes:await homesOf(client,character),
   };
 }
 
@@ -287,6 +328,12 @@ export function registerProperty(api:FastifyInstance,db:Pool,identity:(request:F
     if(hood&&!zoneIds.includes(hood as never)) return reply.code(400).send({code:'HOOD_UNKNOWN'});
     await propertySweep(db,Date.now(),await mineIds(id));
     return transaction(db,client=>propertyState(client,id,hood));
+  });
+  // §31: the homes this character may walk into, for the housing door's menu.
+  api.get('/property/homes',async(request,reply)=>{
+    const {id,status,code}=await who(request);
+    if(!id) return reply.code(status).send({code});
+    return {homes:await homesOf(db,id)};
   });
   api.post<{Body:PropertyCommand&{hood?:string}}>('/property/action',{schema:{body:schema}},async(request,reply)=>{
     const {id,status,code}=await who(request);

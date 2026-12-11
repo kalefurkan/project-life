@@ -18,12 +18,13 @@ import {presenceBus} from './presence-bus.ts';
 import {lockPosition,movementMode,payFare,zones as allZones} from './presence.ts';
 import {uniformOf} from './professions.ts';
 import {seats} from './seats.ts';
+import {homeAccess} from './property.ts';
 import {consumeTicket,type Ticket} from './tickets.ts';
 import {mayUse,takeVehicle} from './vehicles.ts';
 import {transaction} from './transaction.ts';
 
 export const Player=schema({
-  id:t.string(),name:t.string(),outfit:t.string(),appearance:t.string(),activity:t.string(),gesture:t.string(),vehicle:t.string(),zone:t.string(),x:t.number(),z:t.number(),
+  id:t.string(),name:t.string(),outfit:t.string(),appearance:t.string(),activity:t.string(),gesture:t.string(),vehicle:t.string(),zone:t.string(),place:t.string(),x:t.number(),z:t.number(),
 },'Player');
 export type Player=SchemaType<typeof Player>;
 // `.view()`: a character reaches a client only when the room adds it to that client's StateView.
@@ -78,13 +79,15 @@ export function parsePortal(message:unknown):PortalMessage|undefined {
   if(!way||typeof way!=='object') return undefined;
   if(way.kind==='enter'||way.kind==='exit') {
     if(typeof way.room!=='string'||!Object.hasOwn(portals,way.room)) return undefined;
+    if(way.place!==undefined&&(way.kind!=='enter'||typeof way.place!=='string'||way.place.length<5||way.place.length>60)) return undefined;
   } else if(way.kind!=='gate'&&way.kind!=='metro'&&way.kind!=='taxi'||typeof way.to!=='string'||!isOutdoor(way.to)) return undefined;
   return {seq:m.seq,zone:m.zone as Zone,way:way as Passage};
 }
 
 /** True when `from` should see `other`. Hysteresis: already-visible characters stay until `interestLeave`. */
-export function canSee(from:Pick<Player,'zone'|'x'|'z'>,other:Pick<Player,'zone'|'x'|'z'>,alreadyVisible:boolean) {
+export function canSee(from:Pick<Player,'zone'|'x'|'z'>&{place?:string},other:Pick<Player,'zone'|'x'|'z'>&{place?:string},alreadyVisible:boolean) {
   if(from.zone!==other.zone) return false;
+  if((from.place??'')!==(other.place??'')) return false;   // §31: one flat is not the flat next door
   if(!isOutdoor(from.zone)) return true;     // inside one building everybody is close
   return Math.hypot(from.x-other.x,from.z-other.z)<=(alreadyVisible?roomRules.interestLeave:roomRules.interestEnter);
 }
@@ -95,6 +98,7 @@ type Pilot = {
   lastChatAt?:number;
   mode:{riding:boolean;carrying:boolean};
   vehicle?:string;               // the vehicle this character is driving
+  place:string;                  // §31: the property whose home this character is in, '' elsewhere
   stale:boolean;                 // a life action may have changed riding/carrying: read it again before the next step
   chain:Promise<void>;           // messages of one connection are handled strictly in order
 };
@@ -172,12 +176,12 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const mover=new Mover(position.zone,position,Date.now(),position.origin);
       const player=new Player();
       player.id=id;player.name=ticket.name;player.outfit=uniform??ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});
-      player.activity=doing;player.gesture='';player.vehicle='';player.zone=position.zone;player.x=round(position.x);player.z=round(position.z);
+      player.activity=doing;player.gesture='';player.vehicle='';player.zone=position.zone;player.place=position.place??'';player.x=round(position.x);player.z=round(position.z);
       this.state.players.set(id,player);
       client.view=new StateView();
       client.view.add(player);
-      this.#pilots.set(id,{client,mover,seen:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve()});
-      seats.set(id,{zone:position.zone,origin:mover.origin,x:position.x,z:position.z});
+      this.#pilots.set(id,{client,mover,seen:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve(),place:position.place??''});
+      seats.set(id,{zone:position.zone,origin:mover.origin,x:position.x,z:position.z,place:position.place??''});
       this.#refresh(id);
       for(const otherId of this.#pilots.keys()) this.#pair(otherId,id);
     }
@@ -262,14 +266,14 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       if(++pilot.strikes>=movementRules.strikeLimit) client.leave(CloseCode.WITH_ERROR);
     }
     #ack(client:Seat,seq:number,pilot:Pilot,dropped=0) {
-      client.send('ack',{seq,zone:pilot.mover.zone,origin:pilot.mover.origin,x:round3(pilot.mover.position.x),z:round3(pilot.mover.position.z),dropped,...this.#driving(pilot)});
+      client.send('ack',{seq,zone:pilot.mover.zone,origin:pilot.mover.origin,place:pilot.place,x:round3(pilot.mover.position.x),z:round3(pilot.mover.position.z),dropped,...this.#driving(pilot)});
     }
     #publish(id:string,pilot:Pilot) {
       const {zone,position}=pilot.mover;
       const player=this.state.players.get(id);
       if(!player) return;
-      player.zone=zone;player.x=round(position.x);player.z=round(position.z);
-      seats.set(id,{zone,origin:pilot.mover.origin,x:position.x,z:position.z});
+      player.zone=zone;player.place=pilot.place;player.x=round(position.x);player.z=round(position.z);
+      seats.set(id,{zone,origin:pilot.mover.origin,x:position.x,z:position.z,place:pilot.place});
       pilot.dirty=true;
       this.#refresh(id);
     }
@@ -326,7 +330,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     }
     async #travel(id:string,pilot:Pilot,way:Passage):Promise<string> {
       const here=pilot.mover, car=pilot.vehicle?this.state.vehicles.get(pilot.vehicle):undefined;
-      const passed=passage({zone:here.zone,origin:here.origin,...here.position},way,presenceRules.actionSlack,Boolean(car));
+      const passed=passage({zone:here.zone,origin:here.origin,place:pilot.place,...here.position},way,presenceRules.actionSlack,Boolean(car));
       if('reason' in passed) return passed.reason;
       if(isOutdoor(passed.zone)&&way.kind!=='exit'&&!await hoodOpen(db,id,passed.zone)) return 'LOCKED';
       if(way.kind==='metro'||way.kind==='taxi') {
@@ -339,8 +343,10 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         if(!vehicleFits(passed.zone,body,this.#bodies(passed.zone))) return 'ROAD_BLOCKED';
         car.zone=passed.zone;car.x=passed.x;car.z=passed.z;car.h=body.h;
       }
+      const place=way.kind==='enter'&&way.place?way.place:'';
+      if(place&&await homeAccess(db,id,here.zone,place)!==passed.zone) return 'HOME_CLOSED';
       if(passed.fareMinor&&!await transaction(db,connection=>payFare(connection,id,passed.fareMinor))) return 'INSUFFICIENT_FUNDS';
-      here.enter(passed.zone,passed);here.origin=passed.origin;
+      here.enter(passed.zone,passed);here.origin=passed.origin;pilot.place=place;
       void recordVisit(db,id,passed.zone).catch(error=>console.error('Saving a visit failed:',error));
       this.#publish(id,pilot);
       return '';
@@ -447,8 +453,8 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     async #save(id:string,pilot:Pilot) {
       const {zone,position}=pilot.mover;
       pilot.dirty=false;
-      await db.query('UPDATE character_positions SET zone=$2,x=$3,z=$4,origin=$5,moved_at=clock_timestamp() WHERE character_id=$1',
-        [id,zone,position.x,position.z,pilot.mover.origin]).catch(error=>console.error('Saving a position failed:',error));
+      await db.query('UPDATE character_positions SET zone=$2,x=$3,z=$4,origin=$5,place=$6,moved_at=clock_timestamp() WHERE character_id=$1',
+        [id,zone,position.x,position.z,pilot.mover.origin,pilot.place]).catch(error=>console.error('Saving a position failed:',error));
     }
     async #persist() {
       for(const [id,pilot] of this.#pilots) if(pilot.dirty) await this.#save(id,pilot);

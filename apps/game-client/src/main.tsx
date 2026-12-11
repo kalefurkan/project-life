@@ -2,13 +2,13 @@ import {GovernmentPanel} from './government';
 import {PropertyPanel} from './property';
 import {ConstructionPanel} from './construction-site';
 import {ChatPanel} from './chat';
-import {cityChatRules} from '@life/game-config';
+import {cityChatRules,propertyTypes} from '@life/game-config';
 import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {createRoot} from 'react-dom/client';
 import {create} from 'zustand';
 import {shiftRules,professions,onTrack,courses,educationRules,institutions,skillRules,skills,type SkillId,brand,campuses,type CampusId,needActivities,rules,topColor,tr} from '@life/game-config';
-import {distance,lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
+import {isHome,distance,lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
 import {nearestFree} from '@life/game-engine';
 import {useHoods} from './hoods';
 import {Openings} from './openings';
@@ -31,7 +31,7 @@ import {borderSpots,closing,companyDesk,hotspotsFor} from './world-actions';
 import {nearActivity,Needs,NeedsPanel} from './needs';
 import {activeQuest,ProfilePanel,useCalendar,useProfile} from './profile';
 import {CompanyPanel,useCompany} from './company';
-import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,PresenceReply,Zone} from '@life/shared';
+import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,HomeKey,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,PresenceReply,Zone} from '@life/shared';
 import {CityMap,CityPlan,travelProblem} from './map';
 import {Icon,type IconName} from './icons';
 import '@fontsource-variable/plus-jakarta-sans';
@@ -45,12 +45,16 @@ const panelIcons:Record<string,IconName>={map:'map',bag:'bag',help:'help',bank:'
 
 function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;onAccount:()=>void;onOutfit:(outfit:string)=>void}) {
   const life=useLife(character?.id);
+  // §31: the homes this character may enter (own, rented, invited); asked again when it changes neighbourhood.
+  const [homes,setHomes]=useState<HomeKey[]>([]);
+  const loadHomes=()=>request<{homes:HomeKey[]}>('property/homes').then(value=>setHomes(value.homes)).catch(()=>undefined);
   const balance=character ? life.state?.balanceMinor : rules.startCash*100;
   const name=character?.name ?? 'Deniz Kaya';
   const avatarColor=topColor(character?.outfit);
   const canvas=useRef<HTMLDivElement>(null);
   const controls=useRef<Controls>({direction:{x:0,z:0},sprint:false,interact:false,zoom:0,rotate:false});
   const {zone,origin,ready,visited,position,fps,clock,others,speed,far}=useWorld();
+  useEffect(()=>{if(character&&isOutdoor(zone)) void loadHomes();},[character?.id,zone]); // eslint-disable-line react-hooks/exhaustive-deps
   const here=hoodOf(zone,origin);
   // §18: the building plots of the neighbourhood in view; checked again every little while, and after every construction step.
   const [plotTick,setPlotTick]=useState(0), [plots,setPlots]=useState<PlotStage[]>([]);
@@ -179,9 +183,11 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const [traveling,setTraveling]=useState(false);
   /** Into another neighbourhood. The server decides and takes the fare; guests walk through a local copy of the city. */
   async function travel(way:Passage) {
-    if(traveling||way.kind==='enter'||way.kind==='exit') return;
+    // Doors are crossed on the spot (scene.ts); only a home's door asks the server first, which home it is.
+    const home=way.kind==='enter'&&way.place?way:undefined;
+    if(traveling||way.kind==='exit'||(way.kind==='enter'&&!home)) return;
     if(timed||step) {setNote('Önce süren işi bitir.');return;}
-    if(!hoodOpen(way.to)) {journey.current=undefined;setNote(`${specOf[way.to].name}: ${hoods.note(way.to)}`);return;}
+    if(way.kind!=='enter'&&!hoodOpen(way.to)) {journey.current=undefined;setNote(`${specOf[way.to].name}: ${hoods.note(way.to)}`);return;}
     setPanel(null);setTraveling(true);bike(false);
     const here=controls.current.pose!(), from={zone:here.zone,origin:here.origin,...here.position};
     let problem='';
@@ -198,6 +204,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       if('reason' in passed) problem=passed.reason; else controls.current.correction=passed;
     }
     setTraveling(false);
+    if(way.kind==='enter') {setNote(problem?travelProblem(problem):'');if(problem==='HOME_CLOSED') void loadHomes();return;}
     if(problem) {journey.current=undefined;if(problem==='LOCKED') void hoods.load();}
     setNote(problem?travelProblem(problem):`${specOf[way.to].name} · ${specOf[way.to].about}`);
     if(!problem&&way.kind!=='gate'&&character) life.reload();
@@ -259,7 +266,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     controls.current.onBorder=to=>void travel({kind:'gate',to});
   });
   const vehicles=ready&&!running&&chatConnected?vehicleSpots({zone,position,character,garage:garage.state,vehicles:controls.current.vehicles,driving,balance:life.state?.balanceMinor,busy:boarding,act:order=>void vehicle(order)}):[];
-  const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
+  const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
     enter:()=>{controls.current.interact=true;},open:setPanel,account:onAccount,bike,ride,
     startLesson:course=>{controls.current.navigate=mySeat;void education.act({kind:'start_lesson',course}).then(setNote);}}),
     // §18: a button over each building plot; the work itself is done from the construction panel while standing here.
@@ -376,7 +383,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
         <div className="portrait" aria-hidden="true" style={{background:'#'+avatarColor.toString(16).padStart(6,'0')}}>{portrait?<img src={portrait} alt=""/>:name.slice(0,1).toLocaleUpperCase('tr')}</div>
         <div><strong>{name}</strong><small>{age} yaş · {profile.state?.retired?profile.state.retiredAs??'Emekli':post?onTrack(post,work.state!.progress[post.id]?.track).career[work.state!.progress[post.id]?.rank??0].name:character?'Mahalle sakini':pagesPreview?'Önizleme':'Misafir'}</small></div>
       </section>
-      <div className="location"><Icon name="pin"/><span>{isOutdoor(zone)?zone==='district'?brand.district:`${specOf[zone].name} · ${specOf[zone].theme}`:zone==='market'?(origin==='district'?'Çınar Market':'Market'):zone==='barber'?(origin==='district'?'Çınar Berberi':'Berber'):zone==='lodging'?'Geçici konaklama':zone in campuses?campuses[zone as CampusId].room:zone in workRooms?workRooms[zone as WorkZone].name:origin==='district'?'Çınar Ofis':'Ofis'}{!isOutdoor(zone)&&origin!=='district'&&' · '+specOf[origin].name}</span></div>
+      <div className="location"><Icon name="pin"/><span>{isOutdoor(zone)?zone==='district'?brand.district:`${specOf[zone].name} · ${specOf[zone].theme}`:zone==='market'?(origin==='district'?'Çınar Market':'Market'):zone==='barber'?(origin==='district'?'Çınar Berberi':'Berber'):zone==='lodging'?'Geçici konaklama':isHome(zone)?propertyTypes[zone].name:zone in campuses?campuses[zone as CampusId].room:zone in workRooms?workRooms[zone as WorkZone].name:origin==='district'?'Çınar Ofis':'Ofis'}{!isOutdoor(zone)&&origin!=='district'&&' · '+specOf[origin].name}</span></div>
       <div className="top-info"><div className="clock"><Icon name="clock"/><time aria-label="Oyun saati" title={calendar&&`Oyun günü ${calendar.day}`}>{calendar?.time??clock}</time></div><div className="wallet" aria-label={balance===undefined?'Cüzdan yükleniyor':`${formatBalance(balance)} oyun parası`}>{character
         ? <button className="wallet-button" onClick={()=>setPanel('bank')} aria-label="Bankayı aç"><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</button>
         : <><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</>}</div></div>

@@ -8,7 +8,9 @@ export type WorkZone = `w_${string}`;
 /** The neighbourhoods of the city. */
 /** `g_` zones are the growth areas outside the old city, where the building plots are (§18). */
 export type HoodZone = 'district' | 'ihlamur' | `n_${string}` | `g_${string}`;
-export type RoomZone = WorkZone | 'market' | 'barber' | 'office' | 'lodging' | Campus;
+/** §31: a home's inside. Every flat, house and villa has its own copy; `place` (a property id) says whose. */
+export type HomeZone = 'apartment' | 'house' | 'villa';
+export type RoomZone = WorkZone | 'market' | 'barber' | 'office' | 'lodging' | Campus | HomeZone;
 export type Zone = HoodZone | RoomZone;
 export type Intent = {sequence:number} & (
   {kind:'move'; direction:Point; sprint:boolean} | {kind:'navigate'; goal:Point} | {kind:'interact'}
@@ -151,11 +153,11 @@ export type LifeCommand =
 export type LifeAction = LifeCommand & {requestId:string};
 
 /** `origin` is the neighbourhood a room was entered from. */
-export type PresenceState = {zone:Zone; x:number; z:number; sequence:number; origin?:HoodZone};
+export type PresenceState = {zone:Zone; x:number; z:number; sequence:number; origin?:HoodZone; place?:string};
 export type PresenceReply = PresenceState & {accepted:boolean; reason?:string};
 export type PortalName = RoomZone;
 /** Doors, the road to the next neighbourhood, or a paid ride to any of them. */
-export type Passage = {kind:'enter';room:RoomZone}|{kind:'exit';room:RoomZone}|{kind:'gate';to:HoodZone}|{kind:'metro';to:HoodZone}|{kind:'taxi';to:HoodZone};
+export type Passage = {kind:'enter';room:RoomZone;place?:string}|{kind:'exit';room:RoomZone}|{kind:'gate';to:HoodZone}|{kind:'metro';to:HoodZone}|{kind:'taxi';to:HoodZone};
 
 export type CompanyKind = 'sole'|'limited'|'joint'|'holding'|'construction'|'technology'|'logistics'|'retail'|'production'|'services'|'restaurant'|'hotel'|'realestate'|'agriculture';
 /** What a job advert tells: hours, place, the paper and skill it asks for and the extras it gives. */
@@ -312,6 +314,7 @@ export type PropertyCommand =
   | {kind:'change_use';id:string;use:string}
   | {kind:'build';id:string;type:string}
   | {kind:'furnish';id:string;item:string}
+  | {kind:'invite'|'uninvite';id:string;name:string}
   | {kind:'cancel_sale'|'sell_city'|'stop_rent'|'rent'|'end_lease'|'develop';id:string};
 export type PropertyView = {
   id:string;hood:string;lot:string;type:string;floors:number;area:number;valueMinor:number;baseRentMinor:number;upkeepMinor:number;taxMinor:number;
@@ -319,8 +322,12 @@ export type PropertyView = {
   /** What buying costs now: the city price for an unowned property, the asking price of a player, or null if not for sale. */
   saleMinor:number|null;cityOwned:boolean;rentMinor:number|null;arrearsMinor:number;
   building:{type:string;daysLeft:number}|null;furniture:Record<string,string>;
+  /** §31: who the owner or tenant let into a home; only shown to them. */
+  guests:string[];
 };
-export type PropertyState = {owned:PropertyView[];rented:PropertyView[];hood:PropertyView[]};
+/** §31: a home the character may walk into, through the housing door of its neighbourhood. */
+export type HomeKey = {id:string;hood:string;lot:string;type:HomeZone;role:'owner'|'tenant'|'guest';host:string|null};
+export type PropertyState = {owned:PropertyView[];rented:PropertyView[];hood:PropertyView[];homes:HomeKey[]};
 
 /** §18 building and contracting. */
 export type ConstructionCommand =

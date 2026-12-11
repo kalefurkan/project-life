@@ -30,7 +30,7 @@ export async function place(headers:{cookie:string},at:At) {
   const result=await testDb().query(
     `INSERT INTO character_positions(character_id,zone,origin,x,z)
      SELECT c.id,$2,$5,$3,$4 FROM characters c JOIN sessions s ON s.user_id=c.user_id WHERE s.token_hash=$1
-     ON CONFLICT (character_id) DO UPDATE SET zone=EXCLUDED.zone,origin=EXCLUDED.origin,x=EXCLUDED.x,z=EXCLUDED.z,sequence=character_positions.sequence,
+     ON CONFLICT (character_id) DO UPDATE SET zone=EXCLUDED.zone,origin=EXCLUDED.origin,x=EXCLUDED.x,z=EXCLUDED.z,place='',sequence=character_positions.sequence,
        budget=4,moved_at=clock_timestamp() RETURNING character_id`,
     [tokenHash(token),at.zone,at.x,at.z,isOutdoor(at.zone)?at.zone:portals[at.zone].host]
   );

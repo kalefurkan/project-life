@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
-import {errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
+import {isHome,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
@@ -8,7 +8,7 @@ import {adults,eyeHeight,humanReady,person,residents,type Pose} from './art/char
 import {showWorld} from './art/character-q';
 import {district} from './art/district';
 import {setPhotoNight} from './art/photo-props';
-import {barberQ,classFurniture,lodgingQ,marketQ,officeQ,type RoomLook} from './art/rooms-q';
+import {barberQ,classFurniture,homeQ,lodgingQ,marketQ,officeQ,type RoomLook} from './art/rooms-q';
 import {neighbourhood} from './art/city/hood';
 import {overview} from './art/city/overview';
 import {classroom,restPoses,type Room} from './art/interiors';
@@ -30,7 +30,7 @@ function inClothes(outfit:string|undefined,color:number,look?:Record<string,stri
   return uniform?person(uniform.top,false,look,{bottom:uniform.bottom,shoes:uniform.shoes,role:uniform.role}):person(color,false,look);
 }
 
-export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number;origin?:HoodZone}, look?:Record<string,string>) {
+export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number;origin?:HoodZone;place?:string}, look?:Record<string,string>) {
   await initPhysics();
   if(signal.aborted) return;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -95,16 +95,21 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const h=hood(from), n=h.col*5+h.row*3+1;
     return {style:n,tint:n*3+h.row,place:h.name};
   };
+  // §31: a home's style comes from its property id, so the same flat always looks the same and neighbours differ.
+  const homeLook=(id:string):RoomLook=>{
+    let n=7;for(const c of id) n=(n*31+c.charCodeAt(0))>>>0;
+    return {style:n%3,tint:(n>>>3)%8,place:''};
+  };
   const campus=(kind:'school'|'university'|'police'|'jobs',look:RoomLook)=>classroom(kind,(k,seat,trim)=>classFurniture(k,kind,seat,trim,look),look.place);
   const makers:Partial<Record<Zone,(look:RoomLook)=>Room>>={market:marketQ,barber:barberQ,office:officeQ,lodging:lodgingQ,
     school:l=>campus('school',l),university:l=>campus('university',l),police:l=>campus('police',l),jobs:l=>campus('jobs',l)};
   const rooms=new Map<string,Room>();
-  const roomKey=(name:Zone)=>name.startsWith('w_')?name:name+'|'+origin;
+  const roomKey=(name:Zone)=>name.startsWith('w_')?name:isHome(name)?name+'|'+place:name+'|'+origin;
   function roomFor(name:Zone) {
     if(isOutdoor(name)) return undefined;
     let room=rooms.get(roomKey(name));
     if(!room) {
-      rooms.set(roomKey(name),room=name.startsWith('w_')?workRoom(name as WorkZone):makers[name]!(lookOf(origin)));
+      rooms.set(roomKey(name),room=name.startsWith('w_')?workRoom(name as WorkZone):isHome(name)?homeQ(name,homeLook(place)):makers[name]!(lookOf(origin)));
       scene.add(room.group);
       if(name==='barber') {
         const guest=person(0x77958d,true,residents[3].look);
@@ -253,6 +258,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   marker.rotation.x=-Math.PI/2; marker.visible=false;
   scene.add(avatar.group,marker,doorMarker,courierMarker);
   let zone:Zone=start?.zone??'district', origin:HoodZone=start?.origin??(isOutdoor(zone)?zone:'district');
+  /** §31: the property whose home the character is in; its copy of the plan is drawn. */
+  let place=start?.place??'';
   /** The streets of one neighbourhood with everything that lives in them. Only one is kept at a time. */
   function streets(id:HoodZone) {
     const own=id==='district', plan=own?undefined:hood(id), drawn=own?{...district(),tick:undefined}:neighbourhood(id), group=drawn.group;
@@ -448,7 +455,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   function clearVisitors() {for(const v of visitors.values()) {v.model.dispose();v.label.remove();}visitors.clear();visitorRoom=undefined;}
   function syncVisitors(dt:number,time:number) {
     const room=roomFor(zone);
-    if(!room||!(zone in portals)) {if(visitors.size) clearVisitors();return;}
+    // §31: nobody wanders into a private home.
+    if(!room||!(zone in portals)||isHome(zone)) {if(visitors.size) clearVisitors();return;}
     if(visitorRoom!==zone) {clearVisitors();visitorRoom=zone;}
     const spots=wanderPoints(zone), door=portals[zone as RoomZone].spawn, inside=new Set<number>();
     town.npcs.forEach((npc,index)=>{
@@ -609,7 +617,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const room=nearbyPortal();
     if(!room) return;
     const way:Passage={kind:isOutdoor(zone)?'enter':'exit',room}, before={zone,position:{...position}};
-    const passed=passage({zone,origin,...position},way);
+    const passed=passage({zone,origin,place,...position},way);
     if('reason' in passed) return;
     moveTo(passed.zone,passed,passed.origin);
     focus.copy(followed(zone,position));
@@ -628,7 +636,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     // Street traffic does not stop the player's vehicle: it drives through other cars.
     return clear;
   }
-  function moveTo(next:Zone,at:Point,from:HoodZone=origin) {
+  function moveTo(next:Zone,at:Point,from:HoodZone=origin,where=isHome(next)?place:'') {
+    place=where;
     if(isOutdoor(zone)&&isOutdoor(next)&&next!==zone) {
       // On the one map the camera stays where it is; only the neighbourhood that holds the zero point changes.
       const a=offsetOf(zone),b=offsetOf(next);
@@ -698,7 +707,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       controls.correction=undefined;
       // A small correction inside the same zone must not cancel the walk the player asked for.
       const keepRoute=fix.zone===zone&&distance(position,fix)<1.5?route:undefined;
-      moveTo(fix.zone,{x:fix.x,z:fix.z},fix.origin);
+      moveTo(fix.zone,{x:fix.x,z:fix.z},fix.origin,fix.place??(fix.zone===zone?place:''));
       let drive:Drive|undefined=fix.drive&&{x:fix.x,z:fix.z,h:fix.drive.h,v:fix.drive.v};
       const ride=fix.drive&&controls.vehicles?.get(fix.drive.id);
       // Steps the server has not answered yet are played again on top of its position.
