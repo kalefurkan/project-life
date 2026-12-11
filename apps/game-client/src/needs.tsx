@@ -1,12 +1,12 @@
 import {useEffect,useState} from 'react';
 import {coreNeeds,needActivities,needRules,needWarning,needs,type NeedId} from '@life/game-config';
 import {activityAt,activitySpots,distance,isOutdoor} from '@life/world-system';
-import type {ActivityKind,LifeState,Point,Zone} from '@life/shared';
+import type {ActivityKind,LifeState,PlaceActivity,Point,Zone} from '@life/shared';
 import type {useLife} from './life';
 
 const all=Object.keys(needs) as NeedId[];
 export function nearActivity(zone:Zone,position:Point):ActivityKind|undefined {
-  return (Object.keys(activitySpots) as ActivityKind[]).find(kind=>{const spot=activityAt(kind,zone);return spot&&distance(position,spot)<=spot.reach;});
+  return (Object.keys(activitySpots) as PlaceActivity[]).find(kind=>{const spot=activityAt(kind,zone);return spot&&distance(position,spot)<=spot.reach;});
 }
 
 function Meter({need,value}:{need:NeedId;value:number}) {
@@ -53,7 +53,7 @@ export function NeedsPanel({life,near,zone,onWalk,onStarted}:{life:ReturnType<ty
       </div>
     </section>}
     <h3>Faaliyetler</h3>
-    {(Object.keys(needActivities) as ActivityKind[]).map(kind=>{
+    {(Object.keys(activitySpots) as PlaceActivity[]).map(kind=>{
       const rule=needActivities[kind], here=near===kind;
       return <div className="product-row" key={kind}>
         <div><strong>{rule.name}</strong><small>{rule.place} · {effectText(rule.effects)}</small></div>

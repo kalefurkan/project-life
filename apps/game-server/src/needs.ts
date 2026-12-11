@@ -2,7 +2,8 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {needActivities,needRules,needs,type NeedId} from '@life/game-config';
 import type {ActivityCommand,ActivityKind,LifeState,Zone} from '@life/shared';
-import {activityAt,distance} from '@life/world-system';
+import {activityAt,distance,homeLayout,isHome,seatNear} from '@life/world-system';
+import {piecesOf} from './property.ts';
 import {lockState,snapshot} from './life.ts';
 import {gainExperience} from './skills.ts';
 import {presenceBus} from './presence-bus.ts';
@@ -81,11 +82,18 @@ export async function chatted(db:Pick<Pool,'query'>,character:string) {
 }
 
 async function whereIs(client:PoolClient,character:string) {
-  const {rows:[stored]}=await client.query<{zone:Zone;x:number;z:number}>('SELECT zone,x,z FROM character_positions WHERE character_id=$1',[character]);
+  const {rows:[stored]}=await client.query<{zone:Zone;x:number;z:number;place:string}>('SELECT zone,x,z,place FROM character_positions WHERE character_id=$1',[character]);
   return seats.get(character)??stored;
 }
 async function requirePlace(client:PoolClient,character:string,kind:ActivityKind) {
-  const here=await whereIs(client,character), spot=activityAt(kind,here?.zone??'district');
+  const here=await whereIs(client,character);
+  if(kind==='sit') {
+    // §31: any seat will do; at home the seats are the owner's sofa and dining table, wherever they stand.
+    const zone=here?.zone??'district', pieces=isHome(zone)&&here?.place?homeLayout(zone,await piecesOf(client,here.place)):[];
+    if(!here||!seatNear(zone,here,pieces)) throw new Refused('WRONG_PLACE');
+    return here;
+  }
+  const spot=activityAt(kind,here?.zone??'district');
   if(!here||!spot||distance(here,spot)>spot.reach+needRules.placeSlack) throw new Refused('WRONG_PLACE');
   return here;
 }

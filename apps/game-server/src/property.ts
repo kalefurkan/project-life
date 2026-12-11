@@ -276,7 +276,7 @@ export async function homeAccess(client:Db,character:string,hood:string,place:st
        OR EXISTS (SELECT 1 FROM property_guests g WHERE g.property_id=p.id AND g.guest_id=$2))`,[place,character]);
   return row&&row.hood===hood&&isHome(row.type)&&stockOf(place)?row.type:undefined;
 }
-async function piecesOf(client:Db,propertyId:string) {
+export async function piecesOf(client:Db,propertyId:string) {
   const {rows}=await client.query<{slot:string;item:string;x:number|null;z:number|null;rot:number|null}>(
     'SELECT slot,item,x,z,rot FROM property_furniture WHERE property_id=$1 ORDER BY slot',[propertyId]);
   return rows.filter(row=>homePieces[row.item]);

@@ -8,7 +8,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPoin
 import {createRoot} from 'react-dom/client';
 import {create} from 'zustand';
 import {shiftRules,professions,onTrack,courses,educationRules,institutions,skillRules,skills,type SkillId,brand,campuses,type CampusId,needActivities,rules,topColor,tr} from '@life/game-config';
-import {isHome,distance,lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
+import {isHome,seatNear,distance,lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
 import {nearestFree} from '@life/game-engine';
 import {useHoods} from './hoods';
 import {Openings} from './openings';
@@ -118,8 +118,8 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const hoodOpen=(id:HoodZone)=>id===here||hoods.open(id);
   const open=life.state?.activity, lesson=education.state?.lesson, study=skillData.state?.study;
   const campus=lesson&&institutions[courses[lesson.course].institution].campus;
-  const over=(kind:ActivityKind):SpotPlace=>{const spot=activityAt(kind,zone)??activitySpots[kind];return {zone:spot.zone,x:spot.x,z:spot.z,y:3};};
-  const timed:Timed|undefined=open?{id:open.id,label:needActivities[open.kind].name,readyAt:open.readyAt,seconds:needActivities[open.kind].seconds,here:near===open.kind,busy:life.busy,
+  const over=(kind:ActivityKind):SpotPlace=>{if(kind==='sit') return {zone,x:position.x,z:position.z,y:2.6};const spot=activityAt(kind,zone)??activitySpots[kind];return {zone:spot.zone,x:spot.x,z:spot.z,y:3};};
+  const timed:Timed|undefined=open?{id:open.id,label:needActivities[open.kind].name,readyAt:open.readyAt,seconds:needActivities[open.kind].seconds,here:open.kind==='sit'?Boolean(seatNear(zone,position,inside?.pieces)):near===open.kind,busy:life.busy,
       finish:()=>life.activity({kind:'finish',id:open.id}),cancel:()=>life.activity({kind:'cancel',id:open.id}),done:`${needActivities[open.kind].name}: tamamlandı`}
     :lesson?{id:lesson.id,label:courses[lesson.course].name,readyAt:lesson.readyAt,seconds:educationRules.lessonSeconds,here:zone===campus,busy:education.busy,
       finish:()=>education.act({kind:'finish_lesson',id:lesson.id}),cancel:()=>education.act({kind:'cancel_lesson',id:lesson.id}),done:'Ders tamamlandı'}
@@ -272,7 +272,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     controls.current.onBorder=to=>void travel({kind:'gate',to});
   });
   const vehicles=ready&&!running&&chatConnected?vehicleSpots({zone,position,character,garage:garage.state,vehicles:controls.current.vehicles,driving,balance:life.state?.balanceMinor,busy:boarding,act:order=>void vehicle(order)}):[];
-  const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
+  const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,homePieces:inside?.pieces,zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
     enter:()=>{controls.current.interact=true;},open:setPanel,account:onAccount,bike,ride,
     startLesson:course=>{controls.current.navigate=mySeat;void education.act({kind:'start_lesson',course}).then(setNote);}}),
     // §18: a button over each building plot; the work itself is done from the construction panel while standing here.
@@ -364,6 +364,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   useEffect(()=>{if(!delivery||!isOutdoor(zone)) setMounted(false);},[delivery?.id,zone]);
   const walkToSite=()=>go(siteHood,siteTarget);
   function walkToActivity(kind:ActivityKind) {
+    if(kind==='sit') return;   // seats are everywhere: the needs panel only points at the fixed places
     const spot=activityAt(kind,zone);
     if(spot) go(zone,spot); else go(activitySpots[kind].zone);
   }

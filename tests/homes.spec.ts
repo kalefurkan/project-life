@@ -76,8 +76,27 @@ test('a home is entered through the housing door by its owner and guests, not by
   expect((await guestPage.request.post('/api/property/action',{headers:write,data:{kind:'arrange',id,slot:first.slot,x:0,z:0,rot:0}})).status()).toBe(409);
   await page.screenshot({path:info.outputPath('arranged.png')});
   await editor.getByRole('button',{name:'Bitti'}).click();
+
+  // Sitting: refused away from a seat, then the owner walks to the sofa and sits down for a moment.
+  const away=await page.request.post('/api/life/activity',{headers:write,data:{kind:'start',activity:'sit'}});
+  expect(away.status()).toBe(409);
+  await page.getByRole('button',{name:'Otur'}).first().click();
+  await expect.poll(async()=>((await (await page.request.get('/api/life')).json()) as {activity:{kind:string}|null}).activity?.kind,{timeout:20000}).toBe('sit');
+  await page.waitForTimeout(1500);
+  await page.screenshot({path:info.outputPath('sitting.png')});
+  await expect.poll(async()=>((await (await page.request.get('/api/life')).json()) as {activity:{kind:string}|null}).activity,{timeout:20000}).toBeNull();
   // Out through the same door, back in the neighbourhood the flat belongs to.
   await page.getByRole('button',{name:'Dışarı çık'}).click();
   await expect(page.locator('main')).toHaveAttribute('data-zone',hood,{timeout:15000});
   await guestContext.close();
+});
+
+// §31: the office and the lodging desk have a seat too; on a phone the same "Otur" button is there.
+test('the office chair offers to sit',async({page},info)=>{
+  test.setTimeout(120000);
+  await join(page,`Ofis ${letters()}`).then(headers=>place(headers,{zone:'office',x:0,z:-.35}));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Otur'}).first().click({timeout:30000});
+  await expect(page.getByRole('progressbar',{name:'Otur'})).toBeVisible({timeout:15000});
+  await page.screenshot({path:info.outputPath('office-sit.png')});
 });

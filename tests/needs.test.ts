@@ -8,7 +8,7 @@ import type {LifeState} from '../packages/shared/src/index';
 import {place,spots,testDb} from './support';
 
 const run=process.env.LIFE_TEST_DATABASE_URL?test:test.skip;
-type Kind=keyof typeof needActivities;
+type Kind=Exclude<keyof typeof needActivities,'sit'>;
 async function rig() {
   const server=createServer(false,process.env.LIFE_TEST_DATABASE_URL), write={'x-life-request':'1'};
   const registered=await server.inject({method:'POST',url:'/api/register',headers:write,payload:{email:`${randomUUID()}@example.test`,password:'Needs-test-passphrase-5'}});
@@ -41,7 +41,7 @@ run('each activity needs its place and its time, changes exactly its needs and c
     expect((await r.activity({kind:'start',activity:'sleep'})).body).toEqual({code:'WRONG_PLACE'});
     expect((await r.activity({kind:'start',activity:'fly'})).status).toBe(400);
     expect((await r.server.inject({method:'POST',url:'/api/life/activity',headers:{'x-life-request':'1'},payload:{kind:'start',activity:'sleep'}})).statusCode).toBe(401);
-    for(const kind of Object.keys(needActivities) as Kind[]) {
+    for(const kind of (Object.keys(needActivities) as Kind[]).filter(kind=>kind!==('sit' as string))) {   // sit: tests/homes.spec.ts
       const before=Object.fromEntries(Object.keys(needs).map(need=>[need,50]));
       await r.set(before);
       await r.at(kind);

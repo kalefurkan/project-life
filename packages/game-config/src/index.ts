@@ -264,13 +264,15 @@ export const coreNeeds:NeedId[]=['fullness','hydration','energy'];
 export const needWarning=(need:NeedId,value:number)=>need==='stress'?value>=70:value<30;
 
 /** `main` is the need an activity is for: it is refused when that need is already satisfied. */
-export const needActivities:Record<'sleep'|'shower'|'sport'|'social'|'rest',
+export const needActivities:Record<'sleep'|'shower'|'sport'|'social'|'rest'|'sit',
   {name:string;place:string;seconds:number;main:NeedId;effects:Partial<Record<NeedId,number>>}>={
   sleep:{name:'Uyu',place:'Konaklama · yatak',seconds:20,main:'energy',effects:{energy:60,health:6,stress:-25,motivation:8,happiness:4}},
   shower:{name:'Duş al',place:'Konaklama · duş',seconds:8,main:'hygiene',effects:{hygiene:60,stress:-5,happiness:3}},
   sport:{name:'Spor yap',place:'Park · spor alanı',seconds:12,main:'health',effects:{health:12,happiness:6,stress:-10,motivation:6,energy:-15,hydration:-10,hygiene:-12}},
   social:{name:'Sohbete katıl',place:'Meydan · buluşma noktası',seconds:10,main:'social',effects:{social:25,happiness:12,stress:-6,motivation:4,energy:-3}},
   rest:{name:'Bankta dinlen',place:'Park · bank',seconds:8,main:'stress',effects:{stress:-18,happiness:4,energy:4}},
+  // §31: a short sit on a chair or a sofa; less than the park bench, but everywhere.
+  sit:{name:'Otur',place:'Sandalye veya kanepe',seconds:6,main:'stress',effects:{stress:-8,energy:2}},
 };
 export const needRules={
   placeSlack:.75,

@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
-import {isHome,pieceRect,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
+import {isHome,pieceRect,seatNear,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
 import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
-import type {ActivityKind,HoodZone,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
+import type {ActivityKind,HoodZone,PlaceActivity,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {adults,eyeHeight,humanReady,person,residents,type Pose} from './art/character';
 import {showWorld} from './art/character-q';
 import {district} from './art/district';
@@ -190,7 +190,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   type View={model:ReturnType<typeof person>;label:HTMLElement;x:number;z:number;zone:Zone;outfit:string};
   const views=new Map<string,View>();
   /** Where a resting body lies; the corners of other neighbourhoods copy the one in Çınar. */
-  function poseOf(kind:ActivityKind,at:Zone) {
+  function poseOf(kind:ActivityKind,at:Zone,near:Point):{x:number;y:number;z:number;ry:number}|undefined {
+    // §31: a seated body takes the seat nearest to where the character stands.
+    if(kind==='sit') {
+      const seat=seatNear(at,near,isHome(at)?homeNow()?.pieces:[]);
+      return seat&&{x:seat.at.x,y:.02,z:seat.at.z,ry:seat.ry};
+    }
     const pose=restPoses[kind], base=activitySpots[kind], spot=activityAt(kind,at)??base;
     return {...pose,x:pose.x+spot.x-base.x,z:pose.z+spot.z-base.z};
   }
@@ -217,7 +222,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       if(step>.003) view.model.group.rotation.y=Math.atan2(view.x-before.x,view.z-before.z);
       const [gesture,prop]=remote.gesture?.split(':')??[];
       const lesson=remote.activity==='lesson'&&remote.zone in campuses;
-      const doing=remote.activity&&remote.activity!=='lesson'?poseOf(remote.activity,remote.zone):undefined;
+      const doing=remote.activity&&remote.activity!=='lesson'?poseOf(remote.activity as ActivityKind,remote.zone,remote):undefined;
       if(doing&&step<.003) {view.model.group.position.set(doing.x,doing.y,doing.z);view.model.group.rotation.y=doing.ry;}
       else if(lesson&&step<.003) {view.model.group.position.set(view.x,.02,view.z);view.model.group.rotation.y=Math.PI;}
       else view.model.group.position.set(view.x,floorOf(remote.zone),view.z);
@@ -225,7 +230,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const openRide=ride&&'open' in driveModels[ride.model as DriveModelId];
       if(shown) {view.x=shown.x;view.z=shown.z;view.model.group.position.set(shown.x,.06,shown.z);view.model.group.rotation.y=shown.h+Math.PI/2;}
       view.model.group.visible=remote.zone===zone&&(!ride||Boolean(openRide));
-      view.model.animate(time+view.x,{speed:jump||dt<=0||ride?0:step/dt,riding:Boolean(openRide),pose:doing?remote.activity as Pose:lesson?'rest':gesture?gesture as Gesture:'none',prop:prop as Prop|undefined});
+      view.model.animate(time+view.x,{speed:jump||dt<=0||ride?0:step/dt,riding:Boolean(openRide),pose:doing?(remote.activity==='sit'?'rest':remote.activity as Pose):lesson?'rest':gesture?gesture as Gesture:'none',prop:prop as Prop|undefined});
       if(remote.zone===zone) here++;
     }
     return here;
@@ -361,7 +366,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     };
     for(const {at} of doorsOf(id)) {const mark=doorMarker.clone();mark.position.set(at.x,.132,at.z);group.add(mark);}
     for(const at of [stationOf(id),...gatesOf(id).map(gate=>gate.at)]) {const mark=doorMarker.clone();mark.scale.setScalar(1.8);mark.position.set(at.x,.132,at.z);group.add(mark);}
-    for(const kind of Object.keys(activitySpots) as ActivityKind[]) {const spot=activityAt(kind,id);if(spot) ring(group,kind,spot,.14);}
+    for(const kind of Object.keys(activitySpots) as PlaceActivity[]) {const spot=activityAt(kind,id);if(spot) ring(group,kind,spot,.14);}
     const volumes=(plan?plan.items.filter(item=>!item.flat&&item.h>2):buildings).map(b=>new T.Box3(
       new T.Vector3(b.x-b.w/2,0,b.z-b.d/2),new T.Vector3(b.x+b.w/2,b.h+.3,b.z+b.d/2)));
     scene.add(group);
@@ -826,11 +831,12 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(step&&step!==lastStep) {route=[];marker.visible=false;}
     lastStep=step;
     walking+=((dt>0?traveled/dt:0)-walking)*Math.min(1,dt*14);
-    const still=walking<.25&&!route.length, spot=controls.activity&&activityAt(controls.activity,zone);
-    const doing=controls.activity&&spot&&distance(spot,position)<=spot.reach+.4&&still?controls.activity:undefined;
+    const still=walking<.25&&!route.length, spot=controls.activity&&controls.activity!=='sit'&&activityAt(controls.activity,zone);
+    const sat=controls.activity==='sit'&&still?poseOf('sit',zone,position):undefined;
+    const doing=controls.activity&&(sat||spot&&distance(spot,position)<=spot.reach+.4)&&still?controls.activity:undefined;
     const seated=controls.lesson&&zone in campuses&&still&&distance(controls.lesson,position)<.4;
     if(seated) {avatar.group.position.set(controls.lesson!.x,.02,controls.lesson!.z);avatar.group.rotation.y=Math.PI;}
-    else if(doing) {const at=poseOf(doing,zone);avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
+    else if(doing) {const at=sat??poseOf(doing,zone,position)!;avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
     else avatar.group.position.set(position.x,floorOf(zone),position.z);
     const openRide=Boolean(model&&'open' in model);
     if(own&&controls.driving) avatar.group.rotation.y=controls.driving.h+Math.PI/2;
@@ -839,7 +845,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     crate.visible=carrying&&step?.pose!=='pick';
     bike.group.visible=riding;
     bike.roll(traveled);
-    avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide,carrying,pose:seated?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
+    avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide,carrying,pose:seated||doing==='sit'?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
     if(!town.group.visible) {town.people(dt,elapsed);syncVisitors(dt,elapsed);}
     else if(visitors.size) clearVisitors();
     if(town.group.visible) {

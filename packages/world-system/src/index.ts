@@ -478,3 +478,51 @@ export const homeFinishes={
   wallNames:['Yapıldığı gibi','Krem','Adaçayı','Buz mavisi','Şeftali','Lavanta','Kum','Yosun'],
   floorNames:['Yapıldığı gibi','Parke','Ahşap tahta','Fayans','Halı','Damalı'],
 };
+
+// ---- seats (§31) ---------------------------------------------------------------------------------------------------
+/**
+ * Where a character can sit down for a moment: office desks, café and restaurant tables, the lodging desk and, at home,
+ * the sofa and the dining table. `stand` is where the character walks to (walkable), `at` where the body sits and
+ * `ry` the way it faces. Sitting is the `sit` need activity; the server takes the seat nearest to the character.
+ */
+export type Seat={id:string;stand:Point;at:Point;ry:number};
+export const seatReach=.9;
+const facing=(ry:number)=>({x:Math.sin(ry),z:Math.cos(ry)});
+const seatCache=new Map<string,Seat[]>();
+export function seatsOf(zone:Zone,pieces:HomePiece[]=[]):Seat[] {
+  if(isHome(zone)) return homeSeats(zone,pieces);
+  const known=seatCache.get(zone);
+  if(known) return known;
+  const list:Seat[]=[];
+  if(zone==='office') for(const x of [0,3]) list.push({id:`office-${x}`,stand:{x,z:-.35},at:{x,z:-.45},ry:Math.PI});
+  if(zone==='lodging') list.push({id:'lodging-desk',stand:{x:.35,z:-2.2},at:{x:.35,z:-2.3},ry:Math.PI});
+  if(zone==='w_cafe'||zone==='w_restaurant') for(const [key,spot] of Object.entries(workRooms[zone].spots)) if(spot.kind==='table') {
+    const half=1.6/2+.5;
+    // Both short ends of a table; the long side is where the staff serve.
+    for(const side of [-1,1]) list.push({id:`${key}-${side}`,stand:{x:spot.at.x+side*half,z:spot.at.z},at:{x:spot.at.x+side*(half-.1),z:spot.at.z},ry:side<0?Math.PI/2:-Math.PI/2});
+  }
+  const ok=list.filter(seat=>walkable(zone,seat.stand,.3));
+  seatCache.set(zone,ok);
+  return ok;
+}
+function homeSeats(zone:HomeZone,pieces:HomePiece[]):Seat[] {
+  const list:Seat[]=[], blocks=pieces.map(pieceRect);
+  for(const piece of pieces) {
+    const r=pieceRect(piece);
+    if(piece.item==='sofa') {
+      // The sofa faces +x before it is turned; two places side by side on it.
+      const ry=Math.PI/2+piece.rot*Math.PI/2, front=facing(ry), along={x:-front.z,z:front.x};
+      for(const k of [-.5,.5]) list.push({id:`${piece.slot}-${k}`,at:{x:piece.x+front.x*.1+along.x*k,z:piece.z+front.z*.1+along.z*k},
+        stand:{x:piece.x+front.x*(Math.min(r.w,r.d)/2+.5)+along.x*k,z:piece.z+front.z*(Math.min(r.w,r.d)/2+.5)+along.z*k},ry});
+    }
+    if(piece.item==='dining') for(const [dx,dz,ry] of [[0,1.05,Math.PI],[0,-1.05,0],[1.05,0,-Math.PI/2],[-1.05,0,Math.PI/2]] as const)
+      list.push({id:`${piece.slot}-${ry}`,stand:{x:piece.x+dx,z:piece.z+dz},at:{x:piece.x+dx*.8,z:piece.z+dz*.8},ry});
+  }
+  return list.filter(seat=>walkable(zone,seat.stand,.3)&&!blocks.some(b=>Math.abs(seat.stand.x-b.x)<b.w/2+.25&&Math.abs(seat.stand.z-b.z)<b.d/2+.25));
+}
+/** The seat a character standing at `p` would sit on, if any is close enough. */
+export function seatNear(zone:Zone,p:Point,pieces:HomePiece[]=[]):Seat|undefined {
+  let best:Seat|undefined, least=seatReach;
+  for(const seat of seatsOf(zone,pieces)) {const d=distance(p,seat.stand);if(d<=least) {least=d;best=seat;}}
+  return best;
+}

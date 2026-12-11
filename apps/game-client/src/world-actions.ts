@@ -1,7 +1,7 @@
 import {fiscalCharge,propertyTypes} from '@life/game-config';
 import {companyTradeRules,companyVehicles,type VehicleId,miniNames,miniOf,shiftOf,shiftRules,professionRules,professions,barberStyles,barberTools,campuses,companyShiftRules,constructionMaterials,courses,educationRules,institutions,marketProducts,marketShelves,marketTasks,needActivities,officeDocuments,officeTasks,stepSeconds,taskSkill,type CampusId,type Gesture,type Prop} from '@life/game-config';
-import type {ActivityKind,CharacterProfile,EducationState,HomeKey,HoodZone,LifeState,Passage,Point,RoomZone,WorkZone,Zone} from '@life/shared';
-import {courierArrivalRadius,hoodOf,siteOf,spotOf,workplaces,workRooms,activityAt,activitySpots,distance,doorsOf,homeDoorOf,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
+import type {ActivityKind,CharacterProfile,EducationState,HomeKey,HoodZone,PlaceActivity,LifeState,Passage,Point,RoomZone,WorkZone,Zone} from '@life/shared';
+import {courierArrivalRadius,hoodOf,siteOf,spotOf,workplaces,workRooms,activityAt,activitySpots,distance,doorsOf,homeDoorOf,seatReach,seatsOf,type HomePiece,gatesOf,isOutdoor,portals,specOf,stationOf,travelRules} from '@life/world-system';
 import type {Hotspot,Option} from './hotspots';
 import {eating,formatBalance,itemName,type JobView,type Perform,type Step,type useLife} from './life';
 import type {useCompany} from './company';
@@ -28,6 +28,8 @@ const nearDistrict=4.5;
 export type World={
   /** §31: homes this character may enter; they open from the housing door of their own neighbourhood. */
   homes:HomeKey[];
+  /** §31: the furniture of the home the character is in; its sofa and table are seats. */
+  homePieces?:HomePiece[];
   zone:Zone;origin:HoodZone;hoodOpen:(id:HoodZone)=>boolean;travel:(way:Passage)=>void;metro:()=>void;position:Point;character:CharacterProfile|null;life:ReturnType<typeof useLife>;company:ReturnType<typeof useCompany>;education?:EducationState;work:ReturnType<typeof useWork>;
   seat:Point;riding:boolean;target?:Point;perform:Perform;note:(text:string)=>void;enter:()=>void;
   open:(panel:JobView|'skills'|'education'|'jobs'|'career'|'mini'|'company')=>void;account:()=>void;bike:(on:boolean)=>void;ride:()=>void;startLesson:(course:string)=>void;
@@ -75,10 +77,14 @@ export function hotspotsFor(w:World):Hotspot[] {
   if(!state) return list;
   if(life.pending&&life.error&&!life.busy) list.push({id:'retry',y:3.2,options:[{id:'go',label:'İşlemi yeniden dene',run:()=>void life.retry().then(w.note)}]});
 
-  for(const kind of Object.keys(activitySpots) as ActivityKind[]) {
+  for(const kind of Object.keys(activitySpots) as PlaceActivity[]) {
     const spot=activityAt(kind,zone);
     if(spot&&near(spot)) list.push({id:'need-'+kind,at:spot,stand:spot,reach:spot.reach,y:2.4,options:[{id:'go',label:needActivities[kind].name,disabled:blocked,run:()=>void life.activity({kind:'start',activity:kind}).then(w.note)}]});
   }
+  // §31: chairs, café tables and, at home, the sofa and the dining table.
+  // Only the two closest, so a café full of chairs does not fill the screen with buttons.
+  if(!isOutdoor(zone)) for(const seat of [...seatsOf(zone,w.homePieces)].sort((p,q)=>distance(position,p.stand)-distance(position,q.stand)).slice(0,2))
+    list.push({id:'seat-'+seat.id,at:seat.at,stand:seat.stand,reach:seatReach-.2,y:1.6,options:[{id:'go',label:'Otur',disabled:blocked,run:()=>void life.activity({kind:'start',activity:'sit'}).then(w.note)}]});
   const lastPay=(receipt:{payMinor:number;xp:number}|null|undefined,label:string)=>receipt?`${label} · ₺ ${formatBalance(receipt.payMinor)} · +${receipt.xp} XP`:label;
 
   if(zone==='market') {

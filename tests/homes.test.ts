@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {doorsOf,homeDoorOf,homeLayout,homePieces,homePlans,homeZones,lotsOf,passage,pieceProblem,pieceRect,portals,walkable,zoneIds} from '../packages/world-system/src/index';
+import {doorsOf,seatNear,seatsOf,homeDoorOf,homeLayout,homePieces,homePlans,homeZones,lotsOf,passage,pieceProblem,pieceRect,portals,walkable,zoneIds} from '../packages/world-system/src/index';
 import {findPath} from '../packages/game-engine/src/index';
 import type {HoodZone} from '../packages/shared/src/index';
 
@@ -54,4 +54,26 @@ test('a piece cannot be pushed through a wall, into the doorway or onto another 
   expect(pieceProblem('apartment',sofa,[{item:'dining',x:.5,z:0,rot:0}])).toBe('BLOCKED');
   expect(pieceProblem('house',{item:'wardrobe',x:1.95,z:-.95,rot:0},[])).not.toBeUndefined();  // the bedroom doorway
   expect(pieceProblem('apartment',sofa,[])).toBeUndefined();
+});
+
+test('there are seats in the office, the lodging, cafés, restaurants and on a home sofa and table, and all can be reached',()=>{
+  for(const zone of ['office','lodging','w_cafe','w_restaurant'] as const) {
+    const list=seatsOf(zone);
+    expect(list.length,zone).toBeGreaterThan(0);
+    for(const seat of list) {
+      expect(findPath(zone,portals[zone].spawn,seat.stand).length,`${zone} ${seat.id}`).toBeGreaterThan(0);
+      expect(seatNear(zone,seat.stand)?.id).toBe(seat.id);
+    }
+    expect(seatNear(zone,portals[zone].spawn),zone).toBeUndefined();
+  }
+  for(const room of homeZones) {
+    const pieces=homeLayout(room,['sofa','dining'].map(item=>({slot:item,item,x:null,z:null,rot:null})));
+    const list=seatsOf(room,pieces);
+    expect(list.some(seat=>seat.id.startsWith('sofa')),room).toBe(true);
+    expect(list.some(seat=>seat.id.startsWith('dining')),room).toBe(true);
+    // A sofa seat faces away from the sofa's back: the body sits on it, the feet in front.
+    const sofa=pieces.find(piece=>piece.item==='sofa')!, seat=list.find(item=>item.id.startsWith('sofa'))!;
+    expect(Math.hypot(seat.at.x-sofa.x,seat.at.z-sofa.z)).toBeLessThan(Math.hypot(seat.stand.x-sofa.x,seat.stand.z-sofa.z));
+    expect(seatsOf(room,[])).toEqual([]);
+  }
 });

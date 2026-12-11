@@ -79,7 +79,10 @@ export type OfficeTask = 'sort_mail' | 'file_records';
 export type OfficeShift = {id:string; task:OfficeTask; documents:string[]; completed:number; readyAt:string};
 export type OfficeReceipt = {id:string; task:OfficeTask; completedAt:string; xp:number; payMinor:number};
 
-export type ActivityKind='sleep'|'shower'|'sport'|'social'|'rest';
+/** `sit` (§31) happens on any seat, the others at their one place. */
+export type ActivityKind='sleep'|'shower'|'sport'|'social'|'rest'|'sit';
+/** The activities that have one fixed place in a zone. */
+export type PlaceActivity=Exclude<ActivityKind,'sit'>;
 export type ActivityCommand={kind:'start';activity:ActivityKind}|{kind:'finish'|'cancel';id:string};
 
 export type DutyState={id:string;profession:string;task:number;step:number;readyAt:string;mini:MiniView|null;tries:number};
