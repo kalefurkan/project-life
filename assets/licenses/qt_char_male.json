@@ -1,0 +1,9 @@
+{
+ "sourceUrl": "https://quaternius.com",
+ "author": "Quaternius (Ultimate Modular Men, Universal Animation Library [Standard])",
+ "license": "CC0 1.0",
+ "licenseEvidence": "License.txt in each pack zip (.local/packs/quaternius-modular-men, quaternius-ual); merged and retargeted by tools/asset-pipeline/characters/build-character.py",
+ "commercialUse": true,
+ "attributionRequired": false,
+ "acquiredOn": "2026-12-08"
+}

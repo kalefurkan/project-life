@@ -99,7 +99,7 @@ export const shower:Rect={x:2.7,z:.4,w:1.1,d:1.1};
 /** Furniture that only fills the rooms; it blocks walking like everything else. */
 export const decor: Record<'market'|'barber'|'office'|'lodging',Rect[]> = {
   // §29 food: deli counter and drink crates on the east wall, bread rack by the produce.
-  market:[{x:0,z:-4.25,w:10.6,d:.8},{x:-5.25,z:-1,w:.8,d:5},{x:5.25,z:-1.6,w:.8,d:1.6},{x:5.25,z:.6,w:.8,d:1},{x:-5.35,z:2.6,w:.6,d:1.2}],
+  market:[{x:0,z:-4.25,w:10.6,d:.8},{x:-5.25,z:-1,w:.8,d:5},{x:5.25,z:-1.6,w:.8,d:1.6},{x:5.25,z:.6,w:.8,d:1},{x:-5.35,z:3.5,w:.6,d:1.2}],
   barber:[{x:3.9,z:1.6,w:.8,d:2.2},{x:3.2,z:-3.3,w:1.3,d:.6}],
   office:[{x:-4.95,z:-4.6,w:.9,d:1},{x:4.9,z:-3.6,w:1,d:2.6},{x:-4.9,z:3.6,w:1,d:2.2}],
   lodging:[{x:-3.05,z:1.2,w:.9,d:1.6},{x:.35,z:-3,w:1.2,d:.6}],

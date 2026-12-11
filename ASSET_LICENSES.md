@@ -13,6 +13,7 @@
 
 | Yüzey fotoğrafları `asphalt_02`, `brick_wall_001`, `clay_roof_tiles`, `brick_pavement_02`, `aerial_grass_rock`, `cobblestone_01`, `checkered_pavement_tiles`, `beige_wall_001`, `brushed_concrete`, ağaç kabuğu `bark_platanus`, `pine_bark`, yaprak `leafy_grass` | Poly Haven (polyhaven.com) | CC0 1.0 |
 | Sokak eşyası modelleri `utility_box_01`, `trashbag`, `cardboard_box_01`, `concrete_road_barrier`, `water_manhole_cover`, `wooden_picnic_table`, `covered_car`, `shrub_02` | Poly Haven | CC0 1.0 |
+| Karakter modelleri `qt_char_male`, `qt_char_female` (gövde, kıyafet, saç parçaları ve animasyonlar) | Quaternius — Ultimate Modular Men, Ultimate Modular Women, Universal Animation Library [Standard]; paket zip'lerindeki `License.txt` | CC0 1.0 |
 
 Poly Haven yüzeyleri `.local/polyhaven/build-env.mjs` ile 512 piksellik ayrıntı katmanlarına çevrilip `apps/game-client/src/art/textures/surfaces.webp` içinde toplandı. Modeller glTF-Transform ile sadeleştirildi, dokuları 512 piksel WebP yapıldı ve `apps/game-client/src/art/models/` altına kondu. Ham indirmeler ve yazar listesi (`sources.json`) `.local/polyhaven/` altında durur.
 
