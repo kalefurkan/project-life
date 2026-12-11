@@ -43,6 +43,12 @@ export function heldItem(prop:Prop) {
   if(prop==='bucket') {add(new T.CylinderGeometry(.11,.08,.18,16),0x3f7fb0,0,-.14);add(new T.TorusGeometry(.1,.008,6,16,Math.PI),0xa9b3b8,0,-.05);}
   if(prop==='hose') {add(new T.CylinderGeometry(.025,.04,.24,12),0xc49a4a,0,0,.1);add(new T.CylinderGeometry(.03,.03,.3,10),0xd8503f,0,0,-.14);}
   if(prop==='phone') add(new T.BoxGeometry(.075,.012,.15),0x20282e);
+  // §29 profession equipment: a laptop held open, a judge's gavel, a rolled plan, a barcode scanner and a bank cash bag.
+  if(prop==='laptop') {add(new T.BoxGeometry(.3,.015,.21),0x3a4048);add(new T.BoxGeometry(.28,.004,.19),0x5d6670,0,.01);const lid=add(new T.BoxGeometry(.3,.2,.012),0x3a4048,0,.1,-.105);lid.rotation.x=-.25;add(new T.BoxGeometry(.27,.17,.002),0x7fb7d8,0,.1,-.097).rotation.x=-.25;}
+  if(prop==='gavel') {add(new T.CylinderGeometry(.012,.012,.22,8),0x6b4526,0,-.06);const head=add(new T.CylinderGeometry(.03,.03,.11,12),0x7a4b2a,0,.06);head.rotation.z=Math.PI/2;for(const s of [-1,1]) add(new T.CylinderGeometry(.033,.033,.012,12),0xc9a24a,s*.05,.06).rotation.z=Math.PI/2;}
+  if(prop==='blueprint') {const roll=add(new T.CylinderGeometry(.03,.03,.42,12),0x4a7fb8);roll.rotation.z=Math.PI/2;add(new T.CylinderGeometry(.031,.031,.02,12),0xe8eef3,.12).rotation.z=Math.PI/2;}
+  if(prop==='scanner') {add(new T.BoxGeometry(.05,.13,.04),0x2c3238,0,-.04);add(new T.BoxGeometry(.06,.05,.12),0x2c3238,0,.04,.04);add(new T.BoxGeometry(.05,.03,.004),0xd8443a,0,.04,.101);}
+  if(prop==='cashbag') {add(new T.BoxGeometry(.2,.14,.08),0x2f4f3a,0,-.08);add(new T.BoxGeometry(.21,.025,.085),0xb89a4a,0,-.01);add(new T.TorusGeometry(.035,.008,6,12,Math.PI),0x2a2f33,0,.01);}
   group.position.set(0,-.1,.04);
   return group;
 }

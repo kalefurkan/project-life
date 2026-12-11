@@ -48,12 +48,12 @@ export const uniforms:Record<string,{name:string;top:number;bottom:number;shoes:
 };
 /** Tools a profession may use; `prop` is what the character is seen holding. */
 export const equipment:Record<string,{name:string;prop?:Prop}>={
-  register:{name:'Yazar kasa'},box:{name:'Koli',prop:'box'},tray:{name:'Tepsi',prop:'tray'},cup:{name:'Kahve makinesi',prop:'cup'},broom:{name:'Süpürge',prop:'broom'},
+  register:{name:'Yazar kasa',prop:'scanner'},box:{name:'Koli',prop:'box'},tray:{name:'Tepsi',prop:'tray'},cup:{name:'Kahve makinesi',prop:'cup'},broom:{name:'Süpürge',prop:'broom'},
   bike:{name:'Motosiklet'},forklift:{name:'Forklift'},paper:{name:'Dosya',prop:'paper'},phone:{name:'Telefon',prop:'phone'},radio:{name:'Telsiz',prop:'radio'},keys:{name:'Anahtarlık',prop:'keys'},
   shovel:{name:'Kürek',prop:'shovel'},wrench:{name:'İngiliz anahtarı',prop:'wrench'},hammer:{name:'Çekiç',prop:'hammer'},brush:{name:'Boya fırçası',prop:'brush'},torch:{name:'Kaynak makinesi',prop:'torch'},
   pan:{name:'Tava',prop:'pan'},bread:{name:'Ekmek küreği',prop:'bread'},scissors:{name:'Makas',prop:'scissors'},comb:{name:'Tarak',prop:'comb'},clipper:{name:'Saç makinesi',prop:'clipper'},
-  machine:{name:'Üretim makinesi'},computer:{name:'Bilgisayar'},plan:{name:'Proje çizimi',prop:'paper'},excavator:{name:'Kepçe'},crane:{name:'Vinç'},mixer:{name:'Beton mikseri'},truck:{name:'Kamyon'},
-  stethoscope:{name:'Stetoskop',prop:'stethoscope'},medicine:{name:'İlaç kutusu',prop:'medicine'},book:{name:'Kitap',prop:'book'},gavel:{name:'Tokmak',prop:'hammer'},safe:{name:'Kasa dairesi'},
+  machine:{name:'Üretim makinesi'},computer:{name:'Bilgisayar',prop:'laptop'},plan:{name:'Proje çizimi',prop:'blueprint'},excavator:{name:'Kepçe'},crane:{name:'Vinç'},mixer:{name:'Beton mikseri'},truck:{name:'Kamyon'},
+  stethoscope:{name:'Stetoskop',prop:'stethoscope'},medicine:{name:'İlaç kutusu',prop:'medicine'},book:{name:'Kitap',prop:'book'},gavel:{name:'Tokmak',prop:'gavel'},safe:{name:'Kasa dairesi',prop:'cashbag'},
   taxi:{name:'Taksi'},bus:{name:'Otobüs'},train:{name:'Lokomotif'},plane:{name:'Uçak'},ship:{name:'Gemi'},tractor:{name:'Traktör'},net:{name:'Balık ağı',prop:'net'},bucket:{name:'Kova',prop:'bucket'},
   patrol:{name:'Devriye aracı'},hose:{name:'Yangın hortumu',prop:'hose'},
 };
