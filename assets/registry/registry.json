@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-11",
   "count": 250,
   "duplicates": [],
   "assets": [
@@ -144,7 +144,7 @@
       "thumbnail": null,
       "triangleCount": 1072,
       "textureResolution": 0,
-      "fileSize": 59336,
+      "fileSize": 76264,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -156,8 +156,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b99d0eda8023c6503ae8ba185a05d9542f1e2a075d81d7d599ecc1bba5ad6c27",
+      "version": 2,
+      "hash": "7c731c835cdc8adc814ba0d17c517f5a29adb0a2633b1ff5fd2c6eb21e853939",
       "tags": [
         "buildings"
       ]
@@ -183,7 +183,7 @@
       "thumbnail": null,
       "triangleCount": 620,
       "textureResolution": 0,
-      "fileSize": 41304,
+      "fileSize": 52916,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -195,8 +195,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "7b577bcbf0ac76c9dc0e71e5cb608991b1beab56200496a716ff0e698d674045",
+      "version": 2,
+      "hash": "8b7a7702bf64c0df373cc37dbb2d2052efff350ab57295cac5b7f389793a0394",
       "tags": [
         "buildings"
       ]
@@ -222,7 +222,7 @@
       "thumbnail": null,
       "triangleCount": 896,
       "textureResolution": 0,
-      "fileSize": 50572,
+      "fileSize": 64904,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -234,8 +234,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "22cd16926a4f2dcb7c2d2b5e5f7f48d149396bcf4b08206775c602d395616c32",
+      "version": 2,
+      "hash": "b97b7235d89987a70729edb12e1c1f7b1e779d8a0fb28d8dc274b8741cbc213c",
       "tags": [
         "buildings"
       ]
@@ -261,7 +261,7 @@
       "thumbnail": null,
       "triangleCount": 176,
       "textureResolution": 0,
-      "fileSize": 13840,
+      "fileSize": 17628,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -273,8 +273,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f9dc4ec96a942e933cdfb2e9097b7e7cb558ada543be23e347c482a0f0cde3d7",
+      "version": 2,
+      "hash": "d6379e8b5fa17c5d87534d469c9f8158399fc7cfadeba661e0cc31589c6c27f9",
       "tags": [
         "buildings"
       ]
@@ -300,7 +300,7 @@
       "thumbnail": null,
       "triangleCount": 632,
       "textureResolution": 0,
-      "fileSize": 41952,
+      "fileSize": 53756,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -312,8 +312,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9ecf10150598da427692b0feecd95f1ca459d8b6d75defca7661ddb858f85132",
+      "version": 2,
+      "hash": "e91ae1dcdf6b408c54f485f6f956a60f8baf5dc8868862f461e420e070672b68",
       "tags": [
         "buildings"
       ]
@@ -339,7 +339,7 @@
       "thumbnail": null,
       "triangleCount": 572,
       "textureResolution": 0,
-      "fileSize": 38664,
+      "fileSize": 49508,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -351,8 +351,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "10920daf5bf61614827bbdbf6cf2827de689f9db362c9358746da86f25a12a14",
+      "version": 2,
+      "hash": "b31af0492d4a7f2a325864816f1dbf6edf4b6f6bfb4dc06b8103ec7a3a24bcbf",
       "tags": [
         "buildings"
       ]
@@ -378,7 +378,7 @@
       "thumbnail": null,
       "triangleCount": 968,
       "textureResolution": 0,
-      "fileSize": 57696,
+      "fileSize": 74004,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -390,8 +390,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "fd49521cd996a313e156b685c5adbfd91626e05f406a4c2161cfe9115b500048",
+      "version": 2,
+      "hash": "75837f9b6ac4d4afa2782f6c879afde2a64976d7ec63efcb8eb0ecd319f1ac6d",
       "tags": [
         "buildings"
       ]
@@ -417,7 +417,7 @@
       "thumbnail": null,
       "triangleCount": 856,
       "textureResolution": 0,
-      "fileSize": 54220,
+      "fileSize": 69676,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -429,8 +429,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "de210bd2a414694758aa7c72468f6bf5053887e8e6e99bc52dd79bd8c5db438c",
+      "version": 2,
+      "hash": "55b3333498ab9514be1209dd448fc2d9ac49370e7a486893919c0a31c357ec5a",
       "tags": [
         "buildings"
       ]
@@ -456,7 +456,7 @@
       "thumbnail": null,
       "triangleCount": 1616,
       "textureResolution": 0,
-      "fileSize": 90084,
+      "fileSize": 116016,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -468,8 +468,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "2b048b533ca2ab26b32a8dc4bd1fcfc478f69f3c48cb6d0b8d29c6b18b43dfc8",
+      "version": 2,
+      "hash": "2bd0d6367907722e8519e803d49a17c3b573130c454f56d4fd996733584be606",
       "tags": [
         "buildings"
       ]
@@ -495,7 +495,7 @@
       "thumbnail": null,
       "triangleCount": 1212,
       "textureResolution": 0,
-      "fileSize": 67884,
+      "fileSize": 87280,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -507,8 +507,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "66127fe783e801bf93c1a631ec03b7b9ba87e4f073f3034256237544e678a340",
+      "version": 2,
+      "hash": "79f257a9ccf2b0bf818e342aa9128e71c497734e386667802763539f5090411f",
       "tags": [
         "buildings"
       ]
@@ -534,7 +534,7 @@
       "thumbnail": null,
       "triangleCount": 1348,
       "textureResolution": 0,
-      "fileSize": 79900,
+      "fileSize": 103064,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -546,8 +546,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "56a55d4e6722f33fe86986bc56d27022b242377368f823e055ec402e5de98ce0",
+      "version": 2,
+      "hash": "a323717c6ceece409913ceea4195f915908bba207ff458a71922b49b7ae7d195",
       "tags": [
         "buildings"
       ]
@@ -573,7 +573,7 @@
       "thumbnail": null,
       "triangleCount": 1568,
       "textureResolution": 0,
-      "fileSize": 92488,
+      "fileSize": 119312,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -585,8 +585,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0d2c873e8b8361e7bc34528f4af7933185c58add414fbfda1735940c1037cfbd",
+      "version": 2,
+      "hash": "8fe776173db5f8e9da36e8368f25ae01b559408f43c074cd9eb6e06b9dacef6c",
       "tags": [
         "buildings"
       ]
@@ -612,7 +612,7 @@
       "thumbnail": null,
       "triangleCount": 620,
       "textureResolution": 0,
-      "fileSize": 41300,
+      "fileSize": 52912,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -624,8 +624,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b93f23b679fefb5607ed54f93f02fa175c53000cf8d3714eafb4a54d652d8fc5",
+      "version": 2,
+      "hash": "195ef29ecb59d0ad3c86b9265004e05fe4aa997234bb384453c6fc6a29690ba7",
       "tags": [
         "buildings"
       ]
@@ -651,7 +651,7 @@
       "thumbnail": null,
       "triangleCount": 248,
       "textureResolution": 0,
-      "fileSize": 18708,
+      "fileSize": 23904,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -663,8 +663,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "769c21e16c6de60e02a57162d7ecb440ce756b0e805f80410c58397810708c5e",
+      "version": 2,
+      "hash": "d2efb8c2d8bd0a6c5b4e03872c33bf090a8e72d71f35f39afc097579ab1032d2",
       "tags": [
         "buildings"
       ]
@@ -690,7 +690,7 @@
       "thumbnail": null,
       "triangleCount": 736,
       "textureResolution": 0,
-      "fileSize": 47216,
+      "fileSize": 60504,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -702,8 +702,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "ecf53c29f7c35df9a0dda261e29c8baab5f7b4a474d93faa91574a8eda36d0b2",
+      "version": 2,
+      "hash": "962ccc13ecef335f3eef4e37c7bade6b2139c7031b991f09691272b67731536f",
       "tags": [
         "buildings"
       ]
@@ -729,7 +729,7 @@
       "thumbnail": null,
       "triangleCount": 388,
       "textureResolution": 0,
-      "fileSize": 26996,
+      "fileSize": 34560,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -741,8 +741,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "5d1feb013cfc14306177e09c7c45943c1a473ae3c5d997eba3247ee4694abb01",
+      "version": 2,
+      "hash": "b6c1fb85e6136a5a6a164244dc99ae980f837c30672f4544ed7467f5ac751323",
       "tags": [
         "buildings"
       ]
@@ -768,7 +768,7 @@
       "thumbnail": null,
       "triangleCount": 1688,
       "textureResolution": 0,
-      "fileSize": 93972,
+      "fileSize": 121056,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -780,8 +780,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "af19ec6ff662cc2bdd5ec882db57905c17354b30dd7010ed0278bab4ccf914dd",
+      "version": 2,
+      "hash": "afaa7694918ca5d0962c5e74ef1c10ea4333f1f1e4bd202facff71eef394d313",
       "tags": [
         "buildings"
       ]
@@ -807,7 +807,7 @@
       "thumbnail": null,
       "triangleCount": 2120,
       "textureResolution": 0,
-      "fileSize": 122320,
+      "fileSize": 157976,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -819,8 +819,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "03f211349bf9c01845ce4f8542178a84dd6ccde1c1b528129a6dc9229a06bc5e",
+      "version": 2,
+      "hash": "6c80e9b103648f4ac4a4f4cdbb2c30fa273c0ec944780a5ed2ee94595fe9385b",
       "tags": [
         "buildings"
       ]
@@ -846,7 +846,7 @@
       "thumbnail": null,
       "triangleCount": 368,
       "textureResolution": 0,
-      "fileSize": 26736,
+      "fileSize": 34112,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -858,8 +858,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "7ca703c59444af1eb7f55dec9576509496633b4b846b67c265c1719f174f2621",
+      "version": 2,
+      "hash": "117164adc8259e0a0c4202e10e102147b1cf71bbcea092ca30b29e010a1a1f95",
       "tags": [
         "buildings"
       ]
@@ -885,7 +885,7 @@
       "thumbnail": null,
       "triangleCount": 1604,
       "textureResolution": 0,
-      "fileSize": 92320,
+      "fileSize": 119016,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -897,8 +897,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d6f3e43f32b158cbdadaf703c3659db4c4061c6e3b5a42602885588a6196d0ea",
+      "version": 2,
+      "hash": "5ddfbc58a8556f863cb06f6bedd41f5df4e991b23d0cd75655a624328ec4fd2b",
       "tags": [
         "buildings"
       ]
@@ -924,7 +924,7 @@
       "thumbnail": null,
       "triangleCount": 1304,
       "textureResolution": 0,
-      "fileSize": 77052,
+      "fileSize": 99448,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -936,8 +936,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c3a016daa92af0ec477faf90de479de0ffd5ba96f7563c02d5449ade052fa03e",
+      "version": 2,
+      "hash": "1e06db56466a556543cc4485f40a15c12cc9b8fb8a782e0eab7cb972e061b1c8",
       "tags": [
         "buildings"
       ]
@@ -963,7 +963,7 @@
       "thumbnail": null,
       "triangleCount": 296,
       "textureResolution": 0,
-      "fileSize": 18948,
+      "fileSize": 24272,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -975,8 +975,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "bc024599971c9c06cf8287d5213ed4af285c832813099712b68a06e5ce48505f",
+      "version": 2,
+      "hash": "ea3ff4af5379e0b684307ebec0b5d8ccf0c4041ff5f77ee1be412b35f393aa5a",
       "tags": [
         "buildings"
       ]
@@ -1002,7 +1002,7 @@
       "thumbnail": null,
       "triangleCount": 1688,
       "textureResolution": 0,
-      "fileSize": 93972,
+      "fileSize": 121056,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1014,8 +1014,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "89b8b536646b5b7bb3f97ba9b02b4540950c48df3c2d1efc17f804d72de1a6e6",
+      "version": 2,
+      "hash": "66ff997be505a06eeb4de542baa74e1b4b667523a7dbc861519bff1517cbfaff",
       "tags": [
         "buildings"
       ]
@@ -1041,7 +1041,7 @@
       "thumbnail": null,
       "triangleCount": 2368,
       "textureResolution": 0,
-      "fileSize": 134912,
+      "fileSize": 174408,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1053,8 +1053,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "45d099a86ad14f668ea430fe8395661f5eb59dc93cbf716cdec8dca9ccfc328b",
+      "version": 2,
+      "hash": "48c4971166e8c99dfa165fb24a851b2d8ca6e782b3fd7cd72d640624a23e8c50",
       "tags": [
         "buildings"
       ]
@@ -1080,7 +1080,7 @@
       "thumbnail": null,
       "triangleCount": 568,
       "textureResolution": 0,
-      "fileSize": 36844,
+      "fileSize": 47532,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1092,8 +1092,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "89b9f79121fe2bedc456bc67ed0882d26dfb93e0f7f7fad00482b45e454e79d9",
+      "version": 2,
+      "hash": "1af742451ab32f32a526a19e62ee33441fe8ca65d503c291ac47b19c894e3e95",
       "tags": [
         "buildings"
       ]
@@ -1119,7 +1119,7 @@
       "thumbnail": null,
       "triangleCount": 1036,
       "textureResolution": 0,
-      "fileSize": 62968,
+      "fileSize": 81140,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1131,8 +1131,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "41eb8770fa726f687a8f2aa66e1c125c767506c1dcced5d9655b15add43f321e",
+      "version": 2,
+      "hash": "c30e78f1e11db1e50dd9bda8be00e4a4904162fd161026eeabee649befd2735e",
       "tags": [
         "buildings"
       ]
@@ -1158,7 +1158,7 @@
       "thumbnail": null,
       "triangleCount": 784,
       "textureResolution": 0,
-      "fileSize": 47936,
+      "fileSize": 62080,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1170,8 +1170,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0058a0b8e02e64c9323502b2190b7a9e038a43cd758f39829da890b0ce285053",
+      "version": 2,
+      "hash": "2b8289535020d7daafdda22543915c6ee2fc02aab9288e2addb9e91e41179223",
       "tags": [
         "buildings"
       ]
@@ -1197,7 +1197,7 @@
       "thumbnail": null,
       "triangleCount": 860,
       "textureResolution": 0,
-      "fileSize": 53248,
+      "fileSize": 68500,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1209,8 +1209,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "30d49a7d1c8ce18d641346af216a2fafac575e8fc1cd9e8b6341b7b9c79d57a0",
+      "version": 2,
+      "hash": "c8e9f2df1f579abea412e5c7dd7973b21cb570289fc289ded2894224d64cebd7",
       "tags": [
         "buildings"
       ]
@@ -1236,7 +1236,7 @@
       "thumbnail": null,
       "triangleCount": 908,
       "textureResolution": 0,
-      "fileSize": 56868,
+      "fileSize": 73092,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1248,8 +1248,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "70ceb961e83acbe5d0da701fabfc527d7ed4b187053fbf7f31b12858a01758ce",
+      "version": 2,
+      "hash": "6356c0720974b6e118653793164b4a82d88452191b83befdef14401eda6c71ac",
       "tags": [
         "buildings"
       ]
@@ -1275,7 +1275,7 @@
       "thumbnail": null,
       "triangleCount": 656,
       "textureResolution": 0,
-      "fileSize": 23300,
+      "fileSize": 29076,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1287,8 +1287,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "393a41cd222fe825b499e4a4c99644498c6d536734cc4e14bd86b44d4ccc5be8",
+      "version": 2,
+      "hash": "34d6dc861f45896431c498a1a83631870d3acda5d249ef33d4784b3a2b58d7d0",
       "tags": [
         "buildings"
       ]
@@ -1314,7 +1314,7 @@
       "thumbnail": null,
       "triangleCount": 2308,
       "textureResolution": 0,
-      "fileSize": 131672,
+      "fileSize": 170208,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1326,8 +1326,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "65676c28aa503438a0695db5276b4cb444775e6e27d730d3e6d107dfee6253b8",
+      "version": 2,
+      "hash": "b50d0c5960b6996701ec7524f27ce811201ebf714a9b73409819b622710ae97b",
       "tags": [
         "buildings"
       ]
@@ -1353,7 +1353,7 @@
       "thumbnail": null,
       "triangleCount": 612,
       "textureResolution": 0,
-      "fileSize": 39740,
+      "fileSize": 51004,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1365,8 +1365,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "fe415e28631b343a435d924fd3951e3b74b98dc0d67048fddf592f7b7832472a",
+      "version": 2,
+      "hash": "8de6043da7703cf611d783fe762e5576721eeaa5e132205f17c24861aa27d1b1",
       "tags": [
         "buildings"
       ]
@@ -1392,7 +1392,7 @@
       "thumbnail": null,
       "triangleCount": 536,
       "textureResolution": 0,
-      "fileSize": 35352,
+      "fileSize": 45316,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1404,8 +1404,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "2cc5152983bb3a8d8ebe2bb85b7f625e0adaafb231a8346f1763d14a1856ef75",
+      "version": 2,
+      "hash": "893637894592fae44421a40e3540979e4e53188127089130de75e86f1e15fa6a",
       "tags": [
         "buildings"
       ]
@@ -1431,7 +1431,7 @@
       "thumbnail": null,
       "triangleCount": 584,
       "textureResolution": 0,
-      "fileSize": 37580,
+      "fileSize": 48300,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1443,8 +1443,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d0353aa49317083e454878688d35aa2378adcb7bc43e4bb17b17b9fede9a51ef",
+      "version": 2,
+      "hash": "8f43fc21579a37e738c92c6c7f97e307fbd08097a38b28c8037f40a6c27c78cf",
       "tags": [
         "buildings"
       ]
@@ -1470,7 +1470,7 @@
       "thumbnail": null,
       "triangleCount": 876,
       "textureResolution": 0,
-      "fileSize": 53924,
+      "fileSize": 69444,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1482,8 +1482,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6586343efdd67b65b90775642bdd6fcab4503913083355ad980e3299ae3131dc",
+      "version": 2,
+      "hash": "4bbb0835434fc3611c32a87a94fcc84e434eba799203d1d15c009efebee9c2b2",
       "tags": [
         "buildings"
       ]
@@ -1509,7 +1509,7 @@
       "thumbnail": null,
       "triangleCount": 476,
       "textureResolution": 0,
-      "fileSize": 32596,
+      "fileSize": 41704,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1521,8 +1521,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4312d687632668e9721813b9a0f5dbf567944164539615ff54da7671aef8f1dd",
+      "version": 2,
+      "hash": "0db04921ae97b393c39ad4a370dc01f303fa352af318c70ea993cc992b752716",
       "tags": [
         "buildings"
       ]
@@ -1548,7 +1548,7 @@
       "thumbnail": null,
       "triangleCount": 656,
       "textureResolution": 0,
-      "fileSize": 42192,
+      "fileSize": 54236,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1560,8 +1560,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "43133e30e5deb529bd303ec3f30897e5aa0b410d8e70e6452c82cebd774c3fad",
+      "version": 2,
+      "hash": "eb66625e19f37f647083b839d6ab2171a26c3479ce220dc3361eaa44f52a4db6",
       "tags": [
         "buildings"
       ]
@@ -1587,7 +1587,7 @@
       "thumbnail": null,
       "triangleCount": 784,
       "textureResolution": 0,
-      "fileSize": 47640,
+      "fileSize": 60968,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1599,8 +1599,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "044b1ce4c2e9dd661a078b49bee962aa540f1db5bba53f94f8a0952fc0516e8f",
+      "version": 2,
+      "hash": "fc21d2158b543f10c97377ab89c578ee61651a235fce64d356f5f4a8964bd1d9",
       "tags": [
         "buildings"
       ]
@@ -1626,7 +1626,7 @@
       "thumbnail": null,
       "triangleCount": 712,
       "textureResolution": 0,
-      "fileSize": 46388,
+      "fileSize": 59536,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1638,8 +1638,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9283ec57f7460780448140498d03f3c0cd670a56eb7d10c812dcce82f645e43f",
+      "version": 2,
+      "hash": "8a46f644f479e3ec9126e539e4991583c8ab12a8bc300696e63f6a3aa079ec6c",
       "tags": [
         "buildings"
       ]
@@ -1665,7 +1665,7 @@
       "thumbnail": null,
       "triangleCount": 524,
       "textureResolution": 0,
-      "fileSize": 34088,
+      "fileSize": 44004,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1677,8 +1677,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c26538c084397836533f6d63a1515f34c8411fe29877c3e16874b8698a15adfd",
+      "version": 2,
+      "hash": "ba0eaeb345f222c9436692cf18705cf96f2dbe00e6a01a30e038aeaaf3b61aa4",
       "tags": [
         "buildings"
       ]
@@ -1704,7 +1704,7 @@
       "thumbnail": null,
       "triangleCount": 1280,
       "textureResolution": 0,
-      "fileSize": 77648,
+      "fileSize": 100016,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1716,8 +1716,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "81592875e5829eabc9678aa899c25474ec93f2e7c043d575195d4d2204fd03ac",
+      "version": 2,
+      "hash": "d95a57f257a32e00bce3795f7369afe4cbb2e7920fb16a9914b84a7f3807e0b4",
       "tags": [
         "buildings"
       ]
@@ -1743,7 +1743,7 @@
       "thumbnail": null,
       "triangleCount": 1304,
       "textureResolution": 0,
-      "fileSize": 77072,
+      "fileSize": 99472,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1755,8 +1755,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "efdee26e1b46511941f19bff12a55b3de0c308d40e1a6656dada89cdfdb42b02",
+      "version": 2,
+      "hash": "7e60de663ccb74a9272e98567f4c5b13fe87d107c9d2915ace68fce36dae5204",
       "tags": [
         "buildings"
       ]
@@ -1782,7 +1782,7 @@
       "thumbnail": null,
       "triangleCount": 712,
       "textureResolution": 0,
-      "fileSize": 46468,
+      "fileSize": 59620,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1794,8 +1794,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "cf5c1fca609bab4d08ff63aef96db5f6954fb59c482c38aefc9eb208f972c9ec",
+      "version": 2,
+      "hash": "8ad325b31ed1b7dc34efbaf1025349b749ad529c2dfbb2a3d22f439ce3ba9b75",
       "tags": [
         "buildings"
       ]
@@ -1821,7 +1821,7 @@
       "thumbnail": null,
       "triangleCount": 1700,
       "textureResolution": 0,
-      "fileSize": 97560,
+      "fileSize": 125796,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1833,8 +1833,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "5230617a8359a23a958fc687c2b40e9f8996a00ebec290f2f30b8d8d813c4472",
+      "version": 2,
+      "hash": "f4d12732b3811d8d03a610665705fc7fef5cbc6cb80e6cc5115c2cd34ad86948",
       "tags": [
         "buildings"
       ]
@@ -1860,7 +1860,7 @@
       "thumbnail": null,
       "triangleCount": 572,
       "textureResolution": 0,
-      "fileSize": 37712,
+      "fileSize": 48356,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1872,8 +1872,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9f3d9ec9e01230cee84b777f63bf02020b3f923f6ede2f27ff4f115df4c904be",
+      "version": 2,
+      "hash": "14889a1662401f32e56ab01fe96e563484c3ecd6638643db6a110a35a9ab0de7",
       "tags": [
         "buildings"
       ]
@@ -1899,7 +1899,7 @@
       "thumbnail": null,
       "triangleCount": 1544,
       "textureResolution": 0,
-      "fileSize": 91220,
+      "fileSize": 117660,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1911,8 +1911,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "03bb4a216ad8b5c45726695a6c1006e8a1c2f9ecd79ed59dc4bab334609c2884",
+      "version": 2,
+      "hash": "c98de8b70a4e9675f48f1b18c85bb00338a0a94b54f19a2deed4a61531e4f5b3",
       "tags": [
         "buildings"
       ]
@@ -1938,7 +1938,7 @@
       "thumbnail": null,
       "triangleCount": 440,
       "textureResolution": 0,
-      "fileSize": 30624,
+      "fileSize": 39156,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1950,8 +1950,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "3bdf9d7b6e924892415fb7e8898dd2dc3dab6c20b9a135958fe81844a7b167cc",
+      "version": 2,
+      "hash": "e4f52cbaa1db40da1336f87402938157be7bd5284a9fd60f6ef018489e6ec2fd",
       "tags": [
         "buildings"
       ]
@@ -1977,7 +1977,7 @@
       "thumbnail": null,
       "triangleCount": 408,
       "textureResolution": 0,
-      "fileSize": 27444,
+      "fileSize": 35280,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -1989,8 +1989,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9d7ae9f4b67bf741e589e3201ec8fbf7a4e62c72361e911bb6e7b22fdd419dc3",
+      "version": 2,
+      "hash": "18c0524c0d2fef9f7406c996d6c786ef3166051665e8fcb955f5cdb747c9a701",
       "tags": [
         "buildings"
       ]
@@ -2016,7 +2016,7 @@
       "thumbnail": null,
       "triangleCount": 608,
       "textureResolution": 0,
-      "fileSize": 39304,
+      "fileSize": 50412,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2028,8 +2028,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4a81bce2dae8263701a38d6b6ab7fe902737efab1a3e8ba8ebdc7136a24a6294",
+      "version": 2,
+      "hash": "f66359832cd9cb80c5545c81b6c573a9fae11dc4f95b0d09ded7e84457f248eb",
       "tags": [
         "buildings"
       ]
@@ -2055,7 +2055,7 @@
       "thumbnail": null,
       "triangleCount": 1688,
       "textureResolution": 0,
-      "fileSize": 93972,
+      "fileSize": 121056,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2067,8 +2067,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "2e438cbe5a17ade6ecbecc4efbb1a77060a03412572a5e774b14b5e71f62b218",
+      "version": 2,
+      "hash": "1fbcc3d770adcf7e566bef807ac3fd7f042c2941e167b794db4d5a24011a1e40",
       "tags": [
         "buildings"
       ]
@@ -2094,7 +2094,7 @@
       "thumbnail": null,
       "triangleCount": 972,
       "textureResolution": 0,
-      "fileSize": 59532,
+      "fileSize": 76556,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2106,8 +2106,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "da48245f47a4bb266fa817cbac78cd92b2eb50228cf052d77af42bab42371023",
+      "version": 2,
+      "hash": "001ccd2618ac252b8109ee67970383c5b2a3316895dc1657c881b6b50ab2b55c",
       "tags": [
         "buildings"
       ]
@@ -2133,7 +2133,7 @@
       "thumbnail": null,
       "triangleCount": 512,
       "textureResolution": 0,
-      "fileSize": 34520,
+      "fileSize": 44204,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2145,8 +2145,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "45c6e4c4e4641e8116e3cace18a272bd35e5a658aab04e8e55ce4cc5f4bf7803",
+      "version": 2,
+      "hash": "984fee9f05bcd277edffeaf1abfb044a384a6475633c6960a1ca80b95f8a6948",
       "tags": [
         "buildings"
       ]
@@ -2172,7 +2172,7 @@
       "thumbnail": null,
       "triangleCount": 1328,
       "textureResolution": 0,
-      "fileSize": 79100,
+      "fileSize": 101884,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2184,8 +2184,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "7eeb2aabe143a7da212dd9a00c93d8ba43557e26479c2073e5475899d0fa6082",
+      "version": 2,
+      "hash": "f112f7eaea037e6a6399a6c58ad869c8a8c782e378ce9a0eef3db7963600a793",
       "tags": [
         "buildings"
       ]
@@ -2211,7 +2211,7 @@
       "thumbnail": null,
       "triangleCount": 444,
       "textureResolution": 0,
-      "fileSize": 30452,
+      "fileSize": 38972,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2223,8 +2223,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f22884afacf89db9a9062db7326690a70eb24a3fb20854e5765821449f3c0901",
+      "version": 2,
+      "hash": "cdd2fe6a472d4d0b8f98ed3c2a9103c1691160f6c90f69409da4812e62526c19",
       "tags": [
         "buildings"
       ]
@@ -2250,7 +2250,7 @@
       "thumbnail": null,
       "triangleCount": 616,
       "textureResolution": 0,
-      "fileSize": 39848,
+      "fileSize": 51120,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2262,8 +2262,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "652c4fde12f0914e06469a5d5767248029af118d47ba0d6d72e07a3a25e32320",
+      "version": 2,
+      "hash": "897abb48c77636b7bf1f73e5578f1d8e4f532b88501386edefd131716552b4e9",
       "tags": [
         "buildings"
       ]
@@ -2289,7 +2289,7 @@
       "thumbnail": null,
       "triangleCount": 696,
       "textureResolution": 0,
-      "fileSize": 42912,
+      "fileSize": 54972,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2301,8 +2301,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "27b828e19e240c57837551c32e9a50adab8eccd3e50d516b5260a6fac198a70a",
+      "version": 2,
+      "hash": "4cd313462cc8a4308b2a306b8573c578fd57592f309af13a4b29602db5112af2",
       "tags": [
         "buildings"
       ]
@@ -2328,7 +2328,7 @@
       "thumbnail": null,
       "triangleCount": 844,
       "textureResolution": 0,
-      "fileSize": 52116,
+      "fileSize": 66932,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2340,8 +2340,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "29cd6feecbb3e57e3c26cee3f9b16561d60f6e9ce6c73568521e965367868887",
+      "version": 2,
+      "hash": "4a10f563e85c3fb60b4fc27ac6e2636433df0c700853481f03252b4ba03c2bbd",
       "tags": [
         "buildings"
       ]
@@ -2367,7 +2367,7 @@
       "thumbnail": null,
       "triangleCount": 660,
       "textureResolution": 0,
-      "fileSize": 39448,
+      "fileSize": 50616,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2379,8 +2379,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "3f1da237b585d5d5a530e59d1f7c168f2af90bddbe8fd9ee15f96b9ebd4c1c3e",
+      "version": 2,
+      "hash": "feba5dbbb5bda381a709ef4fea40a982a937a547585b522f5a3f8cae55b3e51f",
       "tags": [
         "buildings"
       ]
@@ -2406,7 +2406,7 @@
       "thumbnail": null,
       "triangleCount": 772,
       "textureResolution": 0,
-      "fileSize": 49116,
+      "fileSize": 63068,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2418,8 +2418,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "fdf3240a3c11dcee9369d3edc2edf258885a61d9a2e9de6a10bd187f8e750faa",
+      "version": 2,
+      "hash": "d08e84b917d87359c80cc173d620111e31608ece4d085a8c3991da18d79d3470",
       "tags": [
         "buildings"
       ]
@@ -2607,7 +2607,7 @@
       "thumbnail": null,
       "triangleCount": 1132,
       "textureResolution": 0,
-      "fileSize": 63092,
+      "fileSize": 81144,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2619,8 +2619,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "18adbb109949a56630da3cd33a80a16530a88be2565454c5e75cf2da71a48a0f",
+      "version": 3,
+      "hash": "01cad993e69d80058b0ac12ff5a2ac11768a99ec0fe8a2d0ea401796791a06f2",
       "tags": [
         "crossings"
       ]
@@ -2646,7 +2646,7 @@
       "thumbnail": null,
       "triangleCount": 312,
       "textureResolution": 0,
-      "fileSize": 16904,
+      "fileSize": 21540,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2658,8 +2658,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "30097ad7c9a869b8f8223cce1e8d0f8522b45c5c18dd6a6e153cec702297428c",
+      "version": 2,
+      "hash": "d6f7956679bceaf0b21ce402c41e1bfa7d66570ad40a01aeb1cd198513971dd2",
       "tags": [
         "crossings"
       ]
@@ -2685,7 +2685,7 @@
       "thumbnail": null,
       "triangleCount": 2182,
       "textureResolution": 0,
-      "fileSize": 135452,
+      "fileSize": 175036,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2697,8 +2697,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "7e4397af638b672411725726af8656b64ce2efbc7b26afda3de902d75f7d5324",
+      "version": 3,
+      "hash": "01a12d88a582903a8a4d07ccfc6f0af1d53beef3336f5773537022aee3ea49f1",
       "tags": [
         "crossings"
       ]
@@ -2724,7 +2724,7 @@
       "thumbnail": null,
       "triangleCount": 1192,
       "textureResolution": 0,
-      "fileSize": 64708,
+      "fileSize": 83396,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2736,8 +2736,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "8e854c8bb2bff39d3c095879a7874051d5f2e765f5e778e1c57578bf998bd10c",
+      "version": 2,
+      "hash": "bf0fe7375fb92ff078a32a7d04d0049c4839812104a854189e6d37d2bf0e40fc",
       "tags": [
         "crossings"
       ]
@@ -2919,7 +2919,7 @@
       "thumbnail": null,
       "triangleCount": 376,
       "textureResolution": 0,
-      "fileSize": 18916,
+      "fileSize": 24164,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2931,8 +2931,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "150894809443cae6a0359588d7cd6b61c3f02d7ef336a5581854183cf441bc86",
+      "version": 2,
+      "hash": "96ef7f0fcee392bbff7f21c86a0c692d98d5c93c54d7a350e2aff7a8abf459ac",
       "tags": [
         "interiors"
       ]
@@ -2958,7 +2958,7 @@
       "thumbnail": null,
       "triangleCount": 388,
       "textureResolution": 0,
-      "fileSize": 21600,
+      "fileSize": 27520,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -2970,8 +2970,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "66aad853277ef4cddf4c702e788c5b6c292a17eecf2ccec591b6d5f22b07902d",
+      "version": 2,
+      "hash": "f08ddaed7d3f6a30764c7dd803c3b0bb6d01d2b1fd1a7eca2f124e387e8fdee9",
       "tags": [
         "interiors"
       ]
@@ -2997,7 +2997,7 @@
       "thumbnail": null,
       "triangleCount": 356,
       "textureResolution": 0,
-      "fileSize": 18496,
+      "fileSize": 23552,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3009,8 +3009,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b7217a34b8c1a1cad3f556a140048904d2c7bb04c582d500f32f98522b0f45a3",
+      "version": 2,
+      "hash": "9f740b5429c008cdd11b04d737d7fe6cb1b7f5ba5455acfa71c2f54c555d0566",
       "tags": [
         "interiors"
       ]
@@ -3036,7 +3036,7 @@
       "thumbnail": null,
       "triangleCount": 168,
       "textureResolution": 0,
-      "fileSize": 7956,
+      "fileSize": 9872,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3048,8 +3048,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b057d7dd5d4fe3b62c5489a04f8a792461a97afe201e04bbbce1f9ee4b4e291f",
+      "version": 2,
+      "hash": "9229b8898a755daddcdb878ac9455489a216089503eef85d2969c515aec8b6a4",
       "tags": [
         "interiors"
       ]
@@ -3075,7 +3075,7 @@
       "thumbnail": null,
       "triangleCount": 176,
       "textureResolution": 0,
-      "fileSize": 11348,
+      "fileSize": 14576,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3087,8 +3087,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "972186c593765c18e107db45158393b89e83897efa2c64e224e2728a7ca28d67",
+      "version": 2,
+      "hash": "3d2212b0af5c1357900e0231af315fb0dcc8427fedc07b54387b9eff111cfbda",
       "tags": [
         "interiors"
       ]
@@ -3114,7 +3114,7 @@
       "thumbnail": null,
       "triangleCount": 276,
       "textureResolution": 0,
-      "fileSize": 19052,
+      "fileSize": 24492,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3126,8 +3126,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0a303feb7b75c74ba8d40a3eed33e2569d5cfe7d3ff63469cacd08b1a8967ea3",
+      "version": 2,
+      "hash": "b45b2e7f306e8b77dd359a606830532193555d611b91f241ed30e74337638467",
       "tags": [
         "interiors"
       ]
@@ -3153,7 +3153,7 @@
       "thumbnail": null,
       "triangleCount": 308,
       "textureResolution": 0,
-      "fileSize": 20980,
+      "fileSize": 26996,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3165,8 +3165,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0c16642679614d9d13e4221cfdc17f5a78220b873ba3ded7acb76bddfdd2cba7",
+      "version": 2,
+      "hash": "70900e93ef12fb6c064b6342ef0f0db19817a885a11deeb7c6b20efe3a9ffcf1",
       "tags": [
         "interiors"
       ]
@@ -3192,7 +3192,7 @@
       "thumbnail": null,
       "triangleCount": 348,
       "textureResolution": 0,
-      "fileSize": 22400,
+      "fileSize": 28800,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3204,8 +3204,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "8ac90dcd31ee63827cfd99c2bdabb53387d1ff9de3221219993a43b375e072bf",
+      "version": 2,
+      "hash": "6e4a05b7e6543dd92a965ef5f70e2c31a4e1586011c8f9d8a6f449fa35e62895",
       "tags": [
         "interiors"
       ]
@@ -3231,7 +3231,7 @@
       "thumbnail": null,
       "triangleCount": 336,
       "textureResolution": 0,
-      "fileSize": 23444,
+      "fileSize": 30408,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3243,8 +3243,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "92794a292fbe8413092b86e01f8a87fec4d8a18ddcf4a2c61aee7b340946775e",
+      "version": 2,
+      "hash": "5e723240cffaa77736a4c2e5f6fec2d5b5f3a67521c8d2fa1e5ab061da9fb140",
       "tags": [
         "interiors"
       ]
@@ -3270,7 +3270,7 @@
       "thumbnail": null,
       "triangleCount": 136,
       "textureResolution": 0,
-      "fileSize": 11440,
+      "fileSize": 14440,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3282,8 +3282,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "ce61281c8f781ac639188a4bd649280689751388672bfea8de509159e2e215e6",
+      "version": 2,
+      "hash": "6596bc8fa2a9b89d3df79def3a1ed28f363226789478dc99bf72e50146c490a7",
       "tags": [
         "interiors"
       ]
@@ -3309,7 +3309,7 @@
       "thumbnail": null,
       "triangleCount": 276,
       "textureResolution": 0,
-      "fileSize": 17000,
+      "fileSize": 21424,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3321,8 +3321,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "bfb64282183329d22a31e697feb35278d2a61213475fa82bef39f20c90a06661",
+      "version": 2,
+      "hash": "0f9b8337262fa9b02867e96131babbf19bd198ae4181659c94719f29592deb56",
       "tags": [
         "interiors"
       ]
@@ -3348,7 +3348,7 @@
       "thumbnail": null,
       "triangleCount": 336,
       "textureResolution": 0,
-      "fileSize": 22472,
+      "fileSize": 29036,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3360,8 +3360,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f0795438a4feeb7338ddb1aa7267fe807a84b64111f641a5eade3b375dd3358d",
+      "version": 2,
+      "hash": "85ebe3f0937a5600a31f8211140d44cf26fe8e5bbc5e923f01cfc88760aea474",
       "tags": [
         "interiors"
       ]
@@ -3387,7 +3387,7 @@
       "thumbnail": null,
       "triangleCount": 104,
       "textureResolution": 0,
-      "fileSize": 7640,
+      "fileSize": 9680,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3399,8 +3399,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "305cda4083be29a025018edefaa97f2b79580770fe54c0e64679d6dd809c7733",
+      "version": 2,
+      "hash": "72a784ec0185eb4ae0910cdd5f64255cf98b4bc099b9e358cf63a4400af84925",
       "tags": [
         "interiors"
       ]
@@ -3426,7 +3426,7 @@
       "thumbnail": null,
       "triangleCount": 104,
       "textureResolution": 0,
-      "fileSize": 8416,
+      "fileSize": 10616,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3438,8 +3438,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "8b5ba446695dda3842840a982cec5412cb376c24e190f74312879625df0e0083",
+      "version": 2,
+      "hash": "73fdc6a32ac520bb1534e5ea8df5da20e9e30b6e3b19741712487d4985df0a45",
       "tags": [
         "interiors"
       ]
@@ -3465,7 +3465,7 @@
       "thumbnail": null,
       "triangleCount": 120,
       "textureResolution": 0,
-      "fileSize": 4100,
+      "fileSize": 4924,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3477,8 +3477,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "3a04da93603b533afd7e1dfdceeeb607d31fde6af407a1ffeeefac70680b6747",
+      "version": 2,
+      "hash": "408765ae4a3ec868d52686263393879cbe71e5457350f318f4ea291d07389dbe",
       "tags": [
         "interiors"
       ]
@@ -3504,7 +3504,7 @@
       "thumbnail": null,
       "triangleCount": 88,
       "textureResolution": 0,
-      "fileSize": 3144,
+      "fileSize": 3840,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3516,8 +3516,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6085b8215f04e95f8e9e04059d7de07ca021bb3fa3fffef837abbea742d8418a",
+      "version": 2,
+      "hash": "429fa8a93856b18774bfb1a33d509135ad9598eba2f2a4439e667241780c1fe9",
       "tags": [
         "interiors"
       ]
@@ -3543,7 +3543,7 @@
       "thumbnail": null,
       "triangleCount": 200,
       "textureResolution": 0,
-      "fileSize": 14892,
+      "fileSize": 18952,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3555,8 +3555,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "ff72e04a8721caf84f395d32df8b2ce6c65f7621f9df1e55a10736d7007418f6",
+      "version": 2,
+      "hash": "10c2c95913a679db74d781ff5f024df5219a48ab9efa4740945b1c67c98dd345",
       "tags": [
         "interiors"
       ]
@@ -3582,7 +3582,7 @@
       "thumbnail": null,
       "triangleCount": 216,
       "textureResolution": 0,
-      "fileSize": 14700,
+      "fileSize": 18536,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3594,8 +3594,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "999c81454ef9644f41b5e8e821e142fa52c98b30cc76c08fef0d0d8d663ef366",
+      "version": 2,
+      "hash": "d82136f6630ab21d55576fc0ef1ab18e9a0ff08074d5453d9377a2509b1aef28",
       "tags": [
         "interiors"
       ]
@@ -3621,7 +3621,7 @@
       "thumbnail": null,
       "triangleCount": 212,
       "textureResolution": 0,
-      "fileSize": 15356,
+      "fileSize": 19480,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3633,8 +3633,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "70e7ee4995f18726ed968d146e75dc1aaed1e8f54bf0cd743e5b7d0d88e9197e",
+      "version": 2,
+      "hash": "725a9659c0b993e9269a0aee60523dc296ef38bed95982c5f2ae11e41d2c012f",
       "tags": [
         "interiors"
       ]
@@ -3660,7 +3660,7 @@
       "thumbnail": null,
       "triangleCount": 300,
       "textureResolution": 0,
-      "fileSize": 17804,
+      "fileSize": 23080,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3672,8 +3672,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "73ba902015763f86ea69bd95ea82af10c25c4dc22b7d5afb4e42ee0e1ef39353",
+      "version": 2,
+      "hash": "e2f767c0f44f64d8869d7b159726fdc32630deaa0dcd74562189ed31c9b58d68",
       "tags": [
         "interiors"
       ]
@@ -3699,7 +3699,7 @@
       "thumbnail": null,
       "triangleCount": 116,
       "textureResolution": 0,
-      "fileSize": 4852,
+      "fileSize": 5868,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3711,8 +3711,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9eb02d4b8e05fd9fb1e5ec5a5ae8c67f0774c429090dff3da67f157a41f2e746",
+      "version": 2,
+      "hash": "1aa57c2533bca05e2da4e3ac4e0ae156b6614d8a1f15f16cebd5aa6598c2dabd",
       "tags": [
         "interiors"
       ]
@@ -3738,7 +3738,7 @@
       "thumbnail": null,
       "triangleCount": 92,
       "textureResolution": 0,
-      "fileSize": 4436,
+      "fileSize": 5352,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3750,8 +3750,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c626ce4e4e222012e0b55bff6cfd9454609feccf4c5704895e42679a71bd00a5",
+      "version": 2,
+      "hash": "409c4bae43be599be67fcd3947bc23eb64efec48cb0493ea9fa2a723c9fbb6fe",
       "tags": [
         "interiors"
       ]
@@ -3777,7 +3777,7 @@
       "thumbnail": null,
       "triangleCount": 776,
       "textureResolution": 0,
-      "fileSize": 44100,
+      "fileSize": 57368,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3789,8 +3789,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c67ed168db17eaab1e08f3e5d1d09e2677fa98eb6636d87d2cef6195520319ce",
+      "version": 2,
+      "hash": "9b4f1a11d61f727e3ca5b0a47e9a686af59db184c2c30c158c00983607b02a1d",
       "tags": [
         "interiors"
       ]
@@ -3816,7 +3816,7 @@
       "thumbnail": null,
       "triangleCount": 452,
       "textureResolution": 0,
-      "fileSize": 32232,
+      "fileSize": 41440,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3828,8 +3828,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "56de01810bfac424dd5b9633b49636c94936b76a5b5bfae74e0cfbfb8ad6234e",
+      "version": 2,
+      "hash": "98bc9819d1e037dcebe8dd9531e7d1124668bf90ac62cc86746e34b0468cd3fb",
       "tags": [
         "interiors"
       ]
@@ -3855,7 +3855,7 @@
       "thumbnail": null,
       "triangleCount": 524,
       "textureResolution": 0,
-      "fileSize": 34700,
+      "fileSize": 44324,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3867,8 +3867,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "6ba74bb0ab2b9f6cb3ac6f0f482dbb0c9745f185745d53c4fff49d6464d709aa",
+      "version": 3,
+      "hash": "5c5513e1f81c1a23996f06dfbf0f6e492095baf2d64f8f4ea62dd8386964531c",
       "tags": [
         "interiors"
       ]
@@ -3894,7 +3894,7 @@
       "thumbnail": null,
       "triangleCount": 2680,
       "textureResolution": 0,
-      "fileSize": 119868,
+      "fileSize": 153456,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3906,8 +3906,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "4da5ebee8bff433844d6a15dc1c81586b77c4372224218d1c5c4b57da30e5041",
+      "version": 3,
+      "hash": "b520c5192753762688c82ab4fea7e0c75de2a5e32ba8c9d21611b5fe02549970",
       "tags": [
         "interiors"
       ]
@@ -3933,7 +3933,7 @@
       "thumbnail": null,
       "triangleCount": 1320,
       "textureResolution": 0,
-      "fileSize": 43448,
+      "fileSize": 55480,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3945,8 +3945,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "02049ea506e43cea7f440a7926567964d792c43fc93239b7f86dc45dea18d1c6",
+      "version": 2,
+      "hash": "80ce2a07dfa97e27dcb34157a18c4456e1420a252ded39d983ce56afe5fa6aba",
       "tags": [
         "interiors"
       ]
@@ -3972,7 +3972,7 @@
       "thumbnail": null,
       "triangleCount": 268,
       "textureResolution": 0,
-      "fileSize": 12900,
+      "fileSize": 16060,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -3984,8 +3984,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "ce20652d49440872812e88e6c521bfa12753ed902ca58c4b86a19089d79a084c",
+      "version": 2,
+      "hash": "07fbadb426c0fe97955e1f0305767c150fa3e079be0b4080be55fef835e7a909",
       "tags": [
         "interiors"
       ]
@@ -4011,7 +4011,7 @@
       "thumbnail": null,
       "triangleCount": 280,
       "textureResolution": 0,
-      "fileSize": 14120,
+      "fileSize": 17632,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4023,8 +4023,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "817401b5e781a6993aa80aaf5d8a10b92a836f21f483009844e5a93b272cf535",
+      "version": 2,
+      "hash": "a1546b8fb1193a5bda5a033911ae3bf813b006922bd623e400bffc11b06e1971",
       "tags": [
         "interiors"
       ]
@@ -4050,7 +4050,7 @@
       "thumbnail": null,
       "triangleCount": 192,
       "textureResolution": 0,
-      "fileSize": 14812,
+      "fileSize": 19028,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4062,8 +4062,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0b623c2207268b4c6793308250819befa84ee6d3322dd673aebf2c30664a595c",
+      "version": 2,
+      "hash": "77ac6d70536af4c9c983983663de72a9297797d1b29fbd09f688fc3f620e3d4e",
       "tags": [
         "interiors"
       ]
@@ -4089,7 +4089,7 @@
       "thumbnail": null,
       "triangleCount": 152,
       "textureResolution": 0,
-      "fileSize": 14828,
+      "fileSize": 18908,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4101,8 +4101,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1f3bf6428dd700d397c795f491c53ca3145bc3a4305d0ba9264268888bb8d837",
+      "version": 2,
+      "hash": "1d1670b0519e19bab581858177ae24d57fbb9a5451911437c70283ed4d6172e5",
       "tags": [
         "interiors"
       ]
@@ -4128,7 +4128,7 @@
       "thumbnail": null,
       "triangleCount": 76,
       "textureResolution": 0,
-      "fileSize": 5408,
+      "fileSize": 6616,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4140,8 +4140,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "228c6071fb944ec93382cc4f72f81a60ab2d60dca5f214a9fc55cc8bf38645c4",
+      "version": 2,
+      "hash": "4bd3bf3a40524a01806a7a266ad10b4669f8d19c779a01c48769684e276d1aee",
       "tags": [
         "interiors"
       ]
@@ -4167,7 +4167,7 @@
       "thumbnail": null,
       "triangleCount": 140,
       "textureResolution": 0,
-      "fileSize": 9272,
+      "fileSize": 11680,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4179,8 +4179,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "03fa7fc8ee084f516cf5582ed456e99b3c2f01840f2b808d39ebf52186591616",
+      "version": 2,
+      "hash": "def7face0112207b95c774a20365186d211c3531e02780f488eafc63faab6a3d",
       "tags": [
         "interiors"
       ]
@@ -4206,7 +4206,7 @@
       "thumbnail": null,
       "triangleCount": 208,
       "textureResolution": 0,
-      "fileSize": 13156,
+      "fileSize": 16724,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4218,8 +4218,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "2ab659d26b3bb6c571bfd42e2768431ec20829256070b7a97acd5cc00071f14b",
+      "version": 2,
+      "hash": "a236dea5944434920a8dbb264a95a9d486ba8c39f5dcd4fee5a8537469719af0",
       "tags": [
         "interiors"
       ]
@@ -4245,7 +4245,7 @@
       "thumbnail": null,
       "triangleCount": 252,
       "textureResolution": 0,
-      "fileSize": 8128,
+      "fileSize": 9944,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4257,8 +4257,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a16bd8caa79418ac40f725edea57b9f51e12ffe2eb66dd3b6613cdc0b48fcab7",
+      "version": 2,
+      "hash": "f2c49fa16fb2e3f0ba2e1036c2702e6e9d680ed02e80aea7c9749a77a48d9555",
       "tags": [
         "interiors"
       ]
@@ -4284,7 +4284,7 @@
       "thumbnail": null,
       "triangleCount": 212,
       "textureResolution": 0,
-      "fileSize": 8196,
+      "fileSize": 10172,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4296,8 +4296,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c7705e58273c69f6da29ad6babf1b78dec9e905c2e79f36d50562bb49f9cab46",
+      "version": 2,
+      "hash": "d18a0277d8ea85fead91b97241a3f3bdcb69eb3132b30319a4378fe9c59abc8d",
       "tags": [
         "interiors"
       ]
@@ -4323,7 +4323,7 @@
       "thumbnail": null,
       "triangleCount": 156,
       "textureResolution": 0,
-      "fileSize": 9004,
+      "fileSize": 11300,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4335,8 +4335,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "59f128f81a4decc5e576e188a8605a88348525bbf86a44c0ee7ff4abd0144b22",
+      "version": 2,
+      "hash": "db2405ea81ab542450ce8e378aa7837c5881b16c1589a00dcb620d743f7dc5a2",
       "tags": [
         "interiors"
       ]
@@ -4362,7 +4362,7 @@
       "thumbnail": null,
       "triangleCount": 112,
       "textureResolution": 0,
-      "fileSize": 9108,
+      "fileSize": 11500,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4374,8 +4374,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "65d2612b8fc8b313eb3a3896b489e89b71e3260c6e702f9b54b6b29b5af002d1",
+      "version": 2,
+      "hash": "c83a77ed3f5ff8aa13e11203e5963924af046b4febe46a72be2ac507a57c1557",
       "tags": [
         "interiors"
       ]
@@ -4401,7 +4401,7 @@
       "thumbnail": null,
       "triangleCount": 296,
       "textureResolution": 0,
-      "fileSize": 10748,
+      "fileSize": 13336,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4413,8 +4413,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a3003654b511e0257cd69987fe4ee8f4e029b1cdc3ffd82e4d00ce7ebaf899d7",
+      "version": 2,
+      "hash": "b4a21cc002d869d4cdb68d3195d2bbb57b5d11cd935f8828667e242e67eea857",
       "tags": [
         "interiors"
       ]
@@ -4440,7 +4440,7 @@
       "thumbnail": null,
       "triangleCount": 732,
       "textureResolution": 0,
-      "fileSize": 39860,
+      "fileSize": 51832,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4452,8 +4452,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "071a480daf8ba91f9957136fd297e6f72da36c13c490604f0f1983f19df1cb1e",
+      "version": 2,
+      "hash": "2333b882ec7a26ceac73eba840c82777985d6f5f49927ee0a57c5d19eeff8d2a",
       "tags": [
         "interiors"
       ]
@@ -4479,7 +4479,7 @@
       "thumbnail": null,
       "triangleCount": 152,
       "textureResolution": 0,
-      "fileSize": 10284,
+      "fileSize": 13100,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4491,8 +4491,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "e64a9a5f64878207b7af05035d7c07ca54e8865863f2b958014d426b9faee757",
+      "version": 2,
+      "hash": "82a4c7402d9a8f53356622f931d0bccfc55840c5252228b41ef254bace2fe50f",
       "tags": [
         "interiors"
       ]
@@ -4518,7 +4518,7 @@
       "thumbnail": null,
       "triangleCount": 96,
       "textureResolution": 0,
-      "fileSize": 7632,
+      "fileSize": 9640,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4530,8 +4530,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "599416f7ca6d6a84432ff40467c1756658346e06f65b3d44e1b14debeffa7aa5",
+      "version": 2,
+      "hash": "165bfe390ce4eb8129661129db48c66eefcfad550f49a43ebb4fb3b883c5f33a",
       "tags": [
         "interiors"
       ]
@@ -4557,7 +4557,7 @@
       "thumbnail": null,
       "triangleCount": 232,
       "textureResolution": 0,
-      "fileSize": 16128,
+      "fileSize": 20636,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4569,8 +4569,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "97e3f317cff5a8154a4594211ec439b42b6a9eab049bb9464b2545de8b1180c3",
+      "version": 2,
+      "hash": "e89afc57e0ccdc6c9dd9ebe62b6f55d64d687ce735266b485bd4c973e69a8235",
       "tags": [
         "interiors"
       ]
@@ -4596,7 +4596,7 @@
       "thumbnail": null,
       "triangleCount": 124,
       "textureResolution": 0,
-      "fileSize": 8892,
+      "fileSize": 11316,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4608,8 +4608,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "94518a45fdd43cd8e49b01c3c64226a0236a5bfb5ce56bc9cb32eedcfe761f92",
+      "version": 2,
+      "hash": "87de164e6be1b228a26daf31e0071302af55d473cc7a481c863af3bbc01c2a42",
       "tags": [
         "interiors"
       ]
@@ -4635,7 +4635,7 @@
       "thumbnail": null,
       "triangleCount": 304,
       "textureResolution": 0,
-      "fileSize": 21752,
+      "fileSize": 27796,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4647,8 +4647,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "fe272b175a49807f291e970a40ad715015b081aef2bba2d91a25166f98891de3",
+      "version": 2,
+      "hash": "c8fac493301cf16cc58460104a5aa80e2d9e456714b3d0f4a11f3e72dcd119ac",
       "tags": [
         "interiors"
       ]
@@ -4674,7 +4674,7 @@
       "thumbnail": null,
       "triangleCount": 264,
       "textureResolution": 0,
-      "fileSize": 16620,
+      "fileSize": 21128,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4686,8 +4686,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "dbc41e28cb88c7a17914c0f2932595617459ae397f3ba999071eb2f0bdb57146",
+      "version": 2,
+      "hash": "7609e85de7bb5eaca671a43fb236ccf4208e041f2d0ba763a61a18ba3295068d",
       "tags": [
         "interiors"
       ]
@@ -4713,7 +4713,7 @@
       "thumbnail": null,
       "triangleCount": 260,
       "textureResolution": 0,
-      "fileSize": 17452,
+      "fileSize": 22276,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4725,8 +4725,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "20a639ef8ccc13b2a2195f7ccf3daca6162043f8ec3a60413a86da65ee1c1e82",
+      "version": 2,
+      "hash": "74322b3473beaa6ad89be9e152196d2ba0945d34463d9140e4e3d4ec027b87db",
       "tags": [
         "interiors"
       ]
@@ -4752,7 +4752,7 @@
       "thumbnail": null,
       "triangleCount": 120,
       "textureResolution": 0,
-      "fileSize": 9208,
+      "fileSize": 11664,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4764,8 +4764,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "683bf3e4d9222c0c6f6f0e8cb799d877ce528885a3d16c3a20c78698e0b497d0",
+      "version": 2,
+      "hash": "c6281cd8d833b8c2aff04150f0786f2cd85361b2165d5431346fe67e31db9539",
       "tags": [
         "interiors"
       ]
@@ -4791,7 +4791,7 @@
       "thumbnail": null,
       "triangleCount": 148,
       "textureResolution": 0,
-      "fileSize": 9564,
+      "fileSize": 12148,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4803,8 +4803,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "d17b6a67139c53a6870fe8f6e2121495248f3e39fce0caea5868952226d1375c",
+      "version": 2,
+      "hash": "dd6a3ecc9059058d7178e4f1e1a8a95f28b7dd753624aca6b6c53ce99d484387",
       "tags": [
         "interiors"
       ]
@@ -4830,7 +4830,7 @@
       "thumbnail": null,
       "triangleCount": 188,
       "textureResolution": 0,
-      "fileSize": 12708,
+      "fileSize": 16284,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4842,8 +4842,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1337a6b62cbc51657e7c40a9b5cb5ffe034c96aefd716ad87b8b0db60281aad5",
+      "version": 2,
+      "hash": "5cee87e58f37281fc05b05bca4da3e4a3694242cb641d39fa987d61657868eb7",
       "tags": [
         "interiors"
       ]
@@ -4869,7 +4869,7 @@
       "thumbnail": null,
       "triangleCount": 144,
       "textureResolution": 0,
-      "fileSize": 10172,
+      "fileSize": 12984,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4881,8 +4881,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "3b5dbf6a985d6485c62dfd9140d397b09f3c3270a63d1bf7a0ce68dc388a5d0c",
+      "version": 2,
+      "hash": "343c2d89c46de6f5f4678392f272a136b7de8a6166e3e58cd82397bf08ebea42",
       "tags": [
         "interiors"
       ]
@@ -4908,7 +4908,7 @@
       "thumbnail": null,
       "triangleCount": 92,
       "textureResolution": 0,
-      "fileSize": 7480,
+      "fileSize": 9488,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4920,8 +4920,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "2a3fa12fc963fc742e01e402dc6c63f3dbabe29a03384f7b28996d023a8f271d",
+      "version": 2,
+      "hash": "367517cd4a0bd39954e6d307acd0e2d1ab938979c13f0e7e524750b9682c1b5e",
       "tags": [
         "interiors"
       ]
@@ -4947,7 +4947,7 @@
       "thumbnail": null,
       "triangleCount": 48,
       "textureResolution": 0,
-      "fileSize": 5360,
+      "fileSize": 6760,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4959,8 +4959,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "df003371a4fd3a7fe126500e2773d2255b01527f8e792dd71d7193dd508962d7",
+      "version": 2,
+      "hash": "5f9e0a8770e2e9340cedbb406a1e64df085da25f9d52d281859f0d1f09f1c6bf",
       "tags": [
         "interiors"
       ]
@@ -4986,7 +4986,7 @@
       "thumbnail": null,
       "triangleCount": 96,
       "textureResolution": 0,
-      "fileSize": 7220,
+      "fileSize": 9036,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -4998,8 +4998,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "215fa223d905ed915ab8055633896ae6be8ac3901b26450a1969f9e6dacfd405",
+      "version": 2,
+      "hash": "0a44d3ddc7392e6a94fce276295453f895060804d7fa9c5b49d67cc4109697db",
       "tags": [
         "interiors"
       ]
@@ -5025,7 +5025,7 @@
       "thumbnail": null,
       "triangleCount": 104,
       "textureResolution": 0,
-      "fileSize": 8476,
+      "fileSize": 10676,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5037,8 +5037,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0e8ff6b666bfa44b7a64c3c347f1369dfd9e6a43848675139dce3755fda42d37",
+      "version": 2,
+      "hash": "8287b23fb7700ff0d28931d4f655b0d2ccfac1198c5c798c28c395589b922aad",
       "tags": [
         "interiors"
       ]
@@ -5064,7 +5064,7 @@
       "thumbnail": null,
       "triangleCount": 144,
       "textureResolution": 0,
-      "fileSize": 6296,
+      "fileSize": 7840,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5076,8 +5076,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "9102edb0f959ca240fc4285240128621d139860b4233b44a751bdc12daf633ea",
+      "version": 2,
+      "hash": "e1938a7e1cf43fba438497375ec627164cb6a29b32f70b54a8944dd1a48f93e9",
       "tags": [
         "nature"
       ]
@@ -5103,7 +5103,7 @@
       "thumbnail": null,
       "triangleCount": 124,
       "textureResolution": 0,
-      "fileSize": 6260,
+      "fileSize": 7708,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5115,8 +5115,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "bfb8b3e097d90366ff9f37196e82b48194f1d93211fcaefb2ec09bfc206c8c3f",
+      "version": 2,
+      "hash": "28f5f4f37d28f1ef5becf57e654594fcdf08274e4b6ea0d4ac3dec3790f6ca28",
       "tags": [
         "nature"
       ]
@@ -5142,7 +5142,7 @@
       "thumbnail": null,
       "triangleCount": 140,
       "textureResolution": 0,
-      "fileSize": 8676,
+      "fileSize": 10760,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5154,8 +5154,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "756032f92cff3a4f817c2296a7834b08dc35e220eab140825bd38932ad099725",
+      "version": 2,
+      "hash": "29de6e4ebd7cf5ebf8e02e208712b09b6abcd812d8705992c0b8e97ce5de410e",
       "tags": [
         "nature"
       ]
@@ -5181,7 +5181,7 @@
       "thumbnail": null,
       "triangleCount": 144,
       "textureResolution": 0,
-      "fileSize": 6304,
+      "fileSize": 7848,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5193,8 +5193,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "cf09910a75976ea6ce491f69da6e730ecb10bac7f1afc576c87f459c2e5a9635",
+      "version": 2,
+      "hash": "9de8a9a560eca6dc166e40792eb6b1390f0dd5e281875349e14e7dfc0fcc0849",
       "tags": [
         "nature"
       ]
@@ -5220,7 +5220,7 @@
       "thumbnail": null,
       "triangleCount": 124,
       "textureResolution": 0,
-      "fileSize": 6256,
+      "fileSize": 7704,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5232,8 +5232,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "fa75b8560777349600aab16881a79875b396a7a29ea2d189ce8339681c34257a",
+      "version": 2,
+      "hash": "cee6bdf6d48abdc81b88796ae9dde2eb5c90654d951161703d4b65b6e5e014f5",
       "tags": [
         "nature"
       ]
@@ -5259,7 +5259,7 @@
       "thumbnail": null,
       "triangleCount": 124,
       "textureResolution": 0,
-      "fileSize": 6256,
+      "fileSize": 7704,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5271,8 +5271,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1595cf267b3e24b59f0596112b3c36e76d3fdaa346ec6cf31f39b8fb4cc6cf72",
+      "version": 2,
+      "hash": "71c3226e45b605e76c58c9877dc917a3268fe0e5233eb68e2be84d7bc6b5023d",
       "tags": [
         "nature"
       ]
@@ -5298,7 +5298,7 @@
       "thumbnail": null,
       "triangleCount": 60,
       "textureResolution": 0,
-      "fileSize": 3344,
+      "fileSize": 4096,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5310,8 +5310,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0a873b18a4ca424377837614c93804eada798531f8e0e20d5fc501bf19c71c62",
+      "version": 2,
+      "hash": "b7c1d3ad7114c07ecfd4bb026cc8d47afdd91381a9838b0afa92df67b71ce421",
       "tags": [
         "nature"
       ]
@@ -5337,7 +5337,7 @@
       "thumbnail": null,
       "triangleCount": 240,
       "textureResolution": 0,
-      "fileSize": 8408,
+      "fileSize": 10504,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5349,8 +5349,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "28a5ca24b6246eff608365fe173fad3ac3fe1469fee715f8b20e6d1b8cb26661",
+      "version": 2,
+      "hash": "104b159222cd50e1a3c76346c37eb97fdbaa8b0b52fcac691e8ea0ced4ba1dfd",
       "tags": [
         "nature"
       ]
@@ -5376,7 +5376,7 @@
       "thumbnail": null,
       "triangleCount": 304,
       "textureResolution": 0,
-      "fileSize": 10712,
+      "fileSize": 13180,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5388,8 +5388,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a6334646e93c30ff6e47be2c36dbc8c563dde78c04240596ad59ada53fd00283",
+      "version": 2,
+      "hash": "cb81ad370a918fd5c4f50c389cf5023e02e10ecb19738d9af17e1c8e2d4c3447",
       "tags": [
         "nature"
       ]
@@ -5415,7 +5415,7 @@
       "thumbnail": null,
       "triangleCount": 248,
       "textureResolution": 0,
-      "fileSize": 14508,
+      "fileSize": 18440,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5427,8 +5427,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "37b06514e6a2088467a73c5eade327eeaffb11a2a488aebb10946f38e96c64f5",
+      "version": 2,
+      "hash": "5ff4a45f6417c349a8f3a98d2b52144a983aa6d318bfa0d824222583584463d7",
       "tags": [
         "nature"
       ]
@@ -5454,7 +5454,7 @@
       "thumbnail": null,
       "triangleCount": 132,
       "textureResolution": 0,
-      "fileSize": 9552,
+      "fileSize": 12168,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5466,8 +5466,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c7609ff8e82dd62802784908e9700dc4a8df3bbd7f57f87cd2ce8acfbebf80f2",
+      "version": 2,
+      "hash": "aafc2ba51847dc2e1e888df4cc78f481dd065db67ea998a6237f23eab9f2eae8",
       "tags": [
         "nature"
       ]
@@ -5493,7 +5493,7 @@
       "thumbnail": null,
       "triangleCount": 132,
       "textureResolution": 0,
-      "fileSize": 9556,
+      "fileSize": 12172,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5505,8 +5505,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6f095f5f6a6f25113a1acafbbbce33c1a10b7ca6d0b9416aacd45bc6654e2477",
+      "version": 2,
+      "hash": "c46157afee82a52920404b68aa593d74f610e1a05df0e6fc2ab8184471fee883",
       "tags": [
         "nature"
       ]
@@ -5532,7 +5532,7 @@
       "thumbnail": null,
       "triangleCount": 100,
       "textureResolution": 0,
-      "fileSize": 5796,
+      "fileSize": 7100,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5544,8 +5544,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "c50b673f76b513a7e24c8273686a26321158a5bc5fbae4b456b5068ca7b85c67",
+      "version": 2,
+      "hash": "1ec2eb420ec96c4d52ae7d9ee6c303f85aba6704b7fba15429ffc59ad7ec72a5",
       "tags": [
         "nature"
       ]
@@ -5571,7 +5571,7 @@
       "thumbnail": null,
       "triangleCount": 40,
       "textureResolution": 0,
-      "fileSize": 4732,
+      "fileSize": 6004,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5583,8 +5583,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1ca384eb032af3451d757f7d0152c5779cf99862de011f0655cd914487de7eba",
+      "version": 2,
+      "hash": "94b5d908ba13d3254baade3092164694209e197daacc52e9201462f5590b6c2c",
       "tags": [
         "nature"
       ]
@@ -5610,7 +5610,7 @@
       "thumbnail": null,
       "triangleCount": 60,
       "textureResolution": 0,
-      "fileSize": 6544,
+      "fileSize": 8296,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5622,8 +5622,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a8071b007411a1885c03a8866b10869ec0d1e8182bac6ad8f2b8dab6cb5f2ba6",
+      "version": 2,
+      "hash": "88fd6bb9e1dcd33cf4f26ba9267ac9986041e46ab80af7e390009124511e9d66",
       "tags": [
         "nature"
       ]
@@ -5649,7 +5649,7 @@
       "thumbnail": null,
       "triangleCount": 292,
       "textureResolution": 0,
-      "fileSize": 18580,
+      "fileSize": 23888,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5661,8 +5661,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "edf2f02c4aae8e96ca79c4c8bd1d79455109d49798d9be0fc7e781c5cb18f345",
+      "version": 2,
+      "hash": "683fc13e374f8fb207fe4b1f2587250a3b5e68a39306d1d0bb41322688459672",
       "tags": [
         "nature"
       ]
@@ -5688,7 +5688,7 @@
       "thumbnail": null,
       "triangleCount": 108,
       "textureResolution": 0,
-      "fileSize": 3964,
+      "fileSize": 4752,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5700,8 +5700,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a2ce6415dc97f4d642d93ff055b28751068e0f249d0d2874925b77c589c3e914",
+      "version": 2,
+      "hash": "9f0121a9ceac871753bc095b57c9a5a7089f659c5ece1b0e5e7d5f40c26de9d6",
       "tags": [
         "nature"
       ]
@@ -5727,7 +5727,7 @@
       "thumbnail": null,
       "triangleCount": 96,
       "textureResolution": 0,
-      "fileSize": 5908,
+      "fileSize": 7372,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5739,8 +5739,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4cb4db98d94209c0eb36d56922e48655f2e72c4fbe670055a9b323e8cd7dbc4f",
+      "version": 2,
+      "hash": "720d7c263612095bd9c67191faa579d9ea13c1c0e6729639e2bf7acbab7024ed",
       "tags": [
         "nature"
       ]
@@ -5766,7 +5766,7 @@
       "thumbnail": null,
       "triangleCount": 124,
       "textureResolution": 0,
-      "fileSize": 7840,
+      "fileSize": 9884,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -5778,8 +5778,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "474a996e4b060dafc1242528cc588e448de4bf492e9376f88281fa1b792251e9",
+      "version": 2,
+      "hash": "8a065edaef21336927f86e7cab385a80f47585cbee45d066747520c189d1f33a",
       "tags": [
         "nature"
       ]
@@ -6000,7 +6000,7 @@
       "thumbnail": null,
       "triangleCount": 540,
       "textureResolution": 0,
-      "fileSize": 24056,
+      "fileSize": 30004,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6012,8 +6012,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "98efcba32d507da4233c2154223f4dcd5e76c38f203b56c9661590a55c71964d",
+      "version": 2,
+      "hash": "9b494684952b9eec521d1e909f980b3ac5e40b7822bd8f58cf0535f0ce316f12",
       "tags": [
         "vehicles-q"
       ]
@@ -6039,7 +6039,7 @@
       "thumbnail": null,
       "triangleCount": 460,
       "textureResolution": 0,
-      "fileSize": 18764,
+      "fileSize": 23300,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6051,8 +6051,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4c18bedccd16c44a742047ad61bfe37b65c759fb205eddac31717efc6eb48d71",
+      "version": 2,
+      "hash": "828422ed2c20f73be0117ab0fb01b079fad7cbbad44ad2c1e1b2b1c1df950ccc",
       "tags": [
         "vehicles-q"
       ]
@@ -6078,7 +6078,7 @@
       "thumbnail": null,
       "triangleCount": 480,
       "textureResolution": 0,
-      "fileSize": 19440,
+      "fileSize": 24184,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6090,8 +6090,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0d771afd957cf79e3fcc4cf4a4c5a9f5e14a4e4cbea08b39ea4b67017384be09",
+      "version": 2,
+      "hash": "0fc070425f685876042fa1b800f2b64ae5a5b65939f0d68e4d054d6f89dd5dc2",
       "tags": [
         "vehicles-q"
       ]
@@ -6117,7 +6117,7 @@
       "thumbnail": null,
       "triangleCount": 524,
       "textureResolution": 0,
-      "fileSize": 22276,
+      "fileSize": 27868,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6129,8 +6129,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "7f38e54148c7d24b37c268277415b2e139dcd368e9d4c3cc018f5c0d5b6bae4c",
+      "version": 2,
+      "hash": "67de2be787c623b78ff34f0476874c6c9e1bd7a75dfa657ff240f720d9e55a33",
       "tags": [
         "vehicles-q"
       ]
@@ -6156,7 +6156,7 @@
       "thumbnail": null,
       "triangleCount": 468,
       "textureResolution": 0,
-      "fileSize": 18064,
+      "fileSize": 22488,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6168,8 +6168,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0db8f3f48020766d0cfacabf84d8582a3ac496f455eeb349213e0cf8247d5a9e",
+      "version": 2,
+      "hash": "028a1237f19066e1e436d693c2ce62f0559ec67eceed01bca5f0f9e071435820",
       "tags": [
         "vehicles-q"
       ]
@@ -6195,7 +6195,7 @@
       "thumbnail": null,
       "triangleCount": 460,
       "textureResolution": 0,
-      "fileSize": 17752,
+      "fileSize": 22084,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6207,8 +6207,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4b524c8d530dcc704e4df8ec7137dac0593c01320fd7c99a2c436599ffa0a0e2",
+      "version": 2,
+      "hash": "9496457b9b493ad0089092f4a741057d513b43b29d260b225f81db829c5ff28e",
       "tags": [
         "vehicles-q"
       ]
@@ -6234,7 +6234,7 @@
       "thumbnail": null,
       "triangleCount": 840,
       "textureResolution": 0,
-      "fileSize": 34120,
+      "fileSize": 42900,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6246,8 +6246,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "feb286db5c7e246c921a89e1fb1e2bebe1c37599aeee16b8237546ba711c8d19",
+      "version": 2,
+      "hash": "ecd3b909993e2c3629fa4816ea742c7fc1f0890d13b2043b9b9e1fba3c0cbef4",
       "tags": [
         "vehicles-q"
       ]
@@ -6273,7 +6273,7 @@
       "thumbnail": null,
       "triangleCount": 672,
       "textureResolution": 0,
-      "fileSize": 24080,
+      "fileSize": 30008,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6285,8 +6285,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "97ccf562e1767e258769f9c13bf63b4ed0ac0eda3f52b467b48ce5357fcec042",
+      "version": 2,
+      "hash": "d8f1bbc13aa526a675b64c40125a884b3be32a856570021e4211ab9a4c213086",
       "tags": [
         "vehicles-q"
       ]
@@ -6312,7 +6312,7 @@
       "thumbnail": null,
       "triangleCount": 460,
       "textureResolution": 0,
-      "fileSize": 17760,
+      "fileSize": 22092,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6324,8 +6324,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "eb00ca123814019afad60e83423c83538120bf6e62cd6ad2b6172c948c8bed47",
+      "version": 2,
+      "hash": "2dde3b8979ea3d3e007b3e68d5025ca770a61245f296716bb5b22c56b5661741",
       "tags": [
         "vehicles-q"
       ]
@@ -6351,7 +6351,7 @@
       "thumbnail": null,
       "triangleCount": 516,
       "textureResolution": 0,
-      "fileSize": 19504,
+      "fileSize": 24216,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6363,8 +6363,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "788771b0503d2eb3360dc8b40f94b67f363542ebb636bc804982fab3164de5b1",
+      "version": 2,
+      "hash": "e6fb7f7e729702723c2d6efc75b533b9b82d84b49e7af8053ddc01bd693ceb54",
       "tags": [
         "vehicles-q"
       ]
@@ -6390,7 +6390,7 @@
       "thumbnail": null,
       "triangleCount": 480,
       "textureResolution": 0,
-      "fileSize": 18748,
+      "fileSize": 23368,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6402,8 +6402,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "544cbfb3b6e03e5293134d8634d437b9a61a17a0f5e02aba6670a410599a11f6",
+      "version": 2,
+      "hash": "6dcf4daa0df4dc3a5f9dfea6b13e98e86c9db6aff9af7a585cc94694b29c3e51",
       "tags": [
         "vehicles-q"
       ]
@@ -6429,7 +6429,7 @@
       "thumbnail": null,
       "triangleCount": 492,
       "textureResolution": 0,
-      "fileSize": 19588,
+      "fileSize": 24448,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6441,8 +6441,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1af4627ff4ff2be99658b7d5ebbb3ddc0813e689ba930df5575a28c947578e33",
+      "version": 2,
+      "hash": "519f3f6b3143e945ace20a3155478d04aeedf8f5937df492d12882e8bd5c3d43",
       "tags": [
         "vehicles-q"
       ]
@@ -6468,7 +6468,7 @@
       "thumbnail": null,
       "triangleCount": 672,
       "textureResolution": 0,
-      "fileSize": 22412,
+      "fileSize": 27764,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6480,8 +6480,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "feb3a8bfdb99e40d17921028ca9c237067049907d8baadbb46eb0d05f79d6e61",
+      "version": 2,
+      "hash": "12f9c44396eda541914dddc76250e2d8fd1d56758d4c65a23aff54a5506f5e99",
       "tags": [
         "vehicles-q"
       ]
@@ -6507,7 +6507,7 @@
       "thumbnail": null,
       "triangleCount": 204,
       "textureResolution": 0,
-      "fileSize": 11728,
+      "fileSize": 14600,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6519,8 +6519,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "01cb7ad39f8aff680d15f48bb24ee224ac2ffc2d3bd12f30d82e72fe4f28b6d5",
+      "version": 2,
+      "hash": "7797484e002fbff1bec3175e71d055d2313e12d76b5bf5e3efc2ab8a2a7c46a6",
       "tags": [
         "vehicles-q"
       ]
@@ -6546,7 +6546,7 @@
       "thumbnail": null,
       "triangleCount": 488,
       "textureResolution": 0,
-      "fileSize": 19504,
+      "fileSize": 24264,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6558,8 +6558,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "cf7fec133f06dd626ee1c0d146ef5795786518e8e88bb6891ae539e37f437ee9",
+      "version": 2,
+      "hash": "e7a1938321a065e343d5ea81f60c842e87a4a0e5702bf57bbeb577793ccbfcba",
       "tags": [
         "vehicles-q"
       ]
@@ -6585,7 +6585,7 @@
       "thumbnail": null,
       "triangleCount": 504,
       "textureResolution": 0,
-      "fileSize": 22304,
+      "fileSize": 27780,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6597,8 +6597,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "59d0d9bbed9b1a0f68b201f9200fed482df1628ee30f1fc55284630003c5383e",
+      "version": 2,
+      "hash": "66311c9c154251af602e42a023055b3bc6a66abd004a5843ca7b3c90b0930286",
       "tags": [
         "vehicles-q"
       ]
@@ -6624,7 +6624,7 @@
       "thumbnail": null,
       "triangleCount": 200,
       "textureResolution": 0,
-      "fileSize": 11340,
+      "fileSize": 14160,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6636,8 +6636,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6a1da20b6fedb4c4a10ed9bcfb3c8bf79f4d269cdf6514fd91c90235fab89753",
+      "version": 2,
+      "hash": "72cb2568ce08a1533727f730fee9f084467d3ebbfaad4074d55de392db430c04",
       "tags": [
         "vehicles-q"
       ]
@@ -6663,7 +6663,7 @@
       "thumbnail": null,
       "triangleCount": 464,
       "textureResolution": 0,
-      "fileSize": 17928,
+      "fileSize": 22304,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6675,8 +6675,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "b249d310ba29cd517554059e732b0de21576f3b6b3d9bced72f8c441066b4991",
+      "version": 2,
+      "hash": "1f1baebec2edfc64c0a921a305ec2de39beb043848ec723c1cc72908506b7b8e",
       "tags": [
         "vehicles-q"
       ]
@@ -6702,7 +6702,7 @@
       "thumbnail": null,
       "triangleCount": 472,
       "textureResolution": 0,
-      "fileSize": 18672,
+      "fileSize": 23192,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6714,8 +6714,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "e04487babc0eaec52f575f122839a524e95982806da7edf3cb1c960ce904696f",
+      "version": 2,
+      "hash": "01f8ab6c42ffef70645c0209ca355c9a39c019fad8c55790dbc09e514eed3318",
       "tags": [
         "vehicles-q"
       ]
@@ -6741,7 +6741,7 @@
       "thumbnail": null,
       "triangleCount": 688,
       "textureResolution": 0,
-      "fileSize": 21936,
+      "fileSize": 27192,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6753,8 +6753,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "08ddb2c56013f8640a43a9ff19bd4f429c42d05e2456e2421819cb5eb2635cde",
+      "version": 2,
+      "hash": "20136d5bca86783c5f5953cff824b65d4f28eb8c454a4eb59f714d26cb817166",
       "tags": [
         "vehicles-q"
       ]
@@ -6780,7 +6780,7 @@
       "thumbnail": null,
       "triangleCount": 480,
       "textureResolution": 0,
-      "fileSize": 19572,
+      "fileSize": 24348,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6792,8 +6792,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "94d41709c63e73c3f2412fec830b476703eb3575f54c8e030fc337498bbd7654",
+      "version": 2,
+      "hash": "3d54e0cac58c7bcc75c3ba1f201afb5f5bfabae69aa2afdc9dedcadcdd8ecd4f",
       "tags": [
         "vehicles-q"
       ]
@@ -6819,7 +6819,7 @@
       "thumbnail": null,
       "triangleCount": 452,
       "textureResolution": 0,
-      "fileSize": 16228,
+      "fileSize": 20140,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6831,8 +6831,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f20718edc2b5882e5340ca88a08cad457d6d3484c7c723cc9e29540e3816c226",
+      "version": 2,
+      "hash": "6e5c647a605b529fada5f2d000103a397a0e69428cc61e8770ea1091507f8efc",
       "tags": [
         "vehicles-q"
       ]
@@ -6858,7 +6858,7 @@
       "thumbnail": null,
       "triangleCount": 672,
       "textureResolution": 0,
-      "fileSize": 24108,
+      "fileSize": 30036,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6870,8 +6870,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "5c668f1f6e4cc849243a75f0c7986399e534ea5aeaf8e052bd5944c6606f507a",
+      "version": 2,
+      "hash": "116829f8b2127243d772f5a4919c07676f430c590b75d26ca722e8e5a0dbe213",
       "tags": [
         "vehicles-q"
       ]
@@ -6897,7 +6897,7 @@
       "thumbnail": null,
       "triangleCount": 456,
       "textureResolution": 0,
-      "fileSize": 17584,
+      "fileSize": 21868,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6909,8 +6909,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0884d4ae0cfcfa3c79b27f94fc96b116a3659f88a98d91ccb6284b24607823fc",
+      "version": 2,
+      "hash": "092e87e5e9554a29c21f662830edccb8da261f680d0f311cb0b6426bed60010e",
       "tags": [
         "vehicles-q"
       ]
@@ -6936,7 +6936,7 @@
       "thumbnail": null,
       "triangleCount": 812,
       "textureResolution": 0,
-      "fileSize": 49400,
+      "fileSize": 64380,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6948,8 +6948,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "685b5dd5a2856bc208ea936e4e904aebe35bbcc0e3e57f7123c6b5c7b3432dcb",
+      "version": 3,
+      "hash": "b165e3fa36c967f8fdcd3bcc0d7f95474534f38175c6f3b2e36991e10d8a974d",
       "tags": [
         "workrooms"
       ]
@@ -6975,7 +6975,7 @@
       "thumbnail": null,
       "triangleCount": 488,
       "textureResolution": 0,
-      "fileSize": 30036,
+      "fileSize": 38616,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -6987,8 +6987,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "8b125da86dc6f6047c39ae54e7e34d2235333b60e762e5ad3be9ebc1a5a79b52",
+      "version": 3,
+      "hash": "e0ce2e668eba007b56a6bdc5a7105dea1b44f64e4e0ff7aef249da67b7a67a6b",
       "tags": [
         "workrooms"
       ]
@@ -7014,7 +7014,7 @@
       "thumbnail": null,
       "triangleCount": 268,
       "textureResolution": 0,
-      "fileSize": 20460,
+      "fileSize": 26148,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7026,8 +7026,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "eb666ffed11625f104316ce02b1e07ada05fe47f0fb5c26f0758ca2ac7aa56ee",
+      "version": 3,
+      "hash": "e49a885c728e3e97b293eabee46c838083d6d74a3d23063b65fa264e7c69c32c",
       "tags": [
         "workrooms"
       ]
@@ -7053,7 +7053,7 @@
       "thumbnail": null,
       "triangleCount": 176,
       "textureResolution": 0,
-      "fileSize": 12552,
+      "fileSize": 15900,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7065,8 +7065,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "79cc37a2ab1c6417f10f5bb42165d53c9634435877e13dc5df5c420c48081174",
+      "version": 3,
+      "hash": "37b04e6b8bdf4ea4c2f1062af3baba9303685648e22bbad949aa4a1c95c488ef",
       "tags": [
         "workrooms"
       ]
@@ -7092,7 +7092,7 @@
       "thumbnail": null,
       "triangleCount": 544,
       "textureResolution": 0,
-      "fileSize": 19732,
+      "fileSize": 24592,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7104,8 +7104,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "76cd912a3d73bbf590c148043ef13ce301dd6cf80a77263a3f9c6d455e384ee9",
+      "version": 3,
+      "hash": "9dd4834c5d61ebabb6e44eb6e2e4fc6ce369768f0df4544d0770f3d707d2a6ca",
       "tags": [
         "workrooms"
       ]
@@ -7131,7 +7131,7 @@
       "thumbnail": null,
       "triangleCount": 604,
       "textureResolution": 0,
-      "fileSize": 18368,
+      "fileSize": 22684,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7143,8 +7143,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4695fed3a4bf721db0eb6ff57abba558a92cffe73917450376075c2086b0a038",
+      "version": 2,
+      "hash": "13f1c72f9312121423d43555eac3a565408bc970e4084b49508728589862cfe5",
       "tags": [
         "workrooms"
       ]
@@ -7170,7 +7170,7 @@
       "thumbnail": null,
       "triangleCount": 472,
       "textureResolution": 0,
-      "fileSize": 23708,
+      "fileSize": 30108,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7182,8 +7182,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "2f50f28435a4591cc3dd88389e034738355a0179a614b94ae06a269d73d10a83",
+      "version": 3,
+      "hash": "ab093345bcdbf6defd111cb0fd76d7e3c8c94b2e524f2878205e52d5fc221dab",
       "tags": [
         "workrooms"
       ]
@@ -7209,7 +7209,7 @@
       "thumbnail": null,
       "triangleCount": 288,
       "textureResolution": 0,
-      "fileSize": 20436,
+      "fileSize": 26032,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7221,8 +7221,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "1eb9467b56b0ba86b8dd4b8ad6b4d96ade932a97bbe3c5362d7d330a6b37a278",
+      "version": 3,
+      "hash": "3bab126e7662f9495910d5075ed503b798498c768b20886bda5889b00d17f674",
       "tags": [
         "workrooms"
       ]
@@ -7248,7 +7248,7 @@
       "thumbnail": null,
       "triangleCount": 328,
       "textureResolution": 0,
-      "fileSize": 19676,
+      "fileSize": 25532,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7260,8 +7260,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "a1738b72c31585f209ad38a88a2491319732d23d80d2710ba9204dc9671117fd",
+      "version": 3,
+      "hash": "c74abd8671a35e0c8d810deb129d44a7d01d75698da6ac366767a674ed70bf36",
       "tags": [
         "workrooms"
       ]
@@ -7287,7 +7287,7 @@
       "thumbnail": null,
       "triangleCount": 588,
       "textureResolution": 0,
-      "fileSize": 34036,
+      "fileSize": 43704,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7299,8 +7299,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "1b5821fbd31978371d30b9bc7e3a48022591fa9473ea3895c706504ff7dfcfec",
+      "version": 3,
+      "hash": "e445c6dc0c59896e296febe431f384bf3a89d410d86d7ca30c35d63981ba5a10",
       "tags": [
         "workrooms"
       ]
@@ -7326,7 +7326,7 @@
       "thumbnail": null,
       "triangleCount": 264,
       "textureResolution": 0,
-      "fileSize": 19704,
+      "fileSize": 25080,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7338,8 +7338,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "3827b6ae8d144b81f19b6830deccc959242f9c4392480862ab9dbd78aefdf570",
+      "version": 3,
+      "hash": "bfe107bd7d9799ff642a635ae7cc5b0155b5f85b77c4c20ab560c7a7ae43670b",
       "tags": [
         "workrooms"
       ]
@@ -7365,7 +7365,7 @@
       "thumbnail": null,
       "triangleCount": 168,
       "textureResolution": 0,
-      "fileSize": 11492,
+      "fileSize": 14692,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7377,8 +7377,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "dd71660710cd62275585977cb7816d935a368c44587c43fb0aeb0199658cb3cd",
+      "version": 2,
+      "hash": "c9628db79fb131a02614ea0d9b101cc12d1e90776ee8063737cb62406daad62e",
       "tags": [
         "workrooms"
       ]
@@ -7404,7 +7404,7 @@
       "thumbnail": null,
       "triangleCount": 252,
       "textureResolution": 0,
-      "fileSize": 14572,
+      "fileSize": 18312,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7416,8 +7416,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "953e172325fec06ebc22e425305dd32c93e45fbb192a9ecd6a2e2b520f1e74fd",
+      "version": 3,
+      "hash": "3fd569179638fcf931bcb2e986df70c6cc0915e465ccb438414bb4670c98087c",
       "tags": [
         "workrooms"
       ]
@@ -7443,7 +7443,7 @@
       "thumbnail": null,
       "triangleCount": 544,
       "textureResolution": 0,
-      "fileSize": 32724,
+      "fileSize": 42048,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7455,8 +7455,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "cc7cbf936093aea9f94d2ab58483c997cdd4ad3f11b89d013c125e61681bd11b",
+      "version": 2,
+      "hash": "810c33b0e25cf4169128f63a0ae4e6088262fa8b548f14092bea3263f7a4ce17",
       "tags": [
         "workrooms"
       ]
@@ -7482,7 +7482,7 @@
       "thumbnail": null,
       "triangleCount": 288,
       "textureResolution": 0,
-      "fileSize": 18736,
+      "fileSize": 24016,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7494,8 +7494,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "65c2590bd15a47ad81d2e27a562a8ed004ac72b9bd7b7df668f959009e9a5e1f",
+      "version": 3,
+      "hash": "cd5d91e19c910df434652e4ee4c0fec4c60ac49d13497650f195dec032b176ab",
       "tags": [
         "workrooms"
       ]
@@ -7521,7 +7521,7 @@
       "thumbnail": null,
       "triangleCount": 388,
       "textureResolution": 0,
-      "fileSize": 24412,
+      "fileSize": 30888,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7533,8 +7533,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "a1ff0569a20e9cccc6bf2c1cfd455a647714629c9cea3ca93123d6fce2e59307",
+      "version": 3,
+      "hash": "4e14fcb56b9aa4c6ed8f60e3e6fe19afb1caab64cb3f0a38c2e59a8ecc64746d",
       "tags": [
         "workrooms"
       ]
@@ -7560,7 +7560,7 @@
       "thumbnail": null,
       "triangleCount": 308,
       "textureResolution": 0,
-      "fileSize": 18180,
+      "fileSize": 22816,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7572,8 +7572,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "d7e8f71292d5527fdde2d7ea45b9c61e20a4144661a3989ca874def97c893a40",
+      "version": 3,
+      "hash": "2c67cd4d7519db384cff33398651af33942f9c3ca8d713a2e3dbe6bf12372756",
       "tags": [
         "workrooms"
       ]
@@ -7599,7 +7599,7 @@
       "thumbnail": null,
       "triangleCount": 140,
       "textureResolution": 0,
-      "fileSize": 11184,
+      "fileSize": 13924,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7611,8 +7611,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "8756ef75e7e126f56d076e9a946aabb850b7b82795cb738b8b8bb803d1f5e408",
+      "version": 3,
+      "hash": "a6ffaff11dad310b2a147c2c16a10994614c341f706214db7833da42a653d8b5",
       "tags": [
         "workrooms"
       ]
@@ -7638,7 +7638,7 @@
       "thumbnail": null,
       "triangleCount": 544,
       "textureResolution": 0,
-      "fileSize": 23760,
+      "fileSize": 30096,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7650,8 +7650,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "0ded889eefb777042f657a7fe2e17bf946ee41a3e54e7f261fccaf00221fe2a5",
+      "version": 3,
+      "hash": "d45c3554098fd6879b8893cc5fdbbe267187288dfbfce6a3ed9ae6c142d0c67d",
       "tags": [
         "workrooms"
       ]
@@ -7677,7 +7677,7 @@
       "thumbnail": null,
       "triangleCount": 448,
       "textureResolution": 0,
-      "fileSize": 12872,
+      "fileSize": 16196,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7689,8 +7689,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "f04eb808c7d53407a353fb264d07e1079718ba149e8c6e5f1356b46b508d86ec",
+      "version": 2,
+      "hash": "7da4370c6b56a677b2085623bec5a11582443551aa3ce2297445c48ce182d885",
       "tags": [
         "workrooms"
       ]
@@ -7716,7 +7716,7 @@
       "thumbnail": null,
       "triangleCount": 124,
       "textureResolution": 0,
-      "fileSize": 7588,
+      "fileSize": 9336,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7728,8 +7728,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "230b4a255bb511f16c29e8a4f567fd725ed63c71d3ee70c068b632f29dbfba39",
+      "version": 3,
+      "hash": "febcb73481277d0601d8cc446c92e78f2bc9c5b66f7f4c7d13fd81b5c46235d8",
       "tags": [
         "workrooms"
       ]
@@ -7755,7 +7755,7 @@
       "thumbnail": null,
       "triangleCount": 668,
       "textureResolution": 0,
-      "fileSize": 25532,
+      "fileSize": 32188,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7767,8 +7767,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "33aca06e873ae61a59ee0f9ac30921edc6cfe2357ee00e4007bd87e6c5d8cb8b",
+      "version": 3,
+      "hash": "0875fb4bc9b7e8428ad5b2d353d19d0701abfb6bf7e9063782f1a9427a3bb4d5",
       "tags": [
         "workrooms"
       ]
@@ -7794,7 +7794,7 @@
       "thumbnail": null,
       "triangleCount": 144,
       "textureResolution": 0,
-      "fileSize": 10124,
+      "fileSize": 12804,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7806,8 +7806,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "bff7ca6a60bb3943c1816ebd8aa1a690b6a52354a986973c7558c7ecbaee1962",
+      "version": 2,
+      "hash": "5fb6aa01bcce52235db223c9a3d10860d11fe465c5d96226ac80b1ce858e8680",
       "tags": [
         "workrooms"
       ]
@@ -7833,7 +7833,7 @@
       "thumbnail": null,
       "triangleCount": 180,
       "textureResolution": 0,
-      "fileSize": 12956,
+      "fileSize": 16508,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7845,8 +7845,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "b884a4430dceadf241c1a194ab25bd6fde733f7a1757f3d6bd7732bc107378ab",
+      "version": 3,
+      "hash": "c846fca569c776c5c705d080ee001c8d63db955a347a7d3a5ddd70e3b720bdbb",
       "tags": [
         "workrooms"
       ]
@@ -7872,7 +7872,7 @@
       "thumbnail": null,
       "triangleCount": 244,
       "textureResolution": 0,
-      "fileSize": 7800,
+      "fileSize": 9616,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7884,8 +7884,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "37c14246b5dce8e2f337d79dd0e009c3e2e6f5a80cdd2e20fcfef1e8e138584d",
+      "version": 2,
+      "hash": "4ec4494d35411febbb338b18f8b1718b61d7e44d4a796b2877eaeb7d3908f1cc",
       "tags": [
         "workrooms"
       ]
@@ -7911,7 +7911,7 @@
       "thumbnail": null,
       "triangleCount": 208,
       "textureResolution": 0,
-      "fileSize": 12784,
+      "fileSize": 16164,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7923,8 +7923,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "6f474c93241cb0d333e8415601d38ff4f7c00be55db2744c9cc3ef9d39818fa6",
+      "version": 3,
+      "hash": "b6b10ff92d24cfbe07b0657ffebcac34ef8b96d89499f7618546fd3afa6e849f",
       "tags": [
         "workrooms"
       ]
@@ -7950,7 +7950,7 @@
       "thumbnail": null,
       "triangleCount": 400,
       "textureResolution": 0,
-      "fileSize": 26476,
+      "fileSize": 33892,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -7962,8 +7962,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "61d85d3f32eac767360b9cc18d3fa1374368c36b70fb6301fb1a00c96b13a3d2",
+      "version": 3,
+      "hash": "02a16f95b76f913daf016535d25b841c5e8bd867decb953ba47d59b8d0ff79c1",
       "tags": [
         "workrooms"
       ]
@@ -7989,7 +7989,7 @@
       "thumbnail": null,
       "triangleCount": 568,
       "textureResolution": 0,
-      "fileSize": 27024,
+      "fileSize": 34256,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8001,8 +8001,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "3f7b1530356575e3230899476faa497849b9b134f92af30dc8ed9025459aa7f1",
+      "version": 3,
+      "hash": "ee126da8753e8000bb68d554223c888ddefe8cca97f77202d5fb9674f412fab6",
       "tags": [
         "workrooms"
       ]
@@ -8028,7 +8028,7 @@
       "thumbnail": null,
       "triangleCount": 108,
       "textureResolution": 0,
-      "fileSize": 6932,
+      "fileSize": 8820,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8040,8 +8040,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "ce07507182c92c4f0fd9cd3232919f791f643f9c497b23b3797ba7b091466402",
+      "version": 3,
+      "hash": "63b14bf277d3156cabc51d0eab89156c8dc9aeb282c98f4454fc30e1408a0099",
       "tags": [
         "workrooms"
       ]
@@ -8067,7 +8067,7 @@
       "thumbnail": null,
       "triangleCount": 948,
       "textureResolution": 0,
-      "fileSize": 53740,
+      "fileSize": 70032,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8079,8 +8079,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "564cb6af7f3cd7b8c54fe0aabe8736d410e122e11dfdd560445e2176388bee50",
+      "version": 2,
+      "hash": "007cd3f67d18c92521004adc95c605d77c962d84f79c8279e6b2f02ac069e671",
       "tags": [
         "workrooms"
       ]
@@ -8106,7 +8106,7 @@
       "thumbnail": null,
       "triangleCount": 80,
       "textureResolution": 0,
-      "fileSize": 7080,
+      "fileSize": 8896,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8118,8 +8118,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "af42913ebfd94e7e2972fac82ed1be9a9512379a480cbd4ce7b61e0effcacc74",
+      "version": 3,
+      "hash": "a8c1bfabdc14151a565b4b38ad8c304e96ba33ca2123657720ff1a612a55d328",
       "tags": [
         "workrooms"
       ]
@@ -8145,7 +8145,7 @@
       "thumbnail": null,
       "triangleCount": 160,
       "textureResolution": 0,
-      "fileSize": 12412,
+      "fileSize": 15744,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8157,8 +8157,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "80f3f0a5649b423492018f51aaeeaf7e3bf8c45656e21e3cd8228b22558026c4",
+      "version": 3,
+      "hash": "398c5e9eccb0dc8b922e7555a26f805dab9bbb6bb88f3e87e3ccbc8f848a0855",
       "tags": [
         "workrooms"
       ]
@@ -8184,7 +8184,7 @@
       "thumbnail": null,
       "triangleCount": 360,
       "textureResolution": 0,
-      "fileSize": 22220,
+      "fileSize": 28584,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8196,8 +8196,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "9c2a2d97646c1d424a33d6128acd7106b1eb81e17d0e41db5b76ff12c9909165",
+      "version": 3,
+      "hash": "b5bc8d8fcb301b19b1ba02a3bb610e0d19448cca1eb14e88ad1d3f6a1caee52d",
       "tags": [
         "workrooms"
       ]
@@ -8223,7 +8223,7 @@
       "thumbnail": null,
       "triangleCount": 164,
       "textureResolution": 0,
-      "fileSize": 11772,
+      "fileSize": 14764,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8235,8 +8235,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "7458c50570004b77bfcd0af73e78e54c71661e9954508ef14917f651d939d833",
+      "version": 3,
+      "hash": "87c7a25cb356a46b2ae4d9121fbcee09c8d619f9d7b334525e8b67c48a146dba",
       "tags": [
         "workrooms"
       ]
@@ -8262,7 +8262,7 @@
       "thumbnail": null,
       "triangleCount": 284,
       "textureResolution": 0,
-      "fileSize": 19504,
+      "fileSize": 24940,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8274,8 +8274,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "32ccb62d10b77f498ab1c160cbfd3f6b9065306dbaf80d29c5481842e7aa8d19",
+      "version": 2,
+      "hash": "be672380a76036d730db6f6c16e2bb302478508a3488553872bbaf8431a45394",
       "tags": [
         "workrooms"
       ]
@@ -8301,7 +8301,7 @@
       "thumbnail": null,
       "triangleCount": 568,
       "textureResolution": 0,
-      "fileSize": 33968,
+      "fileSize": 43552,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8313,8 +8313,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "14557566dbe3ab02638a920ffc4f9e0401af10a2b6105b725e69c0b012b9e81f",
+      "version": 3,
+      "hash": "2983a6788390e9de3c0e984f31fe90cf6be54635b81ad25c9d61fbf517e7ebde",
       "tags": [
         "workrooms"
       ]
@@ -8340,7 +8340,7 @@
       "thumbnail": null,
       "triangleCount": 312,
       "textureResolution": 0,
-      "fileSize": 10564,
+      "fileSize": 12956,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8352,8 +8352,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "ccbf4e1e9f57a7ea7613fa856dae80d0295df90f7350be710061fb4948d598df",
+      "version": 2,
+      "hash": "17cfec18c7996777ed0364fe73eb3315a05486de1ec248658d9e93431176fcf5",
       "tags": [
         "workrooms"
       ]
@@ -8379,7 +8379,7 @@
       "thumbnail": null,
       "triangleCount": 204,
       "textureResolution": 0,
-      "fileSize": 13564,
+      "fileSize": 17132,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8391,8 +8391,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "fc2734f054389a3f7a4cebf863c26e089c96893bf985e4ddb783525c37b79399",
+      "version": 3,
+      "hash": "6483c10c84d40838056a3c7abe24bb691c529b53181f9c0cb0f431faf8a68ea8",
       "tags": [
         "workrooms"
       ]
@@ -8418,7 +8418,7 @@
       "thumbnail": null,
       "triangleCount": 384,
       "textureResolution": 0,
-      "fileSize": 14860,
+      "fileSize": 18468,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8430,8 +8430,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "9fa211ea991f221d4f6b3956b1e23f687a23608206a819cdb085d5fc74e3d06d",
+      "version": 3,
+      "hash": "9c5001f3dd9cb3f413e33c8d641d795e3876094c97000b802a3de6c4e0b82c92",
       "tags": [
         "workrooms"
       ]
@@ -8457,7 +8457,7 @@
       "thumbnail": null,
       "triangleCount": 152,
       "textureResolution": 0,
-      "fileSize": 13448,
+      "fileSize": 17052,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8469,8 +8469,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "8b53a86c9d200b5de856bb490eae442e27589b9842dbccfd6597f6a4270e11fe",
+      "version": 3,
+      "hash": "2a92ac1747fba8d5dfe8edd3d140ba2e9ed0886f9be3d6fb3375b3d96c442665",
       "tags": [
         "workrooms"
       ]
@@ -8496,7 +8496,7 @@
       "thumbnail": null,
       "triangleCount": 328,
       "textureResolution": 0,
-      "fileSize": 23108,
+      "fileSize": 29440,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8508,8 +8508,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "4d1654d9c86018bd43c12274595022b31b205fc3d57e15c9babe9ba2e557e273",
+      "version": 3,
+      "hash": "c301f7425718d4476884a506e478721325bc0a06ef02ab76e870c087db4fd52a",
       "tags": [
         "workrooms"
       ]
@@ -8535,7 +8535,7 @@
       "thumbnail": null,
       "triangleCount": 528,
       "textureResolution": 0,
-      "fileSize": 25732,
+      "fileSize": 32320,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8547,8 +8547,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "2f7942b33404887eb84e0d5feb0effdaff05b75b2c6fb51acb5ae5716bdab642",
+      "version": 3,
+      "hash": "48cbf1127721f47836c370928e00d5ecb0a328d9cca78e846781881628a9e94e",
       "tags": [
         "workrooms"
       ]
@@ -8574,7 +8574,7 @@
       "thumbnail": null,
       "triangleCount": 912,
       "textureResolution": 0,
-      "fileSize": 55196,
+      "fileSize": 71904,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8586,8 +8586,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "2cb88b56fa234490a59c85a33ba1aacf366d5c24697b7a57b6f8033bfa2b857d",
+      "version": 3,
+      "hash": "a3aec4512509ede8649026032c0f02ff78a83c5e66a626411251201e26ba5b2b",
       "tags": [
         "workrooms"
       ]
@@ -8613,7 +8613,7 @@
       "thumbnail": null,
       "triangleCount": 256,
       "textureResolution": 0,
-      "fileSize": 12576,
+      "fileSize": 15768,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8625,8 +8625,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "31dc80d093b886b0a94347dc3a7a8d6b4a05b34f1a22bf442ec3a853a595c847",
+      "version": 3,
+      "hash": "4d7bb5566542a965b311001812619855f162a8e9db608089a3e09705fb4c62b3",
       "tags": [
         "workrooms"
       ]
@@ -8652,7 +8652,7 @@
       "thumbnail": null,
       "triangleCount": 640,
       "textureResolution": 0,
-      "fileSize": 24480,
+      "fileSize": 30756,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8664,8 +8664,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "1614908f2651e35c9b18337db5dddc81a50359d1e4ea5b380fab02280b01cb65",
+      "version": 3,
+      "hash": "e45c990433e0788e8a095908b9c54ee5744b6d94dc1971db7b35e28107b9cbeb",
       "tags": [
         "workrooms"
       ]
@@ -8691,7 +8691,7 @@
       "thumbnail": null,
       "triangleCount": 184,
       "textureResolution": 0,
-      "fileSize": 12420,
+      "fileSize": 15580,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8703,8 +8703,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "72c5ad775047b971018f091e11ba8368f154585fb715a1b4377b75ba120fb7e0",
+      "version": 2,
+      "hash": "2353b6e546835a9ee795bbbd584dd639167794b9ee60aca579b4fb82be735a1c",
       "tags": [
         "workrooms"
       ]
@@ -8730,7 +8730,7 @@
       "thumbnail": null,
       "triangleCount": 504,
       "textureResolution": 0,
-      "fileSize": 22604,
+      "fileSize": 28448,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8742,8 +8742,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "6ebb65604c71450169ac5f50ba95bab7cb291957a2293430c4c8f0e112be3ff5",
+      "version": 2,
+      "hash": "59c6e3497cd7cd703fd04e1081bef00fe932d49c6f38eb87771b4c0ee32d2b54",
       "tags": [
         "workrooms"
       ]
@@ -8769,7 +8769,7 @@
       "thumbnail": null,
       "triangleCount": 144,
       "textureResolution": 0,
-      "fileSize": 11720,
+      "fileSize": 14784,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8781,8 +8781,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "0c6560f8f1d082fa8902f32d859066924ef028fff9f9d871bb77a57a7ba560fa",
+      "version": 3,
+      "hash": "66304ef89918cafec3b8a9a4909c0802ab6e33f2fa7d8696cbb58f301b8885fe",
       "tags": [
         "workrooms"
       ]
@@ -8808,7 +8808,7 @@
       "thumbnail": null,
       "triangleCount": 328,
       "textureResolution": 0,
-      "fileSize": 22860,
+      "fileSize": 29384,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8820,8 +8820,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "8861bbb529459b156fddeedfdc7ab51a7c28a34745facce9e4a19e2c6dea28a4",
+      "version": 3,
+      "hash": "b31440878d24bdf3febe2882c7d49999279ab3adf4f8a2354d0343446590180c",
       "tags": [
         "workrooms"
       ]
@@ -8847,7 +8847,7 @@
       "thumbnail": null,
       "triangleCount": 408,
       "textureResolution": 0,
-      "fileSize": 27684,
+      "fileSize": 35284,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8859,8 +8859,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "fbc6f53198dd197a93831050f629435290442dbbe5312c249de5fc40f1045ca4",
+      "version": 3,
+      "hash": "634c2ed7df5ea720317f8594ee1f2deb8021de0cf3108c77665cda410167d985",
       "tags": [
         "workrooms"
       ]
@@ -8886,7 +8886,7 @@
       "thumbnail": null,
       "triangleCount": 164,
       "textureResolution": 0,
-      "fileSize": 10044,
+      "fileSize": 12760,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8898,8 +8898,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "1128368d0f926edbb195dfbfce46e9dbaca0b57566cd9f0948e141e845f7d55a",
+      "version": 2,
+      "hash": "676ab6038d87e95dfd2eecc3b1afe7946a4ac3446fc195a7130869a54029993b",
       "tags": [
         "workrooms"
       ]
@@ -8925,7 +8925,7 @@
       "thumbnail": null,
       "triangleCount": 276,
       "textureResolution": 0,
-      "fileSize": 13828,
+      "fileSize": 17504,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8937,8 +8937,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "c2f2a03239dace7b1182280d62f761fec71367c2cfaf2a41488edc93362571e2",
+      "version": 3,
+      "hash": "6fc7f29675bde99863cf81aa3dc126c503253e1148bd9e1bbc6da67019dec913",
       "tags": [
         "workrooms"
       ]
@@ -8964,7 +8964,7 @@
       "thumbnail": null,
       "triangleCount": 320,
       "textureResolution": 0,
-      "fileSize": 19808,
+      "fileSize": 25148,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -8976,8 +8976,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "8345b76e57569f6c1885997187fc20d533dc163d18e5235a39c185694cca8663",
+      "version": 3,
+      "hash": "d36376b11c31a69aa0d41e161a74c48fc94ff1517a97171ce9bb6be061a869d2",
       "tags": [
         "workrooms"
       ]
@@ -9003,7 +9003,7 @@
       "thumbnail": null,
       "triangleCount": 332,
       "textureResolution": 0,
-      "fileSize": 12520,
+      "fileSize": 15580,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9015,8 +9015,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4ff9f6560fdf347c6a9ca4931c4b7941beb28e6b5245012874bf32b2f3c60702",
+      "version": 2,
+      "hash": "8cb5483fdf331a2b94733fc13fd245c8e86796795ab281825418b281ecda1a7f",
       "tags": [
         "workrooms"
       ]
@@ -9042,7 +9042,7 @@
       "thumbnail": null,
       "triangleCount": 552,
       "textureResolution": 0,
-      "fileSize": 18084,
+      "fileSize": 22500,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9054,8 +9054,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "062956261bdee264ee0de19cadd586000fd0365ae352372ac89a34e2dc0bacd1",
+      "version": 2,
+      "hash": "884dda7cac44da1e5c33a408f54b6b2b2724bd530caa79699cc90382236acb14",
       "tags": [
         "workrooms"
       ]
@@ -9081,7 +9081,7 @@
       "thumbnail": null,
       "triangleCount": 548,
       "textureResolution": 0,
-      "fileSize": 32480,
+      "fileSize": 42116,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9093,8 +9093,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "4b5773a7ec53922d05d53247758f32aa6a2c887faba6e3604c7b51d56725bd16",
+      "version": 3,
+      "hash": "813f9a55795949e673a2a1872d93f5dfbfd89a37e88b6f024d265604a9649d78",
       "tags": [
         "workrooms"
       ]
@@ -9120,7 +9120,7 @@
       "thumbnail": null,
       "triangleCount": 304,
       "textureResolution": 0,
-      "fileSize": 21460,
+      "fileSize": 27408,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9132,8 +9132,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "736c5fb4ffeabcb67f455a632fe8c69c38b0447eeed091bc8e9fd8ebf4acbe08",
+      "version": 2,
+      "hash": "f99564d4922c0a0fa3c73e028aa8571457e0267c0220470aab176f4465c0f39b",
       "tags": [
         "workrooms"
       ]
@@ -9159,7 +9159,7 @@
       "thumbnail": null,
       "triangleCount": 888,
       "textureResolution": 0,
-      "fileSize": 53164,
+      "fileSize": 69492,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9171,8 +9171,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "4e146674ea034ba0fcb007bb1d30300810acf51bdeaeacc4bff81925d89904c3",
+      "version": 2,
+      "hash": "0cec57dbb9451218c6b5bc05ad13d78dd026ee8a782bca67db8cd36bf1fbd31d",
       "tags": [
         "workrooms"
       ]
@@ -9198,7 +9198,7 @@
       "thumbnail": null,
       "triangleCount": 276,
       "textureResolution": 0,
-      "fileSize": 18568,
+      "fileSize": 23620,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9210,8 +9210,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "9074eba28c0b39ffd09cf310da036aa8a5a17f63be382d28f67be61343158f34",
+      "version": 3,
+      "hash": "fe1af78bd81d39b6793630a11e09bf9c020f6b13c52740aa34f3a66b13415d7b",
       "tags": [
         "workrooms"
       ]
@@ -9237,7 +9237,7 @@
       "thumbnail": null,
       "triangleCount": 136,
       "textureResolution": 0,
-      "fileSize": 8536,
+      "fileSize": 10732,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9249,8 +9249,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "eaf04d0cbaae877e4102fbeecf682256438e23684f4effe8e805356444b50d98",
+      "version": 3,
+      "hash": "e6138bbf349fde139ee774a566537c9ef858695fe167c00d34e8bd8752bea8fe",
       "tags": [
         "workrooms"
       ]
@@ -9276,7 +9276,7 @@
       "thumbnail": null,
       "triangleCount": 484,
       "textureResolution": 0,
-      "fileSize": 21204,
+      "fileSize": 26772,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9288,8 +9288,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "2385bea798f76c7e63e09d5715c30771c6a642a42d96e228ed5a99be3dd0ebed",
+      "version": 3,
+      "hash": "81e52fc560dd2c6f922db03a8e9981936278592827e4ffdf7a885ffd29f83ce2",
       "tags": [
         "workrooms"
       ]
@@ -9315,7 +9315,7 @@
       "thumbnail": null,
       "triangleCount": 600,
       "textureResolution": 0,
-      "fileSize": 26080,
+      "fileSize": 32764,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9327,8 +9327,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "eff0e092f8f916c8cfc20ff891e520705a757e18c1a7685ae9fb1e015cf503be",
+      "version": 3,
+      "hash": "daa8fd5dad7f0eaaa0130ad574c11002d1c69c6ec85982f42dbdbf448b404726",
       "tags": [
         "workrooms"
       ]
@@ -9354,7 +9354,7 @@
       "thumbnail": null,
       "triangleCount": 496,
       "textureResolution": 0,
-      "fileSize": 19872,
+      "fileSize": 24812,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9366,8 +9366,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "665c3c411643b2bce1ff0ef51e2270a6e6c2c04198e23e09173b1c047322aaad",
+      "version": 3,
+      "hash": "ce36856f3d78d415922c41e826c56a0d8a1ecc156c6e7b8c82534cb7c5a4f1d9",
       "tags": [
         "workrooms"
       ]
@@ -9393,7 +9393,7 @@
       "thumbnail": null,
       "triangleCount": 456,
       "textureResolution": 0,
-      "fileSize": 10880,
+      "fileSize": 13660,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9405,8 +9405,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "52a67984b7664c8ceff910fee5d4045be91e063d535e4e580d05cb0281373cc4",
+      "version": 2,
+      "hash": "62ad2cfd64ded5bed49859c6754df810b2d7ac2f7750846d4a0c1a6b0e96ce84",
       "tags": [
         "workrooms"
       ]
@@ -9432,7 +9432,7 @@
       "thumbnail": null,
       "triangleCount": 888,
       "textureResolution": 0,
-      "fileSize": 51440,
+      "fileSize": 67444,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9444,8 +9444,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "fda13b02805e0d09aa5c634e6a9f60c8516092c15c4083143e71718ba87baa71",
+      "version": 2,
+      "hash": "6bbf22c7371450276a57ab2c485ea41a8563cc5848c890ccbfdf33d655a1a7ec",
       "tags": [
         "workrooms"
       ]
@@ -9471,7 +9471,7 @@
       "thumbnail": null,
       "triangleCount": 120,
       "textureResolution": 0,
-      "fileSize": 9112,
+      "fileSize": 11508,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9483,8 +9483,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "a381ca81927dc2331696262bd413b5b272bb17822e2862f41050b8ea34a26d01",
+      "version": 2,
+      "hash": "55b514e2e7e56ca2665661e7d6b0110bc7180d84a2aee48fb669869659ce1e65",
       "tags": [
         "workrooms"
       ]
@@ -9510,7 +9510,7 @@
       "thumbnail": null,
       "triangleCount": 596,
       "textureResolution": 0,
-      "fileSize": 21236,
+      "fileSize": 26644,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9522,8 +9522,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "ac1f8aabbf8295c4fcb2c5112df114c74be6cf7111ab8ca19fec81d78d17cd82",
+      "version": 3,
+      "hash": "28dc05a9c6c1a3dba1e6e5b189b649b16153b2c7901ece0430c1929d9735a70f",
       "tags": [
         "workrooms"
       ]
@@ -9549,7 +9549,7 @@
       "thumbnail": null,
       "triangleCount": 960,
       "textureResolution": 0,
-      "fileSize": 28228,
+      "fileSize": 35040,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9561,8 +9561,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "7c9e903f85f939d980bac228d75dd44fecb3c727b324aa9a4d07e42f3aff9422",
+      "version": 3,
+      "hash": "6cca7601ad6eb5c22c1e4b0d68f2b97c3f7fa8ddf8ed4c07f3dfe46ee85636a0",
       "tags": [
         "workrooms"
       ]
@@ -9588,7 +9588,7 @@
       "thumbnail": null,
       "triangleCount": 1152,
       "textureResolution": 0,
-      "fileSize": 23476,
+      "fileSize": 28688,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9600,8 +9600,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "7aa8a63327fb354b5e42b12296f7c9ff69b501575df52e3c3085c994c6802470",
+      "version": 2,
+      "hash": "1b52235852b8a2fd9a1a81ddf7b8dbfa03e5b0f70021421adad14958f423f1a5",
       "tags": [
         "workrooms"
       ]
@@ -9627,7 +9627,7 @@
       "thumbnail": null,
       "triangleCount": 656,
       "textureResolution": 0,
-      "fileSize": 28100,
+      "fileSize": 35200,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9639,8 +9639,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "80df4681be65718ab6d24e1d6ce3b35f05fd55e01d34995e4e5c737390b591c6",
+      "version": 3,
+      "hash": "745b9c86b8e687e9eaaf2d78d044366887da4af0b139e96202d43b46745f800c",
       "tags": [
         "workrooms"
       ]
@@ -9666,7 +9666,7 @@
       "thumbnail": null,
       "triangleCount": 1452,
       "textureResolution": 0,
-      "fileSize": 86580,
+      "fileSize": 112248,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9678,8 +9678,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 1,
-      "hash": "0e9dfe422b67fb14e707bfba910eaacd8460d46cfa9872b2e5b1fa157c78cab1",
+      "version": 2,
+      "hash": "24dce9d0dada9cfe81cb8090068b4275000e54173f775e8fc1a4e88f0eeb1b69",
       "tags": [
         "workrooms"
       ]
@@ -9705,7 +9705,7 @@
       "thumbnail": null,
       "triangleCount": 252,
       "textureResolution": 0,
-      "fileSize": 10736,
+      "fileSize": 13220,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9717,8 +9717,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "1b563f691276023ee211d71afebb7e4cabef51827f2e11518fa451879a76ef57",
+      "version": 3,
+      "hash": "7ba600629864c06504199fcabe87e14f4f06b8289ab90f07367b603e26608eac",
       "tags": [
         "workrooms"
       ]
@@ -9744,7 +9744,7 @@
       "thumbnail": null,
       "triangleCount": 336,
       "textureResolution": 0,
-      "fileSize": 21916,
+      "fileSize": 27800,
       "lodLevels": 1,
       "collisionMesh": {
         "type": "box",
@@ -9756,8 +9756,8 @@
       },
       "animationClips": [],
       "qualityStatus": "validated",
-      "version": 2,
-      "hash": "f8eb72e586c154cd37f3db7b3b0f0d37bcf579d3b6f1a7805e60a9ac18ef8e07",
+      "version": 3,
+      "hash": "bafe44158db6ceefff0fd4dc6b0559a58a59d7782be01d2243f7e969cbf3bbaf",
       "tags": [
         "workrooms"
       ]

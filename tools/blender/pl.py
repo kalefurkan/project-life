@@ -181,14 +181,63 @@ def tris(objects):
 
 
 # --- output ----------------------------------------------------------------------------------------------------
-def export(path, objects=None, animations=False):
+def bake_ao(objects, reach=1.2, rays=16, strength=.55):
+    """Ambient occlusion baked into a vertex colour (Col): corners, the foot of a wall and the underside of a ledge come out
+    darker. Rays leave each vertex over its normal's hemisphere; the share that hits other geometry within `reach`
+    metres darkens it. The game multiplies the colour into the material, so no texture is needed."""
+    from mathutils.bvhtree import BVHTree
+    meshes = [o for o in objects if o.type == 'MESH' and len(o.data.vertices)]
+    if not meshes:
+        return
+    verts, polys = [], []
+    for o in meshes:
+        base = len(verts)
+        verts += [o.matrix_world @ v.co for v in o.data.vertices]
+        polys += [[base + i for i in p.vertices] for p in o.data.polygons]
+    tree = BVHTree.FromPolygons(verts, polys, epsilon=1e-5)
+    rnd = random.Random(7)
+    # Cosine-weighted directions around +Z, turned onto each normal.
+    dirs = []
+    for i in range(rays):
+        u, v = (i + .5) / rays, rnd.random()
+        r, t = math.sqrt(u), 2 * math.pi * v
+        dirs.append(Vector((r * math.cos(t), r * math.sin(t), math.sqrt(max(0., 1 - u)))))
+    for o in meshes:
+        me = o.data
+        normal_m = o.matrix_world.to_3x3().inverted().transposed()
+        shade = []
+        for v in me.vertices:
+            n = (normal_m @ v.normal).normalized()
+            rot = n.to_track_quat('Z', 'Y')
+            origin = o.matrix_world @ v.co + n * .01
+            hit = sum(1 for d in dirs if tree.ray_cast(origin, rot @ d, reach)[0] is not None)
+            shade.append(1 - strength * hit / rays)
+        old = me.color_attributes.get('Col')
+        if old is None:
+            old = me.color_attributes.new('Col', 'BYTE_COLOR', 'POINT')
+            for c in old.data:
+                c.color = (1, 1, 1, 1)
+        if old.domain == 'POINT':
+            for i, c in enumerate(old.data):
+                k = shade[i]; r, g, b, a = c.color; c.color = (r * k, g * k, b * k, a)
+        else:
+            for loop in me.loops:
+                c = old.data[loop.index]; k = shade[loop.vertex_index]; r, g, b, a = c.color; c.color = (r * k, g * k, b * k, a)
+        me.color_attributes.active_color = old
+
+
+def export(path, objects=None, animations=False, ao=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # Static set pieces get baked ambient occlusion (§28); animated characters keep plain colours.
+    if ao if ao is not None else not animations:
+        bake_ao(list(objects or bpy.context.scene.objects))
     bpy.ops.object.select_all(action='DESELECT')
     for o in (objects or bpy.context.scene.objects):
         o.hide_set(False)
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True,
-                              export_animations=animations, export_yup=True, export_extras=True)
+                              export_animations=animations, export_yup=True, export_extras=True,
+                              export_vertex_color='ACTIVE')
     return path
 
 

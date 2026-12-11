@@ -54,7 +54,9 @@ export function separateCoplanar(root:T.Object3D) {
       const flat=[a,b,c].map(q=>[q.dot(e1),q.dot(e2)] as [number,number]);
       let list=planes.get(key);if(!list) planes.set(key,list=[]);
       // A mesh painted with vertex colours holds several parts; each colour counts as its own part.
-      const part=col?`${mesh.id}|${[0,1,2].map(k=>Math.round(col.getComponent(ids[0]!,k)*64)).join(',')}`:`${mesh.id}`;
+      // Baked ambient occlusion only darkens a colour, so the hue (colour over its brightest channel) names the part.
+      const rgb=col?[0,1,2].map(k=>col.getComponent(ids[0]!,k)):null, top=rgb?Math.max(...rgb,1e-3):1;
+      const part=rgb?`${mesh.id}|${rgb.map(x=>Math.round(x/top*16)).join(',')}`:`${mesh.id}`;
       list.push({mesh,part,verts:ids,area,flat});
     }
   }
