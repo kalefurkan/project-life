@@ -24,6 +24,21 @@ export const ownershipRules={
   downShare:.2,     // the least paid from the wallet when the rest is a vehicle loan
 };
 
+/** §32: what a full tank or battery is good for, in driven metres, and what filling it from empty costs (before the vehicle tax).
+    Only personal vehicles use it up: rentals include it in the fee and company vehicles are fuelled by their company. */
+export const fuelTanks:Record<OwnableModel,{range:number;fullMinor:number}>={
+  scooter:{range:4000,fullMinor:1_200},car:{range:6000,fullMinor:4_000},electric:{range:5000,fullMinor:1_800},
+  pickup:{range:5500,fullMinor:5_000},suv:{range:5500,fullMinor:5_500},sports:{range:4500,fullMinor:7_000},
+};
+/** With an empty tank a vehicle only crawls, so that it can still reach a pump. */
+export const emptySpeed=2;
+/** How a vehicle handles with this much left; `fuel` below zero means it never runs out. */
+export function handlingOf(model:DriveModelId,fuel:number):DriveModel {
+  const full=driveModels[model];
+  return fuel===0?{...full,max:emptySpeed,reverse:Math.min(full.reverse,emptySpeed)}:full;
+}
+export const refuelCost=(model:OwnableModel,fuel:number)=>Math.ceil(fuelTanks[model].fullMinor*(1-fuel/fuelTanks[model].range));
+
 export const driveRules={
   boardReach:1.5,          // how close to the bodywork a door can be opened
   garageReach:3,

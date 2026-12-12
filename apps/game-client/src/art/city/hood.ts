@@ -71,6 +71,7 @@ export function neighbourhood(id:HoodZone) {
   for(const b of g.bays) {k.flat(0x67625c,b.x,.053,b.z,4.9,2.4,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.4,.059,b.z,.09,2.4,{pat:'flat'});}
   roadSign(k,g.sign.x+1.3,g.sign.z+.4,0,'park');
   k.cyl(0x33463f,g.sign.x,0,g.sign.z+.4,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z+.1,.6,1.1,.4,{bevel:.06});for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z+.4,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,3,.42,'#2a5fa8');});
+  k.block(0xc4523f,g.sign.x-1.05,0,g.sign.z+.4,.5,1.25,.36,{bevel:.06}).box(0xdfeef5,g.sign.x-1.05,.98,g.sign.z+.21,.3,.22,.03,{pat:'screen'}).box(0x262b31,g.sign.x-.77,.7,g.sign.z+.4,.07,.34,.09);
   k.cyl(0xc4684a,sport.x,.02,sport.z,1.5,.05,{seg:26});for(const s of [-1,1]) k.cyl(0x2f5f7c,sport.x+s*.9,0,sport.z-1.1,.07,2.5,{seg:8});k.cyl(0xd8dde0,sport.x,1.46,sport.z-1.1,.045,1.9,{rz:-Math.PI/2,seg:8});
   parasol(k,social.x-1.1,social.z-.9,accents[0],0xffedcc);k.cyl(0xe9e2d4,social.x-1.1,.7,social.z-.9,.5,.06,{seg:18});bench(k,rest.x-.35,rest.z,Math.PI/2);bin(k,rest.x+1.2,rest.z+1);
   // Where the building job stores and lays its material.

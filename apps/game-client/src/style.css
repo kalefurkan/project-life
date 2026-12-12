@@ -436,6 +436,8 @@ main[data-far=true] .avatar-tag{display:none}
 .speed{display:grid;place-items:center;min-height:48px;padding:0 16px;border-radius:16px;background:var(--panel);color:var(--text);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;border:1px solid #fff;box-shadow:0 6px 18px #1b273326}
 .drive-help{padding:6px 10px;border-radius:10px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600}
 @media (max-width:760px),(pointer:coarse){.drive-help{display:none}.speed{min-height:40px;font-size:14px}}
+/* On a wide screen the speed and fuel read-outs sit above the toolbar, which would cover them. */
+@media (min-width:761px) and (pointer:fine){main[data-driving=true] .action{bottom:calc(var(--safe-b) + 92px)}}
 
 .map-title{margin:14px 0 8px;font-size:15px}
 .city-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}

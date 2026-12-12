@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {driveModels,driveRules,fiscalCharge,rentalModels,type DriveModelId} from '@life/game-config';
+import {driveModels,driveRules,fiscalCharge,fuelTanks,refuelCost,rentalModels,type DriveModelId,type OwnableModel} from '@life/game-config';
 import {vehicleDistance} from '@life/game-engine';
 import type {CharacterProfile,GarageState,Point,Zone} from '@life/shared';
 import {distance,garagesOf,isOutdoor} from '@life/world-system';
@@ -23,13 +23,26 @@ export function useGarage(character:string|undefined,near:boolean) {
   return {state,load};
 }
 
-type World={zone:Zone;position:Point;character:CharacterProfile|null;garage?:GarageState;vehicles?:Map<string,RoomVehicle>;driving?:string;balance?:number;busy:boolean;act:(request:VehicleRequest)=>void;gallery:()=>void};
+type World={zone:Zone;position:Point;character:CharacterProfile|null;garage?:GarageState;vehicles?:Map<string,RoomVehicle>;driving?:string;balance?:number;busy:boolean;act:(request:VehicleRequest)=>void;gallery:()=>void;refuel:(id:string)=>void};
 export const nearGarage=(zone:Zone,position:Point)=>isOutdoor(zone)?garagesOf(zone).find(g=>distance(g.stand,position)<6):undefined;
 
 /** The buttons of vehicles and car parks. */
 export function vehicleSpots(w:World):Hotspot[] {
   if(!w.character||!isOutdoor(w.zone)) return [];
-  if(w.driving) return [{id:'leave-vehicle',at:undefined,stand:w.position,y:3.1,options:[{id:'go',label:'Araçtan in',disabled:w.busy,run:()=>w.act({action:'leave'})}]}];
+  if(w.driving) {
+    const options:Option[]=[{id:'go',label:'Araçtan in',disabled:w.busy,run:()=>w.act({action:'leave'})}];
+    // At a car park the pump is within reach of the driver's seat.
+    const car=w.vehicles?.get(w.driving);
+    if(car&&car.fuel>=0&&car.owner===w.character.id&&nearGarage(w.zone,w.position)) {
+      const model=car.model as OwnableModel, cost=refuelCost(model,car.fuel);
+      // A splash that costs next to nothing is not worth a button.
+      if(car.fuel<fuelTanks[model].range*.95&&w.garage) {
+        const price=cost+fiscalCharge(cost,w.garage.vehicleTaxBps);
+        options.push({id:'refuel',label:`${model==='electric'?'Şarj et':'Depoyu doldur'} · ₺ ${formatBalance(price)}`,disabled:w.busy||(w.balance??0)<price,run:()=>w.refuel(car.id)});
+      }
+    }
+    return [{id:'leave-vehicle',at:undefined,stand:w.position,y:3.1,options}];
+  }
   const list:Hotspot[]=[], mine=(v:RoomVehicle)=>v.owner===w.character!.id||Boolean(w.garage?.company.some(item=>item.id===v.id));
   for(const v of w.vehicles?.values()??[]) {
     const model=driveModels[v.model as DriveModelId], body={x:v.x,z:v.z,h:v.h,length:model.length,width:model.width};

@@ -3,7 +3,7 @@ import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseu
 import {WebSocketTransport} from '@colyseus/ws-transport';
 import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
 import {besideVehicle,initPhysics,vehicleDistance,vehicleFits,type Body} from '@life/game-engine';
-import {driveModels,driveRules,gestures,props,cityChatRules,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
+import {driveModels,driveRules,handlingOf,gestures,props,cityChatRules,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
 import type {DriveModelId} from '@life/game-config';
 import type {CityChatMessage,HoodZone,Passage,Zone} from '@life/shared';
 import {distance,garagesOf,isOutdoor,passage,portals,walkable} from '@life/world-system';
@@ -14,7 +14,7 @@ import {chatted,openActivity,passTime} from './needs.ts';
 import {recordChat} from './chat-log.ts';
 import {hoodOpen} from './hoods.ts';
 import {recordVisit} from './character.ts';
-import {presenceBus} from './presence-bus.ts';
+import {presenceBus,streets} from './presence-bus.ts';
 import {lockPosition,movementMode,payFare,zones as allZones} from './presence.ts';
 import {uniformOf} from './professions.ts';
 import {seats} from './seats.ts';
@@ -31,6 +31,8 @@ export type Player=SchemaType<typeof Player>;
 /** Vehicles are few and large, so everybody sees all of them. `owner` is a character or a company. */
 export const Vehicle=schema({
   id:t.string(),model:t.string(),owner:t.string(),label:t.string(),driver:t.string(),zone:t.string(),x:t.number(),z:t.number(),h:t.number(),v:t.number(),
+  /** §32: metres left in the tank of a personal vehicle; -1 for one that never runs out. */
+  fuel:t.number(),
 },'Vehicle');
 export type Vehicle=SchemaType<typeof Vehicle>;
 export const CityState=schema({players:t.map(Player).view(),vehicles:t.map(Vehicle)},'CityState');
@@ -123,7 +125,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     #dress=(id:string,outfit:string)=>{const player=this.state.players.get(id);if(player) player.outfit=outfit;};
     #act=(id:string,kind:string)=>{const player=this.state.players.get(id);if(player) player.activity=kind;};
     /** §32: a sold vehicle leaves the street unless somebody is sitting in it (it then cannot be entered again). */
-    #sold=(vehicleId:string)=>{if(!this.state.vehicles.get(vehicleId)?.driver) {this.state.vehicles.delete(vehicleId);this.#idle.delete(vehicleId);}};
+    #sold=(vehicleId:string)=>{if(!this.state.vehicles.get(vehicleId)?.driver) this.#drop(vehicleId);};
 
     onUncaughtException(error:Error,method:string) {console.error(`CityRoom.${method} failed:`,error);}
 
@@ -150,7 +152,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       presenceBus.on('activity',this.#act);
       presenceBus.on('vehicleSold',this.#sold);
     }
-    onDispose() {presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);presenceBus.off('vehicleSold',this.#sold);}
+    onDispose() {for(const car of this.state.vehicles.values()) {void this.#saveFuel(car);streets.delete(car.id);}presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);presenceBus.off('vehicleSold',this.#sold);}
 
     onAuth(_client:Client,options:{ticket?:unknown}) {
       const ticket=consumeTicket(options?.ticket);
@@ -302,7 +304,8 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         // Steps of a drive never move a person on foot, and the other way round.
         if(Boolean(car)!==input.drive) return this.#ack(client,input.seq,pilot,input.ticks.length);
         if(car) {
-          const {state,dropped}=pilot.mover.drive(input.ticks,{x:car.x,z:car.z,h:car.h,v:car.v},driveModels[car.model as DriveModelId],this.#bodies(car.zone as HoodZone,car.id),Date.now());
+          const {state,dropped}=pilot.mover.drive(input.ticks,{x:car.x,z:car.z,h:car.h,v:car.v},handlingOf(car.model as DriveModelId,car.fuel),this.#bodies(car.zone as HoodZone,car.id),Date.now());
+          if(car.fuel>0) car.fuel=Math.max(0,car.fuel-Math.hypot(state.x-car.x,state.z-car.z));
           car.x=state.x;car.z=state.z;car.h=state.h;car.v=state.v;
           this.#publish(id,pilot);
           return this.#ack(client,input.seq,pilot,dropped);
@@ -370,7 +373,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const zone=car.zone as HoodZone, others=this.#bodies(zone,car.id);
       const beside=besideVehicle(this.#body(car),p=>walkable(zone,p)&&others.every(body=>vehicleDistance(body,p)>.3));
       if(!beside&&!must) return false;
-      pilot.vehicle=undefined;car.driver='';car.v=0;this.#idle.set(car.id,Date.now());
+      pilot.vehicle=undefined;car.driver='';car.v=0;this.#idle.set(car.id,Date.now());void this.#saveFuel(car);
       if(beside) pilot.mover.enter(zone,beside);
       const player=this.state.players.get(id);
       if(player) player.vehicle='';
@@ -384,7 +387,18 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.#publish(id,pilot);
     }
     #tow() {
-      for(const [vehicle,since] of this.#idle) if(Date.now()-since>driveRules.towSeconds*1000) {this.state.vehicles.delete(vehicle);this.#idle.delete(vehicle);}
+      for(const [vehicle,since] of this.#idle) if(Date.now()-since>driveRules.towSeconds*1000) this.#drop(vehicle);
+      for(const car of this.state.vehicles.values()) void this.#saveFuel(car);
+    }
+    #saveFuel(car:Vehicle) {
+      if(car.fuel<0) return Promise.resolve();
+      return db.query('UPDATE owned_vehicles SET fuel_m=$2 WHERE id=$1',[car.id,Math.round(car.fuel)]).then(()=>undefined,error=>console.error('vehicle fuel not saved',error));
+    }
+    /** Takes a vehicle off the street. */
+    #drop(vehicleId:string) {
+      const car=this.state.vehicles.get(vehicleId);
+      if(car) void this.#saveFuel(car);
+      this.state.vehicles.delete(vehicleId);this.#idle.delete(vehicleId);streets.delete(vehicleId);
     }
     #vehicle(client:Seat,message:unknown) {
       const {id,pilot}=this.#pilotOf(client);
@@ -443,10 +457,10 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       if(typeof taken==='string') return taken;
       if(vehicles.has(key)) return 'VEHICLE_OUT';
       // One rental each: an earlier one goes back when nobody sits in it.
-      for(const old of [...vehicles.values()]) if(old.owner===id&&!old.driver) {vehicles.delete(old.id);this.#idle.delete(old.id);}
+      for(const old of [...vehicles.values()]) if(old.owner===id&&!old.driver) this.#drop(old.id);
       const car=new Vehicle();
-      car.id=key;car.model=taken.model;car.owner=taken.owner;car.label=taken.label;car.driver='';car.zone=zone;car.x=bay.x;car.z=bay.z;car.h=bay.h;car.v=0;
-      vehicles.set(key,car);
+      car.id=key;car.model=taken.model;car.owner=taken.owner;car.label=taken.label;car.driver='';car.zone=zone;car.x=bay.x;car.z=bay.z;car.h=bay.h;car.v=0;car.fuel=taken.fuel??-1;
+      vehicles.set(key,car);streets.set(key,car);
       this.#seat(id,pilot,car);
       return '';
     }

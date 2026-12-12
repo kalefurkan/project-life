@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {driveModels,financeRules,fiscalCharge,ownershipRules,vehiclePrices,type DriveModelId,type OwnableModel} from '@life/game-config';
+import {driveModels,financeRules,fiscalCharge,fuelTanks,ownershipRules,refuelCost,vehiclePrices,type DriveModelId,type OwnableModel} from '@life/game-config';
 import type {GarageCommand,GarageState} from '@life/shared';
 import {submitAccount} from './account';
 import {formatBalance} from './life';
@@ -22,8 +22,11 @@ export function GaragePanel({garage,balance,reload,onTraded}:{garage?:GarageStat
     {!garage.owned.length&&<p className="account-description">Henüz aracın yok. Aldığın araç otoparktan çıkarılır.</p>}
     {garage.owned.map(car=>{
       const value=Math.round(vehiclePrices[car.model as OwnableModel]*ownershipRules.resale);
+      const model=car.model as OwnableModel, cost=refuelCost(model,car.fuelM), fill=cost+fiscalCharge(cost,garage.vehicleTaxBps);
+      const electric=model==='electric', level=Math.round(car.fuelM/fuelTanks[model].range*100);
       return <div className="product-row" key={car.id}>
-        <div><strong>{driveModels[car.model as DriveModelId].name} · {car.plate}</strong><small>{car.financed?'Taşıt kredisi sürüyor':`İkinci el değeri ${lira(value)}`}</small></div>
+        <div><strong>{driveModels[car.model as DriveModelId].name} · {car.plate}</strong><small>{electric?'Batarya':'Depo'} %{level} · {car.financed?'Taşıt kredisi sürüyor':`İkinci el değeri ${lira(value)}`}</small></div>
+        {cost>0&&<button className="account-primary" aria-label={`${car.plate} ${electric?'şarj et':'doldur'}`} disabled={busy||balance<fill} onClick={()=>send({kind:'refuel',id:car.id},`${car.plate} ${electric?'şarj edildi':'dolduruldu'}.`)}>{electric?'Şarj et':'Doldur'} {lira(fill)}</button>}
         <button className="account-secondary" aria-label={`${car.plate} sat`} disabled={busy||car.financed} onClick={()=>send({kind:'sell',id:car.id},`${car.plate} satıldı.`)}>Sat</button>
       </div>;
     })}

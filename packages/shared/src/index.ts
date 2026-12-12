@@ -285,8 +285,9 @@ export type SkillCommand={kind:'start_study';skill:string}|{kind:'finish_study'|
 /** What a character may drive: vehicles of their company and the driving licences they hold. */
 export type GarageState={vehicleTaxBps:number;company:{id:string;model:'scooter'|'van'|'truck';companyId:string;company:string}[];documents:string[];
   /** §32: personal vehicles, and what a vehicle loan may be at most right now. */
-  owned:{id:string;model:string;plate:string;financed:boolean}[];loanLimitMinor:number};
-export type GarageCommand={kind:'buy';model:string;loanDays?:number}|{kind:'sell';id:string};
+  owned:{id:string;model:string;plate:string;financed:boolean;
+    /** Metres left in the tank or battery. */ fuelM:number}[];loanLimitMinor:number};
+export type GarageCommand={kind:'buy';model:string;loanDays?:number}|{kind:'sell';id:string}|{kind:'refuel';id:string};
 
 export type HoodBranch='xp'|'wealth'|'education'|'career'|'quests';
 /** What one neighbourhood asks for and how much of it the character has. */

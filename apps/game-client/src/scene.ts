@@ -2,7 +2,7 @@ import * as T from 'three';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
 import {isHome,pieceRect,seatNear,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
-import {driveModels,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
+import {driveModels,handlingOf,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,PlaceActivity,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {adults,eyeHeight,humanReady,person,residents,type Pose} from './art/character';
 import {showWorld} from './art/character-q';
@@ -726,7 +726,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const ride=fix.drive&&controls.vehicles?.get(fix.drive.id);
       // Steps the server has not answered yet are played again on top of its position.
       for(const step of fix.replay??[]) {
-        if(drive) drive=ride&&isOutdoor(zone)?driveStep(zone,drive,step.dx,step.dz,driveModels[ride.model as DriveModelId],blockers(ride.id),tick):drive;
+        if(drive) drive=ride&&isOutdoor(zone)?driveStep(zone,drive,step.dx,step.dz,handlingOf(ride.model as DriveModelId,ride.fuel),blockers(ride.id),tick):drive;
         else position=physics.move({x:step.dx,z:step.dz});
       }
       if(drive) position={x:drive.x,z:drive.z};
@@ -768,7 +768,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const manual=Boolean(input.x||input.z);
     if(manual) controls.onManual?.();
     if(manual){route=[];marker.visible=false;}
-    const own=controls.driving&&controls.vehicles?.get(controls.driving.id), model=own&&driveModels[own.model as DriveModelId];
+    const own=controls.driving&&controls.vehicles?.get(controls.driving.id), model=own&&handlingOf(own.model as DriveModelId,own.fuel);
     const inTheWay=own?blockers(own.id):[];
     let ahead=99;
     if(own&&controls.driving) ahead=clearAhead(controls.driving,model!.length);

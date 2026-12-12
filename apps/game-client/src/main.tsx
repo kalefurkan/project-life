@@ -2,7 +2,7 @@ import {GovernmentPanel} from './government';
 import {PropertyPanel} from './property';
 import {ConstructionPanel} from './construction-site';
 import {ChatPanel} from './chat';
-import {cityChatRules,propertyTypes} from '@life/game-config';
+import {cityChatRules,propertyTypes,fuelTanks,type OwnableModel} from '@life/game-config';
 import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -172,6 +172,10 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const garage=useGarage(character?.id,Boolean(nearGarage(zone,position)));
   const [boarding,setBoarding]=useState(false);
   const driving=controls.current.driving?.id;
+  async function refuel(id:string) {
+    try {await submitAccount('garage/action',{kind:'refuel',id});setNote('Depo dolduruldu.');await Promise.all([garage.load(),life.reload()]);}
+    catch(error) {setNote(error instanceof Error?error.message:'İşlem tamamlanamadı.');}
+  }
   async function vehicle(order:VehicleRequest) {
     if(boarding) return;
     if(timed||step) {setNote('Önce süren işi bitir.');return;}
@@ -272,7 +276,9 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     controls.current.onHood=(id,point)=>walkTo(id,point);
     controls.current.onBorder=to=>void travel({kind:'gate',to});
   });
-  const vehicles=ready&&!running&&chatConnected?vehicleSpots({zone,position,character,garage:garage.state,vehicles:controls.current.vehicles,driving,balance:life.state?.balanceMinor,busy:boarding,act:order=>void vehicle(order),gallery:()=>setPanel('garage')}):[];
+  const vehicles=ready&&!running&&chatConnected?vehicleSpots({zone,position,character,garage:garage.state,vehicles:controls.current.vehicles,driving,balance:life.state?.balanceMinor,busy:boarding,act:order=>void vehicle(order),gallery:()=>setPanel('garage'),refuel:id=>void refuel(id)}):[];
+  const driven=driving?controls.current.vehicles?.get(driving):undefined;
+  const tank=driven&&driven.fuel>=0?Math.round(driven.fuel/fuelTanks[driven.model as OwnableModel].range*100):undefined;
   const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,homePieces:inside?.pieces,fridge:inside&&{id:inside.id,stock:inside.fridge,keeper:inside.canEdit,act:async command=>{await submitAccount('property/action',command);await loadInside();life.reload();}},zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
     enter:()=>{controls.current.interact=true;},open:setPanel,account:onAccount,bike,ride,
     startLesson:course=>{controls.current.navigate=mySeat;void education.act({kind:'start_lesson',course}).then(setNote);}}),
@@ -423,6 +429,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       {inside?.canEdit&&!arranging&&<button type="button" className="home-arrange" onClick={()=>setArranging(true)}>Evi düzenle</button>}
       <div className="action">
         {driving&&<><output className="speed" aria-label="Hız">{Math.round(speed*3.6)} km/sa</output>
+          {tank!==undefined&&<output className="speed" aria-label={driven!.model==='electric'?'Batarya':'Depo'}>{tank?`${driven!.model==='electric'?'Batarya':'Depo'} %${tank}`:`${driven!.model==='electric'?'Şarj':'Yakıt'} bitti · otoparka git`}</output>}
           <span className="drive-help">W gaz · S fren/geri · A D direksiyon · E in</span>
           <button className="run" aria-label="Fren" onPointerDown={e=>{capture(e);controls.current.pedal=-1;}} onLostPointerCapture={()=>controls.current.pedal=0}>Fren</button>
           <button className="run" aria-label="Gaz" onPointerDown={e=>{capture(e);controls.current.pedal=1;}} onLostPointerCapture={()=>controls.current.pedal=0}>Gaz</button></>}

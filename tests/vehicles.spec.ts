@@ -22,17 +22,32 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await credit(headers,200_000);
   await certify(headers,'driving_b');
   expect(await code({kind:'buy',model:'car'})).toBe('WRONG_PLACE');
-  await place(headers,{zone:'district',...garages[0].stand});
+  await place(headers,{zone:'district',...garages[2].stand});
   expect((await trade({kind:'buy',model:'car'})).status()).toBe(200);
   const [car]=(await garage()).owned;
   expect(car.plate).toMatch(/^PL \d{4,}$/);
+
+  // §32: a car has a tank. A full one needs nothing; this one is nearly empty.
+  expect(await code({kind:'refuel',id:car.id})).toBe('TANK_FULL');
+  await testDb().query('UPDATE owned_vehicles SET fuel_m=31 WHERE id=$1',[car.id]);
+  const fuel=async()=>(await testDb().query('SELECT fuel_m FROM owned_vehicles WHERE id=$1',[car.id])).rows[0].fuel_m as number|null;
 
   await page.goto('/');
   const main=page.locator('main');
   await expect(main).toHaveAttribute('data-registered','true',{timeout:30_000});
   await page.getByRole('button',{name:`Otomobil · ${car.plate}`}).click({timeout:30_000});
   await expect(main).toHaveAttribute('data-driving','true',{timeout:10_000});
+  const tank=page.getByLabel('Depo',{exact:true});
+  await expect(tank).toHaveText('Depo %1');
   await page.screenshot({path:info.outputPath('own-car.png')});
+  // Driving uses it up.
+  await page.keyboard.down('KeyW');await page.waitForTimeout(700);await page.keyboard.up('KeyW');
+  await page.keyboard.down('Space');await page.waitForTimeout(900);await page.keyboard.up('Space');
+  await expect(tank).not.toHaveText('Depo %1');
+  // The pump of the car park fills it from the driver's seat.
+  await page.getByRole('button',{name:/Depoyu doldur/}).click();
+  await expect(tank).toHaveText('Depo %100',{timeout:10_000});
+  await expect.poll(fuel).toBeNull();
   await page.getByRole('button',{name:'Araçtan in'}).click();
   await expect(main).toHaveAttribute('data-driving','false',{timeout:10_000});
 
@@ -40,7 +55,7 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await page.reload();
   await expect(main).toHaveAttribute('data-registered','true',{timeout:30_000});
   // Away from the car park its buttons are one: clicking it walks there first.
-  const gallery=page.getByRole('button',{name:'Galeri ve garajım'}), park=page.getByRole('button',{name:'Çınar Otopark'});
+  const gallery=page.getByRole('button',{name:'Galeri ve garajım'}), park=page.getByRole('button',{name:'Göl Otoparkı'});
   await expect(gallery.or(park)).toBeVisible({timeout:30_000});
   if(await park.isVisible()) await park.click();
   await gallery.click({timeout:30_000});
@@ -53,7 +68,7 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await testDb().query("INSERT INTO ledger_transfers(debit_account,credit_account,amount_minor,reason) SELECT 'wallet:'||id,'treasury',60000,'payroll' FROM characters WHERE name=$1",[name]);
   await testDb().query('UPDATE life_state SET balance_minor=balance_minor+60000 WHERE character_id=(SELECT id FROM characters WHERE name=$1)',[name]);
   expect((await garage()).loanLimitMinor).toBeGreaterThanOrEqual(100_000);
-  await place(headers,{zone:'district',...garages[0].stand});
+  await place(headers,{zone:'district',...garages[2].stand});
   expect((await trade({kind:'buy',model:'car',loanDays:10})).status()).toBe(200);
   const [financed]=(await garage()).owned;
   expect(financed.financed).toBe(true);

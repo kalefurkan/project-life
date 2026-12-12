@@ -112,6 +112,7 @@ export function district() {
     for(const b of g.bays) {k.flat(0x67625c,b.x,.053,b.z,5.2,2.5,{pat:'asphalt'});for(const s of [-1,1]) k.flat(0xf1e6c8,b.x+s*2.5,.059,b.z,.09,2.4,{pat:'flat'});}
     k.flat(walk,g.stand.x,.05,(g.stand.z+g.sign.z)/2,1.4,Math.abs(g.sign.z-g.stand.z)+1,{pat:'slabs'});
     k.cyl(0x33463f,g.sign.x,0,g.sign.z,.07,2.3,{seg:8}).block(0x2a5fa8,g.sign.x,0,g.sign.z-.3,.6,1.1,.4,{bevel:.06}).box(0xdfeef5,g.sign.x,.85,g.sign.z-.51,.4,.28,.03,{pat:'screen'});
+    k.block(0xc4523f,g.sign.x-1.05,0,g.sign.z,.5,1.25,.36,{bevel:.06}).box(0xdfeef5,g.sign.x-1.05,.98,g.sign.z-.19,.3,.22,.03,{pat:'screen'}).box(0x262b31,g.sign.x-.77,.7,g.sign.z,.07,.34,.09);
     for(const ry of [0,Math.PI]) k.at(g.sign.x,0,g.sign.z,ry,()=>{k.sign('P · '+g.name,0,2.2,.09,2.5,.42,'#2a5fa8');});
   }
   // Lake park.
