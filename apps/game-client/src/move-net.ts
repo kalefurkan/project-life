@@ -4,7 +4,7 @@ import type {Controls,StepRecord} from './scene-state';
 
 type Ack = {seq:number; zone:Zone; origin?:HoodZone; place?:string; x:number; z:number; dropped:number; drive?:{id:string;h:number;v:number}};
 type VehicleReply = {seq:number; problem:string};
-export type VehicleRequest = {action:'take'|'enter'|'leave'; model?:DriveModelId; vehicleId?:string; garage?:string};
+export type VehicleRequest = {action:'take'|'enter'|'leave'|'ride'|'open'|'close'; model?:DriveModelId; vehicleId?:string; garage?:string};
 export type RoomLike = {send:(type:string,message:unknown)=>void; onMessage:(type:string,callback:(message:never)=>void)=>unknown};
 type Batch = {seq:number; zone:Zone; x:number; z:number; steps:{dx:number;dz:number}[]; portal:boolean; skip:boolean; drive:boolean; h?:number; v?:number};
 type Pending = StepRecord & {stale?:boolean};
@@ -80,6 +80,8 @@ export function createMoveNet(controls:Controls) {
       this.detach();
       room=next;
       next.onMessage('ack',onAck as never);
+      // A passenger sends no steps; the room says where the vehicle has taken them.
+      next.onMessage('carried',((to:{zone:Zone;origin?:HoodZone;x:number;z:number})=>{controls.correction={...to};}) as never);
       for(const type of ['vehicle','travel']) next.onMessage(type,((reply:VehicleReply)=>{answers.get(reply.seq)?.(reply.problem);answers.delete(reply.seq);}) as never);
       timer=window.setInterval(flush,50);
     },

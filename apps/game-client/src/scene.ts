@@ -228,7 +228,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       else view.model.group.position.set(view.x,floorOf(remote.zone),view.z);
       const ride=remote.vehicle?controls.vehicles?.get(remote.vehicle):undefined, shown=ride&&fleet.get(ride.id);
       const openRide=ride&&'open' in driveModels[ride.model as DriveModelId];
-      if(shown) {view.x=shown.x;view.z=shown.z;view.model.group.position.set(shown.x,.06,shown.z);view.model.group.rotation.y=shown.h+Math.PI/2;}
+      // A passenger on two wheels sits behind the driver.
+      if(shown) {const back=ride!.driver===remote.id?0:.55;view.x=shown.x-Math.cos(shown.h)*back;view.z=shown.z+Math.sin(shown.h)*back;view.model.group.position.set(view.x,.06,view.z);view.model.group.rotation.y=shown.h+Math.PI/2;}
       view.model.group.visible=remote.zone===zone&&(!ride||Boolean(openRide));
       view.model.animate(time+view.x,{speed:jump||dt<=0||ride?0:step/dt,riding:Boolean(openRide),pose:doing?(remote.activity==='sit'?'rest':remote.activity as Pose):lesson?'rest':gesture?gesture as Gesture:'none',prop:prop as Prop|undefined});
       if(remote.zone===zone) here++;
@@ -745,6 +746,13 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
         physics.dispose();physics=createPhysics(zone,position,inside?.pieces.map(pieceRect)??[]);
       }
     }
+    // §32: a passenger goes where the vehicle goes.
+    const lift=controls.me?[...controls.vehicles?.values()??[]].find(v=>v.zone===zone&&v.riders.split(',').includes(controls.me!)):undefined;
+    if(lift) {
+      const at=fleet.get(lift.id)??lift, back='open' in driveModels[lift.model as DriveModelId]?.55:0;
+      position={x:at.x-Math.cos(at.h)*back,z:at.z+Math.sin(at.h)*back};
+      route=[];marker.visible=false;controls.navigate=undefined;
+    }
     if(controls.interact) {controls.interact=false;interact();}
     if(controls.driving) controls.navigate=undefined;
     if(controls.navigate) {
@@ -777,7 +785,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     let traveled=0;
     while(accumulator>=tick) {
       accumulator-=tick;
-      if(controls.hold||controls.waiting||controls.driving&&!own) continue;
+      if(controls.hold||controls.waiting||lift||controls.driving&&!own) continue;
       if(own&&controls.driving&&isOutdoor(zone)) {
         const now=controls.driving, steer=Math.sign(input.x);
         let gas=Math.sign(-input.z||controls.pedal||0);
@@ -838,14 +846,15 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(seated) {avatar.group.position.set(controls.lesson!.x,.02,controls.lesson!.z);avatar.group.rotation.y=Math.PI;}
     else if(doing) {const at=sat??poseOf(doing,zone,position)!;avatar.group.position.set(at.x,at.y,at.z);avatar.group.rotation.y=at.ry;}
     else avatar.group.position.set(position.x,floorOf(zone),position.z);
-    const openRide=Boolean(model&&'open' in model);
+    const openRide=Boolean(model&&'open' in model), openLift=Boolean(lift&&'open' in driveModels[lift.model as DriveModelId]);
+    if(lift) avatar.group.rotation.y=(fleet.get(lift.id)??lift).h+Math.PI/2;
     if(own&&controls.driving) avatar.group.rotation.y=controls.driving.h+Math.PI/2;
-    avatar.group.visible=!own||openRide;
+    avatar.group.visible=(!own||openRide)&&(!lift||openLift);
     if(step?.face&&still&&!own) {const turn=Math.atan2(step.face.x-position.x,step.face.z-position.z)-avatar.group.rotation.y;avatar.group.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9);}
     crate.visible=carrying&&step?.pose!=='pick';
     bike.group.visible=riding;
     bike.roll(traveled);
-    avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide,carrying,pose:seated||doing==='sit'?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
+    avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide||openLift,carrying,pose:seated||doing==='sit'?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
     if(!town.group.visible) {town.people(dt,elapsed);syncVisitors(dt,elapsed);}
     else if(visitors.size) clearVisitors();
     if(town.group.visible) {

@@ -172,6 +172,8 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const garage=useGarage(character?.id,Boolean(nearGarage(zone,position)));
   const [boarding,setBoarding]=useState(false);
   const driving=controls.current.driving?.id;
+  controls.current.me=character?.id;
+  const carried=Boolean(character&&[...controls.current.vehicles?.values()??[]].some(v=>v.riders.split(',').includes(character.id)));
   async function upkeep(kind:'refuel'|'service',id:string) {
     try {await submitAccount('garage/action',{kind,id});setNote(kind==='refuel'?'Depo dolduruldu.':'Araç bakımdan çıktı.');await Promise.all([garage.load(),life.reload()]);}
     catch(error) {setNote(error instanceof Error?error.message:'İşlem tamamlanamadı.');}
@@ -239,6 +241,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   }
   /** Through the streets into another neighbourhood. */
   function walkInto(hoodTo:HoodZone,to:Zone,at?:Point) {
+    if(carried) {setNote('Yürümek için önce araçtan in.');return;}
     if(driving) {setNote('Araçtayken yolu kendin izle: mahalle sınırında yeşil tabelalar var.');return;}
     if(!hoodOpen(hoodTo)) {setNote(`${specOf[hoodTo].name}: ${hoods.note(hoodTo)}`);return;}
     const route=walkRoute(here,hoodTo,hoodOpen);
@@ -262,7 +265,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   /** A place on the small map or on the whole-city view was touched. */
   function walkTo(id:HoodZone,at:Point) {
     setPanel(null);
-    if(driving) {setNote('Yürümek için önce araçtan in.');return;}
+    if(driving||carried) {setNote('Yürümek için önce araçtan in.');return;}
     controls.current.onManual?.();
     if(!isOutdoor(zone)) {
       if(id!==here) {setNote('Yola çıkmak için önce dışarı çık.');return;}
@@ -279,7 +282,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const vehicles=ready&&!running&&chatConnected?vehicleSpots({zone,position,character,garage:garage.state,vehicles:controls.current.vehicles,driving,balance:life.state?.balanceMinor,busy:boarding,act:order=>void vehicle(order),gallery:()=>setPanel('garage'),upkeep:(kind,id)=>void upkeep(kind,id)}):[];
   const driven=driving?controls.current.vehicles?.get(driving):undefined;
   const tank=driven&&driven.fuel>=0?Math.round(driven.fuel/fuelTanks[driven.model as OwnableModel].range*100):undefined;
-  const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,homePieces:inside?.pieces,fridge:inside&&{id:inside.id,stock:inside.fridge,keeper:inside.canEdit,act:async command=>{await submitAccount('property/action',command);await loadInside();life.reload();}},zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
+  const spots=running||!ready?[]:carried?vehicles:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,homePieces:inside?.pieces,fridge:inside&&{id:inside.id,stock:inside.fridge,keeper:inside.canEdit,act:async command=>{await submitAccount('property/action',command);await loadInside();life.reload();}},zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
     enter:()=>{controls.current.interact=true;},open:setPanel,account:onAccount,bike,ride,
     startLesson:course=>{controls.current.navigate=mySeat;void education.act({kind:'start_lesson',course}).then(setNote);}}),
     // §18: a button over each building plot; the work itself is done from the construction panel while standing here.
@@ -382,7 +385,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const openings={profile:profile.state,education:education.state,work:work.state,company:company.state,age,here,hoodOpen,onProfile:()=>setPanel('profile'),onEducation:()=>setPanel('education'),onJobs:()=>setPanel('jobs'),onCompany:()=>setPanel('company'),
     onExpand:()=>setPanel('openings'),onSide:(zoneTo:Zone,at?:Point)=>go(zoneTo,at),site:siteOf(here).depot};
   return <main
-    data-far={far} data-doing={Boolean(running)} data-registered={Boolean(character)} data-riding={riding} data-driving={Boolean(driving)} data-carrying={carrying} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps} data-others={others}>
+    data-far={far} data-doing={Boolean(running)} data-registered={Boolean(character)} data-riding={riding} data-driving={Boolean(driving)} data-passenger={carried} data-carrying={carrying} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps} data-others={others}>
     <div className="world" ref={canvas}/>
     <PwaStatus/>
     <Hotspots controls={controls} zone={zone} position={position} spots={spots}/>
@@ -437,7 +440,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
         {/* §30: the touch twin of the E key: the nearest door or spot; pale when there is nothing to use. */}
         <button className="run act" aria-label="Etkileşim" disabled={!driving&&!spots.some(spot=>spot.options.some(option=>!(option as {disabled?:boolean}).disabled))}
           onClick={()=>{const world=controls.current;if(!world.onAct?.()) world.interact=true;}}>Etkileşim</button>
-        {!riding&&!carrying&&!driving&&<button className="run" aria-label="Koş" onPointerDown={e=>{capture(e);controls.current.sprint=true;}} onLostPointerCapture={()=>controls.current.sprint=false}>Koş</button>}
+        {!riding&&!carrying&&!driving&&!carried&&<button className="run" aria-label="Koş" onPointerDown={e=>{capture(e);controls.current.sprint=true;}} onLostPointerCapture={()=>controls.current.sprint=false}>Koş</button>}
       </div>
     </div>
     <footer>

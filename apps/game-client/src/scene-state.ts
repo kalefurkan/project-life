@@ -43,6 +43,8 @@ export type Controls = {direction:Point; sprint:boolean; interact:boolean; zoom:
   onTick?:(tick:StepRecord)=>void;
   /** The vehicle the character drives; the server decides when someone gets in or out. */
   driving?:{id:string}&Drive;
+  /** The character's own id, to find the seat they were given in somebody's vehicle. */
+  me?:string;
   /** Gas (1) or brake (-1) held on the touch pedals. */
   pedal?:number;
   /** Every vehicle in the streets, filled by the room connection. */

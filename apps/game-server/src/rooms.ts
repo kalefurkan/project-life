@@ -3,7 +3,7 @@ import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseu
 import {WebSocketTransport} from '@colyseus/ws-transport';
 import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
 import {besideVehicle,initPhysics,vehicleDistance,vehicleFits,type Body} from '@life/game-engine';
-import {driveModels,driveRules,handlingOf,gestures,props,cityChatRules,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
+import {driveModels,driveRules,handlingOf,passengerSeats,gestures,props,cityChatRules,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
 import type {DriveModelId} from '@life/game-config';
 import type {CityChatMessage,HoodZone,Passage,Zone} from '@life/shared';
 import {distance,garagesOf,isOutdoor,passage,portals,walkable} from '@life/world-system';
@@ -21,6 +21,7 @@ import {seats} from './seats.ts';
 import {homeAccess} from './property.ts';
 import {consumeTicket,type Ticket} from './tickets.ts';
 import {mayUse,takeVehicle} from './vehicles.ts';
+import {detainedUntil} from './police.ts';
 import {transaction} from './transaction.ts';
 
 export const Player=schema({
@@ -35,6 +36,8 @@ export const Vehicle=schema({
   fuel:t.number(),
   /** Metres until a service is due, likewise. */
   service:t.number(),
+  /** §32: the driver lets others in; `riders` are their ids, joined by commas. */
+  open:t.boolean(),riders:t.string(),
 },'Vehicle');
 export type Vehicle=SchemaType<typeof Vehicle>;
 export const CityState=schema({players:t.map(Player).view(),vehicles:t.map(Vehicle)},'CityState');
@@ -47,7 +50,7 @@ const round=(value:number)=>Math.round(value*100)/100;
 const zones=new Set<string>(allZones);
 
 type InputMessage = {seq:number; zone:Zone; sprint:boolean; riding:boolean; drive:boolean; ticks:Tick[]};
-type VehicleMessage = {seq:number; action:'take'|'enter'|'leave'; model?:DriveModelId; vehicleId?:string; garage?:string};
+type VehicleMessage = {seq:number; action:'take'|'enter'|'leave'|'ride'|'open'|'close'; model?:DriveModelId; vehicleId?:string; garage?:string};
 type PortalMessage = {seq:number; zone:Zone; way:Passage};
 const isSeq=(value:unknown):value is number=>Number.isSafeInteger(value)&&(value as number)>0;
 
@@ -70,7 +73,7 @@ export function parseInput(message:unknown):InputMessage|undefined {
 }
 export function parseVehicle(message:unknown):VehicleMessage|undefined {
   const m=message as Partial<Record<string,unknown>>|null;
-  if(!m||typeof m!=='object'||!isSeq(m.seq)||(m.action!=='take'&&m.action!=='enter'&&m.action!=='leave')) return undefined;
+  if(!m||typeof m!=='object'||!isSeq(m.seq)||!['take','enter','leave','ride','open','close'].includes(m.action as string)) return undefined;
   if(m.model!==undefined&&(typeof m.model!=='string'||!Object.hasOwn(driveModels,m.model))) return undefined;
   if(m.vehicleId!==undefined&&(typeof m.vehicleId!=='string'||!/^[0-9a-f-]{36}$/.test(m.vehicleId))) return undefined;
   if(m.garage!==undefined&&typeof m.garage!=='string') return undefined;
@@ -102,6 +105,7 @@ type Pilot = {
   lastChatAt?:number;
   mode:{riding:boolean;carrying:boolean};
   vehicle?:string;               // the vehicle this character is driving
+  passengerOf?:string;           // the vehicle this character sits in as a passenger
   place:string;                  // §31: the property whose home this character is in, '' elsewhere
   stale:boolean;                 // a life action may have changed riding/carrying: read it again before the next step
   chain:Promise<void>;           // messages of one connection are handled strictly in order
@@ -171,7 +175,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       previous?.send('replaced',{});
       previous?.leave();
       const replaced=this.#pilots.get(id);
-      if(replaced) {await replaced.chain;this.#unseat(id,replaced);}
+      if(replaced) {await replaced.chain;this.#unride(id,replaced);this.#unseat(id,replaced);}
       const [stored,mode,doing,uniform]=await Promise.all([
         transaction(db,async connection=>lockPosition(connection,id)),
         movementMode(db,id),
@@ -217,6 +221,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       if(!id||!pilot||pilot.client!==client) return;
       client.view?.dispose?.();
       await pilot.chain;                                    // finish the steps already received
+      this.#unride(id,pilot);
       this.#unseat(id,pilot);
       this.#pilots.delete(id);
       this.state.players.delete(id);
@@ -301,7 +306,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.#enqueue(pilot,async()=>{
         if(input.seq<=pilot.lastSeq) return;                 // replayed or reordered: ignore, never apply twice
         pilot.lastSeq=input.seq;
-        if(input.zone!==pilot.mover.zone) return this.#ack(client,input.seq,pilot,input.ticks.length);
+        if(input.zone!==pilot.mover.zone||pilot.passengerOf) return this.#ack(client,input.seq,pilot,input.ticks.length);   // passengers are carried
         const car=pilot.vehicle?this.state.vehicles.get(pilot.vehicle):undefined;
         // Steps of a drive never move a person on foot, and the other way round.
         if(Boolean(car)!==input.drive) return this.#ack(client,input.seq,pilot,input.ticks.length);
@@ -312,6 +317,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
           if(car.service>0) car.service=Math.max(0,car.service-driven);
           car.x=state.x;car.z=state.z;car.h=state.h;car.v=state.v;
           this.#publish(id,pilot);
+          for(const [riderId,rider] of this.#ridersOf(car)) {rider.mover.position={x:car.x,z:car.z};this.#publish(riderId,rider);}
           return this.#ack(client,input.seq,pilot,dropped);
         }
         const {riding,carrying}=await this.#currentMode(id,pilot);
@@ -339,6 +345,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       });
     }
     async #travel(id:string,pilot:Pilot,way:Passage):Promise<string> {
+      if(pilot.passengerOf) return 'WAY_CLOSED';
       const here=pilot.mover, car=pilot.vehicle?this.state.vehicles.get(pilot.vehicle):undefined;
       const passed=passage({zone:here.zone,origin:here.origin,place:pilot.place,...here.position},way,presenceRules.actionSlack,Boolean(car));
       if('reason' in passed) return passed.reason;
@@ -347,6 +354,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         const {carrying}=await this.#currentMode(id,pilot);
         if(carrying) return 'HANDS_FULL';
       }
+      const from=car?.zone as HoodZone, fromAt={x:car?.x??0,z:car?.z??0,h:car?.h??0};
       if(car&&isOutdoor(passed.zone)) {
         // The vehicle comes along when there is room behind the border.
         const body={...this.#body(car),x:passed.x,z:passed.z,h:passed.h??car.h};
@@ -357,6 +365,13 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       if(place&&await homeAccess(db,id,here.zone,place)!==passed.zone) return 'HOME_CLOSED';
       if(passed.fareMinor&&!await transaction(db,connection=>payFare(connection,id,passed.fareMinor))) return 'INSUFFICIENT_FUNDS';
       here.enter(passed.zone,passed);here.origin=passed.origin;pilot.place=place;
+      if(car&&isOutdoor(passed.zone)) for(const [riderId,rider] of this.#ridersOf(car)) {
+        // A passenger for whom the neighbourhood is still closed is set down on this side of the border.
+        if(!await hoodOpen(db,riderId,passed.zone)) {this.#unride(riderId,rider,{zone:from,...fromAt});continue;}
+        rider.mover.enter(passed.zone,passed);
+        void recordVisit(db,riderId,passed.zone).catch(error=>console.error('Saving a visit failed:',error));
+        this.#publish(riderId,rider);this.#carried(rider);
+      }
       void recordVisit(db,id,passed.zone).catch(error=>console.error('Saving a visit failed:',error));
       this.#publish(id,pilot);
       return '';
@@ -370,6 +385,27 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     }
     #body(car:Vehicle):Body {const {length,width}=driveModels[car.model as DriveModelId];return {x:car.x,z:car.z,h:car.h,length,width};}
     #bodies(zone:HoodZone,except?:string) {return [...this.state.vehicles.values()].filter(car=>car.zone===zone&&car.id!==except).map(car=>this.#body(car));}
+    #ridersOf(car:Vehicle) {
+      return car.riders.split(',').filter(Boolean).flatMap(id=>{const pilot=this.#pilots.get(id);return pilot?[[id,pilot] as const]:[];});
+    }
+    /** A passenger sends no steps: the place the vehicle took them to is told to them. */
+    #carried(pilot:Pilot) {
+      pilot.client.send('carried',{zone:pilot.mover.zone,origin:pilot.mover.origin,x:round3(pilot.mover.position.x),z:round3(pilot.mover.position.z)});
+    }
+    /** Lets a passenger out beside the vehicle (or beside where it just was). */
+    #unride(id:string,pilot:Pilot,at?:{zone:HoodZone;x:number;z:number;h:number},must=true) {
+      const car=pilot.passengerOf?this.state.vehicles.get(pilot.passengerOf):undefined;
+      if(!car) {pilot.passengerOf=undefined;return true;}
+      const zone=at?.zone??car.zone as HoodZone, others=this.#bodies(zone,car.id), body={...this.#body(car),...at&&{x:at.x,z:at.z,h:at.h}};
+      const beside=besideVehicle(body,p=>walkable(zone,p)&&others.every(other=>vehicleDistance(other,p)>.3));
+      if(!beside&&!must) return false;
+      pilot.passengerOf=undefined;car.riders=car.riders.split(',').filter(rider=>rider&&rider!==id).join(',');
+      pilot.mover.enter(zone,beside??body);
+      const player=this.state.players.get(id);
+      if(player) player.vehicle='';
+      this.#publish(id,pilot);this.#carried(pilot);
+      return true;
+    }
     /** Puts the driver down beside the vehicle; the vehicle stays where it is. */
     #unseat(id:string,pilot:Pilot,must=true) {
       const car=pilot.vehicle?this.state.vehicles.get(pilot.vehicle):undefined;
@@ -377,6 +413,9 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const zone=car.zone as HoodZone, others=this.#bodies(zone,car.id);
       const beside=besideVehicle(this.#body(car),p=>walkable(zone,p)&&others.every(body=>vehicleDistance(body,p)>.3));
       if(!beside&&!must) return false;
+      // Nobody stays behind in a vehicle without its driver.
+      for(const [riderId,rider] of this.#ridersOf(car)) this.#unride(riderId,rider);
+      car.open=false;car.riders='';
       pilot.vehicle=undefined;car.driver='';car.v=0;this.#idle.set(car.id,Date.now());void this.#saveFuel(car);
       if(beside) pilot.mover.enter(zone,beside);
       const player=this.state.players.get(id);
@@ -423,17 +462,43 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     async #handleVehicle(id:string,pilot:Pilot,request:VehicleMessage):Promise<string> {
       const vehicles=this.state.vehicles, here=pilot.mover;
       if(request.action==='leave') {
+        const seat=pilot.passengerOf?vehicles.get(pilot.passengerOf):undefined;
+        if(seat) {
+          if(Math.abs(seat.v)>driveRules.leaveSpeed) return 'VEHICLE_MOVING';
+          return this.#unride(id,pilot,undefined,false)?'':'NO_ROOM';
+        }
         const car=pilot.vehicle?vehicles.get(pilot.vehicle):undefined;
         if(!car) return '';
         if(Math.abs(car.v)>driveRules.leaveSpeed) return 'VEHICLE_MOVING';
         return this.#unseat(id,pilot,false)?'':'NO_ROOM';
       }
-      if(pilot.vehicle) return 'ALREADY_DRIVING';
+      if(request.action==='open'||request.action==='close') {
+        const car=pilot.vehicle?vehicles.get(pilot.vehicle):undefined;
+        if(!car||!passengerSeats[car.model as DriveModelId]) return 'NOT_DRIVING';
+        car.open=request.action==='open';
+        return '';
+      }
+      if(pilot.vehicle||pilot.passengerOf) return 'ALREADY_DRIVING';
       if(!isOutdoor(here.zone)) return 'WRONG_PLACE';
       const zone=here.zone;
       const {carrying}=await this.#currentMode(id,pilot);
       if(carrying) return 'HANDS_FULL';
       if(await openActivity(db,id)) return 'BUSY';
+      if(request.action==='ride') {
+        const car=vehicles.get(request.vehicleId??'');
+        if(!car||car.zone!==zone) return 'VEHICLE_GONE';
+        if(await detainedUntil(db,id)) return 'DETAINED';
+        if(!car.open||!car.driver||car.driver===id) return 'CAR_CLOSED';
+        if(Math.abs(car.v)>driveRules.leaveSpeed) return 'VEHICLE_MOVING';
+        if(vehicleDistance(this.#body(car),here.position)>driveRules.boardReach+.4) return 'FAR';
+        const riders=car.riders.split(',').filter(Boolean);
+        if(riders.length>=passengerSeats[car.model as DriveModelId]) return 'SEATS_FULL';
+        car.riders=[...riders,id].join(',');pilot.passengerOf=car.id;
+        pilot.mover.position={x:car.x,z:car.z};
+        this.state.players.get(id)!.vehicle=car.id;
+        this.#publish(id,pilot);
+        return '';
+      }
       if(request.action==='enter') {
         const car=vehicles.get(request.vehicleId??'');
         if(!car||car.zone!==zone) return 'VEHICLE_GONE';
@@ -463,7 +528,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       // One rental each: an earlier one goes back when nobody sits in it.
       for(const old of [...vehicles.values()]) if(old.owner===id&&!old.driver) this.#drop(old.id);
       const car=new Vehicle();
-      car.id=key;car.model=taken.model;car.owner=taken.owner;car.label=taken.label;car.driver='';car.zone=zone;car.x=bay.x;car.z=bay.z;car.h=bay.h;car.v=0;car.fuel=taken.fuel??-1;car.service=taken.service??-1;
+      car.id=key;car.model=taken.model;car.owner=taken.owner;car.label=taken.label;car.driver='';car.zone=zone;car.x=bay.x;car.z=bay.z;car.h=bay.h;car.v=0;car.fuel=taken.fuel??-1;car.service=taken.service??-1;car.open=false;car.riders='';
       vehicles.set(key,car);streets.set(key,car);
       this.#seat(id,pilot,car);
       return '';

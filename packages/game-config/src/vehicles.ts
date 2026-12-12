@@ -48,6 +48,9 @@ export function handlingOf(model:DriveModelId,fuel:number,service:number):DriveM
 }
 export const refuelCost=(model:OwnableModel,fuel:number)=>Math.ceil(fuelTanks[model].fullMinor*(1-fuel/fuelTanks[model].range));
 
+/** §32: how many other people a vehicle carries besides its driver. */
+export const passengerSeats:Record<DriveModelId,number>={bicycle:0,scooter:1,car:3,electric:3,van:1,truck:1,suv:4,pickup:1,sports:1};
+
 export const driveRules={
   boardReach:1.5,          // how close to the bodywork a door can be opened
   garageReach:3,

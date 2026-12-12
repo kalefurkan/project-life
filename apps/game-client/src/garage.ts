@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {driveModels,driveRules,fiscalCharge,fuelTanks,refuelCost,serviceDue,serviceRules,rentalModels,type DriveModelId,type OwnableModel} from '@life/game-config';
+import {driveModels,driveRules,passengerSeats,fiscalCharge,fuelTanks,refuelCost,serviceDue,serviceRules,rentalModels,type DriveModelId,type OwnableModel} from '@life/game-config';
 import {vehicleDistance} from '@life/game-engine';
 import type {CharacterProfile,GarageState,Point,Zone} from '@life/shared';
 import {distance,garagesOf,isOutdoor} from '@life/world-system';
@@ -11,7 +11,7 @@ import type {VehicleRequest} from './move-net';
 
 const problems:Record<string,string>={
   DETAINED:'Gözaltındasın; süre dolana kadar araç kullanamazsın.',LICENCE_REQUIRED:'Bu aracı sürmek için ehliyetin yok. Ehliyeti sürücü kursundan alabilirsin.',INSUFFICIENT_FUNDS:'Kiralamak için paran yetmiyor.',VEHICLE_FOREIGN:'Bu araç başkasının.',
-  VEHICLE_OUT:'Bu araç şu an dışarıda.',VEHICLE_TAKEN:'Bu araçta başka biri var.',VEHICLE_GONE:'Araç otoparka çekilmiş.',GARAGE_FULL:'Otoparkta boş yer yok, biraz sonra dene.',
+  VEHICLE_OUT:'Bu araç şu an dışarıda.',VEHICLE_TAKEN:'Bu araçta başka biri var.',CAR_CLOSED:'Sürücü yolcu almıyor.',SEATS_FULL:'Araçta boş koltuk kalmadı.',NOT_DRIVING:'Bunun için direksiyonda olmalısın.',VEHICLE_GONE:'Araç otoparka çekilmiş.',GARAGE_FULL:'Otoparkta boş yer yok, biraz sonra dene.',
   VEHICLE_MOVING:'İnmek için önce dur.',NO_ROOM:'Kapıyı açacak yer yok, aracı biraz ilerlet.',HANDS_FULL:'Önce taşıdığın malzemeyi bırak.',BUSY:'Önce süren işi bitir.',FAR:'Araca yaklaş.',WRONG_PLACE:'Araçlar yalnızca mahallede sürülür.',
 };
 export const vehicleProblem=(code:string)=>code&&(problems[code]??'Araç işlemi tamamlanamadı.');
@@ -29,6 +29,9 @@ export const nearGarage=(zone:Zone,position:Point)=>isOutdoor(zone)?garagesOf(zo
 /** The buttons of vehicles and car parks. */
 export function vehicleSpots(w:World):Hotspot[] {
   if(!w.character||!isOutdoor(w.zone)) return [];
+  const seats=(v:RoomVehicle)=>passengerSeats[v.model as DriveModelId], taken=(v:RoomVehicle)=>v.riders.split(',').filter(Boolean);
+  const seat=[...w.vehicles?.values()??[]].find(v=>taken(v).includes(w.character!.id));
+  if(seat) return [{id:'leave-vehicle',at:undefined,stand:w.position,y:3.1,options:[{id:'go',label:'Araçtan in',disabled:w.busy,run:()=>w.act({action:'leave'})}]}];
   if(w.driving) {
     const options:Option[]=[{id:'go',label:'Araçtan in',disabled:w.busy,run:()=>w.act({action:'leave'})}];
     // At a car park the pump is within reach of the driver's seat.
@@ -45,12 +48,19 @@ export function vehicleSpots(w:World):Hotspot[] {
         options.push({id:'service',label:`Bakım yaptır · ₺ ${formatBalance(price)}`,disabled:w.busy||(w.balance??0)<price,run:()=>w.upkeep('service',car.id)});
       }
     }
+    // §32: the doors stay shut for others until the driver opens them.
+    if(car&&seats(car)) options.push(car.open?{id:'close',label:`Yolcu almayı kapat (${taken(car).length}/${seats(car)})`,disabled:w.busy,run:()=>w.act({action:'close'})}
+      :{id:'open',label:'Yolcu al',disabled:w.busy,run:()=>w.act({action:'open'})});
     return [{id:'leave-vehicle',at:undefined,stand:w.position,y:3.1,options}];
   }
   const list:Hotspot[]=[], mine=(v:RoomVehicle)=>v.owner===w.character!.id||Boolean(w.garage?.company.some(item=>item.id===v.id));
   for(const v of w.vehicles?.values()??[]) {
     const model=driveModels[v.model as DriveModelId], body={x:v.x,z:v.z,h:v.h,length:model.length,width:model.width};
-    if(v.zone!==w.zone||v.driver||!mine(v)||vehicleDistance(body,w.position)>5) continue;
+    if(v.zone!==w.zone||vehicleDistance(body,w.position)>5) continue;
+    if(v.driver&&v.driver!==w.character.id&&v.open&&taken(v).length<seats(v))
+      list.push({id:'ride-'+v.id,at:{x:v.x,z:v.z},y:2.2,stand:{x:v.x,z:v.z},reach:model.length/2+driveRules.boardReach,title:v.label||undefined,
+        options:[{id:'go',label:`${model.name}: yolcu olarak bin`,disabled:w.busy,run:()=>w.act({action:'ride',vehicleId:v.id})}]});
+    if(v.driver||!mine(v)) continue;
     // The door is where the character walks to; the bodywork itself is not in the way of people.
     list.push({id:'vehicle-'+v.id,at:{x:v.x,z:v.z},y:2.2,stand:{x:v.x,z:v.z},reach:model.length/2+driveRules.boardReach,title:v.label||undefined,
       options:[{id:'go',label:`${model.name}: bin`,disabled:w.busy,run:()=>w.act({action:'enter',vehicleId:v.id})}]});
