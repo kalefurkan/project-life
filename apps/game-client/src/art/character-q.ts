@@ -153,6 +153,49 @@ function dress(root:T.Object3D,headMesh:T.Object3D|undefined,look:Record<string,
   return {helmet};
 }
 
+/**
+ * Arm poses on top of the clips. Where the hand has to be is given relative to the head, in metres of an adult:
+ * [out to the hand's own side, up, forward]. The elbow is found by two-bone IK, so no bone axis is assumed.
+ */
+type Reach=[out:number,up:number,forward:number];
+const ELBOW_DOWN:Reach=[.7,-1,-.25], ELBOW_OUT:Reach=[1,-.25,.15];
+function armPose(pose:string,time:number):{R?:Reach;L?:Reach;elbow?:Reach;nod?:number} {
+  const bob=Math.sin(time*2.2), swing=Math.sin(time*5), mix=(a:Reach,b:Reach,u:number):Reach=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
+  switch(pose) {
+    // The hand goes from the chest to the mouth and back; the head tips to meet it.
+    case 'drink': {const u=T.MathUtils.smoothstep(bob,-.8,0);return {R:mix([.17,-.3,.27],[.04,-.01,.23],u),nod:-.28*u};}
+    case 'eat': {const u=T.MathUtils.smoothstep(Math.sin(time*3.2),-.4,.4);return {R:mix([.16,-.3,.27],[.04,-.05,.21],u),nod:.08*(1-u)+Math.sin(time*11)*.03*u};}
+    // Washing the hair: both hands on the sides of the head, moving in small circles.
+    case 'shower': return {R:[.2+.02*swing,.08+.03*Math.cos(time*5),-.01],L:[.2-.02*swing,.08-.03*Math.cos(time*5),-.01],elbow:ELBOW_OUT,nod:-.12};
+    case 'phone': return {R:[.07,-.24,.3],nod:.35};
+    case 'cut': return {R:[.1,-.2+.03*bob,.38],L:[.12,-.24,.36],nod:.2};
+    case 'stir': return {R:[.08+.06*Math.sin(time*4),-.42,.36+.05*Math.cos(time*4)],L:[.16,-.42,.3],nod:.22};
+    case 'sweep': return {R:[.1+.09*Math.sin(time*3),-.38,.3],L:[-.02+.09*Math.sin(time*3),-.52,.32],nod:.2};
+    case 'hand': case 'stock': return {R:[.15,-.36,.36+.03*bob],L:[.15,-.36,.36-.03*bob],nod:.22};
+    case 'type': return {R:[.13,-.4,.34+.015*Math.sin(time*9)],L:[.13,-.4,.34+.015*Math.cos(time*9)],nod:.24};
+    case 'read': return {R:[.12,-.3,.3],L:[.12,-.3,.3],nod:.3};
+    default: return {};
+  }
+}
+const V=()=>new T.Vector3();
+/** Turns `bone` in the world so that `from` (towards its child) points along `to`. */
+function aim(bone:T.Object3D,from:T.Vector3,to:T.Vector3) {
+  const turn=new T.Quaternion().setFromUnitVectors(from.normalize(),to.normalize());
+  const world=turn.multiply(bone.getWorldQuaternion(new T.Quaternion()));
+  bone.quaternion.copy(bone.parent!.getWorldQuaternion(new T.Quaternion()).invert().multiply(world));
+  bone.updateWorldMatrix(false,true);
+}
+function reach(upper:T.Object3D,lower:T.Object3D,hand:T.Object3D,target:T.Vector3,pole:T.Vector3,weight:number) {
+  const s=upper.getWorldPosition(V()), e=lower.getWorldPosition(V()), w=hand.getWorldPosition(V());
+  const a=s.distanceTo(e), b=e.distanceTo(w), goal=w.clone().lerp(target,weight), line=goal.clone().sub(s);
+  const d=T.MathUtils.clamp(line.length(),Math.abs(a-b)+.001,a+b-.001), dir=line.normalize();
+  const side=pole.clone().addScaledVector(dir,-pole.dot(dir)).normalize(), cos=T.MathUtils.clamp((a*a+d*d-b*b)/(2*a*d),-1,1);
+  const elbow=s.clone().addScaledVector(dir,a*cos).addScaledVector(side,a*Math.sqrt(1-cos*cos));
+  aim(upper,e.sub(s),elbow.clone().sub(s));
+  const at=lower.getWorldPosition(V());
+  aim(lower,hand.getWorldPosition(V()).sub(at),s.addScaledVector(dir,d).sub(at));
+}
+
 export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit,'top'>&{age?:number}={}) {
   const group=new T.Group(), sex:Sex=look.faceModel==='Erkek'?'male':'female';
   const outfit:Outfit={top,...extra};
@@ -218,7 +261,7 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
     helmet=dress(root,root.getObjectByName(hair.head),look,outfit,trueHair,owned,hair).helmet;
     // §29 draw call budget: body, outfit and hair parts become one skinned mesh; the blinking eyes stay apart.
     owned.push(...mergeSkinned(root,m=>m===eyeMat));
-    for(const n of ['Hips','Chest','Head','Neck','UpperArmL','UpperArmR','LowerArmL','LowerArmR','WristR']) {const b=root.getObjectByName(n);if(b) bones[n]=b;}
+    for(const n of ['Hips','Chest','Head','Neck','UpperArmL','UpperArmR','LowerArmL','LowerArmR','WristL','WristR']) {const b=root.getObjectByName(n);if(b) bones[n]=b;}
     handR=bones.WristR;chestB=bones.Chest;
     mixer=new T.AnimationMixer(root);
     for(const clip of src.animations) actions[clip.name]=mixer.clipAction(clip);
@@ -234,7 +277,10 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
     else next.time=0;
     if(prev) next.crossFadeFrom(prev,fade,true);
   };
-  let smooth=0, moving=false, lastReal=0;
+  let smooth=0, moving=false, lastReal=0, blend=0, posed='none';
+  // The bones a pose turns are put back before the clip runs: the mixer only rewrites bones whose value changed.
+  const kept=new Map<T.Object3D,T.Quaternion>();
+  const keep=(bone:T.Object3D)=>{if(!kept.has(bone)) kept.set(bone,bone.quaternion.clone());};
   const api={group,mesh:group as unknown as T.SkinnedMesh,
     dispose(){group.removeFromParent();mixer?.stopAllAction();for(const m of owned) m.dispose();},
     animate(time:number,motion:Motion={}) {
@@ -256,26 +302,42 @@ export function qtPerson(top:number,look:Record<string,string>,extra:Omit<Outfit
       const act=actions[CLIP[key]??'Idle_Neutral'];
       // Cadence follows ground speed: NPC strolls (~1.7) play slower, the player's brisk walk (5) faster.
       if(act) act.timeScale=running?T.MathUtils.clamp(smooth/5,1,1.7):moving?T.MathUtils.clamp(.6+smooth*.2,.8,1.6):1;
+      for(const [bone,before] of kept) bone.quaternion.copy(before);
+      kept.clear();
       mixer.update(dt);
       if(helmet) helmet.visible=riding;
       // Blink: tint the eyes to the lid colour for a moment; keep them shut while asleep.
       if(eyeMat) {const shut=sleeping||motion.blink!==false&&time%3.7<.12;eyeMat.color.copy(shut?lidCol:eyeBase);}
-      // Held items: boxes ride the chest, everything else the right hand.
+      // Poses without a clip of their own move the arms over the idle (or walking) clip.
+      const arms=!sleeping&&!riding?armPose(pose,time):{};
+      if(pose!==posed) {posed=pose;blend=0;}
+      blend=Math.min(1,blend+Math.max(dt,.001)*5);
+      group.updateWorldMatrix(true,true);
+      const head=bones.Head, facing=group.getWorldQuaternion(new T.Quaternion()), size=group.getWorldScale(V());
+      const offset=(v:Reach,sign:number)=>new T.Vector3(v[0]*sign*size.x,v[1]*size.y,v[2]*size.z).applyQuaternion(facing);
+      /** +1 when that side of the body is towards the group's +x. */
+      const signOf=(bone:T.Object3D)=>Math.sign(group.worldToLocal(bone.getWorldPosition(V())).x)||1;
+      if(head) {
+        const origin=head.getWorldPosition(V());
+        for(const side of ['R','L'] as const) {
+          const to=arms[side], upper=bones['UpperArm'+side], lower=bones['LowerArm'+side], wrist=bones['Wrist'+side];
+          if(!to||!upper||!lower||!wrist) continue;
+          const sign=signOf(upper);keep(upper);keep(lower);
+          reach(upper,lower,wrist,origin.clone().add(offset(to,sign)),offset(arms.elbow??ELBOW_DOWN,sign),blend);
+        }
+        if(arms.nod) {keep(head);head.rotateX(arms.nod*blend);}
+      }
+      // Held items: boxes ride the chest; everything else sits upright in the right palm, not on the wrist bone's own axes.
       const prop=riding?undefined:motion.prop as Prop|undefined;
-      if(prop&&!held[prop]) {const item=held[prop]=heldItem(prop);(prop==='box'?chestB:handR)?.add(item);if(prop!=='box') item.scale.setScalar(1/Math.max(.001,group.scale.y));}
+      if(prop&&!held[prop]) {const item=held[prop]=heldItem(prop);(prop==='box'?chestB:group)?.add(item);}
       for(const n in held) held[n]!.visible=n===prop;
-      // Poses without a clip: bend the arms on top of the idle clip.
-      const arm=(side:'L'|'R',up:number,fore:number)=>{
-        const a=bones['UpperArm'+side],f=bones['LowerArm'+side];if(!a||!f) return;
-        const q=side==='R'?1:-1;a.rotateZ(q*up);f.rotateZ(q*fore);
-      };
-      const bob=Math.sin(time*2.2);
-      if(pose==='phone') {arm('R',1.1,1.5);bones.Head?.rotateX(.35);}
-      else if(pose==='drink') {const u=T.MathUtils.smoothstep(Math.sin(time*2.2),-.9,-.2);arm('R',.5+.7*u,.8+.8*u);bones.Head?.rotateX(-.25*u);}
-      else if(pose==='eat') {const u=T.MathUtils.smoothstep(Math.sin(time*4),-.3,.5);arm('R',.5+.6*u,.8+1*u);bones.Head?.rotateX(Math.sin(time*11)*.04);}
-      else if(pose==='shower') {arm('R',2.2,1.4);arm('L',2.2,1.4);bones.Head?.rotateX(-.3);}
-      else if(pose==='cut'||pose==='stir'||pose==='sweep'||pose==='hammer') {arm('R',.9+bob*.1,1.2);arm('L',.7,1);bones.Head?.rotateX(.2);}
-      else if(pose==='hand'||pose==='stock'||pose==='type'||pose==='read') {arm('R',.8,1.3);arm('L',.8,1.3);bones.Head?.rotateX(.3);}
+      const item=prop&&prop!=='box'?held[prop]:undefined, lower=bones.LowerArmR;
+      if(item&&handR&&lower) {
+        const wrist=handR.getWorldPosition(V()), along=wrist.clone().sub(lower.getWorldPosition(V())).normalize();
+        item.position.copy(group.worldToLocal(wrist.addScaledVector(along,.075*size.y)));
+        // The bottle tips towards the lips as the hand comes up.
+        item.rotation.set(pose==='drink'?-1.7*T.MathUtils.smoothstep(Math.sin(time*2.2),-.8,0)*blend:prop==='phone'?-.9:0,0,0);
+      }
     }};
   return api;
 }
