@@ -325,7 +325,7 @@ run('vehicles are taken with the right papers, driven by the server and shared w
     await r.server.inject({method:'GET',url:'/api/life',headers:ada.headers});
     const before=await money();
     expect(await ask(a,{action:'take',model:'car',garage:garage.id})).toBe('');
-    expect(before-await money()).toBe(2500);
+    expect(before-await money()).toBe(2525);   // rental fee plus the 1% vehicle tax
     expect(last(a).drive).toMatchObject({v:0});
     const id=last(a).drive!.id;
     await until(()=>cars(e)?.get(id)?.driver===ada.id,'efe sees the car');

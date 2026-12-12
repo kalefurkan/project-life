@@ -41,7 +41,7 @@ run('the server keeps the authoritative position and refuses teleports, wall hop
     const get=async()=>(await server.inject({method:'GET',url:'/api/presence',headers})).json();
     const move=async(body:Record<string,unknown>)=>(await server.inject({method:'POST',url:'/api/presence/move',headers,payload:body})).json();
     const portal=async(body:Record<string,unknown>)=>(await server.inject({method:'POST',url:'/api/presence/portal',headers,payload:body})).json();
-    expect(await get()).toEqual({zone:'district',origin:'district',x:-4,z:1,sequence:0,accepted:true});
+    expect(await get()).toEqual({zone:'district',origin:'district',place:'',x:-4,z:1,sequence:0,accepted:true});
 
     await setBudget(headers,4,0);
     expect(await move({sequence:1,zone:'district',x:-3,z:1})).toMatchObject({accepted:true,x:-3,z:1,sequence:1});
