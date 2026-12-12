@@ -14,7 +14,8 @@ const retryMs=[1000,2000,4000,8000];
  * Joins the shared city room and mirrors the other characters. The room is read-only for clients:
  * positions come from the server's own presence checks, never from this connection.
  */
-export type CityHooks = {onNeeds?:()=>void;onRoom?:(room:RoomLike|undefined)=>void;onChat?:(message:CityChatMessage)=>void;onChatError?:(error:string)=>void;onReplaced?:()=>void};
+export type CityHooks = {onNeeds?:()=>void;onRoom?:(room:RoomLike|undefined)=>void;onChat?:(message:CityChatMessage)=>void;onChatError?:(error:string)=>void;onReplaced?:()=>void;
+  /** A vehicle appeared, left, or changed who may sit in it: its buttons are drawn again. */ onVehicles?:()=>void};
 export function connectCity(mine:string,remotes:Map<string,Remote>,vehicles:Map<string,RoomVehicle>,hooks:CityHooks={}) {
   let stopped=false, room:Room|undefined, attempt=0, timer=0;
 
@@ -41,10 +42,11 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,vehicles:Map<
       const copy=(e:RoomVehicle):RoomVehicle=>({id:e.id,model:e.model,owner:e.owner,label:e.label,driver:e.driver,zone:e.zone,x:e.x,z:e.z,h:e.h,v:e.v,fuel:e.fuel,service:e.service,open:e.open,riders:e.riders});
       callbacks.onAdd<RoomVehicle>('vehicles',(entry,key)=>{
         const vehicle=copy(entry);
-        vehicles.set(key,vehicle);
-        callbacks.onChange(entry,()=>{Object.assign(vehicle,copy(entry));});
+        vehicles.set(key,vehicle);hooks.onVehicles?.();
+        const seats=()=>`${vehicle.driver}|${vehicle.open}|${vehicle.riders}`;
+        callbacks.onChange(entry,()=>{const before=seats();Object.assign(vehicle,copy(entry));if(seats()!==before) hooks.onVehicles?.();});
       });
-      callbacks.onRemove('vehicles',(_entry,key)=>{vehicles.delete(key);});
+      callbacks.onRemove('vehicles',(_entry,key)=>{vehicles.delete(key);hooks.onVehicles?.();});
       callbacks.onRemove('players',(_entry,key)=>{remotes.delete(key);});
       hooks.onRoom?.(joined as unknown as RoomLike);
       joined.onLeave(()=>{remotes.clear();vehicles.clear();room=undefined;hooks.onRoom?.(undefined);if(!stopped) schedule();});

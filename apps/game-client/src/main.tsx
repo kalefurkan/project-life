@@ -171,6 +171,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const net=useRef<MoveNet|undefined>(undefined);
   const garage=useGarage(character?.id,Boolean(nearGarage(zone,position)));
   const [boarding,setBoarding]=useState(false);
+  const [,setVehicleChanges]=useState(0);   // the vehicles live outside React state
   const driving=controls.current.driving?.id;
   controls.current.me=character?.id;
   const carried=Boolean(character&&[...controls.current.vehicles?.values()??[]].some(v=>v.riders.split(',').includes(character.id)));
@@ -334,7 +335,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
           setChatMessages([]);
           if(room) {net_.attach(room);setInputSettle(net_.settle);ready();}
           else {net_.detach();setInputSettle(undefined);}
-        },onChat:message=>setChatMessages(current=>[...current,message].slice(-cityChatRules.historyLimit)),
+        },onVehicles:()=>setVehicleChanges(count=>count+1),onChat:message=>setChatMessages(current=>[...current,message].slice(-cityChatRules.historyLimit)),
           onNeeds:()=>reloadLife.current(),onReplaced:()=>{taken=true;controls.current.waiting=true;presence?.stop();setReplaced(true);},onChatError:setChatError});
         cityChat.current=city;
         disposeNet=()=>{window.clearTimeout(giveUp);controls.current.waiting=false;net_.detach();net.current=undefined;setInputSettle(undefined);controls.current.onTick=undefined;};
