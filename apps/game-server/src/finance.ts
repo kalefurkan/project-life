@@ -78,6 +78,11 @@ async function limits(client:Db,id:string,score:number) {
   return out;
 }
 
+export async function loanLimit(client:Db,id:string,kind:LoanKind) {
+  const past=await history(client,id);
+  return (await limits(client,id,creditScore(past.onTime,past.missed)))[kind];
+}
+
 export async function bankState(client:Db,id:string,now=Date.now()):Promise<BankState> {
   const {rows:[life]}=await client.query<{salary:boolean}>('SELECT salary_to_bank AS salary FROM life_state WHERE character_id=$1',[id]);
   const past=await history(client,id), score=creditScore(past.onTime,past.missed);
@@ -150,6 +155,8 @@ async function act(client:PoolClient,id:string,body:BankCommand,now:number):Prom
     const kind=body.loan as LoanKind;
     // A mortgage is taken while buying a property, never as free cash.
     if(kind==='mortgage') throw new Refused('LOAN_VIA_PROPERTY');
+    // A vehicle loan is taken while buying at the gallery.
+    if(kind==='vehicle') throw new Refused('LOAN_VIA_GALLERY');
     await grantLoan(client,id,kind,body.amountMinor,body.days,day);
     return null;
   }

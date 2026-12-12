@@ -68,7 +68,7 @@ export function FinancePanel({onChange}:{onChange:()=>void}) {
       <label>Kredi türü<select value={loan} onChange={event=>{const next=event.target.value as LoanKind;setLoan(next);setDays(financeRules.loans[next].days[0]);}}>
         {(Object.keys(financeRules.loans) as LoanKind[]).map(id=><option key={id} value={id}>{financeRules.loans[id].name}{financeRules.loans[id].open?` · limit ${lira(state.limits[id])}`:' · kapalı'}</option>)}
       </select></label>
-      {!rule.open?<small>{rule.closedNote}</small>:loan==='mortgage'?<small>Konut kredisi, mülk satın alırken Mülkler ekranından kullanılır; para doğrudan satıcıya gider.</small>:<>
+      {!rule.open?<small>{rule.closedNote}</small>:loan==='mortgage'?<small>Konut kredisi, mülk satın alırken Mülkler ekranından kullanılır; para doğrudan satıcıya gider.</small>:loan==='vehicle'?<small>Taşıt kredisi, araç alırken otoparktaki galeriden kullanılır.</small>:<>
         <label>Vade (gün)<select value={days} onChange={event=>setDays(Number(event.target.value))}>{rule.days.map(item=><option key={item} value={item}>{item} gün</option>)}</select></label>
         <label>Kredi tutarı (₺)<input value={loanAmount} inputMode="decimal" onChange={event=>setLoanAmount(event.target.value)} placeholder="0,00"/></label>
         <small>%{Math.round(rule.rate*100)} sabit faiz{borrow>0&&` · toplam geri ödeme ${lira(loanTotal(borrow,loan))} · günlük ${lira(instalmentOf(borrow,loan,days))}`}{loan==='commercial'&&' · şirket hesabına yatar, taksitler şirket hesabından alınır'}</small>

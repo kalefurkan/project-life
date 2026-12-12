@@ -152,3 +152,4 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 - 067 (§31): `property_furniture` parçanın konumunu (`x`, `z`, çeyrek tur `rot`; boşsa oyun yer bulur), `properties` seçilen duvar rengi ve zemini (`wall_finish`, `floor_finish`) tutar. Evlerde her mobilya türünden bir tane olur (anahtar eşyanın kendisi); iş yerlerinde alan başına bir tane kalır.
 - 068 (§31): `need_activities.kind` artık `sit` kabul eder (Otur: 6 sn, stres −8, enerji +2).
 - 069 (§31): `property_fridge` evin buzdolabındaki yiyeceği tutar (ürün başına en çok 20). Mutfak dolabı olan evde sahip veya kiracı çantadan koyar, eve girebilen herkes yer.
+- 070 (§32): `owned_vehicles` kişisel araçlar (plaka `PL nnnn`, satılınca `sold_at`); `bank_loans.vehicle_id` taşıt kredisini araca bağlar; defter nedenleri `vehicle_purchase`, `vehicle_resale`.

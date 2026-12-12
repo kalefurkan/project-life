@@ -283,7 +283,10 @@ export type EducationCommand={kind:'enroll'|'start_lesson'|'start_exam';course:s
 export type SkillCommand={kind:'start_study';skill:string}|{kind:'finish_study'|'cancel_study';id:string}|{kind:'promote';trade:TradeName};
 
 /** What a character may drive: vehicles of their company and the driving licences they hold. */
-export type GarageState={vehicleTaxBps:number;company:{id:string;model:'scooter'|'van'|'truck';companyId:string;company:string}[];documents:string[]};
+export type GarageState={vehicleTaxBps:number;company:{id:string;model:'scooter'|'van'|'truck';companyId:string;company:string}[];documents:string[];
+  /** §32: personal vehicles, and what a vehicle loan may be at most right now. */
+  owned:{id:string;model:string;plate:string;financed:boolean}[];loanLimitMinor:number};
+export type GarageCommand={kind:'buy';model:string;loanDays?:number}|{kind:'sell';id:string};
 
 export type HoodBranch='xp'|'wealth'|'education'|'career'|'quests';
 /** What one neighbourhood asks for and how much of it the character has. */

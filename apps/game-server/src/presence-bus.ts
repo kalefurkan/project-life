@@ -10,4 +10,6 @@ export const presenceBus = new EventEmitter<{
   outfit:[characterId:string,outfit:string];
   /** A need activity began or ended; empty means it ended. */
   activity:[characterId:string,kind:string];
+  /** A personal vehicle was sold: it leaves the street. */
+  vehicleSold:[vehicleId:string];
 }>();

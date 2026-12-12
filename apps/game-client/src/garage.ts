@@ -20,10 +20,10 @@ export function useGarage(character:string|undefined,near:boolean) {
   const [state,setState]=useState<GarageState>();
   const load=useCallback(()=>request<GarageState>('garage').then(setState).catch(()=>undefined),[]);
   useEffect(()=>{if(character) void load();},[character,near,load]);
-  return {state};
+  return {state,load};
 }
 
-type World={zone:Zone;position:Point;character:CharacterProfile|null;garage?:GarageState;vehicles?:Map<string,RoomVehicle>;driving?:string;balance?:number;busy:boolean;act:(request:VehicleRequest)=>void};
+type World={zone:Zone;position:Point;character:CharacterProfile|null;garage?:GarageState;vehicles?:Map<string,RoomVehicle>;driving?:string;balance?:number;busy:boolean;act:(request:VehicleRequest)=>void;gallery:()=>void};
 export const nearGarage=(zone:Zone,position:Point)=>isOutdoor(zone)?garagesOf(zone).find(g=>distance(g.stand,position)<6):undefined;
 
 /** The buttons of vehicles and car parks. */
@@ -48,6 +48,9 @@ export function vehicleSpots(w:World):Hotspot[] {
     });
     for(const item of w.garage.company) if(!w.vehicles?.has(item.id)) options.push({id:item.id,label:`${driveModels[item.model].name} · ${item.company}${allowed(item.model)?'':' · ehliyet gerekli'}`,
       disabled:w.busy||!allowed(item.model),run:()=>w.act({action:'take',vehicleId:item.id,garage:garage.id})});
+    for(const car of w.garage.owned) if(!w.vehicles?.has(car.id)) options.push({id:car.id,label:`${driveModels[car.model as DriveModelId].name} · ${car.plate}${allowed(car.model as DriveModelId)?'':' · ehliyet gerekli'}`,
+      disabled:w.busy||!allowed(car.model as DriveModelId),run:()=>w.act({action:'take',vehicleId:car.id,garage:garage.id})});
+    options.push({id:'gallery',label:'Galeri ve garajım',disabled:w.busy,run:w.gallery});
     list.push({id:'garage',at:garage.stand,stand:garage.stand,reach:1.8,y:2.8,title:garage.name,options});
   }
   return list;

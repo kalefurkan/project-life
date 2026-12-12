@@ -15,6 +15,15 @@ export type DriveModelId=keyof typeof driveModels;
 /** Vehicles the city lends for a fee per trip; the others belong to companies. */
 export const rentalModels=['bicycle','scooter','car','electric','suv','pickup','sports'] as const satisfies readonly DriveModelId[];
 
+/** §32: what a personal vehicle costs new (before the vehicle tax). Companies buy theirs separately. */
+export const vehiclePrices={scooter:30_000,car:120_000,electric:180_000,pickup:200_000,suv:220_000,sports:500_000} as const satisfies Partial<Record<DriveModelId,number>>;
+export type OwnableModel=keyof typeof vehiclePrices;
+export const ownershipRules={
+  maxOwned:5,
+  resale:.6,        // the city buys a vehicle back for this share of its list price
+  downShare:.2,     // the least paid from the wallet when the rest is a vehicle loan
+};
+
 export const driveRules={
   boardReach:1.5,          // how close to the bodywork a door can be opened
   garageReach:3,

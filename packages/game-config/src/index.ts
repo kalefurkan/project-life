@@ -415,7 +415,7 @@ export const financeRules={
   incomeDays:7,
   loans:{
     personal:{name:'İhtiyaç kredisi',rate:.08,days:[3,5,10],minMinor:10_000,incomeFactor:2,open:true,closedNote:''},
-    vehicle:{name:'Taşıt kredisi',rate:.06,days:[5,10,20],minMinor:50_000,incomeFactor:4,open:false,closedNote:'Bireysel araç satışı açılınca kullanılabilir.'},
+    vehicle:{name:'Taşıt kredisi',rate:.06,days:[5,10,20],minMinor:50_000,incomeFactor:4,open:true,closedNote:''},
     mortgage:{name:'Konut kredisi',rate:.05,days:[10,20,30],minMinor:50_000,incomeFactor:8,open:true,closedNote:''},
     commercial:{name:'Ticari kredi',rate:.10,days:[5,10,14],minMinor:20_000,incomeFactor:2,open:true,closedNote:''},
   },

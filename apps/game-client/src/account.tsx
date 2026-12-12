@@ -189,7 +189,7 @@ const messages:Record<string,string>={
   BANK_RECIPIENT_LIMIT:'Alıcının hesabı bakiye sınırında.',
   DEPOSIT_TOO_SMALL:'Vadeli hesap için tutar çok düşük.',
   DEPOSIT_LIMIT:'Aynı anda en fazla 3 vadeli hesabın olabilir.',
-  LOAN_CLOSED:'Bu kredi türü henüz açılmadı.',
+  LOAN_CLOSED:'Bu kredi türü henüz açılmadı.',LOAN_VIA_GALLERY:'Taşıt kredisi araç alırken galeriden kullanılır.',VEHICLE_FINANCED:'Kredisi bitmeyen araç satılamaz.',
   LOAN_TERM:'Bu vade bu kredi için sunulmuyor.',
   LOAN_TOO_SMALL:'Kredi tutarı çok düşük.',
   LOAN_OPEN:'Bu türde açık bir kredin zaten var.',

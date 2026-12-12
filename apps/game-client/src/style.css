@@ -506,3 +506,4 @@ main[data-far=true] .avatar-tag{display:none}
 .home-editor-pad button{height:48px;border:0;border-radius:var(--r-m);background:var(--accent-soft);color:var(--accent-deep);font-size:20px;font-weight:800}
 .home-editor-pad button:disabled{opacity:.5}
 @media (max-width:700px){.home-arrange,.home-editor{bottom:calc(var(--safe-b) + 150px)}}
+.garage-pay{display:grid;gap:6px;margin:0 0 12px}

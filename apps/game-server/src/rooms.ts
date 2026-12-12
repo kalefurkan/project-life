@@ -122,6 +122,8 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     #needs=(id:string)=>{this.#pilots.get(id)?.client.send('needs',{});};
     #dress=(id:string,outfit:string)=>{const player=this.state.players.get(id);if(player) player.outfit=outfit;};
     #act=(id:string,kind:string)=>{const player=this.state.players.get(id);if(player) player.activity=kind;};
+    /** §32: a sold vehicle leaves the street unless somebody is sitting in it (it then cannot be entered again). */
+    #sold=(vehicleId:string)=>{if(!this.state.vehicles.get(vehicleId)?.driver) {this.state.vehicles.delete(vehicleId);this.#idle.delete(vehicleId);}};
 
     onUncaughtException(error:Error,method:string) {console.error(`CityRoom.${method} failed:`,error);}
 
@@ -146,8 +148,9 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       presenceBus.on('life',this.#invalidate);
       presenceBus.on('outfit',this.#dress);
       presenceBus.on('activity',this.#act);
+      presenceBus.on('vehicleSold',this.#sold);
     }
-    onDispose() {presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);}
+    onDispose() {presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);presenceBus.off('vehicleSold',this.#sold);}
 
     onAuth(_client:Client,options:{ticket?:unknown}) {
       const ticket=consumeTicket(options?.ticket);

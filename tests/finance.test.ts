@@ -94,7 +94,7 @@ run('loans follow income and payment history, and a missed instalment is taken f
     expect((await ada.bank()).body.limits.personal).toBe(0);
     expect((await ada.bank({kind:'take_loan',loan:'personal',amountMinor:20_000,days:5})).body.code).toBe('LOAN_LIMIT');
     expect((await ada.bank({kind:'take_loan',loan:'mortgage',amountMinor:200_000,days:10})).body.code).toBe('LOAN_VIA_PROPERTY');
-    expect((await ada.bank({kind:'take_loan',loan:'vehicle',amountMinor:200_000,days:10})).body.code).toBe('LOAN_CLOSED');
+    expect((await ada.bank({kind:'take_loan',loan:'vehicle',amountMinor:200_000,days:10})).body.code).toBe('LOAN_VIA_GALLERY');
     expect((await ada.bank({kind:'take_loan',loan:'commercial',amountMinor:20_000,days:5})).body.code).toBe('LOAN_LIMIT');
     await wage(ada.id,20_000);
     const state=(await ada.bank()).body as BankState;
