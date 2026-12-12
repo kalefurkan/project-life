@@ -1,5 +1,5 @@
 {
-  "_note": "Oluşturma ekranındaki 8 saç seçeneği → Quaternius paket kafası. hairMat: saç rengi uygulanacak malzeme(ler). shaved: saç malzemesi koyu ten rengine boyanır. extra: kodla eklenen saç parçası (bun=topuz, curls=kıvırcık, fringe=kâkül).",
+  "_note": "Oluşturma ekranındaki 8 saç seçeneği → Quaternius paket kafası. hairMat: saç rengi uygulanacak malzeme(ler). shaved: paket saçı kaldırılır (kaşlar kalır), yerine kısa kesim kafa derisinden kodla eklenir. extra: kodla eklenen saç parçası (bun=topuz, curls=kıvırcık, fringe=kâkül, tail=at kuyruğu).",
   "female": {
     "Kısa": {
       "head": "Adventurer_Head",
@@ -14,7 +14,7 @@
       ]
     },
     "Topuz": {
-      "head": "Soldier_Head",
+      "head": "Adventurer_Head",
       "hairMat": [
         "Hair_Brown"
       ],
@@ -39,7 +39,8 @@
       "hairMat": [
         "Hair_Brown",
         "Hair_Blond"
-      ]
+      ],
+      "extra": "fringe"
     },
     "Kıvırcık": {
       "head": "Adventurer_Head",
@@ -50,10 +51,11 @@
       "extra": "curls"
     },
     "At kuyruğu": {
-      "head": "Soldier_Head",
+      "head": "Adventurer_Head",
       "hairMat": [
         "Hair_Brown"
-      ]
+      ],
+      "extra": "tail"
     }
   },
   "male": {

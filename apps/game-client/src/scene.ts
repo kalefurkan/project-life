@@ -33,7 +33,7 @@ function inClothes(outfit:string|undefined,color:number,look?:Record<string,stri
 export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number;origin?:HoodZone;place?:string}, look?:Record<string,string>) {
   await initPhysics();
   if(signal.aborted) return;
-  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  const renderer=new T.WebGLRenderer({antialias:true,stencil:true,powerPreference:'high-performance'});
   renderer.toneMapping=T.ACESFilmicToneMapping;
   const handheld=matchMedia('(pointer:coarse)').matches;
   let ratio=Math.min(devicePixelRatio,handheld?1.4:1.5);
