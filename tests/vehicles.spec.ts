@@ -29,7 +29,8 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
 
   // §32: a car has a tank. A full one needs nothing; this one is nearly empty.
   expect(await code({kind:'refuel',id:car.id})).toBe('TANK_FULL');
-  await testDb().query('UPDATE owned_vehicles SET fuel_m=31 WHERE id=$1',[car.id]);
+  expect(await code({kind:'service',id:car.id})).toBe('SERVICE_EARLY');
+  await testDb().query('UPDATE owned_vehicles SET fuel_m=31,service_m=0 WHERE id=$1',[car.id]);
   const fuel=async()=>(await testDb().query('SELECT fuel_m FROM owned_vehicles WHERE id=$1',[car.id])).rows[0].fuel_m as number|null;
 
   await page.goto('/');
@@ -40,6 +41,7 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   const tank=page.getByLabel('Depo',{exact:true});
   await expect(tank).toHaveText('Depo %1');
   await page.screenshot({path:info.outputPath('own-car.png')});
+  await expect(page.getByLabel('Bakım',{exact:true})).toHaveText('Bakım gecikti');
   // Driving uses it up.
   await page.keyboard.down('KeyW');await page.waitForTimeout(700);await page.keyboard.up('KeyW');
   await page.keyboard.down('Space');await page.waitForTimeout(900);await page.keyboard.up('Space');
@@ -48,6 +50,9 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await page.getByRole('button',{name:/Depoyu doldur/}).click();
   await expect(tank).toHaveText('Depo %100',{timeout:10_000});
   await expect.poll(fuel).toBeNull();
+  // So does the service, which gives the car its speed back.
+  await page.getByRole('button',{name:/Bakım yaptır/}).click();
+  await expect(page.getByLabel('Bakım',{exact:true})).toHaveCount(0,{timeout:10_000});
   await page.getByRole('button',{name:'Araçtan in'}).click();
   await expect(main).toHaveAttribute('data-driving','false',{timeout:10_000});
 

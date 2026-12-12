@@ -726,7 +726,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const ride=fix.drive&&controls.vehicles?.get(fix.drive.id);
       // Steps the server has not answered yet are played again on top of its position.
       for(const step of fix.replay??[]) {
-        if(drive) drive=ride&&isOutdoor(zone)?driveStep(zone,drive,step.dx,step.dz,handlingOf(ride.model as DriveModelId,ride.fuel),blockers(ride.id),tick):drive;
+        if(drive) drive=ride&&isOutdoor(zone)?driveStep(zone,drive,step.dx,step.dz,handlingOf(ride.model as DriveModelId,ride.fuel,ride.service),blockers(ride.id),tick):drive;
         else position=physics.move({x:step.dx,z:step.dz});
       }
       if(drive) position={x:drive.x,z:drive.z};
@@ -768,7 +768,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const manual=Boolean(input.x||input.z);
     if(manual) controls.onManual?.();
     if(manual){route=[];marker.visible=false;}
-    const own=controls.driving&&controls.vehicles?.get(controls.driving.id), model=own&&handlingOf(own.model as DriveModelId,own.fuel);
+    const own=controls.driving&&controls.vehicles?.get(controls.driving.id), model=own&&handlingOf(own.model as DriveModelId,own.fuel,own.service);
     const inTheWay=own?blockers(own.id):[];
     let ahead=99;
     if(own&&controls.driving) ahead=clearAhead(controls.driving,model!.length);

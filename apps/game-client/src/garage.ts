@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {driveModels,driveRules,fiscalCharge,fuelTanks,refuelCost,rentalModels,type DriveModelId,type OwnableModel} from '@life/game-config';
+import {driveModels,driveRules,fiscalCharge,fuelTanks,refuelCost,serviceDue,serviceRules,rentalModels,type DriveModelId,type OwnableModel} from '@life/game-config';
 import {vehicleDistance} from '@life/game-engine';
 import type {CharacterProfile,GarageState,Point,Zone} from '@life/shared';
 import {distance,garagesOf,isOutdoor} from '@life/world-system';
@@ -23,7 +23,7 @@ export function useGarage(character:string|undefined,near:boolean) {
   return {state,load};
 }
 
-type World={zone:Zone;position:Point;character:CharacterProfile|null;garage?:GarageState;vehicles?:Map<string,RoomVehicle>;driving?:string;balance?:number;busy:boolean;act:(request:VehicleRequest)=>void;gallery:()=>void;refuel:(id:string)=>void};
+type World={zone:Zone;position:Point;character:CharacterProfile|null;garage?:GarageState;vehicles?:Map<string,RoomVehicle>;driving?:string;balance?:number;busy:boolean;act:(request:VehicleRequest)=>void;gallery:()=>void;upkeep:(kind:'refuel'|'service',id:string)=>void};
 export const nearGarage=(zone:Zone,position:Point)=>isOutdoor(zone)?garagesOf(zone).find(g=>distance(g.stand,position)<6):undefined;
 
 /** The buttons of vehicles and car parks. */
@@ -38,7 +38,11 @@ export function vehicleSpots(w:World):Hotspot[] {
       // A splash that costs next to nothing is not worth a button.
       if(car.fuel<fuelTanks[model].range*.95&&w.garage) {
         const price=cost+fiscalCharge(cost,w.garage.vehicleTaxBps);
-        options.push({id:'refuel',label:`${model==='electric'?'Şarj et':'Depoyu doldur'} · ₺ ${formatBalance(price)}`,disabled:w.busy||(w.balance??0)<price,run:()=>w.refuel(car.id)});
+        options.push({id:'refuel',label:`${model==='electric'?'Şarj et':'Depoyu doldur'} · ₺ ${formatBalance(price)}`,disabled:w.busy||(w.balance??0)<price,run:()=>w.upkeep('refuel',car.id)});
+      }
+      if(serviceDue(model,car.service)&&w.garage) {
+        const price=serviceRules[model].priceMinor+fiscalCharge(serviceRules[model].priceMinor,w.garage.vehicleTaxBps);
+        options.push({id:'service',label:`Bakım yaptır · ₺ ${formatBalance(price)}`,disabled:w.busy||(w.balance??0)<price,run:()=>w.upkeep('service',car.id)});
       }
     }
     return [{id:'leave-vehicle',at:undefined,stand:w.position,y:3.1,options}];

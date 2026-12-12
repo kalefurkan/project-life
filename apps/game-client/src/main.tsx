@@ -172,8 +172,8 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const garage=useGarage(character?.id,Boolean(nearGarage(zone,position)));
   const [boarding,setBoarding]=useState(false);
   const driving=controls.current.driving?.id;
-  async function refuel(id:string) {
-    try {await submitAccount('garage/action',{kind:'refuel',id});setNote('Depo dolduruldu.');await Promise.all([garage.load(),life.reload()]);}
+  async function upkeep(kind:'refuel'|'service',id:string) {
+    try {await submitAccount('garage/action',{kind,id});setNote(kind==='refuel'?'Depo dolduruldu.':'Araç bakımdan çıktı.');await Promise.all([garage.load(),life.reload()]);}
     catch(error) {setNote(error instanceof Error?error.message:'İşlem tamamlanamadı.');}
   }
   async function vehicle(order:VehicleRequest) {
@@ -276,7 +276,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
     controls.current.onHood=(id,point)=>walkTo(id,point);
     controls.current.onBorder=to=>void travel({kind:'gate',to});
   });
-  const vehicles=ready&&!running&&chatConnected?vehicleSpots({zone,position,character,garage:garage.state,vehicles:controls.current.vehicles,driving,balance:life.state?.balanceMinor,busy:boarding,act:order=>void vehicle(order),gallery:()=>setPanel('garage'),refuel:id=>void refuel(id)}):[];
+  const vehicles=ready&&!running&&chatConnected?vehicleSpots({zone,position,character,garage:garage.state,vehicles:controls.current.vehicles,driving,balance:life.state?.balanceMinor,busy:boarding,act:order=>void vehicle(order),gallery:()=>setPanel('garage'),upkeep:(kind,id)=>void upkeep(kind,id)}):[];
   const driven=driving?controls.current.vehicles?.get(driving):undefined;
   const tank=driven&&driven.fuel>=0?Math.round(driven.fuel/fuelTanks[driven.model as OwnableModel].range*100):undefined;
   const spots=running||!ready?[]:driving?[...vehicles,...isOutdoor(zone)?borderSpots(zone,position,way=>void travel(way),true,hoodOpen):[]]:[...vehicles,...hotspotsFor({homes,homePieces:inside?.pieces,fridge:inside&&{id:inside.id,stock:inside.fridge,keeper:inside.canEdit,act:async command=>{await submitAccount('property/action',command);await loadInside();life.reload();}},zone,origin,position,hoodOpen,travel:way=>void travel(way),metro:()=>setPanel('map'),character,life,company,education:education.state,work,seat:mySeat,riding,target,perform,note:setNote,
@@ -430,6 +430,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       <div className="action">
         {driving&&<><output className="speed" aria-label="Hız">{Math.round(speed*3.6)} km/sa</output>
           {tank!==undefined&&<output className="speed" aria-label={driven!.model==='electric'?'Batarya':'Depo'}>{tank?`${driven!.model==='electric'?'Batarya':'Depo'} %${tank}`:`${driven!.model==='electric'?'Şarj':'Yakıt'} bitti · otoparka git`}</output>}
+          {driven?.service===0&&<output className="speed" aria-label="Bakım">Bakım gecikti</output>}
           <span className="drive-help">W gaz · S fren/geri · A D direksiyon · E in</span>
           <button className="run" aria-label="Fren" onPointerDown={e=>{capture(e);controls.current.pedal=-1;}} onLostPointerCapture={()=>controls.current.pedal=0}>Fren</button>
           <button className="run" aria-label="Gaz" onPointerDown={e=>{capture(e);controls.current.pedal=1;}} onLostPointerCapture={()=>controls.current.pedal=0}>Gaz</button></>}

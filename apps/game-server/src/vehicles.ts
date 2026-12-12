@@ -3,7 +3,7 @@ import {fiscalCharge} from '@life/game-config';
 import {detainedUntil} from './police.ts';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {driveModels,driveRules,fuelTanks,gameDayIndex,refuelCost,ownershipRules,rentalModels,vehiclePrices,type DriveModelId,type OwnableModel} from '@life/game-config';
+import {driveModels,driveRules,fuelTanks,gameDayIndex,refuelCost,serviceDue,serviceRules,ownershipRules,rentalModels,vehiclePrices,type DriveModelId,type OwnableModel} from '@life/game-config';
 import type {GarageCommand} from '@life/shared';
 import {distance,garagesOf,isOutdoor} from '@life/world-system';
 import {grantLoan,loanLimit,Refused} from './finance.ts';
@@ -28,10 +28,11 @@ export async function mayDrive(db:Pick<PoolClient,'query'>,id:string,model:Drive
 }
 async function ownedBy(client:Pick<PoolClient,'query'>,id:string) {
   const {rows}=await client.query<GarageState['owned'][number]>(
-    `SELECT v.id,v.model,v.plate,v.fuel_m AS "fuelM",EXISTS(SELECT 1 FROM bank_loans l WHERE l.vehicle_id=v.id AND l.closed_at IS NULL) AS financed
+    `SELECT v.id,v.model,v.plate,v.fuel_m AS "fuelM",v.service_m AS "serviceM",EXISTS(SELECT 1 FROM bank_loans l WHERE l.vehicle_id=v.id AND l.closed_at IS NULL) AS financed
      FROM owned_vehicles v WHERE v.character_id=$1 AND v.sold_at IS NULL ORDER BY v.bought_at`,[id]);
   // A vehicle in the streets is ahead of the database.
-  return rows.map(row=>({...row,fuelM:Math.round(streets.get(row.id)?.fuel??row.fuelM??fuelTanks[row.model as OwnableModel].range)}));
+  return rows.map(row=>({...row,fuelM:Math.round(streets.get(row.id)?.fuel??row.fuelM??fuelTanks[row.model as OwnableModel].range),
+    serviceM:Math.round(streets.get(row.id)?.service??row.serviceM??serviceRules[row.model as OwnableModel].interval)}));
 }
 /** Buying and selling happen at a car park. */
 async function atGarage(client:Pick<PoolClient,'query'>,id:string) {
@@ -43,20 +44,22 @@ async function trade(client:PoolClient,id:string,body:GarageCommand) {
   if(await detainedUntil(client,id)) throw new Refused('DETAINED');
   const state=await lockState(client,id);
   await atGarage(client,id);
-  if(body.kind==='refuel') {
+  if(body.kind==='refuel'||body.kind==='service') {
     const own=(await ownedBy(client,id)).find(item=>item.id===body.id);
     if(!own) throw new Refused('VEHICLE_FOREIGN');
-    // The pump fills what stands at it (or what is still in the garage), not a vehicle left somewhere else.
+    // Pump and workshop work on what stands at them (or what is still in the garage), not a vehicle left somewhere else.
     const out=streets.get(own.id);
     if(out&&!(isOutdoor(out.zone as Zone)&&garagesOf(out.zone as Parameters<typeof garagesOf>[0]).some(garage=>distance(out,garage.stand)<=9))) throw new Refused('VEHICLE_AWAY');
-    const model=own.model as OwnableModel, cost=refuelCost(model,own.fuelM);
+    const model=own.model as OwnableModel, service=body.kind==='service';
+    if(service&&!serviceDue(model,own.serviceM)) throw new Refused('SERVICE_EARLY');
+    const cost=service?serviceRules[model].priceMinor:refuelCost(model,own.fuelM);
     if(!cost) throw new Refused('TANK_FULL');
     const tax=fiscalCharge(cost,await rateOf(client,'vehicle'));
     if(state.balanceMinor<cost+tax) throw new Refused('INSUFFICIENT_FUNDS');
-    await transfer(client,'treasury','wallet:'+id,cost,'vehicle_fuel');
+    await transfer(client,'treasury','wallet:'+id,cost,service?'vehicle_service':'vehicle_fuel');
     if(tax) await transfer(client,'treasury','wallet:'+id,tax,'vehicle_tax');
     await client.query('UPDATE life_state SET balance_minor=balance_minor-$2,revision=revision+1 WHERE character_id=$1',[id,cost+tax]);
-    await client.query('UPDATE owned_vehicles SET fuel_m=NULL WHERE id=$1',[own.id]);
+    await client.query(`UPDATE owned_vehicles SET ${service?'service_m':'fuel_m'}=NULL WHERE id=$1`,[own.id]);
     return own.id;
   }
   if(body.kind==='sell') {
@@ -85,14 +88,14 @@ async function trade(client:PoolClient,id:string,body:GarageCommand) {
   if(loan) await client.query('UPDATE bank_loans SET vehicle_id=$2 WHERE id=$1',[loan,row.id]);
   return row.id;
 }
-export type Taken={model:DriveModelId;owner:string;label:string;fuel?:number};
+export type Taken={model:DriveModelId;owner:string;label:string;fuel?:number;service?:number};
 /** Takes a rental (and pays for it) or a company vehicle out of the garage; a refusal comes back as a code. */
 export async function takeVehicle(db:Pool,id:string,wanted:{model?:DriveModelId;vehicleId?:string}):Promise<Taken|string> {
   return transaction(db,async client=>{
     if(await detainedUntil(client,id)) return 'DETAINED';
     if(wanted.vehicleId) {
       const own=(await ownedBy(client,id)).find(item=>item.id===wanted.vehicleId);
-      if(own) return await mayDrive(client,id,own.model as DriveModelId)?{model:own.model as DriveModelId,owner:id,label:own.plate,fuel:own.fuelM}:'LICENCE_REQUIRED';
+      if(own) return await mayDrive(client,id,own.model as DriveModelId)?{model:own.model as DriveModelId,owner:id,label:own.plate,fuel:own.fuelM,service:own.serviceM}:'LICENCE_REQUIRED';
       const car=(await companyVehiclesOf(client,id)).find(item=>item.id===wanted.vehicleId);
       if(!car) return 'VEHICLE_FOREIGN';
       if(!await mayDrive(client,id,car.model)) return 'LICENCE_REQUIRED';
@@ -133,7 +136,8 @@ export function registerVehicles(api:FastifyInstance,db:Pool,identity:(request:F
   api.post<{Body:GarageCommand}>('/garage/action',{schema:{body:{oneOf:[
     {type:'object',additionalProperties:false,required:['kind','model'],properties:{kind:{const:'buy'},model:{enum:Object.keys(vehiclePrices)},loanDays:{type:'integer',minimum:1,maximum:60}}},
     {type:'object',additionalProperties:false,required:['kind','id'],properties:{kind:{const:'sell'},id:uuid}},
-    {type:'object',additionalProperties:false,required:['kind','id'],properties:{kind:{const:'refuel'},id:uuid}}]}}},async(request,reply)=>{
+    {type:'object',additionalProperties:false,required:['kind','id'],properties:{kind:{const:'refuel'},id:uuid}},
+    {type:'object',additionalProperties:false,required:['kind','id'],properties:{kind:{const:'service'},id:uuid}}]}}},async(request,reply)=>{
     const user=await identity(request);
     if(!user) return reply.code(401).send({code:'SIGN_IN'});
     const {rows:[character]}=await db.query<{id:string}>('SELECT id FROM characters WHERE user_id=$1',[user.id]);
@@ -141,8 +145,11 @@ export function registerVehicles(api:FastifyInstance,db:Pool,identity:(request:F
     try {
       const vehicle=await transaction(db,client=>trade(client,character.id,request.body));
       if(request.body.kind==='sell') presenceBus.emit('vehicleSold',vehicle);
-      const out=request.body.kind==='refuel'?streets.get(vehicle):undefined;
-      if(out) out.fuel=fuelTanks[(await db.query<{model:OwnableModel}>('SELECT model FROM owned_vehicles WHERE id=$1',[vehicle])).rows[0].model].range;
+      const kind=request.body.kind, out=kind==='refuel'||kind==='service'?streets.get(vehicle):undefined;
+      if(out) {
+        const {model}=(await db.query<{model:OwnableModel}>('SELECT model FROM owned_vehicles WHERE id=$1',[vehicle])).rows[0];
+        if(kind==='refuel') out.fuel=fuelTanks[model].range; else out.service=serviceRules[model].interval;
+      }
       presenceBus.emit('life',character.id);
       return {ok:true};
     } catch(error) {

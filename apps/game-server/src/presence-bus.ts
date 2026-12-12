@@ -1,7 +1,7 @@
 import {EventEmitter} from 'node:events';
 
 /** Vehicles standing or driving in the streets, by id (the room's own objects), for what the HTTP API must know about them. */
-export const streets=new Map<string,{zone:string;x:number;z:number;fuel:number}>();
+export const streets=new Map<string,{zone:string;x:number;z:number;fuel:number;service:number}>();
 
 /** In-process signals between the HTTP API and the city room. */
 export const presenceBus = new EventEmitter<{

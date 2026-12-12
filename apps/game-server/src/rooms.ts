@@ -33,6 +33,8 @@ export const Vehicle=schema({
   id:t.string(),model:t.string(),owner:t.string(),label:t.string(),driver:t.string(),zone:t.string(),x:t.number(),z:t.number(),h:t.number(),v:t.number(),
   /** §32: metres left in the tank of a personal vehicle; -1 for one that never runs out. */
   fuel:t.number(),
+  /** Metres until a service is due, likewise. */
+  service:t.number(),
 },'Vehicle');
 export type Vehicle=SchemaType<typeof Vehicle>;
 export const CityState=schema({players:t.map(Player).view(),vehicles:t.map(Vehicle)},'CityState');
@@ -304,8 +306,10 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         // Steps of a drive never move a person on foot, and the other way round.
         if(Boolean(car)!==input.drive) return this.#ack(client,input.seq,pilot,input.ticks.length);
         if(car) {
-          const {state,dropped}=pilot.mover.drive(input.ticks,{x:car.x,z:car.z,h:car.h,v:car.v},handlingOf(car.model as DriveModelId,car.fuel),this.#bodies(car.zone as HoodZone,car.id),Date.now());
-          if(car.fuel>0) car.fuel=Math.max(0,car.fuel-Math.hypot(state.x-car.x,state.z-car.z));
+          const {state,dropped}=pilot.mover.drive(input.ticks,{x:car.x,z:car.z,h:car.h,v:car.v},handlingOf(car.model as DriveModelId,car.fuel,car.service),this.#bodies(car.zone as HoodZone,car.id),Date.now());
+          const driven=Math.hypot(state.x-car.x,state.z-car.z);
+          if(car.fuel>0) car.fuel=Math.max(0,car.fuel-driven);
+          if(car.service>0) car.service=Math.max(0,car.service-driven);
           car.x=state.x;car.z=state.z;car.h=state.h;car.v=state.v;
           this.#publish(id,pilot);
           return this.#ack(client,input.seq,pilot,dropped);
@@ -392,7 +396,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     }
     #saveFuel(car:Vehicle) {
       if(car.fuel<0) return Promise.resolve();
-      return db.query('UPDATE owned_vehicles SET fuel_m=$2 WHERE id=$1',[car.id,Math.round(car.fuel)]).then(()=>undefined,error=>console.error('vehicle fuel not saved',error));
+      return db.query('UPDATE owned_vehicles SET fuel_m=$2,service_m=$3 WHERE id=$1',[car.id,Math.round(car.fuel),Math.round(car.service)]).then(()=>undefined,error=>console.error('vehicle wear not saved',error));
     }
     /** Takes a vehicle off the street. */
     #drop(vehicleId:string) {
@@ -459,7 +463,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       // One rental each: an earlier one goes back when nobody sits in it.
       for(const old of [...vehicles.values()]) if(old.owner===id&&!old.driver) this.#drop(old.id);
       const car=new Vehicle();
-      car.id=key;car.model=taken.model;car.owner=taken.owner;car.label=taken.label;car.driver='';car.zone=zone;car.x=bay.x;car.z=bay.z;car.h=bay.h;car.v=0;car.fuel=taken.fuel??-1;
+      car.id=key;car.model=taken.model;car.owner=taken.owner;car.label=taken.label;car.driver='';car.zone=zone;car.x=bay.x;car.z=bay.z;car.h=bay.h;car.v=0;car.fuel=taken.fuel??-1;car.service=taken.service??-1;
       vehicles.set(key,car);streets.set(key,car);
       this.#seat(id,pilot,car);
       return '';

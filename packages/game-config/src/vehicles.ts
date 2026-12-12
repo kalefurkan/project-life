@@ -32,10 +32,19 @@ export const fuelTanks:Record<OwnableModel,{range:number;fullMinor:number}>={
 };
 /** With an empty tank a vehicle only crawls, so that it can still reach a pump. */
 export const emptySpeed=2;
-/** How a vehicle handles with this much left; `fuel` below zero means it never runs out. */
-export function handlingOf(model:DriveModelId,fuel:number):DriveModel {
+/** §32: how far a personal vehicle goes between services, and what one costs (before the vehicle tax). */
+export const serviceRules:Record<OwnableModel,{interval:number;priceMinor:number}>={
+  scooter:{interval:12_000,priceMinor:2_500},car:{interval:15_000,priceMinor:8_000},electric:{interval:18_000,priceMinor:5_000},
+  pickup:{interval:15_000,priceMinor:10_000},suv:{interval:15_000,priceMinor:11_000},sports:{interval:10_000,priceMinor:18_000},
+};
+export const overdueFactor=.6;        // the share of its top speed a vehicle keeps when a service is overdue
+export const serviceDueShare=.2;      // a service can be had once this share of the interval (or less) is left
+export const serviceDue=(model:OwnableModel,left:number)=>left<=serviceRules[model].interval*serviceDueShare;
+/** How a vehicle handles; `fuel` and `service` are metres left, below zero for a vehicle that needs neither. */
+export function handlingOf(model:DriveModelId,fuel:number,service:number):DriveModel {
   const full=driveModels[model];
-  return fuel===0?{...full,max:emptySpeed,reverse:Math.min(full.reverse,emptySpeed)}:full;
+  if(fuel===0) return {...full,max:emptySpeed,reverse:Math.min(full.reverse,emptySpeed)};
+  return service===0?{...full,max:full.max*overdueFactor}:full;
 }
 export const refuelCost=(model:OwnableModel,fuel:number)=>Math.ceil(fuelTanks[model].fullMinor*(1-fuel/fuelTanks[model].range));
 

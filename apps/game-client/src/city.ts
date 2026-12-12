@@ -4,7 +4,7 @@ import {submitAccount} from './account';
 import type {RoomLike} from './move-net';
 
 export type Remote = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; gesture?:string; vehicle?:string; activity?:ActivityKind|'lesson'};
-export type RoomVehicle = {id:string; model:string; owner:string; label:string; driver:string; zone:HoodZone; x:number; z:number; h:number; v:number; fuel:number};
+export type RoomVehicle = {id:string; model:string; owner:string; label:string; driver:string; zone:HoodZone; x:number; z:number; h:number; v:number; fuel:number; service:number};
 type Entry = {id:string; name:string; outfit:string; zone:Zone; x:number; z:number; appearance?:string; gesture?:string; vehicle?:string; activity?:ActivityKind|'lesson'|''};
 
 const endpoint=()=>`${location.protocol}//${location.host}/rooms`;
@@ -38,7 +38,7 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,vehicles:Map<
         remotes.set(key,remote);
         callbacks.onChange(entry,()=>{remote.outfit=entry.outfit;remote.activity=entry.activity||undefined;remote.gesture=entry.gesture||undefined;remote.vehicle=entry.vehicle||undefined;remote.zone=entry.zone;remote.x=entry.x;remote.z=entry.z;});
       });
-      const copy=(e:RoomVehicle):RoomVehicle=>({id:e.id,model:e.model,owner:e.owner,label:e.label,driver:e.driver,zone:e.zone,x:e.x,z:e.z,h:e.h,v:e.v,fuel:e.fuel});
+      const copy=(e:RoomVehicle):RoomVehicle=>({id:e.id,model:e.model,owner:e.owner,label:e.label,driver:e.driver,zone:e.zone,x:e.x,z:e.z,h:e.h,v:e.v,fuel:e.fuel,service:e.service});
       callbacks.onAdd<RoomVehicle>('vehicles',(entry,key)=>{
         const vehicle=copy(entry);
         vehicles.set(key,vehicle);

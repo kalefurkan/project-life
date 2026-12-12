@@ -286,8 +286,8 @@ export type SkillCommand={kind:'start_study';skill:string}|{kind:'finish_study'|
 export type GarageState={vehicleTaxBps:number;company:{id:string;model:'scooter'|'van'|'truck';companyId:string;company:string}[];documents:string[];
   /** §32: personal vehicles, and what a vehicle loan may be at most right now. */
   owned:{id:string;model:string;plate:string;financed:boolean;
-    /** Metres left in the tank or battery. */ fuelM:number}[];loanLimitMinor:number};
-export type GarageCommand={kind:'buy';model:string;loanDays?:number}|{kind:'sell';id:string}|{kind:'refuel';id:string};
+    /** Metres left in the tank or battery. */ fuelM:number; /** Metres left until a service is due. */ serviceM:number}[];loanLimitMinor:number};
+export type GarageCommand={kind:'buy';model:string;loanDays?:number}|{kind:'sell';id:string}|{kind:'refuel';id:string}|{kind:'service';id:string};
 
 export type HoodBranch='xp'|'wealth'|'education'|'career'|'quests';
 /** What one neighbourhood asks for and how much of it the character has. */
