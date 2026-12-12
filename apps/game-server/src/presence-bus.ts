@@ -15,4 +15,6 @@ export const presenceBus = new EventEmitter<{
   activity:[characterId:string,kind:string];
   /** A personal vehicle was sold: it leaves the street. */
   vehicleSold:[vehicleId:string];
+  /** One of these two blocked or unblocked the other. */
+  blocks:[characterId:string,otherId:string];
 }>();

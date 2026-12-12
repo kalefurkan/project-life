@@ -262,7 +262,7 @@ export type CompanyCommand =
 export type CompanyAction = CompanyCommand & {requestId:string};
 
 export type CityChatChannel='general'|'nearby';
-export type CityChatMessage={id:number;channel:CityChatChannel;name:string;text:string};
+export type CityChatMessage={id:number;channel:CityChatChannel;from:string;name:string;text:string};
 
 export type TradeName='market'|'barber'|'office'|'courier'|'construction';
 export type SkillState={
@@ -413,3 +413,10 @@ export * from './municipal-budgets.ts';
 export * from './public-administration.ts';
 
 export * from './fiscal.ts';
+
+/** §33: what the chat panel needs to know about the character's own blocks and silences. */
+export type SocialState={blocked:{id:string;name:string}[];mutedUntil:string|null};
+export type SocialCommand={kind:'block'|'unblock';target:string}|{kind:'report';target:string;reason:string};
+export type ReportView={id:string;reporter:string;targetId:string;target:string;reason:string;evidence:{text:string;at:string}[];at:string;reporters:number};
+export type ModerationState={reports:ReportView[];muted:{id:string;name:string;until:string;automatic:boolean}[]};
+export type ModerationCommand={kind:'dismiss';report:string}|{kind:'mute';report:string;hours:number}|{kind:'lift';character:string};

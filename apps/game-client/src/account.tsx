@@ -1,4 +1,4 @@
-import {AdminPanel,EconomyPanel,GovernmentAdminPanel,SupplyAdminPanel} from './admin';
+import {AdminPanel,EconomyPanel,GovernmentAdminPanel,ModerationPanel,SupplyAdminPanel} from './admin';
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
@@ -17,6 +17,7 @@ const tabs:{id:string;label:string;icon:IconName;keys:readonly ChoiceKey[]}[]=[
 const defaultLook:Record<string,string>=Object.fromEntries(Object.entries(characterChoices).map(([key,choice])=>[key,choice.options[0]]));
 
 const messages:Record<string,string>={
+  NO_SUCH_PLAYER:'Bu oyuncu bulunamadı.',REPORT_LIMIT:'Bugünlük şikâyet sınırına ulaştın.',ALREADY_REPORTED:'Bu oyuncuyu zaten şikâyet ettin; yönetici bakacak.',REPORT_CLOSED:'Bu şikâyet zaten sonuçlanmış.',
   SHIFT_ACTIVE:'Zaten açık bir vardiyan var.',
   SHIFT_DAY_DONE:'Bugünün ücreti zaten bordroya işlendi.',
   SHIFT_CHANGED:'Vardiya adımı değişti. Paneli kontrol et.',
@@ -368,7 +369,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
         <li>Banka hesabı</li>
       </ul>
-      <AdminPanel/><EconomyPanel/><SupplyAdminPanel/><GovernmentAdminPanel/>
+      <AdminPanel/><EconomyPanel/><SupplyAdminPanel/><GovernmentAdminPanel/><ModerationPanel/>
       </div><div className="character-actions">
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
       </div>{error&&<p className="account-error" role="alert">{error}</p>}</div>

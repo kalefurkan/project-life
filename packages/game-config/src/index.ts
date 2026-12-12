@@ -494,3 +494,13 @@ export * from './parties.ts';
 export * from './fiscal.ts';
 export * from './police.ts';
 export * from './military.ts';
+
+/** §33: reporting and silencing. */
+export const moderationRules={
+  reasons:{harassment:'Taciz',insult:'Hakaret',personal_data:'Kişisel bilgi isteme veya paylaşma',spam:'Sürekli tekrar',other:'Diğer'},
+  reportsPerDay:10,
+  // This many different people reporting somebody they heard, within the window, silences them until a manager looks.
+  autoMute:{reporters:3,windowHours:24,hours:24},
+  muteHours:[1,24,168],
+} as const;
+export type ReportReason=keyof typeof moderationRules.reasons;

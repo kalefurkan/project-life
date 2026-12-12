@@ -12,6 +12,7 @@ import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql} from './age.ts';
 import {chatted,openActivity,passTime} from './needs.ts';
 import {recordChat} from './chat-log.ts';
+import {cutOff,mutedUntil} from './social.ts';
 import {hoodOpen} from './hoods.ts';
 import {recordVisit} from './character.ts';
 import {presenceBus,streets} from './presence-bus.ts';
@@ -103,6 +104,7 @@ type Seat = Client<{auth:Ticket}>;
 type Pilot = {
   client:Seat; mover:Mover; seen:Set<string>; lastSeq:number; strikes:number; dirty:boolean;
   lastChatAt?:number;
+  cut:Set<string>;               // §33: characters this one exchanges no messages with
   mode:{riding:boolean;carrying:boolean};
   vehicle?:string;               // the vehicle this character is driving
   passengerOf?:string;           // the vehicle this character sits in as a passenger
@@ -127,6 +129,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     #held=new Map<string,Body&{zone:HoodZone}>();                   // bays promised to someone who is just paying
     #idle=new Map<string,number>();                  // vehicle id -> since when nobody drives it
     #invalidate=(id:string)=>{const pilot=this.#pilots.get(id);if(pilot) pilot.stale=true;};
+    #blocks=(a:string,b:string)=>{for(const id of [a,b]) {const pilot=this.#pilots.get(id);if(pilot) void cutOff(db,id).then(cut=>{pilot.cut=cut;}).catch(error=>console.error('Reading blocks failed:',error));}};
     #needs=(id:string)=>{this.#pilots.get(id)?.client.send('needs',{});};
     #dress=(id:string,outfit:string)=>{const player=this.state.players.get(id);if(player) player.outfit=outfit;};
     #act=(id:string,kind:string)=>{const player=this.state.players.get(id);if(player) player.activity=kind;};
@@ -157,8 +160,9 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       presenceBus.on('outfit',this.#dress);
       presenceBus.on('activity',this.#act);
       presenceBus.on('vehicleSold',this.#sold);
+      presenceBus.on('blocks',this.#blocks);
     }
-    onDispose() {for(const car of this.state.vehicles.values()) {void this.#saveFuel(car);streets.delete(car.id);}presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);presenceBus.off('vehicleSold',this.#sold);}
+    onDispose() {for(const car of this.state.vehicles.values()) {void this.#saveFuel(car);streets.delete(car.id);}presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);presenceBus.off('vehicleSold',this.#sold);presenceBus.off('blocks',this.#blocks);}
 
     onAuth(_client:Client,options:{ticket?:unknown}) {
       const ticket=consumeTicket(options?.ticket);
@@ -176,7 +180,8 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       previous?.leave();
       const replaced=this.#pilots.get(id);
       if(replaced) {await replaced.chain;this.#unride(id,replaced);this.#unseat(id,replaced);}
-      const [stored,mode,doing,uniform]=await Promise.all([
+      const [cut,stored,mode,doing,uniform]=await Promise.all([
+        cutOff(db,id),
         transaction(db,async connection=>lockPosition(connection,id)),
         movementMode(db,id),
         openActivity(db,id),
@@ -191,7 +196,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.state.players.set(id,player);
       client.view=new StateView();
       client.view.add(player);
-      this.#pilots.set(id,{client,mover,seen:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve(),place:position.place??''});
+      this.#pilots.set(id,{client,mover,seen:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve(),place:position.place??'',cut});
       seats.set(id,{zone:position.zone,origin:mover.origin,x:position.x,z:position.z,place:position.place??''});
       this.#refresh(id);
       for(const otherId of this.#pilots.keys()) this.#pair(otherId,id);
@@ -246,6 +251,10 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       if((channel!=='general'&&channel!=='nearby')||typeof phrase!=='number'||!Number.isInteger(phrase)) return;
       const text=cityChatRules.phrases[phrase];
       if(!text) return;
+      if(await mutedUntil(db,id!)) {
+        client.send('chat_error','Hakkındaki şikâyetler nedeniyle bir süre mesaj gönderemezsin.');
+        return;
+      }
       if(channel==='general') {
         const {rows:[profile]}=await db.query<{age:number}>(`SELECT ${ageSql} AS age FROM characters WHERE id=$1`,[id]);
         if(!profile||profile.age<cityChatRules.generalMinAge) {
@@ -253,18 +262,18 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
           return;
         }
       }
-      const event:CityChatMessage={id:++this.#chatSequence,channel,name:sender.name,text};
+      const event:CityChatMessage={id:++this.#chatSequence,channel,from:id!,name:sender.name,text};
       let heard=0;const heardBy:string[]=[];
       for(const recipient of this.clients) {
         const otherId=recipient.auth?.characterId;
         const other=otherId?this.state.players.get(otherId):undefined;
-        if(!other||this.#pilots.get(otherId!)?.client!==recipient) continue;
+        if(!other||this.#pilots.get(otherId!)?.client!==recipient||pilot.cut.has(otherId!)) continue;
         if(channel==='general'||(sender.zone===other.zone&&distance(sender,other)<=cityChatRules.radius)) {
           recipient.send('chat',event);
           if(otherId!==id) {heard++;heardBy.push(otherId!);}
         }
       }
-      recordChat(id!,heardBy);
+      recordChat(id!,heardBy,text);
       if(heard) await chatted(db,id!).catch(error=>console.error('Chat effect failed:',error));
     }
 

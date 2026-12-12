@@ -93,14 +93,14 @@ describe('§25 police incidents',()=>{
     };
     await hire(officer.id,2);await hire(rookie.id,0);
     // Complaints: too few messages are not evidence; five are.
-    for(let i=0;i<citationRules.complaintMessages-1;i++) recordChat(pest.id,[victim.id]);
+    for(let i=0;i<citationRules.complaintMessages-1;i++) recordChat(pest.id,[victim.id],'Merhaba!');
     expect((await act(victim,{kind:'complain',target:pest.id})).body.code).toBe('COMPLAINT_EVIDENCE');
-    recordChat(pest.id,[victim.id]);
+    recordChat(pest.id,[victim.id],'Merhaba!');
     expect((await view(victim)).complainable.map((p:{id:string})=>p.id)).toContain(pest.id);
     expect((await act(victim,{kind:'complain',target:pest.id})).status).toBe(200);
     expect((await act(victim,{kind:'complain',target:pest.id})).body.code).toBe('COMPLAINT_OPEN');
     // An officer's own complaint is no evidence for that officer.
-    for(let i=0;i<citationRules.complaintMessages;i++) recordChat(rookie.id,[officer.id]);
+    for(let i=0;i<citationRules.complaintMessages;i++) recordChat(rookie.id,[officer.id],'Merhaba!');
     expect((await act(officer,{kind:'complain',target:rookie.id})).status).toBe(200);
     // The officer must stand next to the person; a Polis öğrencisi cannot fine at all. A fresh corner each run keeps earlier runs out of the way.
     const bx=-40+Math.random()*60, bz=-30+Math.random()*50;
