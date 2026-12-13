@@ -519,3 +519,4 @@ section[aria-label="Oyuncu seçenekleri"],.admin .shift-task{display:flex;flex-d
 button:has(>.nav-badge){position:relative}
 section[aria-label$="özel mesajlar"]{display:flex;flex-direction:column;gap:8px}
 section[aria-label$=" grubu"]{display:flex;flex-direction:column;gap:8px}
+section[aria-label$=" etkinliği"]{display:flex;flex-direction:column;gap:8px}

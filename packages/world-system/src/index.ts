@@ -526,3 +526,13 @@ export function seatNear(zone:Zone,p:Point,pieces:HomePiece[]=[]):Seat|undefined
   for(const seat of seatsOf(zone,pieces)) {const d=distance(p,seat.stand);if(d<=least) {least=d;best=seat;}}
   return best;
 }
+
+/** §33: where an event is held. The café and restaurant are rooms; a park is a neighbourhood's own green corner. */
+export type EventVenue='cafe'|'restaurant'|'park';
+export function eventPlace(venue:EventVenue,area:string):{zone:Zone;at?:Point;name:string}|undefined {
+  if(venue==='cafe') return {zone:'w_cafe',name:'Kafe'};
+  if(venue==='restaurant') return {zone:'w_restaurant',name:'Restoran'};
+  if(area==='district') return {zone:'district',at:{x:-3,z:7},name:'Çınar Parkı'};
+  const spec=specOf[area as keyof typeof specOf];
+  return spec&&isOutdoor(area as Zone)?{zone:area as Zone,at:hood(area as HoodZone).places.social,name:`${spec.name} parkı`}:undefined;
+}

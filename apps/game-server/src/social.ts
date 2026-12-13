@@ -1,9 +1,10 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {chatProblem,cityChatRules,friendRules,moderationRules,tidyChat} from '@life/game-config';
-import type {ModerationCommand,ModerationState,PlayerProfile,PrivateMessage,SocialCommand,SocialState,GroupCommand} from '@life/shared';
+import type {ModerationCommand,ModerationState,PlayerProfile,PrivateMessage,SocialCommand,SocialState,GroupCommand,EventCommand} from '@life/shared';
 import {ageSql} from './age.ts';
 import {linesHeard} from './chat-log.ts';
+import {eventAct,eventsFor} from './events.ts';
 import {Refused} from './finance.ts';
 import {channelsOf,groupAct,groupsOf} from './groups.ts';
 import {presenceBus} from './presence-bus.ts';
@@ -41,6 +42,7 @@ const stateOf=async(db:Db,id:string):Promise<SocialState>=>({
     WHERE f.a=$1 OR f.b=$1 ORDER BY o.name`,[id,cityChatRules.generalMinAge])).rows,
   channels:await channelsOf(db,id),
   groups:await groupsOf(db,id),
+  events:await eventsFor(db,id),
   following:(await db.query<{id:string}>('SELECT followed_id AS id FROM follows WHERE follower_id=$1',[id])).rows.map(row=>row.id),
   blocked:(await db.query<{id:string;name:string}>('SELECT c.id,c.name FROM character_blocks b JOIN characters c ON c.id=b.blocked_id WHERE b.blocker_id=$1 ORDER BY b.created_at',[id])).rows,
   mutedUntil:await mutedUntil(db,id),
@@ -97,6 +99,9 @@ async function act(client:PoolClient,id:string,body:SocialCommand) {
     // The evidence is what they said in the city chat lately and what they wrote privately in the last day.
     const {rows:written}=await client.query<{text:string;at:Date}>(`SELECT body AS text,created_at AS at FROM private_messages
       WHERE sender_id=$1 AND recipient_id=$2 AND created_at>clock_timestamp()-interval '1 day' ORDER BY id DESC LIMIT 20`,[body.target,id]);
+    const {rows:titles}=await client.query<{text:string;at:Date}>(`SELECT 'Etkinlik: '||title AS text,created_at AS at FROM social_events
+      WHERE host_id=$1 AND created_at>clock_timestamp()-interval '1 day' ORDER BY created_at DESC LIMIT 5`,[body.target]);
+    written.unshift(...titles);
     const evidence=[...linesHeard(id,body.target),...written.reverse().map(line=>({text:line.text,at:line.at.toISOString()}))];
     const added=await client.query('INSERT INTO abuse_reports(reporter_id,target_id,reason,evidence) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING',
       [id,body.target,(body as {reason:string}).reason,JSON.stringify(evidence)]);
@@ -172,6 +177,15 @@ export function registerSocial(api:FastifyInstance,db:Pool,identity:(request:Fas
     const id=await character(request);
     if(!id) return reply.code(401).send({code:'SIGN_IN'});
     try {await transaction(db,client=>groupAct(client,id,request.body));}
+    catch(error) {if(error instanceof Refused) return reply.code(409).send({code:error.code});throw error;}
+    return stateOf(db,id);
+  });
+  api.post<{Body:EventCommand}>('/social/event',{schema:{body:{oneOf:[
+    {type:'object',additionalProperties:false,required:['kind','venue','hood','minutes'],properties:{kind:{const:'create'},venue:{enum:['cafe','restaurant','park']},hood:{type:'string',maxLength:40},minutes:{type:'integer'},title:{type:'string',maxLength:200},preset:{type:'integer',minimum:0}}},
+    {type:'object',additionalProperties:false,required:['kind','event'],properties:{kind:{enum:['join','leave','cancel','arrive']},event:uuid}}]}}},async(request,reply)=>{
+    const id=await character(request);
+    if(!id) return reply.code(401).send({code:'SIGN_IN'});
+    try {await transaction(db,client=>eventAct(client,id,request.body));}
     catch(error) {if(error instanceof Refused) return reply.code(409).send({code:error.code});throw error;}
     return stateOf(db,id);
   });

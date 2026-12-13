@@ -1,12 +1,13 @@
 /** §33: a player's card, the friend list and private conversations; all shown inside the chat panel. */
 import {useEffect,useState} from 'react';
-import {chatProblem,cityChatRules,moderationRules,groupRules,tidyChat,type ReportReason} from '@life/game-config';
-import type {ChatGroupView,GroupCommand,PlayerProfile,PrivateMessage,SocialCommand,SocialState} from '@life/shared';
-import {specOf} from '@life/world-system';
+import {chatProblem,cityChatRules,eventRules,moderationRules,groupRules,tidyChat,type ReportReason} from '@life/game-config';
+import type {ChatGroupView,EventCommand,GroupCommand,SocialEventView,Zone,PlayerProfile,PrivateMessage,SocialCommand,SocialState} from '@life/shared';
+import {eventPlace,specOf,type EventVenue} from '@life/world-system';
 import {request} from './account';
 
 export type Act=(command:SocialCommand,done:string)=>Promise<boolean>;
 export type GroupAct=(command:GroupCommand,done:string)=>Promise<boolean>;
+export type EventAct=(command:EventCommand,done:string)=>Promise<boolean>;
 export type Chosen={id:string;name:string};
 
 export function PlayerCard({player,social,act,onWrite,onClose}:{player:Chosen;social?:SocialState;act:Act;onWrite:()=>void;onClose:()=>void}) {
@@ -125,6 +126,44 @@ function GroupCard({group,friends,act}:{group:ChatGroupView;friends:Chosen[];act
   </section>;
 }
 
+const clock=(at:string)=>new Date(at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+export function EventList({social,adult,area,act,onWalk}:{social:SocialState;adult:boolean;area:string;act:EventAct;onWalk:(zone:Zone,at?:{x:number;z:number})=>void}) {
+  const [venue,setVenue]=useState<EventVenue>('park');
+  const [minutes,setMinutes]=useState(5);
+  const [title,setTitle]=useState('');
+  const [preset,setPreset]=useState(0);
+  const news=social.events.filter(item=>item.followed&&!item.going).length;
+  return <details><summary>Etkinlikler ({social.events.length}){news>0&&` · ${news} yeni`}</summary>
+    {social.events.map(item=><EventCard key={item.id} item={item} act={act} onWalk={onWalk}/>)}
+    <form className="company-form" onSubmit={event=>{event.preventDefault();
+      void act({kind:'create',venue,hood:area,minutes,...adult?{title}:{preset}},'Etkinlik duyuruldu.').then(done=>{if(done) setTitle('');});}}>
+      <label>Etkinlik yeri<select value={venue} onChange={event=>setVenue(event.target.value as EventVenue)}>
+        {(['park','cafe','restaurant'] as const).map(id=><option value={id} key={id}>{eventPlace(id,area)?.name}</option>)}
+      </select></label>
+      <label>Başlangıç<select value={minutes} onChange={event=>setMinutes(Number(event.target.value))}>
+        {eventRules.delays.map(value=><option value={value} key={value}>{value===0?'Hemen':`${value} dakika sonra`}</option>)}
+      </select></label>
+      {adult?<label>Etkinlik başlığı<input value={title} maxLength={eventRules.titleMax} autoComplete="off" onChange={event=>setTitle(event.target.value)}/></label>
+        :<label>Etkinlik başlığı<select value={preset} onChange={event=>setPreset(Number(event.target.value))}>{eventRules.titles.map((text,index)=><option value={index} key={text}>{text}</option>)}</select></label>}
+      <button className="account-secondary" disabled={adult&&title.trim().length<3}>Etkinlik düzenle</button>
+    </form>
+  </details>;
+}
+function EventCard({item,act,onWalk}:{item:SocialEventView;act:EventAct;onWalk:(zone:Zone,at?:{x:number;z:number})=>void}) {
+  const place=eventPlace(item.venue,item.hood);
+  const running=Date.parse(item.startsAt)<=Date.now();
+  return <section className="shift-task" aria-label={`${item.title} etkinliği`}>
+    <strong>{item.title}</strong>
+    <small>{place?.name} · {running?`sürüyor, ${clock(item.endsAt)} bitiş`:`${clock(item.startsAt)} başlıyor`} · {item.host} düzenliyor · {item.count} katılımcı{item.followed?' · takip ettiğin biri':''}</small>
+    {!item.going&&<button type="button" className="account-secondary" onClick={()=>void act({kind:'join',event:item.id},'Katılacağını bildirdin.')}>Katıl</button>}
+    {place&&<button type="button" className="account-secondary" onClick={()=>onWalk(place.zone,place.at)}>Oraya git</button>}
+    {running&&!item.present&&<button type="button" className="account-secondary" onClick={()=>void act({kind:'arrive',event:item.id},'Etkinliktesin. Keyfin yerine geldi.')}>Buradayım</button>}
+    {item.present&&<small>Katıldın.</small>}
+    {item.mine?<button type="button" className="account-secondary" onClick={()=>void act({kind:'cancel',event:item.id},'Etkinlik iptal edildi.')}>Etkinliği iptal et</button>
+      :item.going&&!item.present&&<button type="button" className="account-secondary" onClick={()=>void act({kind:'leave',event:item.id},'Katılımdan vazgeçtin.')}>Vazgeçtim</button>}
+  </section>;
+}
+
 /** How many friend requests and unread conversations wait, for the mark on the chat button. */
 export function useSocialWaiting(active:boolean,open:boolean) {
   const [waiting,setWaiting]=useState(0);
@@ -132,7 +171,7 @@ export function useSocialWaiting(active:boolean,open:boolean) {
     if(!active) {setWaiting(0);return;}
     const abort=new AbortController();
     const load=()=>request<SocialState>('social',{signal:abort.signal})
-      .then(next=>{if(!abort.signal.aborted) setWaiting(next.friends.filter(friend=>friend.status==='incoming'||friend.unread>0).length+next.groups.filter(group=>group.invited).length);}).catch(()=>undefined);
+      .then(next=>{if(!abort.signal.aborted) setWaiting(next.friends.filter(friend=>friend.status==='incoming'||friend.unread>0).length+next.groups.filter(group=>group.invited).length+next.events.filter(item=>item.followed&&!item.going).length);}).catch(()=>undefined);
     void load();
     const timer=window.setInterval(()=>void load(),20_000);
     return ()=>{abort.abort();window.clearInterval(timer);};

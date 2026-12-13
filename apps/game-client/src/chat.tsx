@@ -1,11 +1,12 @@
 import {useEffect,useState} from 'react';
 import {chatProblem,cityChatRules,tidyChat} from '@life/game-config';
-import type {CityChatChannel,CityChatMessage,SocialCommand,SocialState} from '@life/shared';
+import type {CityChatChannel,CityChatMessage,SocialCommand,SocialState,Zone} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
-import {Conversation,FriendList,GroupList,type GroupAct,PlayerCard,type Act,type Chosen} from './friends';
+import {Conversation,FriendList,GroupList,EventList,type EventAct,type GroupAct,PlayerCard,type Act,type Chosen} from './friends';
 
-export function ChatPanel({adult,self,messages,connected,error,send}:{
-  adult:boolean;self:string;
+export function ChatPanel({adult,self,area,onWalk,messages,connected,error,send}:{
+  adult:boolean;self:string;area:string;
+  onWalk:(zone:Zone,at?:{x:number;z:number})=>void;
   messages:CityChatMessage[];connected:boolean;error:string;
   send:(channel:CityChatChannel,line:number|string)=>void;
 }) {
@@ -34,6 +35,9 @@ export function ChatPanel({adult,self,messages,connected,error,send}:{
   const group:GroupAct=(command,done)=>submitAccount<SocialState>('social/group',command)
     .then(next=>{setSocial(next);setNote(done);return true;})
     .catch(failure=>{setNote(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');return false;});
+  const event:EventAct=(command,done)=>submitAccount<SocialState>('social/event',command)
+    .then(next=>{setSocial(next);setNote(done);return true;})
+    .catch(failure=>{setNote(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');return false;});
   // A channel one has left falls back to the street.
   const channels=social?.channels??[];
   const current=channel==='general'||channel==='nearby'||!social||channels.some(item=>item.key===channel)?channel:'nearby';
@@ -54,6 +58,7 @@ export function ChatPanel({adult,self,messages,connected,error,send}:{
     {writing&&<Conversation key={writing.id} friend={writing} adult={adult} act={act} onClose={()=>setWriting(undefined)}/>}
     {social&&<FriendList social={social} onCard={card} onWrite={write}/>}
     {social&&<GroupList social={social} adult={adult} act={group}/>}
+    {social&&<EventList social={social} adult={adult} area={area} act={event} onWalk={onWalk}/>}
     {note&&<p role="status">{note}</p>}
     <form className="company-form" onSubmit={event=>{event.preventDefault();send(current,phrase);}}>
       <label>Hazır mesaj<select value={phrase} onChange={event=>setPhrase(Number(event.target.value))}>

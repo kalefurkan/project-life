@@ -107,3 +107,41 @@ test('friends set up a group and talk in its channel wherever they stand',async(
     await expect(other.getByRole('combobox',{name:'Kanal'})).toHaveValue('nearby',{timeout:15_000});
   } finally {await context.close();}
 });
+
+test('a followed player announces an event and both turn up',async({page,browser},info)=>{
+  test.setTimeout(120_000);
+  const context=await browser.newContext(info.project.use), other=await context.newPage();
+  try {
+    const host='Pelin '+letters();
+    const hostId=await join(page,host), guestId=await join(other,'Sarp '+letters());
+    expect((await act(other,{kind:'follow',target:hostId})).status()).toBe(200);
+    await openChat(page);await openChat(other);
+    await page.getByText(/^Etkinlikler \(/).click();
+    await page.getByRole('combobox',{name:'Etkinlik yeri'}).selectOption('cafe');
+    await page.getByRole('combobox',{name:'Başlangıç'}).selectOption('0');
+    await page.getByRole('combobox',{name:'Etkinlik başlığı'}).selectOption({label:'Kahve sohbeti'});
+    await page.getByRole('button',{name:'Etkinlik düzenle'}).click();
+    await expect(page.getByRole('status').filter({hasText:'duyuruldu'})).toBeVisible();
+    // The follower is told, and only presence at the café counts.
+    await other.getByText(/^Etkinlikler \(\d+\) · \d+ yeni/).click({timeout:15_000});
+    const card=other.getByRole('region',{name:'Kahve sohbeti etkinliği'}).filter({hasText:host});
+    await card.getByRole('button',{name:'Katıl',exact:true}).click();
+    await expect(card).toContainText('2 katılımcı');
+    const far=await other.request.post('/api/social/event',{headers:write,data:{kind:'arrive',event:(await testDb().query('SELECT id FROM social_events WHERE host_id=$1',[hostId])).rows[0].id}});
+    expect([far.status(),(await far.json()).code]).toEqual([409,'WRONG_PLACE_EVENT']);
+    await card.getByRole('button',{name:'Oraya git'}).click();
+    // The walk ends at the door; going in is the player's own step.
+    await other.getByRole('button',{name:/içeri gir|kafeye gir|^kafe/i}).first().click({timeout:45_000});
+    await expect(other.locator('main')).toHaveAttribute('data-zone','w_cafe',{timeout:20_000});
+    await openChat(other);
+    await other.getByText(/^Etkinlikler \(/).click();
+    await expect(async()=>{
+      await card.getByRole('button',{name:'Buradayım'}).click({timeout:2000});
+      await expect(card).toContainText('Katıldın.',{timeout:2000});
+    }).toPass({timeout:45_000});
+    await card.scrollIntoViewIfNeeded();
+    await other.screenshot({path:info.outputPath('etkinlik.png')});
+    await page.getByRole('button',{name:'Etkinliği iptal et'}).click();
+    await expect(card).toHaveCount(0,{timeout:15_000});
+  } finally {await context.close();}
+});
