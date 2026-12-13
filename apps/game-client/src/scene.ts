@@ -859,7 +859,8 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const running=Boolean(controls.sprint||keys.has('ShiftLeft'));
     if(!own&&!lift&&!riding&&traveled>0) {
       paced+=traveled;
-      if(paced>(running?.8:.55)) {paced=0;play(isOutdoor(zone)?running?'run':'step':'indoorStep');}
+      // Characters cover 5 to 8 units a second: a longer reach than a real stride keeps it a walk, not a drumroll.
+      if(paced>(running?2.8:2.3)) {paced=0;play(isOutdoor(zone)?running?'run':'step':'indoorStep');}
     }
     if((listened+=dt)>.25) {
       listened=0;
