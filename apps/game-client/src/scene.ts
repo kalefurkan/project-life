@@ -902,7 +902,9 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       projection.set(spot.x??position.x,spot.y,spot.z??position.z).project(camera);
       let px=(projection.x+1)*width/2, py=(1-projection.y)*height/2;
       const outside=px<10||px>width-10||py<70||py>height-70;
-      spot.element.hidden=spot.zone!==zone||far>.06||outside&&!spot.guide&&isOutdoor(zone);
+      // A seat a few steps away stays offered (held at the screen's edge): an upright phone shows only a few steps to the side.
+      const beside=spot.element.dataset.spot?.startsWith('ride-')&&Math.hypot((spot.x??position.x)-position.x,(spot.z??position.z)-position.z)<8;
+      spot.element.hidden=spot.zone!==zone||far>.06||outside&&!spot.guide&&!beside&&isOutdoor(zone);
       if(spot.element.hidden) continue;
       const half=spot.element.offsetWidth/2+6, tall=spot.element.offsetHeight;
       py=T.MathUtils.clamp(py,tall+(width<600?162:84),height-(width<600?150:96));

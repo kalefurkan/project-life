@@ -43,9 +43,11 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await page.screenshot({path:info.outputPath('own-car.png')});
   await expect(page.getByLabel('Bakım',{exact:true})).toHaveText('Bakım gecikti');
   // Driving uses it up.
-  await page.keyboard.down('KeyW');await page.waitForTimeout(700);await page.keyboard.up('KeyW');
+  // The pedal stays down until the gauge moves: how far a fixed time carries the car depends on the machine's load.
+  await page.keyboard.down('KeyW');
+  await expect(tank).not.toHaveText('Depo %1',{timeout:15_000});
+  await page.keyboard.up('KeyW');
   await page.keyboard.down('Space');await page.waitForTimeout(900);await page.keyboard.up('Space');
-  await expect(tank).not.toHaveText('Depo %1');
   // The pump of the car park fills it from the driver's seat.
   await page.getByRole('button',{name:/Depoyu doldur/}).click();
   await expect(tank).toHaveText('Depo %100',{timeout:10_000});
@@ -57,7 +59,11 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await expect(main).toHaveAttribute('data-driving','false',{timeout:10_000});
 
   // Sold from the panel: it leaves the street and the money comes back.
-  await page.reload();
+  // The drive ends wherever the fuel let it: back to the car park first. The page leaves before the position is set,
+  // or the room would save where the character stood over it.
+  await page.goto('about:blank');await page.waitForTimeout(1000);
+  await place(headers,{zone:'district',...garages[2].stand});
+  await page.goto('/');
   await expect(main).toHaveAttribute('data-registered','true',{timeout:30_000});
   // Away from the car park its buttons are one: clicking it walks there first.
   const gallery=page.getByRole('button',{name:'Galeri ve garajım'}), park=page.getByRole('button',{name:'Göl Otoparkı'});
