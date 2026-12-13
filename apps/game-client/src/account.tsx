@@ -17,6 +17,7 @@ const tabs:{id:string;label:string;icon:IconName;keys:readonly ChoiceKey[]}[]=[
 const defaultLook:Record<string,string>=Object.fromEntries(Object.entries(characterChoices).map(([key,choice])=>[key,choice.options[0]]));
 
 const messages:Record<string,string>={
+  AGE_GROUP:'Arkadaşlık ve özel mesaj yalnızca aynı yaş grubu arasında olur.',FRIEND_LIMIT:'Arkadaşlık sınırına ulaştın.',NOT_FRIENDS:'Özel mesaj yalnızca arkadaşlar arasında yazılır.',MUTED:'Hakkındaki şikâyetler nedeniyle bir süre mesaj gönderemezsin.',PHRASES_ONLY:'18 yaşından küçük karakterler yalnızca hazır mesaj gönderebilir.',PERSONAL_DATA:'Kişisel bilgi içeren mesaj gönderilemez.',TOO_FAST:'Biraz bekleyip tekrar gönder.',NOT_SENT:'Mesaj gönderilemedi.',
   NO_SUCH_PLAYER:'Bu oyuncu bulunamadı.',REPORT_LIMIT:'Bugünlük şikâyet sınırına ulaştın.',ALREADY_REPORTED:'Bu oyuncuyu zaten şikâyet ettin; yönetici bakacak.',REPORT_CLOSED:'Bu şikâyet zaten sonuçlanmış.',
   SHIFT_ACTIVE:'Zaten açık bir vardiyan var.',
   SHIFT_DAY_DONE:'Bugünün ücreti zaten bordroya işlendi.',

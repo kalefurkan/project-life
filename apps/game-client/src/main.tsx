@@ -2,6 +2,7 @@ import {GovernmentPanel} from './government';
 import {PropertyPanel} from './property';
 import {ConstructionPanel} from './construction-site';
 import {ChatPanel} from './chat';
+import {useSocialWaiting} from './friends';
 import {cityChatRules,propertyTypes,fuelTanks,type OwnableModel} from '@life/game-config';
 import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
@@ -107,6 +108,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const cityChat=useRef<ReturnType<typeof ConnectCity>|undefined>(undefined);
   const [chatMessages,setChatMessages]=useState<CityChatMessage[]>([]);
   const [chatError,setChatError]=useState('');
+  const socialWaiting=useSocialWaiting(!pagesPreview&&Boolean(character),panel==='chat');
   const [chatConnected,setChatConnected]=useState(false);
   const skillData=useSkills(character?.id,life.state?.revision,panel==='skills',life.reload);
   const education=useEducation(character?.id,life.state?.revision,panel==='education',life.reload);
@@ -452,7 +454,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       {!pagesPreview&&character&&<button onClick={()=>setPanel('property')}><Icon name="pin"/><span>Mülkler</span></button>}
       {!pagesPreview&&character&&<button onClick={()=>setPanel('build')}><Icon name="company"/><span>İnşaat</span></button>}
       {!pagesPreview&&character&&<button onClick={()=>setPanel('state')}><Icon name="flag"/><span>Devlet</span></button>}
-      {!pagesPreview&&character&&<button onClick={()=>setPanel('chat')}><Icon name="chat"/><span>Sohbet</span></button>}
+      {!pagesPreview&&character&&<button onClick={()=>setPanel('chat')}><Icon name="chat"/><span>Sohbet</span>{socialWaiting>0&&<i className="nav-badge" aria-hidden="true">{socialWaiting}</i>}</button>}
       {!pagesPreview&&<button onClick={onAccount}><Icon name="account"/><span>{character?'Hesabım':'Hesap'}</span></button>}
     </footer>
     {!ready&&<Loading error={error}/>}

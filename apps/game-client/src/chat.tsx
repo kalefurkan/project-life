@@ -1,7 +1,8 @@
 import {useEffect,useState} from 'react';
-import {chatProblem,cityChatRules,moderationRules,tidyChat,type ReportReason} from '@life/game-config';
+import {chatProblem,cityChatRules,tidyChat} from '@life/game-config';
 import type {CityChatChannel,CityChatMessage,SocialCommand,SocialState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
+import {Conversation,FriendList,PlayerCard,type Act,type Chosen} from './friends';
 
 export function ChatPanel({adult,self,messages,connected,error,send}:{
   adult:boolean;self:string;
@@ -12,18 +13,26 @@ export function ChatPanel({adult,self,messages,connected,error,send}:{
   const [phrase,setPhrase]=useState(0);
   const [social,setSocial]=useState<SocialState>();
   const [chosen,setChosen]=useState<{id:string;name:string}>();
-  const [reason,setReason]=useState<ReportReason>('harassment');
+  const [writing,setWriting]=useState<Chosen>();
   const [note,setNote]=useState('');
   const [draft,setDraft]=useState('');
   const [refused,setRefused]=useState('');
+  // Requests and new messages arrive while the panel is open.
   useEffect(()=>{
     const abort=new AbortController();
-    request<SocialState>('social',{signal:abort.signal}).then(next=>{if(!abort.signal.aborted) setSocial(next);}).catch(()=>undefined);
-    return ()=>abort.abort();
+    const load=()=>request<SocialState>('social',{signal:abort.signal}).then(next=>{
+      // An unchanged answer keeps the same object, so the open card does not reload every few seconds.
+      if(!abort.signal.aborted) setSocial(old=>JSON.stringify(old)===JSON.stringify(next)?old:next);
+    }).catch(()=>undefined);
+    void load();
+    const timer=window.setInterval(()=>void load(),5000);
+    return ()=>{abort.abort();window.clearInterval(timer);};
   },[]);
-  const act=(command:SocialCommand,done:string)=>submitAccount<SocialState>('social/action',command)
-    .then(next=>{setSocial(next);setNote(done);})
-    .catch(failure=>setNote(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.'));
+  const act:Act=(command,done)=>submitAccount<SocialState>('social/action',command)
+    .then(next=>{setSocial(next);setNote(done);return true;})
+    .catch(failure=>{setNote(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');return false;});
+  const card=(player:Chosen)=>{setChosen({id:player.id,name:player.name});setWriting(undefined);setNote('');};
+  const write=(player:Chosen)=>{setWriting({id:player.id,name:player.name});setChosen(undefined);setNote('');};
   const blocked=new Set(social?.blocked.map(item=>item.id));
   return <div className="company-form">
     <label>Kanal<select value={channel} onChange={event=>setChannel(event.target.value==='nearby'?'nearby':'general')}>
@@ -32,18 +41,11 @@ export function ChatPanel({adult,self,messages,connected,error,send}:{
     <ul className="chat-history" role="log" aria-label="Sohbet mesajları">
       {messages.filter(message=>message.channel===channel&&!blocked.has(message.from)).map(message=>
         <li key={message.id}>{message.from===self?<strong>{message.name}</strong>
-          :<button type="button" className="chat-name" aria-label={`${message.name} için seçenekler`} onClick={()=>{setChosen({id:message.from,name:message.name});setNote('');}}>{message.name}</button>} {message.text}</li>)}
+          :<button type="button" className="chat-name" aria-label={`${message.name} için seçenekler`} onClick={()=>card({id:message.from,name:message.name})}>{message.name}</button>} {message.text}</li>)}
     </ul>
-    {chosen&&<section className="shift-task" aria-label="Oyuncu seçenekleri">
-      <strong>{chosen.name}</strong>
-      {blocked.has(chosen.id)?<small>Engellendi. Mesajları birbirinize ulaşmaz.</small>
-        :<button type="button" className="account-secondary" onClick={()=>act({kind:'block',target:chosen.id},`${chosen.name} engellendi.`)}>Engelle</button>}
-      <label>Şikâyet nedeni<select value={reason} onChange={event=>setReason(event.target.value as ReportReason)}>
-        {Object.entries(moderationRules.reasons).map(([id,label])=><option value={id} key={id}>{label}</option>)}
-      </select></label>
-      <button type="button" className="account-secondary" onClick={()=>act({kind:'report',target:chosen.id,reason},'Şikâyetin, sana ulaşan mesajlarla birlikte yöneticiye gönderildi.')}>Şikâyet et</button>
-      <button type="button" className="account-secondary" onClick={()=>{setChosen(undefined);setNote('');}}>Vazgeç</button>
-    </section>}
+    {chosen&&<PlayerCard player={chosen} social={social} act={act} onWrite={()=>write(chosen)} onClose={()=>{setChosen(undefined);setNote('');}}/>}
+    {writing&&<Conversation key={writing.id} friend={writing} adult={adult} act={act} onClose={()=>setWriting(undefined)}/>}
+    {social&&<FriendList social={social} onCard={card} onWrite={write}/>}
     {note&&<p role="status">{note}</p>}
     <form className="company-form" onSubmit={event=>{event.preventDefault();send(channel,phrase);}}>
       <label>Hazır mesaj<select value={phrase} onChange={event=>setPhrase(Number(event.target.value))}>
