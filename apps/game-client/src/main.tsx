@@ -3,6 +3,8 @@ import {PropertyPanel} from './property';
 import {ConstructionPanel} from './construction-site';
 import {ChatPanel} from './chat';
 import {useSocialWaiting} from './friends';
+import {installSound,play} from './sound';
+import {SoundSettings} from './sound-settings';
 import {cityChatRules,propertyTypes,fuelTanks,type OwnableModel} from '@life/game-config';
 import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
@@ -116,6 +118,12 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const inLesson=Boolean(education.state?.lesson);
   useEffect(()=>{controls.current.lesson=inLesson?mySeat:undefined;},[inLesson,mySeat]);
   const [note,setNote]=useState('');
+  // §44: the phone rings for something new, a finished task has its own tune and a door is heard on the way through.
+  useEffect(()=>installSound(),[]);
+  const waited=useRef(0), task=useRef(''), room=useRef(zone);
+  useEffect(()=>{if(socialWaiting>waited.current) play('notify');waited.current=socialWaiting;},[socialWaiting]);
+  useEffect(()=>{const now=quest?.ready?quest.id:'';if(now&&now!==task.current) play('done');task.current=now;},[quest?.id,quest?.ready]);
+  useEffect(()=>{if(room.current!==zone&&!(isOutdoor(room.current)&&isOutdoor(zone))) play('door');room.current=zone;},[zone]);
   const hoods=useHoods(character?.id,life.state?.revision,names=>setNote(n=>n||`Yeni mahalle açıldı: ${names}`));
   // A character may already be where the list has not arrived yet.
   const hoodOpen=(id:HoodZone)=>id===here||hoods.open(id);
@@ -467,7 +475,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
         <CityMap plots={plots} expanded target={mapTarget} state={{zone,origin,position}} open={hoodOpen} note={hoods.note} onPick={walkTo}/>
         {isOutdoor(zone)&&<>{character&&<button className="account-secondary map-travel" onClick={()=>go('lodging')}>Geçici konaklamaya yürü</button>}{character&&<button className="account-secondary map-travel" onClick={()=>setPanel('education')}>Eğitim kurumları</button>}<button className="account-secondary map-travel" onClick={walkToSite}>{buildJob?'Şantiye hedefine yürü':'Şantiyeye yürü'}</button><button className="account-secondary map-travel" onClick={walkToOffice}>Ofise yürü</button></>}
         <CityPlan zone={zone} origin={origin} position={position} driving={Boolean(driving)} busy={traveling} balance={balance} goal={aim&&wayTo({zone,origin},aim.zone)?.hood} hoods={hoods.state} open={hoodOpen} onWalkTo={id=>walkTo(id,stationOf(id))} onTravel={way=>void travel(way)} onWalk={point=>{controls.current.navigate=point;setPanel(null);}}/>
-      </>:(panel==='bank'||panel==='work'||panel==='courier'||panel==='barber'||panel==='construction'||panel==='office'||(panel==='bag'&&character))?<LifePanel life={life} view={panel} registered={Boolean(character)} perform={perform}/>:panel==='bag'?<ul><li>Kimlik kartı</li><li>Akıllı telefon</li><li>Temel kıyafetler</li></ul>:<ul><li>WASD, yön tuşları veya D-pad ile yürü.</li>{pagesPreview&&<li>Bu önizlemede mahalleyi gezebilir ve dükkânlara girebilirsin. Hesap ve meslekler yerel oyun sunucusunu gerektirir.</li>}<li>Varış noktasına tıkla veya dokun.</li><li>Eşyaların üstündeki düğmelere dokun: karakterin oraya yürür ve işi yapar. E tuşu en yakındakini seçer.</li><li>Süren bir işi bırakmak için yürü veya Vazgeç’e bas.</li><li>Shift veya Koş düğmesiyle koş.</li><li>Tekerlek, iki parmak veya + / − ile yakınlaştır. Sonuna kadar uzaklaşınca bütün kent görünür.</li><li>Bulutların altındaki mahalleler geliştikçe açılır. Açık bir mahalleye haritadan dokunarak yürüyebilirsin.</li><li>R veya ↻ ile kamerayı döndür.</li></ul>}</>}
+      </>:(panel==='bank'||panel==='work'||panel==='courier'||panel==='barber'||panel==='construction'||panel==='office'||(panel==='bag'&&character))?<LifePanel life={life} view={panel} registered={Boolean(character)} perform={perform}/>:panel==='bag'?<ul><li>Kimlik kartı</li><li>Akıllı telefon</li><li>Temel kıyafetler</li></ul>:<><ul><li>WASD, yön tuşları veya D-pad ile yürü.</li>{pagesPreview&&<li>Bu önizlemede mahalleyi gezebilir ve dükkânlara girebilirsin. Hesap ve meslekler yerel oyun sunucusunu gerektirir.</li>}<li>Varış noktasına tıkla veya dokun.</li><li>Eşyaların üstündeki düğmelere dokun: karakterin oraya yürür ve işi yapar. E tuşu en yakındakini seçer.</li><li>Süren bir işi bırakmak için yürü veya Vazgeç’e bas.</li><li>Shift veya Koş düğmesiyle koş.</li><li>Tekerlek, iki parmak veya + / − ile yakınlaştır. Sonuna kadar uzaklaşınca bütün kent görünür.</li><li>Bulutların altındaki mahalleler geliştikçe açılır. Açık bir mahalleye haritadan dokunarak yürüyebilirsin.</li><li>R veya ↻ ile kamerayı döndür.</li></ul><SoundSettings/></>}</>}
     </dialog>
   </main>;
 }

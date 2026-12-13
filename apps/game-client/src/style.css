@@ -520,3 +520,7 @@ button:has(>.nav-badge){position:relative}
 section[aria-label$="özel mesajlar"]{display:flex;flex-direction:column;gap:8px}
 section[aria-label$=" grubu"]{display:flex;flex-direction:column;gap:8px}
 section[aria-label$=" etkinliği"]{display:flex;flex-direction:column;gap:8px}
+.sound-settings{display:grid;gap:10px;margin:14px 0 0;padding:12px 14px;border:0;border-radius:14px;background:var(--field)}
+.sound-settings legend{float:left;width:100%;font-weight:800}
+.sound-settings label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.sound-settings input[type=range]{width:100%;accent-color:var(--accent-deep)}

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
 import {isHome,pieceRect,seatNear,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
+import {play,setSoundWorld} from './sound';
 import {driveModels,handlingOf,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,PlaceActivity,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {adults,eyeHeight,humanReady,person,residents,type Pose} from './art/character';
@@ -670,7 +671,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   };
   let last=performance.now(), report=last, frames=0, frame=0, elapsed=0;
   let lastStep=controls.step;
-  let accumulator=0, walking=0, slow=0;
+  let accumulator=0, walking=0, slow=0, paced=0, listened=0;
   const started=last;
   const twoDigits=(value:number)=>String(value).padStart(2,'0');
   const tick=1/60;
@@ -854,6 +855,22 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     crate.visible=carrying&&step?.pose!=='pick';
     bike.group.visible=riding;
     bike.roll(traveled);
+    // §44: one footfall per stride on foot; what surrounds the character is told to the sound a few times a second.
+    const running=Boolean(controls.sprint||keys.has('ShiftLeft'));
+    if(!own&&!lift&&!riding&&traveled>0) {
+      paced+=traveled;
+      if(paced>(running?.8:.55)) {paced=0;play(isOutdoor(zone)?running?'run':'step':'indoorStep');}
+    }
+    if((listened+=dt)>.25) {
+      listened=0;
+      const hour=minuteOfDay()/60, night=hour<6||hour>20, out=isOutdoor(zone);
+      const sites=out&&controls.plots?.hood===zone?lotsOf(zone).filter(lot=>controls.plots!.list.some(plot=>plot.n===lot.n&&plot.status==='active')):[];
+      // The district's own building yard is always at work by day.
+      const yard=zone==='district'?buildings.find(item=>item.id==='site'):undefined;
+      const building=night?0:Math.max(0,...[...sites,...yard?[yard]:[]].map(at=>1-distance(at,position)/14));
+      setSoundWorld({outdoor:out,night,market:zone==='market',traffic:out?night?.25:.7:0,building,
+        engine:own&&controls.driving?.12+Math.min(1,Math.abs(controls.driving.v)/8):0,rain:0});
+    }
     avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide||openLift,carrying,pose:seated||doing==='sit'?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
     if(!town.group.visible) {town.people(dt,elapsed);syncVisitors(dt,elapsed);}
     else if(visitors.size) clearVisitors();
