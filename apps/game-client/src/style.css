@@ -518,3 +518,4 @@ section[aria-label="Oyuncu seçenekleri"],.admin .shift-task{display:flex;flex-d
 .nav-badge{position:absolute;top:2px;right:6px;min-width:1.2em;padding:0 4px;border-radius:999px;background:#c0392b;color:#fff;font-size:.7rem;font-weight:700;line-height:1.5;font-style:normal;text-align:center}
 button:has(>.nav-badge){position:relative}
 section[aria-label$="özel mesajlar"]{display:flex;flex-direction:column;gap:8px}
+section[aria-label$=" grubu"]{display:flex;flex-direction:column;gap:8px}

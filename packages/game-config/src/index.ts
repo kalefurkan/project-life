@@ -519,6 +519,8 @@ export * from './military.ts';
 /** §33: reporting and silencing. */
 /** §33: friends and private messages. */
 export const friendRules={pendingMax:20,friendsMax:200,historyLimit:50,keepDays:30,messageCooldownMs:1500} as const;
+/** §33: groups players set up for their friends. */
+export const groupRules={ownedMax:3,membersMax:20,nameMax:30} as const;
 export const moderationRules={
   reasons:{harassment:'Taciz',insult:'Hakaret',personal_data:'Kişisel bilgi isteme veya paylaşma',spam:'Sürekli tekrar',other:'Diğer'},
   reportsPerDay:10,

@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {chatProblem,cityChatRules,tidyChat} from '@life/game-config';
 import type {CityChatChannel,CityChatMessage,SocialCommand,SocialState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
-import {Conversation,FriendList,PlayerCard,type Act,type Chosen} from './friends';
+import {Conversation,FriendList,GroupList,type GroupAct,PlayerCard,type Act,type Chosen} from './friends';
 
 export function ChatPanel({adult,self,messages,connected,error,send}:{
   adult:boolean;self:string;
@@ -31,35 +31,43 @@ export function ChatPanel({adult,self,messages,connected,error,send}:{
   const act:Act=(command,done)=>submitAccount<SocialState>('social/action',command)
     .then(next=>{setSocial(next);setNote(done);return true;})
     .catch(failure=>{setNote(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');return false;});
+  const group:GroupAct=(command,done)=>submitAccount<SocialState>('social/group',command)
+    .then(next=>{setSocial(next);setNote(done);return true;})
+    .catch(failure=>{setNote(failure instanceof AccountError?failure.message:'İşlem tamamlanamadı.');return false;});
+  // A channel one has left falls back to the street.
+  const channels=social?.channels??[];
+  const current=channel==='general'||channel==='nearby'||!social||channels.some(item=>item.key===channel)?channel:'nearby';
   const card=(player:Chosen)=>{setChosen({id:player.id,name:player.name});setWriting(undefined);setNote('');};
   const write=(player:Chosen)=>{setWriting({id:player.id,name:player.name});setChosen(undefined);setNote('');};
   const blocked=new Set(social?.blocked.map(item=>item.id));
   return <div className="company-form">
-    <label>Kanal<select value={channel} onChange={event=>setChannel(event.target.value==='nearby'?'nearby':'general')}>
+    <label>Kanal<select value={current} onChange={event=>setChannel(event.target.value as CityChatChannel)}>
       <option value="general">Genel</option><option value="nearby">Yakınlık</option>
+      {channels.map(item=><option value={item.key} key={item.key}>{item.label}</option>)}
     </select></label>
     <ul className="chat-history" role="log" aria-label="Sohbet mesajları">
-      {messages.filter(message=>message.channel===channel&&!blocked.has(message.from)).map(message=>
+      {messages.filter(message=>message.channel===current&&!blocked.has(message.from)).map(message=>
         <li key={message.id}>{message.from===self?<strong>{message.name}</strong>
           :<button type="button" className="chat-name" aria-label={`${message.name} için seçenekler`} onClick={()=>card({id:message.from,name:message.name})}>{message.name}</button>} {message.text}</li>)}
     </ul>
     {chosen&&<PlayerCard player={chosen} social={social} act={act} onWrite={()=>write(chosen)} onClose={()=>{setChosen(undefined);setNote('');}}/>}
     {writing&&<Conversation key={writing.id} friend={writing} adult={adult} act={act} onClose={()=>setWriting(undefined)}/>}
     {social&&<FriendList social={social} onCard={card} onWrite={write}/>}
+    {social&&<GroupList social={social} adult={adult} act={group}/>}
     {note&&<p role="status">{note}</p>}
-    <form className="company-form" onSubmit={event=>{event.preventDefault();send(channel,phrase);}}>
+    <form className="company-form" onSubmit={event=>{event.preventDefault();send(current,phrase);}}>
       <label>Hazır mesaj<select value={phrase} onChange={event=>setPhrase(Number(event.target.value))}>
         {cityChatRules.phrases.map((text,index)=><option value={index} key={text}>{text}</option>)}
       </select></label>
-      {channel==='general'&&!adult&&<p>18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.</p>}
-      <button className="account-primary" disabled={!connected||(channel==='general'&&!adult)}>Gönder</button>
+      {current==='general'&&!adult&&<p>18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.</p>}
+      <button className="account-primary" disabled={!connected||(current==='general'&&!adult)}>Gönder</button>
     </form>
     {adult?<form className="company-form" onSubmit={event=>{
       event.preventDefault();
       const line=tidyChat(draft),problem=chatProblem(line);
       // Refused here with the same rule the server applies, so the text stays in the box for a correction.
       setRefused(problem??'');
-      if(!problem) {send(channel,line);setDraft('');}
+      if(!problem) {send(current,line);setDraft('');}
     }}>
       <label>Mesajın<input value={draft} maxLength={cityChatRules.textMax} autoComplete="off" onChange={event=>{setDraft(event.target.value);setRefused('');}}/></label>
       <small>Yalnızca 18 yaşından büyükler okur. Telefon, e-posta, bağlantı ve sosyal medya hesabı paylaşılamaz.</small>

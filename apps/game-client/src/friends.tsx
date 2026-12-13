@@ -1,11 +1,12 @@
 /** §33: a player's card, the friend list and private conversations; all shown inside the chat panel. */
 import {useEffect,useState} from 'react';
-import {chatProblem,cityChatRules,moderationRules,tidyChat,type ReportReason} from '@life/game-config';
-import type {PlayerProfile,PrivateMessage,SocialCommand,SocialState} from '@life/shared';
+import {chatProblem,cityChatRules,moderationRules,groupRules,tidyChat,type ReportReason} from '@life/game-config';
+import type {ChatGroupView,GroupCommand,PlayerProfile,PrivateMessage,SocialCommand,SocialState} from '@life/shared';
 import {specOf} from '@life/world-system';
 import {request} from './account';
 
 export type Act=(command:SocialCommand,done:string)=>Promise<boolean>;
+export type GroupAct=(command:GroupCommand,done:string)=>Promise<boolean>;
 export type Chosen={id:string;name:string};
 
 export function PlayerCard({player,social,act,onWrite,onClose}:{player:Chosen;social?:SocialState;act:Act;onWrite:()=>void;onClose:()=>void}) {
@@ -96,6 +97,34 @@ export function FriendList({social,onCard,onWrite}:{social:SocialState;onCard:(p
   </details>;
 }
 
+export function GroupList({social,adult,act}:{social:SocialState;adult:boolean;act:GroupAct}) {
+  const [name,setName]=useState('');
+  const invites=social.groups.filter(group=>group.invited).length;
+  return <details><summary>Gruplarım ({social.groups.length-invites}){invites>0&&` · ${invites} davet`}</summary>
+    {social.groups.map(group=><GroupCard key={group.id} group={group} friends={social.friends.filter(friend=>friend.status==='friend')} act={act}/>)}
+    <form className="company-form" onSubmit={event=>{event.preventDefault();void act({kind:'create',name},'Grup kuruldu. Kanal listesine eklendi.').then(done=>{if(done) setName('');});}}>
+      {adult&&<label>Yeni grup adı<input value={name} maxLength={groupRules.nameMax} autoComplete="off" onChange={event=>setName(event.target.value)}/></label>}
+      <button className="account-secondary" disabled={adult&&name.trim().length<3}>Grup kur</button>
+    </form>
+  </details>;
+}
+function GroupCard({group,friends,act}:{group:ChatGroupView;friends:Chosen[];act:GroupAct}) {
+  const [friend,setFriend]=useState('');
+  const outside=friends.filter(item=>!group.members.some(member=>member.id===item.id));
+  const chosen=outside.some(item=>item.id===friend)?friend:outside[0]?.id;
+  return <section className="shift-task" aria-label={`${group.name} grubu`}>
+    <strong>{group.name}</strong>
+    {group.invited?<><small>Bu gruba davet edildin.</small>
+      <button type="button" className="account-secondary" onClick={()=>void act({kind:'accept',group:group.id},'Gruba katıldın.')}>Daveti kabul et</button></>
+    :group.members.map(member=><div className="product-row" key={member.id}><span>{member.name}</span>{member.invited&&<small>davetli</small>}
+      {group.own&&!group.members.slice(0,1).some(first=>first.id===member.id)&&<button type="button" className="account-secondary" aria-label={`${member.name} adlı üyeyi çıkar`} onClick={()=>void act({kind:'remove',group:group.id,target:member.id},`${member.name} gruptan çıkarıldı.`)}>Çıkar</button>}</div>)}
+    {group.own&&outside.length>0&&<><label>Davet edilecek arkadaş<select value={chosen} onChange={event=>setFriend(event.target.value)}>
+      {outside.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
+      <button type="button" className="account-secondary" onClick={()=>void act({kind:'invite',group:group.id,target:chosen!},'Davet gönderildi.')}>Davet et</button></>}
+    <button type="button" className="account-secondary" onClick={()=>void act({kind:'leave',group:group.id},group.own?'Grup kapatıldı.':'Gruptan ayrıldın.')}>{group.own?'Grubu kapat':group.invited?'Daveti reddet':'Gruptan ayrıl'}</button>
+  </section>;
+}
+
 /** How many friend requests and unread conversations wait, for the mark on the chat button. */
 export function useSocialWaiting(active:boolean,open:boolean) {
   const [waiting,setWaiting]=useState(0);
@@ -103,7 +132,7 @@ export function useSocialWaiting(active:boolean,open:boolean) {
     if(!active) {setWaiting(0);return;}
     const abort=new AbortController();
     const load=()=>request<SocialState>('social',{signal:abort.signal})
-      .then(next=>{if(!abort.signal.aborted) setWaiting(next.friends.filter(friend=>friend.status==='incoming'||friend.unread>0).length);}).catch(()=>undefined);
+      .then(next=>{if(!abort.signal.aborted) setWaiting(next.friends.filter(friend=>friend.status==='incoming'||friend.unread>0).length+next.groups.filter(group=>group.invited).length);}).catch(()=>undefined);
     void load();
     const timer=window.setInterval(()=>void load(),20_000);
     return ()=>{abort.abort();window.clearInterval(timer);};

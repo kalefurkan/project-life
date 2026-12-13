@@ -12,6 +12,7 @@ import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql} from './age.ts';
 import {chatted,openActivity,passTime} from './needs.ts';
 import {recordChat} from './chat-log.ts';
+import {channelMembers} from './groups.ts';
 import {cutOff,mutedUntil} from './social.ts';
 import {hoodOpen} from './hoods.ts';
 import {recordVisit} from './character.ts';
@@ -248,7 +249,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       pilot.lastChatAt=now;
       if(!message||typeof message!=='object') return;
       const {channel,phrase,text:written}=message as Record<string,unknown>;
-      if(channel!=='general'&&channel!=='nearby') return;
+      if(typeof channel!=='string'||!/^(general|nearby|(company|party|trade|group):[\w-]{1,64})$/.test(channel)) return;
       const free=typeof written==='string';
       if(!free&&(typeof phrase!=='number'||!Number.isInteger(phrase))) return;
       const text:string|undefined=free?tidyChat(written):cityChatRules.phrases[phrase as number];
@@ -274,13 +275,19 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         client.send('chat_error','18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.');
         return;
       }
-      const event:CityChatMessage={id:++this.#chatSequence,channel,from:id!,name:sender.name,text};
+      // A company, party, job or group channel reaches its members wherever they are, and only they may write to it.
+      const members=channel==='general'||channel==='nearby'?undefined:await channelMembers(db,channel);
+      if(members&&!members.has(id!)) {
+        client.send('chat_error','Bu kanalın üyesi değilsin.');
+        return;
+      }
+      const event:CityChatMessage={id:++this.#chatSequence,channel:channel as CityChatMessage['channel'],from:id!,name:sender.name,text};
       let heard=0;const heardBy:string[]=[];
       for(const recipient of this.clients) {
         const otherId=recipient.auth?.characterId;
         const other=otherId?this.state.players.get(otherId):undefined;
         if(!other||this.#pilots.get(otherId!)?.client!==recipient||pilot.cut.has(otherId!)||(free&&!adults.has(otherId!))) continue;
-        if(channel==='general'||(sender.zone===other.zone&&distance(sender,other)<=cityChatRules.radius)) {
+        if(members?members.has(otherId!):channel==='general'||(sender.zone===other.zone&&distance(sender,other)<=cityChatRules.radius)) {
           recipient.send('chat',event);
           if(otherId!==id) {heard++;heardBy.push(otherId!);}
         }

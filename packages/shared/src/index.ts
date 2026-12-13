@@ -261,7 +261,7 @@ export type CompanyCommand =
   | {kind:'work_shift'; shiftId:string; step:number; choice:string};
 export type CompanyAction = CompanyCommand & {requestId:string};
 
-export type CityChatChannel='general'|'nearby';
+export type CityChatChannel='general'|'nearby'|`${'company'|'party'|'trade'|'group'}:${string}`;
 export type CityChatMessage={id:number;channel:CityChatChannel;from:string;name:string;text:string};
 
 export type TradeName='market'|'barber'|'office'|'courier'|'construction';
@@ -417,7 +417,10 @@ export * from './fiscal.ts';
 /** §33: what the chat panel needs to know about the character's own blocks and silences. */
 export type FriendStatus='friend'|'incoming'|'outgoing';
 export type FriendView={id:string;name:string;status:FriendStatus;unread:number;canWrite:boolean};
-export type SocialState={blocked:{id:string;name:string}[];mutedUntil:string|null;friends:FriendView[];following:string[]};
+export type ChatChannelView={key:`${'company'|'party'|'trade'|'group'}:${string}`;label:string};
+export type ChatGroupView={id:string;name:string;own:boolean;invited:boolean;members:{id:string;name:string;invited:boolean}[]};
+export type GroupCommand={kind:'create';name?:string}|{kind:'invite'|'remove';group:string;target:string}|{kind:'accept'|'leave';group:string};
+export type SocialState={blocked:{id:string;name:string}[];mutedUntil:string|null;friends:FriendView[];following:string[];channels:ChatChannelView[];groups:ChatGroupView[]};
 export type PlayerProfile={id:string;name:string;home:string;friends:number;followers:number;followed:boolean;status:FriendStatus|null;canFriend:boolean};
 export type PrivateMessage={id:number;mine:boolean;text:string;at:string};
 export type SocialCommand={kind:'block'|'unblock'|'friend'|'unfriend'|'follow'|'unfollow';target:string}|{kind:'message';target:string;text?:string;phrase?:number}|{kind:'report';target:string;reason:string};

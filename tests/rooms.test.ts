@@ -329,6 +329,27 @@ run('free text travels between adults only and never carries personal data',asyn
   } finally {await r.close();}
 },20000);
 
+run('a job channel reaches its members wherever they stand and nobody else',async()=>{
+  const r=rig(2575);
+  try {
+    const writer=await r.character('Ada Kurye',{zone:'district',x:-4,z:3}), mate=await r.character('Efe Kurye',{zone:'district',x:21,z:16});
+    const ada=await r.join(writer), efe=await r.join(mate);
+    const can=await r.join(await r.character('Can Komşu',{zone:'district',x:-4,z:4}));
+    for(const member of [writer,mate]) await testDb().query(`INSERT INTO profession_employments(character_id,profession) VALUES ($1,'courier')`,[member.id]);
+    const got:string[]=[], outside:string[]=[], refused:string[]=[];
+    ada.room.onMessage('chat',()=>undefined);
+    efe.room.onMessage('chat',message=>got.push(message.channel+':'+message.text));
+    can.room.onMessage('chat',message=>outside.push(message.text));
+    can.room.onMessage('chat_error',error=>refused.push(error));
+    ada.room.send('chat',{channel:'trade:courier',phrase:0});
+    await until(()=>got.length===1,'colleague hears it far away');
+    can.room.send('chat',{channel:'trade:courier',phrase:0});
+    await until(()=>refused.length===1,'outsider refused');
+    expect(got).toEqual(['trade:courier:Merhaba!']);
+    expect(outside).toEqual([]);
+  } finally {await r.close();}
+},15000);
+
 run('vehicles are taken with the right papers, driven by the server and shared with everyone',async()=>{
   expect(parseVehicle({seq:1,action:'take',model:'car',garage:'west'})).toBeTruthy();
   for(const bad of [null,{seq:1,action:'steal'},{seq:0,action:'leave'},{seq:1,action:'take',model:'tank'},{seq:1,action:'enter',vehicleId:'x'}]) expect(parseVehicle(bad)).toBeUndefined();

@@ -1,10 +1,11 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {chatProblem,cityChatRules,friendRules,moderationRules,tidyChat} from '@life/game-config';
-import type {ModerationCommand,ModerationState,PlayerProfile,PrivateMessage,SocialCommand,SocialState} from '@life/shared';
+import type {ModerationCommand,ModerationState,PlayerProfile,PrivateMessage,SocialCommand,SocialState,GroupCommand} from '@life/shared';
 import {ageSql} from './age.ts';
 import {linesHeard} from './chat-log.ts';
 import {Refused} from './finance.ts';
+import {channelsOf,groupAct,groupsOf} from './groups.ts';
 import {presenceBus} from './presence-bus.ts';
 import {transaction} from './transaction.ts';
 
@@ -38,6 +39,8 @@ const stateOf=async(db:Db,id:string):Promise<SocialState>=>({
       f.accepted_at IS NOT NULL AND (character_age(o.age,o.born_year)>=$2)=(SELECT adult FROM me) AS "canWrite"
     FROM friendships f JOIN characters o ON o.id=CASE WHEN f.a=$1 THEN f.b ELSE f.a END
     WHERE f.a=$1 OR f.b=$1 ORDER BY o.name`,[id,cityChatRules.generalMinAge])).rows,
+  channels:await channelsOf(db,id),
+  groups:await groupsOf(db,id),
   following:(await db.query<{id:string}>('SELECT followed_id AS id FROM follows WHERE follower_id=$1',[id])).rows.map(row=>row.id),
   blocked:(await db.query<{id:string;name:string}>('SELECT c.id,c.name FROM character_blocks b JOIN characters c ON c.id=b.blocked_id WHERE b.blocker_id=$1 ORDER BY b.created_at',[id])).rows,
   mutedUntil:await mutedUntil(db,id),
@@ -161,6 +164,16 @@ export function registerSocial(api:FastifyInstance,db:Pool,identity:(request:Fas
     const {rows}=await db.query<{id:string;mine:boolean;text:string;at:Date}>(`SELECT id,sender_id=$1 AS mine,body AS text,created_at AS at FROM private_messages
       WHERE LEAST(sender_id,recipient_id)=LEAST($1::uuid,$2::uuid) AND GREATEST(sender_id,recipient_id)=GREATEST($1::uuid,$2::uuid) ORDER BY id DESC LIMIT $3`,[id,other,friendRules.historyLimit]);
     return {messages:rows.reverse().map((line):PrivateMessage=>({id:Number(line.id),mine:line.mine,text:line.text,at:line.at.toISOString()}))};
+  });
+  api.post<{Body:GroupCommand}>('/social/group',{schema:{body:{oneOf:[
+    {type:'object',additionalProperties:false,required:['kind'],properties:{kind:{const:'create'},name:{type:'string',maxLength:200}}},
+    {type:'object',additionalProperties:false,required:['kind','group','target'],properties:{kind:{enum:['invite','remove']},group:uuid,target:uuid}},
+    {type:'object',additionalProperties:false,required:['kind','group'],properties:{kind:{enum:['accept','leave']},group:uuid}}]}}},async(request,reply)=>{
+    const id=await character(request);
+    if(!id) return reply.code(401).send({code:'SIGN_IN'});
+    try {await transaction(db,client=>groupAct(client,id,request.body));}
+    catch(error) {if(error instanceof Refused) return reply.code(409).send({code:error.code});throw error;}
+    return stateOf(db,id);
   });
   api.post<{Body:SocialCommand}>('/social/action',{schema:{body:{oneOf:[
     {type:'object',additionalProperties:false,required:['kind','target'],properties:{kind:{enum:['block','unblock','friend','unfriend','follow','unfollow']},target:uuid}},

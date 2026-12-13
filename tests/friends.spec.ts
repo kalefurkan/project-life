@@ -80,3 +80,30 @@ test('two players become friends, follow and write privately',async({page,browse
     expect((await act(page,{kind:'friend',target:secondId})).status()).toBe(409);
   } finally {await context.close();await strangerContext.close();}
 });
+
+test('friends set up a group and talk in its channel wherever they stand',async({page,browser},info)=>{
+  test.setTimeout(120_000);
+  const context=await browser.newContext(info.project.use), other=await context.newPage();
+  try {
+    const first='Lale '+letters(), second='Naz '+letters();
+    const firstId=await join(page,first), secondId=await join(other,second);
+    expect((await act(page,{kind:'friend',target:secondId})).status()).toBe(200);
+    expect((await act(other,{kind:'friend',target:firstId})).status()).toBe(200);
+    await openChat(page);await openChat(other);
+    await page.getByText(/^Gruplarım \(0\)/).click();
+    await page.getByRole('button',{name:'Grup kur'}).click();
+    const group=page.getByRole('region',{name:`${first} grubu`});
+    await group.getByRole('button',{name:'Davet et'}).click();
+    await other.getByText(/^Gruplarım \(0\) · 1 davet/).click({timeout:15_000});
+    await other.getByRole('button',{name:'Daveti kabul et'}).click();
+    await expect(other.getByRole('button',{name:'Gruptan ayrıl'})).toBeVisible();
+    for(const who of [page,other]) await who.getByRole('combobox',{name:'Kanal'}).selectOption({label:`Grup · ${first} grubu`},{timeout:15_000});
+    await page.getByRole('button',{name:'Gönder'}).click();
+    await expect(other.getByRole('log',{name:'Sohbet mesajları'})).toContainText('Merhaba!');
+    await group.scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('grup.png')});
+    // Removed members lose the channel.
+    await group.getByRole('button',{name:`${second} adlı üyeyi çıkar`}).click();
+    await expect(other.getByRole('combobox',{name:'Kanal'})).toHaveValue('nearby',{timeout:15_000});
+  } finally {await context.close();}
+});
