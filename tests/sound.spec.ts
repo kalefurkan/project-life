@@ -28,6 +28,14 @@ test('sounds follow what the player does, and their levels are remembered',async
   await page.screenshot({path:info.outputPath('ses.png')});
   await page.keyboard.press('Escape');
 
+  // One tap silences the game, and it stays so.
+  await page.getByRole('button',{name:'Sesi kapat'}).click();
+  await expect(page.getByRole('button',{name:'Sesi aç'})).toHaveAttribute('aria-pressed','true');
+  await page.screenshot({path:info.outputPath('mute.png')});
+  await page.reload();
+  await expect(page.locator('main')).toHaveAttribute('data-registered','true',{timeout:30_000});
+  await page.getByRole('button',{name:'Sesi aç'}).click();
+
   await page.keyboard.down('KeyS');await page.waitForTimeout(1500);await page.keyboard.up('KeyS');
   await expect.poll(heard).toContain('step');
 

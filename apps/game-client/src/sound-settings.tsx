@@ -1,5 +1,12 @@
-import {useState} from 'react';
-import {setSoundLevel,soundCategories,soundLevel} from './sound';
+import {useState,useSyncExternalStore} from 'react';
+import {Icon} from './icons';
+import {setSoundLevel,setSoundMuted,soundCategories,soundLevel,soundMuted,watchMuted} from './sound';
+
+/** The speaker among the camera buttons: one tap silences the game. */
+export function MuteButton() {
+  const muted=useSyncExternalStore(watchMuted,soundMuted);
+  return <button aria-label={muted?'Sesi aç':'Sesi kapat'} aria-pressed={muted} onClick={()=>setSoundMuted(!muted)}><Icon name={muted?'mute':'sound'}/></button>;
+}
 
 export function SoundSettings() {
   const [,redraw]=useState(0);

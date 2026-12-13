@@ -9,6 +9,20 @@ export const soundCategories:{id:SoundCategory;label:string;level:number}[]=[
   {id:'effects',label:'Ayak, kapı, inşaat ve market',level:.8},
   {id:'interface',label:'Arayüz ve bildirimler',level:.7},
 ];
+/** One switch silences everything; the levels stay as they were. */
+let muted=false;
+try {muted=localStorage.getItem('sound-muted')==='1';} catch { /* Only a remembered preference. */ }
+let output:GainNode|undefined;
+const watchers=new Set<()=>void>();
+export const soundMuted=()=>muted;
+export const watchMuted=(changed:()=>void)=>{watchers.add(changed);return ()=>{watchers.delete(changed);};};
+export function setSoundMuted(value:boolean) {
+  muted=value;
+  try {localStorage.setItem('sound-muted',value?'1':'0');} catch { /* Only a remembered preference. */ }
+  // Set at once: notes already scheduled must not be heard either.
+  if(output&&audio) {output.gain.cancelScheduledValues(audio.ctx.currentTime);output.gain.value=value?0:1;}
+  watchers.forEach(changed=>changed());
+}
 const key='sound-levels';
 const levels:Record<SoundCategory,number>=Object.fromEntries(soundCategories.map(item=>[item.id,item.level])) as Record<SoundCategory,number>;
 try {
@@ -53,7 +67,7 @@ function burst(to:AudioNode,filter:BiquadFilterType,freq:number,start:number,len
 }
 
 export function play(cue:Cue) {
-  if(!audio||audio.ctx.state!=='running') return;
+  if(!audio||muted||audio.ctx.state!=='running') return;
   const now=audio.ctx.currentTime, ui=audio.bus.interface, fx=audio.bus.effects, vary=.9+Math.random()*.2;
   heard(cue);
   switch(cue) {
@@ -137,7 +151,8 @@ function scatter() {
 function start() {
   if(audio) {if(audio.ctx.state==='suspended'&&!document.hidden) void audio.ctx.resume();return;}
   const ctx=new AudioContext(), master=ctx.createDynamicsCompressor();
-  master.connect(ctx.destination);
+  output=ctx.createGain();output.gain.value=muted?0:1;
+  master.connect(output).connect(ctx.destination);
   const bus=Object.fromEntries(soundCategories.map(({id})=>{const gain=ctx.createGain();gain.gain.value=levels[id];gain.connect(master);return [id,gain];})) as Record<SoundCategory,GainNode>;
   const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate), data=noise.getChannelData(0);
   for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;

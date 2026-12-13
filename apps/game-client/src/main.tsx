@@ -4,7 +4,7 @@ import {ConstructionPanel} from './construction-site';
 import {ChatPanel} from './chat';
 import {useSocialWaiting} from './friends';
 import {installSound,play} from './sound';
-import {SoundSettings} from './sound-settings';
+import {MuteButton,SoundSettings} from './sound-settings';
 import {cityChatRules,propertyTypes,fuelTanks,type OwnableModel} from '@life/game-config';
 import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
@@ -433,6 +433,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
       <button aria-label="Uzaklaştır" onClick={()=>controls.current.zoom-=.17}><Icon name="minus"/></button>
       {isOutdoor(zone)&&<button aria-label={far?'Karaktere dön':'Bütün kenti göster'} aria-pressed={far} onClick={()=>controls.current.overview=!far}><Icon name={far?'pin':'map'}/></button>}
       <button aria-label="Kamerayı döndür" onClick={()=>controls.current.rotate=true}><Icon name="rotate"/></button>
+      <MuteButton/>
     </div>
     <div className="play-controls">
       <div className="dpad" aria-label="Yön kontrolleri">
