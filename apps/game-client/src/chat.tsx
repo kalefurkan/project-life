@@ -1,12 +1,12 @@
 import {useEffect,useState} from 'react';
-import {cityChatRules,moderationRules,type ReportReason} from '@life/game-config';
+import {chatProblem,cityChatRules,moderationRules,tidyChat,type ReportReason} from '@life/game-config';
 import type {CityChatChannel,CityChatMessage,SocialCommand,SocialState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 
 export function ChatPanel({adult,self,messages,connected,error,send}:{
   adult:boolean;self:string;
   messages:CityChatMessage[];connected:boolean;error:string;
-  send:(channel:CityChatChannel,phrase:number)=>void;
+  send:(channel:CityChatChannel,line:number|string)=>void;
 }) {
   const [channel,setChannel]=useState<CityChatChannel>(adult?'general':'nearby');
   const [phrase,setPhrase]=useState(0);
@@ -14,6 +14,8 @@ export function ChatPanel({adult,self,messages,connected,error,send}:{
   const [chosen,setChosen]=useState<{id:string;name:string}>();
   const [reason,setReason]=useState<ReportReason>('harassment');
   const [note,setNote]=useState('');
+  const [draft,setDraft]=useState('');
+  const [refused,setRefused]=useState('');
   useEffect(()=>{
     const abort=new AbortController();
     request<SocialState>('social',{signal:abort.signal}).then(next=>{if(!abort.signal.aborted) setSocial(next);}).catch(()=>undefined);
@@ -50,6 +52,18 @@ export function ChatPanel({adult,self,messages,connected,error,send}:{
       {channel==='general'&&!adult&&<p>18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.</p>}
       <button className="account-primary" disabled={!connected||(channel==='general'&&!adult)}>Gönder</button>
     </form>
+    {adult?<form className="company-form" onSubmit={event=>{
+      event.preventDefault();
+      const line=tidyChat(draft),problem=chatProblem(line);
+      // Refused here with the same rule the server applies, so the text stays in the box for a correction.
+      setRefused(problem??'');
+      if(!problem) {send(channel,line);setDraft('');}
+    }}>
+      <label>Mesajın<input value={draft} maxLength={cityChatRules.textMax} autoComplete="off" onChange={event=>{setDraft(event.target.value);setRefused('');}}/></label>
+      <small>Yalnızca 18 yaşından büyükler okur. Telefon, e-posta, bağlantı ve sosyal medya hesabı paylaşılamaz.</small>
+      {refused&&<p role="alert">{refused}</p>}
+      <button className="account-primary" disabled={!connected||!draft.trim()}>İlet</button>
+    </form>:<p>Serbest yazı 18 yaşından büyük karakterlere açık.</p>}
     {social?.mutedUntil&&<p role="alert">Hakkındaki şikâyetler nedeniyle {new Date(social.mutedUntil).toLocaleString('tr-TR')} tarihine kadar mesaj gönderemezsin.</p>}
     {social&&social.blocked.length>0&&<details><summary>Engellediklerin ({social.blocked.length})</summary>
       {social.blocked.map(item=><div className="product-row" key={item.id}><strong>{item.name}</strong>

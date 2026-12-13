@@ -68,3 +68,29 @@ test('a player reports and blocks another, and a manager silences them',async({p
     await context.close();
   }
 });
+
+test('adults write their own words and personal data stays in the box',async({page,browser},info)=>{
+  test.setTimeout(90_000);
+  const context=await browser.newContext(info.project.use), friend=await context.newPage();
+  try {
+    const writer=await join(page,'Cem '+letters()), reader=await join(friend,'Duru '+letters());
+    // Two game years turn the sixteen-year-old newcomers into adults.
+    await testDb().query('UPDATE characters SET born_year=born_year-2 WHERE id=ANY($1::uuid[])',[[writer,reader]]);
+    for(const who of [page,friend]) {
+      await who.reload();
+      await who.getByRole('button',{name:'Sohbet',exact:true}).click();
+      await who.getByRole('combobox',{name:'Kanal'}).selectOption('nearby');
+      await expect(who.getByRole('button',{name:'Gönder'})).toBeEnabled({timeout:30_000});
+    }
+    const box=page.getByRole('textbox',{name:'Mesajın'}), send=page.getByRole('button',{name:'İlet'});
+    await box.fill('beni 0532 123 45 67 ara');
+    await send.click();
+    await expect(page.getByRole('alert').filter({hasText:'numarası paylaşılamaz'})).toBeVisible();
+    await expect(box).toHaveValue('beni 0532 123 45 67 ara');
+    await box.fill('Akşam parkta buluşalım mı?');
+    await send.click();
+    await expect(box).toHaveValue('');
+    await expect(friend.getByRole('log')).toContainText('Akşam parkta buluşalım mı?');
+    await page.screenshot({path:info.outputPath('serbest-yazi.png')});
+  } finally {await context.close();}
+});

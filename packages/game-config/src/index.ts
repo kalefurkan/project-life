@@ -252,8 +252,29 @@ export const cityChatRules={
   cooldownMs:1500,
   generalMinAge:ageRequirements.adultWork,   // younger characters only talk to people who are near them
   historyLimit:40,
+  textMax:200,                               // §33: free text, for characters of at least generalMinAge only
   phrases:['Merhaba!','Nasılsın?','Teşekkürler!','Yardıma ihtiyacım var.','Birlikte çalışalım mı?','Görüşürüz!'],
 } as const;
+
+/** §33: a free-text line as it is sent: no control or invisible characters, single spaces. */
+export const tidyChat=(text:string)=>text.normalize('NFKC').replace(/\p{Cf}/gu,'').replace(/\p{Cc}/gu,' ').replace(/\s+/g,' ').trim();
+const numberWords='sıfır|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz';
+/** Personal data must not travel over the city chat. The first matching rule names the refusal. */
+const chatBans:[RegExp,string][]=[
+  [/[^\s@]+\s?(@|\(at\)|\[at\])\s?[^\s@]+\s?(\.|\snokta\s)\s?[a-z]{2,}/,'E-posta adresi paylaşılamaz.'],
+  [/@\s?[\p{L}\p{N}_.]{2,}/u,'Sosyal medya kullanıcı adı paylaşılamaz.'],
+  [/(?<![\p{L}\p{N}])(instagram|insta(?![\p{L}])|ig:|whatsapp|watsap|wp(?![\p{L}])|telegram|snapchat|discord|tiktok|facebook|twitter)/u,'Sosyal medya hesabı paylaşılamaz.'],
+  [/https?:|www\.|[\p{L}\p{N}-]{2,}(\.|\s?\[nokta\]\s?|\snokta\s)(com|net|org|tr|io|me|gg|tv|ly|app|xyz|info|link)(?![\p{L}\p{N}])/u,'Bağlantı paylaşılamaz.'],
+  // Eight digits or more, however they are spaced; round sums of money stay below that.
+  [new RegExp(`(\\d[\\s().\\-_/*]*){8,}|((${numberWords})[\\s,.\\-]*){7,}`),'Telefon veya kimlik numarası paylaşılamaz.'],
+];
+export function chatProblem(text:string):string|undefined {
+  if(!text) return 'Boş mesaj gönderilemez.';
+  if(text.length>cityChatRules.textMax) return `Mesaj en çok ${cityChatRules.textMax} karakter olabilir.`;
+  // Turkish lower-casing turns "I" into "ı", which would slip "INSTAGRAM" past the list; both spellings are checked.
+  const spoken=text.toLocaleLowerCase('tr'), plain=spoken.replace(/ı(?=[a-z])|(?<=[a-z])ı/g,'i');
+  return chatBans.find(([rule])=>rule.test(plain)||rule.test(spoken))?.[1];
+}
 
 /** The nine needs. Stress is the only one where a high value is bad. */
 export const needs={fullness:'Tokluk',hydration:'Su',energy:'Enerji',health:'Sağlık',hygiene:'Hijyen',

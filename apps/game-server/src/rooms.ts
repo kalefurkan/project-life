@@ -3,7 +3,7 @@ import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseu
 import {WebSocketTransport} from '@colyseus/ws-transport';
 import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
 import {besideVehicle,initPhysics,vehicleDistance,vehicleFits,type Body} from '@life/game-engine';
-import {driveModels,driveRules,handlingOf,passengerSeats,gestures,props,cityChatRules,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
+import {driveModels,driveRules,handlingOf,passengerSeats,gestures,props,cityChatRules,chatProblem,tidyChat,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
 import type {DriveModelId} from '@life/game-config';
 import type {CityChatMessage,HoodZone,Passage,Zone} from '@life/shared';
 import {distance,garagesOf,isOutdoor,passage,portals,walkable} from '@life/world-system';
@@ -247,27 +247,39 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       }
       pilot.lastChatAt=now;
       if(!message||typeof message!=='object') return;
-      const {channel,phrase}=message as Record<string,unknown>;
-      if((channel!=='general'&&channel!=='nearby')||typeof phrase!=='number'||!Number.isInteger(phrase)) return;
-      const text=cityChatRules.phrases[phrase];
-      if(!text) return;
+      const {channel,phrase,text:written}=message as Record<string,unknown>;
+      if(channel!=='general'&&channel!=='nearby') return;
+      const free=typeof written==='string';
+      if(!free&&(typeof phrase!=='number'||!Number.isInteger(phrase))) return;
+      const text:string|undefined=free?tidyChat(written):cityChatRules.phrases[phrase as number];
+      if(text===undefined) return;
+      const problem=free?chatProblem(text):undefined;
+      if(problem) {
+        client.send('chat_error',problem);
+        return;
+      }
       if(await mutedUntil(db,id!)) {
         client.send('chat_error','Hakkındaki şikâyetler nedeniyle bir süre mesaj gönderemezsin.');
         return;
       }
-      if(channel==='general') {
-        const {rows:[profile]}=await db.query<{age:number}>(`SELECT ${ageSql} AS age FROM characters WHERE id=$1`,[id]);
-        if(!profile||profile.age<cityChatRules.generalMinAge) {
-          client.send('chat_error','18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.');
-          return;
-        }
+      // Free text travels between adults only, so their ages are read along with the sender's.
+      const {rows:ages}=await db.query<{id:string;age:number}>(`SELECT id,${ageSql} AS age FROM characters WHERE id=ANY($1::uuid[])`,
+        [free?[id,...this.#pilots.keys()]:[id]]);
+      const adults=new Set(ages.filter(row=>row.age>=cityChatRules.generalMinAge).map(row=>row.id));
+      if(free&&!adults.has(id!)) {
+        client.send('chat_error','18 yaşından küçük karakterler yalnızca hazır mesaj gönderebilir.');
+        return;
+      }
+      if(channel==='general'&&!adults.has(id!)) {
+        client.send('chat_error','18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.');
+        return;
       }
       const event:CityChatMessage={id:++this.#chatSequence,channel,from:id!,name:sender.name,text};
       let heard=0;const heardBy:string[]=[];
       for(const recipient of this.clients) {
         const otherId=recipient.auth?.characterId;
         const other=otherId?this.state.players.get(otherId):undefined;
-        if(!other||this.#pilots.get(otherId!)?.client!==recipient||pilot.cut.has(otherId!)) continue;
+        if(!other||this.#pilots.get(otherId!)?.client!==recipient||pilot.cut.has(otherId!)||(free&&!adults.has(otherId!))) continue;
         if(channel==='general'||(sender.zone===other.zone&&distance(sender,other)<=cityChatRules.radius)) {
           recipient.send('chat',event);
           if(otherId!==id) {heard++;heardBy.push(otherId!);}

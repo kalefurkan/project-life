@@ -66,9 +66,9 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,vehicles:Map<
   const goodbye=()=>{void room?.leave();};
   window.addEventListener('pagehide',goodbye);
   void join();
-  return {sendChat(channel:CityChatChannel,phrase:number) {
+  return {sendChat(channel:CityChatChannel,line:number|string) {
     if(!room?.connection.isOpen) return false;
-    room.send('chat',{channel,phrase});
+    room.send('chat',typeof line==='string'?{channel,text:line}:{channel,phrase:line});
     return true;
   },gesture(text:string) {if(room?.connection.isOpen) room.send('gesture',text);},stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();vehicles.clear();hooks.onRoom?.(undefined);void room?.leave();}};
 }

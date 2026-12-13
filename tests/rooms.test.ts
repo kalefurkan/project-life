@@ -296,6 +296,39 @@ run('chat validates phrases, throttles sends, and routes proximity by server pos
   } finally {await r.close();}
 },15000);
 
+run('free text travels between adults only and never carries personal data',async()=>{
+  const r=rig(2573);
+  try {
+    const writer=await r.character('Ada Yazar',{zone:'district',x:-4,z:3}), reader=await r.character('Efe Okur',{zone:'district',x:-4,z:5});
+    const ada=await r.join(writer), efe=await r.join(reader);
+    const can=await r.join(await r.character('Can Küçük',{zone:'district',x:-4,z:4}));
+    const got:string[]=[], young:string[]=[], errors:string[]=[], refused:string[]=[];
+    ada.room.onMessage('chat',()=>undefined);
+    ada.room.onMessage('chat_error',error=>errors.push(error));
+    efe.room.onMessage('chat',message=>got.push(message.text));
+    can.room.onMessage('chat',message=>young.push(message.text));
+    can.room.onMessage('chat_error',error=>refused.push(error));
+    ada.room.send('chat',{channel:'nearby',text:'selam'});
+    await until(()=>errors.length===1,'a minor cannot write');
+    expect(errors[0]).toContain('hazır mesaj');
+    await grow(writer.headers,2);
+    await grow(reader.headers,2);
+    await wait(1550);
+    ada.room.send('chat',{channel:'nearby',text:'numaram 0532 123 45 67'});
+    await until(()=>errors.length===2,'personal data refused');
+    await wait(1550);
+    ada.room.send('chat',{channel:'nearby',text:'  akşam   parkta buluşalım  '});
+    await until(()=>got.length===1,'adult hears it');
+    await wait(1550);
+    ada.room.send('chat',{channel:'nearby',phrase:0});
+    await until(()=>young.length===1&&got.length===2,'phrases reach everyone');
+    expect(got).toEqual(['akşam parkta buluşalım','Merhaba!']);
+    expect(young).toEqual(['Merhaba!']);
+    can.room.send('chat',{channel:'nearby',text:'ben de'});
+    await until(()=>refused.length===1,'minor refused');
+  } finally {await r.close();}
+},20000);
+
 run('vehicles are taken with the right papers, driven by the server and shared with everyone',async()=>{
   expect(parseVehicle({seq:1,action:'take',model:'car',garage:'west'})).toBeTruthy();
   for(const bad of [null,{seq:1,action:'steal'},{seq:0,action:'leave'},{seq:1,action:'take',model:'tank'},{seq:1,action:'enter',vehicleId:'x'}]) expect(parseVehicle(bad)).toBeUndefined();
