@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import {portals} from '../packages/world-system/src/index';
-import {place} from './support';
+import {place,hud} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -26,6 +26,7 @@ test('the character behind a building shows through as a silhouette',async({page
   await place(headers,{zone:'district',x:-4,z:1});
   await page.goto('/');
   await expect.poll(ghosts,{timeout:30000}).toBeGreaterThan(0);
+  await hud(page,'Kamera');
   for(let i=0;i<4;i++) await page.getByRole('button',{name:'Yakınlaştır'}).click();
   await page.waitForTimeout(1500);
   await page.screenshot({path:info.outputPath('open.png')});

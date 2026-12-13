@@ -5,6 +5,7 @@ import {ChatPanel} from './chat';
 import {useSocialWaiting} from './friends';
 import {installSound,play} from './sound';
 import {MuteButton,SoundSettings} from './sound-settings';
+import {HudButton,useHud} from './hud';
 import {cityChatRules,propertyTypes,fuelTanks,type OwnableModel} from '@life/game-config';
 import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
@@ -32,7 +33,7 @@ import {SkillsPanel,useSkills} from './skills';
 import {formatBalance,LifePanel,useLife,type Step} from './life';
 import {Hotspots} from './hotspots';
 import {borderSpots,closing,companyDesk,hotspotsFor} from './world-actions';
-import {nearActivity,Needs,NeedsPanel} from './needs';
+import {nearActivity,Needs,NeedsPanel,needsAttention} from './needs';
 import {activeQuest,ProfilePanel,useCalendar,useProfile} from './profile';
 import {CompanyPanel,useCompany} from './company';
 import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,HomeInside,HomeKey,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,PresenceReply,Zone} from '@life/shared';
@@ -118,6 +119,12 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const inLesson=Boolean(education.state?.lesson);
   useEffect(()=>{controls.current.lesson=inLesson?mySeat:undefined;},[inLesson,mySeat]);
   const [note,setNote]=useState('');
+  const hud=useHud();
+  // A panel that opens takes the screen; whatever a logo had unfolded folds back.
+  useEffect(()=>{if(panel) hud.setOpen(null);},[panel]);
+  // A job that starts shows its card by itself.
+  const busyWith=duty?'duty':work.state?.shift?'shift':delivery?'delivery':buildJob?'build':life.state?.officeShift?'office':'';
+  useEffect(()=>{if(busyWith) hud.setOpen('tasks');},[busyWith]);
   // §44: the phone rings for something new, a finished task has its own tune and a door is heard on the way through.
   useEffect(()=>installSound(),[]);
   const waited=useRef(0), task=useRef(''), room=useRef(zone);
@@ -416,25 +423,35 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
         ? <button className="wallet-button" onClick={()=>setPanel('bank')} aria-label="Bankayı aç"><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</button>
         : <><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</>}</div></div>
     </header>
+    <nav className="hud-rail hud-left" aria-label="Oyun menüsü">
+      <HudButton id="menu" icon="menu" label="Menü" hud={hud} badge={socialWaiting}/>
+      {life.state&&<HudButton id="needs" icon="heart" label="İhtiyaçlar" hud={hud} alert={needsAttention(life.state)}/>}
+      <HudButton id="tasks" icon="flag" label="Görevler" hud={hud} alert={Boolean(quest?.ready||busyWith)}/>
+      {character&&!pagesPreview&&<HudButton id="openings" icon="bolt" label="Sana açık olanlar" hud={hud}/>}
+    </nav>
     <div className="status-stack">
-    {life.state&&<Needs state={life.state} onOpen={()=>setPanel('needs')}/>}
-    <section className="mission" aria-live="polite">
+    {hud.open==='needs'&&life.state&&<Needs state={life.state} onOpen={()=>setPanel('needs')}/>}
+    <section className="mission" aria-live="polite" data-folded={hud.open!=='tasks'}>
       <span className="mission-icon"><Icon name={delivery?'pin':buildJob||life.state?.officeShift||quest?.ready?'bolt':visited?'check':'flag'}/></span>
       <div><strong>{duty&&post?post.duties[duty.task].name:onShift&&post?`Vardiya · ${post.name}`:delivery?'Paket teslimatı':buildJob?'Şantiye işi':life.state?.officeShift?'Ofis vardiyası':character&&profile.state?quest?.title??'Başlangıç görevleri tamam':visited?'İlk ziyaret tamamlandı':tr.objective}</strong><small>{duty&&post?post.duties[duty.task].steps[duty.step]?.label+' · '+(dutyPlace&&isOutdoor(dutyPlace.zone)?specOf[dutyPlace.zone].name:workplaces[post.workplace].name):onShift?shiftTime:destination?destination.name:buildJob?(carrying?'Malzemeyi yerleştirme alanına götür.':'Sıradaki malzeme için depoya git.'):life.state?.officeShift?'Belgeleri sırayla doğru klasörlere yerleştir.':character&&profile.state?quest?(quest.ready?'Ödülün hazır. Görevleri aç.':quest.hint):'Mahallede kendi yolunu seç.':visited?tr.done:tr.visit}</small>{character&&<button className="mission-open" onClick={()=>setPanel('profile')}>Profil ve görevler</button>}{onShift&&post?.id==='police'&&<button className="mission-open" onClick={()=>setPanel('police')}>Devriye ve olaylar</button>}{onShift&&post?.id==='soldier'&&<button className="mission-open" onClick={()=>setPanel('military')}>Kışla görevleri</button>}</div>
     </section>
-    {character&&!pagesPreview&&<Openings compact {...openings}/>}
+    {hud.open==='openings'&&character&&!pagesPreview&&<Openings compact {...openings}/>}
     </div>
-    <aside className="map-card">
+    <nav className="hud-rail hud-right" aria-label="Görünüm">
+      <HudButton id="map" icon="map" label="Harita" hud={hud}/>
+      <HudButton id="camera" icon="camera" label="Kamera" hud={hud}/>
+      <MuteButton/>
+    </nav>
+    {hud.open==='map'&&<aside className="map-card">
       <CityMap plots={plots} target={mapTarget} state={{zone,origin,position}} open={hoodOpen} whole={wholeMap} onPick={walkTo}/>
       <div className="map-row"><button className="map-button" onClick={()=>setPanel('map')} aria-label="Haritayı aç"><span>Harita <Icon name="map"/></span></button><button className="map-city" aria-label="Mini haritada bütün kent" aria-pressed={wholeMap} onClick={()=>setWholeMap(!wholeMap)}>Kent</button></div>
-    </aside>
-    <div className="camera-tools" aria-label="Kamera">
+    </aside>}
+    {hud.open==='camera'&&<div className="camera-tools" aria-label="Kamera">
       <button aria-label="Yakınlaştır" onClick={()=>controls.current.zoom+=.17}><Icon name="plus"/></button>
       <button aria-label="Uzaklaştır" onClick={()=>controls.current.zoom-=.17}><Icon name="minus"/></button>
       {isOutdoor(zone)&&<button aria-label={far?'Karaktere dön':'Bütün kenti göster'} aria-pressed={far} onClick={()=>controls.current.overview=!far}><Icon name={far?'pin':'map'}/></button>}
       <button aria-label="Kamerayı döndür" onClick={()=>controls.current.rotate=true}><Icon name="rotate"/></button>
-      <MuteButton/>
-    </div>
+    </div>}
     <div className="play-controls">
       <div className="dpad" aria-label="Yön kontrolleri">
         {compass.map(([arrow,x,z],i)=><button key={arrow} aria-label={['Yukarı','Sol','Aşağı','Sağ'][i]} onPointerDown={e=>{capture(e);controls.current.direction={x,z};}} onLostPointerCapture={()=>controls.current.direction={x:0,z:0}}>{arrow}</button>)}
@@ -455,7 +472,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
         {!riding&&!carrying&&!driving&&!carried&&<button className="run" aria-label="Koş" onPointerDown={e=>{capture(e);controls.current.sprint=true;}} onLostPointerCapture={()=>controls.current.sprint=false}>Koş</button>}
       </div>
     </div>
-    <footer>
+    <footer hidden={hud.open!=='menu'} onClick={event=>{if((event.target as Element).closest('button')) hud.setOpen(null);}}>
       <button onClick={()=>setPanel('help')}><Icon name="help"/><span>Kontroller</span></button>
       <button onClick={()=>setPanel('bag')}><Icon name="bag"/><span>Çanta</span></button>
       {!pagesPreview&&character&&<button onClick={()=>setPanel('skills')}><Icon name="bolt"/><span>Beceriler</span></button>}

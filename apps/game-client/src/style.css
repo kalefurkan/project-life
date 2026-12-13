@@ -524,17 +524,81 @@ section[aria-label$=" etkinliği"]{display:flex;flex-direction:column;gap:8px}
 .sound-settings legend{float:left;width:100%;font-weight:800}
 .sound-settings label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 .sound-settings input[type=range]{width:100%;accent-color:var(--accent-deep)}
-/* Nine entries do not fit one row of a narrow phone: the menu takes two, and what stands on it moves up. */
-@media (max-width:480px) and (min-height:481px){
-  footer{flex-wrap:wrap;row-gap:0}
-  footer button{flex:1 0 18%}
-  .action,.dpad{bottom:calc(var(--safe-b) + 116px)}
-  .status-stack{bottom:calc(var(--safe-b) + 228px)}
-  .home-arrange{bottom:calc(var(--safe-b) + 138px)}
-}
-/* A short phone has no room for the task card between the header and the taller menu. */
-@media (max-width:480px) and (min-height:481px) and (max-height:700px){.status-stack .mission{display:none}}
 /* A button for something far away never covers the status cards; one within reach still comes first. */
 .status-stack{z-index:4}
 .hot[data-near=false]{z-index:3}
 .hot[data-near=true]{z-index:5}
+/* The screen shows the world; logos at its two edges unfold what the player asks for. */
+.hud-rail{position:absolute;top:calc(var(--safe-t) + 92px);display:grid;gap:8px;z-index:6}
+.hud-left{left:var(--gap)}.hud-right{right:var(--gap)}
+.hud-button{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;border:1px solid #fff;background:var(--header);box-shadow:var(--shadow);font-size:19px;color:var(--accent-deep);cursor:pointer}
+.hud-button[aria-expanded=true]{background:var(--accent-deep);color:#fff}
+.hud-button .nav-badge{position:absolute;top:-4px;right:-4px}
+.hud-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#d04f35;border:2px solid #fff}
+.status-stack{top:calc(var(--safe-t) + 92px);bottom:auto;left:calc(var(--gap) + 56px);width:min(264px,calc(100vw - 2*var(--gap) - 112px));z-index:6}
+.mission[data-folded=true]{display:none}
+.map-card{top:calc(var(--safe-t) + 92px);right:calc(var(--gap) + 56px);z-index:6}
+.camera-tools{top:calc(var(--safe-t) + 146px);right:calc(var(--gap) + 56px);z-index:6}
+footer{left:calc(var(--gap) + 56px);right:auto;top:calc(var(--safe-t) + 92px);bottom:auto;transform:none;display:grid;grid-template-columns:repeat(3,minmax(78px,1fr));width:min(300px,calc(100vw - 2*var(--gap) - 56px));gap:4px;z-index:7;background:var(--header)}
+footer[hidden]{display:none}
+footer button{position:relative;min-width:0;padding:11px 4px;font-size:12px}
+footer .icon{font-size:21px}
+.home-arrange{bottom:calc(var(--safe-b) + 92px)}
+@media (max-width:760px){
+  .hud-rail,.status-stack,.map-card,footer{top:calc(var(--safe-t) + 100px)}
+  .camera-tools{top:calc(var(--safe-t) + 154px)}
+  .action,.dpad{bottom:var(--safe-b)}
+  .home-arrange{bottom:calc(var(--safe-b) + 116px)}
+}
+@media (max-height:480px) and (pointer:coarse){
+  .status-stack{display:grid}
+  .hud-rail,.status-stack,.map-card,footer{top:calc(var(--safe-t) + 52px)}
+  .hud-rail{display:flex;gap:6px}.hud-left{top:calc(var(--safe-t) + 52px)}
+  .hud-right{right:var(--gap)}
+  .status-stack,footer{left:var(--gap);top:calc(var(--safe-t) + 104px)}
+  .map-card,.camera-tools{right:var(--gap);top:calc(var(--safe-t) + 104px)}
+  footer{grid-template-columns:repeat(5,minmax(64px,1fr));width:min(400px,70vw)}
+}
+/* What is unfolded is read, not looked through. */
+footer,.needs,.mission,.openings,.map-card,.camera-tools{background:#fffdf8}
+.camera-tools{width:auto}
+/* Phones: everything that floats is smaller, so the neighbourhood keeps the screen. */
+@media (max-width:760px),(max-height:480px) and (pointer:coarse){
+  .player{padding:3px 9px 3px 3px;gap:6px;border-radius:13px;max-width:44vw}
+  .portrait{width:30px;height:30px;border-radius:10px}
+  .player strong{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:26vw}
+  .player small{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:26vw}
+  .clock,.wallet{height:30px;padding-inline:8px;font-size:11.5px;gap:4px}
+  .wallet{padding-left:4px}
+  .wallet>span,.wallet-button>span{width:21px;height:21px;font-size:11px}
+  .hud-rail{gap:6px}
+  .hud-button{width:36px;height:36px;border-radius:11px;font-size:15px}
+  .hud-dot{top:4px;right:4px;width:8px;height:8px}
+  .dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:3px}
+  .dpad button{border-radius:11px;font-size:16px}
+  .action{gap:6px}
+  .action button{min-height:36px;padding-inline:11px;font-size:11.5px;border-radius:12px}
+  .hot{gap:4px}
+  .hot button{min-height:32px;padding:4px 10px;font-size:11.5px;border-width:1.5px}
+  .hot[data-near=false] button{font-size:11px}
+  .hot-title{font-size:11px;padding:3px 8px}
+  .camera-tools button{width:36px;height:32px}
+  footer button{padding:8px 3px;font-size:11px}
+  footer .icon{font-size:17px}
+}
+@media (max-width:760px){
+  .location{top:calc(var(--safe-t) + 44px);padding:4px 10px 4px 8px;font-size:11px;gap:5px}
+  .hud-rail,.status-stack,.map-card,footer{top:calc(var(--safe-t) + 76px)}
+  .status-stack,footer{left:calc(var(--gap) + 44px)}
+  .status-stack{width:min(240px,calc(100vw - 2*var(--gap) - 88px))}
+  footer{width:min(264px,calc(100vw - 2*var(--gap) - 44px))}
+  .map-card,.camera-tools{right:calc(var(--gap) + 44px)}
+  .camera-tools{top:calc(var(--safe-t) + 118px)}
+}
+/* A place with many choices lists them in a sheet at the foot of the screen. */
+.spot-sheet{position:absolute;left:50%;bottom:var(--safe-b);transform:translateX(-50%);z-index:8;width:min(360px,calc(100vw - 2*var(--gap)));max-height:min(55dvh,420px);display:flex;flex-direction:column;padding:10px;border-radius:18px;background:#fffdf8;box-shadow:var(--shadow)}
+.spot-sheet header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px}
+.spot-sheet header button{width:32px;height:32px;border:0;border-radius:10px;background:var(--field);font-size:19px;line-height:1}
+.spot-sheet ul{margin:0;padding:0;list-style:none;overflow-y:auto;display:grid;gap:6px}
+.spot-sheet li button{width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--accent-deep);font-weight:800;font-size:13px;text-align:left}
+.spot-sheet li button:disabled{background:var(--field);color:var(--muted)}

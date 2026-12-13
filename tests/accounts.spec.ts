@@ -1,3 +1,4 @@
+import {menu,hud} from './support';
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 
@@ -12,7 +13,7 @@ test('register, choose a character, and return after logout',async({page},info)=
   const dialog=page.getByRole('dialog');
 
   await page.goto('/');
-  await accountButton.click();
+  await hud(page,'Menü');await accountButton.click();
   await expect(dialog.getByRole('heading',{name:'Mahalleye giriş'})).toBeVisible();
   await page.screenshot({path:test.info().outputPath('login.png')});
   await dialog.getByRole('button',{name:'Yeni hesap oluştur'}).click();
@@ -30,10 +31,10 @@ test('register, choose a character, and return after logout',async({page},info)=
 
   await page.reload();
   await expect(profile.getByText('Çağla Işık')).toBeVisible();
-  await page.getByRole('button',{name:'Hesabım'}).click();
+  await menu(page,'Hesabım');
   await dialog.getByRole('button',{name:'Çıkış yap'}).click();
   await expect(profile.getByText('Deniz Kaya')).toBeVisible();
-  await accountButton.click();
+  await hud(page,'Menü');await accountButton.click();
   await dialog.getByLabel('E-posta').fill(email);
   await dialog.getByLabel('Parola').fill(password);
   await dialog.getByRole('button',{name:'Giriş yap'}).click();
@@ -54,18 +55,18 @@ test('register, choose a character, and return after logout',async({page},info)=
   await expect(page.getByLabel('242 oyun parası')).toBeVisible();
   await page.screenshot({path:test.info().outputPath('market-purchase.png')});
   // Drinking takes time, is seen and can be given up without losing the bottle.
-  await page.getByRole('button',{name:'Çanta'}).click();
+  await menu(page,'Çanta');
   await expect(dialog.getByText('Su +24 · Çantada 1')).toBeVisible();
   await dialog.getByRole('button',{name:'Su tüket'}).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('progressbar',{name:'Su içiliyor'})).toBeVisible();
   await page.getByRole('button',{name:'Vazgeç'}).dispatchEvent('click');
-  await page.getByRole('button',{name:'Çanta'}).click();
+  await menu(page,'Çanta');
   await dialog.getByRole('button',{name:'Su tüket'}).click();
   await page.waitForTimeout(1300);
   await page.screenshot({path:test.info().outputPath('drinking.png')});
   await expect(note).toHaveText('Su içildi',{timeout:10000});
-  await page.getByRole('button',{name:'Çanta'}).click();
+  await menu(page,'Çanta');
   await expect(dialog.getByText('Çantanda tüketilebilir ürün yok.')).toBeVisible();
   await dialog.getByRole('button',{name:'Kapat'}).click();
   await expect(page.getByRole('meter',{name:'Su',exact:true})).toHaveAttribute('value',/^(92|91)$/);
@@ -128,7 +129,7 @@ test('register, choose a character, and return after logout',async({page},info)=
   await stockShelves(false);
   await expect(page.getByLabel('232 oyun parası')).toBeVisible({timeout:15000});
   // A new title is asked for: the first one is certain once experience and competence are there.
-  await page.getByRole('button',{name:'Beceriler',exact:true}).click();
+  await menu(page,'Beceriler');
   await dialog.getByRole('button',{name:'Market terfisine başvur'}).click();
   await expect(dialog.getByText('Market · Market görevlisi',{exact:true})).toBeVisible();
   await dialog.getByRole('button',{name:'Kapat'}).click();

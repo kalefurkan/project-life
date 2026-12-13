@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 import {companyForms} from '../packages/game-config/src/index';
 import {portals,spotOf} from '../packages/world-system/src/index';
-import {certify,credit,grow,place,spots,teach,testDb} from './support';
+import {certify,credit,grow,place,spots,teach,testDb,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -20,7 +20,7 @@ async function person(page:Page,name:string,options:{years?:number;cash?:number;
   await expect(page.getByLabel(/oyun parası/)).toBeVisible();
 }
 const openPanel=async(page:Page)=>{
-  await page.getByRole('button',{name:'Şirket',exact:true}).click();
+  await menu(page,'Şirket');
   await expect(page.getByRole('dialog').getByRole('heading',{name:'Şirket ve iş ilanları'})).toBeVisible();
 };
 const closePanel=async(page:Page)=>{

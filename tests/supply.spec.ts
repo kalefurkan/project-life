@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
-import {testDb} from './support';
+import {testDb,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 const write={'X-Life-Request':'1'};
@@ -18,7 +18,7 @@ test('a farm owner grows wheat, sees it in store and puts it up for sale from th
 
   await page.goto('/');
   await expect(page.getByLabel(/oyun parası/)).toBeVisible();
-  await page.getByRole('button',{name:'Şirket',exact:true}).click();
+  await menu(page,'Şirket');
   const dialog=page.getByRole('dialog');
   await dialog.getByRole('tab',{name:'Tedarik'}).click();
   const supply=dialog.getByRole('region',{name:'Tedarik zinciri'});

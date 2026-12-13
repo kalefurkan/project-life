@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import {partyNames,partyRules,skillLevelXp} from '../packages/game-config/src/index';
-import {grow,teach,testDb} from './support';
+import {grow,teach,testDb,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -18,7 +18,7 @@ test('the State panel exposes the party founding form and persists the selected 
   await teach(fixture,{politics:skillLevelXp(partyRules.politicsLevel)});
   try {
     await page.goto('/');
-    await page.getByRole('button',{name:'Devlet',exact:true}).click();
+    await menu(page,'Devlet');
     await page.getByRole('button',{name:'Partiler',exact:true}).click();
     await expect(page.getByText('Kuruluş girişimi başlat',{exact:true})).toBeVisible();
     await page.getByRole('combobox',{name:'Kurgusal parti adı',exact:true}).selectOption(name);

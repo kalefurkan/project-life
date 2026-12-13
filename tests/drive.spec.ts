@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {garages} from '../packages/world-system/src/index';
-import {certify,place} from './support';
+import {certify,place,choices} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'needs the test database');
 test('a licensed player rents a car, drives it along the street and gets out',async({page},info)=>{
@@ -22,7 +22,8 @@ test('a licensed player rents a car, drives it along the street and gets out',as
   const main=page.locator('main');
   await expect(main).toHaveAttribute('data-registered','true',{timeout:30_000});
   
-  await page.getByRole('button',{name:/^Otomobil · ₺/}).click({timeout:30_000});
+  await choices(page,/Otopark.* · \d/);
+  await page.getByRole('button',{name:/^Otomobil · ₺/}).click();
   await expect(main).toHaveAttribute('data-driving','true',{timeout:10_000});
   await page.screenshot({path:info.outputPath('in-car.png')});
   const x=async()=>Number(await main.getAttribute('data-x'));

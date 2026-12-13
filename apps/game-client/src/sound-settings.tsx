@@ -5,7 +5,7 @@ import {setSoundLevel,setSoundMuted,soundCategories,soundLevel,soundMuted,watchM
 /** The speaker among the camera buttons: one tap silences the game. */
 export function MuteButton() {
   const muted=useSyncExternalStore(watchMuted,soundMuted);
-  return <button aria-label={muted?'Sesi aç':'Sesi kapat'} aria-pressed={muted} onClick={()=>setSoundMuted(!muted)}><Icon name={muted?'mute':'sound'}/></button>;
+  return <button type="button" className="hud-button" aria-label={muted?'Sesi aç':'Sesi kapat'} aria-pressed={muted} onClick={()=>setSoundMuted(!muted)}><Icon name={muted?'mute':'sound'}/></button>;
 }
 
 export function SoundSettings() {

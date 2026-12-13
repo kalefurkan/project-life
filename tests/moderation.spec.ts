@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
-import {testDb} from './support';
+import {testDb,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 const write={'X-Life-Request':'1'};
@@ -20,9 +20,9 @@ test('a player reports and blocks another, and a manager silences them',async({p
   const victim='Ayşe '+letters(), pest='Bora '+letters();
   const victimId=await join(page,victim), pestId=await join(rude,pest);
   const say=async()=>{await rude.getByRole('button',{name:'Gönder'}).click();};
-  await rude.getByRole('button',{name:'Sohbet',exact:true}).click();
+  await menu(rude,'Sohbet');
   await rude.getByRole('combobox',{name:'Kanal'}).selectOption('nearby');
-  await page.getByRole('button',{name:'Sohbet',exact:true}).click();
+  await menu(page,'Sohbet');
   await page.getByRole('combobox',{name:'Kanal'}).selectOption('nearby');
   await expect(rude.getByRole('button',{name:'Gönder'})).toBeEnabled();
   await say();
@@ -50,7 +50,7 @@ test('a player reports and blocks another, and a manager silences them',async({p
   await testDb().query('UPDATE users SET is_admin=true WHERE id=(SELECT user_id FROM characters WHERE id=$1)',[victimId]);
   try {
     await page.reload();
-    await page.getByRole('button',{name:'Hesabım',exact:true}).click();
+    await menu(page,'Hesabım');
     const panel=page.getByRole('region',{name:'Moderasyon paneli'});
     const report=panel.locator(`[data-report="${pest}"]`);
     await expect(report.getByRole('list',{name:'Kanıt mesajları'})).toContainText('Merhaba!');
@@ -78,7 +78,7 @@ test('adults write their own words and personal data stays in the box',async({pa
     await testDb().query('UPDATE characters SET born_year=born_year-2 WHERE id=ANY($1::uuid[])',[[writer,reader]]);
     for(const who of [page,friend]) {
       await who.reload();
-      await who.getByRole('button',{name:'Sohbet',exact:true}).click();
+      await menu(who,'Sohbet');
       await who.getByRole('combobox',{name:'Kanal'}).selectOption('nearby');
       await expect(who.getByRole('button',{name:'Gönder'})).toBeEnabled({timeout:30_000});
     }

@@ -17,6 +17,9 @@ function Meter({need,value}:{need:NeedId;value:number}) {
   </div>;
 }
 
+/** Whether any need wants attention: the logo of the needs carries a red dot then. */
+export const needsAttention=(state:LifeState)=>all.some(need=>needWarning(need,state[need]));
+
 /** Main screen: the three core needs, plus any other need that wants attention. */
 export function Needs({state,onOpen}:{state:LifeState;onOpen:()=>void}) {
   const shown=[...coreNeeds,...all.filter(need=>!coreNeeds.includes(need)&&needWarning(need,state[need]))];

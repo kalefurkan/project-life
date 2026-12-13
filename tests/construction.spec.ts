@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
-import {certify,grow} from './support';
+import {certify,grow,hud} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -17,7 +17,7 @@ test('carry three materials between the depot and the construction site',async({
   await page.goto('/');
   await expect(page.getByLabel('250 oyun parası')).toBeVisible();
   const dialog=page.getByRole('dialog');
-  await page.getByRole('button',{name:'Haritayı aç'}).click();
+  await hud(page,'Harita');await page.getByRole('button',{name:'Haritayı aç'}).click();
   await dialog.getByRole('button',{name:'Şantiyeye yürü'}).click();
   const site=page.locator('[data-spot=site]'), note=page.locator('.spot-note');
   await site.getByRole('button',{name:'Şantiye işine başla'}).click({timeout:25000});

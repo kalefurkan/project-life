@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import {garages} from '../packages/world-system/src/index';
-import {certify,credit,place,testDb} from './support';
+import {certify,credit,place,testDb,choices} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'needs the test database');
 // §32: the gallery. Buying needs a licence and a car park; the car leaves the garage and can be sold back.
@@ -36,7 +36,8 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await page.goto('/');
   const main=page.locator('main');
   await expect(main).toHaveAttribute('data-registered','true',{timeout:30_000});
-  await page.getByRole('button',{name:`Otomobil · ${car.plate}`}).click({timeout:30_000});
+  await choices(page,/Otoparkı · \d/);
+  await page.getByRole('button',{name:`Otomobil · ${car.plate}`}).click();
   await expect(main).toHaveAttribute('data-driving','true',{timeout:10_000});
   const tank=page.getByLabel('Depo',{exact:true});
   await expect(tank).toHaveText('Depo %1');
@@ -65,11 +66,8 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await place(headers,{zone:'district',...garages[2].stand});
   await page.goto('/');
   await expect(main).toHaveAttribute('data-registered','true',{timeout:30_000});
-  // Away from the car park its buttons are one: clicking it walks there first.
-  const gallery=page.getByRole('button',{name:'Galeri ve garajım'}), park=page.getByRole('button',{name:'Göl Otoparkı'});
-  await expect(gallery.or(park)).toBeVisible({timeout:30_000});
-  if(await park.isVisible()) await park.click();
-  await gallery.click({timeout:30_000});
+  await choices(page,/Otoparkı · \d/);
+  await page.getByRole('button',{name:'Galeri ve garajım'}).click();
   await page.screenshot({path:info.outputPath('gallery.png')});
   await page.getByRole('button',{name:`${car.plate} sat`}).click();
   await expect(page.getByRole('status').filter({hasText:'satıldı'})).toBeVisible({timeout:15_000});

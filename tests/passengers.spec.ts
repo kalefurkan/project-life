@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 import {garages} from '../packages/world-system/src/index';
-import {certify,place} from './support';
+import {certify,place,choices} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'needs the test database');
 // §32: a driver opens the doors, another player rides along and is set down again.
@@ -23,7 +23,8 @@ test('a passenger boards an open car, is carried, and gets out with the driver',
   await enter(page,'Sürücü Ada',stand,true);
   await enter(rider,'Yolcu Can',stand,false);
 
-  await page.getByRole('button',{name:/^Otomobil · ₺/}).click({timeout:30_000});
+  await choices(page,/Otoparkı · \d/);
+  await page.getByRole('button',{name:/^Otomobil · ₺/}).click();
   await expect(main).toHaveAttribute('data-driving','true',{timeout:10_000});
   // Shut doors: nobody is offered a seat.
   await expect(rider.getByRole('button',{name:/yolcu olarak bin/})).toHaveCount(0);

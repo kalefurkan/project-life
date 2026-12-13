@@ -3,7 +3,7 @@ import {expect,test} from '@playwright/test';
 import {portals,spotOf,workRooms,workplaces} from '../packages/world-system/src/index';
 import {miniNames,miniOf,professions,shiftsOf,type Mini} from '../packages/game-config/src/index';
 import {makeMini} from '../apps/game-server/src/minis';
-import {place,teach,testDb} from './support';
+import {place,teach,testDb,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 async function enter(page:import('@playwright/test').Page,at:Parameters<typeof place>[1]) {
@@ -109,12 +109,12 @@ test('every kind of mini task can be played',async({page},info)=>{
 });
 test('the manager panel changes nothing for others and shows the real time of a shift',async({page},info)=>{
   await enter(page,{zone:'district',x:-4,z:1});
-  await page.getByRole('button',{name:'Hesabım',exact:true}).click();
+  await menu(page,'Hesabım');
   await expect(page.getByText('Çıkış yap')).toBeVisible();
   await expect(page.getByRole('region',{name:'Yönetim paneli'})).toHaveCount(0);
   await testDb().query('UPDATE users SET is_admin=true WHERE id=(SELECT user_id FROM characters ORDER BY created_at DESC LIMIT 1)');
   await page.reload();
-  await page.getByRole('button',{name:'Hesabım',exact:true}).click();
+  await menu(page,'Hesabım');
   const panel=page.getByRole('region',{name:'Yönetim paneli'});
   await expect(panel).toContainText('8 oyun saati = 40 gerçek dakika');
   await panel.scrollIntoViewIfNeeded();

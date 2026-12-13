@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
-import {testDb} from './support';
+import {testDb,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 const write={'X-Life-Request':'1'};
@@ -14,7 +14,7 @@ async function join(who:Page,name:string) {
   return (await created.json()).character.id as string;
 }
 const openChat=async(who:Page)=>{
-  await who.getByRole('button',{name:'Sohbet',exact:true}).click();
+  await menu(who,'Sohbet');
   await who.getByRole('combobox',{name:'Kanal'}).selectOption('nearby');
   await expect(who.getByRole('button',{name:'Gönder'})).toBeEnabled({timeout:30_000});
 };

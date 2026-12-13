@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
-import {place,unlock} from './support';
+import {place,unlock,hud} from './support';
 import {gatesOf,hoodIds,hops,walkRoute} from '../packages/world-system/src/index';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
@@ -22,16 +22,16 @@ async function started(page:Page) {
 test('the whole city shows its borders, clouds over closed neighbourhoods, and the way back',async({page},info)=>{
   await join(page,'Kent Gezen');
   await started(page);
-  await page.getByRole('button',{name:'Bütün kenti göster'}).click();
+  await hud(page,'Kamera');await page.getByRole('button',{name:'Bütün kenti göster'}).click();
   await expect(page.locator('main')).toHaveAttribute('data-far','true');
   await expect(page.locator('.hood-plate:not([hidden])')).toHaveCount(40,{timeout:15_000});
   await expect(page.locator('.hood-plate.locked')).toHaveCount(33);
   await expect(page.locator('.hood-plate.here')).toContainText('Buradasın');
   await page.screenshot({path:info.outputPath('city.png')});
-  await page.getByRole('button',{name:'Karaktere dön'}).click();
+  await hud(page,'Kamera');await page.getByRole('button',{name:'Karaktere dön'}).click();
   await expect(page.locator('main')).toHaveAttribute('data-far','false');
   // A closed neighbourhood explains itself instead of letting anybody in.
-  await page.getByRole('button',{name:'Haritayı aç'}).click();
+  await hud(page,'Harita');await page.getByRole('button',{name:'Haritayı aç'}).click();
   const dialog=page.getByRole('dialog');
   await dialog.locator('.city-grid button.locked').first().click();
   await expect(dialog.locator('.city-info')).toContainText('Açmak için');
@@ -42,10 +42,8 @@ test('open tasks, courses and jobs are listed under the starter tasks',async({pa
   await join(page,'Fırsat Arayan');
   await started(page);
   const card=page.locator('.status-stack').getByRole('region',{name:'Açık görevler, eğitimler ve işler'});
-  const fold=card.getByRole('button',{name:/Sana açık olanlar/});
-  await expect(fold).toHaveAttribute('aria-expanded','false');
-  await expect(card.getByRole('list')).toHaveCount(0);
-  await fold.click();
+  await expect(card).toHaveCount(0);
+  await hud(page,'Sana açık olanlar');
   await expect(card.getByRole('button',{name:/Görev/})).toContainText('6');
   await card.getByRole('button',{name:/İş$/}).click();
   const list=info.project.name==='mobile'?page.getByRole('dialog'):card;
@@ -61,10 +59,11 @@ test('open tasks, courses and jobs are listed under the starter tasks',async({pa
 test('touching the small map walks there',async({page})=>{
   await place(await join(page,'Harita Yürüyen'),{zone:'district',x:-4,z:1});
   await started(page);
+  await hud(page,'Harita');
   const before=await spot(page), map=page.locator('.map-card svg.map'), box=(await map.boundingBox())!;
   await map.click({position:{x:box.width*.75,y:box.height*.5}});
   await expect.poll(async()=>{const now=await spot(page);return Math.hypot(now.x-before.x,now.z-before.z);},{timeout:15_000}).toBeGreaterThan(2);
-  await page.getByRole('button',{name:'Mini haritada bütün kent'}).click();
+  await hud(page,'Harita');await page.getByRole('button',{name:'Mini haritada bütün kent'}).click();
   await expect(page.locator('.map-card g[data-hood]')).toHaveCount(40);
 });
 
@@ -75,7 +74,7 @@ test('a place in an open neighbourhood is walked to over the border',async({page
   await unlock(headers,to);
   await place(headers,{zone:'district',x:gate.at.x+inward[0],z:gate.at.z+inward[1]});
   await started(page);
-  await page.getByRole('button',{name:'Haritayı aç'}).click();
+  await hud(page,'Harita');await page.getByRole('button',{name:'Haritayı aç'}).click();
   const dialog=page.getByRole('dialog');
   await dialog.getByRole('button',{name:'Bütün kent',exact:true}).click();
   const box=(await dialog.locator(`.city-sheet g[data-hood=${to}]`).boundingBox())!;

@@ -1,3 +1,4 @@
+import {menu,hud} from './support';
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 
@@ -14,7 +15,7 @@ test('character preview updates and the saved model survives reload',async({page
   // The preview stands still for reduced motion, so its pixels can be compared.
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
-  await accountButton.click();
+  await hud(page,'Menü');await accountButton.click();
   await expect(dialog.getByRole('heading',{name:'Mahalleye giriş'})).toBeVisible();
   await dialog.getByRole('button',{name:'Yeni hesap oluştur'}).click();
   await dialog.getByLabel('E-posta').fill(email);
@@ -45,7 +46,7 @@ test('character preview updates and the saved model survives reload',async({page
   await page.reload();
   await page.addStyleTag({content:'.character-preview-stage{inset:auto!important;width:240px!important;height:235px!important}'});
   await expect(profile.getByText('Çağla Işık')).toBeVisible();
-  await page.getByRole('button',{name:'Hesabım'}).click();
+  await menu(page,'Hesabım');
   await expect(preview).toBeVisible();
   const restored=await preview.screenshot();
   // Compare the rendered pixels while allowing minor browser rasterization differences.

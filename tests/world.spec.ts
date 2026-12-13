@@ -1,3 +1,4 @@
+import {hud} from './support';
 import {expect,test,type Page} from '@playwright/test';
 
 async function position(page:Page) {
@@ -13,6 +14,7 @@ test('walk, enter and exit the market, and open the map',async({page},info)=>{
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#0f6b5a');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href',/^data:image\/svg\+xml,/);
   await expect(page.getByRole('status')).toHaveCount(0,{timeout:25000});
+  await hud(page,'Harita');
   await expect(page.getByRole('button',{name:'Haritayı aç'})).toBeVisible();
   await page.screenshot({path:info.outputPath('district.png')});
   const fps=await page.locator('main').getAttribute('data-fps');
@@ -49,7 +51,7 @@ test('walk, enter and exit the market, and open the map',async({page},info)=>{
   await page.screenshot({path:info.outputPath('market.png')});
   await page.getByRole('button',{name:/Dışarı çık/}).click();
   await expect(page.locator('main')).toHaveAttribute('data-zone','district');
-  await page.getByRole('button',{name:'Haritayı aç'}).click();
+  await hud(page,'Harita');await page.getByRole('button',{name:'Haritayı aç'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button',{name:'Kapat'}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

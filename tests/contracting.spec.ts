@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 import {buildStages} from '../packages/game-config/src/index';
 import {growthIds,lotsOf} from '../packages/world-system/src/index';
-import {credit,place,recyclePlots,testDb} from './support';
+import {credit,place,recyclePlots,testDb,hud,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 const write={'X-Life-Request':'1'};
@@ -51,7 +51,7 @@ test('a plot owner and a contractor build on a plot in a growth area, stage by s
   // The owner offers a contract from the construction panel.
   await owner.goto('/');
   await expect(owner.getByLabel(/oyun parası/)).toBeVisible();
-  await owner.getByRole('button',{name:'İnşaat'}).click();
+  await menu(owner,'İnşaat');
   const offer=owner.getByRole('dialog').getByRole('region',{name:'Sözleşme öner'});
   await offer.getByLabel('Müteahhit').selectOption({label:company});
   await offer.getByLabel('Yapı türü').selectOption('office');
@@ -65,7 +65,7 @@ test('a plot owner and a contractor build on a plot in a growth area, stage by s
   // The contractor signs, plans, pays the paperwork, buys a forklift and orders the materials.
   await builder.goto('/');
   await expect(builder.getByLabel(/oyun parası/)).toBeVisible();
-  await builder.getByRole('button',{name:'İnşaat'}).click();
+  await menu(builder,'İnşaat');
   const dialog=builder.getByRole('dialog'), site=dialog.getByRole('region',{name:/^İnşaat: Arsa/});
   const done=async(text:string)=>{await expect(dialog.getByRole('status').filter({hasText:text})).toBeVisible({timeout:10000});};
   await site.getByRole('button',{name:'Sözleşmeyi kabul et'}).click();await done('Sözleşme imzalandı');
@@ -88,7 +88,7 @@ test('a plot owner and a contractor build on a plot in a growth area, stage by s
     const r=await builder.request.post('/api/construction/action',{headers:write,data:{kind:'work_start',projectId:(await testDb().query("SELECT id FROM construction_projects WHERE property_id=$1 AND status='active'",[lot.id])).rows[0].id}});
     return r.status()===200?'ok':(await r.json()).code;
   },{timeout:60000,intervals:[2000]}).toBe('ok');
-  await builder.getByRole('button',{name:'İnşaat'}).click();
+  await menu(builder,'İnşaat');
   await expect(site.getByRole('button',{name:/Çalışıyorsun|İş birimini bitir/})).toBeVisible({timeout:10000});
   await expect(site.getByRole('button',{name:'İş birimini bitir'})).toBeEnabled({timeout:15000});
   await site.getByRole('button',{name:'İş birimini bitir'}).click();await done('ücret cüzdanına geçti');
@@ -97,7 +97,7 @@ test('a plot owner and a contractor build on a plot in a growth area, stage by s
   await builder.waitForTimeout(16000);
   await builder.screenshot({path:info.outputPath('stage-5-excavation.png')});
   // The map shows the plot as a site, and two NPC workers stand at it.
-  await builder.getByRole('button',{name:'Haritayı aç'}).click();
+  await hud(builder,'Harita');await builder.getByRole('button',{name:'Haritayı aç'}).click();
   await expect(builder.locator(`.large-map [data-plot="${lot.id}"]`)).toHaveAttribute('data-status','active');
   await expect(builder.locator('.large-map')).toContainText('Şantiye '+lot.n);
   await builder.waitForTimeout(600);await builder.screenshot({path:info.outputPath('map.png')});
@@ -110,7 +110,7 @@ test('a plot owner and a contractor build on a plot in a growth area, stage by s
     await builder.screenshot({path:info.outputPath(`stage-${name}.png`)});
   }
   await testDb().query('UPDATE construction_projects SET stage=$2 WHERE property_id=$1 AND status=$3',[lot.id,buildStages.length,'active']);
-  await builder.getByRole('button',{name:'İnşaat'}).click();
+  await menu(builder,'İnşaat');
   await site.getByRole('button',{name:'Binayı teslim et'}).click();await done('Bina teslim edildi');
   const {rows:[built]}=await testDb().query('SELECT type FROM properties WHERE id=$1',[lot.id]);
   expect(built.type).toBe('office');

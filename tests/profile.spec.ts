@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
-import {grow} from './support';
+import {grow,menu,hud} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -18,7 +18,7 @@ test('starting conditions, quests, apprenticeship, clothes and age rights are us
     body:JSON.stringify({requestId:crypto.randomUUID(),kind:'deposit',amountMinor:1000})}));
   await page.reload();
   await expect(page.getByLabel('240 oyun parası')).toBeVisible();
-  await open.click();
+  await hud(page,'Görevler');await open.click();
   await expect(dialog.getByRole('button',{name:'İlk alışveriş ödülünü al'})).toBeDisabled();
   await dialog.getByRole('button',{name:'İlk birikim ödülünü al'}).click();
   await expect(page.getByLabel('245 oyun parası')).toBeVisible();
@@ -33,14 +33,14 @@ test('starting conditions, quests, apprenticeship, clothes and age rights are us
 
   // Minors only talk nearby; the clothes and the choice survive a reload.
   await expect(page.locator('canvas')).toBeVisible();
-  await page.getByRole('button',{name:'Sohbet',exact:true}).click();
+  await menu(page,'Sohbet');
   await dialog.getByLabel('Kanal').selectOption('general');
   await expect(dialog.getByRole('button',{name:'Gönder'})).toBeDisabled();
   await dialog.getByRole('button',{name:'Kapat'}).click();
   await grow({cookie},44.5);
   await page.reload();
   await expect(page.getByRole('region',{name:'Karakter profili'})).toContainText('60 yaş');
-  await open.click();
+  await hud(page,'Görevler');await open.click();
   await expect(dialog.getByRole('button',{name:'Gül kurusu ceket giy'})).toBeVisible();
   await dialog.getByRole('button',{name:'Emekli ol'}).click();
   await dialog.getByRole('button',{name:'Emekli maaşını al'}).click();

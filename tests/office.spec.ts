@@ -1,10 +1,11 @@
+import {hud} from './support';
 import {randomUUID} from 'node:crypto';
 import {expect,test,type Page} from '@playwright/test';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
 async function enterOffice(page:Page,mobile:boolean) {
-  await page.getByRole('button',{name:'Haritayı aç'}).click();
+  await hud(page,'Harita');await page.getByRole('button',{name:'Haritayı aç'}).click();
   await page.getByRole('dialog').getByRole('button',{name:'Ofise yürü'}).click();
   const enter=page.getByRole('button',{name:/Ofise gir/});
   await expect(enter).toBeEnabled({timeout:25000});

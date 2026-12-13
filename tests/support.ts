@@ -1,3 +1,4 @@
+import {expect} from '@playwright/test';
 import {createRequire} from 'node:module';
 import {tokenHash} from '../apps/game-server/src/credentials';
 import type {Zone} from '../packages/shared/src/index';
@@ -103,4 +104,21 @@ export async function recyclePlots(least=20) {
     await db.query('UPDATE properties SET owner_id=NULL,tenant_id=NULL,parent_id=NULL WHERE parent_id=$1',[id]);
     await db.query("UPDATE properties SET owner_id=NULL,type='land',use='empty',development=0,build_type=NULL,reserved=false,sale_minor=NULL,rent_minor=NULL,tenant_id=NULL WHERE id=$1",[id]);
   }
+}
+
+/** The screen keeps its cards folded behind logos: unfold one, or pick an entry of the menu. */
+export async function hud(page:import('@playwright/test').Page,logo:'Menü'|'İhtiyaçlar'|'Görevler'|'Sana açık olanlar'|'Harita'|'Kamera') {
+  const button=page.getByRole('button',{name:logo,exact:true});
+  if(await button.getAttribute('aria-expanded')!=='true') await button.click();
+}
+export async function menu(page:import('@playwright/test').Page,entry:string) {
+  await hud(page,'Menü');
+  await page.locator('footer').getByRole('button',{name:entry,exact:true}).click();
+}
+
+/** A place with many choices shows one button; this opens its list. */
+export async function choices(page:import('@playwright/test').Page,place:RegExp) {
+  const button=page.getByRole('button',{name:place});
+  await button.click({timeout:30_000});
+  await expect(page.getByRole('button',{name:'Listeyi kapat'})).toBeVisible({timeout:30_000});
 }

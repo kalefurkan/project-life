@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import {partyNames} from '../packages/game-config/src/index';
-import {grow,testDb} from './support';
+import {grow,testDb,menu} from './support';
 import type {MunicipalCouncilElectionState,MunicipalElectionState,ParliamentElectionState} from '../packages/shared/src/elections';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
@@ -40,7 +40,7 @@ test('an approved candidate can campaign and the local voter can cast one secret
     expect(await (await post(new Date(0).toISOString())).json()).toEqual({code:'CANDIDACY_CLOSED'});
 
     await page.goto('/');
-    await page.getByRole('button',{name:'Devlet',exact:true}).click();
+    await menu(page,'Devlet');
     await page.getByRole('button',{name:'Seçimler',exact:true}).click();
     await db.query("UPDATE parliament_election_calendar SET first_vote_at=clock_timestamp()+interval '5 days'");
     const parliament=async()=>(await (await page.request.get('/api/elections/parliament')).json()) as ParliamentElectionState;

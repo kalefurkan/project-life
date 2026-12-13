@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import {activitySpots} from '../packages/world-system/src/index';
-import {place,testDb} from './support';
+import {place,testDb,hud} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -19,7 +19,7 @@ test('a tired character sees the warning, walks to the bench and showers at home
   await expect(meter('Mutluluk')).toHaveCount(0);
   await page.screenshot({path:info.outputPath('needs-hud.png')});
   const dialog=page.getByRole('dialog');
-  await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
+  await hud(page,'İhtiyaçlar');await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
   await expect(dialog.getByRole('meter')).toHaveCount(9);
   await page.screenshot({path:info.outputPath('needs-panel.png')});
   await dialog.getByRole('button',{name:'Park · bank konumuna yürü'}).click();
@@ -32,7 +32,7 @@ test('a tired character sees the warning, walks to the bench and showers at home
   await page.screenshot({path:info.outputPath('bench-bar.png')});
   await expect(page.getByText('Bankta dinlen: tamamlandı')).toBeVisible({timeout:15000});
   await expect(page.getByRole('progressbar',{name:'Bankta dinlen'})).toHaveCount(0);
-  await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
+  await hud(page,'İhtiyaçlar');await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
   await expect(dialog.getByRole('meter',{name:'Stres',exact:true})).toHaveAttribute('value','62');
   await dialog.getByRole('button',{name:'Kapat'}).click();
 
@@ -42,12 +42,12 @@ test('a tired character sees the warning, walks to the bench and showers at home
   await place({cookie},{zone:'lodging',x:0,z:2.4});
   await page.goto('/');
   await expect(page.locator('main')).toHaveAttribute('data-zone','lodging',{timeout:20000});
-  await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
+  await hud(page,'İhtiyaçlar');await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
   await dialog.getByRole('button',{name:'Konaklama · duş konumuna yürü'}).click();
   await expect(page.getByRole('button',{name:'Duş al',exact:true})).toBeVisible({timeout:15000});
   await page.screenshot({path:info.outputPath('shower.png')});
   // Starting from the panel closes it, so the animation is seen.
-  await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
+  await hud(page,'İhtiyaçlar');await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
   await dialog.getByRole('button',{name:'Başla'}).click();
   await expect(dialog).toBeHidden();
   await page.waitForTimeout(2500);
@@ -55,7 +55,7 @@ test('a tired character sees the warning, walks to the bench and showers at home
   await page.getByRole('button',{name:'Vazgeç'}).click();
   await page.getByRole('button',{name:'Duş al',exact:true}).click();
   await expect(page.getByText('Duş al: tamamlandı')).toBeVisible({timeout:15000});
-  await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
+  await hud(page,'İhtiyaçlar');await page.getByRole('button',{name:'Tüm ihtiyaçlar'}).click();
   await expect(dialog.getByRole('meter',{name:'Hijyen',exact:true})).toHaveAttribute('value','80');
   expect(Number(await page.locator('main').getAttribute('data-x'))).toBeGreaterThan(activitySpots.shower.x-1.1);
   const net=await page.evaluate(()=>(window as unknown as {__moveNet:{corrections:number}}).__moveNet);

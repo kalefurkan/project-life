@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import {doorsOf} from '../packages/world-system/src/index';
-import {place} from './support';
+import {place,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -19,7 +19,7 @@ test('sounds follow what the player does, and their levels are remembered',async
   const heard=()=>page.evaluate(()=>document.documentElement.dataset.sound??'');
   expect(await heard()).toBe('');
 
-  await page.getByRole('button',{name:'Kontroller'}).click();
+  await menu(page,'Kontroller');
   for(const cue of ['ui','ambience','music']) await expect.poll(heard,{timeout:15_000}).toContain(cue);
   const music=page.getByRole('slider',{name:'Ortam müziği sesi'});
   await expect(music).toHaveValue('30');
@@ -41,7 +41,7 @@ test('sounds follow what the player does, and their levels are remembered',async
 
   await page.reload();
   await expect(page.locator('main')).toHaveAttribute('data-registered','true',{timeout:30_000});
-  await page.getByRole('button',{name:'Kontroller'}).click();
+  await menu(page,'Kontroller');
   await expect(music).toHaveValue('0');
   await page.keyboard.press('Escape');
 

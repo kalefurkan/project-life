@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
-import {credit} from './support';
+import {credit,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -18,7 +18,7 @@ test('buy a property from the land registry and furnish it',async({page},info)=>
   const hood=hoods[Math.floor(Math.random()*hoods.length)];
   await page.goto('/');
   await expect(page.getByLabel(/oyun parası/)).toBeVisible();
-  await page.getByRole('button',{name:'Mülkler'}).click();
+  await menu(page,'Mülkler');
   const dialog=page.getByRole('dialog');
   await dialog.getByLabel('Mahalle').selectOption({label:hood});
   const list=dialog.getByRole('region',{name:'Satıştaki ve kiralık mülkler'});

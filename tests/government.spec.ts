@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
-import {grow,testDb} from './support';
+import {grow,testDb,menu} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 const write={'X-Life-Request':'1'};
@@ -22,7 +22,7 @@ test('a manager appoints a headman from the account window, who then sees the of
   try {
     await page.goto('/');
     await expect(page.getByLabel(/oyun parası/)).toBeVisible();
-    await page.getByRole('button',{name:'Devlet'}).click();
+    await menu(page,'Devlet');
     const dialog=page.getByRole('dialog');
     await dialog.getByRole('button',{name:'Seçimler',exact:true}).click();
     await expect(dialog.getByRole('region',{name:'Belediye başkanlığı seçim takvimi'})).toContainText('Her 30 gerçek günde bir');
@@ -45,7 +45,7 @@ test('a manager appoints a headman from the account window, who then sees the of
     await expect(dialog.locator(`[data-office="${office}"]`)).toContainText('NPC vekil');
     await dialog.getByRole('button',{name:'Kapat',exact:true}).click();
 
-    await page.getByRole('button',{name:'Hesabım',exact:true}).click();
+    await menu(page,'Hesabım');
     const admin=page.getByRole('region',{name:'Makam atama'});
     await admin.getByLabel('Makam').selectOption(office);
     await admin.getByLabel('Karakter adı').fill(name);
@@ -55,7 +55,7 @@ test('a manager appoints a headman from the account window, who then sees the of
     await page.reload();
 
     await expect(page.getByLabel(/oyun parası/)).toBeVisible();
-    await page.getByRole('button',{name:'Devlet'}).click();
+    await menu(page,'Devlet');
     const mine=page.getByRole('dialog').getByRole('region',{name:'Makamlarım'});
     await expect(mine).toContainText(`${place} Muhtarı · Muhtarlıklar`);
     await page.screenshot({path:info.outputPath('state.png')});
@@ -63,7 +63,7 @@ test('a manager appoints a headman from the account window, who then sees the of
     await expect(mine).toContainText('Bir devlet makamın yok.');
     await testDb().query("INSERT INTO government_offices(office_id,character_id) VALUES ('mayor_kiyi',$1)",[id]);
     await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
-    await page.getByRole('button',{name:'Devlet'}).click();
+    await menu(page,'Devlet');
     const projects=page.getByRole('region',{name:'Belediye proje önerileri'});
     await projects.getByRole('combobox',{name:'Proje mahallesi'}).selectOption('n_marti');
     await projects.getByRole('button',{name:'Proje öner'}).click();
@@ -72,7 +72,7 @@ test('a manager appoints a headman from the account window, who then sees the of
     await page.screenshot({path:info.outputPath('belediye-proje-onerisi.png')});
     await testDb().query("UPDATE municipal_project_proposals SET status='reviewed',reviewed_by=$1,reviewed_at=clock_timestamp() WHERE proposer_id=$1",[id]);
     await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
-    await page.getByRole('button',{name:'Devlet'}).click();
+    await menu(page,'Devlet');
     const budget=page.getByRole('region',{name:'Belediye bütçeleri'});
     await budget.getByRole('spinbutton',{name:'Ödenek tutarı (₺)'}).fill('1500');
     await budget.getByRole('button',{name:'Ödenek iste'}).click();
@@ -81,7 +81,7 @@ test('a manager appoints a headman from the account window, who then sees the of
     await page.screenshot({path:info.outputPath('belediye-odenegi.png')});
     await testDb().query("UPDATE municipal_allocations SET status='approved',decided_by=$1,decided_at=clock_timestamp() WHERE proposer_id=$1",[id]);
     await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
-    await page.getByRole('button',{name:'Devlet'}).click();
+    await menu(page,'Devlet');
     await budget.getByRole('button',{name:'İhaleyi yayımla'}).click();
     await expect(budget.getByText('İhale · Teklif alınıyor')).toBeVisible();
     await budget.getByText('İhale · Teklif alınıyor').scrollIntoViewIfNeeded();
@@ -97,7 +97,7 @@ test('a manager appoints a headman from the account window, who then sees the of
     await testDb().query("INSERT INTO tender_bids(tender_id,company_id,amount_minor,bond_minor,status) VALUES($1,$2,100000,15000,'won')",
       [tender.id,company.id]);
     await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
-    await page.getByRole('button',{name:'Devlet'}).click();
+    await menu(page,'Devlet');
     const work=budget.locator('.election-contest').filter({hasText:'Saha işi 0/3'});
     await expect(work.getByRole('button',{name:'Adımı başlat'})).toBeVisible();
     await expect(work).toContainText('Alanı hazırla');
