@@ -524,3 +524,17 @@ section[aria-label$=" etkinliği"]{display:flex;flex-direction:column;gap:8px}
 .sound-settings legend{float:left;width:100%;font-weight:800}
 .sound-settings label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 .sound-settings input[type=range]{width:100%;accent-color:var(--accent-deep)}
+/* Nine entries do not fit one row of a narrow phone: the menu takes two, and what stands on it moves up. */
+@media (max-width:480px) and (min-height:481px){
+  footer{flex-wrap:wrap;row-gap:0}
+  footer button{flex:1 0 18%}
+  .action,.dpad{bottom:calc(var(--safe-b) + 116px)}
+  .status-stack{bottom:calc(var(--safe-b) + 228px)}
+  .home-arrange{bottom:calc(var(--safe-b) + 138px)}
+}
+/* A short phone has no room for the task card between the header and the taller menu. */
+@media (max-width:480px) and (min-height:481px) and (max-height:700px){.status-stack .mission{display:none}}
+/* A button for something far away never covers the status cards; one within reach still comes first. */
+.status-stack{z-index:4}
+.hot[data-near=false]{z-index:3}
+.hot[data-near=true]{z-index:5}

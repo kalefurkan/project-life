@@ -925,7 +925,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       spot.element.hidden=spot.zone!==zone||far>.06||outside&&!spot.guide&&!beside&&isOutdoor(zone);
       if(spot.element.hidden) continue;
       const half=spot.element.offsetWidth/2+6, tall=spot.element.offsetHeight;
-      py=T.MathUtils.clamp(py,tall+(width<600?162:84),height-(width<600?150:96));
+      py=T.MathUtils.clamp(py,tall+(width<600?162:84),height-(width<=480?196:width<600?150:96));
       // The camera buttons keep the right edge.
       const edge=py-tall<300&&py>80?58:0;px=T.MathUtils.clamp(px,half,width-half-edge);
       // Buttons that would cover one another move up.
