@@ -536,6 +536,8 @@ async function perform(client:PoolClient,character:{id:string;name:string;age:nu
         [company.id,application.characterId,application.listingId,application.title,application.wage,gameDayIndex(now),companyCareerRules.carriedRank]);
       await client.query('UPDATE job_listings SET filled=filled+1,status=CASE WHEN filled+1>=slots THEN $2 ELSE status END WHERE id=$1',[application.listingId,'closed']);
       await client.query("UPDATE job_applications SET status='hired',decided_at=clock_timestamp() WHERE id=$1",[body.applicationId]);
+      // §37: a player takes over from an NPC worker.
+      await client.query('DELETE FROM npc_workers WHERE id=(SELECT id FROM npc_workers WHERE company_id=$1 ORDER BY paid_until LIMIT 1)',[company.id]);
       await gainExperience(client,id,'decide');
       return;
     }

@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {goodIds,goods,supplyRules,type GoodId} from '@life/game-config';
+import {goodIds,goods,npcEconomy,supplyRules,type GoodId} from '@life/game-config';
 import type {SupplyCommand,SupplyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {parseMoney} from './business';
@@ -41,6 +41,14 @@ export function SupplyPart({sector}:{sector:string}) {
           :<span className="bank-actions">{field('make:'+id,'Parti')}<button className="account-primary" disabled={busy}
             onClick={()=>act({kind:'produce',good:id,batches:Math.max(1,Math.min(supplyRules.maxBatches,Number(amounts['make:'+id])||1))},`${g.name} üretimi başladı.`)}>Üret</button></span>}
       </li>;})}</ul></>}
+
+    {c.makeable.length>0&&<><h3>NPC çalışan</h3>
+    <small>Oyuncu başvurusu yokken eksik eli tamamlar; kaliteyi artırmaz, partiyi yavaşlatır. Günlük ücret {money(npcEconomy.worker.dailyWageMinor)}; ödenemezse ayrılır, bir oyuncu işe alınca yerini bırakır.</small>
+    <ul className="company-payroll" aria-label="NPC çalışanlar">{c.npcWorkers.map(worker=><li key={worker.id}><span>NPC · {worker.name}</span>
+      <button className="account-secondary" disabled={busy} aria-label={`NPC ${worker.name} işten çıkar`} onClick={()=>act({kind:'dismiss_npc',workerId:worker.id},'NPC çalışan ayrıldı.')}>Çıkar</button></li>)}</ul>
+    {c.npcWorkers.length<npcEconomy.worker.max&&<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'hire_npc'},'NPC çalışan işe alındı.')}>NPC çalışan al</button>}</>}
+
+    <p className="account-description">NPC müşteriler bugün {c.npcSales.units} birim aldı: {money(c.npcSales.amountMinor)}. Günlük alımları sınırlıdır ve oyuncular aldıkça azalır.</p>
 
     <h3>Stok</h3>
     <ul className="company-payroll" aria-label="Şirket stoğu">{c.goods.length?c.goods.map(item=><li key={item.good+item.quality}>{nameOf(item.good)} {stars(item.quality)} · {item.quantity} birim</li>):<li>Depo boş.</li>}</ul>

@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {premiumItems,premiumRules,storePromotion,storeProducts} from '@life/game-config';
 import {fareOf,hoodIds,specOf} from '@life/world-system';
-import type {HoodZone,NewsItem,SocialState,Zone} from '@life/shared';
+import type {HoodZone,NewsItem,NpcRequestState,SocialState,Zone} from '@life/shared';
 import {request,submitAccount} from './account';
 import {Icon,type IconName} from './icons';
 import {formatBalance} from './life';
@@ -93,6 +93,26 @@ export function CalendarApp({game}:{game?:{day:number;time:string}}) {
     {game&&<p>Oyun günü <b>{game.day}</b>, saat {game.time}.</p>}
     {rows.length?<ul className="phone-list">{rows.map(row=><li key={row.name+row.at}><span><b>{row.name}</b><small>{when(row.at)}</small></span></li>)}</ul>
       :<p>Takviminde bir şey yok. Katıldığın etkinlikler ve seçim günleri burada görünür.</p>}
+  </section>;
+}
+
+/** §37: the day's small requests from NPC townspeople. */
+export function RequestsApp({onDone}:{onDone:()=>void}) {
+  const [state,setState]=useState<NpcRequestState>();
+  const [note,setNote]=useState('');
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{request<NpcRequestState>('npc/requests').then(setState).catch(()=>setNote('İstekler alınamadı.'));},[]);
+  async function claim(id:string) {
+    setBusy(true);setNote('');
+    try {setState(await submitAccount<NpcRequestState>('npc/requests/claim',{requestId:id}));setNote('Teşekkürler! Ödül cüzdanında.');onDone();}
+    catch(failure) {setNote(failure instanceof Error?failure.message:'İşlem tamamlanamadı.');}
+    finally {setBusy(false);}
+  }
+  return <section className="company-form" aria-label="NPC istekleri">
+    <p>Mahallelinin (NPC) bugünkü küçük istekleri. Her gün yenilenir.</p>
+    {note&&<p role="status">{note}</p>}
+    <ul className="phone-list">{state?.requests.map(item=><li key={item.id}><span><b>NPC · {item.npcName}</b><small>{item.text} Ödül ₺ {formatBalance(item.rewardMinor)}</small></span>
+      {item.done?<small>Tamamlandı</small>:<button type="button" className="account-secondary" aria-label={`${item.npcName} isteğini teslim et`} disabled={busy} onClick={()=>void claim(item.id)}>Teslim et</button>}</li>)}</ul>
   </section>;
 }
 

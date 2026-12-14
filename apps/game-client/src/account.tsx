@@ -199,7 +199,7 @@ const messages:Record<string,string>={
   LOAN_TOO_SMALL:'Kredi tutarı çok düşük.',
   LOAN_OPEN:'Bu türde açık bir kredin zaten var.',
   LOAN_SCORE:'Kredi notun yeni kredi için yeterli değil.',
-  PREMIUM_REQUIRED:'Bu, Premium mağazadan yıldızla alınır.',STARS_SHORT:'Yıldızın yetmiyor.',PREMIUM_NOT_RESALABLE:'Yıldızla alınan araç oyun parasına satılmaz.',STORE_CLOSED:'Mağaza şu an kapalı.',RECEIPT_REFUSED:'Satın alma doğrulanamadı.',
+  PREMIUM_REQUIRED:'Bu, Premium mağazadan yıldızla alınır.',STARS_SHORT:'Yıldızın yetmiyor.',NPC_LIMIT:'En fazla bu kadar NPC çalışan alabilirsin.',REQUEST_MISSING:'Bu istek artık geçerli değil.',REQUEST_ITEMS:'İstenen ürün çantanda yok; marketten alıp dön.',REQUEST_PLACE:'Önce istenen mahalleye git.',PREMIUM_NOT_RESALABLE:'Yıldızla alınan araç oyun parasına satılmaz.',STORE_CLOSED:'Mağaza şu an kapalı.',RECEIPT_REFUSED:'Satın alma doğrulanamadı.',
   LOAN_LIMIT:'Tutar kredi limitini aşıyor. Limit gelirine ve gecikmiş taksitlerine bağlı.',
   LOAN_MISSING:'Kredi bulunamadı.',
   COMPANY_MISSING:'Ticari kredi için açık bir şirketin olmalı.',

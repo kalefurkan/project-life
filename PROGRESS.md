@@ -703,3 +703,13 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - vitest: `economy` rapor testi tam koşuda bazen düşüyor, tek başına geçiyor (testler aynı veritabanını paylaşıyor). `construction` testinin bekleme payı artırıldı (Docker saati sunucudan geride).
 - Denenmedi: sokakta üstü açık otomobil, evde kadife mobilya, yeni duvar/zemin ve cephe görünümü, giyinmede yeni ceketler, ilanın öne çıkması.
 - `LIFE_TEST_STORE=on` yalnız test ve yerel geliştirme ayarında; yayında verilmemeli.
+
+## §37 NPC sistemi (14 Aralık 2026)
+
+- Kararlar: günlük tavanlı NPC müşteri; sınırlı NPC çalışan; günlük istek panosu.
+- NPC müşteriler şirketin fiyat koyduğu malı (perakendede raf malını) alır: şirket başına günde en çok ₺50, oyuncuların aldığı kadar azalır (taban %20). Para hazineden.
+- NPC çalışan: en çok 2, günlük ₺6; yalnız parti için eksik eli tamamlar, kaliteyi artırmaz, partiyi %25 yavaşlatır; ücret ödenemezse ya da oyuncu işe alınınca ayrılır.
+- İstekler (telefon): günde 3; iki ürün teslimi, bir mahalleye zarf.
+- NPC'ler her yerde "NPC" diye adlandırılır.
+- Tip denetimi temiz; vitest 211/211; `supply` ve `phone` masaüstü+mobil geçti. Tam Playwright koşusu yapılmadı.
+- Denenmedi: tarayıcıda istek teslimi ve NPC müşteri satışı (yalnız vitest), 10 dakikalık arka plan geçişinin canlıda çalışması.

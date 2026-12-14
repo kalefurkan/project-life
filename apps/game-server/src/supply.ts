@@ -4,7 +4,7 @@ import {rateOf} from './fiscal.ts';
 import {fiscalCharge} from '@life/game-config';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {batchQuality,goodIds,goods,npcShare,supplyRules,type GoodId} from '@life/game-config';
+import {batchQuality,goodIds,goods,npcEconomy,npcNames,npcShare,supplyRules,type GoodId} from '@life/game-config';
 import type {HoodZone,SupplyCommand,SupplyState} from '@life/shared';
 import {roomHosts,specOf} from '@life/world-system';
 import {lockCompany,lockManagedCompany,money,type Company} from './company.ts';
@@ -53,6 +53,8 @@ async function peopleOf(client:Db,companyId:string) {
   const {rows:[row]}=await client.query<{n:number}>('SELECT count(*)::int AS n FROM company_staff WHERE company_id=$1 AND ended_at IS NULL',[companyId]);
   return 1+row.n;
 }
+const npcWorkersOf=async(client:Db,companyId:string)=>
+  (await client.query<{id:string;name:string}>('SELECT id,name FROM npc_workers WHERE company_id=$1 ORDER BY paid_until,id',[companyId])).rows;
 export const makeableBy=(sector:string,sites:string[])=>goodIds.filter(id=>goods[id].sector===sector&&goods[id].sites.some(site=>sites.includes(site)));
 
 async function put(client:Db,companyId:string,good:string,quality:number,quantity:number) {
@@ -169,15 +171,17 @@ export function companyPayer(client:Db,company:Company):Payer {
 }
 
 async function act(client:PoolClient,character:string,body:SupplyCommand) {
-  const good=goods[body.good as GoodId];
-  if(!good) throw new Refused('GOOD_UNKNOWN');
+  const good='good' in body?goods[body.good as GoodId]:undefined!;
+  if('good' in body&&!good) throw new Refused('GOOD_UNKNOWN');
   switch(body.kind) {
   case 'produce': {
     const company=await lockManagedCompany(client,character,'produce_goods');
     await collectRuns(client,company.id);
     if(!makeableBy(company.sector,await sitesOf(client,company.id)).includes(body.good as GoodId)) throw new Refused('GOOD_NOT_MADE_HERE');
+    // §37: NPC workers fill missing hands, not quality, and make such a batch slower.
     const people=await peopleOf(client,company.id);
-    if(people<good.labor) throw new Refused('LABOR_SHORT');
+    if(people+(await npcWorkersOf(client,company.id)).length<good.labor) throw new Refused('LABOR_SHORT');
+    const seconds=good.seconds*body.batches*(people<good.labor?npcEconomy.worker.slowFactor:1);
     const {rows:[busy]}=await client.query('SELECT 1 FROM production_runs WHERE company_id=$1 AND good=$2 AND done_at IS NULL',[company.id,body.good]);
     if(busy) throw new Refused('RUN_OPEN');
     const quantity=good.batch*body.batches;
@@ -188,7 +192,7 @@ async function act(client:PoolClient,character:string,body:SupplyCommand) {
     if(!Object.keys(good.inputs).length) await companyPayer(client,company)('market',Math.round(good.priceMinor*supplyRules.rawCost*quantity),'company_production');
     const quality=batchQuality(qualities,people,good.labor);
     await client.query(`INSERT INTO production_runs(company_id,good,quantity,quality,ready_at) VALUES ($1,$2,$3,$4,clock_timestamp()+$5*interval '1 second')`,
-      [company.id,body.good,quantity,quality,await isMember(client,character)?hastened(good.seconds*body.batches,premiumRules.bonus.production):good.seconds*body.batches]);
+      [company.id,body.good,quantity,quality,await isMember(client,character)?hastened(seconds,premiumRules.bonus.production):seconds]);
     return;
   }
   case 'buy': {
@@ -199,6 +203,25 @@ async function act(client:PoolClient,character:string,body:SupplyCommand) {
     const wanted=company.sector==='retail'?Boolean(good.final):goodIds.some(id=>goods[id].sector===company.sector&&body.good in goods[id].inputs);
     if(!wanted) throw new Refused('GOOD_NOT_USED');
     await source(client,{good:body.good as GoodId,quantity:body.quantity,toHood:await hoodOf(client,company.id),buyer:{company},pay:companyPayer(client,company),purpose:'input'});
+    return;
+  }
+  case 'hire_npc': {
+    const company=await lockCompany(client,'owner',character);
+    if(!company) throw new Refused('COMPANY_REQUIRED');
+    if(!makeableBy(company.sector,await sitesOf(client,company.id)).length) throw new Refused('GOOD_NOT_MADE_HERE');
+    const workers=await npcWorkersOf(client,company.id);
+    if(workers.length>=npcEconomy.worker.max) throw new Refused('NPC_LIMIT');
+    // The first day is paid at once; the pass charges each further one.
+    await companyPayer(client,company)('treasury',npcEconomy.worker.dailyWageMinor,'npc_wage');
+    const free=npcNames.filter(name=>!workers.some(item=>item.name===name));
+    await client.query("INSERT INTO npc_workers(company_id,name,paid_until) VALUES ($1,$2,clock_timestamp()+interval '1 day')",
+      [company.id,free[Math.floor(Math.random()*free.length)]]);
+    return;
+  }
+  case 'dismiss_npc': {
+    const company=await lockCompany(client,'owner',character);
+    if(!company) throw new Refused('COMPANY_REQUIRED');
+    await client.query('DELETE FROM npc_workers WHERE id=$1 AND company_id=$2',[body.workerId,company.id]);
     return;
   }
   case 'price': {
@@ -228,6 +251,9 @@ export async function supplyState(client:Db,character:string):Promise<SupplyStat
     const {rows:runs}=await client.query<{id:string;good:string;quantity:number;quality:number;readyAt:Date}>(
       'SELECT id,good,quantity,quality,ready_at AS "readyAt" FROM production_runs WHERE company_id=$1 AND done_at IS NULL ORDER BY ready_at',[own.id]);
     company={id:own.id,name:row.name,sector:row.sector,hood:await hoodOf(client,own.id),storage:await storageOf(client,own.id),used:await usedOf(client,own.id),people:await peopleOf(client,own.id),
+      npcWorkers:await npcWorkersOf(client,own.id),
+      npcSales:(await client.query<{units:number;amountMinor:number}>(
+        `SELECT units,amount_minor AS "amountMinor" FROM npc_sales WHERE company_id=$1 AND day=(clock_timestamp() AT TIME ZONE 'Europe/Istanbul')::date`,[own.id])).rows[0]??{units:0,amountMinor:0},
       goods:held,prices:Object.fromEntries(prices.map(item=>[item.good,item.price])),runs:runs.map(run=>({...run,readyAt:new Date(run.readyAt).toISOString()})),makeable:makeableBy(row.sector,sites)};
   }
   const override=await overrideOf(client);
@@ -252,6 +278,8 @@ const requestId={type:'string',maxLength:40};
 const schema={oneOf:[
   {type:'object',additionalProperties:false,required:['kind','good','batches'],properties:{requestId,kind:{const:'produce'},good,batches:{type:'integer',minimum:1,maximum:supplyRules.maxBatches}}},
   {type:'object',additionalProperties:false,required:['kind','good','quantity'],properties:{requestId,kind:{const:'buy'},good,quantity:{type:'integer',minimum:1,maximum:60}}},
+  {type:'object',additionalProperties:false,required:['kind'],properties:{requestId,kind:{const:'hire_npc'}}},
+  {type:'object',additionalProperties:false,required:['kind','workerId'],properties:{requestId,kind:{const:'dismiss_npc'},workerId:{type:'string',format:'uuid'}}},
   {type:'object',additionalProperties:false,required:['kind','good','priceMinor'],properties:{requestId,kind:{const:'price'},good,priceMinor:{type:['integer','null'],minimum:1,maximum:100_000}}},
 ]};
 

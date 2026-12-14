@@ -5,7 +5,7 @@ import {testDb,menu} from './support';
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 const write={'X-Life-Request':'1'};
 
-test('a farm owner grows wheat, sees it in store and puts it up for sale from the supply tab',async({page})=>{
+test('a farm owner grows wheat, sees it in store and puts it up for sale from the supply tab',async({page},info)=>{
   test.setTimeout(90000);
   expect((await page.request.post('/api/register',{headers:write,data:{email:`${randomUUID()}@example.test`,password:'Supply-browser-test-5'}})).status()).toBe(201);
   const created=await page.request.post('/api/character',{headers:write,data:{name:'Fatma Tarla',outfit:'sage'}});
@@ -44,4 +44,13 @@ test('a farm owner grows wheat, sees it in store and puts it up for sale from th
   await expect(price).toContainText('senin fiyatın ₺ 0,5 ');
   await price.getByRole('button',{name:'Satıştan çek'}).click();
   await expect(price).toContainText('satışta değil');
+
+  // §37: an NPC hand is taken on and let go; it is always shown as an NPC.
+  await supply.getByRole('button',{name:'NPC çalışan al'}).click();
+  const workers=supply.getByRole('list',{name:'NPC çalışanlar'});
+  await expect(workers).toContainText('NPC · ');
+  await expect(supply).toContainText('NPC müşteriler bugün 0 birim aldı');
+  await page.screenshot({path:info.outputPath('npc.png')});
+  await workers.getByRole('button',{name:/işten çıkar/}).click();
+  await expect(workers.getByRole('listitem')).toHaveCount(0);
 });

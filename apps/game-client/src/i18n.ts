@@ -8,7 +8,7 @@ const tr={
   'hud.bag':'Envanter','hud.notices':'Bildirimler','hud.view':'Görünüm','hud.map':'Harita','hud.camera':'Kamera','hud.premium':'Premium bakiyen',
   'app.phone':'Telefon','app.bank':'Banka','app.jobs':'İş ilanları','app.chat':'Mesajlar','app.friends':'Arkadaşlar','app.map':'Harita','app.property':'Emlak',
   'app.company':'Şirket yönetimi','app.state':'Belediye','app.elections':'Seçimler','app.news':'Haberler','app.education':'Eğitim','app.shopping':'Alışveriş',
-  'app.taxi':'Taksi','app.bag':'Envanter','app.calendar':'Takvim','app.notices':'Bildirimler','app.premium':'Premium mağaza','app.profile':'Profil',
+  'app.taxi':'Taksi','app.bag':'Envanter','app.calendar':'Takvim','app.notices':'Bildirimler','app.premium':'Premium mağaza','app.requests':'İstekler','app.profile':'Profil',
   'app.skills':'Beceriler','app.build':'İnşaat','app.settings':'Ayarlar','app.help':'Yardım merkezi','app.account':'Hesabım','app.signIn':'Hesap',
   'auth.create':'Karakterini oluştur','auth.enter':'Mahalleye giriş','auth.register':'Hesap oluştur','auth.about':'Karakterini kaydet ve bir sonraki girişinde mahalleye onunla dön.',
   'auth.email':'E-posta','auth.password':'Parola','auth.passwordHint':'En az 8 karakter kullan.','auth.working':'İşleniyor…','auth.signIn':'Giriş yap','auth.signUp':'Kayıt ol',

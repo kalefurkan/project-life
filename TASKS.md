@@ -162,3 +162,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 
 - [x] §36 gelir modeli: test mağazası, üyelik, yıldız ürünleri, şirket ürünleri.
 - [ ] §36 kalan: App Store/Play makbuz doğrulayıcıları (yayın sırasında), oran ve fiyatların ekonomi testleriyle ayarı, ek karakter slotu (tek karakter kararı).
+- [x] §37: tavanlı NPC müşteri, sınırlı NPC çalışan, günlük NPC istek panosu.
+- [ ] §37 kalan: tavan/ücret ayarı ekonomi testleriyle; NPC emlakçı ve NPC ilan sahibi (meslek işvereni şimdilik oyun).
