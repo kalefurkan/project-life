@@ -14,7 +14,7 @@
 | Oturum hırsızlığı | HttpOnly + SameSite=Strict çerez, veritabanında yalnız özet, hesap başına 10 oturum, askıda oturum geçersiz | `accounts`, `security` |
 | Parola deneme | IP başına dakikalık sınır, hesap başına 15 dakikada 10 yanlış | `security` |
 | WebSocket spam | Saniyede 45 mesaj, tek kullanımlık oda bileti, mesaj biçimi denetimi | `rooms` |
-| Sahte ödeme bildirimi | Sunucu makbuzu doğrular; aynı makbuz bir kez yazılır; gerçek sağlayıcı yoksa mağaza kapalı | `life` |
+| Sahte ödeme bildirimi | Sunucu makbuzu doğrular; aynı makbuz bir kez yazılır; gerçek sağlayıcı yoksa mağaza kapalı | `economy` |
 
 Bilinen sınırlar: e-posta doğrulaması ve CAPTCHA yok; sayaçlar sunucu belleğindedir (yeniden başlatınca sıfırlanır); hesap kilidi, e-postayı bilen birinin o hesabın girişini 15 dakika engellemesine izin verir.
 
