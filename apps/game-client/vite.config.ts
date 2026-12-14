@@ -81,6 +81,11 @@ function projectLifePwa() {
 }
 
 
+export const securityHeaders={
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: ws: wss:; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+  'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
+};
+
 export default defineConfig(({mode})=>({
   plugins:[projectLifePwa(),{
     name:'project-life-brand',
@@ -97,6 +102,8 @@ export default defineConfig(({mode})=>({
     },
   }],
   base:mode==='pages'?'./':'/',
+  // §42: what a production host must send with the built files; `vite preview` sends it too (see DEPLOYMENT.md).
+  preview:{headers:securityHeaders},
   // §40: the management panel is a second page of the same app.
   build:{rollupOptions:{input:{main:resolve(import.meta.dirname,'index.html'),admin:resolve(import.meta.dirname,'admin.html')}}},
   server:{

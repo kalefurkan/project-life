@@ -1,3 +1,4 @@
+import {counter,recordOrigin,securityRules,signupsFrom,signupsPerDay} from './security.ts';
 import {randomInt} from 'node:crypto';
 import {arrivalOf,birthIds,hoodIds,isOutdoor} from '@life/world-system';
 import {lockState} from './life.ts';
@@ -71,6 +72,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
   const attempts = new Map<string,{count:number; expires:number}>();
   let lastCleanup=0;
   let activeDerivations=0;
+  const requests=counter(60_000), failures=counter(securityRules.loginWindowMs);
 
   function throttle(request:FastifyRequest, reply:FastifyReply, done:()=>void) {
     const now = Date.now();
@@ -122,12 +124,16 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
       "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES ($1,$2,now()+$3 * interval '1 second')",
       [tokenHash(token),userId,sessionAge]
     );
+    await client.query('DELETE FROM sessions WHERE user_id=$1 AND token_hash NOT IN (SELECT token_hash FROM sessions WHERE user_id=$1 ORDER BY expires_at DESC LIMIT $2)',
+      [userId,securityRules.sessionsPerAccount]);
     return token;
   }
 
   server.register(async api=>{
     api.addHook('onRequest',async(request,reply)=>{
-      reply.header('Cache-Control','no-store');
+      reply.header('Cache-Control','no-store').header('X-Content-Type-Options','nosniff').header('X-Frame-Options','DENY')
+        .header('Referrer-Policy','no-referrer').header('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'");
+      if(requests.add(request.ip)>securityRules.requestsPerMinute) return reply.header('Retry-After','60').code(429).send({code:'TRY_LATER'});
       if(request.method!=='GET' && (request.headers['x-life-request']!=='1' || request.headers['sec-fetch-site']==='cross-site')) {
         return reply.code(403).send({code:'REQUEST_REJECTED'});
       }
@@ -171,6 +177,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     api.post<{Body:PasswordInput}>('/register',{schema:{body:credentials},preHandler:throttle},async(request,reply)=>{
       const {password}=request.body;
       const email=request.body.email.toLowerCase();
+      if(await signupsFrom(db,request.ip)>=signupsPerDay()) return reply.header('Retry-After','3600').code(429).send({code:'TRY_LATER'});
       const hash=await derive(()=>hashPassword(password));
       const result=await transaction(db,async client=>{
         const {rows}=await client.query<Identity>(
@@ -181,6 +188,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
         if(!user) return undefined;
         const token=await issue(client,user.id,readToken(request));
         await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'register')",[user.id]);
+        await recordOrigin(client,user.id,request.ip);
         return {user,token};
       });
       if(!result) return reply.code(409).send({code:'EMAIL_IN_USE'});
@@ -191,12 +199,16 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     api.post<{Body:PasswordInput}>('/login',{schema:{body:{...credentials,properties:{
       ...credentials.properties,password:{type:'string',minLength:1,maxLength:128},
     }}},preHandler:throttle},async(request,reply)=>{
+      // Guessing one account's password is stopped wherever the guesses come from.
+      const name=request.body.email.toLowerCase();
+      if(failures.count(name)>=securityRules.loginFailures) return reply.header('Retry-After','900').code(429).send({code:'TRY_LATER'});
       const {rows}=await db.query<Account>('SELECT id,email,password_hash,suspended_at IS NOT NULL AS suspended FROM users WHERE email=$1',[request.body.email.toLowerCase()]);
       const user=rows[0];
       // Check again after the database wait, before reserving a derivation slot.
       if(activeDerivations>=4) return reply.header('Retry-After','60').code(429).send({code:'TRY_LATER'});
       const valid=await derive(()=>verifyPassword(request.body.password,user?.password_hash));
-      if(!valid || !user) return reply.code(401).send({code:'INVALID_CREDENTIALS'});
+      if(!valid || !user) {failures.add(name);return reply.code(401).send({code:'INVALID_CREDENTIALS'});}
+      failures.clear(name);
       // Said only to someone who knows the password.
       if(user.suspended) return reply.code(403).send({code:'ACCOUNT_SUSPENDED'});
       const token=await transaction(db,async client=>{

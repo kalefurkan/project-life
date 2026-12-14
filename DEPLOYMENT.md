@@ -54,3 +54,9 @@ cloudflared tunnel --url http://localhost:5173
 ```
 
 Komutun yazdığı `https://….trycloudflare.com` adresini diğer cihazlarda aç. Vite yalnızca `*.trycloudflare.com`, `*.ngrok-free.app` ve `*.ngrok.app` ana bilgisayar adlarına izin verir; başka bir adres için `LIFE_ALLOWED_HOSTS` ayarla. Bu yalnızca geliştirme denemesidir: adresi bilen herkes hesap açabilir, test veritabanını kullan ve işin bitince tüneli kapat. Kalıcı yayın için ters vekil, TLS ve Redis hâlâ yapılmadı.
+
+## Güvenlik ayarları (§42)
+
+- `NODE_ENV=production`: güvenli çerez ve ağ başına günde 5 yeni hesap (`LIFE_SIGNUPS_PER_DAY`).
+- Ters vekil arkasında `TRUST_PROXY=1` şart; yoksa herkes tek adres sayılır. Vekil `X-Forwarded-For`'u kendisi yazmalı.
+- İstemci dosyalarını sunan sunucu `apps/game-client/vite.config.ts` içindeki `securityHeaders` başlıklarını göndermeli, HTTPS'te ayrıca `Strict-Transport-Security`.

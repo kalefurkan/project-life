@@ -186,3 +186,7 @@ Migration kaydı `schema_migrations` tablosundadır. 082 ile her foreign key'in 
 ## §41 harita editörü
 
 `map_drafts(zone, layer)`: mahalle başına tek taslak. `map_versions(zone, version, layer, published_by, published_at)`: yayınlanan katmanlar; en yüksek sürüm geçerlidir.
+
+## §42 güvenlik
+
+`account_origins(user_id, ip_hash, created_at)`: hesabın açıldığı ağın anahtarlı özeti, 30 gün sonra silinir. `server_secrets`: özet anahtarı; API'den sunulmaz.

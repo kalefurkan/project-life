@@ -10,7 +10,8 @@ import {settleMunicipalElections} from './municipal-results.ts';
 import {startRooms,type Rooms} from './rooms.ts';
 
 export function createServer(logger=false, databaseUrl?:string, secureCookies=false, roomPort?:number) {
-  const server=Fastify({logger,bodyLimit:8192,ajv:{customOptions:{removeAdditional:false,coerceTypes:false}}});
+  // Behind a reverse proxy the client's address is in X-Forwarded-For; trusted only when told so.
+  const server=Fastify({trustProxy:process.env.TRUST_PROXY==='1',logger,bodyLimit:8192,ajv:{customOptions:{removeAdditional:false,coerceTypes:false}}});
   server.get('/health',{
     schema:{response:{200:{
       type:'object',required:['status','mode'],

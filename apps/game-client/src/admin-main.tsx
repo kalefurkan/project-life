@@ -118,7 +118,8 @@ function Section({id,me,act,version}:{id:PanelSection;me:PanelMe;act:Act;version
   switch(id) {
     case 'status': return <Status part="server"/>;
     case 'analytics': return <Status part="players"/>;
-    case 'players': case 'characters': case 'companies': case 'properties': case 'events': case 'audit': return list(id);
+    case 'players': return <>{list(id)}<h3>Aynı ağdan açılan hesaplar (son 30 gün, 3 ve üstü)</h3><p><small>Aynı ev ya da okul da olabilir; karar yöneticinindir.</small></p>{list('networks')}</>;
+    case 'characters': case 'companies': case 'properties': case 'events': case 'audit': return list(id);
     case 'money': return <p>Para düzeltme “Karakterler” bölümünde, seçili karakterin altındadır. Her düzeltme deftere ve denetim kaydına yazılır.</p>;
     case 'reports': return <ModerationPanel/>;
     case 'jobs': case 'skills': case 'premium': case 'tasks': return settings;

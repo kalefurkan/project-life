@@ -749,3 +749,10 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Yayın sunucuya hemen uygulanır; açık oyuncular haritayı sayfayı yenileyince görür.
 - Tip denetimi temiz; vitest 223/223; `map.spec` masaüstü+mobil geçti (Çınar'a bina ekleme, yayınlama, oyunda görme, geri alma). Tam Playwright koşusu yapılmadı.
 - Denenmedi: tarayıcıda yol, nokta, gizleme araçları, sürükleme, JSON yükleme; Çınar dışındaki mahallede 3B görünüm; eklenen kapıdan oyun içinde girip çıkma (yalnız birim testte).
+
+## §42 güvenlik (14 Aralık 2026)
+
+- Karar: kayıt sınırı ve panelde uyarı; oy kısıtı yok. IP yalnız anahtarlı özet olarak, 30 gün.
+- `086_security.sql`, `apps/game-server/src/security.ts`, `SECURITY.md`.
+- Tip denetimi temiz; vitest 225 testin 224'ü geçti, kalan bir `professions` testi 5 sn zaman aşımına düştü ve tek başına 21/21 geçti. `map.spec` 2/2. Üretim derlemesi güvenlik başlıklarıyla Chrome'da açıldı (bir 404 dışında konsol hatası yok). Tam Playwright koşusu yapılmadı.
+- Denenmedi: ters vekil arkasında `TRUST_PROXY`, panelde aynı ağ listesinin görünümü, mobil tarayıcıda güvenlik başlıkları.

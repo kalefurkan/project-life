@@ -49,6 +49,10 @@ const lists:Record<string,ListDef>={
       WHERE p.id ILIKE $1 OR o.name ILIKE $1 OR t.name ILIKE $1 ORDER BY p.id`},
   npc:{section:'npc',columns:['Şirket','NPC çalışan'],
     sql:`SELECT c.id,c.name,count(*)::text FROM npc_workers w JOIN companies c ON c.id=w.company_id WHERE c.name ILIKE $1 GROUP BY c.id,c.name ORDER BY c.name`},
+  networks:{section:'players',columns:['Ağ','Hesap sayısı','Hesaplar','Son kayıt'],
+    sql:`SELECT o.ip_hash,left(o.ip_hash,8),count(*)::text,string_agg(u.email,', ' ORDER BY o.created_at),to_char(max(o.created_at),'YYYY-MM-DD HH24:MI')
+      FROM account_origins o JOIN users u ON u.id=o.user_id WHERE o.created_at>now()-interval '30 days' AND u.erased_at IS NULL
+      GROUP BY o.ip_hash HAVING count(*)>=3 AND string_agg(u.email,' ') ILIKE $1 ORDER BY count(*) DESC,max(o.created_at) DESC`},
   events:{section:'events',columns:['Etkinlik','Düzenleyen','Yer','Başlangıç','Durum'],
     sql:`SELECT e.id,e.title,h.name,e.venue,to_char(e.starts_at,'YYYY-MM-DD HH24:MI'),
       CASE WHEN e.cancelled_at IS NOT NULL THEN 'İptal' WHEN e.ends_at<now() THEN 'Bitti' ELSE 'Açık' END
@@ -79,6 +83,7 @@ async function erase(client:PoolClient,userId:string,confirm:string) {
   }
   await client.query('DELETE FROM sessions WHERE user_id=$1',[userId]);
   await client.query('DELETE FROM account_audit WHERE user_id=$1',[userId]);
+  await client.query('DELETE FROM account_origins WHERE user_id=$1',[userId]);
   await client.query("UPDATE users SET email=$2,password_hash='erased',erased_at=now(),suspended_at=now(),suspended_reason='Silindi' WHERE id=$1",[userId,`erased-${userId}@erased.invalid`]);
   return me?.id;
 }
