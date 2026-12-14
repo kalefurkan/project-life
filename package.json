@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "pnpm --filter @life/game-client dev",
     "dev:server": "pnpm --filter @life/game-server dev",
+    "db:migrate": "pnpm --filter @life/game-server db:migrate",
+    "db:seed": "pnpm --filter @life/game-server db:seed",
     "build": "tsc --noEmit && pnpm --filter @life/game-client build",
     "test": "vitest run tests/*.test.ts",
     "test:e2e": "playwright test",

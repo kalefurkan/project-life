@@ -1,19 +1,23 @@
 # Yerel geliştirme altyapısı
 
-Aşağıdaki migration zinciri yeni bir Docker geliştirme veritabanı içindir. Mevcut bir veritabanında henüz uygulanmamış dosyaları sıra ile çalıştır. Örneğin 036 uygulanmışsa siyasi partiler için `037_parties.sql` ve `038_fictional_party_names.sql` dosyalarını yeni oyun sunucusunu başlatmadan önce uygula.
+Migration'lar `pnpm db:migrate` ile uygulanır: her dosya bir kez, ad sırasıyla, `schema_migrations` kaydıyla aynı işlem içinde çalışır. İkinci çalıştırma hiçbir şey yapmaz.
 
 ```sh
 cp .env.example .env
 docker compose up -d --wait
-(
-  set -e
-  for migration in infrastructure/migrations/*.sql; do
-    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < "$migration"
-  done
-  docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/seed-dev.sql
-)
+pnpm db:migrate
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U life -d project_life < infrastructure/seed-dev.sql
+pnpm db:seed
 pnpm dev:server
 ```
+
+Bu araçtan önce elle doldurulmuş bir veritabanında bir kez, en son uyguladığın dosya belirtilir; yalnız sonrakiler çalışır:
+
+```sh
+pnpm db:migrate --baseline=076_dosya_adi.sql
+```
+
+`pnpm db:seed` demo dünyayı ekler (üç karakter, iki şirket, stok, fiyat, ilan, araç). Yalnız eksik olanı ekler; `NODE_ENV=production` iken ya da veritabanı bu makinede değilken çalışmaz. Parola her koşuda üretilip ekrana yazılır (`DEMO_PASSWORD` ile verilebilir). Üretimde seed çalıştırılmaz; yalnız `db:migrate` kullanılır.
 
 PostgreSQL ve Redis portları geliştirme makinesinin loopback adresine bağlanır. Seed geliştirme içindir. İstemciyi derlemek için `pnpm build` çalıştırılır. Üretim VPS yapılandırması, TLS ve yedekleme daha sonraki yayın aşamasında doğrulanacak.
 

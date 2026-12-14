@@ -722,3 +722,11 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Yazma istekleri `X-Request-Id` taşır: cevabı kaybolan istek yeniden gönderilince bir kez yapılır (10 dakika saklanır).
 - Yük testi (Apple M4, 10 çekirdek, yerel, herkes tek noktada, 20 sn): 100 bot girdi→onay p95 9 ms, CPU ortalama %27, bellek 282 MB; 300 bot p95 81 ms, p99 115 ms, CPU ortalama %91 (tek çekirdek sınırına yakın), 314 MB; düşen adım 0. Bu bir kapasite garantisi değildir: gerçek ağ ve üretim sunucusu ölçülmedi.
 - Tip denetimi temiz; vitest tam koşuda 212/213 geçti, kalan yeni testteki hataydı, düzeltilip tek başına geçti; `rooms`, `drive`, `vehicles`, `passengers`, `presence`, `reconcile` masaüstü+mobil geçti (14/14). Tam Playwright koşusu yapılmadı.
+
+## §39 veritabanı (14 Aralık 2026)
+
+- Kararlar: demo dünya seed'i; bildirim ve başarımlar eklensin.
+- `pnpm db:migrate` / `pnpm db:seed`; 082 eksik FK index'leri; 083 `notifications`, `character_achievements`.
+- Bildirimler veritabanı tetikleyicileriyle yazılır (başvuru, işe alım/ret, arkadaşlık, polis tutanağı, başarım); 8 başarım, ödül yok.
+- Tip denetimi temiz; vitest tam koşuda 215/216 geçti, kalan yeni testteki veri hatası ve bir sorgu hatasıydı, düzeltilip `database` testi 3/3 geçti; `phone` ve `friends` masaüstü+mobil geçti (8/8). Tam Playwright koşusu yapılmadı.
+- Denenmedi: tarayıcıda gelen bir bildirimin listede ve simge sayacında görünmesi (yalnız vitest); büyük veride index etkisi ölçülmedi.

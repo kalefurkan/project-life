@@ -44,7 +44,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 36 | Gelir modeli | Kısmi | Test mağazası (gerçek para yok, `LIFE_TEST_STORE=on`), sunucuda makbuz doğrulama, yıldız paketleri, 30 günlük üyelik (XP/beceri +%25, ders %30, şantiye %25, üretim %20; polis ve asker hariç), yıldızla ceket, üstü açık otomobil, kadife mobilya, duvar/zemin, bina cephesi, ek depo, öne çıkan ilan, sponsorlu haber, finans raporu. Açık: ek karakter slotu (tek karakter kararı nedeniyle yapılmadı), App Store/Play doğrulayıcıları, ekonomi denge testleri. |
 | 37 | NPC ve düşük oyuncu sayısı | Kısmi | NPC müşteri, çalışan ve günlük istek eklendi; oranların ayarı ve NPC emlakçı/ilan sahibi açık. |
 | 38 | Multiplayer | Kısmi | Sunucu otoriter; yakınlık filtresi, tekrar koruması, yerel yük testi. Çok süreç (Redis) ve gerçek ağ yayında. |
-| 39 | Veritabanı | Kısmi | Kalan alanların şemaları, veri ömrü ve işletim doğrulaması. |
+| 39 | Veritabanı | Kısmi | Migration çalıştırıcı, FK index'leri, bildirim/başarım, demo seed. Veri ömrü, yedek ve üretim işletimi yayında. |
 | 40 | Yönetim paneli | Açık | Moderasyon, denetim ve yönetici arayüzü. |
 | 41 | İçerik editörü | Açık | Harita, görev ve içerik üretme araçları. |
 | 42 | Güvenlik ve hile önleme | Kısmi | Kalan yetki ve kötüye kullanım senaryoları, denetim ve testler. |

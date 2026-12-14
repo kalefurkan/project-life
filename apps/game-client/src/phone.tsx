@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
-import {premiumItems,premiumRules,storePromotion,storeProducts} from '@life/game-config';
+import {achievements,premiumItems,premiumRules,storePromotion,storeProducts} from '@life/game-config';
 import {fareOf,hoodIds,specOf} from '@life/world-system';
-import type {HoodZone,NewsItem,NpcRequestState,SocialState,Zone} from '@life/shared';
+import type {HoodZone,NewsItem,NoticeState,NpcRequestState,SocialState,Zone} from '@life/shared';
 import {request,submitAccount} from './account';
 import {Icon,type IconName} from './icons';
 import {formatBalance} from './life';
@@ -117,12 +117,36 @@ export function RequestsApp({onDone}:{onDone:()=>void}) {
 }
 
 export type Notice={text:string;action?:string;run?:()=>void};
-export function NoticesApp({now,past}:{now:Notice[];past:{text:string;at:string}[]}) {
+function noticeText(item:NoticeState['items'][number]) {
+  switch(item.kind) {
+    case 'application': return `İlanına yeni başvuru: ${item.subject}`;
+    case 'hired': return `${item.subject} seni işe aldı.`;
+    case 'rejected': return `${item.subject} başvurunu reddetti.`;
+    case 'friend_request': return `${item.subject} arkadaşlık isteği gönderdi.`;
+    case 'friend_accepted': return `${item.subject} arkadaşlık isteğini kabul etti.`;
+    case 'citation': return 'Hakkında polis tutanağı düzenlendi.';
+    default: return `Başarım: ${achievements[item.subject as keyof typeof achievements]?.name??item.subject}`;
+  }
+}
+
+export function NoticesApp({now,past,onRead}:{now:Notice[];past:{text:string;at:string}[];onRead?:()=>void}) {
+  const [kept,setKept]=useState<NoticeState>();
+  // Opening the list reads it; what was new stays marked for this look.
+  useEffect(()=>{
+    request<NoticeState>('notices').then(state=>{
+      setKept(state);
+      if(state.unread) void submitAccount('notices/read').then(()=>onRead?.()).catch(()=>undefined);
+    }).catch(()=>undefined);
+  },[]);
   return <section className="company-form" aria-label="Bildirimler">
     {now.length>0&&<ul className="phone-list">{now.map(item=><li key={item.text}><span><b>{item.text}</b></span>
       {item.run&&<button type="button" className="account-secondary" onClick={item.run}>{item.action}</button>}</li>)}</ul>}
+    {kept&&kept.items.length>0&&<ul className="phone-list" aria-label="Bildirim geçmişi">{kept.items.map(item=><li key={item.id}><span>{item.read?noticeText(item):<b>{noticeText(item)}</b>}<small>{when(item.at)}</small></span></li>)}</ul>}
     {past.length>0&&<><h3 className="map-title">Bu oturumda</h3><ul className="phone-list">{past.map((item,n)=><li key={n}><span>{item.text}<small>{item.at}</small></span></li>)}</ul></>}
-    {!now.length&&!past.length&&<p>Yeni bildirim yok.</p>}
+    {!now.length&&!past.length&&kept&&!kept.items.length&&<p>Yeni bildirim yok.</p>}
+    {kept&&<><h3 className="map-title">Başarımlar {kept.earned.length}/{Object.keys(achievements).length}</h3>
+      <ul className="phone-list" aria-label="Başarımlar">{Object.entries(achievements).map(([id,item])=><li key={id}><span><b>{item.name}</b><small>{item.about}</small></span>
+        <small>{kept.earned.includes(id)?'Kazanıldı':'—'}</small></li>)}</ul></>}
   </section>;
 }
 

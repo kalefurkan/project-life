@@ -166,3 +166,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §37 kalan: tavan/ücret ayarı ekonomi testleriyle; NPC emlakçı ve NPC ilan sahibi (meslek işvereni şimdilik oyun).
 - [x] §38: tek oda kararı, araç yakınlık filtresi, yazma isteklerinde tekrar koruması, yerel yük testi.
 - [ ] §38 kalan (yayın aşaması): Redis ile çok süreç, gerçek ağda ölçüm; oda bölme ölçüm gerektirirse.
+- [x] §39: migration çalıştırıcı, FK index'leri, bildirim ve başarımlar, demo seed, tablo eşlemesi.
+- [ ] §39 kalan (yayın aşaması): veri saklama süreleri, yedekleme ve geri yükleme provası.

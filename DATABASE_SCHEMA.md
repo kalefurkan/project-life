@@ -153,3 +153,27 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 - 068 (§31): `need_activities.kind` artık `sit` kabul eder (Otur: 6 sn, stres −8, enerji +2).
 - 069 (§31): `property_fridge` evin buzdolabındaki yiyeceği tutar (ürün başına en çok 20). Mutfak dolabı olan evde sahip veya kiracı çantadan koyar, eve girebilen herkes yer.
 - 070 (§32): `owned_vehicles` kişisel araçlar (plaka `PL nnnn`, satılınca `sold_at`); `bank_loans.vehicle_id` taşıt kredisini araca bağlar; defter nedenleri `vehicle_purchase`, `vehicle_resale`.
+
+## §39 liste karşılıkları
+
+| İstenen | Karşılığı |
+| --- | --- |
+| users, characters, character_skills/education/certificates, inventory_items, ledger_accounts, ledger_entries, job_listings, job_applications, work_shifts, payroll_records, companies, properties, construction_projects, parties, party_members, friendships | Aynı ya da aynıya yakın adlı tablolar |
+| character_needs, wallets, bank_accounts | `life_state` sütunları ve `ledger_accounts` |
+| transactions | `ledger_transfers` |
+| loans | `bank_loans`; vadeli hesap `bank_term_deposits` |
+| item_definitions, products, professions, ranks, requirements, company_departments/roles, production_recipes, tax_rules, cities, districts, construction_stages | Kodda katalog (`packages/game-config`, `world-system`); değişiklik sürümle yapılır |
+| company_employees, employment_contracts | `company_staff`, `profession_employments` |
+| property_ownership, rental_contracts, land_plots, buildings, building_interiors | `properties` (sahip, kiracı, kira), `property_furniture`, `property_fridge`, `property_guests` |
+| construction_workers, production_orders, warehouses, market_listings, trade_orders | `construction_hires`, `production_runs`, `company_goods`, `company_good_prices`, `supply_shipments`, `company_deals` |
+| vehicles, vehicle_ownership | `owned_vehicles`, `company_vehicles` |
+| world_chunks, world_objects | `world_zones`; nesneler kodda |
+| government_institutions/roles/budgets, elections ve adaylar/oylar/sonuçlar, laws, parliamentary_* | `government_*`, `municipal_*`, `parliament_*`, `presidency_*`, `party_*`, `public_administration*`, `fiscal_rate_changes` |
+| tax_records | `ledger_transfers` (vergi nedenleri) ve `companies.corporate_tax_*` |
+| messages | `private_messages`; oda sohbeti saklanmaz, yalnız rapor için |
+| notifications, achievements | `notifications`, `character_achievements` (083) |
+| quests | `character_quests`, `npc_requests` |
+| premium_products, purchase_receipts, subscriptions | Ürün kataloğu kodda; `premium_purchases`, `membership_purchases`, `premium_members`, `premium_items` |
+| reports, moderation_actions, audit_logs | `abuse_reports`, `character_mutes`, `admin_audit`, `account_audit`, `party_audit` |
+
+Migration kaydı `schema_migrations` tablosundadır. 082 ile her foreign key'in o sütunla başlayan bir index'i vardır (`tests/database.test.ts` denetler).

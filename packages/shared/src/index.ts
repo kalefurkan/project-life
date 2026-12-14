@@ -370,6 +370,8 @@ export type ConstructionState = {
 export type PlotStage = {id:string;n:number;stage:number;buildType:string|null;status:'empty'|'offered'|'active'|'built';design?:number};
 
 /** §19 production and supply. */
+export type NoticeState={unread:number;earned:string[];
+  items:{id:number;kind:'application'|'hired'|'rejected'|'friend_request'|'friend_accepted'|'citation'|'achievement';subject:string;at:string;read:boolean}[]};
 export type NpcRequest={id:string;npcName:string;text:string;rewardMinor:number;done:boolean};
 export type NpcRequestState={requests:NpcRequest[]};
 export type SupplyCommand =
