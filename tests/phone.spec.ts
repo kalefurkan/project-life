@@ -16,7 +16,7 @@ test('the phone opens its apps, comes back to them and calls a taxi only from th
   await expect(dialog.getByRole('button',{name:'Premium mağaza'})).toBeVisible();
   await page.screenshot({path:info.outputPath('home.png')});
   for(const [app,text] of [['Haberler',/Henüz haber yok|oldu|kazan|teslim/],['Takvim',/Oyun günü/],['Bildirimler',/./],['Premium mağaza',/Mağaza henüz açık değil/],
-    ['Alışveriş',/Market/],['Taksi',/Nereye gidiyorsun|açık mahalle yok|önce dışarı çık/],['Seçimler',/Belediye başkanlığı/],['Arkadaşlar',/./],['Banka',/./]] as const) {
+    ['Alışveriş',/Market/],['Taksi',/Nereye gidiyorsun|açık mahalle yok|önce dışarı çık/],['Seçimler',/Belediye başkanlığı/],['Arkadaşlar',/./],['Banka',/./],['Ayarlar',/Dil/],['Yardım merkezi',/Yürüme ve kullanma/]] as const) {
     await dialog.locator('.phone-home').getByRole('button',{name:app,exact:true}).click();
     await expect(dialog.getByRole('heading',{level:2})).toBeVisible();
     await expect(dialog).toContainText(text);
@@ -25,6 +25,16 @@ test('the phone opens its apps, comes back to them and calls a taxi only from th
   }
   await dialog.getByRole('button',{name:'Kapat'}).click();
   await expect(dialog).toBeHidden();
+  // §35: the wide screen keeps the map and the needs out, a small one folds them.
+  if(info.project.name==='desktop') {
+    await expect(page.locator('.map-card')).toBeVisible();
+    await expect(page.locator('.needs')).toBeVisible();
+  } else await expect(page.locator('.map-card')).toBeHidden();
+  await expect(page.getByRole('button',{name:'Premium bakiyen: 0'})).toBeVisible();
+  await page.screenshot({path:info.outputPath('main.png')});
+  await page.getByRole('button',{name:'Envanter',exact:true}).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button',{name:'Kapat'}).click();
   await menu(page,'Sohbet');
   await expect(dialog.getByRole('combobox',{name:'Kanal'})).toBeVisible();
 });

@@ -19,7 +19,7 @@ test('sounds follow what the player does, and their levels are remembered',async
   const heard=()=>page.evaluate(()=>document.documentElement.dataset.sound??'');
   expect(await heard()).toBe('');
 
-  await menu(page,'Kontroller');
+  await menu(page,'Ayarlar');
   for(const cue of ['ui','ambience','music']) await expect.poll(heard,{timeout:15_000}).toContain(cue);
   const music=page.getByRole('slider',{name:'Ortam müziği sesi'});
   await expect(music).toHaveValue('30');
@@ -36,12 +36,13 @@ test('sounds follow what the player does, and their levels are remembered',async
   await expect(page.locator('main')).toHaveAttribute('data-registered','true',{timeout:30_000});
   await page.getByRole('button',{name:'Sesi aç'}).click();
 
+  await expect(page.locator('.loading')).toHaveCount(0,{timeout:30_000});
   await page.keyboard.down('KeyS');await page.waitForTimeout(1500);await page.keyboard.up('KeyS');
   await expect.poll(heard).toContain('step');
 
   await page.reload();
   await expect(page.locator('main')).toHaveAttribute('data-registered','true',{timeout:30_000});
-  await menu(page,'Kontroller');
+  await menu(page,'Ayarlar');
   await expect(music).toHaveValue('0');
   await page.keyboard.press('Escape');
 

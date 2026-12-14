@@ -38,6 +38,7 @@ test('register, choose a character, and return after logout',async({page},info)=
   await dialog.getByLabel('E-posta').fill(email);
   await dialog.getByLabel('Parola').fill(password);
   await dialog.getByRole('button',{name:'Giriş yap'}).click();
+  await dialog.getByRole('button',{name:'Oyuna devam et'}).click();
   await expect(profile.getByText('Çağla Işık')).toBeVisible();
   await expect(profile.getByText('16 yaş', {exact:false})).toBeVisible();
 

@@ -690,3 +690,8 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 
 - Tip denetimi temiz. `phone`, `accounts`, `courier` masaüstü+mobil geçti; `skills` ve `friends` geçti.
 - Tam Playwright koşusu ve vitest çalıştırılmadı.
+
+## §35 kullanıcı arayüzü (14 Aralık 2026)
+
+- Tip denetimi temiz. `phone`, `sound`, `accounts`, `character-preview`, `skills`, `friends`, `courier` masaüstü+mobil geçti.
+- Tam Playwright koşusu ve vitest çalıştırılmadı.

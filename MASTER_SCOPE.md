@@ -40,7 +40,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 32 | Ulaşım ve araç | Kısmi | Motosiklet ötesi ulaşım ve sunucu araç simülasyonu. |
 | 33 | Sosyal yaşam | Uygulandı | Sokak ve grup sohbeti, 18+ serbest yazı ve denetimi, arkadaşlık, takip, engelleme, özel mesaj, gruplar ve etkinlikler. Aile ve iş ilişkisi gibi mekân bağlantılı akışlar ertelendi. |
 | 34 | Akıllı telefon | Uygulandı | Planın 17 uygulaması ve Profil, Beceriler, İnşaat, Kontroller, Hesap telefonda; alt menü kalktı. Masaüstünde sağ altta panel, mobilde tam ekran. Uygulamalar oyunun mevcut ekranlarını mevcut kurallarla açar. Haberler yalnız kamuya açık kayıtlardan gelir. Taksi mevcut ücretli yolculuktur. Premium mağazada satış yok (§36). |
-| 35 | Kullanıcı arayüzü | Kısmi | Kalan sistem ekranları ve tüm cihazlarda kabul. |
+| 35 | Kullanıcı arayüzü | Kısmi | Ana ekranda profil, konum, saat, para, premium bakiye, telefon, envanter, etkileşim, D-pad ve bildirim zili var; geniş ekranda mini harita, ihtiyaçlar ve görev açık durur, küçük ekranda logoların arkasındadır. Ayarlar ve Yardım merkezi telefonda; girişten sonra "Oyuna devam et" ekranı (hesap başına tek karakter). i18n: ana ekran, telefon, giriş/kayıt, ayarlar ve yardım başlıkları tabloya taşındı; diğer ekranların metinleri yerinde. Açık: kalan metinlerin taşınması ve plandaki ekranların tek tek kabulü. |
 | 36 | Gelir modeli | Açık | Simüle mağaza, abonelik, doğrulama ve denge. |
 | 37 | NPC ve düşük oyuncu sayısı | Kısmi | Devriyeler dışındaki davranışlar ve düşük nüfus döngüleri. |
 | 38 | Multiplayer | Kısmi | Sosyal katman, bölge odaları, gerçek ağ ve çok süreç doğrulaması. |

@@ -109,11 +109,13 @@ export async function recyclePlots(least=20) {
 /** The screen keeps its cards folded behind logos: unfold one, or pick an entry of the menu. */
 export async function hud(page:import('@playwright/test').Page,logo:'Telefon'|'İhtiyaçlar'|'Görevler'|'Sana açık olanlar'|'Harita'|'Kamera') {
   const button=page.getByRole('button',{name:logo,exact:true});
+  // On a wide screen the map, the needs and the task are out already and have no logo.
+  if((logo==='İhtiyaçlar'||logo==='Görevler'||logo==='Harita')&&await page.evaluate(()=>matchMedia('(min-width:1000px) and (min-height:600px) and (pointer:fine)').matches)) return;
   if(await button.getAttribute('aria-expanded')!=='true') await button.click();
 }
 export async function menu(page:import('@playwright/test').Page,entry:string) {
   await hud(page,'Telefon');
-  const app=({Devlet:'Belediye',Sohbet:'Mesajlar','Çanta':'Envanter','Mülkler':'Emlak','Şirket':'Şirket yönetimi'} as Record<string,string>)[entry]??entry;
+  const app=({Devlet:'Belediye',Sohbet:'Mesajlar','Çanta':'Envanter','Mülkler':'Emlak','Şirket':'Şirket yönetimi',Kontroller:'Yardım merkezi'} as Record<string,string>)[entry]??entry;
   await page.locator('.phone-home').getByRole('button',{name:app,exact:true}).click();
 }
 

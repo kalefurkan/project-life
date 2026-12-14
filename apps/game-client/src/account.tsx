@@ -1,3 +1,4 @@
+import {t} from './i18n';
 import {AdminPanel,EconomyPanel,GovernmentAdminPanel,ModerationPanel,SupplyAdminPanel} from './admin';
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
@@ -305,6 +306,8 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
   }
   const [working,setWorking]=useState(false);
   const [error,setError]=useState('');
+  // §35: after signing in, the one character is shown before the way back into the game.
+  const [welcome,setWelcome]=useState(false);
   useEffect(()=>{dialog.current?.showModal();},[]);
 
   async function submit(event:FormEvent<HTMLFormElement>) {
@@ -320,7 +323,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     try {
       const next=await submitAccount<AccountSession>(path,body);
       onSession(next);
-      if(next.character) onDismiss();
+      if(next.character) {if(!session&&mode==='login') setWelcome(true);else onDismiss();}
     } catch(error) {
       if(error instanceof AccountError && error.code==='CHARACTER_EXISTS') {
         const current=await loadAccount().catch(()=>null);
@@ -347,7 +350,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     }
   }
 
-  const title=session?.character?'Hesabım':session?'Karakterini oluştur':mode==='login'?'Mahalleye giriş':'Hesap oluştur';
+  const title=welcome?t('auth.welcome'):session?.character?t('app.account'):session?t('auth.create'):mode==='login'?t('auth.enter'):t('auth.register');
   const choose=(key:string,value:string)=>setLook(current=>({...current,[key]:value}));
   const options=(keys:readonly ChoiceKey[])=>keys.map(key=><Choice key={key} id={key} value={look[key]} onChange={value=>choose(key,value)}/>);
   return <dialog ref={dialog} className={session?'account-dialog character-dialog':'account-dialog'} aria-labelledby="account-title"
@@ -357,7 +360,11 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
       <h2 id="account-title">{title}</h2>
       <button type="button" onClick={onDismiss} disabled={working} aria-label="Kapat"><Icon name="close"/></button>
     </div>
-    {session?.character ? <div className="character-editor">
+    {welcome&&session?.character ? <div className="company-form">
+      <p className="character-name"><strong>{session.character.name}</strong> · {session.character.age} yaş</p>
+      <button className="account-primary" type="button" autoFocus onClick={onDismiss}>{t('auth.continue')}</button>
+      <button className="account-secondary" type="button" disabled={working} onClick={logout}>{t('auth.signOut')}</button>
+    </div> : session?.character ? <div className="character-editor">
       <Suspense fallback={<p role="status" className="character-preview">3B model yükleniyor…</p>}>
         <CharacterPreview look={session.character.customization??{}} shirt={topColor(session.character.outfit)}/>
       </Suspense>
@@ -374,7 +381,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
       </ul>
       <AdminPanel/><EconomyPanel/><SupplyAdminPanel/><GovernmentAdminPanel/><ModerationPanel/>
       </div><div className="character-actions">
-      <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
+      <button className="account-secondary" type="button" disabled={working} onClick={logout}>{t('auth.signOut')}</button>
       </div>{error&&<p className="account-error" role="alert">{error}</p>}</div>
     </div> : session ? <form key="character" className="character-editor" onSubmit={submit}>
       <Suspense fallback={<p role="status" className="character-preview">3B model yükleniyor…</p>}>
@@ -398,20 +405,20 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         </div>
         {error&&<p className="account-error" role="alert">{error}</p>}
         <div className="character-actions">
-          <button className="account-secondary" type="button" disabled={working} onClick={logout}>Çıkış yap</button>
+          <button className="account-secondary" type="button" disabled={working} onClick={logout}>{t('auth.signOut')}</button>
           <button className="account-primary" type="submit" disabled={working}>{working?'İşleniyor…':'Mahalleye katıl'}</button>
         </div>
       </div>
     </form> : <form key={mode} onSubmit={submit}>
-      <p className="account-description">Karakterini kaydet ve bir sonraki girişinde mahalleye onunla dön.</p>
-      <label>E-posta<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
-      <label>Parola<input name="password" type="password" required maxLength={128}
+      <p className="account-description">{t('auth.about')}</p>
+      <label>{t('auth.email')}<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
+      <label>{t('auth.password')}<input name="password" type="password" required maxLength={128}
         minLength={mode==='register'?8:1} autoComplete={mode==='register'?'new-password':'current-password'}/></label>
-      {mode==='register'&&<small>En az 8 karakter kullan.</small>}
-      <button className="account-primary" type="submit" disabled={working}>{working?'İşleniyor…':mode==='login'?'Giriş yap':'Kayıt ol'}</button>
+      {mode==='register'&&<small>{t('auth.passwordHint')}</small>}
+      <button className="account-primary" type="submit" disabled={working}>{working?t('auth.working'):mode==='login'?t('auth.signIn'):t('auth.signUp')}</button>
       <button className="account-secondary" type="button" disabled={working}
         onClick={()=>{setMode(mode==='login'?'register':'login');setError('');}}>
-        {mode==='login'?'Yeni hesap oluştur':'Zaten hesabım var'}
+        {mode==='login'?t('auth.newAccount'):t('auth.haveAccount')}
       </button>
       {error&&<p className="account-error" role="alert">{error}</p>}
     </form>}

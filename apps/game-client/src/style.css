@@ -607,3 +607,10 @@ dialog ul.phone-list{margin:0;padding:0;list-style:none}
   dialog.phone-dialog:not(.character-dialog){width:100vw;max-width:100vw;height:100dvh;margin:0;border:0;border-radius:0;padding:14px 14px max(14px,env(safe-area-inset-bottom))}
 }
 
+/* §35 */
+.wallet.premium{border:0;cursor:pointer;font-family:inherit;color:inherit}
+.help-center summary{cursor:pointer;font-weight:700;padding:6px 0}
+@media (max-width:760px),(max-height:480px) and (pointer:coarse){
+  .hud-rail{gap:4px}
+}
+

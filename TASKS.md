@@ -157,3 +157,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] Altınköprü ikiz ve kademeli kulelerine karma cephe ve pencere bazında gece aydınlatması
 
 - [x] §34 akıllı telefon: uygulamalar, haberler, takvim, bildirimler, taksi uygulaması.
+
+- [ ] §35 kalan: diğer ekranların metinlerini i18n tablosuna taşı; ekranları tek tek kabul et.
