@@ -22,3 +22,18 @@ test('the test store credits stars and membership once per verified receipt',asy
   await expect(dialog).toContainText('tarihine kadar');
   await page.screenshot({path:info.outputPath('store.png')});
 });
+
+test('stars buy looks once, and what is not owned stays closed',async({page})=>{
+  expect((await page.request.post('/api/register',{headers:write,data:{email:`${randomUUID()}@example.test`,password:'Store-browser-test-4'}})).status()).toBe(201);
+  expect((await page.request.post('/api/character',{headers:write,data:{name:'Yıldız Deneme',outfit:'sage'}})).status()).toBe(201);
+  const buy=(item:string)=>page.request.post('/api/premium/buy',{headers:write,data:{item}});
+  expect(await (await buy('cabrio')).json()).toEqual({code:'STARS_SHORT'});
+  await page.request.post('/api/premium/purchase',{headers:write,data:{product:'stars_800',receipt:'test-'+randomUUID()}});
+  for(const item of ['cabrio','gold_jacket','gold_jacket']) expect((await buy(item)).status()).toBe(200);
+  expect(await (await page.request.get('/api/premium')).json()).toMatchObject({balance:250,items:['cabrio','gold_jacket']});
+  await page.goto('/');
+  await expect(page.locator('main')).toHaveAttribute('data-registered','true',{timeout:30_000});
+  await menu(page,'Premium mağaza');
+  await page.getByRole('dialog').getByRole('button',{name:'Özel duvar ve zemin seçenekleri al'}).click();
+  await expect(page.getByRole('dialog')).toContainText('★ 190');
+});

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {buildStages,propertyTypes} from '@life/game-config';
+import {buildingDesigns,buildStages,propertyTypes} from '@life/game-config';
 import type {PlotStage} from '@life/shared';
 import type {Lot} from '@life/world-system';
 import {Kit} from '../kit';
@@ -73,7 +73,7 @@ export function plotModel(k:Kit,lot:Lot,plot:PlotStage) {
     if(!built||stage<S.face) for(const sx of [-1,0,1]) for(const sz of [-1,1]) k.block(concrete,cx+sx*(bw/2-.2),y,cz+sz*(bd/2-.2),.3,fh,.3);
     k.block(concrete,cx,y+fh-.14,cz,bw,.14,bd);
     if(stage>=S.walls) {
-      const color=stage>=S.face?facade[type??'']??0xe7d8c0:brick, p=stage>=S.face?'plain':'brick';
+      const color=stage>=S.face?buildingDesigns[plot.design??0]?.facade??facade[type??'']??0xe7d8c0:brick, p=stage>=S.face?'plain':'brick';
       for(const sz of [-1,1]) k.block(color,cx,y,cz+sz*(bd/2-.1),bw,fh-.14,.2,{pat:p as never,bevel:0});
       for(const sx of [-1,1]) k.block(color,cx+sx*(bw/2-.1),y,cz,.2,fh-.14,bd-.4,{pat:p as never,bevel:0});
       if(stage>=S.inside) for(let i=0;i<3;i++) for(const sz of [-1,1]) k.box(stage>=S.face?glass:0x2a2f33,cx-bw/3+i*bw/3,y+fh*.5,cz+sz*(bd/2+.02),bw/5,fh*.45,.04,{pat:stage>=S.face?'glass':'plain'});

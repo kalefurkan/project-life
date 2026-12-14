@@ -21,7 +21,7 @@ export function GaragePanel({garage,balance,reload,onTraded}:{garage?:GarageStat
     <h3>Araçlarım ({garage.owned.length}/{ownershipRules.maxOwned})</h3>
     {!garage.owned.length&&<p className="account-description">Henüz aracın yok. Aldığın araç otoparktan çıkarılır.</p>}
     {garage.owned.map(car=>{
-      const value=Math.round(vehiclePrices[car.model as OwnableModel]*ownershipRules.resale);
+      const value=car.model==='cabrio'?0:Math.round(vehiclePrices[car.model as OwnableModel]*ownershipRules.resale);
       const model=car.model as OwnableModel, cost=refuelCost(model,car.fuelM), fill=cost+fiscalCharge(cost,garage.vehicleTaxBps);
       const upkeep=serviceRules[model].priceMinor, check=upkeep+fiscalCharge(upkeep,garage.vehicleTaxBps);
       const electric=model==='electric', level=Math.round(car.fuelM/fuelTanks[model].range*100);
@@ -38,7 +38,7 @@ export function GaragePanel({garage,balance,reload,onTraded}:{garage?:GarageStat
       {financeRules.loans.vehicle.days.map(value=><option key={value} value={value}>%{ownershipRules.downShare*100} peşinat, {value} gün taşıt kredisi</option>)}
     </select></label>
     {days>0&&<p className="account-description">Kredi limitin {lira(garage.loanLimitMinor)}; son günlerdeki gelirine göre belirlenir.</p>}
-    {(Object.keys(vehiclePrices) as OwnableModel[]).map(model=>{
+    {(Object.keys(vehiclePrices) as OwnableModel[]).filter(model=>model!=='cabrio').map(model=>{
       const info=driveModels[model], total=vehiclePrices[model]+fiscalCharge(vehiclePrices[model],garage.vehicleTaxBps);
       const down=days?Math.ceil(total*ownershipRules.downShare):total, licensed=!info.document||garage.documents.includes(info.document);
       const tooSmall=days>0&&total-down<financeRules.loans.vehicle.minMinor, overLimit=days>0&&total-down>garage.loanLimitMinor;

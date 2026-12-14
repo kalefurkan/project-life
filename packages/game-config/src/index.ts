@@ -57,6 +57,8 @@ export const outfits = [
 /** Everything wearable. Tops recolour the 3D model; every character starts with one full set and a spare top. */
 export const clothing = [
   ...outfits.map(item=>({...item,label:`${item.label} ceket`,slot:'top' as const})),
+  {id:'royal_jacket',label:'Bordo gece ceketi',color:0x6d2236,slot:'top' as const},
+  {id:'gold_jacket',label:'Altın sarısı ceket',color:0xd4a32c,slot:'top' as const},
   {id:'plain',label:'Sade ceket',color:0xc9c4b3,slot:'top' as const},
   {id:'denim',label:'Koyu pantolon',color:0x384755,slot:'bottom' as const},
   {id:'sneakers',label:'Günlük ayakkabı',color:0xd1c6ab,slot:'shoes' as const},
@@ -492,7 +494,8 @@ export const interiorSlots:Record<'home'|'work',{id:string;name:string}[]>={
   home:[{id:'living',name:'Salon'},{id:'bedroom',name:'Yatak odası'},{id:'kitchen',name:'Mutfak'},{id:'bath',name:'Banyo'}],
   work:[{id:'front',name:'Karşılama'},{id:'desk',name:'Çalışma alanı'},{id:'store',name:'Depo köşesi'},{id:'rest',name:'Dinlenme alanı'}],
 };
-export const furniture:Record<string,{name:string;slot:string;priceMinor:number}>={
+export const furniture:Record<string,{name:string;slot:string;priceMinor:number;premium?:boolean}>={
+  royal_sofa:{name:'Kadife kanepe (premium)',slot:'living',priceMinor:0,premium:true},royal_bed:{name:'Kadife yatak (premium)',slot:'bedroom',priceMinor:0,premium:true},
   sofa:{name:'Kanepe takımı',slot:'living',priceMinor:6_000},tv_unit:{name:'TV ünitesi',slot:'living',priceMinor:4_000},
   bed:{name:'Çift kişilik yatak',slot:'bedroom',priceMinor:7_000},wardrobe:{name:'Gardırop',slot:'bedroom',priceMinor:5_000},
   kitchen_set:{name:'Mutfak dolabı',slot:'kitchen',priceMinor:8_000},dining:{name:'Yemek masası',slot:'kitchen',priceMinor:4_500},

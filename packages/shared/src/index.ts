@@ -343,7 +343,7 @@ export type PropertyState = {owned:PropertyView[];rented:PropertyView[];hood:Pro
 
 /** §18 building and contracting. */
 export type ConstructionCommand =
-  | {kind:'offer';propertyId:string;companyId:string;buildType:string;priceMinor:number}
+  | {kind:'offer';propertyId:string;companyId:string;buildType:string;priceMinor:number;design?:number}
   | {kind:'accept'|'decline'|'cancel'|'advance'|'work_start'|'work_finish';projectId:string}
   | {kind:'order';projectId:string;material:string;quantity:number}
   | {kind:'hire_machine';projectId:string;machine:string}
@@ -367,7 +367,7 @@ export type ConstructionState = {
   work:{projectId:string;secondsLeft:number}|null;
 };
 /** Public: what stands on each plot of a neighbourhood, for drawing. */
-export type PlotStage = {id:string;n:number;stage:number;buildType:string|null;status:'empty'|'offered'|'active'|'built'};
+export type PlotStage = {id:string;n:number;stage:number;buildType:string|null;status:'empty'|'offered'|'active'|'built';design?:number};
 
 /** §19 production and supply. */
 export type SupplyCommand =

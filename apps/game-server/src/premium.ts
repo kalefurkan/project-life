@@ -1,6 +1,6 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {premiumRules,storeProducts,type StoreProductId} from '@life/game-config';
+import {ownershipRules,premiumItems,premiumRules,storeProducts,vehiclePrices,type PremiumItemId,type StoreProductId} from '@life/game-config';
 import {transfer} from './ledger.ts';
 import {transaction} from './transaction.ts';
 
@@ -42,6 +42,26 @@ export async function memberUntil(client:Db,character:string) {
 }
 export const isMember=async(client:Db,character:string)=>Boolean(await memberUntil(client,character));
 
+export async function ownsItem(client:Db,character:string,item:string) {
+  return Boolean((await client.query('SELECT 1 FROM premium_items WHERE character_id=$1 AND item_id=$2',[character,item])).rowCount);
+}
+/** Stars for one thing, once. The character row lock makes repeats and races see the finished result. */
+export async function buyItem(client:PoolClient,character:string,id:PremiumItemId):Promise<'STARS_SHORT'|'VEHICLE_LIMIT'|undefined> {
+  const item=premiumItems.find(entry=>entry.id===id)!;
+  await client.query('SELECT 1 FROM characters WHERE id=$1 FOR NO KEY UPDATE',[character]);
+  if(await ownsItem(client,character,id)) return;
+  if(await premiumBalance(client,character)<item.stars) return 'STARS_SHORT';
+  if(item.kind==='vehicle') {
+    const {rows:[garage]}=await client.query<{count:number}>('SELECT count(*)::int AS count FROM owned_vehicles WHERE character_id=$1 AND sold_at IS NULL',[character]);
+    if(garage!.count>=ownershipRules.maxOwned) return 'VEHICLE_LIMIT';
+    await client.query("INSERT INTO owned_vehicles(character_id,model,plate,price_minor) VALUES ($1,$2,'PL '||lpad(nextval('vehicle_plates')::text,4,'0'),$3)",
+      [character,id,vehiclePrices[id as 'cabrio']]);
+  }
+  if(item.kind==='clothing') await client.query('INSERT INTO character_wardrobe(character_id,item_id) VALUES ($1,$2) ON CONFLICT DO NOTHING',[character,id]);
+  await client.query('INSERT INTO premium_items(character_id,item_id) VALUES ($1,$2)',[character,id]);
+  await transfer(client,'premium_store',premiumAccount(character),item.stars,'premium_spend');
+}
+
 /** Job experience with the member's share. Police and army work never passes through here: rank is not for sale. */
 export async function boostedXp(client:Db,character:string,xp:number) {
   return await isMember(client,character)?Math.round(xp*(1+premiumRules.bonus.experience)):xp;
@@ -68,7 +88,8 @@ export async function extendMembership(client:PoolClient,character:string,purcha
 
 export function registerPremium(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {
   const mine=async(client:PoolClient,user:string)=>(await client.query<{id:string}>('SELECT id FROM characters WHERE user_id=$1',[user])).rows[0]?.id;
-  const state=async(client:PoolClient,character:string)=>({balance:await premiumBalance(client,character),memberUntil:await memberUntil(client,character),purchasesOpen:Boolean(testStore())});
+  const state=async(client:PoolClient,character:string)=>({balance:await premiumBalance(client,character),memberUntil:await memberUntil(client,character),
+    items:(await client.query<{item:string}>('SELECT item_id AS item FROM premium_items WHERE character_id=$1 ORDER BY item_id',[character])).rows.map(row=>row.item),purchasesOpen:Boolean(testStore())});
 
   api.get('/premium',async(request,reply)=>{
     const user=await identity(request);
@@ -102,5 +123,17 @@ export function registerPremium(api:FastifyInstance,db:Pool,identity:(request:Fa
       if(error instanceof Error&&error.message==='PREMIUM_RECEIPT_USED') return reply.code(409).send({code:'RECEIPT_REFUSED'});
       throw error;
     }
+  });
+
+  api.post<{Body:{item:PremiumItemId}}>('/premium/buy',{schema:{body:{type:'object',additionalProperties:false,required:['item'],
+    properties:{item:{enum:premiumItems.map(item=>item.id)}}}}},async(request,reply)=>{
+    const user=await identity(request);
+    if(!user) return reply.code(401).send({code:'SIGN_IN'});
+    return transaction(db,async client=>{
+      const character=await mine(client,user.id);
+      if(!character) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
+      const refused=await buyItem(client,character,request.body.item);
+      return refused?reply.code(409).send({code:refused}):state(client,character);
+    });
   });
 }

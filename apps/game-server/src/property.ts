@@ -3,6 +3,7 @@ import type {Pool,PoolClient} from 'pg';
 import {fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
 import type {HomeInside,HomeKey,HomeZone,PropertyCommand,PropertyState,PropertyView} from '@life/shared';
 import {homeFinishes,homeLayout,homePieces,isHome,pieceProblem,zoneIds} from '@life/world-system';
+import {ownsItem} from './premium.ts';
 import {fiscalDistrict,propertyTaxBetween,rateOf} from './fiscal.ts';
 import {grantLoan,Refused} from './finance.ts';
 import {marketProducts} from '@life/game-config';
@@ -218,11 +219,12 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     if(!row||(row.owner!==character&&row.tenant!==character)) throw new Refused('PROPERTY_NOT_OWNER');
     const kind=propertyTypes[row.type].interior, item=furniture[body.item];
     if(kind==='none'||!item||!interiorSlots[kind].some(slot=>slot.id===item.slot)) throw new Refused('FURNITURE_SLOT');
+    if(item.premium&&!await ownsItem(client,character,body.item)) throw new Refused('PREMIUM_REQUIRED');
     // §19: the piece comes from a furniture shop's stock if one has it, otherwise from the NPC makers.
     if(item.priceMinor>await bankBalance(client,character)) throw new Refused('INSUFFICIENT_FUNDS');
-    const units=furnitureUnits(item.priceMinor);
+    const units=item.premium?0:furnitureUnits(item.priceMinor);
     let left=item.priceMinor;
-    await source(client as PoolClient,{good:'furniture',quantity:units,toHood:row.id.split(':')[0]??'district',buyer:{character},purpose:'furniture',
+    if(units) await source(client as PoolClient,{good:'furniture',quantity:units,toHood:row.id.split(':')[0]??'district',buyer:{character},purpose:'furniture',
       unitMinor:Math.floor(item.priceMinor/units),
       pay:async(to,amount,reason)=>{if(amount<=0)return;await moveBank(client,character,-amount);await transfer(client as PoolClient,to,'bank:'+character,amount,reason);left-=amount;}});
     // Rounding: what the units did not cover goes to the shop counter (the NPC market).
@@ -239,6 +241,9 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     if((row.tenant??row.owner)!==character) throw new Refused('PROPERTY_NOT_OWNER');
     if(body.kind==='finish') {
       if(body.wall>=homeFinishes.walls.length||body.floor>=homeFinishes.floors.length) throw new Refused('FINISH_UNKNOWN');
+      const {rows:[now]}=await client.query<{wall:number;floor:number}>('SELECT wall_finish AS wall,floor_finish AS floor FROM properties WHERE id=$1',[row.id]);
+      const paid=(body.wall!==now!.wall&&body.wall>=homeFinishes.premiumWall)||(body.floor!==now!.floor&&body.floor>=homeFinishes.premiumFloor);
+      if(paid&&!await ownsItem(client,character,'decor_pack')) throw new Refused('PREMIUM_REQUIRED');
       await client.query('UPDATE properties SET wall_finish=$2,floor_finish=$3 WHERE id=$1',[row.id,body.wall,body.floor]);return;
     }
     const pieces=homeLayout(row.type,await piecesOf(client,row.id)), mine=pieces.find(piece=>piece.slot===body.slot);

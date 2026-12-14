@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {premiumRules,storeProducts} from '@life/game-config';
+import {premiumItems,premiumRules,storeProducts} from '@life/game-config';
 import {fareOf,hoodIds,specOf} from '@life/world-system';
 import type {HoodZone,NewsItem,SocialState,Zone} from '@life/shared';
 import {request,submitAccount} from './account';
@@ -105,7 +105,7 @@ export function NoticesApp({now,past}:{now:Notice[];past:{text:string;at:string}
   </section>;
 }
 
-type Store={balance:number;memberUntil:string|null;purchasesOpen:boolean};
+type Store={items:string[];balance:number;memberUntil:string|null;purchasesOpen:boolean};
 export function PremiumApp({onChange}:{onChange:(balance:number)=>void}) {
   const [store,setStore]=useState<Store>();
   const [note,setNote]=useState('');
@@ -119,6 +119,14 @@ export function PremiumApp({onChange}:{onChange:(balance:number)=>void}) {
     } catch(failure) {setNote(failure instanceof Error?failure.message:'Satın alma tamamlanamadı.');}
     setBusy(false);
   }
+  async function spend(item:string,name:string) {
+    setBusy(true);
+    try {
+      const next=await submitAccount<Store>('premium/buy',{item});
+      setStore(next);onChange(next.balance);setNote(`${name} artık senin.`);
+    } catch(failure) {setNote(failure instanceof Error?failure.message:'Satın alma tamamlanamadı.');}
+    setBusy(false);
+  }
   const bonus=premiumRules.bonus, percent=(rate:number)=>`%${Math.round(rate*100)}`;
   return <section className="company-form" aria-label="Premium mağaza">
     {store?<p>Bakiyen: <b>★ {store.balance}</b>{store.memberUntil&&<> · Üyelik {when(store.memberUntil)} tarihine kadar</>}</p>:<p>Yükleniyor…</p>}
@@ -127,6 +135,10 @@ export function PremiumApp({onChange}:{onChange:(balance:number)=>void}) {
     {store?.purchasesOpen&&<p><small>Test mağazası: gerçek para alınmaz.</small></p>}
     <ul className="phone-list">{storeProducts.map(item=><li key={item.id}><span><b>{item.name}</b><small>{item.price}</small></span>
       <button type="button" className="account-secondary" aria-label={`${item.name} satın al`} disabled={busy||!store?.purchasesOpen} onClick={()=>void buy(item.id,item.name)}>Satın al</button></li>)}</ul>
+    <h3>Yıldızla alınanlar</h3>
+    <ul className="phone-list">{premiumItems.map(item=><li key={item.id}><span><b>{item.name}</b><small>★ {item.stars}</small></span>
+      {store?.items.includes(item.id)?<small>Senin</small>
+        :<button type="button" className="account-secondary" aria-label={`${item.name} al`} disabled={busy||!store||store.balance<item.stars} onClick={()=>void spend(item.id,item.name)}>Al</button>}</li>)}</ul>
     {note&&<p role="status">{note}</p>}
   </section>;
 }

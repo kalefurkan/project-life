@@ -3,7 +3,7 @@ import {fiscalCharge} from '@life/game-config';
 import {detainedUntil} from './police.ts';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {driveModels,driveRules,fuelTanks,gameDayIndex,refuelCost,serviceDue,serviceRules,ownershipRules,rentalModels,vehiclePrices,type DriveModelId,type OwnableModel} from '@life/game-config';
+import {premiumItems,driveModels,driveRules,fuelTanks,gameDayIndex,refuelCost,serviceDue,serviceRules,ownershipRules,rentalModels,vehiclePrices,type DriveModelId,type OwnableModel} from '@life/game-config';
 import type {GarageCommand} from '@life/shared';
 import {distance,garagesOf,isOutdoor} from '@life/world-system';
 import {grantLoan,loanLimit,Refused} from './finance.ts';
@@ -66,6 +66,7 @@ async function trade(client:PoolClient,id:string,body:GarageCommand) {
     const own=(await ownedBy(client,id)).find(item=>item.id===body.id);
     if(!own) throw new Refused('VEHICLE_FOREIGN');
     if(own.financed) throw new Refused('VEHICLE_FINANCED');
+    if(premiumItems.some(item=>item.id===own.model)) throw new Refused('PREMIUM_NOT_RESALABLE');
     const value=Math.round(vehiclePrices[own.model as OwnableModel]*ownershipRules.resale);
     await transfer(client,'wallet:'+id,'treasury',value,'vehicle_resale');
     await client.query('UPDATE life_state SET balance_minor=balance_minor+$2,revision=revision+1 WHERE character_id=$1',[id,value]);
@@ -73,6 +74,7 @@ async function trade(client:PoolClient,id:string,body:GarageCommand) {
     return own.id;
   }
   const model=body.model as OwnableModel, price=vehiclePrices[model];
+  if(premiumItems.some(item=>item.id===model)) throw new Refused('PREMIUM_REQUIRED');
   if(!await mayDrive(client,id,model)) throw new Refused('LICENCE_REQUIRED');
   if((await ownedBy(client,id)).length>=ownershipRules.maxOwned) throw new Refused('VEHICLE_LIMIT');
   const total=price+fiscalCharge(price,await rateOf(client,'vehicle'));

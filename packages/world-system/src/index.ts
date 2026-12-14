@@ -400,6 +400,8 @@ export {municipalSite,reservesMunicipalGround} from './municipal-sites.ts';
  */
 export const homePieces:Record<string,{w:number;d:number;model:string;scale?:[number,number,number];room:number}>={
   sofa:{w:1,d:2.2,model:'sofa_a',room:0},
+  royal_sofa:{w:1,d:2.2,model:'sofa_a',room:0},
+  royal_bed:{w:1.45,d:2.2,model:'bed_a',room:1},
   tv_unit:{w:1.6,d:.5,model:'low_cab_a',scale:[.8,1,.54],room:0},
   bed:{w:1.45,d:2.2,model:'bed_a',room:1},
   wardrobe:{w:1.5,d:.8,model:'wardrobe_a',room:1},
@@ -473,10 +475,12 @@ export function homeLayout(zone:HomeZone,pieces:{slot:string;item:string;x:numbe
 }
 /** Wall colours and floors the owner can choose from; index 0 means "as built". */
 export const homeFinishes={
-  walls:[null,0xe9e1d0,0xc9d6c4,0xd7e3ea,0xf0d9c4,0xb8c4d6,0xd9b99a,0x9fb8a0] as const,
-  floors:[null,'parquet','planks','tiles','carpet','check'] as const,
-  wallNames:['Yapıldığı gibi','Krem','Adaçayı','Buz mavisi','Şeftali','Lavanta','Kum','Yosun'],
-  floorNames:['Yapıldığı gibi','Parke','Ahşap tahta','Fayans','Halı','Damalı'],
+  walls:[null,0xe9e1d0,0xc9d6c4,0xd7e3ea,0xf0d9c4,0xb8c4d6,0xd9b99a,0x9fb8a0,0x6d2236,0x2b3550] as const,
+  floors:[null,'parquet','planks','tiles','carpet','check','slabs'] as const,
+  wallNames:['Yapıldığı gibi','Krem','Adaçayı','Buz mavisi','Şeftali','Lavanta','Kum','Yosun','Bordo (premium)','Gece mavisi (premium)'],
+  floorNames:['Yapıldığı gibi','Parke','Ahşap tahta','Fayans','Halı','Damalı','Mermer (premium)'],
+  /** §36: from these positions on, a choice needs the decoration pack. */
+  premiumWall:8,premiumFloor:6,
 };
 
 // ---- seats (§31) ---------------------------------------------------------------------------------------------------
@@ -509,7 +513,7 @@ function homeSeats(zone:HomeZone,pieces:HomePiece[]):Seat[] {
   const list:Seat[]=[], blocks=pieces.map(pieceRect);
   for(const piece of pieces) {
     const r=pieceRect(piece);
-    if(piece.item==='sofa') {
+    if(piece.item.endsWith('sofa')) {
       // The sofa faces +x before it is turned; two places side by side on it.
       const ry=Math.PI/2+piece.rot*Math.PI/2, front=facing(ry), along={x:-front.z,z:front.x};
       for(const k of [-.5,.5]) list.push({id:`${piece.slot}-${k}`,at:{x:piece.x+front.x*.1+along.x*k,z:piece.z+front.z*.1+along.z*k},

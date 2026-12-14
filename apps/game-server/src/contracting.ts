@@ -1,7 +1,8 @@
 import {incomeTax,reserveNationalTender} from './fiscal.ts';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {materialGoods,buildMachines,buildMaterials,buildRules,buildStages,gameDayIndex,propertyTypes,stageMaterials,stageWork,
+import {ownsItem} from './premium.ts';
+import {buildingDesigns,materialGoods,buildMachines,buildMaterials,buildRules,buildStages,gameDayIndex,propertyTypes,stageMaterials,stageWork,
   type BuildMachine,type BuildMaterial} from '@life/game-config';
 import type {ConstructionCommand,ConstructionProject,ConstructionState,PlotStage} from '@life/shared';
 import {zoneIds,lotsOf} from '@life/world-system';
@@ -29,7 +30,8 @@ const uuid={type:'string',pattern:'^[0-9a-f-]{36}$'};
 const only=(kind:string|string[],extra:Record<string,unknown>={})=>({type:'object',additionalProperties:false,required:['kind',...Object.keys(extra)],
   properties:{kind:Array.isArray(kind)?{enum:kind}:{const:kind},...extra}});
 const schema={oneOf:[
-  only('offer',{propertyId:{type:'string',maxLength:60},companyId:uuid,buildType:{type:'string',maxLength:30},priceMinor:{type:'integer',minimum:1,maximum:100_000_000}}),
+  {type:'object',additionalProperties:false,required:['kind','propertyId','companyId','buildType','priceMinor'],properties:{kind:{const:'offer'},propertyId:{type:'string',maxLength:60},
+    companyId:uuid,buildType:{type:'string',maxLength:30},priceMinor:{type:'integer',minimum:1,maximum:100_000_000},design:{type:'integer',minimum:0,maximum:buildingDesigns.length-1}}},
   only(['accept','decline','cancel','advance','work_start','work_finish'],{projectId:uuid}),
   only('order',{projectId:uuid,material:{type:'string',maxLength:20},quantity:{type:'integer',minimum:1,maximum:2000}}),
   only('hire_machine',{projectId:uuid,machine:{type:'string',maxLength:20}}),
@@ -142,8 +144,9 @@ async function act(client:PoolClient,character:string,body:ConstructionCommand,n
     if(row.tenant) throw new Refused('PROPERTY_RENTED');
     const company=await lockCompany(client,'id',body.companyId);
     if(!company||company.sector!=='construction') throw new Refused('CONTRACTOR_REQUIRED');
-    await client.query(`INSERT INTO construction_projects(property_id,company_id,client_id,build_type,size,price_minor) VALUES ($1,$2,$3,$4,$5,$6)`,
-      [body.propertyId,company.id,character,body.buildType,buildRules.sizeOf(propertyTypes[body.buildType].valueMinor),body.priceMinor]);
+    if(body.design&&!await ownsItem(client,character,'design_pack')) throw new Refused('PREMIUM_REQUIRED');
+    await client.query(`INSERT INTO construction_projects(property_id,company_id,client_id,build_type,size,price_minor,design) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [body.propertyId,company.id,character,body.buildType,buildRules.sizeOf(propertyTypes[body.buildType].valueMinor),body.priceMinor,body.design??0]);
     return;
   }
   case 'decline': case 'cancel': {
@@ -325,13 +328,14 @@ export async function constructionState(client:Db,character:string,now=Date.now(
 
 export async function plotStages(client:Db,hood:HoodZone):Promise<PlotStage[]> {
   const lots=lotsOf(hood);
-  const {rows}=await client.query<{id:string;type:string;stage:number|null;status:string|null;buildType:string|null}>(
-    `SELECT pr.id,pr.type,p.stage,p.status,p.build_type AS "buildType" FROM properties pr
+  const {rows}=await client.query<{id:string;type:string;stage:number|null;status:string|null;buildType:string|null;design:number}>(
+    `SELECT pr.id,pr.type,p.stage,p.status,p.build_type AS "buildType",
+     coalesce((SELECT d.design FROM construction_projects d WHERE d.property_id=pr.id AND d.status<>'cancelled' ORDER BY d.created_at DESC LIMIT 1),0) AS design FROM properties pr
      LEFT JOIN construction_projects p ON p.property_id=pr.id AND p.status IN ('offered','active') WHERE pr.id=ANY($1)`,[lots.map(lot=>lot.id)]);
   return lots.map(lot=>{
     const row=rows.find(item=>item.id===lot.id);
-    if(row&&row.type!=='land') return {id:lot.id,n:lot.n,stage:buildStages.length,buildType:row.type,status:'built'};
-    if(row?.status==='active') return {id:lot.id,n:lot.n,stage:row.stage!,buildType:row.buildType,status:'active'};
+    if(row&&row.type!=='land') return {id:lot.id,n:lot.n,stage:buildStages.length,buildType:row.type,status:'built',design:row.design};
+    if(row?.status==='active') return {id:lot.id,n:lot.n,stage:row.stage!,buildType:row.buildType,status:'active',design:row.design};
     return {id:lot.id,n:lot.n,stage:1,buildType:row?.buildType??null,status:row?.status==='offered'?'offered':'empty'};
   });
 }

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {buildMachines,buildMaterials,buildRules,buildStages,propertyTypes,stageMaterials,type BuildMachine,type BuildMaterial} from '@life/game-config';
+import {buildingDesigns,buildMachines,buildMaterials,buildRules,buildStages,propertyTypes,stageMaterials,type BuildMachine,type BuildMaterial} from '@life/game-config';
 import type {ConstructionCommand,ConstructionProject,ConstructionState,HoodZone,PropertyState} from '@life/shared';
 import {lotsOf,specOf} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
@@ -61,7 +61,7 @@ export function ConstructionPanel({onChange,onWalk}:{onChange:()=>void;onWalk:(h
 }
 
 function Offer({land,contractors,busy,send}:{land:PropertyState['owned'];contractors:ConstructionState['contractors'];busy:boolean;send:(command:ConstructionCommand|ConstructionCommand[],done:string)=>void}) {
-  const [plot,setPlot]=useState(land[0].id), [company,setCompany]=useState(''), [type,setType]=useState(''), [price,setPrice]=useState('');
+  const [plot,setPlot]=useState(land[0].id), [company,setCompany]=useState(''), [type,setType]=useState(''), [price,setPrice]=useState(''), [design,setDesign]=useState(0);
   return <section className="shift-task" aria-label="Sözleşme öner">
     <strong>Arsana bina yaptır</strong>
     <label>Arsa<select value={plot} onChange={event=>setPlot(event.target.value)}>{land.map(item=><option key={item.id} value={item.id}>{hoodName(item.hood)} · {item.lot}</option>)}</select></label>
@@ -70,10 +70,11 @@ function Offer({land,contractors,busy,send}:{land:PropertyState['owned'];contrac
     {contractors.length===0&&<small>Şehirde henüz inşaat şirketi yok.</small>}
     <label>Yapı türü<select value={type} onChange={event=>setType(event.target.value)}><option value="">Seç</option>
       {buildable.map(([key,value])=><option key={key} value={key}>{value.name} · tahmini maliyet {lira(value.build!.costMinor)}</option>)}</select></label>
+    <label>Cephe tasarımı<select value={design} onChange={event=>setDesign(Number(event.target.value))}>{buildingDesigns.map((item,index)=><option key={item.name} value={index}>{item.name}</option>)}</select></label>
     <label>Sözleşme bedeli (₺)<input value={price} inputMode="decimal" onChange={event=>setPrice(event.target.value)}/></label>
     <small>Bedel, şirket kabul edince banka hesabından emanete alınır ve teslimde şirkete ödenir.</small>
     <button type="button" className="account-primary" disabled={busy||!company||!type||parseMoney(price)<1}
-      onClick={()=>send({kind:'offer',propertyId:plot,companyId:company,buildType:type,priceMinor:parseMoney(price)},'Sözleşme önerisi şirkete gitti.')}>Sözleşme öner</button>
+      onClick={()=>send({kind:'offer',propertyId:plot,companyId:company,buildType:type,priceMinor:parseMoney(price),design},'Sözleşme önerisi şirkete gitti.')}>Sözleşme öner</button>
   </section>;
 }
 

@@ -79,7 +79,7 @@ run('premium currency is credited only once per confirmed receipt and is kept ap
       await expect(transaction(pool,client=>creditPremium(client,other.id,{provider:'test',receipt,amount:120}))).rejects.toThrow('PREMIUM_RECEIPT_USED');
       await expect(transaction(pool,client=>creditPremium(client,buyer.id,{provider:'test',receipt:randomUUID(),amount:-5}))).rejects.toThrow('PREMIUM_AMOUNT');
       expect(await transaction(pool,client=>premiumBalance(client,buyer.id))).toBe(120);
-      expect((await server.inject({method:'GET',url:'/api/premium',headers:buyer.headers})).json()).toEqual({balance:120,memberUntil:null,purchasesOpen:false});
+      expect((await server.inject({method:'GET',url:'/api/premium',headers:buyer.headers})).json()).toEqual({balance:120,memberUntil:null,items:[],purchasesOpen:false});
       // Game money is untouched.
       expect(await wallet()).toBe(money);
     } finally {await pool.end();}
