@@ -695,3 +695,11 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 
 - Tip denetimi temiz. `phone`, `sound`, `accounts`, `character-preview`, `skills`, `friends`, `courier` masaüstü+mobil geçti.
 - Tam Playwright koşusu ve vitest çalıştırılmadı.
+
+## §36 gelir modeli (14 Aralık 2026)
+
+- Kararlar: mevcut sistemlerin hepsi; aylık üyelik + yıldız paketleri; ek karakter slotu açık madde.
+- Tip denetimi temiz; `store` ve `phone` masaüstü+mobil geçti (14/14). Tam Playwright koşusu yapılmadı.
+- vitest: `economy` rapor testi tam koşuda bazen düşüyor, tek başına geçiyor (testler aynı veritabanını paylaşıyor). `construction` testinin bekleme payı artırıldı (Docker saati sunucudan geride).
+- Denenmedi: sokakta üstü açık otomobil, evde kadife mobilya, yeni duvar/zemin ve cephe görünümü, giyinmede yeni ceketler, ilanın öne çıkması.
+- `LIFE_TEST_STORE=on` yalnız test ve yerel geliştirme ayarında; yayında verilmemeli.

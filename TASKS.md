@@ -159,3 +159,6 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [x] §34 akıllı telefon: uygulamalar, haberler, takvim, bildirimler, taksi uygulaması.
 
 - [ ] §35 kalan: diğer ekranların metinlerini i18n tablosuna taşı; ekranları tek tek kabul et.
+
+- [x] §36 gelir modeli: test mağazası, üyelik, yıldız ürünleri, şirket ürünleri.
+- [ ] §36 kalan: App Store/Play makbuz doğrulayıcıları (yayın sırasında), oran ve fiyatların ekonomi testleriyle ayarı, ek karakter slotu (tek karakter kararı).
