@@ -199,7 +199,7 @@ const messages:Record<string,string>={
   LOAN_TOO_SMALL:'Kredi tutarı çok düşük.',
   LOAN_OPEN:'Bu türde açık bir kredin zaten var.',
   LOAN_SCORE:'Kredi notun yeni kredi için yeterli değil.',
-  PREMIUM_REQUIRED:'Bu, Premium mağazadan yıldızla alınır.',STARS_SHORT:'Yıldızın yetmiyor.',NPC_LIMIT:'En fazla bu kadar NPC çalışan alabilirsin.',REQUEST_MISSING:'Bu istek artık geçerli değil.',REQUEST_ITEMS:'İstenen ürün çantanda yok; marketten alıp dön.',REQUEST_PLACE:'Önce istenen mahalleye git.',PREMIUM_NOT_RESALABLE:'Yıldızla alınan araç oyun parasına satılmaz.',STORE_CLOSED:'Mağaza şu an kapalı.',RECEIPT_REFUSED:'Satın alma doğrulanamadı.',
+  PREMIUM_REQUIRED:'Bu, Premium mağazadan yıldızla alınır.',STARS_SHORT:'Yıldızın yetmiyor.',REQUEST_IN_PROGRESS:'İşlemin hâlâ sürüyor; biraz sonra yeniden dene.',REQUEST_ID_REUSED:'İstek tekrarlandı; yeniden dene.',NPC_LIMIT:'En fazla bu kadar NPC çalışan alabilirsin.',REQUEST_MISSING:'Bu istek artık geçerli değil.',REQUEST_ITEMS:'İstenen ürün çantanda yok; marketten alıp dön.',REQUEST_PLACE:'Önce istenen mahalleye git.',PREMIUM_NOT_RESALABLE:'Yıldızla alınan araç oyun parasına satılmaz.',STORE_CLOSED:'Mağaza şu an kapalı.',RECEIPT_REFUSED:'Satın alma doğrulanamadı.',
   LOAN_LIMIT:'Tutar kredi limitini aşıyor. Limit gelirine ve gecikmiş taksitlerine bağlı.',
   LOAN_MISSING:'Kredi bulunamadı.',
   COMPANY_MISSING:'Ticari kredi için açık bir şirketin olmalı.',
@@ -278,12 +278,24 @@ export function loadAccount(signal?:AbortSignal) {
   });
 }
 
-export function submitAccount<T>(path:string,body?:object) {
-  return request<T>(path,{
-    method:'POST',
-    headers:body ? {'Content-Type':'application/json','X-Life-Request':'1'} : {'X-Life-Request':'1'},
-    body:body ? JSON.stringify(body) : undefined,
-  });
+/** §38: writes whose answer never came; asking the same again within a minute reuses the id, so it is done once. */
+const unanswered=new Map<string,{id:string;at:number}>();
+export async function submitAccount<T>(path:string,body?:object) {
+  // Position reports repeat by nature and carry their own sequence number.
+  const once=!path.startsWith('presence/');
+  const key=path+JSON.stringify(body?{...body,requestId:undefined}:null);
+  const past=unanswered.get(key);
+  const id=past&&Date.now()-past.at<60_000?past.id:crypto.randomUUID();
+  const headers:Record<string,string>={'X-Life-Request':'1',...body?{'Content-Type':'application/json'}:{},...once?{'X-Request-Id':id}:{}};
+  try {
+    const result=await request<T>(path,{method:'POST',headers,body:body ? JSON.stringify(body) : undefined});
+    unanswered.delete(key);
+    return result;
+  } catch(error) {
+    if(once&&error instanceof AccountError&&(error.code==='SERVICE_ERROR'||error.code==='REQUEST_IN_PROGRESS')) unanswered.set(key,{id,at:Date.now()});
+    else unanswered.delete(key);
+    throw error;
+  }
 }
 
 type DialogProps = {

@@ -2,6 +2,7 @@ import Fastify,{type FastifyError} from 'fastify';
 import pg from 'pg';
 import {settlePartyElections} from './parties.ts';
 import {registerAccounts} from './accounts.ts';
+import {registerReplay} from './replay.ts';
 import {nationalKinds,settleNationalElection} from './national-results.ts';
 import {settleMunicipalElections} from './municipal-results.ts';
 import {startRooms,type Rooms} from './rooms.ts';
@@ -39,6 +40,7 @@ export function createServer(logger=false, databaseUrl?:string, secureCookies=fa
       await rooms?.close();
       await pool.end();
     });
+    registerReplay(server,pool);
     registerAccounts(server,pool,secureCookies);
     if(roomPort!==undefined) {
       server.addHook('onReady',async()=>{rooms=await startRooms(pool,roomPort);});

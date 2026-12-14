@@ -43,7 +43,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 35 | Kullanıcı arayüzü | Kısmi | Ana ekranda profil, konum, saat, para, premium bakiye, telefon, envanter, etkileşim, D-pad ve bildirim zili var; geniş ekranda mini harita, ihtiyaçlar ve görev açık durur, küçük ekranda logoların arkasındadır. Ayarlar ve Yardım merkezi telefonda; girişten sonra "Oyuna devam et" ekranı (hesap başına tek karakter). i18n: ana ekran, telefon, giriş/kayıt, ayarlar ve yardım başlıkları tabloya taşındı; diğer ekranların metinleri yerinde. Açık: kalan metinlerin taşınması ve plandaki ekranların tek tek kabulü. |
 | 36 | Gelir modeli | Kısmi | Test mağazası (gerçek para yok, `LIFE_TEST_STORE=on`), sunucuda makbuz doğrulama, yıldız paketleri, 30 günlük üyelik (XP/beceri +%25, ders %30, şantiye %25, üretim %20; polis ve asker hariç), yıldızla ceket, üstü açık otomobil, kadife mobilya, duvar/zemin, bina cephesi, ek depo, öne çıkan ilan, sponsorlu haber, finans raporu. Açık: ek karakter slotu (tek karakter kararı nedeniyle yapılmadı), App Store/Play doğrulayıcıları, ekonomi denge testleri. |
 | 37 | NPC ve düşük oyuncu sayısı | Kısmi | NPC müşteri, çalışan ve günlük istek eklendi; oranların ayarı ve NPC emlakçı/ilan sahibi açık. |
-| 38 | Multiplayer | Kısmi | Sosyal katman, bölge odaları, gerçek ağ ve çok süreç doğrulaması. |
+| 38 | Multiplayer | Kısmi | Sunucu otoriter; yakınlık filtresi, tekrar koruması, yerel yük testi. Çok süreç (Redis) ve gerçek ağ yayında. |
 | 39 | Veritabanı | Kısmi | Kalan alanların şemaları, veri ömrü ve işletim doğrulaması. |
 | 40 | Yönetim paneli | Açık | Moderasyon, denetim ve yönetici arayüzü. |
 | 41 | İçerik editörü | Açık | Harita, görev ve içerik üretme araçları. |

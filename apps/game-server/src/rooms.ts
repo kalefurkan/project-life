@@ -6,7 +6,7 @@ import {besideVehicle,initPhysics,vehicleDistance,vehicleFits,type Body} from '@
 import {driveModels,driveRules,handlingOf,passengerSeats,gestures,props,cityChatRules,chatProblem,tidyChat,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
 import type {DriveModelId} from '@life/game-config';
 import type {CityChatMessage,HoodZone,Passage,Zone} from '@life/shared';
-import {distance,garagesOf,isOutdoor,passage,portals,walkable} from '@life/world-system';
+import {distance,garagesOf,hops,isOutdoor,passage,portals,walkable} from '@life/world-system';
 import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql} from './age.ts';
@@ -42,7 +42,7 @@ export const Vehicle=schema({
   open:t.boolean(),riders:t.string(),
 },'Vehicle');
 export type Vehicle=SchemaType<typeof Vehicle>;
-export const CityState=schema({players:t.map(Player).view(),vehicles:t.map(Vehicle)},'CityState');
+export const CityState=schema({players:t.map(Player).view(),vehicles:t.map(Vehicle).view()},'CityState');
 export type CityState=SchemaType<typeof CityState>;
 
 // A full room of walking characters changes in every patch and a new joiner receives all of them at once.
@@ -93,6 +93,13 @@ export function parsePortal(message:unknown):PortalMessage|undefined {
   return {seq:m.seq,zone:m.zone as Zone,way:way as Passage};
 }
 
+/**
+ * §38: vehicles of one's own neighbourhood and the ones next to it (the border shows them), and wherever it is, the
+ * vehicle one owns, drives or sits in.
+ */
+export function seesVehicle(viewer:{id:string;hood:HoodZone},car:{zone:string;owner:string;driver:string;riders:string}) {
+  return car.owner===viewer.id||car.driver===viewer.id||car.riders.split(',').includes(viewer.id)||hops(viewer.hood,car.zone as HoodZone)<=1;
+}
 /** True when `from` should see `other`. Hysteresis: already-visible characters stay until `interestLeave`. */
 export function canSee(from:Pick<Player,'zone'|'x'|'z'>&{place?:string},other:Pick<Player,'zone'|'x'|'z'>&{place?:string},alreadyVisible:boolean) {
   if(from.zone!==other.zone) return false;
@@ -103,7 +110,7 @@ export function canSee(from:Pick<Player,'zone'|'x'|'z'>&{place?:string},other:Pi
 
 type Seat = Client<{auth:Ticket}>;
 type Pilot = {
-  client:Seat; mover:Mover; seen:Set<string>; lastSeq:number; strikes:number; dirty:boolean;
+  client:Seat; mover:Mover; seen:Set<string>; cars:Set<string>; lastSeq:number; strikes:number; dirty:boolean;
   lastChatAt?:number;
   cut:Set<string>;               // §33: characters this one exchanges no messages with
   mode:{riding:boolean;carrying:boolean};
@@ -153,6 +160,8 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       });
       this.onMessage('vehicle',(client:Seat,message:unknown)=>this.#vehicle(client,message));
       this.clock.setInterval(()=>this.#tow(),15_000);
+      // A vehicle driving in or out of somebody's surroundings.
+      this.clock.setInterval(()=>{for(const id of this.#pilots.keys()) this.#sight(id);},500);
       this.onMessage('portal',(client:Seat,message:unknown)=>this.#portal(client,message));
       this.clock.setInterval(()=>void this.#persist(),movementRules.persistSeconds*1000);
       this.clock.setInterval(()=>void passTime(db,[...this.#pilots.keys()]).catch(error=>console.error('Needs over time failed:',error)),needRules.time.everySeconds*1000);
@@ -197,7 +206,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.state.players.set(id,player);
       client.view=new StateView();
       client.view.add(player);
-      this.#pilots.set(id,{client,mover,seen:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve(),place:position.place??'',cut});
+      this.#pilots.set(id,{client,mover,seen:new Set(),cars:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve(),place:position.place??'',cut});
       seats.set(id,{zone:position.zone,origin:mover.origin,x:position.x,z:position.z,place:position.place??''});
       this.#refresh(id);
       for(const otherId of this.#pilots.keys()) this.#pair(otherId,id);
@@ -214,7 +223,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const id=(client.auth as Ticket|undefined)?.characterId;
       const pilot=id?this.#pilots.get(id):undefined;
       if(!id||!pilot) return;
-      pilot.client=client;pilot.seen=new Set();
+      pilot.client=client;pilot.seen=new Set();pilot.cars=new Set();
       const player=this.state.players.get(id);
       client.view=new StateView();
       if(player) client.view.add(player);
@@ -558,6 +567,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       const car=new Vehicle();
       car.id=key;car.model=taken.model;car.owner=taken.owner;car.label=taken.label;car.driver='';car.zone=zone;car.x=bay.x;car.z=bay.z;car.h=bay.h;car.v=0;car.fuel=taken.fuel??-1;car.service=taken.service??-1;car.open=false;car.riders='';
       vehicles.set(key,car);streets.set(key,car);
+      for(const viewer of this.#pilots.keys()) this.#sight(viewer);
       this.#seat(id,pilot,car);
       return '';
     }
@@ -579,9 +589,20 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
     /** Re-evaluate who sees whom after `id` moved. */
     #refresh(id:string) {
       if(!this.state.players.has(id)) return;
+      this.#sight(id);
       for(const otherId of this.#pilots.keys()) {
         if(otherId===id) {for(const other of this.state.players.keys()) this.#pair(id,other);}
         else this.#pair(otherId,id);
+      }
+    }
+    #sight(id:string) {
+      const pilot=this.#pilots.get(id), view=pilot?.client.view;
+      if(!pilot||!view) return;
+      for(const carId of pilot.cars) if(!this.state.vehicles.has(carId)) pilot.cars.delete(carId);
+      for(const car of this.state.vehicles.values()) {
+        const should=seesVehicle({id,hood:pilot.mover.origin},car), seen=pilot.cars.has(car.id);
+        if(should&&!seen) {view.add(car);pilot.cars.add(car.id);}
+        else if(!should&&seen) {view.remove(car);pilot.cars.delete(car.id);}
       }
     }
     #pair(viewerId:string,otherId:string) {
