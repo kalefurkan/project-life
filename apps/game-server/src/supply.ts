@@ -1,3 +1,5 @@
+import {hastened,premiumRules} from '@life/game-config';
+import {isMember} from './premium.ts';
 import {rateOf} from './fiscal.ts';
 import {fiscalCharge} from '@life/game-config';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
@@ -183,7 +185,7 @@ async function act(client:PoolClient,character:string,body:SupplyCommand) {
     if(!Object.keys(good.inputs).length) await companyPayer(client,company)('market',Math.round(good.priceMinor*supplyRules.rawCost*quantity),'company_production');
     const quality=batchQuality(qualities,people,good.labor);
     await client.query(`INSERT INTO production_runs(company_id,good,quantity,quality,ready_at) VALUES ($1,$2,$3,$4,clock_timestamp()+$5*interval '1 second')`,
-      [company.id,body.good,quantity,quality,good.seconds*body.batches]);
+      [company.id,body.good,quantity,quality,await isMember(client,character)?hastened(good.seconds*body.batches,premiumRules.bonus.production):good.seconds*body.batches]);
     return;
   }
   case 'buy': {

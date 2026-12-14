@@ -1,5 +1,6 @@
 import type {Performance} from './skills.ts';
 import {motivatedXp} from './needs.ts';
+import {boostedXp} from './premium.ts';
 import type {PoolClient} from 'pg';
 import {officeTasks,taskSkill} from '@life/game-config';
 import type {LifeAction,LifeState,OfficeReceipt,OfficeShift} from '@life/shared';
@@ -68,7 +69,7 @@ export async function officeAction(client:PoolClient,character:string,
   if(!shift.ready) return {code:'OFFICE_EARLY'};
   const payMinor=skill.pay(spec.payMinor);
   if(state.balanceMinor+state.bankBalanceMinor+payMinor>2_000_000_000) return {code:'WALLET_LIMIT'};
-  const xp=motivatedXp(spec.xp,state.motivation);
+  const xp=await boostedXp(client,character,motivatedXp(spec.xp,state.motivation));
   const transferId=await transfer(client,'wallet:'+character,'treasury',payMinor,'office_work');
   await client.query(
     `UPDATE life_state SET balance_minor=balance_minor+$2,office_xp=office_xp+$3,

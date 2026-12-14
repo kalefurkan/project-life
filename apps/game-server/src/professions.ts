@@ -14,6 +14,7 @@ import {transfer} from './ledger.ts';
 import {makeMini,solves,type MiniTask} from './minis.ts';
 import {lockState} from './life.ts';
 import {motivatedXp,unfitForWork,workEffects} from './needs.ts';
+import {boostedXp} from './premium.ts';
 import {presenceBus} from './presence-bus.ts';
 import {seats} from './seats.ts';
 import {gainSkills,levelsOf,skillXp} from './skills.ts';
@@ -438,7 +439,8 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
     await client.query("UPDATE profession_duties SET step=step+1,mini=NULL,mini_at=NULL,tries=0,ready_at=clock_timestamp()+$2*interval '1 second' WHERE id=$1",[duty!.id,seconds]);
     return;
   }
-  const xp=motivatedXp(professionRules.xpPerDuty,state.motivation);
+  // §36: police and army ranks cannot be bought, so their work earns no member's share.
+  const earned=motivatedXp(professionRules.xpPerDuty,state.motivation), xp=p.id==='police'||p.id==='soldier'?earned:await boostedXp(client,character,earned);
   await client.query('UPDATE profession_duties SET completed_at=clock_timestamp(),xp_awarded=$2 WHERE id=$1',[duty!.id,xp]);
   await client.query('UPDATE work_shifts SET duties=duties+1,worked_hours=worked_hours+$2,mark_day=$3 WHERE id=$1',[open.id,credit(open,me.now),me.now]);
   await client.query(

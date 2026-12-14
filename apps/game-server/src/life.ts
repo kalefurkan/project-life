@@ -1,5 +1,6 @@
 import {gainExperience,learnFromWork,lifeSkills,performance,type Performance} from './skills.ts';
 import {motivatedXp,unfitForWork,workEffects} from './needs.ts';
+import {boostedXp} from './premium.ts';
 import {hasOpenDuty} from './professions.ts';
 import {workPermit} from './permit.ts';
 import {constructionAction,constructionStatus,hasOpenConstruction} from './construction.ts';
@@ -253,7 +254,7 @@ async function workAction(client:PoolClient,id:string,state:StateRow,action:Work
     return {transferId:null};
   }
 
-  const {cost}=marketTasks[shift.task], payMinor=skill.pay(marketTasks[shift.task].payMinor), xp=motivatedXp(marketTasks[shift.task].xp,state.motivation);
+  const {cost}=marketTasks[shift.task], payMinor=skill.pay(marketTasks[shift.task].payMinor), xp=await boostedXp(client,id,motivatedXp(marketTasks[shift.task].xp,state.motivation));
   if(shift.placed!==shift.stock.length) return {code:'STOCK_INCOMPLETE'};
   if(!shift.ready) return {code:'WORK_EARLY'};
   if(state.balanceMinor+state.bankBalanceMinor+payMinor>2_000_000_000) return {code:'WALLET_LIMIT'};

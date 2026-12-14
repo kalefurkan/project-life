@@ -1,3 +1,5 @@
+import {premiumRules} from '@life/game-config';
+import {isMember} from './premium.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
@@ -29,10 +31,11 @@ const schema={oneOf:[
 export async function gainSkills(client:Db,character:string,gains:SkillWeights) {
   const entries=Object.entries(gains).filter(([skill,xp])=>skill in skills&&xp>0).sort(([a],[b])=>a<b?-1:1);
   if(!entries.length) return;
+  const share=await isMember(client,character)?1+premiumRules.bonus.skill:1;
   await client.query(
     `INSERT INTO character_skills(character_id,skill,xp) SELECT $1,s,x FROM unnest($2::text[],$3::int[]) AS gain(s,x) ORDER BY s
      ON CONFLICT (character_id,skill) DO UPDATE SET xp=least(1000000,character_skills.xp+excluded.xp)`,
-    [character,entries.map(([skill])=>skill),entries.map(([,xp])=>Math.round(xp))]);
+    [character,entries.map(([skill])=>skill),entries.map(([,xp])=>Math.round(xp*share))]);
 }
 
 /** A gain outside work. It counts only a few times per game day, so repeating a free action is worth nothing more. */

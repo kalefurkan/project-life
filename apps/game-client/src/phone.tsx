@@ -1,7 +1,8 @@
 import {useEffect,useState} from 'react';
+import {premiumRules,storeProducts} from '@life/game-config';
 import {fareOf,hoodIds,specOf} from '@life/world-system';
 import type {HoodZone,NewsItem,SocialState,Zone} from '@life/shared';
-import {request} from './account';
+import {request,submitAccount} from './account';
 import {Icon,type IconName} from './icons';
 import {formatBalance} from './life';
 
@@ -104,10 +105,28 @@ export function NoticesApp({now,past}:{now:Notice[];past:{text:string;at:string}
   </section>;
 }
 
-export function PremiumApp() {
-  const {data,failed}=useLoaded<{balance:number}>('premium');
+type Store={balance:number;memberUntil:string|null;purchasesOpen:boolean};
+export function PremiumApp({onChange}:{onChange:(balance:number)=>void}) {
+  const [store,setStore]=useState<Store>();
+  const [note,setNote]=useState('');
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{request<Store>('premium').then(setStore).catch(()=>setNote('Mağaza bilgisi alınamadı.'));},[]);
+  async function buy(product:string,name:string) {
+    setBusy(true);
+    try {
+      const next=await submitAccount<Store>('premium/purchase',{product,receipt:'test-'+crypto.randomUUID()});
+      setStore(next);onChange(next.balance);setNote(`${name} hesabına eklendi.`);
+    } catch(failure) {setNote(failure instanceof Error?failure.message:'Satın alma tamamlanamadı.');}
+    setBusy(false);
+  }
+  const bonus=premiumRules.bonus, percent=(rate:number)=>`%${Math.round(rate*100)}`;
   return <section className="company-form" aria-label="Premium mağaza">
-    <p>{data?<>Premium bakiyen: <b>{data.balance}</b></>:failed?'Bakiye alınamadı.':'Yükleniyor…'}</p>
-    <p>Mağaza henüz açık değil; hiçbir şey satılmıyor.</p>
+    {store?<p>Bakiyen: <b>★ {store.balance}</b>{store.memberUntil&&<> · Üyelik {when(store.memberUntil)} tarihine kadar</>}</p>:<p>Yükleniyor…</p>}
+    <p>Üyelik: iş deneyimi ve beceri +{percent(bonus.experience)}, ders {percent(bonus.education)}, şantiye {percent(bonus.construction)}, üretim {percent(bonus.production)} daha hızlı. Oy, makam, rütbe ve oyun parası satılmaz.</p>
+    {store&&!store.purchasesOpen&&<p>Mağaza şu an kapalı.</p>}
+    {store?.purchasesOpen&&<p><small>Test mağazası: gerçek para alınmaz.</small></p>}
+    <ul className="phone-list">{storeProducts.map(item=><li key={item.id}><span><b>{item.name}</b><small>{item.price}</small></span>
+      <button type="button" className="account-secondary" aria-label={`${item.name} satın al`} disabled={busy||!store?.purchasesOpen} onClick={()=>void buy(item.id,item.name)}>Satın al</button></li>)}</ul>
+    {note&&<p role="status">{note}</p>}
   </section>;
 }

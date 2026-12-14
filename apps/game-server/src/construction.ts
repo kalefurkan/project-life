@@ -1,5 +1,7 @@
 import type {Performance} from './skills.ts';
 import {motivatedXp} from './needs.ts';
+import {hastened,premiumRules} from '@life/game-config';
+import {boostedXp,isMember} from './premium.ts';
 import type {PoolClient} from 'pg';
 import {constructionMaterials,constructionRules} from '@life/game-config';
 import type {ConstructionJob,ConstructionReceipt,LifeAction,LifeState} from '@life/shared';
@@ -40,7 +42,7 @@ export async function constructionAction(client:PoolClient,id:string,
   state:Pick<LifeState,'balanceMinor'|'bankBalanceMinor'|'fullness'|'hydration'|'energy'|'motivation'>,action:ConstructionAction,skill:Performance)
   :Promise<{code:string}|{transferId:string|null}> {
   const job=await activeJob(client,id);
-  const {cost}=constructionRules, carrySeconds=skill.seconds(constructionRules.carrySeconds), payMinor=skill.pay(constructionRules.payMinor), xp=motivatedXp(constructionRules.xp,state.motivation);
+  const {cost}=constructionRules, carrySeconds=skill.seconds(constructionRules.carrySeconds), payMinor=skill.pay(constructionRules.payMinor), xp=await boostedXp(client,id,motivatedXp(constructionRules.xp,state.motivation));
   if(action.kind==='start_construction') {
     if(job) return {code:'CONSTRUCTION_ACTIVE'};
     const {rows:[busy]}=await client.query<{market:boolean;courier:boolean;barber:boolean}>(
@@ -64,7 +66,7 @@ export async function constructionAction(client:PoolClient,id:string,
   if(action.kind==='pick_material') {
     if(job.carryReadyAt) return {code:'CONSTRUCTION_CARRYING'};
     await client.query("UPDATE construction_jobs SET carry_ready_at=clock_timestamp()+$2 * interval '1 second' WHERE id=$1",
-      [job.id,carrySeconds]);
+      [job.id,await isMember(client,id)?hastened(carrySeconds,premiumRules.bonus.construction):carrySeconds]);
     return {transferId:null};
   }
 

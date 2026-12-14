@@ -199,6 +199,7 @@ const messages:Record<string,string>={
   LOAN_TOO_SMALL:'Kredi tutarı çok düşük.',
   LOAN_OPEN:'Bu türde açık bir kredin zaten var.',
   LOAN_SCORE:'Kredi notun yeni kredi için yeterli değil.',
+  STORE_CLOSED:'Mağaza şu an kapalı.',RECEIPT_REFUSED:'Satın alma doğrulanamadı.',
   LOAN_LIMIT:'Tutar kredi limitini aşıyor. Limit gelirine ve gecikmiş taksitlerine bağlı.',
   LOAN_MISSING:'Kredi bulunamadı.',
   COMPANY_MISSING:'Ticari kredi için açık bir şirketin olmalı.',

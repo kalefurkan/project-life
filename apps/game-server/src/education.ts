@@ -1,3 +1,5 @@
+import {hastened,premiumRules} from '@life/game-config';
+import {isMember} from './premium.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
@@ -109,7 +111,7 @@ async function perform(client:PoolClient,character:string,body:EducationCommand)
     if((await client.query('SELECT 1 FROM study_sessions WHERE character_id=$1 AND ended_at IS NULL',[character])).rowCount) throw new Refused('STUDY_ACTIVE');
     if(state.energy<educationRules.energy) throw new Refused('STUDY_TIRED');
     await client.query("INSERT INTO course_lessons(character_id,course,day,ready_at) VALUES ($1,$2,floor(game_days_now())::bigint,clock_timestamp()+$3*interval '1 second')",
-      [character,body.course,educationRules.lessonSeconds]);
+      [character,body.course,await isMember(client,character)?hastened(educationRules.lessonSeconds,premiumRules.bonus.education):educationRules.lessonSeconds]);
     return;
   }
   if(body.kind==='submit_exam') {

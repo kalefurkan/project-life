@@ -532,3 +532,4 @@ export const moderationRules={
   muteHours:[1,24,168],
 } as const;
 export type ReportReason=keyof typeof moderationRules.reasons;
+export * from './premium.ts';
