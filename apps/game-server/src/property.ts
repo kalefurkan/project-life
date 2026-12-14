@@ -7,6 +7,8 @@ import {ownsItem} from './premium.ts';
 import {fiscalDistrict,propertyTaxBetween,rateOf} from './fiscal.ts';
 import {grantLoan,Refused} from './finance.ts';
 import {marketProducts} from '@life/game-config';
+import {lotsOf} from '@life/world-system';
+import type {HoodZone} from '@life/shared';
 import {transfer} from './ledger.ts';
 import {lockState} from './life.ts';
 import {source} from './supply.ts';
@@ -43,12 +45,17 @@ const schema={oneOf:[
 ]};
 
 /** Splits a stock id and checks it is one the city really has. */
+/** The neighbourhood's stock, with the plots added by the map editor (§41). */
+const stockList=(hood:string)=>{
+  const list=propertyStock(hood), known=new Set(list.map(item=>item.id));
+  return [...list,...lotsOf(hood as HoodZone).filter(lot=>!known.has(lot.id)&&hood.startsWith('g_')).map(lot=>({id:lot.id,hood,type:'land',lot:`Arsa ${lot.n}`}))];
+};
 function stockOf(propertyId:string) {
   const [hood,type,unit]=propertyId.split(':');
   if(!zoneIds.includes(hood as never)) return undefined;
   // Flats of a block built on a plot (§18); they exist only once the block is handed over.
   if(type==='unit'&&/^\d+-\d+$/.test(unit??'')) {const [n,k]=unit.split('-');return {id:propertyId,hood,type:'apartment',lot:`Arsa ${n}, daire ${k}`};}
-  return propertyStock(hood).find(item=>item.id===propertyId&&item.type===type);
+  return stockList(hood).find(item=>item.id===propertyId&&item.type===type);
 }
 
 async function bankBalance(client:Db,character:string) {
@@ -368,7 +375,7 @@ export async function propertyState(client:Db,character:string,hood:string|undef
     // Rows whose id the stock no longer knows (land that used to lie inside the neighbourhoods) are left out.
     owned:rows.filter(row=>row.owner===character&&stockOf(row.id)).map(make),
     rented:rows.filter(row=>row.tenant===character&&stockOf(row.id)).map(make),
-    hood:hood?propertyStock(hood).map(stock=>view(byId.get(stock.id),stock,character,day,furnishedOf(stock.id),rates.get(stock.hood)!,guestsOf(stock.id))):[],
+    hood:hood?stockList(hood).map(stock=>view(byId.get(stock.id),stock,character,day,furnishedOf(stock.id),rates.get(stock.hood)!,guestsOf(stock.id))):[],
     homes:await homesOf(client,character),
   };
 }

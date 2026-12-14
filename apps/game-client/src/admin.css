@@ -25,3 +25,7 @@ body.panel-body{--text:#1d2a36;--muted:#53616d;--panel:#ffffff;--raised:#f3f1ea;
 @media(max-width:700px){.panel{grid-template-columns:1fr}.panel nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid #8884}.panel nav h1{width:100%}}
 .panel td:nth-child(2),.panel td:nth-child(3){min-width:4.5rem}
 @media(max-width:700px){.panel th,.panel td{padding:.3rem .25rem;font-size:.85rem;overflow-wrap:normal}.panel td input{width:6rem}}
+.map-plan{width:100%;max-width:60rem;touch-action:none;border:1px solid var(--line);border-radius:.5rem;cursor:crosshair}
+.map-plan text{pointer-events:none;user-select:none}
+.map-editor .panel-inline{align-items:end;margin:.5rem 0}
+.map-editor input[type=number]{width:6rem}

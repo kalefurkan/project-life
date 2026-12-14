@@ -1,11 +1,14 @@
 import type {HomeZone,HoodZone,Passage,Point,Rect,RoomZone,WorkZone,Zone} from '@life/shared';
 import {borderSolids,bordersOf,builtHoods,hood,hoodEdge,isOutdoor,offsetOf,plotEdge,roomHosts,specOf,specs,type Garage,type Gate} from './hoods.ts';
 import {roomSolid,workRooms} from './workplaces.ts';
+import {forgetSites} from './municipal-sites.ts';
+import {spawnOverride} from './layer.ts';
 
 export * from './workplaces.ts';
 export * from './hoods.ts';
 export * from './locks.ts';
 export * from './signals.ts';
+export * from './layer.ts';
 const workZones=Object.keys(workRooms) as WorkZone[];
 const perHood=<T>(make:(h:(typeof builtHoods)[number])=>T)=>Object.fromEntries(builtHoods.map(h=>[h.id,make(h)])) as Record<Exclude<HoodZone,'district'>,T>;
 const perRoom=<T>(make:(zone:WorkZone)=>T)=>Object.fromEntries(workZones.map(zone=>[zone,make(zone)])) as Record<WorkZone,T>;
@@ -13,7 +16,7 @@ const perRoom=<T>(make:(zone:WorkZone)=>T)=>Object.fromEntries(workZones.map(zon
 export const distance = (a:Point,b:Point) => Math.hypot(a.x-b.x,a.z-b.z);
 export const radius = .32;
 /** `face` is the side the entrance looks to: 0 south, 1 east, 2 north, 3 west. */
-export type Building = Rect & {id:string; name:string; h:number; face:0|1|2|3};
+export type Building = Rect & {id:string; name:string; h:number; face:0|1|2|3; /** Set on buildings put up with the map editor (§41). */ kind?:string};
 export const buildings: Building[] = [
   // Old centre: shops, public offices and the first homes.
   {id:'market',name:'Çınar Market',x:-11,z:-11,w:9,d:7,h:4,face:0},
@@ -252,7 +255,7 @@ export const gatesOf=(zone:HoodZone):Gate[]=>zone==='district'?districtBorders.g
 export const openingsOf=(zone:HoodZone)=>zone==='district'?districtBorders.openings:hood(zone).openings;
 export const stationOf=(zone:HoodZone):Point=>zone==='district'?{x:4,z:17.3}:hood(zone).station;
 /** Where somebody new to the city, or coming by taxi, stands. */
-export const arrivalOf=(zone:HoodZone):Point=>zone==='district'?spawn:{x:hood(zone).station.x+2.6,z:hood(zone).station.z-.3};
+export const arrivalOf=(zone:HoodZone):Point=>zone==='district'?spawn:spawnOverride(zone)??{x:hood(zone).station.x+2.6,z:hood(zone).station.z-.3};
 /** How many neighbourhoods lie between two of them. */
 export const hops=(a:HoodZone,b:HoodZone)=>Math.abs(specOf[a].col-specOf[b].col)+Math.abs(specOf[a].row-specOf[b].row);
 export const travelRules={portalReach:1.8,gateReach:2.4,stationReach:2,metroMinor:300,taxiBaseMinor:1000,taxiStepMinor:400};
@@ -273,7 +276,8 @@ export function passage(from:{zone:Zone;origin:HoodZone;x:number;z:number;place?
   if(way.kind==='enter') {
     // Which home may be entered is the server's question (property.ts); here only the door counts.
     if(isHome(way.room)!==Boolean(way.place)) return {reason:'ZONE'};
-    const door=isHome(way.room)?homeDoorOf(zone,way.place):doorsOf(zone).find(d=>d.room===way.room)?.at;
+    // A room may have more than one door (§41): the one the walker stands at counts.
+    const door=isHome(way.room)?homeDoorOf(zone,way.place):doorsOf(zone).filter(d=>d.room===way.room).map(d=>d.at).sort((p,q)=>distance(from,p)-distance(from,q))[0];
     if(!door||driving) return {reason:'ZONE'};
     if(distance(from,door)>travelRules.portalReach+slack) return {reason:'FAR'};
     return {zone:way.room,origin:zone,...portals[way.room].spawn,fareMinor:0};
@@ -347,12 +351,15 @@ export const npcRules={insideSeconds:[10,26] as const,staySeconds:[5,13] as cons
   /** Share of errands that go into a building. */
   doorShare:.6};
 const errandCache=new Map<HoodZone,Errand[]>();
+/** §41: places added by the map editor where NPCs stop. */
+export const npcSpots=new Map<HoodZone,Point[]>();
 /** Every errand an NPC of this neighbourhood can pick; only walkable places, so a path always ends where it should. */
 export function errandsOf(zone:HoodZone):Errand[] {
   let list=errandCache.get(zone);
   if(list) return list;
   const doors:Errand[]=doorsOf(zone).map(d=>({kind:'door' as const,room:d.room as RoomZone,at:nearestWalkable(zone,d.at)}));
   const stays:Errand[]=[
+    ...(npcSpots.get(zone)??[]).map(p=>({kind:'stay' as const,pose:'talk' as const,at:nearestWalkable(zone,p)})),
     ...(['social','rest','sport'] as const).map(kind=>activityAt(kind,zone)).filter(Boolean).map((p,i)=>({kind:'stay' as const,pose:(['talk','rest','none'] as const)[i],at:nearestWalkable(zone,p!)})),
     {kind:'stay',pose:'none',at:nearestWalkable(zone,arrivalOf(zone))},
   ];
@@ -539,4 +546,10 @@ export function eventPlace(venue:EventVenue,area:string):{zone:Zone;at?:Point;na
   if(area==='district') return {zone:'district',at:{x:-3,z:7},name:'Çınar Parkı'};
   const spec=specOf[area as keyof typeof specOf];
   return spec&&isOutdoor(area as Zone)?{zone:area as Zone,at:hood(area as HoodZone).places.social,name:`${spec.name} parkı`}:undefined;
+}
+
+/** §41: forgets everything worked out from a neighbourhood's geometry, after the map editor changed it. */
+export function forgetZone(zone:HoodZone) {
+  near.delete(zone);doorLists.delete(zone);lotCache.delete(zone);errandCache.delete(zone);
+  forgetSites(zone);
 }

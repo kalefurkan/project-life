@@ -3,6 +3,7 @@ import {activitySpots,buildings,garages,constructionPoints,courierDestinations,f
 import {bakeShade,dice,Kit} from './kit';
 import {paveOpenings} from './city/hood';
 import {building,parasol,planter,styleOf} from './buildings';
+import {house} from './city/houses';
 import {streets} from './streets';
 import {covered,placeBuildings,signOf} from './city-q';
 import {bench,bin,busStop,bush,car,cat,crate,fence,flowers,hedge,hydrant,jobBoard,lamp,roadSign,tree} from './props';
@@ -88,8 +89,10 @@ export function district() {
     k.cyl(color,x,0,z,.33,.13,{seg:10});
   }
   // Phase 3 pilot: the city building set replaces procedural buildings (`?city=new`); name boards hang on the facade band.
-  const swapped=covered(buildings), ids=new Set(swapped.map(b=>b.id));
+  const swapped=covered(buildings.filter(b=>!b.kind)), ids=new Set(swapped.map(b=>b.id));
   buildings.forEach(b=>{
+    // Buildings put up with the map editor (§41) are drawn like a neighbourhood's houses.
+    if(b.kind) return house(k,{...b,kind:b.kind,seed:Math.abs(Math.round(b.x*31+b.z*977))+1});
     if(!ids.has(b.id)) return building(k,b);
     const sideways=b.face%2===1, d=sideways?b.w:b.d, sg=signOf(b.id), color=styleOf(b.id)?.sign??'#2f3b44';
     if(sg) k.at(b.x,0,b.z,[0,Math.PI/2,Math.PI,-Math.PI/2][b.face]!,()=>{k.sign(b.name,0,sg.z,d/2+sg.out+.01,sg.w,sg.h,color);});

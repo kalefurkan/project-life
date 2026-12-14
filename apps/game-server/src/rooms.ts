@@ -6,7 +6,7 @@ import {besideVehicle,initPhysics,vehicleDistance,vehicleFits,type Body} from '@
 import {driveModels,driveRules,handlingOf,passengerSeats,gestures,props,cityChatRules,chatProblem,tidyChat,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
 import type {DriveModelId} from '@life/game-config';
 import type {CityChatMessage,HoodZone,Passage,Zone} from '@life/shared';
-import {distance,garagesOf,hops,isOutdoor,passage,portals,walkable} from '@life/world-system';
+import {distance,garagesOf,hops,isOutdoor,nearestWalkable,passage,portals,walkable} from '@life/world-system';
 import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql} from './age.ts';
@@ -201,7 +201,9 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
         uniformOf(db,id),
       ]);
       // A reload can arrive before the old connection has saved: the live position is the newer one.
-      const position=seats.get(id)??stored;
+      const saved=seats.get(id)??stored;
+      // Something may have been built where this character was left (§41).
+      const position=walkable(saved.zone,saved)?saved:{...saved,...nearestWalkable(saved.zone,saved)};
       const mover=new Mover(position.zone,position,Date.now(),position.origin);
       const player=new Player();
       player.id=id;player.name=ticket.name;player.outfit=uniform??ticket.outfit;player.appearance=JSON.stringify(ticket.customization??{});

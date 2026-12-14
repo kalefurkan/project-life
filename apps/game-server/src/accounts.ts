@@ -13,6 +13,7 @@ import {registerCompany} from './company.ts';
 import {registerEducation} from './education.ts';
 import {registerAdmin} from './admin.ts';
 import {registerPanel} from './panel.ts';
+import {registerMap} from './map-layers.ts';
 import {registerSocial} from './social.ts';
 import {registerPremium} from './premium.ts';
 import {registerPremiumCompany} from './premium-company.ts';
@@ -142,6 +143,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerEducation(api,db,identity);
     registerAdmin(api,db,identity);
     registerPanel(api,db,identity);
+    registerMap(api,db,identity);
     registerSocial(api,db,identity);
     registerPremium(api,db,identity);
     registerPremiumCompany(api,db,identity);

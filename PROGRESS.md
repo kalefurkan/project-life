@@ -740,3 +740,12 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Tip denetimi temiz; vitest 218/218; panel kullanan dört Playwright senaryosu (government, moderation, professions yönetici testi) masaüstü+mobil geçti. Tam Playwright koşusu yapılmadı.
 - Denenmedi: askıya alınan oyuncunun açık oda bağlantısının kopması ve panel giriş formu tarayıcıda; kapalı mahalle, meslek, kurs, mülk türü anahtarları (yalnız premium ürün ve fiyat testte).
 
+
+## §41 harita editörü (14 Aralık 2026)
+
+- Kararlar: koddaki harita kalır, üstüne veri katmanı; panelde 2B kuşbakışı; yeni bina var olan bir iç mekâna bağlanır ya da dekor olur; sürümler veritabanında.
+- `packages/world-system/src/layer.ts` katmanı sunucu ve istemcide aynı kodla uygular; `085_map_editor.sql` taslak ve sürüm tabloları.
+- Denetim yol üstüne yapıyı, kapı/geçiş/doğma noktasını kapatmayı, erişilemeyen kapı ve noktaları, kullanılan arsayı kaldırmayı reddeder.
+- Yayın sunucuya hemen uygulanır; açık oyuncular haritayı sayfayı yenileyince görür.
+- Tip denetimi temiz; vitest 223/223; `map.spec` masaüstü+mobil geçti (Çınar'a bina ekleme, yayınlama, oyunda görme, geri alma). Tam Playwright koşusu yapılmadı.
+- Denenmedi: tarayıcıda yol, nokta, gizleme araçları, sürükleme, JSON yükleme; Çınar dışındaki mahallede 3B görünüm; eklenen kapıdan oyun içinde girip çıkma (yalnız birim testte).

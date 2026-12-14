@@ -14,7 +14,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPoin
 import {createRoot} from 'react-dom/client';
 import {create} from 'zustand';
 import {shiftRules,professions,onTrack,courses,educationRules,institutions,skillRules,skills,type SkillId,brand,campuses,type CampusId,needActivities,rules,topColor,tr} from '@life/game-config';
-import {isHome,seatNear,distance,lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
+import {applyLayers,isHome,seatNear,distance,lotsOf,activityAt,courierOf,doorsOf,gatesOf,hoodOf,hops,isOutdoor,passage,siteOf,specOf,spotOf,stationOf,walkRoute,wayTo,workplaces,workRooms,activitySpots,classSeats,portals,courierArrivalRadius} from '@life/world-system';
 import {nearestFree} from '@life/game-engine';
 import {useHoods} from './hoods';
 import {Openings} from './openings';
@@ -568,4 +568,5 @@ function App() {
 }
 
 // §40: prices and switches changed from the panel, read once before the first screen.
-request<Settings>('settings').then(applySettings).catch(()=>undefined).finally(()=>createRoot(document.getElementById('root')!).render(<App/>));
+// §41: and the map as the editor left it.
+Promise.all([request<Settings>('settings').then(applySettings),request<Parameters<typeof applyLayers>[0]>('map').then(applyLayers)]).catch(()=>undefined).finally(()=>createRoot(document.getElementById('root')!).render(<App/>));

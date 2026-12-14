@@ -182,3 +182,7 @@ Migration kaydı `schema_migrations` tablosundadır. 082 ile her foreign key'in 
 
 `users.admin_role`, `suspended_at`, `suspended_reason`, `erased_at`; `admin_audit.actor` (hesap silinse de kalır); `game_settings(key, value)`.
 
+
+## §41 harita editörü
+
+`map_drafts(zone, layer)`: mahalle başına tek taslak. `map_versions(zone, version, layer, published_by, published_at)`: yayınlanan katmanlar; en yüksek sürüm geçerlidir.

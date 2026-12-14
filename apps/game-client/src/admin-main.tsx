@@ -5,6 +5,7 @@ import {adminRoles,applySettings,brand,type AdminRole,type PanelSection} from '@
 import type {PanelList,PanelMe,PanelSettings,PanelStatus} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {AdminPanel,EconomyPanel,GovernmentAdminPanel,ModerationPanel,SupplyAdminPanel} from './admin';
+import {MapEditor} from './map-editor';
 import './style.css';
 import './admin.css';
 
@@ -120,7 +121,8 @@ function Section({id,me,act,version}:{id:PanelSection;me:PanelMe;act:Act;version
     case 'players': case 'characters': case 'companies': case 'properties': case 'events': case 'audit': return list(id);
     case 'money': return <p>Para düzeltme “Karakterler” bölümünde, seçili karakterin altındadır. Her düzeltme deftere ve denetim kaydına yazılır.</p>;
     case 'reports': return <ModerationPanel/>;
-    case 'jobs': case 'skills': case 'map': case 'premium': case 'tasks': return settings;
+    case 'jobs': case 'skills': case 'premium': case 'tasks': return settings;
+    case 'map': return <><MapEditor edit={edit}/><h3>Aç/kapa ve değerler</h3>{settings}</>;
     case 'npc': return <>{settings}<h3>NPC çalışanlar</h3>{list('npc')}</>;
     case 'economy': return <><EconomyPanel/><SupplyAdminPanel/>{settings}</>;
     case 'taxes': return <Taxes edit={edit} act={act} version={version}/>;

@@ -170,3 +170,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §39 kalan (yayın aşaması): veri saklama süreleri, yedekleme ve geri yükleme provası.
 - [x] §40: ayrı yönetim paneli, altı rol, denetim kaydı, askı/kalıcı silme, para düzeltme, canlı sayı ve aç/kapa ayarları.
 - [ ] §40 kalan: tek tek arsa/bina kapatma, şirket ve mülk üzerinde işlem, seçim takvimi yönetimi, panel metinlerinin i18n'e taşınması.
+- [x] §41: harita editörü (mevcut harita + katman), sürümler, JSON içe/dışa aktarma.
+- [ ] §41 kalan: yeni iç mekân tasarımı, editörde 3B önizleme, eklenen yollarda trafik, açık oyunculara yenilemeden yansıtma.

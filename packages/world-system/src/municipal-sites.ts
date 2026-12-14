@@ -56,3 +56,4 @@ export function reservesMunicipalGround(id:HoodZone,x:number,z:number) {
   const point={x,z,w:0,d:0};
   return Boolean(link&&overlaps(point,footprint(link),.8)||green&&overlaps(point,green,.45));
 }
+export const forgetSites=(id:HoodZone)=>{sites.delete(id);};
