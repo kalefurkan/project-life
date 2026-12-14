@@ -721,4 +721,4 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Araçlar artık yalnız kendi ve komşu mahalledeki oyunculara (ve sahibine, sürücüsüne, yolcusuna) gönderilir.
 - Yazma istekleri `X-Request-Id` taşır: cevabı kaybolan istek yeniden gönderilince bir kez yapılır (10 dakika saklanır).
 - Yük testi (Apple M4, 10 çekirdek, yerel, herkes tek noktada, 20 sn): 100 bot girdi→onay p95 9 ms, CPU ortalama %27, bellek 282 MB; 300 bot p95 81 ms, p99 115 ms, CPU ortalama %91 (tek çekirdek sınırına yakın), 314 MB; düşen adım 0. Bu bir kapasite garantisi değildir: gerçek ağ ve üretim sunucusu ölçülmedi.
-- Tip denetimi temiz; vitest tam koşu geçti (yeni `replay` testiyle); `rooms`, `drive`, `vehicles`, `passengers`, `presence`, `reconcile` masaüstü+mobil geçti (14/14). Tam Playwright koşusu yapılmadı.
+- Tip denetimi temiz; vitest tam koşuda 212/213 geçti, kalan yeni testteki hataydı, düzeltilip tek başına geçti; `rooms`, `drive`, `vehicles`, `passengers`, `presence`, `reconcile` masaüstü+mobil geçti (14/14). Tam Playwright koşusu yapılmadı.
