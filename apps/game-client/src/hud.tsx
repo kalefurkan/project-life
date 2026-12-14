@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {Icon,type IconName} from './icons';
 
 /** What a logo on the screen unfolds. Only one is open at a time, so the neighbourhood stays in view. */
-export type HudSection='menu'|'needs'|'tasks'|'openings'|'map'|'camera';
+export type HudSection='needs'|'tasks'|'openings'|'map'|'camera';
 
 export function useHud() {
   const [open,setOpen]=useState<HudSection|null>(null);

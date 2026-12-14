@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 
-import {certify,grow} from './support';
+import {certify,grow,hud} from './support';
 
 test.skip(!process.env.LIFE_TEST_DATABASE_URL,'Requires an isolated PostgreSQL test database');
 
@@ -24,8 +24,8 @@ test('the courier picks up a parcel, rides the motorcycle and delivers after dis
   else await page.mouse.click(x,y);
   await page.getByRole('button',{name:/Markete gir/}).click({timeout:20000});
   const checkout=page.locator('[data-spot=checkout]'), note=page.locator('.spot-note');
-  await checkout.getByRole('button',{name:'Kasa'}).click();
-  await checkout.getByRole('button',{name:'Paketi al'}).click({timeout:15000});
+  await checkout.getByRole('button',{name:/^Kasa · /}).click();
+  await page.getByRole('group',{name:'Kasa'}).getByRole('button',{name:'Paketi al'}).click({timeout:15000});
   await expect(note).toContainText('Paket sende',{timeout:10000});
   await page.getByRole('button',{name:/Dışarı çık/}).click();
   await expect(page.getByText('Paket teslimatı')).toBeVisible();
@@ -43,6 +43,7 @@ test('the courier picks up a parcel, rides the motorcycle and delivers after dis
   await expect(page.getByRole('progressbar',{name:'Paket teslim ediliyor'})).toBeVisible();
   await expect(note).toContainText('₺ 24 · +12 XP',{timeout:15000});
   await expect(page.getByLabel('274 oyun parası')).toBeVisible();
+  await hud(page,'İhtiyaçlar');
   await expect(page.getByRole('meter',{name:'Enerji',exact:true})).toHaveAttribute('value',/^7[89]$/); // a minute of play may take one more point  // Client prediction and the server's simulation agreed for the whole flow.
   const net=await page.evaluate(()=>(window as unknown as {__moveNet:{corrections:number;acks:number}}).__moveNet);
   expect(net.acks).toBeGreaterThan(20);

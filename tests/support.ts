@@ -107,13 +107,14 @@ export async function recyclePlots(least=20) {
 }
 
 /** The screen keeps its cards folded behind logos: unfold one, or pick an entry of the menu. */
-export async function hud(page:import('@playwright/test').Page,logo:'Menü'|'İhtiyaçlar'|'Görevler'|'Sana açık olanlar'|'Harita'|'Kamera') {
+export async function hud(page:import('@playwright/test').Page,logo:'Telefon'|'İhtiyaçlar'|'Görevler'|'Sana açık olanlar'|'Harita'|'Kamera') {
   const button=page.getByRole('button',{name:logo,exact:true});
   if(await button.getAttribute('aria-expanded')!=='true') await button.click();
 }
 export async function menu(page:import('@playwright/test').Page,entry:string) {
-  await hud(page,'Menü');
-  await page.locator('footer').getByRole('button',{name:entry,exact:true}).click();
+  await hud(page,'Telefon');
+  const app=({Devlet:'Belediye',Sohbet:'Mesajlar','Çanta':'Envanter','Mülkler':'Emlak','Şirket':'Şirket yönetimi'} as Record<string,string>)[entry]??entry;
+  await page.locator('.phone-home').getByRole('button',{name:app,exact:true}).click();
 }
 
 /** A place with many choices shows one button; this opens its list. */

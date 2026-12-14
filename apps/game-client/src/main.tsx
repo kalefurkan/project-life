@@ -39,6 +39,8 @@ import {CompanyPanel,useCompany} from './company';
 import type {WorkZone,AccountSession,ActivityKind,CharacterProfile,HomeInside,HomeKey,HoodZone,MunicipalImprovement,Passage,PlotStage,Point,PresenceReply,Zone} from '@life/shared';
 import {CityMap,CityPlan,travelProblem} from './map';
 import {HomeEditor} from './home-editor';
+import {CalendarApp,NewsApp,NoticesApp,PhoneHome,PremiumApp,ShoppingApp,TaxiApp,type Notice,type PhoneApp} from './phone';
+import {ElectionsPanel} from './elections';
 import {Icon,type IconName} from './icons';
 import '@fontsource-variable/plus-jakarta-sans';
 import './style.css';
@@ -47,7 +49,9 @@ import {PwaStatus} from './pwa';
 const pagesPreview=import.meta.env.MODE==='pages';
 const useWorld=create<SceneState>(()=>initial);
 const compass=[['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]] as const;
-const panelIcons:Record<string,IconName>={map:'map',bag:'bag',help:'help',bank:'wallet',work:'flag',courier:'pin',barber:'hair',construction:'company',office:'story',company:'company',chat:'chat',profile:'account',needs:'needs',skills:'bolt',education:'story',career:'flag',jobs:'flag',mini:'flag',garage:'pin',openings:'bolt',property:'pin',build:'company',state:'flag',police:'flag',military:'flag'};
+const panelIcons:Record<string,IconName>={map:'map',bag:'bag',help:'help',bank:'wallet',work:'flag',courier:'pin',barber:'hair',construction:'company',office:'story',company:'company',chat:'chat',profile:'account',needs:'needs',skills:'bolt',education:'story',career:'flag',jobs:'flag',mini:'flag',garage:'pin',openings:'bolt',property:'pin',build:'company',state:'flag',police:'flag',military:'flag',phone:'phone',friends:'heart',elections:'check',news:'story',shopping:'bag',taxi:'car',calendar:'clock',notices:'bell',premium:'star'};
+/** §34: what the phone's apps are called, also at the head of their screens. */
+const appNames:Record<string,string>={phone:'Telefon',friends:'Arkadaşlar',elections:'Seçimler',news:'Haberler',shopping:'Alışveriş',taxi:'Taksi',calendar:'Takvim',notices:'Bildirimler',premium:'Premium mağaza'};
 
 function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;onAccount:()=>void;onOutfit:(outfit:string)=>void}) {
   const life=useLife(character?.id);
@@ -107,7 +111,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const aim:{zone:Zone;point:Point}|undefined=target?{zone:delivery!.hood,point:target}:buildJob?{zone:buildJob.hood,point:siteTarget}:dutyPlace?{zone:dutyPlace.zone,point:dutyPlace.spot.stand}:undefined;
   // Work in another neighbourhood first leads to the metro.
   const mapTarget=aim&&(aim.zone===zone?aim.point:isOutdoor(zone)?wayTo({zone,origin},aim.zone)?.point:undefined);
-  const [panel,setPanel]=useState<'map'|'bag'|'help'|'bank'|'work'|'courier'|'barber'|'construction'|'office'|'company'|'chat'|'profile'|'needs'|'skills'|'education'|'jobs'|'career'|'mini'|'openings'|'property'|'build'|'state'|'police'|'military'|'garage'|null>(null);
+  const [panel,setPanel]=useState<'map'|'bag'|'help'|'bank'|'work'|'courier'|'barber'|'construction'|'office'|'company'|'chat'|'profile'|'needs'|'skills'|'education'|'jobs'|'career'|'mini'|'openings'|'property'|'build'|'state'|'police'|'military'|'garage'|'phone'|'friends'|'elections'|'news'|'shopping'|'taxi'|'calendar'|'notices'|'premium'|null>(null);
   const cityChat=useRef<ReturnType<typeof ConnectCity>|undefined>(undefined);
   const [chatMessages,setChatMessages]=useState<CityChatMessage[]>([]);
   const [chatError,setChatError]=useState('');
@@ -122,6 +126,12 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const hud=useHud();
   // A panel that opens takes the screen; whatever a logo had unfolded folds back.
   useEffect(()=>{if(panel) hud.setOpen(null);},[panel]);
+  // §34: what was opened from the phone stays inside the phone, with a way back to the apps.
+  const [inPhone,setInPhone]=useState(false);
+  useEffect(()=>{if(!panel) setInPhone(false);},[panel]);
+  const openPhone=()=>{setInPhone(true);setPanel('phone');};
+  const [past,setPast]=useState<{text:string;at:string}[]>([]);
+  useEffect(()=>{if(note) setPast(list=>[{text:note,at:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})},...list].slice(0,20));},[note]);
   // A job that starts shows its card by itself.
   const busyWith=duty?'duty':work.state?.shift?'shift':delivery?'delivery':buildJob?'build':life.state?.officeShift?'office':'';
   useEffect(()=>{if(busyWith) hud.setOpen('tasks');},[busyWith]);
@@ -402,6 +412,24 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   function capture(event:ReactPointerEvent<HTMLButtonElement>) {event.currentTarget.setPointerCapture(event.pointerId);}
   const openings={profile:profile.state,education:education.state,work:work.state,company:company.state,age,here,hoodOpen,onProfile:()=>setPanel('profile'),onEducation:()=>setPanel('education'),onJobs:()=>setPanel('jobs'),onCompany:()=>setPanel('company'),
     onExpand:()=>setPanel('openings'),onSide:(zoneTo:Zone,at?:Point)=>go(zoneTo,at),site:siteOf(here).depot};
+  const app=(id:NonNullable<typeof panel>,label:string,icon:IconName,badge?:number):PhoneApp=>({id,label,icon,badge,run:()=>setPanel(id)});
+  const online=!pagesPreview, signed=online&&Boolean(character);
+  const apps:PhoneApp[]=[
+    ...signed?[app('bank','Banka','wallet'),app('jobs','İş ilanları','flag'),app('chat','Mesajlar','chat',socialWaiting),app('friends','Arkadaşlar','heart')]:[],
+    app('map','Harita','map'),
+    ...signed?[app('property','Emlak','pin')]:[],
+    ...online?[app('company','Şirket yönetimi','company')]:[],
+    ...signed?[app('state','Belediye','flag'),app('elections','Seçimler','check'),app('news','Haberler','story'),app('education','Eğitim','story'),app('shopping','Alışveriş','bag'),app('taxi','Taksi','car')]:[],
+    app('bag','Envanter','bag'),
+    ...signed?[app('calendar','Takvim','clock'),app('notices','Bildirimler','bell'),app('premium','Premium mağaza','star'),app('profile','Profil','account'),app('skills','Beceriler','bolt'),app('build','İnşaat','company')]:[],
+    app('help','Kontroller','help'),
+    ...online?[{id:'account',label:character?'Hesabım':'Hesap',icon:'account' as const,run:()=>{setPanel(null);onAccount();}}]:[],
+  ];
+  const notices:Notice[]=[
+    ...socialWaiting?[{text:`${socialWaiting} yeni mesaj veya istek var.`,action:'Aç',run:()=>setPanel('friends')}]:[],
+    ...life.state&&needsAttention(life.state)?[{text:'Bir ihtiyacın azaldı.',action:'Bak',run:()=>setPanel('needs')}]:[],
+    ...quest?.ready?[{text:`Görev ödülü hazır: ${quest.title}`,action:'Aç',run:()=>setPanel('profile')}]:[],
+  ];
   return <main
     data-far={far} data-doing={Boolean(running)} data-registered={Boolean(character)} data-riding={riding} data-driving={Boolean(driving)} data-passenger={carried} data-carrying={carrying} data-zone={zone} data-x={position.x.toFixed(3)} data-z={position.z.toFixed(3)} data-fps={fps} data-others={others}>
     <div className="world" ref={canvas}/>
@@ -424,7 +452,9 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
         : <><span>₺</span> {balance===undefined?'…':formatBalance(balance)}</>}</div></div>
     </header>
     <nav className="hud-rail hud-left" aria-label="Oyun menüsü">
-      <HudButton id="menu" icon="menu" label="Menü" hud={hud} badge={socialWaiting}/>
+      <button type="button" className="hud-button" aria-label="Telefon" title="Telefon" aria-haspopup="dialog" onClick={event=>{event.currentTarget.blur();openPhone();}}>
+        <Icon name="phone"/>{socialWaiting?<i className="nav-badge" aria-hidden="true">{socialWaiting}</i>:null}
+      </button>
       {life.state&&<HudButton id="needs" icon="heart" label="İhtiyaçlar" hud={hud} alert={needsAttention(life.state)}/>}
       <HudButton id="tasks" icon="flag" label="Görevler" hud={hud} alert={Boolean(quest?.ready||busyWith)}/>
       {character&&!pagesPreview&&<HudButton id="openings" icon="bolt" label="Sana açık olanlar" hud={hud}/>}
@@ -472,21 +502,10 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
         {!riding&&!carrying&&!driving&&!carried&&<button className="run" aria-label="Koş" onPointerDown={e=>{capture(e);controls.current.sprint=true;}} onLostPointerCapture={()=>controls.current.sprint=false}>Koş</button>}
       </div>
     </div>
-    <footer hidden={hud.open!=='menu'} onClick={event=>{if((event.target as Element).closest('button')) hud.setOpen(null);}}>
-      <button onClick={()=>setPanel('help')}><Icon name="help"/><span>Kontroller</span></button>
-      <button onClick={()=>setPanel('bag')}><Icon name="bag"/><span>Çanta</span></button>
-      {!pagesPreview&&character&&<button onClick={()=>setPanel('skills')}><Icon name="bolt"/><span>Beceriler</span></button>}
-      {!pagesPreview&&<button onClick={()=>setPanel('company')}><Icon name="company"/><span>Şirket</span></button>}
-      {!pagesPreview&&character&&<button onClick={()=>setPanel('property')}><Icon name="pin"/><span>Mülkler</span></button>}
-      {!pagesPreview&&character&&<button onClick={()=>setPanel('build')}><Icon name="company"/><span>İnşaat</span></button>}
-      {!pagesPreview&&character&&<button onClick={()=>setPanel('state')}><Icon name="flag"/><span>Devlet</span></button>}
-      {!pagesPreview&&character&&<button onClick={()=>setPanel('chat')}><Icon name="chat"/><span>Sohbet</span>{socialWaiting>0&&<i className="nav-badge" aria-hidden="true">{socialWaiting}</i>}</button>}
-      {!pagesPreview&&<button onClick={onAccount}><Icon name="account"/><span>{character?'Hesabım':'Hesap'}</span></button>}
-    </footer>
     {!ready&&<Loading error={error}/>}
-    <dialog ref={dialog} className={panel==='map'?'map-dialog':''} onCancel={()=>setPanel(null)} onClose={()=>setPanel(null)}>
-      {panel&&<><div className="dialog-head"><i className="dialog-icon"><Icon name={panelIcons[panel]}/></i><h2>{panel==='map'?tr.map:panel==='garage'?'Galeri ve garaj':panel==='bag'?'Çanta':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye':panel==='barber'?'Berber hizmeti':panel==='construction'?'Şantiye işi':panel==='office'?'Ofis vardiyası':panel==='chat'?'Sohbet':panel==='profile'?'Profil ve görevler':panel==='needs'?'İhtiyaçlar':panel==='skills'?'Beceriler':panel==='education'?'Eğitim':panel==='jobs'?'Meslekler':panel==='career'?'Kariyer ağacı':panel==='police'?'Polis görevleri':panel==='military'?'Kışla görevleri':panel==='mini'?'Mini görev':panel==='openings'?'Açık fırsatlar':panel==='property'?'Tapu ve mülkler':panel==='build'?'İnşaat ve müteahhitlik':panel==='state'?'Devlet ve yönetim':panel==='company'?'Şirket ve iş ilanları':panel==='work'?'Market kariyeri':'Kontroller'}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat"><Icon name="close"/></button></div>
-      {panel==='garage'?<GaragePanel garage={garage.state} balance={life.state?.balanceMinor??0} reload={garage.load} onTraded={life.reload}/>:panel==='state'&&character?<GovernmentPanel onWalk={(hood,at)=>{setPanel(null);go(hood,at);}} onMunicipalDelivery={()=>setImprovementTick(tick=>tick+1)} character={character.id} onBalanceChange={life.reload}/>:panel==='property'?<PropertyPanel hood={isOutdoor(zone)?zone:'district'} onChange={life.reload} onBuild={()=>setPanel('build')}/>:panel==='build'?<ConstructionPanel onChange={()=>{life.reload();setPlotTick(value=>value+1);}} onWalk={(hood,at)=>{setPanel(null);go(hood,at);}}/>:panel==='openings'?<Openings {...openings}/>:panel==='mini'&&duty?<MiniPanel work={work} duty={duty} onDone={text=>{setNote(text);setPanel(null);}}/>:panel==='career'?<CareerPanel work={work} zone={zone}/>:panel==='military'?<MilitaryPanel zone={zone} onWalk={()=>{setPanel(null);const to=workplaces.barracks;go(to.zone,Object.values(to.spots)[0].stand);}}/>:panel==='police'?<PolicePanel zone={zone} here={position} onWalk={(hood,at)=>{setPanel(null);go(hood,at);}}/>:panel==='jobs'?<WorkPanel work={work} zone={zone} age={age} onWalk={id=>{if(id==='street') {const spot=spotOf('street',Object.keys(workplaces.street.spots)[0],here);go(spot.zone,spot.spot.stand);} else {const to=workplaces[id];go(to.zone,Object.values(to.spots)[0].stand);}}} onJobs={()=>{go('jobs');}}/>:panel==='education'?<EducationPanel onStarted={()=>setPanel(null)} data={education} zone={zone} age={age} onWalk={campus=>{go(campus);}} onSit={()=>{controls.current.navigate=mySeat;}}/>:panel==='skills'?<SkillsPanel onStarted={()=>setPanel(null)} data={skillData} zone={zone} onWalk={()=>go('lodging')}/>:panel==='needs'?<NeedsPanel onStarted={()=>setPanel(null)} life={life} near={near} zone={zone} onWalk={walkToActivity}/>:panel==='profile'?<ProfilePanel profile={profile} name={name} day={calendar?.day} onEducation={()=>setPanel('education')} onJobs={()=>setPanel('jobs')}/>:panel==='chat'?<ChatPanel area={isOutdoor(zone)?zone:origin} onWalk={(to,at)=>{setPanel(null);go(to,at);}} self={character?.id??''} adult={age>=cityChatRules.generalMinAge} messages={chatMessages} connected={chatConnected} error={chatError} send={(channel,line)=>{
+    <dialog ref={dialog} className={inPhone?'phone-dialog':panel==='map'?'map-dialog':''} onCancel={()=>setPanel(null)} onClose={()=>setPanel(null)}>
+      {panel&&<><div className="dialog-head">{inPhone&&panel!=='phone'&&<button className="phone-back" onClick={()=>setPanel('phone')} aria-label="Uygulamalar"><Icon name="back"/></button>}<i className="dialog-icon"><Icon name={panelIcons[panel]}/></i><h2>{appNames[panel]??(panel==='map'?tr.map:panel==='garage'?'Galeri ve garaj':panel==='bag'?'Çanta':panel==='bank'?'Çınar Bankası':panel==='courier'?'Kurye':panel==='barber'?'Berber hizmeti':panel==='construction'?'Şantiye işi':panel==='office'?'Ofis vardiyası':panel==='chat'?'Sohbet':panel==='profile'?'Profil ve görevler':panel==='needs'?'İhtiyaçlar':panel==='skills'?'Beceriler':panel==='education'?'Eğitim':panel==='jobs'?'Meslekler':panel==='career'?'Kariyer ağacı':panel==='police'?'Polis görevleri':panel==='military'?'Kışla görevleri':panel==='mini'?'Mini görev':panel==='openings'?'Açık fırsatlar':panel==='property'?'Tapu ve mülkler':panel==='build'?'İnşaat ve müteahhitlik':panel==='state'?'Devlet ve yönetim':panel==='company'?'Şirket ve iş ilanları':panel==='work'?'Market kariyeri':'Kontroller')}</h2><button onClick={()=>setPanel(null)} aria-label="Kapat"><Icon name="close"/></button></div>
+      {panel==='phone'?<PhoneHome apps={apps} time={calendar?.time??clock}/>:panel==='elections'?<ElectionsPanel/>:panel==='news'?<NewsApp/>:panel==='shopping'?<ShoppingApp onGo={to=>go(to)}/>:panel==='taxi'?<TaxiApp here={here} outside={isOutdoor(zone)} driving={Boolean(driving)||carried} busy={traveling} balance={balance} open={hoodOpen} onRide={to=>{setPanel(null);void travel({kind:'taxi',to});}}/>:panel==='calendar'?<CalendarApp game={calendar}/>:panel==='notices'?<NoticesApp now={notices} past={past}/>:panel==='premium'?<PremiumApp/>:panel==='garage'?<GaragePanel garage={garage.state} balance={life.state?.balanceMinor??0} reload={garage.load} onTraded={life.reload}/>:panel==='state'&&character?<GovernmentPanel onWalk={(hood,at)=>{setPanel(null);go(hood,at);}} onMunicipalDelivery={()=>setImprovementTick(tick=>tick+1)} character={character.id} onBalanceChange={life.reload}/>:panel==='property'?<PropertyPanel hood={isOutdoor(zone)?zone:'district'} onChange={life.reload} onBuild={()=>setPanel('build')}/>:panel==='build'?<ConstructionPanel onChange={()=>{life.reload();setPlotTick(value=>value+1);}} onWalk={(hood,at)=>{setPanel(null);go(hood,at);}}/>:panel==='openings'?<Openings {...openings}/>:panel==='mini'&&duty?<MiniPanel work={work} duty={duty} onDone={text=>{setNote(text);setPanel(null);}}/>:panel==='career'?<CareerPanel work={work} zone={zone}/>:panel==='military'?<MilitaryPanel zone={zone} onWalk={()=>{setPanel(null);const to=workplaces.barracks;go(to.zone,Object.values(to.spots)[0].stand);}}/>:panel==='police'?<PolicePanel zone={zone} here={position} onWalk={(hood,at)=>{setPanel(null);go(hood,at);}}/>:panel==='jobs'?<WorkPanel work={work} zone={zone} age={age} onWalk={id=>{if(id==='street') {const spot=spotOf('street',Object.keys(workplaces.street.spots)[0],here);go(spot.zone,spot.spot.stand);} else {const to=workplaces[id];go(to.zone,Object.values(to.spots)[0].stand);}}} onJobs={()=>{go('jobs');}}/>:panel==='education'?<EducationPanel onStarted={()=>setPanel(null)} data={education} zone={zone} age={age} onWalk={campus=>{go(campus);}} onSit={()=>{controls.current.navigate=mySeat;}}/>:panel==='skills'?<SkillsPanel onStarted={()=>setPanel(null)} data={skillData} zone={zone} onWalk={()=>go('lodging')}/>:panel==='needs'?<NeedsPanel onStarted={()=>setPanel(null)} life={life} near={near} zone={zone} onWalk={walkToActivity}/>:panel==='profile'?<ProfilePanel profile={profile} name={name} day={calendar?.day} onEducation={()=>setPanel('education')} onJobs={()=>setPanel('jobs')}/>:panel==='chat'||panel==='friends'?<ChatPanel key={panel} view={panel} area={isOutdoor(zone)?zone:origin} onWalk={(to,at)=>{setPanel(null);go(to,at);}} self={character?.id??''} adult={age>=cityChatRules.generalMinAge} messages={chatMessages} connected={chatConnected} error={chatError} send={(channel,line)=>{
         setChatError(cityChat.current?.sendChat(channel,line)?'':'Şehir odasına bağlantı kesildi.');
       }}/>:panel==='company'?<CompanyPanel company={company} registered={Boolean(character)} perform={perform} onDesk={walkToDesk} zone={zone} onHall={walkToHall}/>:panel==='map'?<>
         <h3 className="map-title">{specOf[isOutdoor(zone)?zone:origin].name} {specOf[isOutdoor(zone)?zone:origin].growth?'gelişim alanı':'mahallesi'}</h3>

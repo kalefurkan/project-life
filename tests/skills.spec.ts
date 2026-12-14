@@ -28,8 +28,8 @@ test('the skills panel lists twenty skills and a study session in the room raise
   await page.screenshot({path:info.outputPath('skills.png')});
   await dialog.getByRole('button',{name:'Kapat'}).click();
   // Every menu entry stays inside the screen.
-  await hud(page,'Menü');
-  for(const button of await page.locator('footer button').all()) {
+  await hud(page,'Telefon');
+  for(const button of await page.locator('.phone-home button').all()) {
     const box=(await button.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize()!.width);

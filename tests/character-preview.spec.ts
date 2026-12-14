@@ -15,7 +15,7 @@ test('character preview updates and the saved model survives reload',async({page
   // The preview stands still for reduced motion, so its pixels can be compared.
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
-  await hud(page,'Menü');await accountButton.click();
+  await hud(page,'Telefon');await accountButton.click();
   await expect(dialog.getByRole('heading',{name:'Mahalleye giriş'})).toBeVisible();
   await dialog.getByRole('button',{name:'Yeni hesap oluştur'}).click();
   await dialog.getByLabel('E-posta').fill(email);

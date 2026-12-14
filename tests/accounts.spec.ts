@@ -13,7 +13,7 @@ test('register, choose a character, and return after logout',async({page},info)=
   const dialog=page.getByRole('dialog');
 
   await page.goto('/');
-  await hud(page,'Menü');await accountButton.click();
+  await hud(page,'Telefon');await accountButton.click();
   await expect(dialog.getByRole('heading',{name:'Mahalleye giriş'})).toBeVisible();
   await page.screenshot({path:test.info().outputPath('login.png')});
   await dialog.getByRole('button',{name:'Yeni hesap oluştur'}).click();
@@ -34,7 +34,7 @@ test('register, choose a character, and return after logout',async({page},info)=
   await menu(page,'Hesabım');
   await dialog.getByRole('button',{name:'Çıkış yap'}).click();
   await expect(profile.getByText('Deniz Kaya')).toBeVisible();
-  await hud(page,'Menü');await accountButton.click();
+  await hud(page,'Telefon');await accountButton.click();
   await dialog.getByLabel('E-posta').fill(email);
   await dialog.getByLabel('Parola').fill(password);
   await dialog.getByRole('button',{name:'Giriş yap'}).click();
@@ -69,6 +69,7 @@ test('register, choose a character, and return after logout',async({page},info)=
   await menu(page,'Çanta');
   await expect(dialog.getByText('Çantanda tüketilebilir ürün yok.')).toBeVisible();
   await dialog.getByRole('button',{name:'Kapat'}).click();
+  await hud(page,'İhtiyaçlar');
   await expect(page.getByRole('meter',{name:'Su',exact:true})).toHaveAttribute('value',/^(92|91)$/);
   await page.getByRole('button',{name:'Bankayı aç'}).click();
   await dialog.getByLabel('Tutar (₺)',{exact:true}).fill('50,50');
@@ -95,12 +96,15 @@ test('register, choose a character, and return after logout',async({page},info)=
 
   const shelves:Record<string,string>={Su:'İçecek rafı',Elma:'Meyve rafı',Sandviç:'Hazır gıda rafı'};
   const prices:Record<string,string>={Su:'₺ 8',Elma:'₺ 12',Sandviç:'₺ 22'};
-  const checkout=world.filter({hasText:'Market kariyeri'});
+  // The till has many choices, so they open as a list.
+  const till=page.getByRole('group',{name:'Kasa'});
+  async function openTill() {
+    if(!await till.isVisible()) await world.getByRole('button',{name:/^Kasa · /}).click({timeout:15000});
+    await expect(till).toBeVisible({timeout:15000});
+  }
   async function atCheckout(name:string) {
-    const far=world.getByRole('button',{name:'Kasa',exact:true}), near=checkout.getByRole('button',{name,exact:true});
-    await expect(far.or(near).first()).toBeVisible({timeout:15000});
-    if(await far.isVisible()) await far.click();
-    await checkout.getByRole('button',{name,exact:true}).click({timeout:15000});
+    await openTill();
+    await till.getByRole('button',{name,exact:true}).click({timeout:15000});
   }
   async function stockShelves(wrongFirst:boolean) {
     await atCheckout('Raf düzenleme');
@@ -124,8 +128,10 @@ test('register, choose a character, and return after logout',async({page},info)=
   await dialog.getByText('Son vardiyalar',{exact:true}).click();
   await expect(dialog.getByText('₺ 15 · +10 XP',{exact:true})).toBeVisible();
   await dialog.getByRole('button',{name:'Kapat'}).click();
-  await expect(checkout.getByRole('button',{name:'Fiyat etiketi kontrolü'})).toBeDisabled();
+  await openTill();
+  await expect(till.getByRole('button',{name:'Fiyat etiketi kontrolü'})).toBeDisabled();
   await page.screenshot({path:test.info().outputPath('checkout.png')});
+  await till.getByRole('button',{name:'Listeyi kapat'}).click();
   await stockShelves(false);
   await expect(page.getByLabel('232 oyun parası')).toBeVisible({timeout:15000});
   // A new title is asked for: the first one is certain once experience and competence are there.
@@ -136,17 +142,21 @@ test('register, choose a character, and return after logout',async({page},info)=
   await atCheckout('Fiyat etiketi kontrolü');
   for(let checked=0;checked<3;checked++) {
     const product=(await page.getByText(/^Sıradaki etiket:/).textContent({timeout:15000}))!.split(': ')[1];
-    const tag=world.filter({hasText:`${product} etiketi`});
-    await tag.getByRole('button').first().click();
+    // Three prices and the catalogue: a list, opened anew after each choice.
+    const tag=page.getByRole('group',{name:`${product} etiketi`});
+    const openTag=()=>world.getByRole('button',{name:new RegExp(`^${product} etiketi · `)}).click({timeout:15000});
+    await openTag();
     if(checked===0) {
       await expect(tag.getByRole('button',{name:'Katalog'})).toBeVisible({timeout:15000});
       await page.screenshot({path:test.info().outputPath('price-check.png')});
       await tag.getByRole('button',{name:'Katalog'}).click();
       await expect(dialog.getByRole('region',{name:'Market kataloğu'})).toContainText(`${product} ${prices[product]}`);
       await dialog.getByRole('button',{name:'Kapat'}).click();
+      await openTag();
       const wrong=(await tag.getByRole('button',{name:/^₺/}).allTextContents()).find(label=>label!==prices[product])!;
       await tag.getByRole('button',{name:wrong,exact:true}).click();
       await expect(note).toContainText('katalog fiyatıyla eşleşmiyor',{timeout:15000});
+      await openTag();
     }
     await tag.getByRole('button',{name:prices[product],exact:true}).click({timeout:15000});
     await expect(page.getByRole('progressbar',{name:'Etiket kontrol ediliyor'})).toBeVisible();
@@ -156,6 +166,7 @@ test('register, choose a character, and return after logout',async({page},info)=
 
   await page.reload();
   await expect(page.getByLabel('253,6 oyun parası')).toBeVisible();
+  await hud(page,'İhtiyaçlar');
   await expect(page.getByRole('meter',{name:'Su',exact:true})).toHaveAttribute('value',/^(70|69|68)$/);
   await expect(page.getByRole('meter',{name:'Enerji',exact:true})).toHaveAttribute('value',/^(74|73|72)$/);
   await page.getByRole('button',{name:'Bankayı aç'}).click();

@@ -155,3 +155,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] Karakterler için NPC LOD ve fiziksel mobil cihazda FPS ölçümü
 - [ ] Topuz saç modeli (CC0 topuz bulunamadı, şimdilik örgü)
 - [x] Altınköprü ikiz ve kademeli kulelerine karma cephe ve pencere bazında gece aydınlatması
+
+- [x] §34 akıllı telefon: uygulamalar, haberler, takvim, bildirimler, taksi uygulaması.

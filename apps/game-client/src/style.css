@@ -22,7 +22,7 @@ main{height:100dvh;position:relative;overflow:hidden;isolation:isolate;user-sele
 .world{overflow:hidden}
 
 /* Cards that float over the world. */
-.player,.location,.clock,.wallet,.mission,.openings,.needs,.map-card,.camera-tools,footer,.action button,.dpad button{
+.player,.location,.clock,.wallet,.mission,.openings,.needs,.map-card,.camera-tools,.action button,.dpad button{
   background:var(--header);border:1px solid #ffffff;box-shadow:var(--shadow);backdrop-filter:blur(10px) saturate(1.2)}
 .topbar{position:absolute;inset:0 0 auto;padding:var(--safe-t) var(--gap) 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
 .topbar>*{pointer-events:auto}
@@ -73,9 +73,6 @@ main{height:100dvh;position:relative;overflow:hidden;isolation:isolate;user-sele
 .camera-tools button{width:42px;height:40px;display:grid;place-items:center;background:none;border:0;font-size:15px}
 .camera-tools button+button{border-top:1px solid var(--line)}
 
-footer{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--safe-b);display:flex;gap:2px;padding:6px;border-radius:22px}
-footer button{display:grid;justify-items:center;gap:3px;min-width:82px;padding:9px 10px 8px;border:0;border-radius:16px;background:none;font-size:12px;font-weight:700}
-footer .icon{font-size:18px;color:var(--accent)}
 .action{position:absolute;bottom:var(--safe-b);right:var(--gap);display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;max-width:38vw}
 .action button{min-height:48px;padding:0 18px;border-radius:16px;font-size:14px;font-weight:800}
 .action .courier-action,.action .shop-button{background:var(--warm-soft);color:#8a4a02;border-color:#fff}
@@ -230,11 +227,10 @@ summary{cursor:pointer;font-weight:700}
 
 @media (hover:hover){
   :is(.account-primary,.action .interact):enabled:hover{filter:brightness(1.08)}
-  :is(footer button,.camera-tools button,.account-secondary,.character-tools .tool):enabled:hover{background:var(--accent-soft)}
+  :is(.phone-back,.camera-tools button,.account-secondary,.character-tools .tool):enabled:hover{background:var(--accent-soft)}
   .choice-grid label:hover{border-color:var(--line-strong)}
   .choice-grid label:has(:checked):hover{border-color:var(--accent)}
 }
-@media (max-width:1180px) and (pointer:fine){footer button{min-width:66px}}
 
 /* What is open to the player, under the starter tasks. */
 .openings{border-radius:var(--r-m);padding:11px 12px;display:grid;gap:8px;min-height:0}
@@ -300,9 +296,6 @@ main[data-far=true] .avatar-tag{display:none}
   .openings:not(.openings-full){padding:7px 8px;gap:5px;border-radius:13px}.openings:not(.openings-full) ul{display:none}.openings-fold{font-size:11.5px;min-height:30px;gap:5px}
   .openings:not(.openings-full) .openings-tabs button{padding:5px 2px;font-size:10.5px}
   .hood-plate{padding:2px 5px;max-width:66px}.hood-plate b{font-size:8.5px}.hood-plate small{display:none}
-  footer{left:var(--gap);right:var(--gap);transform:none;justify-content:space-around;padding:3px;border-radius:18px}
-  footer button{min-width:0;flex:1;padding:6px 2px 5px;font-size:10.5px;gap:2px}
-  footer .icon{font-size:16px}
   .action{bottom:calc(var(--safe-b) + 70px);flex-direction:column;align-items:flex-end;max-width:50vw}
   .action button{min-height:44px;padding-inline:15px;font-size:13px}
   .action .run{display:block;touch-action:none}
@@ -313,7 +306,7 @@ main[data-far=true] .avatar-tag{display:none}
   .dpad button:active,.action .run:active{background:var(--accent);color:var(--ink)}
   .action .act:disabled{opacity:.45}
   /* A blur behind every card is too costly for phones. */
-  .player,.location,.clock,.wallet,.mission,.openings,.needs,.map-card,.camera-tools,footer,.action button,.dpad button{backdrop-filter:none}
+  .player,.location,.clock,.wallet,.mission,.openings,.needs,.map-card,.camera-tools,.action button,.dpad button{backdrop-filter:none}
   dialog::backdrop{backdrop-filter:none}
 }
 @media (max-width:700px){
@@ -334,7 +327,6 @@ main[data-far=true] .avatar-tag{display:none}
 @media (max-height:480px) and (pointer:coarse){
   .status-stack{display:none}.location{left:50%;top:var(--safe-t);transform:translateX(-50%)}
   .map-card{width:78px}.camera-tools{top:calc(var(--safe-t) + 44px);right:98px}
-  footer{left:50%;right:auto;transform:translateX(-50%)}footer button{min-width:60px}
   .action,.dpad{bottom:var(--safe-b)}
   .account-dialog .character-editor{grid-template-columns:1fr 1fr;grid-template-rows:none}
 }
@@ -539,28 +531,23 @@ section[aria-label$=" etkinliği"]{display:flex;flex-direction:column;gap:8px}
 .mission[data-folded=true]{display:none}
 .map-card{top:calc(var(--safe-t) + 92px);right:calc(var(--gap) + 56px);z-index:6}
 .camera-tools{top:calc(var(--safe-t) + 146px);right:calc(var(--gap) + 56px);z-index:6}
-footer{left:calc(var(--gap) + 56px);right:auto;top:calc(var(--safe-t) + 92px);bottom:auto;transform:none;display:grid;grid-template-columns:repeat(3,minmax(78px,1fr));width:min(300px,calc(100vw - 2*var(--gap) - 56px));gap:4px;z-index:7;background:var(--header)}
-footer[hidden]{display:none}
-footer button{position:relative;min-width:0;padding:11px 4px;font-size:12px}
-footer .icon{font-size:21px}
 .home-arrange{bottom:calc(var(--safe-b) + 92px)}
 @media (max-width:760px){
-  .hud-rail,.status-stack,.map-card,footer{top:calc(var(--safe-t) + 100px)}
+  .hud-rail,.status-stack,.map-card{top:calc(var(--safe-t) + 100px)}
   .camera-tools{top:calc(var(--safe-t) + 154px)}
   .action,.dpad{bottom:var(--safe-b)}
   .home-arrange{bottom:calc(var(--safe-b) + 116px)}
 }
 @media (max-height:480px) and (pointer:coarse){
   .status-stack{display:grid}
-  .hud-rail,.status-stack,.map-card,footer{top:calc(var(--safe-t) + 52px)}
+  .hud-rail,.status-stack,.map-card{top:calc(var(--safe-t) + 52px)}
   .hud-rail{display:flex;gap:6px}.hud-left{top:calc(var(--safe-t) + 52px)}
   .hud-right{right:var(--gap)}
-  .status-stack,footer{left:var(--gap);top:calc(var(--safe-t) + 104px)}
+  .status-stack{left:var(--gap);top:calc(var(--safe-t) + 104px)}
   .map-card,.camera-tools{right:var(--gap);top:calc(var(--safe-t) + 104px)}
-  footer{grid-template-columns:repeat(5,minmax(64px,1fr));width:min(400px,70vw)}
 }
 /* What is unfolded is read, not looked through. */
-footer,.needs,.mission,.openings,.map-card,.camera-tools{background:#fffdf8}
+.needs,.mission,.openings,.map-card,.camera-tools{background:#fffdf8}
 .camera-tools{width:auto}
 /* Phones: everything that floats is smaller, so the neighbourhood keeps the screen. */
 @media (max-width:760px),(max-height:480px) and (pointer:coarse){
@@ -583,15 +570,12 @@ footer,.needs,.mission,.openings,.map-card,.camera-tools{background:#fffdf8}
   .hot[data-near=false] button{font-size:11px}
   .hot-title{font-size:11px;padding:3px 8px}
   .camera-tools button{width:36px;height:32px}
-  footer button{padding:8px 3px;font-size:11px}
-  footer .icon{font-size:17px}
 }
 @media (max-width:760px){
   .location{top:calc(var(--safe-t) + 44px);padding:4px 10px 4px 8px;font-size:11px;gap:5px}
-  .hud-rail,.status-stack,.map-card,footer{top:calc(var(--safe-t) + 76px)}
-  .status-stack,footer{left:calc(var(--gap) + 44px)}
+  .hud-rail,.status-stack,.map-card{top:calc(var(--safe-t) + 76px)}
+  .status-stack{left:calc(var(--gap) + 44px)}
   .status-stack{width:min(240px,calc(100vw - 2*var(--gap) - 88px))}
-  footer{width:min(264px,calc(100vw - 2*var(--gap) - 44px))}
   .map-card,.camera-tools{right:calc(var(--gap) + 44px)}
   .camera-tools{top:calc(var(--safe-t) + 118px)}
 }
@@ -602,3 +586,24 @@ footer,.needs,.mission,.openings,.map-card,.camera-tools{background:#fffdf8}
 .spot-sheet ul{margin:0;padding:0;list-style:none;overflow-y:auto;display:grid;gap:6px}
 .spot-sheet li button{width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--accent-deep);font-weight:800;font-size:13px;text-align:left}
 .spot-sheet li button:disabled{background:var(--field);color:var(--muted)}
+
+/* §34: the phone sits in the lower right corner and fills the screen on small devices. */
+dialog.phone-dialog:not(.character-dialog){width:360px;max-width:calc(100vw - 24px);height:min(680px,calc(100dvh - 24px));max-height:none;margin:auto 12px 12px auto;border:8px solid #14212c;border-radius:36px;padding:16px}
+dialog.phone-dialog::backdrop{background:#14212c33;backdrop-filter:none}
+.phone-back{margin-right:4px}
+.phone-time{margin:0 0 14px;text-align:center;font-size:30px;font-weight:800}
+.phone-home ul{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin:0;padding:0;list-style:none}
+.phone-home li{margin:0}
+.phone-home button{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;border:0;background:none;color:inherit;padding:0;cursor:pointer}
+.phone-home small{font-size:11px;line-height:1.2;text-align:center}
+.phone-icon{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--brand,#2f7f6f);color:#fff}
+.phone-icon .icon{width:26px;height:26px}
+dialog ul.phone-list{margin:0;padding:0;list-style:none}
+.phone-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #8883}
+.phone-list span{display:flex;flex-direction:column;gap:2px}
+.phone-list small{opacity:.7}
+.phone-list button{flex:none;width:auto;margin:0}
+@media (max-width:760px),(max-height:480px) and (pointer:coarse){
+  dialog.phone-dialog:not(.character-dialog){width:100vw;max-width:100vw;height:100dvh;margin:0;border:0;border-radius:0;padding:14px 14px max(14px,env(safe-area-inset-bottom))}
+}
+

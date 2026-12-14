@@ -4,7 +4,7 @@ import type {CityChatChannel,CityChatMessage,SocialCommand,SocialState,Zone} fro
 import {AccountError,request,submitAccount} from './account';
 import {Conversation,FriendList,GroupList,EventList,type EventAct,type GroupAct,PlayerCard,type Act,type Chosen} from './friends';
 
-export function ChatPanel({adult,self,area,onWalk,messages,connected,error,send}:{
+export function ChatPanel({view='chat',adult,self,area,onWalk,messages,connected,error,send}:{view?:'chat'|'friends';
   adult:boolean;self:string;area:string;
   onWalk:(zone:Zone,at?:{x:number;z:number})=>void;
   messages:CityChatMessage[];connected:boolean;error:string;
@@ -45,7 +45,7 @@ export function ChatPanel({adult,self,area,onWalk,messages,connected,error,send}
   const write=(player:Chosen)=>{setWriting({id:player.id,name:player.name});setChosen(undefined);setNote('');};
   const blocked=new Set(social?.blocked.map(item=>item.id));
   return <div className="company-form">
-    <label>Kanal<select value={current} onChange={event=>setChannel(event.target.value as CityChatChannel)}>
+    {view==='chat'&&<><label>Kanal<select value={current} onChange={event=>setChannel(event.target.value as CityChatChannel)}>
       <option value="general">Genel</option><option value="nearby">Yakınlık</option>
       {channels.map(item=><option value={item.key} key={item.key}>{item.label}</option>)}
     </select></label>
@@ -53,14 +53,14 @@ export function ChatPanel({adult,self,area,onWalk,messages,connected,error,send}
       {messages.filter(message=>message.channel===current&&!blocked.has(message.from)).map(message=>
         <li key={message.id}>{message.from===self?<strong>{message.name}</strong>
           :<button type="button" className="chat-name" aria-label={`${message.name} için seçenekler`} onClick={()=>card({id:message.from,name:message.name})}>{message.name}</button>} {message.text}</li>)}
-    </ul>
+    </ul></>}
     {chosen&&<PlayerCard player={chosen} social={social} act={act} onWrite={()=>write(chosen)} onClose={()=>{setChosen(undefined);setNote('');}}/>}
     {writing&&<Conversation key={writing.id} friend={writing} adult={adult} act={act} onClose={()=>setWriting(undefined)}/>}
     {social&&<FriendList social={social} onCard={card} onWrite={write}/>}
     {social&&<GroupList social={social} adult={adult} act={group}/>}
     {social&&<EventList social={social} adult={adult} area={area} act={event} onWalk={onWalk}/>}
     {note&&<p role="status">{note}</p>}
-    <form className="company-form" onSubmit={event=>{event.preventDefault();send(current,phrase);}}>
+    {view==='chat'&&<><form className="company-form" onSubmit={event=>{event.preventDefault();send(current,phrase);}}>
       <label>Hazır mesaj<select value={phrase} onChange={event=>setPhrase(Number(event.target.value))}>
         {cityChatRules.phrases.map((text,index)=><option value={index} key={text}>{text}</option>)}
       </select></label>
@@ -85,6 +85,6 @@ export function ChatPanel({adult,self,area,onWalk,messages,connected,error,send}
         <button type="button" className="account-secondary" aria-label={`${item.name} engelini kaldır`} onClick={()=>act({kind:'unblock',target:item.id},`${item.name} engeli kaldırıldı.`)}>Engeli kaldır</button></div>)}
     </details>}
     {!connected&&<p role="status">Şehir odasına bağlanınca sohbet açılır.</p>}
-    {error&&<p role="alert">{error}</p>}
+    {error&&<p role="alert">{error}</p>}</>}
   </div>;
 }

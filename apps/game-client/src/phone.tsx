@@ -1,0 +1,113 @@
+import {useEffect,useState} from 'react';
+import {fareOf,hoodIds,specOf} from '@life/world-system';
+import type {HoodZone,NewsItem,SocialState,Zone} from '@life/shared';
+import {request} from './account';
+import {Icon,type IconName} from './icons';
+import {formatBalance} from './life';
+
+/** §34: the character's phone. Every app opens the screen the game already has, under the rules it already has. */
+export type PhoneApp={id:string;label:string;icon:IconName;badge?:number;run:()=>void};
+
+export function PhoneHome({apps,time}:{apps:PhoneApp[];time:string}) {
+  return <div className="phone-home">
+    <p className="phone-time">{time}</p>
+    <ul>{apps.map(app=><li key={app.id}>
+      <button type="button" aria-label={app.label} onClick={app.run}>
+        <span className="phone-icon" data-app={app.id}><Icon name={app.icon}/>{app.badge?<i className="nav-badge" aria-hidden="true">{app.badge}</i>:null}</span>
+        <small>{app.label}</small>
+      </button>
+    </li>)}</ul>
+  </div>;
+}
+
+/** The same taxi the city plan offers: from the street, on foot, for the fare. */
+export function TaxiApp({here,outside,driving,busy,balance,open,onRide}:{here:HoodZone;outside:boolean;driving:boolean;busy:boolean;balance?:number;open:(id:HoodZone)=>boolean;onRide:(to:HoodZone)=>void}) {
+  const blocked=!outside?'Taksi çağırmak için önce dışarı çık.':driving?'Araçtayken taksi çağrılmaz.':'';
+  const reachable=hoodIds.filter(id=>id!==here&&open(id));
+  return <section className="company-form" aria-label="Taksi">
+    <p>{blocked||(reachable.length?'Nereye gidiyorsun? Ücret bankadan ödenir.':'Taksiyle gidebileceğin başka açık mahalle yok. Mahalleler gelişimine göre açılır; kilit şartları haritada yazar.')}</p>
+    <ul className="phone-list">{reachable.map(id=>{
+      const fare=fareOf('taxi',here,id);
+      return <li key={id}><span><b>{specOf[id].name}</b><small>₺ {formatBalance(fare)}</small></span>
+        <button type="button" className="account-secondary" aria-label={`${specOf[id].name} için taksi çağır`} disabled={Boolean(blocked)||busy||(balance??0)<fare} onClick={()=>onRide(id)}>Çağır</button></li>;
+    })}</ul>
+  </section>;
+}
+
+export function ShoppingApp({onGo}:{onGo:(zone:Zone)=>void}) {
+  const shops:[Zone,string,string][]=[['market','Market','Yiyecek ve içecek'],['barber','Berber','Saç ve bakım hizmeti'],['jobs','İş bulma panosu','İlanlar istasyonun yanında']];
+  return <section className="company-form" aria-label="Alışveriş">
+    <p>Alışveriş dükkânda yapılır; buradan yolunu tutarsın.</p>
+    <ul className="phone-list">{shops.map(([zone,name,about])=><li key={zone}><span><b>{name}</b><small>{about}</small></span>
+      <button type="button" className="account-secondary" aria-label={`${name}: yürü`} onClick={()=>onGo(zone)}>Yürü</button></li>)}</ul>
+  </section>;
+}
+
+const offices:Record<string,string>={mayor_yayla:'Yayla',mayor_tepeli:'Tepeli',mayor_merkez:'Merkez',mayor_kiyi:'Kıyı'};
+const taxes:Record<string,string>={income:'Gelir vergisi',corporate:'Kurumlar vergisi',property:'Emlak vergisi',sales:'Satış vergisi',vehicle:'Araç vergisi',business_licence:'Ruhsat bedeli'};
+const places:Record<string,string>={national:'ülke geneli',yayla:'Yayla',tepeli:'Tepeli',merkez:'Merkez',kiyi:'Kıyı'};
+function headline(item:NewsItem) {
+  if(item.kind==='mayor') return item.subject?`${offices[item.detail]} belediye başkanlığını ${item.subject} kazandı.`:`${offices[item.detail]} belediye seçiminde kazanan çıkmadı.`;
+  if(item.kind==='presidency') return item.subject==='elected'?'Devlet başkanlığı seçimi sonuçlandı.':'Devlet başkanlığı seçiminde kazanan çıkmadı.';
+  if(item.kind==='project') return `Belediye işi teslim edildi: ${item.subject}`;
+  const [kind,scope]=item.subject.split(':');
+  return `${taxes[kind!]} (${places[scope!]}) %${(Number(item.detail)/100).toLocaleString('tr-TR')} oldu.`;
+}
+const when=(at:string)=>new Date(at).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+
+function useLoaded<T>(path:string) {
+  const [data,setData]=useState<T>();
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>{
+    const abort=new AbortController();
+    request<T>(path,{signal:abort.signal}).then(setData).catch(()=>{if(!abort.signal.aborted) setFailed(true);});
+    return ()=>abort.abort();
+  },[path]);
+  return {data,failed};
+}
+
+export function NewsApp() {
+  const {data,failed}=useLoaded<{items:NewsItem[]}>('news');
+  if(!data) return <p>{failed?'Haberler alınamadı.':'Yükleniyor…'}</p>;
+  if(!data.items.length) return <p>Henüz haber yok. Seçim sonuçları, vergi değişiklikleri ve teslim edilen belediye işleri burada görünür.</p>;
+  return <ul className="phone-list">{data.items.map((item,n)=><li key={n}><span><b>{headline(item)}</b><small>{when(item.at)}</small></span></li>)}</ul>;
+}
+
+type Schedule={votingStartsAt:string;votingEndsAt:string};
+const elections=[['elections/municipal','Belediye başkanlığı oylaması'],['elections/municipal/council','Belediye meclisi oylaması'],['elections/parliament','Milletvekili oylaması'],['elections/presidency','Devlet başkanlığı oylaması']] as const;
+
+export function CalendarApp({game}:{game?:{day:number;time:string}}) {
+  const social=useLoaded<SocialState>('social');
+  const [votes,setVotes]=useState<{name:string;at:string}[]>([]);
+  useEffect(()=>{
+    let live=true;
+    void Promise.all(elections.map(([path,name])=>request<Schedule>(path).then(s=>({name,at:s.votingStartsAt})).catch(()=>undefined)))
+      .then(found=>{if(live) setVotes(found.filter(Boolean) as {name:string;at:string}[]);});
+    return ()=>{live=false;};
+  },[]);
+  const mine=social.data?.events.filter(event=>event.mine||event.going)??[];
+  const rows=[...mine.map(event=>({name:event.title,at:event.startsAt})),...votes].sort((a,b)=>a.at.localeCompare(b.at));
+  return <section className="company-form" aria-label="Takvim">
+    {game&&<p>Oyun günü <b>{game.day}</b>, saat {game.time}.</p>}
+    {rows.length?<ul className="phone-list">{rows.map(row=><li key={row.name+row.at}><span><b>{row.name}</b><small>{when(row.at)}</small></span></li>)}</ul>
+      :<p>Takviminde bir şey yok. Katıldığın etkinlikler ve seçim günleri burada görünür.</p>}
+  </section>;
+}
+
+export type Notice={text:string;action?:string;run?:()=>void};
+export function NoticesApp({now,past}:{now:Notice[];past:{text:string;at:string}[]}) {
+  return <section className="company-form" aria-label="Bildirimler">
+    {now.length>0&&<ul className="phone-list">{now.map(item=><li key={item.text}><span><b>{item.text}</b></span>
+      {item.run&&<button type="button" className="account-secondary" onClick={item.run}>{item.action}</button>}</li>)}</ul>}
+    {past.length>0&&<><h3 className="map-title">Bu oturumda</h3><ul className="phone-list">{past.map((item,n)=><li key={n}><span>{item.text}<small>{item.at}</small></span></li>)}</ul></>}
+    {!now.length&&!past.length&&<p>Yeni bildirim yok.</p>}
+  </section>;
+}
+
+export function PremiumApp() {
+  const {data,failed}=useLoaded<{balance:number}>('premium');
+  return <section className="company-form" aria-label="Premium mağaza">
+    <p>{data?<>Premium bakiyen: <b>{data.balance}</b></>:failed?'Bakiye alınamadı.':'Yükleniyor…'}</p>
+    <p>Mağaza henüz açık değil; hiçbir şey satılmıyor.</p>
+  </section>;
+}

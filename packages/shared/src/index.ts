@@ -429,3 +429,6 @@ export type SocialCommand={kind:'block'|'unblock'|'friend'|'unfriend'|'follow'|'
 export type ReportView={id:string;reporter:string;targetId:string;target:string;reason:string;evidence:{text:string;at:string}[];at:string;reporters:number};
 export type ModerationState={reports:ReportView[];muted:{id:string;name:string;until:string;automatic:boolean}[]};
 export type ModerationCommand={kind:'dismiss';report:string}|{kind:'mute';report:string;hours:number}|{kind:'lift';character:string};
+
+/** §34: one public fact for the phone's news. */
+export type NewsItem={kind:'mayor'|'presidency'|'tax'|'project';subject:string;detail:string;at:string};

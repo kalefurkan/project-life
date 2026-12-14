@@ -685,3 +685,8 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - §31 dilim 3: ofis, konaklama masası, kafe ve restoran masaları ile evdeki kanepe (iki kişilik) ve yemek masasında "Otur" (seatsOf/seatNear). Sunucu en yakın koltuğu arar; en yakın iki koltuk gösterilir. Oturan karakter koltuğa oturur, uzaktaki oyuncular da görür. tests/homes.test.ts, tests/homes.spec.ts.
 - §31 dilim 4: evdeki mutfak dolabında buzdolabı (fridge_put / fridge_eat): sahip veya kiracı çantadaki yiyeceği koyar, eve girebilen herkes yer (ihtiyaç etkisi marketteki gibi). Hata düzeltmesi: evdeyken sayfa yenilenince karakter içeri dönüyor (place sunucudan alınıp sahneye veriliyor).
 - §32 dilim 1: otoparkta galeri ve garaj. Kişisel araç nakit veya %20 peşinat + taşıt kredisiyle alınır (artık açık), en çok 5; liste fiyatının %60'ına geri satılır, kredisi süren satılamaz. tests/vehicles.spec.ts.
+
+## §34 akıllı telefon (14 Aralık 2026)
+
+- Tip denetimi temiz. `phone`, `accounts`, `courier` masaüstü+mobil geçti; `skills` ve `friends` geçti.
+- Tam Playwright koşusu ve vitest çalıştırılmadı.
