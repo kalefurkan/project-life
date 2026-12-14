@@ -440,3 +440,10 @@ export type ModerationCommand={kind:'dismiss';report:string}|{kind:'mute';report
 
 /** §34: one public fact for the phone's news. */
 export type NewsItem={kind:'mayor'|'presidency'|'tax'|'project'|'sponsor';subject:string;detail:string;at:string};
+
+export type PanelMe={role:string;sections:{id:string;name:string;edit:boolean}[]};
+export type PanelList={columns:string[];rows:{id:string;cells:string[]}[];more:boolean};
+export type PanelSettings={numbers:{key:string;section:string;label:string;initial:number;min:number;max:number;value:number|null}[];
+  switches:{key:string;section:string;label:string;off:boolean}[]};
+export type PanelStatus={server:{uptimeSeconds:number;memoryMb:number;online:number;databaseMb:number;databaseMs:number;migrations:number|null;connections:number;waiting:number};
+  players:Record<'accounts'|'newDay'|'newWeek'|'activeDay'|'activeWeek'|'suspended'|'characters'|'companies'|'openReports',number>|null};

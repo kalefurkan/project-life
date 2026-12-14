@@ -115,6 +115,8 @@ test('the manager panel changes nothing for others and shows the real time of a 
   await testDb().query('UPDATE users SET is_admin=true WHERE id=(SELECT user_id FROM characters ORDER BY created_at DESC LIMIT 1)');
   await page.reload();
   await menu(page,'Hesabım');
+  await page.getByRole('link',{name:'Yönetim paneli'}).click();
+  await page.getByRole('button',{name:'Seçim ve kamu kurumları'}).click();
   const panel=page.getByRole('region',{name:'Yönetim paneli'});
   await expect(panel).toContainText('8 oyun saati = 40 gerçek dakika');
   await panel.scrollIntoViewIfNeeded();
@@ -125,6 +127,7 @@ test('the manager panel changes nothing for others and shows the real time of a 
   await panel.getByRole('button',{name:'Kaydet'}).click();
   await expect(panel).toContainText('Kaydedildi');
   // §15: the economy as the ledger tells it.
+  await page.getByRole('button',{name:'Ekonomi',exact:true}).click();
   const economy=page.getByRole('region',{name:'Ekonomi paneli'});
   await expect(economy).toContainText('Toplam para arzı');
   for(const label of ['Günlük üretilen para','Günlük harcanan para','Ortalama ücret','Ortalama mülk fiyatı','Fiyat endeksi','Şirket gelirleri (gün)','Vergi geliri (toplam)'])
@@ -132,6 +135,21 @@ test('the manager panel changes nothing for others and shows the real time of a 
   await expect(economy.getByRole('list',{name:'Servet dağılımı'}).getByRole('listitem')).toHaveCount(5);
   await economy.scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('economy.png')});
+  // §40: a number changed on the panel, a list with its actions, and the record of both.
+  await page.getByRole('button',{name:'Meslek ve maaş'}).click();
+  const pay=page.getByRole('spinbutton',{name:'Kurye teslimat ücreti'});
+  await pay.fill('2500');
+  await pay.locator('..').getByRole('button',{name:'Kaydet'}).click();
+  await expect(page.getByRole('status').filter({hasText:'Kaydedildi.'})).toBeVisible();
+  await pay.locator('..').getByRole('button',{name:'Varsayılana dön'}).click();
+  await expect(pay).toHaveValue('2400');
+  await page.screenshot({path:info.outputPath('panel-ayarlar.png')});
+  await page.getByRole('button',{name:'Oyuncular'}).click();
+  await page.getByRole('button',{name:'Seç',exact:true}).first().click();
+  await expect(page.getByRole('region',{name:'Seçili kayıt'}).getByRole('button',{name:'Askıya al'})).toBeVisible();
+  await page.screenshot({path:info.outputPath('panel-oyuncular.png')});
+  await page.getByRole('button',{name:'Denetim kaydı'}).click();
+  await expect(page.getByRole('cell',{name:'setting'}).first()).toBeVisible();
 });
 test('every outdoor work place is off the road',async({page},info)=>{
   test.setTimeout(120000);

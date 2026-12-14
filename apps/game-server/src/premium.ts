@@ -1,6 +1,6 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {ownershipRules,premiumItems,premiumRules,storeProducts,vehiclePrices,type PremiumItemId,type StoreProductId} from '@life/game-config';
+import {switchedOff,ownershipRules,premiumItems,premiumRules,storeProducts,vehiclePrices,type PremiumItemId,type StoreProductId} from '@life/game-config';
 import {transfer} from './ledger.ts';
 import {transaction} from './transaction.ts';
 
@@ -132,6 +132,7 @@ export function registerPremium(api:FastifyInstance,db:Pool,identity:(request:Fa
     return transaction(db,async client=>{
       const character=await mine(client,user.id);
       if(!character) return reply.code(404).send({code:'CHARACTER_REQUIRED'});
+      if(switchedOff(`premium:${request.body.item}`)) return reply.code(409).send({code:'SWITCHED_OFF'});
       const refused=await buyItem(client,character,request.body.item);
       return refused?reply.code(409).send({code:refused}):state(client,character);
     });

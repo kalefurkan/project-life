@@ -730,3 +730,13 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Bildirimler veritabanı tetikleyicileriyle yazılır (başvuru, işe alım/ret, arkadaşlık, polis tutanağı, başarım); 8 başarım, ödül yok.
 - Tip denetimi temiz; vitest tam koşuda 215/216 geçti, kalan yeni testteki veri hatası ve bir sorgu hatasıydı, düzeltilip `database` testi 3/3 geçti; `phone` ve `friends` masaüstü+mobil geçti (8/8). Tam Playwright koşusu yapılmadı.
 - Denenmedi: tarayıcıda gelen bir bildirimin listede ve simge sayacında görünmesi (yalnız vitest); büyük veride index etkisi ölçülmedi.
+
+## §40 yönetim paneli (14 Aralık 2026)
+
+- Kararlar: ayrı sayfa; sayılar ve aç/kapa değişebilir; harita için yalnız aç/kapa; Super Admin kalıcı silebilir.
+- `084_admin_panel.sql`: rol, askı, silinme, `game_settings`, kalıcı denetim kaydı, `admin_adjust` defter nedeni.
+- Kalıcı silme: kişisel veriler, mesajlar, arkadaşlıklar ve oturumlar silinir, e-posta yok edilir, karakter adsızlaştırılır; defter kayıtları kalır. Açık şirketi ya da makamı olan hesap silinmez.
+- Eski oyun içi yönetici panelleri `/admin.html`'ye taşındı; `is_admin` hâlâ Super Admin sayılır.
+- Tip denetimi temiz; vitest 218/218; panel kullanan dört Playwright senaryosu (government, moderation, professions yönetici testi) masaüstü+mobil geçti. Tam Playwright koşusu yapılmadı.
+- Denenmedi: askıya alınan oyuncunun açık oda bağlantısının kopması ve panel giriş formu tarayıcıda; kapalı mahalle, meslek, kurs, mülk türü anahtarları (yalnız premium ürün ve fiyat testte).
+

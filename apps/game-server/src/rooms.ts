@@ -171,8 +171,11 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       presenceBus.on('activity',this.#act);
       presenceBus.on('vehicleSold',this.#sold);
       presenceBus.on('blocks',this.#blocks);
+      presenceBus.on('kick',this.#kick);
     }
-    onDispose() {for(const car of this.state.vehicles.values()) {void this.#saveFuel(car);streets.delete(car.id);}presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);presenceBus.off('vehicleSold',this.#sold);presenceBus.off('blocks',this.#blocks);}
+    onDispose() {for(const car of this.state.vehicles.values()) {void this.#saveFuel(car);streets.delete(car.id);}presenceBus.off('needs',this.#needs);presenceBus.off('life',this.#invalidate);presenceBus.off('outfit',this.#dress);presenceBus.off('activity',this.#act);presenceBus.off('vehicleSold',this.#sold);presenceBus.off('blocks',this.#blocks);presenceBus.off('kick',this.#kick);}
+
+    #kick=(id:string)=>{this.#pilots.get(id)?.client.leave(CloseCode.WITH_ERROR);};
 
     onAuth(_client:Client,options:{ticket?:unknown}) {
       const ticket=consumeTicket(options?.ticket);

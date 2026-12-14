@@ -97,6 +97,8 @@ export default defineConfig(({mode})=>({
     },
   }],
   base:mode==='pages'?'./':'/',
+  // §40: the management panel is a second page of the same app.
+  build:{rollupOptions:{input:{main:resolve(import.meta.dirname,'index.html'),admin:resolve(import.meta.dirname,'admin.html')}}},
   server:{
     // Quick tunnels for testing from other networks (see DEPLOYMENT.md). Add your own host with LIFE_ALLOWED_HOSTS=a.example.com,b.example.com.
     allowedHosts:['.trycloudflare.com','.ngrok-free.app','.ngrok.app',...(process.env.LIFE_ALLOWED_HOSTS?.split(',')??[])],

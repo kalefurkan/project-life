@@ -168,3 +168,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §38 kalan (yayın aşaması): Redis ile çok süreç, gerçek ağda ölçüm; oda bölme ölçüm gerektirirse.
 - [x] §39: migration çalıştırıcı, FK index'leri, bildirim ve başarımlar, demo seed, tablo eşlemesi.
 - [ ] §39 kalan (yayın aşaması): veri saklama süreleri, yedekleme ve geri yükleme provası.
+- [x] §40: ayrı yönetim paneli, altı rol, denetim kaydı, askı/kalıcı silme, para düzeltme, canlı sayı ve aç/kapa ayarları.
+- [ ] §40 kalan: tek tek arsa/bina kapatma, şirket ve mülk üzerinde işlem, seçim takvimi yönetimi, panel metinlerinin i18n'e taşınması.

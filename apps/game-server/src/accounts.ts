@@ -12,6 +12,7 @@ import {registerPresence} from './presence.ts';
 import {registerCompany} from './company.ts';
 import {registerEducation} from './education.ts';
 import {registerAdmin} from './admin.ts';
+import {registerPanel} from './panel.ts';
 import {registerSocial} from './social.ts';
 import {registerPremium} from './premium.ts';
 import {registerPremiumCompany} from './premium-company.ts';
@@ -41,7 +42,7 @@ const sessionAge = 7 * 24 * 60 * 60;
 const fields = `id, name, ${ageSql} AS age, outfit, customization`;
 const cookieName = 'life_session';
 const windowMs = 60_000;
-type Account = {id:string; email:string; password_hash:string};
+type Account = {id:string; email:string; password_hash:string; suspended?:boolean};
 type Identity = {id:string; email:string};
 type PasswordInput = {email:string; password:string};
 type CharacterInput = {name:string; outfit:string; customization?:Record<string,string>};
@@ -101,7 +102,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     const token = readToken(request);
     if(!token) return undefined;
     const {rows} = await db.query<Identity>(
-      'SELECT u.id,u.email FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=$1 AND s.expires_at>now()',
+      'SELECT u.id,u.email FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.suspended_at IS NULL',
       [tokenHash(token)]
     );
     return rows[0];
@@ -140,6 +141,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerSkills(api,db,identity);
     registerEducation(api,db,identity);
     registerAdmin(api,db,identity);
+    registerPanel(api,db,identity);
     registerSocial(api,db,identity);
     registerPremium(api,db,identity);
     registerPremiumCompany(api,db,identity);
@@ -187,12 +189,14 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     api.post<{Body:PasswordInput}>('/login',{schema:{body:{...credentials,properties:{
       ...credentials.properties,password:{type:'string',minLength:1,maxLength:128},
     }}},preHandler:throttle},async(request,reply)=>{
-      const {rows}=await db.query<Account>('SELECT id,email,password_hash FROM users WHERE email=$1',[request.body.email.toLowerCase()]);
+      const {rows}=await db.query<Account>('SELECT id,email,password_hash,suspended_at IS NOT NULL AS suspended FROM users WHERE email=$1',[request.body.email.toLowerCase()]);
       const user=rows[0];
       // Check again after the database wait, before reserving a derivation slot.
       if(activeDerivations>=4) return reply.header('Retry-After','60').code(429).send({code:'TRY_LATER'});
       const valid=await derive(()=>verifyPassword(request.body.password,user?.password_hash));
       if(!valid || !user) return reply.code(401).send({code:'INVALID_CREDENTIALS'});
+      // Said only to someone who knows the password.
+      if(user.suspended) return reply.code(403).send({code:'ACCOUNT_SUSPENDED'});
       const token=await transaction(db,async client=>{
         const token=await issue(client,user.id,readToken(request));
         await client.query("INSERT INTO account_audit(user_id,event) VALUES ($1,'login')",[user.id]);

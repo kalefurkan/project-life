@@ -23,6 +23,16 @@ PostgreSQL ve Redis portları geliştirme makinesinin loopback adresine bağlan�
 
 İkinci terminalde `pnpm dev` çalıştır. Vite, `/api` isteklerini varsayılan olarak `http://127.0.0.1:3001` adresine iletir. Özel port kullanıyorsan istemciyi başlatırken `LIFE_API_ORIGIN` ortam değişkenini ayarla. Sunucu için isteğe bağlı `DATABASE_URL`, yerel Compose bağlantısının üzerine yazılır. Colyseus şehir odası `ROOM_PORT` (varsayılan 2567) üzerinde çalışır. Vite `/rooms` isteklerini ve WebSocket yükseltmelerini oraya iletir; özel port için istemciyi `LIFE_ROOM_ORIGIN` ile başlat. Üretimde hesap çerezi Secure olarak gönderilir ve aynı kaynakta HTTPS üzerinden servis edilmesi gerekir.
 
+## Yönetim paneli (§40)
+
+Panel oyunla aynı uygulamadaki ayrı sayfadır: `/admin.html`. İlk Super Admin komut satırından verilir; sonraki roller panelden:
+
+```bash
+pnpm db:role kisi@example.com super
+```
+
+Roller: `super`, `game_master`, `moderator`, `economy`, `content`, `support`; `none` rolü kaldırır. Panelden değişen sayı ve aç/kapa ayarları `game_settings` tablosunda durur; sunucu bunları açılışta ve her değişiklikte uygular, istemci sayfa açılırken okur. Ayarlar tek sunucu süreci içindir.
+
 ## GitHub Pages önizlemesi
 
 `pnpm build:pages` yalnızca tarayıcıda çalışan dünya önizlemesini derler. Dosya yolları göreli olduğu için proje sitesinin alt dizininde çalışır. Hesap, cüzdan ve meslek işlemleri yerel Fastify ve PostgreSQL ortamını kullanır.

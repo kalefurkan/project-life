@@ -49,8 +49,8 @@ test('a player reports and blocks another, and a manager silences them',async({p
   // The manager sees the evidence and silences the sender.
   await testDb().query('UPDATE users SET is_admin=true WHERE id=(SELECT user_id FROM characters WHERE id=$1)',[victimId]);
   try {
-    await page.reload();
-    await menu(page,'Hesabım');
+    await page.goto('/admin.html');
+    await page.getByRole('button',{name:'Rapor ve şikâyet'}).click();
     const panel=page.getByRole('region',{name:'Moderasyon paneli'});
     const report=panel.locator(`[data-report="${pest}"]`);
     await expect(report.getByRole('list',{name:'Kanıt mesajları'})).toContainText('Merhaba!');

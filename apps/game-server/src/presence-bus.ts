@@ -17,4 +17,6 @@ export const presenceBus = new EventEmitter<{
   vehicleSold:[vehicleId:string];
   /** One of these two blocked or unblocked the other. */
   blocks:[characterId:string,otherId:string];
+  /** The panel suspended or renamed this character: its connection ends. */
+  kick:[characterId:string];
 }>();

@@ -1,28 +1,26 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import type {EconomyReport,GameCalendar,SupplyShare} from '@life/shared';
-import {goodIds,goods,npcShare,sectorGoods,type SectorId} from '@life/game-config';
+import {goodIds,goods,npcShare,sectorGoods,type PanelSection,type SectorId} from '@life/game-config';
 import {readCalendar} from './character.ts';
 import {transaction} from './transaction.ts';
 import {appoint,governmentState} from './government.ts';
 import {Refused} from './finance.ts';
+import {managers} from './panel.ts';
 import {moderate,moderationState} from './social.ts';
 import {moderationRules} from '@life/game-config';
 import type {ModerationCommand} from '@life/shared';
 
-/** The management panel. Accounts become managers only in the database; nothing in the game can grant it. */
+/** The first parts of the management panel; §40's roles decide who reaches each. */
 export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {
-  const manager=async(request:FastifyRequest)=>{
-    const user=await identity(request);
-    if(!user) return undefined;
-    return (await db.query('SELECT 1 FROM users WHERE id=$1 AND is_admin',[user.id])).rowCount?user.id:undefined;
-  };
+  const allowed=managers(db,identity);
+  const manager=async(request:FastifyRequest,section:PanelSection,edit=false)=>(await allowed(request,section,edit))?.id;
   // Everyone else gets the answer of a page that does not exist.
-  api.get('/admin/calendar',async(request,reply)=>await manager(request)?readCalendar(db):reply.code(404).send({code:'NOT_FOUND'}));
-  api.get('/admin/economy',async(request,reply)=>await manager(request)?transaction(db,client=>economyReport(client)):reply.code(404).send({code:'NOT_FOUND'}));
+  api.get('/admin/calendar',async(request,reply)=>await manager(request,'government')?readCalendar(db):reply.code(404).send({code:'NOT_FOUND'}));
+  api.get('/admin/economy',async(request,reply)=>await manager(request,'economy')?transaction(db,client=>economyReport(client)):reply.code(404).send({code:'NOT_FOUND'}));
   api.post<{Body:{minutesPerDay:number;paused:boolean}}>('/admin/calendar',{schema:{body:{type:'object',additionalProperties:false,required:['minutesPerDay','paused'],
     properties:{minutesPerDay:{type:'number',minimum:10,maximum:1440},paused:{type:'boolean'}}}}},async(request,reply)=>{
-    const id=await manager(request);
+    const id=await manager(request,'government',true);
     if(!id) return reply.code(404).send({code:'NOT_FOUND'});
     const {minutesPerDay,paused}=request.body;
     return transaction(db,async client=>{
@@ -33,10 +31,10 @@ export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:Fast
     });
   });
   // §19: the NPC producers' share of purchases. Null leaves it to the automatic rule (falling with each player producer).
-  api.get('/admin/supply',async(request,reply)=>await manager(request)?transaction(db,client=>supplyShare(client)):reply.code(404).send({code:'NOT_FOUND'}));
+  api.get('/admin/supply',async(request,reply)=>await manager(request,'economy')?transaction(db,client=>supplyShare(client)):reply.code(404).send({code:'NOT_FOUND'}));
   api.post<{Body:{npcShare:number|null}}>('/admin/supply',{schema:{body:{type:'object',additionalProperties:false,required:['npcShare'],
     properties:{npcShare:{anyOf:[{type:'number',minimum:0,maximum:1},{type:'null'}]}}}}},async(request,reply)=>{
-    const id=await manager(request);
+    const id=await manager(request,'economy',true);
     if(!id) return reply.code(404).send({code:'NOT_FOUND'});
     return transaction(db,async client=>{
       const before=await supplyShare(client);
@@ -46,13 +44,13 @@ export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:Fast
     });
   });
   // §33: reports from players, and who is silenced.
-  api.get('/admin/moderation',async(request,reply)=>await manager(request)?moderationState(db):reply.code(404).send({code:'NOT_FOUND'}));
+  api.get('/admin/moderation',async(request,reply)=>await manager(request,'reports')?moderationState(db):reply.code(404).send({code:'NOT_FOUND'}));
   const uuid={type:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'};
   api.post<{Body:ModerationCommand}>('/admin/moderation',{schema:{body:{oneOf:[
     {type:'object',additionalProperties:false,required:['kind','report'],properties:{kind:{const:'dismiss'},report:uuid}},
     {type:'object',additionalProperties:false,required:['kind','report','hours'],properties:{kind:{const:'mute'},report:uuid,hours:{enum:[...moderationRules.muteHours]}}},
     {type:'object',additionalProperties:false,required:['kind','character'],properties:{kind:{const:'lift'},character:uuid}}]}}},async(request,reply)=>{
-    const id=await manager(request);
+    const id=await manager(request,'reports',true);
     if(!id) return reply.code(404).send({code:'NOT_FOUND'});
     try {
       return await transaction(db,async client=>{
@@ -65,7 +63,7 @@ export function registerAdmin(api:FastifyInstance,db:Pool,identity:(request:Fast
   // §20: until §22 elections, a manager puts a character into an office (or back to the NPC deputy with null).
   api.post<{Body:{officeId:string;name:string|null}}>('/admin/government',{schema:{body:{type:'object',additionalProperties:false,required:['officeId','name'],
     properties:{officeId:{type:'string',maxLength:60},name:{type:['string','null'],maxLength:60}}}}},async(request,reply)=>{
-    const id=await manager(request);
+    const id=await manager(request,'government',true);
     if(!id) return reply.code(404).send({code:'NOT_FOUND'});
     try {
       return await transaction(db,async client=>{

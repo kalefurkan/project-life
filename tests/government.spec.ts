@@ -45,14 +45,16 @@ test('a manager appoints a headman from the account window, who then sees the of
     await expect(dialog.locator(`[data-office="${office}"]`)).toContainText('NPC vekil');
     await dialog.getByRole('button',{name:'Kapat',exact:true}).click();
 
-    await menu(page,'Hesabım');
+    // §40: appointments are made on the management panel's own page.
+    await page.goto('/admin.html');
+    await page.getByRole('button',{name:'Seçim ve kamu kurumları'}).click();
     const admin=page.getByRole('region',{name:'Makam atama'});
     await admin.getByLabel('Makam').selectOption(office);
     await admin.getByLabel('Karakter adı').fill(name);
     await admin.getByRole('button',{name:'Ata'}).click();
     await expect(admin.getByRole('status')).toHaveText('Atandı.');
     await expect(admin).toContainText(`Şu an: ${name}`);
-    await page.reload();
+    await page.goto('/');
 
     await expect(page.getByLabel(/oyun parası/)).toBeVisible();
     await menu(page,'Devlet');

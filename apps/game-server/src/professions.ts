@@ -2,7 +2,7 @@ import {incomeTax} from './fiscal.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,militaryRetirement,onTrack,tracksOpen,needRules,pensionRules,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
+import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,militaryRetirement,onTrack,tracksOpen,needRules,pensionRules,switchedOff,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
 import type {ShiftState,WorkCommand,WorkState,Zone} from '@life/shared';
 import {distance,isOutdoor,spotOf,workplaces} from '@life/world-system';
 import {ageSql} from './age.ts';
@@ -267,6 +267,7 @@ async function perform(client:PoolClient,character:string,body:WorkCommand) {
   if(body.kind==='apply') {
     const p=professions[body.profession];
     if(job?.profession===p.id) return;
+    if(switchedOff(`profession:${p.id}`)) throw new Refused('SWITCHED_OFF');
     if(p.entry!=='open') throw new Refused(p.entry==='election'?'ELECTION_REQUIRED':'APPOINTMENT_REQUIRED');
     const needed=hoodsForWork(p);
     if((await hereOf(client,character))?.zone!=='jobs') throw new Refused('WRONG_PLACE');

@@ -177,3 +177,8 @@ Defter nedenlerine `property_purchase`, `property_sale`, `property_rent`, `prope
 | reports, moderation_actions, audit_logs | `abuse_reports`, `character_mutes`, `admin_audit`, `account_audit`, `party_audit` |
 
 Migration kaydı `schema_migrations` tablosundadır. 082 ile her foreign key'in o sütunla başlayan bir index'i vardır (`tests/database.test.ts` denetler).
+
+## §40 yönetim
+
+`users.admin_role`, `suspended_at`, `suspended_reason`, `erased_at`; `admin_audit.actor` (hesap silinse de kalır); `game_settings(key, value)`.
+

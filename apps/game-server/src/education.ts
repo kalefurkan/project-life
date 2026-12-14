@@ -1,4 +1,4 @@
-import {hastened,premiumRules} from '@life/game-config';
+import {switchedOff,hastened,premiumRules} from '@life/game-config';
 import {isMember} from './premium.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
@@ -71,6 +71,7 @@ async function requireCampus(client:PoolClient,character:string,course:string) {
 }
 
 async function perform(client:PoolClient,character:string,body:EducationCommand) {
+  if(body.kind==='enroll'&&switchedOff(`course:${body.course}`)) throw new Refused('SWITCHED_OFF');
   // The wallet row lock keeps every command of one character in a row, together with work, study and activities.
   const state=await lockState(client,character);
   const list=await enrolments(client,character);

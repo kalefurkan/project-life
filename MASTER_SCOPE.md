@@ -45,7 +45,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 37 | NPC ve düşük oyuncu sayısı | Kısmi | NPC müşteri, çalışan ve günlük istek eklendi; oranların ayarı ve NPC emlakçı/ilan sahibi açık. |
 | 38 | Multiplayer | Kısmi | Sunucu otoriter; yakınlık filtresi, tekrar koruması, yerel yük testi. Çok süreç (Redis) ve gerçek ağ yayında. |
 | 39 | Veritabanı | Kısmi | Migration çalıştırıcı, FK index'leri, bildirim/başarım, demo seed. Veri ömrü, yedek ve üretim işletimi yayında. |
-| 40 | Yönetim paneli | Açık | Moderasyon, denetim ve yönetici arayüzü. |
+| 40 | Yönetim paneli | Var | Ayrı sayfa (`/admin.html`), altı rol ve bölüm bazında görme/değiştirme yetkisi; oyuncu (askı, rol, kalıcı silme), karakter (ad, para düzeltme), şikâyet, şirket, mülk, NPC, ekonomi, vergi, seçim/makam, etkinlik listeleri; maaş, fiyat, ücret gibi sayılar ve meslek, kurs, mülk türü, premium ürün, mahalle aç/kapa; sunucu durumu, temel analitik, denetim kaydı. Açık: harita geometrisi ve yeni meslek/ürün eklemek kodla; şirket ve mülk yalnız görüntülenir; seçim takvimi panelden değiştirilmez. |
 | 41 | İçerik editörü | Açık | Harita, görev ve içerik üretme araçları. |
 | 42 | Güvenlik ve hile önleme | Kısmi | Kalan yetki ve kötüye kullanım senaryoları, denetim ve testler. |
 | 43 | Mobil performans | Kısmi | Fiziksel iOS/Android cihazlarda ölçüm ve optimizasyon. |

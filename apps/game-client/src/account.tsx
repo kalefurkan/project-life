@@ -1,5 +1,4 @@
 import {t} from './i18n';
-import {AdminPanel,EconomyPanel,GovernmentAdminPanel,ModerationPanel,SupplyAdminPanel} from './admin';
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
@@ -24,6 +23,8 @@ const messages:Record<string,string>={
   NO_SUCH_PLAYER:'Bu oyuncu bulunamadı.',REPORT_LIMIT:'Bugünlük şikâyet sınırına ulaştın.',ALREADY_REPORTED:'Bu oyuncuyu zaten şikâyet ettin; yönetici bakacak.',REPORT_CLOSED:'Bu şikâyet zaten sonuçlanmış.',
   SHIFT_ACTIVE:'Zaten açık bir vardiyan var.',
   SHIFT_DAY_DONE:'Bugünün ücreti zaten bordroya işlendi.',
+  SWITCHED_OFF:'Bu seçenek yönetim tarafından şu an kapalı.',
+  ACCOUNT_SUSPENDED:'Bu hesap askıya alınmış.',
   SHIFT_CHANGED:'Vardiya adımı değişti. Paneli kontrol et.',
   SHIFT_EARLY:'Kayıt henüz hazır değil.',
   SHIFT_WRONG_FOLDER:'Bu kayıt için başka bir klasör seç.',
@@ -392,7 +393,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
         <li>Banka hesabı</li>
       </ul>
-      <AdminPanel/><EconomyPanel/><SupplyAdminPanel/><GovernmentAdminPanel/><ModerationPanel/>
+      <PanelLink/>
       </div><div className="character-actions">
       <button className="account-secondary" type="button" disabled={working} onClick={logout}>{t('auth.signOut')}</button>
       </div>{error&&<p className="account-error" role="alert">{error}</p>}</div>
@@ -447,4 +448,11 @@ function Choice({id,value,onChange}:{id:ChoiceKey;value:string;onChange:(value:s
         {swatch&&<i style={{background:'#'+swatch[option].toString(16).padStart(6,'0')}}/>}<span>{option}</span>
       </label>)}</div>
   </fieldset>;
+}
+
+/** §40: only a manager sees the door to the panel. */
+function PanelLink() {
+  const [shown,setShown]=useState(false);
+  useEffect(()=>{request('panel/me').then(()=>setShown(true)).catch(()=>undefined);},[]);
+  return shown?<a className="account-secondary" href={`${import.meta.env.BASE_URL}admin.html`}>Yönetim paneli</a>:null;
 }

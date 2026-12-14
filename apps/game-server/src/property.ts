@@ -1,6 +1,6 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
+import {switchedOff,fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
 import type {HomeInside,HomeKey,HomeZone,PropertyCommand,PropertyState,PropertyView} from '@life/shared';
 import {homeFinishes,homeLayout,homePieces,isHome,pieceProblem,zoneIds} from '@life/world-system';
 import {ownsItem} from './premium.ts';
@@ -129,6 +129,7 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
   switch(body.kind) {
   case 'buy': {
     if(!row) throw new Refused('PROPERTY_UNKNOWN');
+    if(switchedOff(`property:${row.type}`)) throw new Refused('SWITCHED_OFF');
     if(row.owner===character) throw new Refused('PROPERTY_OWN');
     if(row.reserved||(!row.owner&&row.buildType)) throw new Refused('PROPERTY_RESERVED');
     if(row.owner&&!row.sale) throw new Refused('PROPERTY_NOT_FOR_SALE');

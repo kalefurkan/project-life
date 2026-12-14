@@ -3,6 +3,7 @@ import pg from 'pg';
 import {settlePartyElections} from './parties.ts';
 import {registerAccounts} from './accounts.ts';
 import {registerReplay} from './replay.ts';
+import {loadSettings} from './settings.ts';
 import {nationalKinds,settleNationalElection} from './national-results.ts';
 import {settleMunicipalElections} from './municipal-results.ts';
 import {startRooms,type Rooms} from './rooms.ts';
@@ -21,6 +22,7 @@ export function createServer(logger=false, databaseUrl?:string, secureCookies=fa
     let rooms:Rooms|undefined;
     let electionTimer:ReturnType<typeof setInterval>|undefined;
     let pendingElection:Promise<void>|undefined;
+    server.addHook('onReady',async()=>{await loadSettings(pool);});
     server.addHook('onReady',async()=>{
       const settle=()=>{
         if(pendingElection) return pendingElection;

@@ -8,7 +8,7 @@ import {MuteButton} from './sound-settings';
 import {HelpPanel,SettingsPanel} from './settings';
 import {t,type TextKey} from './i18n';
 import {HudButton,useHud} from './hud';
-import {cityChatRules,propertyTypes,fuelTanks,type OwnableModel} from '@life/game-config';
+import {applySettings,cityChatRules,propertyTypes,fuelTanks,type OwnableModel,type Settings} from '@life/game-config';
 import type {CityChatMessage} from '@life/shared';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -567,4 +567,5 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<App/>);
+// §40: prices and switches changed from the panel, read once before the first screen.
+request<Settings>('settings').then(applySettings).catch(()=>undefined).finally(()=>createRoot(document.getElementById('root')!).render(<App/>));
