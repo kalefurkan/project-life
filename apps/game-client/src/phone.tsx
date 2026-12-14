@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {premiumItems,premiumRules,storeProducts} from '@life/game-config';
+import {premiumItems,premiumRules,storePromotion,storeProducts} from '@life/game-config';
 import {fareOf,hoodIds,specOf} from '@life/world-system';
 import type {HoodZone,NewsItem,SocialState,Zone} from '@life/shared';
 import {request,submitAccount} from './account';
@@ -48,6 +48,7 @@ const offices:Record<string,string>={mayor_yayla:'Yayla',mayor_tepeli:'Tepeli',m
 const taxes:Record<string,string>={income:'Gelir vergisi',corporate:'Kurumlar vergisi',property:'Emlak vergisi',sales:'Satış vergisi',vehicle:'Araç vergisi',business_licence:'Ruhsat bedeli'};
 const places:Record<string,string>={national:'ülke geneli',yayla:'Yayla',tepeli:'Tepeli',merkez:'Merkez',kiyi:'Kıyı'};
 function headline(item:NewsItem) {
+  if(item.kind==='sponsor') return `Sponsorlu: ${item.subject}`;
   if(item.kind==='mayor') return item.subject?`${offices[item.detail]} belediye başkanlığını ${item.subject} kazandı.`:`${offices[item.detail]} belediye seçiminde kazanan çıkmadı.`;
   if(item.kind==='presidency') return item.subject==='elected'?'Devlet başkanlığı seçimi sonuçlandı.':'Devlet başkanlığı seçiminde kazanan çıkmadı.';
   if(item.kind==='project') return `Belediye işi teslim edildi: ${item.subject}`;
@@ -105,6 +106,41 @@ export function NoticesApp({now,past}:{now:Notice[];past:{text:string;at:string}
   </section>;
 }
 
+type CompanyExtra={company:null|{name:string;advertUntil:string|null;listings:{id:string;title:string;featuredUntil:string|null}[];
+  report:null|{lines:{reason:string;amountMinor:number}[];staff:{name:string;position:string;wageMinor:number}[]}}};
+const reasonNames:Record<string,string>={company_capital:'Kuruluş sermayesi',company_funding:'Sahibin koyduğu para',company_withdrawal:'Sahibin çektiği para',payroll:'Maaşlar',
+  company_production:'Üretim gideri',company_sale:'Satış',company_advert:'Reklam',company_licence:'Ruhsat',company_site:'İşyeri',company_vehicle:'Araç',company_property:'Mülk',
+  company_purchase:'Alım',supply_purchase:'Mal alışverişi',supply_carry:'Taşıma',corporate_tax:'Kurumlar vergisi',vat:'KDV',tender_payment:'İhale ödemesi',construction_payment:'İnşaat ödemesi'};
+const lira=(minor:number)=>`₺ ${(minor/100).toLocaleString('tr-TR',{maximumFractionDigits:2})}`;
+
+function CompanyExtras({onSpend}:{onSpend:()=>void}) {
+  const [extra,setExtra]=useState<CompanyExtra>();
+  const [note,setNote]=useState('');
+  useEffect(()=>{request<CompanyExtra>('premium/company').then(setExtra).catch(()=>setNote('Şirket bilgisi alınamadı.'));},[]);
+  const company=extra?.company;
+  if(!company) return note?<p role="status">{note}</p>:null;
+  async function promote(body:{kind:'listing'|'advert';listingId?:string}) {
+    try {setExtra(await submitAccount<CompanyExtra>('premium/promote',body));setNote('Öne çıkarıldı.');onSpend();}
+    catch(failure) {setNote(failure instanceof Error?failure.message:'İşlem tamamlanamadı.');}
+  }
+  return <>
+    <h3>{company.name}</h3>
+    <ul className="phone-list">
+      <li><span><b>Haberlerde sponsorlu tanıtım</b><small>★ {storePromotion.advertStars} · {storePromotion.days} gün</small></span>
+        {company.advertUntil?<small>{when(company.advertUntil)} tarihine kadar</small>:<button type="button" className="account-secondary" onClick={()=>void promote({kind:'advert'})}>Yayınla</button>}</li>
+      {company.listings.map(item=><li key={item.id}><span><b>İlan: {item.title}</b><small>★ {storePromotion.listingStars} · {storePromotion.days} gün</small></span>
+        {item.featuredUntil?<small>Öne çıkarıldı</small>:<button type="button" className="account-secondary" aria-label={`${item.title} ilanını öne çıkar`} onClick={()=>void promote({kind:'listing',listingId:item.id})}>Öne çıkar</button>}</li>)}
+    </ul>
+    <h3>Gelişmiş finans raporu (son 30 gün)</h3>
+    {!company.report?<p>Rapor ve çalışan özeti Premium üyelikle açılır.</p>:<>
+      <ul className="phone-list">{company.report.lines.map((line,n)=><li key={n}><span><b>{reasonNames[line.reason]??line.reason}</b></span><small>{lira(line.amountMinor)}</small></li>)}</ul>
+      <p>Çalışan: {company.report.staff.length} · Vardiya başına toplam maaş {lira(company.report.staff.reduce((sum,item)=>sum+item.wageMinor,0))}</p>
+      <ul className="phone-list">{company.report.staff.map(item=><li key={item.name}><span><b>{item.name}</b><small>{item.position}</small></span><small>{lira(item.wageMinor)}</small></li>)}</ul>
+    </>}
+    {note&&<p role="status">{note}</p>}
+  </>;
+}
+
 type Store={items:string[];balance:number;memberUntil:string|null;purchasesOpen:boolean};
 export function PremiumApp({onChange}:{onChange:(balance:number)=>void}) {
   const [store,setStore]=useState<Store>();
@@ -135,6 +171,7 @@ export function PremiumApp({onChange}:{onChange:(balance:number)=>void}) {
     {store?.purchasesOpen&&<p><small>Test mağazası: gerçek para alınmaz.</small></p>}
     <ul className="phone-list">{storeProducts.map(item=><li key={item.id}><span><b>{item.name}</b><small>{item.price}</small></span>
       <button type="button" className="account-secondary" aria-label={`${item.name} satın al`} disabled={busy||!store?.purchasesOpen} onClick={()=>void buy(item.id,item.name)}>Satın al</button></li>)}</ul>
+    <CompanyExtras onSpend={()=>request<Store>('premium').then(next=>{setStore(next);onChange(next.balance);}).catch(()=>{})}/>
     <h3>Yıldızla alınanlar</h3>
     <ul className="phone-list">{premiumItems.map(item=><li key={item.id}><span><b>{item.name}</b><small>★ {item.stars}</small></span>
       {store?.items.includes(item.id)?<small>Senin</small>

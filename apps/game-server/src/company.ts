@@ -302,9 +302,9 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
      WHERE a.character_id=$1 ORDER BY (a.status='pending') DESC,a.created_at DESC LIMIT 20`,[characterId]);
   const {rows:listings}=await client.query<CompanyListing>(
     `SELECT l.id,c.id AS "companyId",c.name AS "companyName",l.title,l.wage_minor AS "wageMinor",l.slots-l.filled AS "slotsLeft",l.min_age AS "minAge",
-       l.hours,l.site,l.education,l.skill,l.skill_level AS "skillLevel",l.benefits
-     FROM job_listings l JOIN companies c ON c.id=l.company_id
-     WHERE l.status='open' AND l.filled<l.slots AND c.closed_at IS NULL AND c.owner_id<>$1 ORDER BY l.created_at DESC LIMIT 50`,[characterId]);
+       l.hours,l.site,l.education,l.skill,l.skill_level AS "skillLevel",l.benefits,p.target IS NOT NULL AS featured
+     FROM job_listings l JOIN companies c ON c.id=l.company_id LEFT JOIN premium_promotions p ON p.target=l.id AND p.until_at>clock_timestamp()
+     WHERE l.status='open' AND l.filled<l.slots AND c.closed_at IS NULL AND c.owner_id<>$1 ORDER BY featured DESC,l.created_at DESC LIMIT 50`,[characterId]);
   const company=await lockCompany(client,'owner',characterId);
   const mine=company?await deskOf(client,company,now):null;
   let management:CompanyManagement|null=null, secondManagement:CompanyManagement|null=null, desk:CompanyState['desk']=null;

@@ -1,4 +1,4 @@
-import {hastened,premiumRules} from '@life/game-config';
+import {hastened,premiumRules,storePromotion} from '@life/game-config';
 import {isMember} from './premium.ts';
 import {rateOf} from './fiscal.ts';
 import {fiscalCharge} from '@life/game-config';
@@ -38,7 +38,10 @@ async function sitesOf(client:Db,companyId:string) {
   return (await client.query<{site:string}>('SELECT site FROM company_sites WHERE company_id=$1',[companyId])).rows.map(row=>row.site);
 }
 async function storageOf(client:Db,companyId:string) {
-  return (await sitesOf(client,companyId)).reduce((sum,site)=>sum+(supplyRules.storage[site]??supplyRules.storageDefault),0);
+  const room=(await sitesOf(client,companyId)).reduce((sum,site)=>sum+(supplyRules.storage[site]??supplyRules.storageDefault),0);
+  // §36: the owner's warehouse pack.
+  const {rowCount}=await client.query("SELECT 1 FROM premium_items i JOIN companies c ON c.owner_id=i.character_id WHERE c.id=$1 AND i.item_id='warehouse_pack'",[companyId]);
+  return rowCount?Math.floor(room*(1+storePromotion.warehouseBonus)):room;
 }
 /** Room taken in store: goods held and the output of batches still in the making. */
 async function usedOf(client:Db,companyId:string) {

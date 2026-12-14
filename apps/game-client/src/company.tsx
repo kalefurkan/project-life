@@ -89,7 +89,7 @@ function Jobs({company,state,onDesk}:{company:Company;state:CompanyState;onDesk:
     <h3>Açık ilanlar</h3>
     {state.listings.length===0&&<p className="account-description">Şu an açık iş ilanı yok.</p>}
     {state.listings.map(item=><div className="product-row" key={item.id}>
-      <div><strong>{item.title}</strong><small>{item.companyName} · {money(item.wageMinor)} / vardiya · {item.slotsLeft} kontenjan</small><small>{termsLine(item)}</small></div>
+      <div><strong>{item.featured?'★ Öne çıkan · ':''}{item.title}</strong><small>{item.companyName} · {money(item.wageMinor)} / vardiya · {item.slotsLeft} kontenjan</small><small>{termsLine(item)}</small></div>
       <button className="account-primary" disabled={busy||applied.has(item.id)||state.age<item.minAge}
         aria-label={`${item.title} ilanına başvur`} onClick={()=>act({kind:'apply',listingId:item.id})}>
         {pending.has(item.id)?'Başvuruldu':applied.has(item.id)?'Sonuçlandı':'Başvur'}</button>

@@ -165,7 +165,7 @@ export type Passage = {kind:'enter';room:RoomZone;place?:string}|{kind:'exit';ro
 export type CompanyKind = 'sole'|'limited'|'joint'|'holding'|'construction'|'technology'|'logistics'|'retail'|'production'|'services'|'restaurant'|'hotel'|'realestate'|'agriculture';
 /** What a job advert tells: hours, place, the paper and skill it asks for and the extras it gives. */
 export type ListingTerms = {hours:'morning'|'evening'|'night'|'part'; site:string|null; education:string|null; skill:string|null; skillLevel:number|null; benefits:string[]};
-export type CompanyListing = ListingTerms&{id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
+export type CompanyListing = ListingTerms&{featured?:boolean;id:string; companyId:string; companyName:string; title:string; wageMinor:number; slotsLeft:number; minAge:number};
 export type CompanyDepartment='general'|'hr'|'finance'|'production'|'marketing'|'sales'|'logistics'|'operations'|'it';
 export type CompanyRole='member'|'lead'|'director';
 export type CompanyAssignment={department:CompanyDepartment;role:CompanyRole};
@@ -431,4 +431,4 @@ export type ModerationState={reports:ReportView[];muted:{id:string;name:string;u
 export type ModerationCommand={kind:'dismiss';report:string}|{kind:'mute';report:string;hours:number}|{kind:'lift';character:string};
 
 /** §34: one public fact for the phone's news. */
-export type NewsItem={kind:'mayor'|'presidency'|'tax'|'project';subject:string;detail:string;at:string};
+export type NewsItem={kind:'mayor'|'presidency'|'tax'|'project'|'sponsor';subject:string;detail:string;at:string};

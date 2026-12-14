@@ -27,8 +27,12 @@ export const premiumItems=[
   {id:'royal_sofa',kind:'furniture',stars:120,name:'Kadife kanepe'},
   {id:'royal_bed',kind:'furniture',stars:120,name:'Kadife yatak'},
   {id:'decor_pack',kind:'decor',stars:60,name:'Özel duvar ve zemin seçenekleri'},
+  {id:'warehouse_pack',kind:'warehouse',stars:200,name:'Ek depo kapasitesi (+%50)'},
   {id:'design_pack',kind:'design',stars:200,name:'Özel bina tasarımları'},
 ] as const;
 export type PremiumItemId=(typeof premiumItems)[number]['id'];
 /** §36 building designs for a plot; 0 is the ordinary facade of the building type. */
 export const buildingDesigns=[{name:'Olağan cephe',facade:null},{name:'Siyah altın (özel)',facade:0x2f2a24},{name:'Kiremit taş (özel)',facade:0xb8704f}] as const;
+
+/** §36: what stars do for a company. Visibility and room to store; neither prints money. */
+export const storePromotion={days:7,listingStars:30,advertStars:60,warehouseBonus:.5} as const;

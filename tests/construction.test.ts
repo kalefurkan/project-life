@@ -50,7 +50,7 @@ run('construction enforces the material sequence and credits the final placement
       expect((await command(drop)).json()).toEqual({code:'WRONG_PLACE'});
       await place(headers,spots.staging);
       expect((await command(drop)).json()).toEqual({code:'CONSTRUCTION_EARLY'});
-      await wait(Math.max(0,Date.parse(active.carryReadyAt)-Date.now())+50);
+      await wait(Math.max(0,Date.parse(active.carryReadyAt)-Date.now())+400);
       const placeId=randomUUID();
       const placed=await command(drop,placeId);
       expect(placed.statusCode).toBe(200);
