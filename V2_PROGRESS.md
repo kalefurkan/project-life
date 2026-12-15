@@ -56,3 +56,9 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 - `packages/shared/src/contracts.ts` (JSON Schema): register/login/character gövdeleri, bilet cevabı, `input`, `vehicle`, `ack` + `apiVersion`. Sunucu kayıt/giriş şemasını buradan kullanıyor; Unity `Messages.cs` buradan üretiliyor, `WalkController` üretilen `InputMessage` ile çalışıyor (beş Unity testi GEÇTİ).
 - Sürüm kapısı: `GET /api/version`, `X-Life-Api` başlığı, eski istemciye 426 `CLIENT_TOO_OLD`; başlıksız web istemcisi etkilenmiyor (`accounts` Playwright özelliği GEÇTİ, `accounts`+`api-contracts`+`unity-contract` Vitest GEÇTİ, tsc temiz).
 - Bulgu: `parseInput` ek alanları yok sayıyor; sözleşme buna uyduruldu. Tam Vitest takımı bu adımda koşulmadı.
+
+## V2.1 hareket tahmini ve uzlaştırma (15 Aralık 2026)
+- `WalkController`: yerel tahmin (yürüme 5 m/s, koşu 8 m/s, `rules`'tan elle kopya; TODO config'ten üret) + sunucu `ack` ile uzlaştırma (sunucunun konumundan başla, onaylanmamış girdileri yeniden oynat). `CityView` kendi karakterini tahminden çiziyor, diğerlerini sunucu durumundan.
+- Ölçüm (başsız editör, 300 ms simüle gidiş-dönüş, yalnızca bizim mesajlarımız geciktirildi; sunucu durum yamaları gecikmesiz — gerçek ağın yaklaşık hali): tahminsiz ilk 0,25 sn'de hareket 0,00 m; tahminli 0,78 m. Durunca tahmin–sunucu farkı 0,00 m; duvarsız yolda düzeltme 0,00 m. Duvar/çarpışma düzeltmesi ve gerçek ağ jitter'ı ölçülmedi (tahmin duvarları bilmiyor, sunucu düzeltir).
+- Bulgu: sunucu bağlantı başına saniyede 45 mesaj kabul ediyor (`maxMessagesPerSecond`). Her karede 1 adım gönderen ilk sürüm bunu aşıp adımların yarısını kaybettirdi (karakter yarı hızda yürüdü). Artık en az 2 adımlık gruplarla (~30 mesaj/sn) gönderiliyor; yürüme testi 2,5 sn'de 12 m (beklenen 12,5).
+- Altı Unity PlayMode testi GEÇTİ. `PlayableBootstrap` kapanırken odadan çıkıyor.

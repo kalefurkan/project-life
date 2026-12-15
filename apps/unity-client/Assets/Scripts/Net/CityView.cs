@@ -11,6 +11,8 @@ namespace ProjectLife.Net
     public class CityView : MonoBehaviour
     {
         public float smoothing = 12f;
+        /// <summary>The own character may be drawn from a local prediction instead of the server position.</summary>
+        public WalkController walker;
         Room<CityState> room;
         string selfId;
         readonly Dictionary<string, GameObject> bodies = new();
@@ -40,6 +42,7 @@ namespace ProjectLife.Net
                 var p = players[key];
                 if (p == null) continue;
                 var target = Coordinates.ToUnity(p.x, p.z, 1f);
+                if (key == selfId && walker != null && walker.PredictedPosition is Vector3 own) target = own;
                 if (!bodies.TryGetValue(key, out var body))
                 {
                     body = GameObject.CreatePrimitive(PrimitiveType.Capsule);

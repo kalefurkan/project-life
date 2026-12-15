@@ -136,8 +136,8 @@ namespace ProjectLife.Tests
             view.Attach(a.Room, a.CharacterId);
             var cam = new UnityEngine.GameObject("Cam").AddComponent<UnityEngine.Camera>();
             cam.transform.position = new UnityEngine.Vector3(0, 8, -8); cam.transform.LookAt(new UnityEngine.Vector3(4, 0, 1));
-            await Until(() => view.Bodies.Count, c => c >= 2, 8000);
-            Assert.AreEqual(2, view.Bodies.Count, "view should show both characters");
+            await Until(() => view.Bodies.ContainsKey(b.CharacterId), ok => ok, 8000);
+            Assert.IsTrue(view.Bodies.ContainsKey(a.CharacterId) && view.Bodies.ContainsKey(b.CharacterId), "view should show both characters (others nearby may show too)");
             var other = b.Room.State.players[b.CharacterId];
             await Task.Delay(1200);   // let the smoothing settle
             var expected = Coordinates.ToUnity(other.x, other.z, 1f);
@@ -174,6 +174,53 @@ namespace ProjectLife.Tests
             yield return null;
             ScreenshotTo("/private/tmp/claude-501/unity-dl/playable.png");
             UnityEngine.Object.Destroy(go);
+        }
+
+        class LagResult { public float movedEarly, movedLate, settleError, largestCorrection; public int acks, pendingAtEnd; }
+
+        static IEnumerator MeasureUnderLag(bool predict, LagResult result)
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.follow == null || boot.follow.target == null) && DateTime.UtcNow < end) yield return null;
+            Assert.IsNotNull(boot.follow?.target);
+            boot.walker.predict = predict; boot.walker.simulatedRoundTripSeconds = 0.3f;   // 300 ms round trip
+            yield return Wait(0.5f);
+            var start = boot.follow.target.position;
+            boot.walker.moveOverride = new UnityEngine.Vector2(0, 1);
+            yield return Wait(0.25f);                                   // the server cannot have heard us yet
+            result.movedEarly = (boot.follow.target.position - start).z;
+            yield return Wait(1.25f);
+            result.movedLate = (boot.follow.target.position - start).z;
+            boot.walker.moveOverride = new UnityEngine.Vector2(0, 0);
+            yield return Wait(2.0f);                                    // stop, let acks and smoothing settle
+            var server = boot.view.Bodies.Count > 0 ? boot.follow.target.position : default;
+            var truth = boot.walker.room.State.players[boot.walker.selfId];
+            result.settleError = UnityEngine.Vector3.Distance(Coordinates.ToUnity(truth.x, truth.z, 1f), boot.follow.target.position);
+            result.largestCorrection = boot.walker.LargestCorrection; result.acks = boot.walker.AcksSeen; result.pendingAtEnd = boot.walker.PendingCount;
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
+        static IEnumerator Wait(float seconds)
+        {
+            var until = UnityEngine.Time.realtimeSinceStartup + seconds;
+            while (UnityEngine.Time.realtimeSinceStartup < until) yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator PredictionMakesOwnCharacterReactAtOnceUnderLag()
+        {
+            var off = new LagResult(); var on = new LagResult();
+            yield return MeasureUnderLag(false, off);
+            yield return MeasureUnderLag(true, on);
+            UnityEngine.Debug.Log($"PL_LAG off: early={off.movedEarly:F2} late={off.movedLate:F2} settle={off.settleError:F2} | on: early={on.movedEarly:F2} late={on.movedLate:F2} settle={on.settleError:F2} acks={on.acks} pending={on.pendingAtEnd} maxCorrection={on.largestCorrection:F2}");
+            Assert.Less(off.movedEarly, 0.3f, "without prediction nothing should move before the server answers");
+            Assert.Greater(on.movedEarly, 0.6f, "with prediction the character must already be walking");
+            Assert.Greater(on.acks, 0, "acks must arrive");
+            Assert.Less(on.settleError, 0.15f, "after stopping, prediction and server must agree");
+            Assert.Less(on.pendingAtEnd, 15, "only the messages still in flight (about 0.3 s of them) may be unanswered");
         }
 
         static void ScreenshotTo(string path)

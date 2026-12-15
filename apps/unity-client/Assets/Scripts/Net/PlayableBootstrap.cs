@@ -20,13 +20,15 @@ namespace ProjectLife.Net
                 light.type = LightType.Directional; light.intensity = 1.2f; light.transform.rotation = Quaternion.Euler(50, -30, 0);
                 var r = await LocalLogin.RegisterAndJoin(api, roomEndpoint, characterName);
                 view = gameObject.AddComponent<CityView>(); view.Attach(r.Room, r.CharacterId);
-                walker = gameObject.AddComponent<WalkController>(); walker.room = r.Room; walker.selfId = r.CharacterId;
+                walker = gameObject.AddComponent<WalkController>(); walker.room = r.Room; walker.selfId = r.CharacterId; view.walker = walker;
                 var cam = Camera.main != null ? Camera.main : new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
                 cam.tag = "MainCamera"; follow = cam.gameObject.AddComponent<FollowCamera>();
                 status = "playing";
             }
             catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }
         }
+
+        void OnDestroy() { _ = walker?.room?.Leave(); }   // leave the street at once instead of lingering for the reconnect window
 
         void Update()
         {
