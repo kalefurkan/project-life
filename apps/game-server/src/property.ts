@@ -1,6 +1,6 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {switchedOff,fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
+import {npcEconomy,switchedOff,fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
 import type {HomeInside,HomeKey,HomeZone,PropertyCommand,PropertyState,PropertyView} from '@life/shared';
 import {homeFinishes,homeLayout,homePieces,isHome,pieceProblem,zoneIds} from '@life/world-system';
 import {ownsItem} from './premium.ts';
@@ -86,6 +86,9 @@ const mine=(row:Row|undefined,character:string)=>{
   if(!row||row.owner!==character) throw new Refused('PROPERTY_NOT_OWNER');
   return row;
 };
+/** §37: the NPC estate agent lists city-owned premises for rent; land and sites still being built are not let. */
+const cityRent=(row:Row|undefined,stock:{type:string})=>!row?.owner&&!row?.buildType&&!row?.reserved&&stock.type!=='land'
+  ?Math.max(1,Math.round(propertyTypes[stock.type].rentMinor*npcEconomy.realtor.rentFactor)):null;
 async function mortgaged(client:Db,propertyId:string) {
   const {rows:[row]}=await client.query("SELECT 1 FROM bank_loans WHERE property_id=$1 AND closed_at IS NULL",[propertyId]);
   return Boolean(row);
@@ -99,6 +102,20 @@ async function settle(client:PoolClient,row:Row,day:number) {
   if(row.buildType&&row.buildDoneDay!==null&&row.buildDoneDay<=day) {
     await client.query('UPDATE properties SET type=$2,use=$3,build_type=NULL,build_done_day=NULL WHERE id=$1',[row.id,row.buildType,propertyTypes[row.buildType].uses[0]]);
     row.type=row.buildType;row.use=propertyTypes[row.buildType].uses[0];row.buildType=null;row.buildDoneDay=null;
+  }
+  const rented=cityRent(row,row);
+  if(!row.owner&&row.tenant&&rented&&row.rentPaidDay!==null) {
+    await lockState(client,row.tenant);
+    while(row.rentPaidDay<day) {
+      if(await bankBalance(client,row.tenant)<rented) {
+        await client.query('UPDATE properties SET tenant_id=NULL,rent_paid_day=NULL WHERE id=$1',[row.id]);
+        row.tenant=null;row.rentPaidDay=null;break;
+      }
+      await moveBank(client,row.tenant,-rented);
+      await transfer(client,'market','bank:'+row.tenant,rented,'property_rent');
+      row.rentPaidDay++;
+      await client.query('UPDATE properties SET rent_paid_day=$2 WHERE id=$1',[row.id,row.rentPaidDay]);
+    }
   }
   if(row.owner&&row.tenant&&row.rent&&row.rentPaidDay!==null) {
     await lockState(client,row.tenant);
@@ -130,7 +147,7 @@ async function settle(client:PoolClient,row:Row,day:number) {
 }
 
 async function act(client:PoolClient,character:string,body:PropertyCommand,day:number) {
-  const {row}=await lockRow(client,body.id,day,body.kind==='buy');
+  const {row}=await lockRow(client,body.id,day,body.kind==='buy'||body.kind==='rent');
   if(row) await settle(client,row,day);
   await lockState(client,character);
   switch(body.kind) {
@@ -139,6 +156,7 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     if(switchedOff(`property:${row.type}`)) throw new Refused('SWITCHED_OFF');
     if(row.owner===character) throw new Refused('PROPERTY_OWN');
     if(row.reserved||(!row.owner&&row.buildType)) throw new Refused('PROPERTY_RESERVED');
+    if(!row.owner&&row.tenant) throw new Refused('PROPERTY_RENTED');
     if(row.owner&&!row.sale) throw new Refused('PROPERTY_NOT_FOR_SALE');
     const price=row.owner?row.sale!:propertyValue(row.type,row.development);
     if(body.mortgageDays) {
@@ -193,6 +211,16 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     await client.query('UPDATE properties SET rent_minor=NULL WHERE id=$1',[own.id]);return;
   }
   case 'rent': {
+    const asked=cityRent(row,stockOf(body.id)!);
+    if(row&&!row.owner&&asked) {
+      if(switchedOff(`property:${row.type}`)) throw new Refused('SWITCHED_OFF');
+      if(row.tenant) throw new Refused('PROPERTY_RENTED');
+      if(asked>await bankBalance(client,character)) throw new Refused('INSUFFICIENT_FUNDS');
+      await moveBank(client,character,-asked);
+      await transfer(client,'market','bank:'+character,asked,'property_rent');
+      await client.query('UPDATE properties SET tenant_id=$2,rent_paid_day=$3 WHERE id=$1',[row.id,character,day]);
+      return;
+    }
     if(!row?.owner||!row.rent) throw new Refused('PROPERTY_NOT_FOR_RENT');
     if(row.owner===character) throw new Refused('PROPERTY_OWN');
     if(row.tenant) throw new Refused('PROPERTY_RENTED');
@@ -353,7 +381,7 @@ function view(row:Row|undefined,stock:{id:string;hood:string;type:string;lot:str
   return {id:stock.id,hood:stock.hood,lot:stock.lot,type,floors:rule.floors,area:rule.area,valueMinor:propertyValue(type,development),
     baseRentMinor:rule.rentMinor,upkeepMinor:rule.upkeepMinor,taxMinor:fiscalCharge(propertyValue(type,development),taxRate),development,
     use:row?.use??rule.uses[0],owner:row?.ownerName??null,mine:row?.owner===character,tenant:row?.tenantName??null,renting:row?.tenant===character,
-    saleMinor:row?row.owner?row.sale:propertyValue(type,development):propertyValue(type,0),cityOwned:!row?.owner,rentMinor:row?.rent??null,
+    saleMinor:row?row.owner?row.sale:propertyValue(type,development):propertyValue(type,0),cityOwned:!row?.owner,rentMinor:row?.owner?row.rent:cityRent(row,stock),
     arrearsMinor:row?.arrears??0,building:row?.buildType?{type:row.buildType,daysLeft:Math.max(0,(row.buildDoneDay??day)-day)}:null,furniture:furnished,
     guests:row&&(row.owner===character||row.tenant===character)?guests:[]};
 }

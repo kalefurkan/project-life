@@ -9,6 +9,8 @@ export const npcEconomy={
     maxFactor:1.25,shelfFactor:1.2},
   /** NPC workers count towards the people a batch needs, not towards its quality, and a batch needing them takes longer. */
   worker:{max:2,dailyWageMinor:600,slowFactor:1.25},
+  /** §37: the NPC estate agent rents out city-owned premises at this share of the usual daily rent (the rent goes to the market). */
+  realtor:{rentFactor:1},
   request:{perDay:3,bringBonusMinor:300,visitMinor:1500},
 };
 export const npcNames=['Ayşe','Mehmet','Zeynep','Ali','Elif','Mustafa','Fatma','Emre','Selin','Hasan','Derya','Kemal'];

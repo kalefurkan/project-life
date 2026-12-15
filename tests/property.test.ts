@@ -146,3 +146,25 @@ run('land is built on by a contractor, and a mortgage pays for a home',async()=>
     expect((await can.act({kind:'list_sale',id:home,priceMinor:200_000})).body.code).toBe('PROPERTY_MORTGAGED');
   } finally {await server.close();}
 },60000);
+
+run('§37: the NPC estate agent lets city-owned premises; rent goes to the market and a let place cannot be bought',async()=>{
+  const server=createServer(false,databaseUrl);
+  try {
+    const id=await freeHood('shop');
+    const can=await person(server,'Can Emlak',50_000), ece=await person(server,'Ece Emlak',400_000);
+    const stockHood=id.split(':')[0];
+    const item=(await can.look(stockHood)).hood.find(entry=>entry.id===id)!;
+    expect(item).toMatchObject({cityOwned:true,rentMinor:propertyTypes.shop.rentMinor});
+    expect((await can.act({kind:'rent',id})).status).toBe(200);
+    expect(await can.bank()).toBe(50_000-propertyTypes.shop.rentMinor);
+    expect((await ece.act({kind:'rent',id})).body.code).toBe('PROPERTY_RENTED');
+    expect((await ece.act({kind:'buy',id})).body.code).toBe('PROPERTY_RENTED');
+    const before=await can.bank();
+    await propertySweep(pool(),Date.now()+2*gameDayMs,[id]);
+    const after=await can.act({kind:'end_lease',id});
+    expect(after.status).toBe(200);
+    expect(await can.bank()).toBeLessThanOrEqual(before);
+    const {rows:[sum]}=await testDb().query("SELECT coalesce(sum(amount_minor),0)::int AS s FROM ledger_transfers WHERE reason='property_rent' AND credit_account=$1",['bank:'+can.id]);
+    expect(Number(sum.s)).toBeGreaterThanOrEqual(propertyTypes.shop.rentMinor);
+  } finally {await server.close();}
+},60000);

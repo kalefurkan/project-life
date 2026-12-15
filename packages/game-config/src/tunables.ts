@@ -47,6 +47,7 @@ function build() {
   }
   add('npc','npc:customer_daily','NPC müşterinin günlük tavanı',npcEconomy.customer,'dailyMinor');
   add('npc','npc:worker_wage','NPC çalışanın günlük ücreti',npcEconomy.worker,'dailyWageMinor');
+  add('npc','npc:realtor_rent','NPC emlakçı kira çarpanı',npcEconomy.realtor,'rentFactor');
   add('npc','npc:request_bring','Getirme isteği primi',npcEconomy.request,'bringBonusMinor');
   add('npc','npc:request_visit','Ziyaret isteği ödemesi',npcEconomy.request,'visitMinor');
   for(const quest of starterQuests) add('tasks',`quest:${quest.id}`,`Başlangıç görevi (${quest.id}) ödülü`,quest,'rewardMinor');
