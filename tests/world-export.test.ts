@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {expect,test} from 'vitest';
-import {buildings,hood,specs} from '../packages/world-system/src/index';
+import {buildings,hood,portals,solid,homePlans,specs} from '../packages/world-system/src/index';
 
 const dir='apps/unity-client/Assets/StreamingAssets/World';
 
@@ -27,4 +27,15 @@ test('every exported item sits in the chunk its position says',()=>{
   for(const chunk of district.chunks) for(const it of chunk.items) {
     expect(chunk.id).toBe(`district/c${Math.floor(it.x/20)}_${Math.floor(it.z/20)}`);
   }
+});
+
+test('every room is exported with its furniture and homes keep their walls',()=>{
+  const manifest=JSON.parse(readFileSync(`${dir}/manifest.json`,'utf8'));
+  expect(manifest.rooms).toHaveLength(Object.keys(portals).length);
+  for(const id of Object.keys(portals)) {
+    const room=JSON.parse(readFileSync(`${dir}/rooms/${id}.json`,'utf8'));
+    expect(room.solids,id).toHaveLength(solid[id as keyof typeof solid].length);
+  }
+  const house=JSON.parse(readFileSync(`${dir}/rooms/house.json`,'utf8'));
+  expect(house.solids.filter((b:{kind:string})=>b.kind==='wall')).toHaveLength(homePlans.house.walls.length);
 });

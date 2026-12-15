@@ -35,9 +35,9 @@ namespace ProjectLife.Net
         {
             if (world != null && walker?.room?.State?.players != null && walker.room.State.players.TryGetValue(walker.selfId, out var me) && me != null && me.zone != world.HoodId)
             {
-                if (world.HasHood(me.zone)) world.LoadHood(me.zone); else world.Clear();   // outdoors: that place; inside a room or home: nothing outdoors
+                if (world.HasHood(me.zone)) world.LoadHood(me.zone); else if (world.HasRoom(me.zone)) world.LoadRoom(me.zone); else world.Clear();   // outdoors: that place; inside: the room; unknown: nothing
             }
-            if (world != null && world.HoodId != null && walker != null && walker.PredictedPosition is Vector3 pos) { var (sx, sz) = Coordinates.ToServer(pos); world.LoadAround(sx, sz, 2); }
+            if (world != null && world.HoodId != null && !world.IsRoom && walker != null && walker.PredictedPosition is Vector3 pos) { var (sx, sz) = Coordinates.ToServer(pos); world.LoadAround(sx, sz, 2); }
             if (follow != null && follow.target == null && view != null)
                 foreach (var b in view.Bodies) if (b.Key == walker.selfId) follow.target = b.Value.transform;
         }

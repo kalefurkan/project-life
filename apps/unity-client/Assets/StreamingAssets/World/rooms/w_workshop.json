@@ -1,0 +1,86 @@
+{
+ "schema": 1,
+ "id": "room:w_workshop",
+ "name": "Sanayi atölyesi",
+ "look": "garage",
+ "outdoor": false,
+ "home": false,
+ "host": "n_demirkoy",
+ "edge": {
+  "x": 7.3,
+  "z": 7
+ },
+ "inside": {
+  "x": 0,
+  "z": 6.4
+ },
+ "spawn": {
+  "x": 0,
+  "z": 6
+ },
+ "solids": [
+  {
+   "x": -4.4,
+   "z": -5.5,
+   "w": 1.4,
+   "d": 0.5,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -5.5,
+   "w": 1.8,
+   "d": 0.7,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": -5.5,
+   "w": 2,
+   "d": 0.4,
+   "kind": "furniture"
+  },
+  {
+   "x": -4.4,
+   "z": -1.7,
+   "w": 2,
+   "d": 0.9,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -1.7,
+   "w": 1.8,
+   "d": 0.9,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": -1.7,
+   "w": 1.8,
+   "d": 0.9,
+   "kind": "furniture"
+  },
+  {
+   "x": -4.4,
+   "z": 2.1,
+   "w": 1.6,
+   "d": 0.8,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": 2.1,
+   "w": 1.8,
+   "d": 0.8,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": 2.1,
+   "w": 2.2,
+   "d": 0.4,
+   "kind": "furniture"
+  }
+ ]
+}

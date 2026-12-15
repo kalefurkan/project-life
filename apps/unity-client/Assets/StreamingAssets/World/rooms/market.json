@@ -1,0 +1,86 @@
+{
+ "schema": 1,
+ "id": "room:market",
+ "name": "market",
+ "look": "room",
+ "outdoor": false,
+ "home": false,
+ "host": "district",
+ "edge": {
+  "x": 5.7,
+  "z": 4.7
+ },
+ "inside": {
+  "x": 0,
+  "z": 4.15
+ },
+ "spawn": {
+  "x": 0,
+  "z": 3.3
+ },
+ "solids": [
+  {
+   "x": -3.6,
+   "z": -1,
+   "w": 1.2,
+   "d": 5,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -2,
+   "w": 1.2,
+   "d": 3.6,
+   "kind": "furniture"
+  },
+  {
+   "x": 3.5,
+   "z": -2,
+   "w": 1.2,
+   "d": 3.6,
+   "kind": "furniture"
+  },
+  {
+   "x": 4,
+   "z": 3,
+   "w": 2,
+   "d": 1,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -4.25,
+   "w": 10.6,
+   "d": 0.8,
+   "kind": "furniture"
+  },
+  {
+   "x": -5.25,
+   "z": -1,
+   "w": 0.8,
+   "d": 5,
+   "kind": "furniture"
+  },
+  {
+   "x": 5.25,
+   "z": -1.6,
+   "w": 0.8,
+   "d": 1.6,
+   "kind": "furniture"
+  },
+  {
+   "x": 5.25,
+   "z": 0.6,
+   "w": 0.8,
+   "d": 1,
+   "kind": "furniture"
+  },
+  {
+   "x": -5.35,
+   "z": 3.5,
+   "w": 0.6,
+   "d": 1.2,
+   "kind": "furniture"
+  }
+ ]
+}

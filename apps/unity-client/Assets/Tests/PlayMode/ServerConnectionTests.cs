@@ -187,12 +187,18 @@ namespace ProjectLife.Tests
             yield return WalkTo(boot, -11, -6.5, 1.0f, 8f);
             boot.walker.Travel(new PortalWay { kind = "enter", room = "market" });
             var until = Time.realtimeSinceStartup + 4f;
-            while (boot.world.HoodId != null && Time.realtimeSinceStartup < until) yield return null;
+            while (boot.world.HoodId != "market" && Time.realtimeSinceStartup < until) yield return null;
             UnityEngine.Debug.Log("PL_TRAVEL enter problem='" + boot.walker.LastTravelProblem + "' zone=" + boot.walker.room.State.players[boot.walker.selfId].zone);
             Assert.AreEqual("", boot.walker.LastTravelProblem ?? "", "the server refused the door");
             Assert.AreEqual("market", boot.walker.room.State.players[boot.walker.selfId].zone);
-            Assert.IsNull(boot.world.HoodId, "nothing outdoors is drawn inside a room");
-            Assert.AreEqual(0, boot.world.LiveChunks.Count);
+            Assert.IsTrue(boot.world.IsRoom, "the room is drawn");
+            Assert.AreEqual(0, boot.world.LiveChunks.Count, "nothing outdoors is drawn inside a room");
+            Assert.IsNotNull(boot.world.RoomObject.transform.Find("floor"));
+            Assert.IsNotNull(UnityEngine.GameObject.Find("wall north"));
+            // The character stands inside the floor.
+            var inside = boot.follow.target.position;
+            Assert.Less(Mathf.Abs(inside.x), 5.7f + 0.3f); Assert.Less(Mathf.Abs(inside.z), 4.7f + 0.3f);
+            ScreenshotTo("/private/tmp/claude-501/unity-dl/room.png");
 
             // Walk out again: the district comes back around the character.
             yield return WalkTo(boot, 0, 4.15, 1.0f, 4f);
@@ -233,7 +239,13 @@ namespace ProjectLife.Tests
             // Another neighbourhood replaces it entirely (hood-to-hood travel itself is locked for new characters, so the importer is tested directly).
             world.LoadHood("ihlamur"); world.LoadAround(0, 0, 100);
             Assert.AreEqual("ihlamur", world.HoodId); Assert.Greater(world.LiveChunks.Count, 0);
-            Assert.IsFalse(world.HasHood("market"), "rooms are not exported");
+            Assert.IsFalse(world.HasHood("market"), "rooms are not outdoor hoods");
+            Assert.IsTrue(world.HasRoom("market")); Assert.IsTrue(world.HasRoom("house"));
+            world.LoadRoom("house");
+            Assert.IsTrue(world.IsRoom); Assert.AreEqual("house", world.HoodId); Assert.AreEqual(0, world.LiveChunks.Count);
+            var floor = world.RoomObject.transform.Find("floor");
+            Assert.AreEqual(10.9f, floor.localScale.x, 1e-3); Assert.AreEqual(8.5f, floor.localScale.z, 1e-3);   // house edge 5.45 x 4.25, floor = twice the edge
+
             UnityEngine.Object.DestroyImmediate(go);
         }
 

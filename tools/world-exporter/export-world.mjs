@@ -49,6 +49,19 @@ for(const id of hoods) {
   files.set(`hoods/${id}.json`,JSON.stringify(hood,null,1));
   manifest.hoods.push({id:`hood:${id}`,file:`hoods/${id}.json`,name:spec.name,origin:hood.origin,chunks:hood.chunks.length,items:items.length,trees:trees.length});
 }
+// Rooms (shops, offices, work places, homes): one small file each. Half-extents come from `edges`, furniture and walls from `solid`.
+manifest.rooms=[];
+const wallRects=new Set();
+for(const home of W.homeZones) for(const wl of W.homePlans[home].walls) wallRects.add(`${home}:${wl.x},${wl.z}`);
+for(const id of Object.keys(W.portals)) {
+  const edge=W.edges[id], portal=W.portals[id], work=W.workRooms?.[id];
+  const solids=W.solid[id].map(b=>({...rectOf(b),kind:wallRects.has(`${id}:${b.x},${b.z}`)?'wall':'furniture'}));
+  const room={schema:SCHEMA,id:`room:${id}`,name:work?.name??id,look:work?.look??(W.isHome(id)?'home':'room'),outdoor:Boolean(work?.outdoor),
+    home:W.isHome(id),host:portal.host,edge:{x:r(edge.x),z:r(edge.z)},inside:{x:r(portal.inside.x),z:r(portal.inside.z)},spawn:{x:r(portal.spawn.x),z:r(portal.spawn.z)},solids};
+  files.set(`rooms/${id}.json`,JSON.stringify(room,null,1));
+  manifest.rooms.push({id:`room:${id}`,file:`rooms/${id}.json`,name:room.name,home:room.home,solids:solids.length});
+}
+manifest.hierarchy.interior='rooms/<id>.json: floor extent, furniture and walls (boxes); furniture kinds and heights are not in the source data yet';
 files.set('manifest.json',JSON.stringify(manifest,null,1));
 
 if(process.argv.includes('--check')) {
@@ -58,7 +71,7 @@ if(process.argv.includes('--check')) {
   }
   console.log('World export is up to date');
 } else {
-  rmSync(resolve(outDir,'hoods'),{recursive:true,force:true});
+  rmSync(resolve(outDir,'hoods'),{recursive:true,force:true});rmSync(resolve(outDir,'rooms'),{recursive:true,force:true});
   for(const [name,text] of files) {const p=resolve(outDir,name);mkdirSync(dirname(p),{recursive:true});writeFileSync(p,text);}
-  console.log(`exported ${hoods.length} hoods, ${manifest.hoods.reduce((n,h)=>n+h.items,0)} items`);
+  console.log(`exported ${hoods.length} hoods, ${manifest.hoods.reduce((n,h)=>n+h.items,0)} items, ${manifest.rooms.length} rooms`);
 }

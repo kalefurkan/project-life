@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "id": "room:w_fire",
+ "name": "İtfaiye",
+ "look": "garage",
+ "outdoor": false,
+ "home": false,
+ "host": "n_zafer",
+ "edge": {
+  "x": 7.3,
+  "z": 5.1
+ },
+ "inside": {
+  "x": 0,
+  "z": 4.5
+ },
+ "spawn": {
+  "x": 0,
+  "z": 4.1
+ },
+ "solids": [
+  {
+   "x": -4.4,
+   "z": -3.6,
+   "w": 3.8,
+   "d": 1.8,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -3.6,
+   "w": 1.2,
+   "d": 0.6,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": -3.6,
+   "w": 1,
+   "d": 0.6,
+   "kind": "furniture"
+  },
+  {
+   "x": -4.4,
+   "z": 0.2,
+   "w": 1.6,
+   "d": 0.8,
+   "kind": "furniture"
+  }
+ ]
+}

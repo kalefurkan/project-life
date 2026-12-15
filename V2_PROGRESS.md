@@ -71,3 +71,6 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 ## V2.1 bölge geçişi (15 Aralık 2026)
 - Sözleşmeye `portalMessage`/`portalWay`/`travelMessage` eklendi (C# üreticisi iç içe sınıfları destekliyor); `parsePortal` ile uyum testi GEÇTİ (6/6 `api-contracts`).
 - Unity: `Travel`, bölge izleme, `WorldImporter.Clear/HasHood`. Sekiz Unity testi GEÇTİ (kapıdan giriş/çıkış, kilitli mahalle reddi). Mahalleden mahalleye geçiş yeni karakter için kilitli olduğundan uçtan uca denenmedi.
+
+## V2.1 iç mekânlar (15 Aralık 2026)
+- Dışa aktarıcı 35 oda yazıyor (`rooms/`), `tests/world-export.test.ts` 4/4 GEÇTİ. Unity `LoadRoom`; sekiz Unity testi GEÇTİ (markete girince oda çiziliyor, çıkınca mahalle dönüyor). Gövde ve mobilya kutu, doku/ışık/mobilya türü yok.

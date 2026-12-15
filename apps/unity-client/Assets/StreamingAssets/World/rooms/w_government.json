@@ -1,0 +1,79 @@
+{
+ "schema": 1,
+ "id": "room:w_government",
+ "name": "Kamu Yönetimi",
+ "look": "hall",
+ "outdoor": false,
+ "home": false,
+ "host": "district",
+ "edge": {
+  "x": 7.3,
+  "z": 7
+ },
+ "inside": {
+  "x": 0,
+  "z": 6.4
+ },
+ "spawn": {
+  "x": 0,
+  "z": 6
+ },
+ "solids": [
+  {
+   "x": -4.4,
+   "z": -5.5,
+   "w": 2.2,
+   "d": 0.6,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -5.5,
+   "w": 1.2,
+   "d": 0.7,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": -5.5,
+   "w": 1.8,
+   "d": 0.8,
+   "kind": "furniture"
+  },
+  {
+   "x": -4.4,
+   "z": -1.7,
+   "w": 2,
+   "d": 0.8,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -1.7,
+   "w": 2.4,
+   "d": 1.3,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": -1.7,
+   "w": 1.2,
+   "d": 0.6,
+   "kind": "furniture"
+  },
+  {
+   "x": -4.4,
+   "z": 2.1,
+   "w": 1,
+   "d": 1,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": 2.1,
+   "w": 2.4,
+   "d": 0.4,
+   "kind": "furniture"
+  }
+ ]
+}

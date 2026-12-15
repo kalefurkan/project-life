@@ -1,0 +1,86 @@
+{
+ "schema": 1,
+ "id": "room:w_site",
+ "name": "Şantiye sahası",
+ "look": "yard",
+ "outdoor": true,
+ "home": false,
+ "host": "district",
+ "edge": {
+  "x": 7.3,
+  "z": 7
+ },
+ "inside": {
+  "x": 0,
+  "z": 6.4
+ },
+ "spawn": {
+  "x": 0,
+  "z": 6
+ },
+ "solids": [
+  {
+   "x": -4.4,
+   "z": -5.5,
+   "w": 1.4,
+   "d": 1.4,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -5.5,
+   "w": 3.2,
+   "d": 1.8,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": -5.5,
+   "w": 3.8,
+   "d": 1.8,
+   "kind": "furniture"
+  },
+  {
+   "x": -4.4,
+   "z": -1.7,
+   "w": 2.2,
+   "d": 1.3,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -1.7,
+   "w": 1.8,
+   "d": 1.4,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": -1.7,
+   "w": 2.6,
+   "d": 0.5,
+   "kind": "furniture"
+  },
+  {
+   "x": -4.4,
+   "z": 2.1,
+   "w": 1.8,
+   "d": 0.9,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": 2.1,
+   "w": 2.4,
+   "d": 0.9,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": 2.1,
+   "w": 1.6,
+   "d": 1.2,
+   "kind": "furniture"
+  }
+ ]
+}

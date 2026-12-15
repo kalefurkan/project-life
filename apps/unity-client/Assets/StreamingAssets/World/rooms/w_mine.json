@@ -1,0 +1,44 @@
+{
+ "schema": 1,
+ "id": "room:w_mine",
+ "name": "Maden",
+ "look": "mine",
+ "outdoor": true,
+ "home": false,
+ "host": "n_maden",
+ "edge": {
+  "x": 7.3,
+  "z": 3.2
+ },
+ "inside": {
+  "x": 0,
+  "z": 2.6
+ },
+ "spawn": {
+  "x": 0,
+  "z": 2.2
+ },
+ "solids": [
+  {
+   "x": -4.4,
+   "z": -1.7,
+   "w": 2.4,
+   "d": 0.8,
+   "kind": "furniture"
+  },
+  {
+   "x": 0,
+   "z": -1.7,
+   "w": 1.6,
+   "d": 0.5,
+   "kind": "furniture"
+  },
+  {
+   "x": 4.4,
+   "z": -1.7,
+   "w": 2.2,
+   "d": 0.6,
+   "kind": "furniture"
+  }
+ ]
+}

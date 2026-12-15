@@ -12,11 +12,11 @@ Amaç: oyunun dünyası (`packages/world-system`) Unity'de aynı yerde, aynı ö
 | Chunk | 20 m'lik ızgara, kimlik `<hood>/c<ix>_<iz>`; yalnız yakın parçalar kurulur |
 | Parcel | **Kaynak veride yok**: bina arsaları veritabanında (inşaat sistemi). Sonraki iş |
 | Building / öğe | `district:building:<id>` ya da `<hood>:<tür>:<x>,<z>` kararlı kimliği |
-| Interior | Ayrı oda bölgeleri (`w_*`, ev iç mekânları); dışa aktarılmıyor |
+| Interior | `rooms/<id>.json`: 35 oda (dükkân, ofis, okul, iş yerleri `w_*`, apartman/ev/villa): zemin ölçüsü, mobilya ve duvarlar (kutu). Mobilya türü/yüksekliği kaynak veride yok, hepsi 0,9 m; duvarlar 2,6 m |
 
 ## Araçlar
 - **Dışa aktarıcı:** `node --experimental-strip-types tools/world-exporter/export-world.mjs` → `apps/unity-client/Assets/StreamingAssets/World/`. `--check` bayat dosyayı yakalar (`tests/world-export.test.ts`). Bugünkü çıktı: 40 mahalle, 1389 öğe, ~480 KB.
-- **İçe aktarıcı:** `WorldImporter` (Unity). `LoadHood(id)` ve `LoadAround(x,z,yarıçap)`; yalnız yarıçap içindeki parçalar kurulur, uzaklaşınca silinir. Test: market binası doğru yerde/ölçüde, tüm harita aynı anda yüklenmiyor.
+- **İçe aktarıcı:** `WorldImporter` (Unity; `LoadHood`, `LoadAround`, `LoadRoom`). `LoadHood(id)` ve `LoadAround(x,z,yarıçap)`; yalnız yarıçap içindeki parçalar kurulur, uzaklaşınca silinir. Test: market binası doğru yerde/ölçüde, tüm harita aynı anda yüklenmiyor.
 - Geometri bilerek **kutu**: gerçek binalar Blender fabrikasından gelecek (ASSET_ART_BIBLE sonrası). Çarpışma Unity'de yok; çarpışmayı sunucu yapar.
 
 ## Eksen ve ölçek (belgelenmiş ve testli)
@@ -37,3 +37,9 @@ Amaç: oyunun dünyası (`packages/world-system`) Unity'de aynı yerde, aynı ö
 - `PlayableBootstrap` kendi `zone` değerini izler: dış mekân ise `WorldImporter.LoadHood`, oda/ev ise `Clear`. Yer değişince tahmin sıfırlanır ve sunucunun verdiği noktadan başlar.
 - Testle doğrulandı: kilitli komşu mahalleye taksi `LOCKED` ile reddedilir (yeni karakterde yalnız başlangıç mahallesi açık), markete yürüyüp girilir (dış dünya boşalır), çıkınca merkez mahalle yeniden kurulur ve gövde kapının önünde durur.
 - Doğrulanmadı: mahalleden mahalleye gerçek geçiş (yeni karakter için kilitli; içe aktarıcı başka mahalleyle doğrudan test edildi), araçla geçiş, komşu mahalle ön yükleme.
+
+## İç mekânlar (15 Aralık 2026)
+- Dışa aktarıcı `portals`'taki 35 odayı yazar: yarım ölçüler `edges`'ten, mobilya/duvarlar `solid`'den (evlerde duvarlar `homePlans`'tan ayrılır), giriş/doğuş noktaları.
+- `WorldImporter.LoadRoom`: zemin, dört alçak dış duvar (açık hava işyerinde yok; kamera içeri görsün diye 1,2 m), mobilya ve iç duvarlar kutu olarak. Bootstrap oda kimliği `zone` olunca bunu çağırır.
+- Test: markete girince oda çizilir, dış parçalar boşalır, karakter zeminin içinde; ev odasının zemin ölçüsü kaynaktan beklenen (10,9 × 8,5). Ekran görüntüsü alındı.
+- Eksik: mobilya türleri/boyutları (kasa, raf, yatak ayrımı yok), ışık/doku, kapı çizimi, oda içi etkileşim noktaları (`spots`), karakterin evi seçme (`place`) farkı: her ev türü aynı planı kullanır.

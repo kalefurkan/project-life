@@ -10,6 +10,10 @@ namespace ProjectLife.Net
     [Serializable] public class WorldChunk { public string id; public WorldItem[] items; public WorldTree[] trees; }
     [Serializable] public class WorldHood { public int schema; public string id, name, theme, ground; public float chunkSize; public WorldChunk[] chunks; }
 
+    [Serializable] public class RoomPoint { public float x, z; }
+    [Serializable] public class RoomSolid { public float x, z, w, d; public string kind; }
+    [Serializable] public class WorldRoom { public int schema; public string id, name, look; public bool outdoor, home; public RoomPoint edge, inside, spawn; public RoomSolid[] solids; }
+
     /// <summary>
     /// V2.1 world importer: reads the JSON written by tools/world-exporter and builds only the chunks near a point
     /// (never the whole map at once). Geometry is placeholder boxes by design; real buildings come from the Blender factory.
@@ -24,7 +28,11 @@ namespace ProjectLife.Net
         Transform root; string hoodId;
         Material flat, solid;
 
+        GameObject roomObject;
+        /// <summary>The place drawn now: an outdoor neighbourhood id, or a room id while inside one; null when nothing is drawn.</summary>
         public string HoodId => hoodId;
+        public bool IsRoom => roomObject != null;
+        public GameObject RoomObject => roomObject;
         public int TotalChunks => chunkData.Count;
         public IReadOnlyDictionary<string, GameObject> LiveChunks => live;
 
@@ -34,14 +42,55 @@ namespace ProjectLife.Net
         public bool HasHood(string id) => File.Exists(Path.Combine(Folder, "hoods", id + ".json"));
 
         /// <summary>Removes everything drawn (we are inside a room, nothing outdoors to show).</summary>
+        public bool HasRoom(string id) => File.Exists(Path.Combine(Folder, "rooms", id + ".json"));
+
         public void Clear()
         {
+            if (roomObject != null) Destroy(roomObject); roomObject = null;
             foreach (var go in live.Values) Destroy(go);
             live.Clear(); chunkData.Clear(); hoodId = null;
         }
 
+        /// <summary>Draws one room: floor, low walls on the four sides (unless outdoors) and its furniture/walls as boxes.</summary>
+        public void LoadRoom(string id)
+        {
+            Clear();
+            var room = JsonUtility.FromJson<WorldRoom>(File.ReadAllText(Path.Combine(Folder, "rooms", id + ".json")));
+            if (room.schema != 1) throw new InvalidOperationException("unsupported world schema " + room.schema);
+            if (root == null) root = new GameObject("World").transform;
+            root.name = "World " + id; hoodId = id;
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var mat = new Material(shader);
+            roomObject = new GameObject("Room " + id); roomObject.transform.SetParent(root, false);
+            Cube(roomObject.transform, "floor", 0, 0, room.edge.x * 2, room.edge.z * 2, 0.12f, 0f, room.home ? new Color(0.72f, 0.6f, 0.45f) : new Color(0.62f, 0.62f, 0.66f), mat);
+            if (!room.outdoor)
+            {
+                const float t = 0.2f, wallH = 1.2f;   // low walls so the follow camera still sees in
+                var c = new Color(0.85f, 0.83f, 0.78f);
+                Cube(roomObject.transform, "wall north", 0, -room.edge.z, room.edge.x * 2 + t, t, wallH, wallH / 2, c, mat);
+                Cube(roomObject.transform, "wall south", 0, room.edge.z, room.edge.x * 2 + t, t, wallH, wallH / 2, c, mat);
+                Cube(roomObject.transform, "wall west", -room.edge.x, 0, t, room.edge.z * 2, wallH, wallH / 2, c, mat);
+                Cube(roomObject.transform, "wall east", room.edge.x, 0, t, room.edge.z * 2, wallH, wallH / 2, c, mat);
+            }
+            foreach (var b in room.solids)
+            {
+                float h = b.kind == "wall" ? 2.6f : 0.9f;
+                Cube(roomObject.transform, b.kind, b.x, b.z, b.w, b.d, h, h / 2, b.kind == "wall" ? new Color(0.9f, 0.9f, 0.88f) : new Color(0.55f, 0.4f, 0.3f), mat);
+            }
+        }
+
+        static void Cube(Transform parent, string name, float x, float z, float w, float d, float h, float y, Color color, Material shared)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name; go.transform.SetParent(parent, false);
+            go.transform.position = Coordinates.ToUnity(x, z, y); go.transform.localScale = new Vector3(w, h, d);
+            Destroy(go.GetComponent<Collider>());
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = shared; r.material.color = color;
+        }
+
         public void LoadHood(string id)
         {
+            if (roomObject != null) { Destroy(roomObject); roomObject = null; }
             foreach (var go in live.Values) Destroy(go);
             live.Clear(); chunkData.Clear(); hoodId = id;
             var hood = JsonUtility.FromJson<WorldHood>(File.ReadAllText(Path.Combine(Folder, "hoods", id + ".json")));

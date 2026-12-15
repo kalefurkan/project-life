@@ -1,0 +1,44 @@
+{
+ "schema": 1,
+ "id": "room:apartment",
+ "name": "apartment",
+ "look": "home",
+ "outdoor": false,
+ "home": true,
+ "host": "district",
+ "edge": {
+  "x": 4.45,
+  "z": 3.65
+ },
+ "inside": {
+  "x": 0,
+  "z": 3.05
+ },
+ "spawn": {
+  "x": 0,
+  "z": 2.65
+ },
+ "solids": [
+  {
+   "x": 2,
+   "z": -2.3,
+   "w": 0.16,
+   "d": 2.8,
+   "kind": "wall"
+  },
+  {
+   "x": -3.75,
+   "z": -2.9,
+   "w": 1.8,
+   "d": 0.7,
+   "kind": "furniture"
+  },
+  {
+   "x": 3.4,
+   "z": -2.5,
+   "w": 1.1,
+   "d": 1.1,
+   "kind": "furniture"
+  }
+ ]
+}

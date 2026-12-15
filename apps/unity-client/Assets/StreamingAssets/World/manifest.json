@@ -15,7 +15,7 @@
  "hierarchy": {
   "country": "not in source data yet (F1-07)",
   "parcel": "not in source data yet: building plots live in the database",
-  "interior": "separate room zones, not exported here"
+  "interior": "rooms/<id>.json: floor extent, furniture and walls (boxes); furniture kinds and heights are not in the source data yet"
  },
  "hoods": [
   {
@@ -497,6 +497,253 @@
    "chunks": 16,
    "items": 22,
    "trees": 0
+  }
+ ],
+ "rooms": [
+  {
+   "id": "room:market",
+   "file": "rooms/market.json",
+   "name": "market",
+   "home": false,
+   "solids": 9
+  },
+  {
+   "id": "room:barber",
+   "file": "rooms/barber.json",
+   "name": "barber",
+   "home": false,
+   "solids": 7
+  },
+  {
+   "id": "room:lodging",
+   "file": "rooms/lodging.json",
+   "name": "lodging",
+   "home": false,
+   "solids": 5
+  },
+  {
+   "id": "room:office",
+   "file": "rooms/office.json",
+   "name": "office",
+   "home": false,
+   "solids": 9
+  },
+  {
+   "id": "room:school",
+   "file": "rooms/school.json",
+   "name": "school",
+   "home": false,
+   "solids": 9
+  },
+  {
+   "id": "room:university",
+   "file": "rooms/university.json",
+   "name": "university",
+   "home": false,
+   "solids": 9
+  },
+  {
+   "id": "room:police",
+   "file": "rooms/police.json",
+   "name": "police",
+   "home": false,
+   "solids": 9
+  },
+  {
+   "id": "room:jobs",
+   "file": "rooms/jobs.json",
+   "name": "jobs",
+   "home": false,
+   "solids": 9
+  },
+  {
+   "id": "room:w_restaurant",
+   "file": "rooms/w_restaurant.json",
+   "name": "Restoran",
+   "home": false,
+   "solids": 6
+  },
+  {
+   "id": "room:w_cafe",
+   "file": "rooms/w_cafe.json",
+   "name": "Kafe",
+   "home": false,
+   "solids": 4
+  },
+  {
+   "id": "room:w_hotel",
+   "file": "rooms/w_hotel.json",
+   "name": "Çınar Oteli",
+   "home": false,
+   "solids": 7
+  },
+  {
+   "id": "room:w_hospital",
+   "file": "rooms/w_hospital.json",
+   "name": "Hastane",
+   "home": false,
+   "solids": 6
+  },
+  {
+   "id": "room:w_bank",
+   "file": "rooms/w_bank.json",
+   "name": "Banka",
+   "home": false,
+   "solids": 7
+  },
+  {
+   "id": "room:w_hall",
+   "file": "rooms/w_hall.json",
+   "name": "Belediye",
+   "home": false,
+   "solids": 6
+  },
+  {
+   "id": "room:w_site",
+   "file": "rooms/w_site.json",
+   "name": "Şantiye sahası",
+   "home": false,
+   "solids": 9
+  },
+  {
+   "id": "room:w_gallery",
+   "file": "rooms/w_gallery.json",
+   "name": "Araç Galerisi ve servis",
+   "home": false,
+   "solids": 6
+  },
+  {
+   "id": "room:w_government",
+   "file": "rooms/w_government.json",
+   "name": "Kamu Yönetimi",
+   "home": false,
+   "solids": 8
+  },
+  {
+   "id": "room:w_court",
+   "file": "rooms/w_court.json",
+   "name": "Adliye",
+   "home": false,
+   "solids": 5
+  },
+  {
+   "id": "room:w_factory",
+   "file": "rooms/w_factory.json",
+   "name": "Fabrika",
+   "home": false,
+   "solids": 6
+  },
+  {
+   "id": "room:w_farm",
+   "file": "rooms/w_farm.json",
+   "name": "Çiftlik",
+   "home": false,
+   "solids": 4
+  },
+  {
+   "id": "room:w_station",
+   "file": "rooms/w_station.json",
+   "name": "Polis karakolu",
+   "home": false,
+   "solids": 4
+  },
+  {
+   "id": "room:w_plaza",
+   "file": "rooms/w_plaza.json",
+   "name": "Çınar Plaza",
+   "home": false,
+   "solids": 6
+  },
+  {
+   "id": "room:w_workshop",
+   "file": "rooms/w_workshop.json",
+   "name": "Sanayi atölyesi",
+   "home": false,
+   "solids": 9
+  },
+  {
+   "id": "room:w_bakery",
+   "file": "rooms/w_bakery.json",
+   "name": "Fırın",
+   "home": false,
+   "solids": 5
+  },
+  {
+   "id": "room:w_depot",
+   "file": "rooms/w_depot.json",
+   "name": "Kargo ve depo",
+   "home": false,
+   "solids": 5
+  },
+  {
+   "id": "room:w_garage",
+   "file": "rooms/w_garage.json",
+   "name": "Taksi ve otobüs garajı",
+   "home": false,
+   "solids": 4
+  },
+  {
+   "id": "room:w_rail",
+   "file": "rooms/w_rail.json",
+   "name": "Tren garı",
+   "home": false,
+   "solids": 3
+  },
+  {
+   "id": "room:w_airport",
+   "file": "rooms/w_airport.json",
+   "name": "Havaalanı",
+   "home": false,
+   "solids": 3
+  },
+  {
+   "id": "room:w_port",
+   "file": "rooms/w_port.json",
+   "name": "Liman",
+   "home": false,
+   "solids": 3
+  },
+  {
+   "id": "room:w_mine",
+   "file": "rooms/w_mine.json",
+   "name": "Maden",
+   "home": false,
+   "solids": 3
+  },
+  {
+   "id": "room:w_fire",
+   "file": "rooms/w_fire.json",
+   "name": "İtfaiye",
+   "home": false,
+   "solids": 4
+  },
+  {
+   "id": "room:w_barracks",
+   "file": "rooms/w_barracks.json",
+   "name": "Kışla",
+   "home": false,
+   "solids": 5
+  },
+  {
+   "id": "room:apartment",
+   "file": "rooms/apartment.json",
+   "name": "apartment",
+   "home": true,
+   "solids": 3
+  },
+  {
+   "id": "room:house",
+   "file": "rooms/house.json",
+   "name": "house",
+   "home": true,
+   "solids": 4
+  },
+  {
+   "id": "room:villa",
+   "file": "rooms/villa.json",
+   "name": "villa",
+   "home": true,
+   "solids": 6
   }
  ]
 }

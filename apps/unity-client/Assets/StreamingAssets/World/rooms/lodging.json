@@ -1,0 +1,58 @@
+{
+ "schema": 1,
+ "id": "room:lodging",
+ "name": "lodging",
+ "look": "room",
+ "outdoor": false,
+ "home": false,
+ "host": "district",
+ "edge": {
+  "x": 3.6,
+  "z": 3.4
+ },
+ "inside": {
+  "x": 0,
+  "z": 2.9
+ },
+ "spawn": {
+  "x": 0,
+  "z": 2.4
+ },
+ "solids": [
+  {
+   "x": -1.9,
+   "z": -1.8,
+   "w": 1.4,
+   "d": 2.2,
+   "kind": "furniture"
+  },
+  {
+   "x": 2,
+   "z": -2,
+   "w": 1.5,
+   "d": 0.8,
+   "kind": "furniture"
+  },
+  {
+   "x": 2.7,
+   "z": 0.4,
+   "w": 1.1,
+   "d": 1.1,
+   "kind": "furniture"
+  },
+  {
+   "x": -3.05,
+   "z": 1.2,
+   "w": 0.9,
+   "d": 1.6,
+   "kind": "furniture"
+  },
+  {
+   "x": 0.35,
+   "z": -3,
+   "w": 1.2,
+   "d": 0.6,
+   "kind": "furniture"
+  }
+ ]
+}
