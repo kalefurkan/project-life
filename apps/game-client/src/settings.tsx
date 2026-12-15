@@ -1,9 +1,11 @@
 import {language,languages,t} from './i18n';
+import {GraphicsSettings} from './graphics-settings';
 import {SoundSettings} from './sound-settings';
 
 export function SettingsPanel({onAccount}:{onAccount?:()=>void}) {
   return <div className="company-form">
     <SoundSettings/>
+    <GraphicsSettings/>
     <label>{t('settings.language')}<select value={language} onChange={()=>undefined}>
       {Object.entries(languages).map(([id,item])=><option value={id} key={id}>{item.name}</option>)}
     </select></label>

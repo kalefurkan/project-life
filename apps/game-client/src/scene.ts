@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {currentGraphics,presetOf,watchGraphics} from './graphics';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
 import {isHome,pieceRect,seatNear,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
@@ -34,10 +35,10 @@ function inClothes(outfit:string|undefined,color:number,look?:Record<string,stri
 export async function mountScene(host:HTMLElement, controls:Controls, update:(state:SceneState)=>void, signal:AbortSignal, avatarColor:number, start?:{zone:Zone;x:number;z:number;origin?:HoodZone;place?:string}, look?:Record<string,string>) {
   await initPhysics();
   if(signal.aborted) return;
-  const renderer=new T.WebGLRenderer({antialias:true,stencil:true,powerPreference:'high-performance'});
+  let graphics=currentGraphics(), preset=presetOf(graphics);
+  const renderer=new T.WebGLRenderer({antialias:preset.antialias,stencil:true,powerPreference:'high-performance'});
   renderer.toneMapping=T.ACESFilmicToneMapping;
-  const handheld=matchMedia('(pointer:coarse)').matches;
-  let ratio=Math.min(devicePixelRatio,handheld?1.4:1.5);
+  let ratio=Math.min(devicePixelRatio,preset.maxRatio);
   renderer.setPixelRatio(ratio);
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
@@ -56,7 +57,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
   const hemi=new T.HemisphereLight(0xeef0e6,0xa38a66,1.2);
   scene.add(hemi);
   const sun=new T.DirectionalLight(0xfff0d6,2.6);
-  const shadowSize=handheld?1024:2048;
+  let shadowSize=preset.shadowSize;
   sun.shadow.mapSize.set(shadowSize,shadowSize);
   Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:110});
   sun.shadow.camera.updateProjectionMatrix();
@@ -173,7 +174,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     model.dispose();target.dispose();
   }
   // The portrait waits for the skin and hair atlases.
-  let disposed=false;
+  let disposed=false, rendered=0;
   void humanReady().then(()=>{if(!disposed) portrait();});
   const bike=motorcycle();
   const crate=cargoCrate();
@@ -427,7 +428,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     get zone() {return zone;},get position() {return {...position};},get nextDoor() {return nextDoor?.id;},
     memory:()=>({...renderer.info.memory}),
     /** Draw calls and triangles of the last frame, shadow passes included (§29 budget). */
-    frame:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
+    frame:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,rendered,ratio,shadow:shadowSize}),
     scene,
     /** Draws a neighbourhood's streets on their own (not added to the scene) so tests can inspect them. */
     draw:(id:HoodZone)=>(id==='district'?district():neighbourhood(id)).group,
@@ -715,7 +716,18 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     if(controls.minutes!==undefined) return controls.minutes;
     return (540+(performance.now()-started)*1440/(rules.minutesPerDay*60_000))%1440;
   }
+  // §43: the graphics choice may change while playing. The shadow map is rebuilt at its new size.
+  const regraphics=()=>{
+    graphics=currentGraphics();preset=presetOf(graphics);
+    ratio=Math.min(devicePixelRatio,preset.maxRatio);renderer.setPixelRatio(ratio);
+    if(preset.shadowSize!==shadowSize) {shadowSize=preset.shadowSize;sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(shadowSize,shadowSize);}
+    resize();shadowElapsed=1;
+  };
+  const unwatchGraphics=watchGraphics(regraphics);
+  let fine=0;
   function draw(now:number) {
+    // 30 frames: every second display refresh is skipped (a little early, so 60 Hz screens do not drift to 20).
+    if(graphics.fps===30&&now-last<1000/30-4) {frame=requestAnimationFrame(draw);return;}
     const dt=Math.min(.05,(now-last)/1000); last=now; elapsed+=dt;
     accumulator+=dt; shadowElapsed+=dt;
     if(controls.correction) {
@@ -958,7 +970,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       plate.style.transform=`translate(${(projection.x+1)*width/2}px,${(1-projection.y)*height/2}px) translate(-50%,-50%)`;
     }
     light();
-    if(shadowElapsed>(handheld?.066:.033)){renderer.shadowMap.needsUpdate=true;shadowElapsed=0;}
+    if(shadowElapsed>preset.shadowEvery){renderer.shadowMap.needsUpdate=true;shadowElapsed=0;}
     const door=isOutdoor(zone)?undefined:portals[zone].inside;
     doorMarker.visible=Boolean(door);
     if(door) doorMarker.position.set(door.x,.132,door.z);
@@ -975,11 +987,15 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     shading.uToCamera.value.copy(viewDirection);
     rooms.get(roomKey(zone))?.face(viewDirection);
     renderer.render(scene,camera);
-    frames++;
+    frames++;rendered++;
     // A device that cannot keep up gets a slightly softer picture instead of a slower game.
     if(elapsed>3&&dt>0) {
-      slow=T.MathUtils.clamp(slow+(dt>.021?dt:-dt*.6),0,2);
-      if(slow>1.2&&ratio>.75) {ratio=Math.max(.75,ratio*.82);renderer.setPixelRatio(ratio);resize();slow=0;}
+      const budget=1/graphics.fps;
+      slow=T.MathUtils.clamp(slow+(dt>budget*1.3?dt:-dt*.6),0,2);
+      fine=dt<budget*1.15?fine+dt:0;
+      if(slow>1.2&&ratio>.75) {ratio=Math.max(.75,ratio*.82);renderer.setPixelRatio(ratio);resize();slow=0;fine=0;}
+      // Comfortably inside the budget for four seconds: the picture gets sharper again, up to what the level allows.
+      else if(fine>4&&ratio<Math.min(devicePixelRatio,preset.maxRatio)) {ratio=Math.min(Math.min(devicePixelRatio,preset.maxRatio),ratio*1.1);renderer.setPixelRatio(ratio);resize();fine=0;}
     }
     if(now-report>200) {
       if(import.meta.env.DEV) {
@@ -1000,7 +1016,14 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     frame=requestAnimationFrame(draw);
   }
   frame=requestAnimationFrame(draw);
+  // §43: in the background nothing is drawn, and the clock does not jump when the game comes back.
+  const sleep=()=>{cancelAnimationFrame(frame);frame=0;};
+  const wake=()=>{if(frame||disposed) return;last=performance.now();report=last;frames=0;frame=requestAnimationFrame(draw);};
+  const onVisible=()=>{if(document.hidden) sleep();else wake();};
+  document.addEventListener('visibilitychange',onVisible);
+  window.addEventListener('life-background',sleep);window.addEventListener('life-foreground',wake);
   signal.addEventListener('abort',()=>{
+    document.removeEventListener('visibilitychange',onVisible);window.removeEventListener('life-background',sleep);window.removeEventListener('life-foreground',wake);unwatchGraphics();
     controls.pose=undefined;dropAhead();city.dispose();disposed=true;
     cancelAnimationFrame(frame); observer.disconnect(); physics.dispose(); skyMap.dispose(); pmrem.dispose(); renderer.dispose();
     scene.traverse(node=>{

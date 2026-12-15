@@ -84,6 +84,7 @@ async function erase(client:PoolClient,userId:string,confirm:string) {
   await client.query('DELETE FROM sessions WHERE user_id=$1',[userId]);
   await client.query('DELETE FROM account_audit WHERE user_id=$1',[userId]);
   await client.query('DELETE FROM account_origins WHERE user_id=$1',[userId]);
+  await client.query('DELETE FROM push_tokens WHERE user_id=$1',[userId]);
   await client.query("UPDATE users SET email=$2,password_hash='erased',erased_at=now(),suspended_at=now(),suspended_reason='Silindi' WHERE id=$1",[userId,`erased-${userId}@erased.invalid`]);
   return me?.id;
 }

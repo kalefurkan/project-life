@@ -756,3 +756,11 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - `086_security.sql`, `apps/game-server/src/security.ts`, `SECURITY.md`.
 - Tip denetimi temiz; vitest 225 testin 224'ü geçti, kalan bir `professions` testi 5 sn zaman aşımına düştü ve tek başına 21/21 geçti. `map.spec` 2/2. Üretim derlemesi güvenlik başlıklarıyla Chrome'da açıldı (bir 404 dışında konsol hatası yok). Tam Playwright koşusu yapılmadı.
 - Denenmedi: ters vekil arkasında `TRUST_PROXY`, panelde aynı ağ listesinin görünümü, mobil tarayıcıda güvenlik başlıkları.
+
+## §43 mobil performans (15 Aralık 2026)
+
+- Kararlar: Capacitor paketleri kurulsun (kurulamadı: npm kayıt sunucusuna bağlantı zaman aşımı, bypass edilmedi); satın alma için arayüz + sunucu makbuz kancası.
+- `graphics.ts`, `platform.ts`, `native-purchase.ts`, `087_push_tokens.sql`, `MOBILE.md`, `capacitor.config.json`.
+- Ölçüm (başsız Chrome, yazılım çizimi, `tests/graphics.spec.ts` masaüstü+mobil geçti): tüm düzey/FPS birleşimlerinde ölçülen kare hızı seçilen sınıra eşit; mobil profilde yaklaşık 100 çağrı ve 550 bin üçgen, düşük düzeyde de aynı (düşük düzey geometriyi azaltmaz, yalnız çözünürlük ve gölgeyi). Gerçek cihaz akıcılığı ölçülmedi.
+- Tip denetimi temiz; vitest 224/225 (`professions` zaman aşımı, tek başına geçer). `world.spec` iki profilde kırık; §43 öncesi kodda da aynı iki hatayla kırık (`Kapat` düğmesi iki eşleşme, ilk ziyaret metni).
+- Denenmedi: Capacitor kabuğu, push, satın alma (hepsi cihaz ve paket gerektirir).

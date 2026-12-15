@@ -17,9 +17,11 @@ const retryMs=[1000,2000,4000,8000];
 export type CityHooks = {onNeeds?:()=>void;onRoom?:(room:RoomLike|undefined)=>void;onChat?:(message:CityChatMessage)=>void;onChatError?:(error:string)=>void;onReplaced?:()=>void;
   /** A vehicle appeared, left, or changed who may sit in it: its buttons are drawn again. */ onVehicles?:()=>void};
 export function connectCity(mine:string,remotes:Map<string,Remote>,vehicles:Map<string,RoomVehicle>,hooks:CityHooks={}) {
-  let stopped=false, room:Room|undefined, attempt=0, timer=0;
+  let stopped=false, room:Room|undefined, attempt=0, timer=0, joining=false;
 
   async function join() {
+    if(joining||room) return;
+    joining=true;
     try {
       const {ticket}=await submitAccount<{ticket:string}>('presence/ticket');
       if(stopped) return;
@@ -56,7 +58,7 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,vehicles:Map<
       joined.onError(()=>undefined);
     } catch {
       if(!stopped) schedule();
-    }
+    } finally {joining=false;}
   }
   function schedule() {
     // Fresh ticket and a growing delay: a dropped connection never hammers the server.
@@ -65,10 +67,13 @@ export function connectCity(mine:string,remotes:Map<string,Remote>,vehicles:Map<
   // Closing the tab is a deliberate leave: the character leaves the street at once instead of waiting out the reconnect window.
   const goodbye=()=>{void room?.leave();};
   window.addEventListener('pagehide',goodbye);
+  // §43: back from the background or the network returned: no waiting for the next retry.
+  const resume=()=>{if(stopped||room||joining) return;window.clearTimeout(timer);attempt=0;void join();};
+  window.addEventListener('life-foreground',resume);window.addEventListener('online',resume);
   void join();
   return {sendChat(channel:CityChatChannel,line:number|string) {
     if(!room?.connection.isOpen) return false;
     room.send('chat',typeof line==='string'?{channel,text:line}:{channel,phrase:line});
     return true;
-  },gesture(text:string) {if(room?.connection.isOpen) room.send('gesture',text);},stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.clearTimeout(timer);remotes.clear();vehicles.clear();hooks.onRoom?.(undefined);void room?.leave();}};
+  },gesture(text:string) {if(room?.connection.isOpen) room.send('gesture',text);},stop() {stopped=true;window.removeEventListener('pagehide',goodbye);window.removeEventListener('life-foreground',resume);window.removeEventListener('online',resume);window.clearTimeout(timer);remotes.clear();vehicles.clear();hooks.onRoom?.(undefined);void room?.leave();}};
 }

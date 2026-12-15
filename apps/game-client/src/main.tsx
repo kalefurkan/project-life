@@ -4,6 +4,7 @@ import {ConstructionPanel} from './construction-site';
 import {ChatPanel} from './chat';
 import {useSocialWaiting} from './friends';
 import {installSound,play} from './sound';
+import {installLifecycle,installShell,registerPush} from './platform';
 import {MuteButton} from './sound-settings';
 import {HelpPanel,SettingsPanel} from './settings';
 import {t,type TextKey} from './i18n';
@@ -155,6 +156,8 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   useEffect(()=>{if(busyWith) hud.setOpen('tasks');},[busyWith]);
   // §44: the phone rings for something new, a finished task has its own tune and a door is heard on the way through.
   useEffect(()=>installSound(),[]);
+  // §43: the phone shell (background, network, status bar) and the device token for notifications.
+  useEffect(()=>{installShell();const off=installLifecycle();if(character) void registerPush((token,platform)=>submitAccount('push/token',{token,platform}));return off;},[Boolean(character)]);
   const waited=useRef(0), task=useRef(''), room=useRef(zone);
   useEffect(()=>{if(socialWaiting>waited.current) play('notify');waited.current=socialWaiting;},[socialWaiting]);
   useEffect(()=>{const now=quest?.ready?quest.id:'';if(now&&now!==task.current) play('done');task.current=now;},[quest?.id,quest?.ready]);

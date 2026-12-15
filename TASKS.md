@@ -174,3 +174,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §41 kalan: yeni iç mekân tasarımı, editörde 3B önizleme, eklenen yollarda trafik, açık oyunculara yenilemeden yansıtma.
 - [x] §42: istek ve parola deneme sınırları, günlük kayıt sınırı, aynı ağ listesi, güvenlik başlıkları, `.env.example`, `SECURITY.md`.
 - [ ] §42 kalan (yayın aşaması): e-posta doğrulaması/CAPTCHA kararı, gerçek ödeme bildiriminin imza doğrulaması, birden çok sunucu için ortak sayaç.
+- [x] §43: grafik ayarları, kare hızı sınırı, dinamik çözünürlük, yaşam döngüsü, push jetonu, Capacitor yapılandırması.
+- [ ] §43 kalan: Capacitor paketlerini kur ve `cap add ios/android`; fiziksel cihazda ölçüm; LOD ve KTX2; push gönderimi; mağaza satın alması.

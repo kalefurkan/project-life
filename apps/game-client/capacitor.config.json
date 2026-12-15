@@ -1,0 +1,12 @@
+{
+  "appId": "com.projectlife.game",
+  "appName": "Project Life",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "ios": { "contentInset": "never", "backgroundColor": "#101820" },
+  "android": { "backgroundColor": "#101820" },
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK" }
+  }
+}

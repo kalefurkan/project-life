@@ -190,3 +190,7 @@ Migration kaydı `schema_migrations` tablosundadır. 082 ile her foreign key'in 
 ## §42 güvenlik
 
 `account_origins(user_id, ip_hash, created_at)`: hesabın açıldığı ağın anahtarlı özeti, 30 gün sonra silinir. `server_secrets`: özet anahtarı; API'den sunulmaz.
+
+## §43
+
+`push_tokens(token, user_id, platform, created_at)`: cihaz jetonları, hesap başına en çok 5.

@@ -27,6 +27,16 @@ async function state(client:PoolClient,id:string):Promise<NoticeState> {
 }
 
 export function registerNotices(api:FastifyInstance,db:Pool,identity:(request:FastifyRequest)=>Promise<{id:string}|undefined>) {
+  // §43: the app tells the server which device to reach. One token belongs to one account; a newer sign-in takes it over.
+  api.post<{Body:{token:string;platform:'ios'|'android'|'web'}}>('/push/token',{schema:{body:{type:'object',additionalProperties:false,required:['token','platform'],
+    properties:{token:{type:'string',minLength:16,maxLength:400},platform:{enum:['ios','android','web']}}}}},async(request,reply)=>{
+    const user=await identity(request);
+    if(!user) return reply.code(401).send({code:'SIGN_IN'});
+    await db.query(`INSERT INTO push_tokens(token,user_id,platform) VALUES ($1,$2,$3)
+      ON CONFLICT (token) DO UPDATE SET user_id=EXCLUDED.user_id,platform=EXCLUDED.platform,created_at=clock_timestamp()`,[request.body.token,user.id,request.body.platform]);
+    await db.query('DELETE FROM push_tokens WHERE user_id=$1 AND token NOT IN (SELECT token FROM push_tokens WHERE user_id=$1 ORDER BY created_at DESC LIMIT 5)',[user.id]);
+    return reply.code(204).send();
+  });
   async function who(request:FastifyRequest) {
     const user=await identity(request);
     if(!user) return {status:401,code:'SIGN_IN',id:null};
