@@ -36,7 +36,7 @@ Kaynak: `Project_Life_Master_Development_Prompt.md` bölüm 1. Durumlar 15 Aral�
 | 30 | Emeklilik belirli yaştan sonra isteğe bağlı | Var | ageRequirements.retirement=60, retire eylemi. | — |
 | 31 | Oyuncu ekonomisi + dinamik NPC desteği | Var | npcEconomy, tedarik, ayarlanabilir değerler, testli. | Sürekli ölçüm |
 | 32 | Ulusal paralar + ortak uluslararası para | Yok | Tek para. | Faz 6 |
-| 33 | Oyuncu sözleşmeleri, sistem doğrulaması, emanet | Kısmi | Genel sözleşme + emanet sunucuda var (094, tests/contracts.test.ts); oyun içi ekran yok. | F1-05b |
+| 33 | Oyuncu sözleşmeleri, sistem doğrulaması, emanet | Var (itiraz kararı hariç) | Sunucu: 094 + tests/contracts.test.ts; ekran: telefon > Sözleşmeler, tests/contracts.spec.ts. İtirazda sistem kararı yok. | F1-05c |
 | 34 | Artan oranlı miras vergisi | Yok | Yok. | Faz 5 |
 | 35 | Mega projeler | Yok | Yok. | Faz 4 |
 | 36 | Cumhuriyet başlangıcı, ileride anayasal değişiklik | Var | Anayasa nesnesi (ardicovaConstitution) var; sürümlü değişiklik yok. | Faz 4+ |

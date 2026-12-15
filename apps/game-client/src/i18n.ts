@@ -9,7 +9,7 @@ const tr={
   ...screenText,
   'hud.menu':'Oyun menüsü','hud.phone':'Telefon','hud.needs':'İhtiyaçlar','hud.tasks':'Görevler','hud.openings':'Sana açık olanlar',
   'hud.bag':'Envanter','hud.notices':'Bildirimler','hud.view':'Görünüm','hud.map':'Harita','hud.camera':'Kamera','hud.premium':'Premium bakiyen',
-  'app.phone':'Telefon','app.bank':'Banka','app.jobs':'İş ilanları','app.chat':'Mesajlar','app.friends':'Arkadaşlar','app.map':'Harita','app.property':'Emlak',
+  'app.phone':'Telefon','app.bank':'Banka','app.jobs':'İş ilanları','app.chat':'Mesajlar','app.friends':'Arkadaşlar','app.contracts':'Sözleşmeler','app.map':'Harita','app.property':'Emlak',
   'app.company':'Şirket yönetimi','app.state':'Belediye','app.elections':'Seçimler','app.news':'Haberler','app.education':'Eğitim','app.shopping':'Alışveriş',
   'app.taxi':'Taksi','app.bag':'Envanter','app.calendar':'Takvim','app.notices':'Bildirimler','app.premium':'Premium mağaza','app.requests':'İstekler','app.profile':'Profil',
   'app.skills':'Beceriler','app.build':'İnşaat','app.settings':'Ayarlar','app.help':'Yardım merkezi','app.account':'Hesabım','app.signIn':'Hesap',

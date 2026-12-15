@@ -113,7 +113,7 @@ dialog li{margin-block:7px;font-size:14px;line-height:1.5}
 :is(.account-primary,.account-secondary):disabled{opacity:.45;box-shadow:none}
 .account-error{color:var(--danger);background:var(--danger-soft);border-radius:12px;padding:10px 13px;font-size:13px;font-weight:700;margin:12px 0 0}
 :is(.account-dialog,.bank-form,.company-form) label{display:grid;gap:6px;font-size:13px;font-weight:700}
-:is(.account-dialog,.bank-form,.company-form) :is(input:not([type=radio],[type=range]),select){width:100%;min-height:46px;border:1px solid var(--line-strong);border-radius:13px;background:var(--field);padding:9px 13px;font-size:16px;font-weight:600;user-select:text;-webkit-user-select:text}
+:is(.account-dialog,.bank-form,.company-form) :is(input:not([type=radio],[type=range]),select,textarea){width:100%;min-height:46px;border:1px solid var(--line-strong);border-radius:13px;background:var(--field);padding:9px 13px;font-size:16px;font-weight:600;user-select:text;-webkit-user-select:text}
 .account-dialog{width:min(94vw,430px)}
 .account-dialog form{display:grid;gap:14px}
 .account-dialog form .account-description,.company-form .account-description{margin:0}
