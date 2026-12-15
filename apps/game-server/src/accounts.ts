@@ -24,6 +24,7 @@ import {registerMilitary} from './military.ts';
 import {registerFinance} from './finance.ts';
 import {registerProperty} from './property.ts';
 import {registerContracting} from './contracting.ts';
+import {registerContracts} from './contracts.ts';
 import {registerSupply} from './supply.ts';
 import {registerNpc} from './npc.ts';
 import {registerNotices} from './notices.ts';
@@ -163,6 +164,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerFinance(api,db,identity);
     registerProperty(api,db,identity);
     registerContracting(api,db,identity);
+    registerContracts(api,db,identity);
     registerSupply(api,db,identity);
     registerGovernment(api,db,identity);
     registerElections(api,db,identity);
