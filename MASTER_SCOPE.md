@@ -54,7 +54,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 46 | Fazlar 0–11 | Var | Her fazın maddeleri `ROADMAP.md` içinde koda göre Var/Kısmi/Yok olarak işlendi, bağımlılık sırası yazıldı. Süreç satırı: yeni teslimleri bu sıraya göre seç. |
 | 47 | Çalışma yöntemi | Var | On dört kalıcı belge mevcut; `AGENTS.md` kod, mimari, güvenlik, dosya düzeni, test, asset ve öncelik bölümleriyle tamamlandı; `PROGRESS.md` başında durum özeti, borçlar ve sonraki adım; `DECISIONS.md` ve `CHANGELOG.md` güncellendi. Süreç satırı: her oturum sonunda bunları güncelle. |
 | 48 | Beceri, MCP, açık kaynak | Var | `docs/TOOLING.md`: kategori başına gerçekte bulunan skill ve MCP, dokuz açık kaynak projenin lisansı ve projedeki yeri, beş asset kaynağının güncel lisansı. Bulgular: Rapier.js deposu arşivlendi, Quaternius CC0'dan kendi lisansına geçti; Kenney ve OpenGameArt sayfaları okunamadı. Süreç satırı: yeni araç ve kaynakları buraya işle. |
-| 49 | Test ve kabul | Süreç | Birim, entegrasyon, gerekli E2E, ekran, güvenlik ve performans kanıtı. |
+| 49 | Test ve kabul | Var | `docs/ACCEPTANCE.md`: brief'teki 19 senaryo testle eşlendi (18 geçti, #4 kısmen kanıtlı); yetkisiz kamu bütçesi testi eklendi. Açık: terfi arayüzü testi ve `city-memory` (bir geometri fazla) başarısız, `world.spec` eski hatası, tam Playwright koşulmadı. |
 | 50 | İlk oturum | Var | Oynanabilir mahalle çekirdeği var, kabul kanıtları ilerleme kayıtlarında. |
 
 ## Bir sonraki uygulama dilimi

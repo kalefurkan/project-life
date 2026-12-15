@@ -434,3 +434,20 @@ run('public officers can staff services, review budgets, legislate and confirm c
     await server.close();
   }
 },60000);
+
+run('a citizen without the office cannot write any public budget, and nothing is recorded',async()=>{
+  const server=createServer(false,databaseUrl), db=testDb();
+  try {
+    const citizen=await person(server,'Vatandaş '+randomUUID().slice(0,4).replace(/[^a-z]/g,'x'));
+    const before=(await db.query('SELECT count(*)::int AS n FROM government_decisions')).rows[0].n;
+    // Every budget action, at every level: the author must hold the matching office.
+    const attempts:[string,string][]=[['national_budget','national'],['provincial_budget','cinar'],['district_budget',districts[0]!.id],['ministry_budget','minister_finance'],['investment',districts[0]!.id]];
+    for(const [action,scope] of attempts) {
+      const r=await citizen.act({kind:'create_public_record',action,scope,target:'',title:'Yetkisiz bütçe',detail:'Deneme',value:1000});
+      expect({status:r.status,body:r.body},action).toEqual({status:409,body:{code:'PUBLIC_PERMISSION'}});
+    }
+    // The tax treasury is untouched by a citizen's fake vote on a record that is not theirs to decide.
+    expect((await citizen.act({kind:'vote_public_record',id:randomUUID(),approve:true})).status).toBeGreaterThanOrEqual(400);
+    expect((await db.query('SELECT count(*)::int AS n FROM government_decisions')).rows[0].n).toBe(before);
+  } finally {await server.close();}
+});

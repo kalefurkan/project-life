@@ -5,7 +5,7 @@
 - **Tamamlanan:** ana prompt §1–§46 işlendi (kapsam durumu `MASTER_SCOPE.md`, faz durumu `ROADMAP.md`). Son teslimler: §43 mobil performans, §44 ses, §45 tutundurma, §46 fazlar, §47 belgeler.
 - **Sıradaki:** §48 skill, MCP ve açık kaynak kaydı; §49 test ve kabul kanıtı; §50 ilk oturum görevleri. Sonra `ROADMAP.md` "Sıradaki işler".
 - **Kalan (özet):** Faz 11 mobil derleme ve gerçek cihaz ölçümü; gerçek çok oyunculu deneme; gerçek ödeme sağlayıcısı; MASTER_SCOPE'ta "Kısmi" satırlar (§10, §13, §14, §17–§19, §31, §35).
-- **Teknik borçlar:** Capacitor paketleri kurulmadı (ağ); `world.spec` iki testi öncesinden de kırık ("Kapat" düğmesi iki eşleşme, "İlk ziyaret tamamlandı" bulunamıyor); `professions` vitest testi nadiren zaman aşımına düşer; ses seviyeleri kulakla ayarlanmadı; tam Playwright paketi uzun süredir koşulmadı.
+- **Teknik borçlar:** `professions.spec` terfi düğmesi ve `city-memory.spec` (170>169 geometri) kırık (§49); Capacitor paketleri kurulmadı (ağ); `world.spec` iki testi öncesinden de kırık ("Kapat" düğmesi iki eşleşme, "İlk ziyaret tamamlandı" bulunamıyor); `professions` vitest testi nadiren zaman aşımına düşer; ses seviyeleri kulakla ayarlanmadı; tam Playwright paketi uzun süredir koşulmadı.
 - **Çalışma ağacı:** `.agents/`, `.codex/`, `.claude/launch.json` takipsiz ve commit edilmez.
 
 ## 7 Aralık 2026 — 3D asset altyapısı
@@ -805,3 +805,9 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - `docs/TOOLING.md` yazıldı. Lisanslar GitHub API ve kaynak sitelerin lisans sayfalarından okundu. Kod değişmedi, test koşmadım.
 - Bulgular: `dimforge/rapier.js` arşivlendi (taşındı); Quaternius güncel lisansı QAL v1.0; karakter kayıtları paket `License.txt`'ine (CC0) dayanıyor, zip metni yeniden okunmalı. Kenney (403) ve OpenGameArt (TLS) doğrulanamadı; TLS atlanmadı.
 - Yok: Capacitor skill'i, Playwright MCP, yetkilendirilmiş GitHub MCP.
+
+## §49 test ve kabul (15 Aralık 2026)
+
+- `docs/ACCEPTANCE.md` yazıldı; 19 senaryo testlerle eşlendi. Yeni: `government.test` yetkisiz bütçe testi. tsc temiz; Vitest 230/230; hedefli Playwright 44 testten 38 geçti.
+- Başarısız ve düzeltilmedi: `professions.spec` terfi düğmesi (tek başına da kırık), `city-memory.spec` (170 > 169 geometri). Nedenleri araştırılmadı.
+- Teknik borca eklendi: bu iki test. Not: arka planda kalan test sunucuları (4173/4311) sonraki Playwright koşusunu 'port kullanımda' hatasıyla durdurur; kendim temizledim.
