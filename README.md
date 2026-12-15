@@ -41,6 +41,6 @@ Kayıtlı karakterle **Harita → Şantiyeye yürü** seçeneğini kullan. Depoy
 
 ## Şirket
 
-Alt menüdeki **Şirket** düğmesi iş ilanlarını ve şirket yönetimini açar. Karakterler oyun takvimiyle yaşlanır (yaklaşık 48 gerçek saatte 18 yaş). 18 yaşında yeterli sermaye ile şirket kurabilir, ilan yayınlayabilir, başvuruları kabul edip çalışan alabilirsin. Ücretler her oyun günü (2 gerçek saat) şirket hesabından çalışanın cüzdanına ödenir. Şirket hesabında ücret rezervi bulunmalıdır.
+Alt menüdeki **Şirket** düğmesi iş ilanlarını ve şirket yönetimini açar. Karakterler oyun takvimiyle yaşlanır (14 gerçek gün bir karakter yılıdır: 18 yaş yaklaşık 28 gerçek günde; 14 gün hiç oynamayan karakterin yaşlanması durur ve döndüğünde kaybolan zaman geri verilir). 18 yaşında yeterli sermaye ile şirket kurabilir, ilan yayınlayabilir, başvuruları kabul edip çalışan alabilirsin. Ücretler her oyun günü (2 gerçek saat) şirket hesabından çalışanın cüzdanına ödenir. Şirket hesabında ücret rezervi bulunmalıdır.
 
 Geliştirme sunucusu, testler ve yerel altyapı için [TESTING.md](TESTING.md) ve [DEPLOYMENT.md](DEPLOYMENT.md) dosyalarına bak.

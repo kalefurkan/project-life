@@ -148,3 +148,45 @@ run('changing or pausing the calendar never rewrites ages that have already been
     expect(after.day).toBeGreaterThanOrEqual(before.day);
   } finally {await r.server.close();}
 },20000);
+
+run('V2: a character year is 14 real days, and ageing pauses after 14 days away until the player plays again',async()=>{
+  const r=await rig(), db=testDb();
+  try {
+    const client=await (db as unknown as {connect:()=>Promise<{query:typeof db.query;release:()=>void}>}).connect();
+    const day=86400;
+    try {
+      await client.query('BEGIN');
+      // Half a year lived so far, and the player has just played.
+      await client.query('UPDATE characters SET born_year=game_years_now()-0.5,activity_at=now() WHERE id=$1',[r.id]);
+      const age=async()=>(await client.query('SELECT character_age(age,born_year,activity_at) AS age FROM characters WHERE id=$1',[r.id])).rows[0].age as number;
+      const start=await age();
+      const pass=async(seconds:number)=>{
+        await client.query("UPDATE game_calendar SET anchor_at=anchor_at-($1||' seconds')::interval",[seconds]);
+        await client.query("UPDATE characters SET activity_at=activity_at-($1||' seconds')::interval WHERE id=$2",[seconds,r.id]);
+      };
+      // The calendar says 168 game days of two real hours: one year is 14 real days.
+      expect((await client.query('SELECT days_per_year,real_minutes_per_day FROM game_calendar')).rows[0]).toMatchObject({days_per_year:168,real_minutes_per_day:120});
+      await pass(6.9*day);
+      expect(await age()).toBe(start);                          // 0.5 + 0.49 of a year: not yet
+      await pass(0.3*day);
+      expect(await age()).toBe(start+1);                        // 7.2 days after the half year it is a full year
+      // Long away: 40 days without playing. Only the first 14 of them count, so exactly one more year (not two).
+      await client.query('UPDATE characters SET born_year=game_years_now()-0.5,activity_at=now() WHERE id=$1',[r.id]);
+      const base=await age();
+      await pass(40*day);
+      expect(await age()).toBe(base+1);
+      // Back and playing: the age is still the same, the absence is given back, and the clock runs again.
+      await client.query('SELECT touch_activity($1)',[r.id]);
+      expect(await age()).toBe(base+1);
+      await client.query('UPDATE characters SET activity_at=now() WHERE id=$1',[r.id]);
+      await pass(6.9*day);
+      expect(await age()).toBe(base+1);                         // half a year to go after the touch: 6.9 of 7 days passed
+      await pass(0.2*day);
+      expect(await age()).toBe(base+2);
+      // A paused calendar never counts a pause on top of it.
+      await client.query('SELECT set_game_calendar(120,168,true)');
+      await client.query("UPDATE characters SET activity_at=now()-interval '90 days' WHERE id=$1",[r.id]);
+      expect((await client.query('SELECT age_pause_years(activity_at) AS years FROM characters WHERE id=$1',[r.id])).rows[0].years).toBe(0);
+    } finally {await client.query('ROLLBACK');client.release();}
+  } finally {await r.server.close();}
+},20000);

@@ -3,13 +3,13 @@ import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseu
 import {WebSocketTransport} from '@colyseus/ws-transport';
 import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
 import {besideVehicle,initPhysics,vehicleDistance,vehicleFits,type Body} from '@life/game-engine';
-import {driveModels,driveRules,fuelTanks,serviceRules,handlingOf,passengerSeats,gestures,props,cityChatRules,chatProblem,tidyChat,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
+import {calendar,driveModels,driveRules,fuelTanks,serviceRules,handlingOf,passengerSeats,gestures,props,cityChatRules,chatProblem,tidyChat,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
 import type {DriveModelId,OwnableModel} from '@life/game-config';
 import type {CityChatMessage,HoodZone,Passage,Zone} from '@life/shared';
 import {distance,garagesOf,hops,isOutdoor,nearestWalkable,passage,portals,walkable} from '@life/world-system';
 import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
-import {ageSql} from './age.ts';
+import {ageSql,touchActivity} from './age.ts';
 import {chatted,openActivity,passTime} from './needs.ts';
 import {recordChat} from './chat-log.ts';
 import {channelMembers} from './groups.ts';
@@ -119,6 +119,7 @@ type Pilot = {
   place:string;                  // §31: the property whose home this character is in, '' elsewhere
   stale:boolean;                 // a life action may have changed riding/carrying: read it again before the next step
   chain:Promise<void>;           // messages of one connection are handled strictly in order
+  since:number;                  // when this session began (V2: a session counts as play after a few minutes)
 };
 
 /**
@@ -172,6 +173,10 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       });
       this.onMessage('vehicle',(client:Seat,message:unknown)=>this.#vehicle(client,message));
       this.clock.setInterval(()=>this.#tow(),15_000);
+      // V2: a character that has really been playing for a few minutes is "active": its ageing clock starts again.
+      this.clock.setInterval(()=>{
+        for(const [id,pilot] of this.#pilots) if(Date.now()-pilot.since>=calendar.activeSessionSeconds*1000) void touchActivity(db,id).catch(error=>console.error('activity not saved',error));
+      },60_000);
       // A vehicle driving in or out of somebody's surroundings.
       this.clock.setInterval(()=>{for(const id of this.#pilots.keys()) this.#sight(id);},500);
       this.onMessage('portal',(client:Seat,message:unknown)=>this.#portal(client,message));
@@ -223,7 +228,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.state.players.set(id,player);
       client.view=new StateView();
       client.view.add(player);
-      this.#pilots.set(id,{client,mover,seen:new Set(),cars:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve(),place:position.place??'',cut});
+      this.#pilots.set(id,{client,mover,seen:new Set(),cars:new Set(),lastSeq:0,strikes:0,dirty:false,mode:mode,stale:false,chain:Promise.resolve(),place:position.place??'',cut,since:Date.now()});
       seats.set(id,{zone:position.zone,origin:mover.origin,x:position.x,z:position.z,place:position.place??''});
       this.#refresh(id);
       for(const otherId of this.#pilots.keys()) this.#pair(otherId,id);
@@ -259,6 +264,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.state.players.delete(id);
       for(const other of this.#pilots.values()) other.seen.delete(id);
       await this.#save(id,pilot);
+      if(Date.now()-pilot.since>=calendar.activeSessionSeconds*1000) await touchActivity(db,id).catch(error=>console.error('activity not saved',error));
       if(!this.#pilots.has(id)) seats.delete(id);          // the character may already be back through a new connection
       pilot.mover.dispose();
     }

@@ -37,7 +37,7 @@ const stateOf=async(db:Db,id:string):Promise<SocialState>=>({
   friends:(await db.query<SocialState['friends'][number]>(`WITH me AS (SELECT ${ageSql}>=$2 AS adult FROM characters WHERE id=$1)
     SELECT o.id,o.name,CASE WHEN f.accepted_at IS NOT NULL THEN 'friend' WHEN f.requested_by=$1 THEN 'outgoing' ELSE 'incoming' END AS status,
       (SELECT count(*)::int FROM private_messages m WHERE m.recipient_id=$1 AND m.sender_id=o.id AND m.read_at IS NULL) AS unread,
-      f.accepted_at IS NOT NULL AND (character_age(o.age,o.born_year)>=$2)=(SELECT adult FROM me) AS "canWrite"
+      f.accepted_at IS NOT NULL AND (character_age(o.age,o.born_year,o.activity_at)>=$2)=(SELECT adult FROM me) AS "canWrite"
     FROM friendships f JOIN characters o ON o.id=CASE WHEN f.a=$1 THEN f.b ELSE f.a END
     WHERE f.a=$1 OR f.b=$1 ORDER BY o.name`,[id,cityChatRules.generalMinAge])).rows,
   channels:await channelsOf(db,id),

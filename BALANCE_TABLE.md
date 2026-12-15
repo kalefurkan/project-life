@@ -4,8 +4,8 @@ Hiçbir değer kesin üretim kuralı değildir; yerel prototip değerleridir. On
 
 | Değer | Bugünkü ayar | V2 önerisi | Kanıt | Onay |
 |---|---|---|---|---|
-| Karakter yılı | 24 gerçek saat | 14 gerçek gün (karar 17, onaylı) | — | Onaylı |
-| Yaşlanma duraklaması | Yok | 14 gün çevrim dışı (karar 41, onaylı) | — | Onaylı |
+| Karakter yılı | 14 gerçek gün (168 oyun günü, uygulandı) | 14 gerçek gün (karar 17) | tests/character.test.ts | Onaylı, uygulandı |
+| Yaşlanma duraklaması | 14 gün çevrim dışı, 5 dk oturum "oynadı" sayılır (uygulandı) | karar 41 | tests/character.test.ts | Onaylı, uygulandı |
 | 18 yaş / 60 yaş | 18 gün sonra… (bugünkü hızla) | 28 gün / 616 gün (hesap) | — | Onaylı (formül) |
 | Sezon | — | 90 gerçek gün (karar 15) | — | Onaylı |
 | Cumhurbaşkanlığı | doğrulanacak | 30 gerçek gün, en çok 2 ardışık dönem | — | Onaylı |

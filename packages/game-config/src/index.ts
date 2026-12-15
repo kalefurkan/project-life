@@ -174,10 +174,11 @@ export const movementRules={
 
 /**
  * Game calendar. One game day lasts `rules.minutesPerDay` real minutes; a character grows one year older every
- * `gameDaysPerYear` game days, independently of the player's own age. Defaults: 2 real hours per day, 12 days per
- * year, so a character turns 18 after 48 real hours of existing (offline time counts, nothing is lost by waiting).
+ * `gameDaysPerYear` game days, independently of the player's own age. Defaults (V2): 2 real hours per day, 168 days per
+ * year, so a character year is 14 real days, turns 18 after 28 real days and 60 after 616. Ageing pauses once the player
+ * has been away `pauseAfterDays` real days; the paused time is given back when they play again (migration 092).
  */
-export const calendar={gameDaysPerYear:12};   // defaults; the live values are the game_calendar row in the database
+export const calendar={gameDaysPerYear:168,pauseAfterDays:14,activeSessionSeconds:300};   // defaults; the live values are the game_calendar row in the database
 export const gameDayMs=rules.minutesPerDay*60_000;
 export const gameDayIndex=(epochMs:number)=>Math.floor(epochMs/gameDayMs);
 

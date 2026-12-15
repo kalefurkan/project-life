@@ -20,7 +20,7 @@ Kaynak: `Project_Life_Master_Development_Prompt.md` bölüm 1. Durumlar 15 Aral�
 | 14 | Emekli yaşamı veya yeni nesil | Kısmi | Emeklilik, emekli maaşı var (retire/claim_pension); yeni nesil yok. | Faz 5 |
 | 15 | Sezon 90 gerçek gün | Yok | Yok. | Faz 2 |
 | 16 | Çete rekabeti + ayrı polis güvenlik etkinlikleri | Yok | Polis ihlal/gözaltı var (§25); etkinlik ve çete yok. | Faz 3 |
-| 17 | 14 gerçek gün = 1 karakter yılı | ÇELİŞKİ | Bugün 1 karakter yılı = 12 oyun günü = 24 gerçek saat (game_calendar). | Faz 1 görev F1-01 |
+| 17 | 14 gerçek gün = 1 karakter yılı | Var (15 Aralık) | Migration 092: 168 oyun günü/yıl, `activity_at` + `touch_activity`, 5 dk'lık oturum sayılır; tests/character.test.ts. Gerçek zamanlı uzun soak ölçülmedi. | F1-01 ☑ |
 | 18 | Stratejik bölge kontrolü 14 gün | Yok | Yok. | Faz 7 |
 | 19 | Tek vatandaşlık, ülke değiştirilebilir | Yok | Tek ülke; vatandaşlık kaydı yok. | Faz 6 |
 | 20 | Devlet teknolojileri ve özel patentler | Yok | Yok. | Faz 4 |
@@ -32,7 +32,7 @@ Kaynak: `Project_Life_Master_Development_Prompt.md` bölüm 1. Durumlar 15 Aral�
 | 26 | Ulusal savaş gönüllü, mesleğe özel teşvik | Yok | Yok. | Faz 7 |
 | 27 | Cumhurbaşkanlığı 30 gerçek gün | Doğrulanacak | Belediye seçim döngüsü gerçek gün olarak ayarlı (elections.ts); ulusal makam süresi koddan doğrulanmadı. | Faz 1 görev F1-04 |
 | 28 | En fazla 2 ardışık dönem | Doğrulanacak | Kodda sınır bulunamadı. | Faz 1 görev F1-04 |
-| 29 | Uzun çevrim dışında yaşlanma durur | ÇELİŞKİ | Kod yorumu: çevrim dışı süre de sayılır. | Faz 1 görev F1-01 |
+| 29 | Uzun çevrim dışında yaşlanma durur | Var (15 Aralık) | Migration 092: 168 oyun günü/yıl, `activity_at` + `touch_activity`, 5 dk'lık oturum sayılır; tests/character.test.ts. Gerçek zamanlı uzun soak ölçülmedi. | F1-01 ☑ |
 | 30 | Emeklilik belirli yaştan sonra isteğe bağlı | Var | ageRequirements.retirement=60, retire eylemi. | — |
 | 31 | Oyuncu ekonomisi + dinamik NPC desteği | Var | npcEconomy, tedarik, ayarlanabilir değerler, testli. | Sürekli ölçüm |
 | 32 | Ulusal paralar + ortak uluslararası para | Yok | Tek para. | Faz 6 |
@@ -44,7 +44,7 @@ Kaynak: `Project_Life_Master_Development_Prompt.md` bölüm 1. Durumlar 15 Aral�
 | 38 | Tek ana premium üyelik, sezon bileti, paketler | Kısmi | Premium eşyalar ve bakiye (premium.ts) var; Life Plus üyeliği ve sezon bileti yok. | Faz 2 |
 | 39 | Aktif, pasif, multiplayer çalışma | Kısmi | Pasif vardiya ve aktif mini görev (minis.ts) var; çok oyunculu görev yok. | Faz 2 |
 | 40 | Gönüllü emeklilik 60 | Var | 30 ile aynı. | — |
-| 41 | 14 gün çevrim dışında yaşlanma duraklar | ÇELİŞKİ | 29 ile aynı. | F1-01 |
+| 41 | 14 gün çevrim dışında yaşlanma duraklar | Var (15 Aralık) | Migration 092: 168 oyun günü/yıl, `activity_at` + `touch_activity`, 5 dk'lık oturum sayılır; tests/character.test.ts. Gerçek zamanlı uzun soak ölçülmedi. | F1-01 ☑ |
 | 42 | Silahlı PvP ve illegal kariyer 18 yaşından | Yok | Henüz yok; kapı baştan kodlanacak. | Faz 3 |
 | 43 | NPC ve gerçek oyuncu aileleri | Yok | Aile/evlilik mekaniği yok. | Faz 5 |
 | 44 | Yönetim kapasitesine bağlı çoklu şirket + holding | Kısmi | Holding türü ve bağlı şirket var (business.ts); kapasite sınırı sertifikaya/yönetim kapasitesine bağlı değil. | Faz 2 |
@@ -53,6 +53,6 @@ Kaynak: `Project_Life_Master_Development_Prompt.md` bölüm 1. Durumlar 15 Aral�
 | 47 | Sosyal medya: paylaşım, haber, reklam, etkinlik | Kısmi | Mesajlaşma, arkadaş, etkinlik var; paylaşım akışı ve reklam yok. | Faz 2 |
 | 48 | Sınırlı kapalı beta, aşamalı yayın | Süreç | Beta kapısı ölçütleri henüz tanımlı değil. | Faz 2 sonu |
 
-Özet: Var 6, Yok 24, Kısmi 12, ÇELİŞKİ 3, Doğrulanacak 2, Süreç 1 (toplam 48).
+Özet: Var 6, Yok 24, Kısmi 12, ÇELİŞKİ 0, Doğrulanacak 2, Süreç 1 (toplam 48).
 
 Bu tablo yalnızca denetimdir; "Var" satırları bile yeni kararlarla birlikte yeniden doğrulanır (ör. 31, 45 ekonomi simülasyonu Faz 1).
