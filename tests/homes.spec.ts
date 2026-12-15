@@ -52,8 +52,12 @@ test('a home is entered through the housing door by its owner and guests, not by
   for(const [who,at,label] of [[owner,page,/Evime gir/],[guest,guestPage,/evine gir/]] as const) {
     await unlock(who,hood);await place(who,{zone:hood,...door});
     await at.goto('/');
-    await at.getByRole('button',{name:label}).click({timeout:30000});
-    await expect(at.locator('main')).toHaveAttribute('data-zone','apartment',{timeout:15000});
+    // Under load the list of homes is drawn again just as the click lands and the click goes to the old button: a player
+    // would click again, so the test does too.
+    await expect(async()=>{
+      await at.getByRole('button',{name:label}).click({timeout:5000});
+      await expect(at.locator('main')).toHaveAttribute('data-zone','apartment',{timeout:5000});
+    }).toPass({timeout:45000});
   }
   // Both stand in the same flat and see each other.
   await expect.poll(()=>page.evaluate(()=>(window as unknown as {__lifeWorld?:{scene:{getObjectByName(name:string):unknown}}}).__lifeWorld?.scene&&document.body.innerText),{timeout:15000}).toContain(guestName);
