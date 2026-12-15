@@ -17,3 +17,5 @@ Hiçbir değer kesin üretim kuralı değildir; yerel prototip değerleridir. On
 | Vatandaşlık bekleme | — | açık | — | Beklemede |
 | Savaş, iyileşme süreleri | — | açık | — | Beklemede |
 | Sunucu kapasitesi | ölçülmedi | ölçüme bağlı | Yük testi bekliyor | Beklemede |
+| Market raf vardiyası ödülü | ₺15/vardiya, 10 XP | — | tests/first-session.test.ts | Beklemede |
+| Çalışma stresi (iş başı +3…+13, tavan 90, azalma 1/dk) | `needRules.work` | art arda ~9 vardiya sonrası 10+ dk bekleme yeni oyuncuya ağır mı? | F1-08 | Beklemede (oyuncuya sorulacak) |

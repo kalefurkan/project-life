@@ -14,13 +14,14 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 |---|---|---|---|
 | F1-01 | Yaşlanma: 14 gerçek gün = 1 yıl; 14 gün çevrim dışında duraklama | 17, 29, 41 | ☑ |
 | F1-03 | Ekonomi: canlı sunucu yükü 1-250 ajan (ölçüm) + günlük model 1-5000 (tahmin); ECONOMY_AUDIT.md | 31, 45 | ☑ (sınırlı) |
-| F1-03b | Canlı kazanç/harcama ölçümü (modelin bilinmeyenleri) — F1-08 içinde | 31, 45 | ☐ |
+| F1-03b | Canlı kazanç/harcama ölçümü — F1-08'de yapıldı (market vardiyası ₺15, stres tavanı) | 31, 45 | ☑ |
 | F1-04 | Ulusal makam: 30 gün (30 gün ve 2 dönem sınırı uygulandı, migration 093) | 27, 28 | ☑ |
 | F1-05 | Genel oyuncu sözleşmesi + emanet durum makinesi | 33 | ☑ |
 | F1-05b | Sözleşme ekranı (telefonda "Sözleşmeler") + Playwright | 33 | ☑ |
 | F1-05c | İtirazda yönetici/sistem kararı (şimdilik taraflar anlaşmazsa para donuk) | 33 | ☐ |
 | F1-07 | Dünya hiyerarşisi veri katmanı (Ülke>Şehir>Mahalle) + ülke bayrağı | 1, 19 | ☐ |
-| F1-08 | İlk 30 dakika ölçümü (docs/FIRST_SESSION.md ile) | — | ☐ |
+| F1-08 | İlk 30 dakika ölçümü (docs/FIRST_SESSION.md ile) | — | ☑ (otomatik koşu; gerçek oyuncu yok) |
+| F1-08b | Stres tavanı: 9 vardiya sonrası 10+ dk bekleme, "dinlen" eylemi var mı? oyuncuya anlatım | — | ☐ |
 | F1-09 | Güvenlik denetimi (SECURITY_AUDIT.md) | — | ☐ |
 | F2-01 | İlk gelişimli bina ailesi: Blender .blend + GLB, seviye siluetleri, işlev | 4, 12 | ☐ |
 | F2-02 | Sezon altyapısı (90 gün, enjekte saat, puan sıfırlama, kalıcı korunma) | 6, 15 | ☐ |
@@ -32,4 +33,4 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 | Faz 3–8 | Yeraltı/PvP, medeniyet, nesil, ülkeler, savaş, dünya liderliği | bkz. V2 bölüm 18 | ☐ |
 
 ## Oturum günlüğü
-- **15 Aralık 2026 (oturum 1):** Ana prompt okundu, Faz 0 belgeleri yazıldı. F1-01 bitti: migration 092 (168 oyun günü/yıl, çevrim dışı duraklama), oyun sunucusu 5 dakikayı geçen oturumu "oynadı" sayıyor (`touchActivity`), testler: Vitest 235/235, friends/moderation/professions (masaüstü) geçti. Geliştirici veritabanına (`project_life`) uygulandı, mevcut yaşlar değişmedi. Bilinen: devlet başkanlığı seçim takvimi bugün 90 gerçek gün (karar 30 gün) → F1-04. F1-04 bitti: devlet başkanlığı döngüsü 30 gün, üst üste en fazla 2 dönem (`CANDIDACY_TERM_LIMIT`, tests/elections.spec.ts). F1-05 sunucu tarafı bitti: migration 094, `contracts.ts` (teklif→kabul(emanet)→teslim→onay; ret, iptal, itiraz, iade, süre aşımı iadesi, 72 saat sessizlikte otomatik ödeme), tests/contracts.test.ts, Vitest 236/236. Oyuncu henüz ekrandan kullanamaz. F1-05b bitti: telefonda "Sözleşmeler" uygulaması (`contracts-panel.tsx`), tests/contracts.spec.ts geçti (iki oyuncu: teklif→kabul→emanet→teslim→onay→ödeme). F1-03 bitti (sınırlı): tests/economy-load.test.ts (1-250 ajan, defter tutuyor), tools/economy-sim/model.ts, ECONOMY_AUDIT.md. Bulgu: modele göre 1-2 saat oynayan kiracı günlük eksiye gidiyor, doğrulanmadı. Sıradaki: F1-07 dünya hiyerarşisi veya F1-08 ilk 30 dk (kazanç ölçümü).
+- **15 Aralık 2026 (oturum 1):** Ana prompt okundu, Faz 0 belgeleri yazıldı. F1-01 bitti: migration 092 (168 oyun günü/yıl, çevrim dışı duraklama), oyun sunucusu 5 dakikayı geçen oturumu "oynadı" sayıyor (`touchActivity`), testler: Vitest 235/235, friends/moderation/professions (masaüstü) geçti. Geliştirici veritabanına (`project_life`) uygulandı, mevcut yaşlar değişmedi. Bilinen: devlet başkanlığı seçim takvimi bugün 90 gerçek gün (karar 30 gün) → F1-04. F1-04 bitti: devlet başkanlığı döngüsü 30 gün, üst üste en fazla 2 dönem (`CANDIDACY_TERM_LIMIT`, tests/elections.spec.ts). F1-05 sunucu tarafı bitti: migration 094, `contracts.ts` (teklif→kabul(emanet)→teslim→onay; ret, iptal, itiraz, iade, süre aşımı iadesi, 72 saat sessizlikte otomatik ödeme), tests/contracts.test.ts, Vitest 236/236. Oyuncu henüz ekrandan kullanamaz. F1-05b bitti: telefonda "Sözleşmeler" uygulaması (`contracts-panel.tsx`), tests/contracts.spec.ts geçti (iki oyuncu: teklif→kabul→emanet→teslim→onay→ödeme). F1-03 bitti (sınırlı): tests/economy-load.test.ts (1-250 ajan, defter tutuyor), tools/economy-sim/model.ts, ECONOMY_AUDIT.md. Bulgu: modele göre 1-2 saat oynayan kiracı günlük eksiye gidiyor, doğrulanmadı. F1-08 bitti: tests/first-session.test.ts; vardiya ₺15, 8 vardiya sonra su biter, ~9 art arda vardiyada stres 100 (STRESS_HIGH, yemekle düşmez). Sıradaki: F1-07 dünya hiyerarşisi.

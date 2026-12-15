@@ -39,3 +39,18 @@ Başsız Chrome'da (yazılım GL) ilk bildirilen kare hızı masaüstünde 50, m
 ## Bu oturumda düzeltilen test
 
 `world.spec` iki nedenle kırıktı: "Kapat" düğmesi iki eşleşme veriyordu (artık yalnız penceredeki düğme aranıyor) ve dar ekranda görev kartı katlandığı için "İlk ziyaret tamamlandı" metni görünmüyordu (mobilde yalnız sayfada olması bekleniyor). Uygulama doğruydu. Düzeltmeden sonra masaüstü ve mobilde geçiyor.
+
+## İlk 30 dakika ölçümü (V2 F1-08, 15 Aralık 2026)
+
+`LIFE_FIRST_SESSION=40 vitest run tests/first-session.test.ts` — yeni bir karakter gerçek sunucuda market raf vardiyalarını oyunun kendi bekleme süreleriyle art arda oynar (rapor `.local/first-session.txt`). **30 gerçek dakika oynanmadı**; yürüme ve tıklama süresi ölçülmedi, ihtiyaç ve stres düşüşü (dakikada 1) sunucu süpürmesi çalışmadığı için bu testte işlemedi.
+
+Ölçülenler (gerçek):
+- Başlangıç: ₺250, tokluk 72, su 68, enerji 84. Altı başlangıç görevi ek ₺40 verir (5×₺5 + ₺15).
+- Bir raf vardiyası ₺15 öder (~₺15,4 ortalama), 10 XP verir; tokluk −6, su −8, enerji −3 götürür.
+- Art arda **8. vardiyadan sonra** su 4'e düştü ve "NEEDS_LOW" çıktı. Yemek ve içecek alınca (₺60) devam edildi.
+- Sonra **stres 100'e çıktı ve "STRESS_HIGH" ile iş reddedildi**; yemek içmek stresi düşürmedi. Stres yalnız ihtiyaçlar iyiyken dakikada 1 azalır, iş başına +3 ile +13 artar (5 dakika içinde art arda iş ağırlaşır). Yani art arda yaklaşık 9 vardiyadan sonra 10+ dakika beklemek gerekir.
+
+Çıkarımlar (tahmin, gerçek oyuncuyla doğrulanmadı):
+- İlk 30 dakikada tavan gelir yaklaşık 9–10 vardiya ≈ ₺140–150 + ₺40 görev ödülü. Saatlik tavan yaklaşık 11 vardiya (≈₺170 brüt, yemek-içmeyle ≈₺85 net).
+- Bu, `ECONOMY_AUDIT.md`'deki modelle aynı büyüklükte: günlük ₺108 kira için günde en az yaklaşık 1,3 saat yalnız market işi gerekir. Kira kararı için dengeleme tablosunda bu not var.
+- Oyuncuya "STRESS_HIGH" mesajı "Önce dinlen veya uyu" diyor; dinlenmenin stresi dakikada 1'den hızlı düşürüp düşürmediği doğrulanmadı. Bir oyuncu burada takılabilir.
