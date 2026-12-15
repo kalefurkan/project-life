@@ -486,6 +486,8 @@ export const propertyRules={
   guestLimit:12,
   /** §31: how many of one product a home's fridge holds. */
   fridgeLimit:20,
+  /** §31: how many copies of one piece a home may hold, and the share of the price paid back when one is taken out. */
+  pieceCopies:3,pieceRefund:.5,
   /** Tax on the value, per game day. */
   taxRate:.001, cityBuyBack:.8, maxDevelopment:3, developCost:.25, developGain:.2, maxRentFactor:3,
   useChangeFeeMinor:5_000, mortgageDown:.2,

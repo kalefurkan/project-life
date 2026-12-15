@@ -1,11 +1,12 @@
 import {useState} from 'react';
-import {furniture} from '@life/game-config';
+import {furniture,propertyRules} from '@life/game-config';
 import type {HomeInside,PropertyCommand} from '@life/shared';
 import {homeFinishes,homeGrid,pieceProblem} from '@life/world-system';
 import {AccountError,submitAccount} from './account';
 import {t as tt} from './i18n';
+import {formatBalance} from './life';
 
-const problems:Record<string,string>={PIECE_OUTSIDE:'Oraya sığmıyor.',PIECE_BLOCKED:'Orada başka bir şey var.',PIECE_DOORWAY:'Kapının ve geçitlerin önü boş kalmalı.'};
+const problems:Record<string,string>={PIECE_LIMIT:'Bu parçadan en fazla üç tane olur.',PIECE_OUTSIDE:'Oraya sığmıyor.',PIECE_BLOCKED:'Orada başka bir şey var.',PIECE_DOORWAY:'Kapının ve geçitlerin önü boş kalmalı.'};
 
 /**
  * §31: the owner (or the tenant living there) moves the furniture of the home on a grid and turns it, and picks the wall
@@ -51,6 +52,7 @@ export function HomeEditor({home,step,onSelect,onChange,onClose}:{home:HomeInsid
         <button type="button" aria-label={tt('s28d6dde')} disabled={busy} onClick={()=>move(1,0)}>→</button>
         <span/><button type="button" aria-label={tt('s93776f6')} disabled={busy} onClick={()=>move(0,1)}>↓</button><span/>
       </div>
+      <button type="button" className="account-secondary" disabled={busy||!piece} onClick={()=>{if(piece) send({kind:'remove_piece',id:home.id,slot:piece.slot},'Mobilya kaldırıldı.');}}>Mobilyayı kaldır{piece&&furniture[piece.item]&&!furniture[piece.item].premium?` (iade ₺ ${formatBalance(Math.round(furniture[piece.item].priceMinor*propertyRules.pieceRefund))})`:''}</button>
     </>:<small>{tt('s8c0168d')}</small>}
     <label>Duvar rengi<select value={home.wall} disabled={busy} onChange={event=>send({kind:'finish',id:home.id,wall:Number(event.target.value),floor:home.floor},'Duvarlar boyandı.')}>
       {homeFinishes.wallNames.map((name,index)=><option key={name} value={index}>{name}</option>)}

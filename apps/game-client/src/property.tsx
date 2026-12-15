@@ -83,7 +83,7 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
 
     {(item.mine||item.renting)&&slots.length>0&&<>
       <label>Mobilya<select value={piece} onChange={event=>setPiece(event.target.value)}><option value="">{tt('sa958cab')}</option>
-        {Object.entries(furniture).filter(([key,value])=>slots.some(slot=>slot.id===value.slot)&&!(isHome(item.type)&&Object.values(item.furniture).includes(key))).map(([key,value])=><option key={key} value={key}>{value.name} · {slots.find(slot=>slot.id===value.slot)!.name} · {lira(value.priceMinor)}</option>)}
+        {Object.entries(furniture).filter(([key,value])=>slots.some(slot=>slot.id===value.slot)&&!(isHome(item.type)&&Object.values(item.furniture).filter(held=>held===key).length>=propertyRules.pieceCopies)).map(([key,value])=><option key={key} value={key}>{value.name} · {slots.find(slot=>slot.id===value.slot)!.name} · {lira(value.priceMinor)}</option>)}
       </select></label>
       <button type="button" className="account-secondary" disabled={busy||!piece} onClick={()=>send({kind:'furnish',id,item:piece},'Mobilya yerleştirildi.')}>Satın al ve yerleştir</button>
     </>}

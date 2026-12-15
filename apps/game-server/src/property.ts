@@ -38,6 +38,7 @@ const schema={oneOf:[
   only('change_use',{id,use:{type:'string',maxLength:20}}),
   only('build',{id,type:{type:'string',maxLength:30}}),
   only('furnish',{id,item:{type:'string',maxLength:30}}),
+  only('remove_piece',{id,slot:{type:'string',maxLength:40}}),
   only('arrange',{id,slot:{type:'string',maxLength:20},x:{type:'number',minimum:-10,maximum:10},z:{type:'number',minimum:-10,maximum:10},rot:{type:'integer',minimum:0,maximum:3}}),
   only('finish',{id,wall:{type:'integer',minimum:0,maximum:20},floor:{type:'integer',minimum:0,maximum:20}}),
   only('fridge_put',{id,sku:{type:'string',maxLength:20}}),only('fridge_eat',{id,sku:{type:'string',maxLength:20}}),
@@ -269,9 +270,25 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     // Rounding: what the units did not cover goes to the shop counter (the NPC market).
     if(left>0) await payFromBank(client,character,left,'market','furniture_purchase');
     // A new piece has no place yet: the layout finds it one, and the owner may move it after.
-    await client.query('INSERT INTO property_furniture(property_id,slot,item) VALUES ($1,$2,$3) ON CONFLICT (property_id,slot) DO UPDATE SET item=EXCLUDED.item,x=NULL,z=NULL,rot=NULL',
-      // A home holds one of every piece (it is moved freely); a workplace one piece per area.
-      [row.id,isHome(row.type)?body.item:item.slot,body.item]);
+    // A home holds up to `pieceCopies` of each piece (the first copy is named after the piece, the others `piece#2`...); a workplace one piece per area.
+    let slot=item.slot;
+    if(isHome(row.type)) {
+      const held=new Set((await piecesOf(client,row.id)).map(piece=>piece.slot));
+      const free=Array.from({length:propertyRules.pieceCopies},(_,i)=>i?`${body.item}#${i+1}`:body.item).find(name=>!held.has(name));
+      if(!free) throw new Refused('PIECE_LIMIT');
+      slot=free;
+    }
+    await client.query('INSERT INTO property_furniture(property_id,slot,item) VALUES ($1,$2,$3) ON CONFLICT (property_id,slot) DO UPDATE SET item=EXCLUDED.item,x=NULL,z=NULL,rot=NULL',[row.id,slot,body.item]);
+    return;
+  }
+  // §31: a piece is taken out of the home; part of the price comes back (none for premium pieces).
+  case 'remove_piece': {
+    if(!row||!isHome(row.type)) throw new Refused('PROPERTY_NOT_HOME');
+    if((row.tenant??row.owner)!==character) throw new Refused('PROPERTY_NOT_OWNER');
+    const {rows:[gone]}=await client.query<{item:string}>('DELETE FROM property_furniture WHERE property_id=$1 AND slot=$2 RETURNING item',[row.id,body.slot]);
+    if(!gone) throw new Refused('FURNITURE_UNKNOWN');
+    const piece=furniture[gone.item], back=piece&&!piece.premium?Math.round(piece.priceMinor*propertyRules.pieceRefund):0;
+    if(back>0) {await moveBank(client,character,back);await transfer(client,'bank:'+character,'market',back,'furniture_purchase');}
     return;
   }
   // §31: the owner (or the tenant living there) moves the furniture and picks the wall and floor. Moving is free.

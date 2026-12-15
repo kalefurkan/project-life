@@ -836,3 +836,5 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Test: `camera.spec` artık adın altındaki ekran pikselleri arasında turkuaz sayar; düzeltme geri alınınca 0 çıkıp düşüyor.
 
 - §35: 381 düz ekran metni `i18n-screens.ts` tablosuna taşındı (komut dosyası; görünen metin aynı). Şablonlu cümleler ve yönetim paneli yerinde. 13 ilgili spec koşuldu: 2 düştü (`education`, `friends`), ikisi de tek başına yeniden koşunca geçti (yük altında kırılgan).
+
+- §31: evde aynı parçadan en fazla 3 kopya (`piece#2`), `remove_piece` ile kaldırma ve yarı iade; ızgarada taşıma/döndürme zaten vardı. Vitest geçti. `homes` spec'i değişikliklerim olmadan da düşüyor (önceden var olan kırılganlık, ayrı incelenmeli).

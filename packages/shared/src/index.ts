@@ -325,6 +325,7 @@ export type PropertyCommand =
   | {kind:'furnish';id:string;item:string}
   | {kind:'invite'|'uninvite';id:string;name:string}
   | {kind:'arrange';id:string;slot:string;x:number;z:number;rot:number}
+  | {kind:'remove_piece';id:string;slot:string}
   | {kind:'finish';id:string;wall:number;floor:number}
   | {kind:'fridge_put'|'fridge_eat';id:string;sku:string}
   | {kind:'cancel_sale'|'sell_city'|'stop_rent'|'rent'|'end_lease'|'develop';id:string};

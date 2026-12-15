@@ -183,3 +183,27 @@ run('§17: the city plan counts player listings and own places per neighbourhood
     expect((await marks(ada)).mine).toBe(1);
   } finally {await server.close();}
 },60000);
+
+run('§31: a home holds up to three copies of a piece and gives part of the price back when one is taken out',async()=>{
+  const server=createServer(false,databaseUrl);
+  try {
+    const id=await freeHood('apartment');
+    const ada=await person(server,'Ada Mobilya',900_000);
+    expect((await ada.act({kind:'buy',id})).status).toBe(200);
+    const start=await ada.bank();
+    for(let i=0;i<3;i++) expect((await ada.act({kind:'furnish',id,item:'sofa'})).status).toBe(200);
+    expect((await ada.act({kind:'furnish',id,item:'sofa'})).body.code).toBe('PIECE_LIMIT');
+    const slots=async()=>(await testDb().query('SELECT slot FROM property_furniture WHERE property_id=$1 ORDER BY slot',[id])).rows.map(row=>row.slot as string);
+    expect(await slots()).toEqual(['sofa','sofa#2','sofa#3']);
+    expect(await ada.bank()).toBe(start-3*furniture.sofa.priceMinor);
+    expect((await ada.act({kind:'remove_piece',id,slot:'sofa#2'})).status).toBe(200);
+    expect(await ada.bank()).toBe(start-3*furniture.sofa.priceMinor+furniture.sofa.priceMinor*propertyRules.pieceRefund);
+    expect((await ada.act({kind:'remove_piece',id,slot:'sofa#2'})).body.code).toBe('FURNITURE_UNKNOWN');
+    // The freed copy name is used again.
+    expect((await ada.act({kind:'furnish',id,item:'sofa'})).status).toBe(200);
+    expect(await slots()).toEqual(['sofa','sofa#2','sofa#3']);
+    // Someone else cannot remove it.
+    const eve=await person(server,'Ece Yabancı');
+    expect((await eve.act({kind:'remove_piece',id,slot:'sofa'})).body.code).toBe('PROPERTY_NOT_OWNER');
+  } finally {await server.close();}
+},60000);
