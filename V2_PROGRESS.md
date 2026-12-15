@@ -1,0 +1,32 @@
+# V2 ilerleme kaydı (ana referans: `Project_Life_Master_Development_Prompt.md`)
+
+**Yeni oturum başlarken sırayla oku:** 1) bu dosya, 2) `Project_Life_Master_Development_Prompt.md` bölüm 0–21 (Ek A özgün 50 başlıktır, `MASTER_SCOPE.md` onu izler), 3) `DECISION_TRACEABILITY.md`, 4) `GAP_ANALYSIS.md`, 5) `BALANCE_TABLE.md`.
+
+**Çalışma kuralları (V2 + kullanıcı):** mevcut sistemi yeniden yazma; küçük, geri alınabilir adımlar; her adım test + commit + push; sunucu otoritesi; Türkçe, teknik terimsiz soru (oyuncunun yaşayacağı deneyim üzerinden); onaylı 48 kararı tekrar sorma; gerçek kullanıcı verisini silme/reset yok; üretim yayını, ücretli hizmet ve gizli anahtar paylaşımı yalnızca ayrı onayla; tam Playwright yalnızca kullanıcı isterse; `.local/` ve `.claude/launch.json` commit edilmez; asset lisansı `ASSET_LICENSES.md`.
+
+## Faz 0 (denetim) — tamamlandı 15 Aralık 2026
+PROJECT_AUDIT.md, DECISION_TRACEABILITY.md (48 karar), GAP_ANALYSIS.md, FEATURE_COMPLETION_MATRIX.md, BALANCE_TABLE.md yazıldı. Taban çizgisi: Vitest 233/234 (1 bilinen dalgalanma).
+
+## Görev listesi
+Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
+
+| ID | Görev | Karar | Durum |
+|---|---|---|---|
+| F1-01 | Yaşlanma: 14 gerçek gün = 1 yıl; 14 gün çevrim dışında duraklama | 17, 29, 41 | ☐ |
+| F1-03 | Ekonomi simülasyonu 1/10/50/100/500/1000/5000 sentetik ajan, ölçüm raporu | 31, 45 | ☐ |
+| F1-04 | Ulusal makam: 30 gün, en çok 2 ardışık dönem (doğrula, gerekirse ekle) | 27, 28 | ☐ |
+| F1-05 | Genel oyuncu sözleşmesi + emanet durum makinesi | 33 | ☐ |
+| F1-07 | Dünya hiyerarşisi veri katmanı (Ülke>Şehir>Mahalle) + ülke bayrağı | 1, 19 | ☐ |
+| F1-08 | İlk 30 dakika ölçümü (docs/FIRST_SESSION.md ile) | — | ☐ |
+| F1-09 | Güvenlik denetimi (SECURITY_AUDIT.md) | — | ☐ |
+| F2-01 | İlk gelişimli bina ailesi: Blender .blend + GLB, seviye siluetleri, işlev | 4, 12 | ☐ |
+| F2-02 | Sezon altyapısı (90 gün, enjekte saat, puan sıfırlama, kalıcı korunma) | 6, 15 | ☐ |
+| F2-03 | Temel Legacy | 25 | ☐ |
+| F2-04 | Life Plus, sezon bileti, tavanlı hızlandırma (sahte ödeme etiketli) | 38, 46 | ☐ |
+| F2-05 | Oyuncu medya şirketi, paylaşım akışı | 37, 47 | ☐ |
+| F2-06 | Çok oyunculu görev | 39 | ☐ |
+| F2-07 | Yönetim kapasiteli çoklu şirket | 44 | ☐ |
+| Faz 3–8 | Yeraltı/PvP, medeniyet, nesil, ülkeler, savaş, dünya liderliği | bkz. V2 bölüm 18 | ☐ |
+
+## Oturum günlüğü
+- **15 Aralık 2026 (oturum 1):** Ana prompt okundu, Faz 0 belgeleri yazıldı. Sıradaki: F1-01.

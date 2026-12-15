@@ -1,0 +1,19 @@
+# Dengeleme tablosu — açık sayısal değerler
+
+Hiçbir değer kesin üretim kuralı değildir; yerel prototip değerleridir. Onay, beta simülasyonundan sonra kullanıcıdan alınır.
+
+| Değer | Bugünkü ayar | V2 önerisi | Kanıt | Onay |
+|---|---|---|---|---|
+| Karakter yılı | 24 gerçek saat | 14 gerçek gün (karar 17, onaylı) | — | Onaylı |
+| Yaşlanma duraklaması | Yok | 14 gün çevrim dışı (karar 41, onaylı) | — | Onaylı |
+| 18 yaş / 60 yaş | 18 gün sonra… (bugünkü hızla) | 28 gün / 616 gün (hesap) | — | Onaylı (formül) |
+| Sezon | — | 90 gerçek gün (karar 15) | — | Onaylı |
+| Cumhurbaşkanlığı | doğrulanacak | 30 gerçek gün, en çok 2 ardışık dönem | — | Onaylı |
+| Stratejik bölge | — | 14 gün | — | Onaylı |
+| Maaş, fiyat, vergi | `tunables.ts` | aralıklar şeffaf | Ekonomi simülasyonu bekliyor | Beklemede |
+| Miras vergisi, aktarım sınırı | — | artan oran; oran ve sınır açık | — | Beklemede |
+| Premium bonus oranları | — | örnek %20/15/15/10, kesin değil | — | Beklemede |
+| NPC oranı | `npcEconomy` | sektör/saat bazlı | Simülasyon bekliyor | Beklemede |
+| Vatandaşlık bekleme | — | açık | — | Beklemede |
+| Savaş, iyileşme süreleri | — | açık | — | Beklemede |
+| Sunucu kapasitesi | ölçülmedi | ölçüme bağlı | Yük testi bekliyor | Beklemede |
