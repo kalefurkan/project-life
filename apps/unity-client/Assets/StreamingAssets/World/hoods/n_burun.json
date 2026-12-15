@@ -1,0 +1,643 @@
+{
+ "schema": 1,
+ "id": "hood:n_burun",
+ "name": "Fenerburnu",
+ "theme": "Burun",
+ "ground": "grass",
+ "growth": false,
+ "origin": {
+  "x": 520,
+  "z": 352
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_burun/c-1_-1",
+   "items": [
+    {
+     "id": "n_burun:shop:-12.935,-11.572",
+     "kind": "shop",
+     "x": -12.935,
+     "z": -11.572,
+     "w": 6.6,
+     "d": 5.9,
+     "h": 4.4,
+     "face": 2,
+     "name": "Okul"
+    },
+    {
+     "id": "n_burun:shop:-7.3,-4.8",
+     "kind": "shop",
+     "x": -7.3,
+     "z": -4.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 0,
+     "name": "Fabrika"
+    },
+    {
+     "id": "n_burun:shop:-14.8,-4.8",
+     "kind": "shop",
+     "x": -14.8,
+     "z": -4.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 0,
+     "name": "Kamu Yönetimi"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_burun/c-1_-2",
+   "items": [
+    {
+     "id": "n_burun:stone:-14.822,-28.821",
+     "kind": "stone",
+     "x": -14.822,
+     "z": -28.821,
+     "w": 4.9,
+     "d": 5.9,
+     "h": 7.3,
+     "face": 0,
+     "name": "Banka"
+    },
+    {
+     "id": "n_burun:stone:-9.293,-28.561",
+     "kind": "stone",
+     "x": -9.293,
+     "z": -28.561,
+     "w": 5.6,
+     "d": 5.9,
+     "h": 6.8,
+     "face": 0,
+     "name": "Polis Merkezi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -14.516,
+     "z": -35.074
+    },
+    {
+     "kind": "tree",
+     "x": -9.581,
+     "z": -35.208
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c-1_0",
+   "items": [
+    {
+     "id": "n_burun:lighthouse:-11.5,12.1",
+     "kind": "lighthouse",
+     "x": -11.5,
+     "z": 12.1,
+     "w": 5,
+     "d": 5,
+     "h": 17,
+     "face": 0
+    },
+    {
+     "id": "n_burun:rocks:-5.5,13.1",
+     "kind": "rocks",
+     "x": -5.5,
+     "z": 13.1,
+     "w": 4,
+     "d": 3,
+     "h": 1.6,
+     "face": 0
+    },
+    {
+     "id": "n_burun:rocks:-17.5,13.5",
+     "kind": "rocks",
+     "x": -17.5,
+     "z": 13.5,
+     "w": 4,
+     "d": 3,
+     "h": 1.6,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_burun/c-2_-1",
+   "items": [
+    {
+     "id": "n_burun:stone:-33.841,-7.151",
+     "kind": "stone",
+     "x": -33.841,
+     "z": -7.151,
+     "w": 6.5,
+     "d": 6.5,
+     "h": 6.5,
+     "face": 0,
+     "name": "Kafe"
+    },
+    {
+     "id": "n_burun:road:-23,-18",
+     "kind": "road",
+     "x": -23,
+     "z": -18,
+     "w": 4.4,
+     "d": 40,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -33.448,
+     "z": -13.675
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c-2_-2",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -39.831,
+     "z": -35.103
+    },
+    {
+     "kind": "tree",
+     "x": -37.574,
+     "z": -34.031
+    },
+    {
+     "kind": "tree",
+     "x": -38.194,
+     "z": -26.94
+    },
+    {
+     "kind": "tree",
+     "x": -32.35,
+     "z": -29.079
+    },
+    {
+     "kind": "tree",
+     "x": -37.843,
+     "z": -26.425
+    },
+    {
+     "kind": "tree",
+     "x": -38.457,
+     "z": -28.942
+    },
+    {
+     "kind": "tree",
+     "x": -38.591,
+     "z": -32.166
+    },
+    {
+     "kind": "tree",
+     "x": -34.304,
+     "z": -27.711
+    },
+    {
+     "kind": "tree",
+     "x": -37.527,
+     "z": -29.587
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c-2_0",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -29.691,
+     "z": 12.394
+    },
+    {
+     "kind": "tree",
+     "x": -32.992,
+     "z": 12.97
+    },
+    {
+     "kind": "tree",
+     "x": -34.693,
+     "z": 12.6
+    },
+    {
+     "kind": "tree",
+     "x": -37.03,
+     "z": 13.157
+    },
+    {
+     "kind": "tree",
+     "x": -31.552,
+     "z": 7.908
+    },
+    {
+     "kind": "tree",
+     "x": -35.456,
+     "z": 13.453
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c-3_-1",
+   "items": [
+    {
+     "id": "n_burun:stone:-40.642,-7.177",
+     "kind": "stone",
+     "x": -40.642,
+     "z": -7.177,
+     "w": 6,
+     "d": 6.9,
+     "h": 6.5,
+     "face": 0,
+     "name": "Restoran"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -40.359,
+     "z": -13.596
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c-3_-2",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -42.012,
+     "z": -29.041
+    },
+    {
+     "kind": "tree",
+     "x": -42.54,
+     "z": -33.682
+    },
+    {
+     "kind": "tree",
+     "x": -42.08,
+     "z": -32.375
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c-3_0",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -41.955,
+     "z": 12.828
+    },
+    {
+     "kind": "tree",
+     "x": -41.159,
+     "z": 12.732
+    },
+    {
+     "kind": "tree",
+     "x": -41.455,
+     "z": 9.485
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c0_-1",
+   "items": [
+    {
+     "id": "n_burun:station:7.2,-12.4",
+     "kind": "station",
+     "x": 7.2,
+     "z": -12.4,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_burun:road:0,-20",
+     "kind": "road",
+     "x": 0,
+     "z": -20,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_burun:road:0,-18",
+     "kind": "road",
+     "x": 0,
+     "z": -18,
+     "w": 4.4,
+     "d": 40,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_burun/c0_-2",
+   "items": [
+    {
+     "id": "n_burun:cottage:9.762,-29.769",
+     "kind": "cottage",
+     "x": 9.762,
+     "z": -29.769,
+     "w": 6.4,
+     "d": 5.7,
+     "h": 3.8,
+     "face": 0,
+     "name": "Konaklama"
+    },
+    {
+     "id": "n_burun:cottage:17.922,-28.973",
+     "kind": "cottage",
+     "x": 17.922,
+     "z": -28.973,
+     "w": 5.3,
+     "d": 5.2,
+     "h": 4.8,
+     "face": 0,
+     "name": "İş Bulma Merkezi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 9.234,
+     "z": -34.984
+    },
+    {
+     "kind": "tree",
+     "x": 18.088,
+     "z": -35.112
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c0_0",
+   "items": [
+    {
+     "id": "n_burun:shop:11.7,8.8",
+     "kind": "shop",
+     "x": 11.7,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Şantiye ofisi"
+    },
+    {
+     "id": "n_burun:shop:4.2,8.8",
+     "kind": "shop",
+     "x": 4.2,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Otel"
+    },
+    {
+     "id": "n_burun:shop:19.2,8.8",
+     "kind": "shop",
+     "x": 19.2,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Araç Galerisi"
+    },
+    {
+     "id": "n_burun:road:0,2",
+     "kind": "road",
+     "x": 0,
+     "z": 2,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 12.445,
+     "z": 13.598
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c1_-1",
+   "items": [
+    {
+     "id": "n_burun:stone:31.27,-11.345",
+     "kind": "stone",
+     "x": 31.27,
+     "z": -11.345,
+     "w": 5.5,
+     "d": 5.8,
+     "h": 6.8,
+     "face": 2,
+     "name": "Fenerburnu Market"
+    },
+    {
+     "id": "n_burun:stone:36.489,-11.019",
+     "kind": "stone",
+     "x": 36.489,
+     "z": -11.019,
+     "w": 4.5,
+     "d": 6.7,
+     "h": 5.7,
+     "face": 2,
+     "name": "Ofis"
+    },
+    {
+     "id": "n_burun:road:23,-9",
+     "kind": "road",
+     "x": 23,
+     "z": -9,
+     "w": 4.4,
+     "d": 22,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 31.799,
+     "z": -4.553
+    },
+    {
+     "kind": "tree",
+     "x": 36.902,
+     "z": -3.836
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c1_-2",
+   "items": [
+    {
+     "id": "n_burun:cottage:25.508,-29.376",
+     "kind": "cottage",
+     "x": 25.508,
+     "z": -29.376,
+     "w": 6.4,
+     "d": 5.1,
+     "h": 4.5,
+     "face": 0,
+     "name": "Berber"
+    },
+    {
+     "id": "n_burun:cottage:33.278,-29.419",
+     "kind": "cottage",
+     "x": 33.278,
+     "z": -29.419,
+     "w": 6.3,
+     "d": 5.6,
+     "h": 4,
+     "face": 0,
+     "name": "Üniversite"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 24.537,
+     "z": -34.672
+    },
+    {
+     "kind": "tree",
+     "x": 33.818,
+     "z": -34.853
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c1_0",
+   "items": [
+    {
+     "id": "n_burun:shop:26.7,8.8",
+     "kind": "shop",
+     "x": 26.7,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Karakol"
+    },
+    {
+     "id": "n_burun:shop:34.2,8.8",
+     "kind": "shop",
+     "x": 34.2,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Adliye"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 33.785,
+     "z": 13.557
+    },
+    {
+     "kind": "tree",
+     "x": 39.616,
+     "z": 14.05
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c2_-1",
+   "items": [
+    {
+     "id": "n_burun:stone:41.572,-11.274",
+     "kind": "stone",
+     "x": 41.572,
+     "z": -11.274,
+     "w": 4.9,
+     "d": 6,
+     "h": 5.6,
+     "face": 2,
+     "name": "Hastane"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 41.579,
+     "z": -4.251
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c2_-2",
+   "items": [
+    {
+     "id": "n_burun:cottage:41.45,-29.517",
+     "kind": "cottage",
+     "x": 41.45,
+     "z": -29.517,
+     "w": 5.1,
+     "d": 5.7,
+     "h": 4.5,
+     "face": 0,
+     "name": "Belediye"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 41.053,
+     "z": -35.291
+    }
+   ]
+  },
+  {
+   "id": "n_burun/c2_0",
+   "items": [
+    {
+     "id": "n_burun:shop:41.7,8.8",
+     "kind": "shop",
+     "x": 41.7,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Plaza"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 42.506,
+     "z": 14.137
+    }
+   ]
+  }
+ ]
+}

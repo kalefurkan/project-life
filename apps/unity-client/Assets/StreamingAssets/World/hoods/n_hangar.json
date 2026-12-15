@@ -1,0 +1,572 @@
+{
+ "schema": 1,
+ "id": "hood:n_hangar",
+ "name": "Ambarlı",
+ "theme": "Lojistik",
+ "ground": "dry",
+ "growth": false,
+ "origin": {
+  "x": 416,
+  "z": 88
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_hangar/c-1_-1",
+   "items": [
+    {
+     "id": "n_hangar:parking:-15.75,-9.5",
+     "kind": "parking",
+     "x": -15.75,
+     "z": -9.5,
+     "w": 14.1,
+     "d": 8.6,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_hangar:road:-3.5,-9.5",
+     "kind": "road",
+     "x": -3.5,
+     "z": -9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c-1_-2",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:-9.361,-29.284",
+     "kind": "warehouse",
+     "x": -9.361,
+     "z": -29.284,
+     "w": 8.3,
+     "d": 8.7,
+     "h": 6.8,
+     "face": 0,
+     "name": "Banka"
+    },
+    {
+     "id": "n_hangar:warehouse:-18.508,-29.158",
+     "kind": "warehouse",
+     "x": -18.508,
+     "z": -29.158,
+     "w": 5.5,
+     "d": 7.6,
+     "h": 6.3,
+     "face": 0,
+     "name": "Fabrika"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -9.012,
+     "z": -34.764
+    }
+   ]
+  },
+  {
+   "id": "n_hangar/c-1_0",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:-9.636,9.399",
+     "kind": "warehouse",
+     "x": -9.636,
+     "z": 9.399,
+     "w": 8.9,
+     "d": 8.4,
+     "h": 6.1,
+     "face": 0,
+     "name": "Konaklama"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c-1_1",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:-10.158,30.145",
+     "kind": "warehouse",
+     "x": -10.158,
+     "z": 30.145,
+     "w": 9.9,
+     "d": 8.6,
+     "h": 6.1,
+     "face": 2,
+     "name": "Polis Merkezi"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c-2_-1",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:-38.122,-9.134",
+     "kind": "warehouse",
+     "x": -38.122,
+     "z": -9.134,
+     "w": 9.8,
+     "d": 7.9,
+     "h": 5.7,
+     "face": 2,
+     "name": "Kafe"
+    },
+    {
+     "id": "n_hangar:road:-28,-9.5",
+     "kind": "road",
+     "x": -28,
+     "z": -9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c-2_-2",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:-38.436,-29.508",
+     "kind": "warehouse",
+     "x": -38.436,
+     "z": -29.508,
+     "w": 5.5,
+     "d": 8.4,
+     "h": 5.8,
+     "face": 0,
+     "name": "Restoran"
+    },
+    {
+     "id": "n_hangar:warehouse:-25.008,-29.158",
+     "kind": "warehouse",
+     "x": -25.008,
+     "z": -29.158,
+     "w": 5.5,
+     "d": 7.6,
+     "h": 6.3,
+     "face": 0,
+     "name": "Belediye"
+    },
+    {
+     "id": "n_hangar:warehouse:-31.936,-29.508",
+     "kind": "warehouse",
+     "x": -31.936,
+     "z": -29.508,
+     "w": 5.5,
+     "d": 8.4,
+     "h": 5.8,
+     "face": 0,
+     "name": "Araç Galerisi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -35.571,
+     "z": -34.676
+    },
+    {
+     "kind": "tree",
+     "x": -20.986,
+     "z": -35.039
+    }
+   ]
+  },
+  {
+   "id": "n_hangar/c-2_0",
+   "items": [
+    {
+     "id": "n_hangar:shop:-31.066,8.963",
+     "kind": "shop",
+     "x": -31.066,
+     "z": 8.963,
+     "w": 6.4,
+     "d": 6.8,
+     "h": 5.3,
+     "face": 2,
+     "name": "Ambarlı Market"
+    },
+    {
+     "id": "n_hangar:road:-21,9.5",
+     "kind": "road",
+     "x": -21,
+     "z": 9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c-2_1",
+   "items": [
+    {
+     "id": "n_hangar:parking:-36.1,30.1",
+     "kind": "parking",
+     "x": -36.1,
+     "z": 30.1,
+     "w": 15.8,
+     "d": 11.8,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_hangar:road:-23,28.5",
+     "kind": "road",
+     "x": -23,
+     "z": 28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c-3_0",
+   "items": [
+    {
+     "id": "n_hangar:shop:-40.337,9.614",
+     "kind": "shop",
+     "x": -40.337,
+     "z": 9.614,
+     "w": 6.2,
+     "d": 6.7,
+     "h": 5,
+     "face": 2,
+     "name": "Berber"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c0_-1",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:5.598,-9.67",
+     "kind": "warehouse",
+     "x": 5.598,
+     "z": -9.67,
+     "w": 5.2,
+     "d": 8.5,
+     "h": 6.8,
+     "face": 0
+    },
+    {
+     "id": "n_hangar:warehouse:11.698,-9.67",
+     "kind": "warehouse",
+     "x": 11.698,
+     "z": -9.67,
+     "w": 5.2,
+     "d": 8.5,
+     "h": 6.8,
+     "face": 0,
+     "name": "Kamu Yönetimi"
+    },
+    {
+     "id": "n_hangar:road:0,-19",
+     "kind": "road",
+     "x": 0,
+     "z": -19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_hangar:road:19.5,-19",
+     "kind": "road",
+     "x": 19.5,
+     "z": -19,
+     "w": 4.4,
+     "d": 38,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c0_-2",
+   "items": [
+    {
+     "id": "n_hangar:parking:9.75,-30.1",
+     "kind": "parking",
+     "x": 9.75,
+     "z": -30.1,
+     "w": 9.1,
+     "d": 11.8,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_hangar:road:0,-28.5",
+     "kind": "road",
+     "x": 0,
+     "z": -28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c0_0",
+   "items": [
+    {
+     "id": "n_hangar:station:7.2,7.6",
+     "kind": "station",
+     "x": 7.2,
+     "z": 7.6,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_hangar:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_hangar:road:0,19",
+     "kind": "road",
+     "x": 0,
+     "z": 19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_hangar:road:0,19",
+     "kind": "road",
+     "x": 0,
+     "z": 19,
+     "w": 4.4,
+     "d": 38,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c0_1",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:8.239,29.494",
+     "kind": "warehouse",
+     "x": 8.239,
+     "z": 29.494,
+     "w": 5.1,
+     "d": 8.8,
+     "h": 6.7,
+     "face": 2
+    },
+    {
+     "id": "n_hangar:warehouse:14.239,29.494",
+     "kind": "warehouse",
+     "x": 14.239,
+     "z": 29.494,
+     "w": 5.1,
+     "d": 8.8,
+     "h": 6.7,
+     "face": 2,
+     "name": "Adliye"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 11.959,
+     "z": 34.796
+    }
+   ]
+  },
+  {
+   "id": "n_hangar/c1_-1",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:28.791,-8.955",
+     "kind": "warehouse",
+     "x": 28.791,
+     "z": -8.955,
+     "w": 5.7,
+     "d": 7.5,
+     "h": 5.8,
+     "face": 2,
+     "name": "Ofis"
+    },
+    {
+     "id": "n_hangar:warehouse:35.491,-8.955",
+     "kind": "warehouse",
+     "x": 35.491,
+     "z": -8.955,
+     "w": 5.7,
+     "d": 7.5,
+     "h": 5.8,
+     "face": 2,
+     "name": "Otel"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c1_-2",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:28.672,-29.333",
+     "kind": "warehouse",
+     "x": 28.672,
+     "z": -29.333,
+     "w": 5.3,
+     "d": 8.6,
+     "h": 5.9,
+     "face": 0,
+     "name": "Hastane"
+    },
+    {
+     "id": "n_hangar:warehouse:34.972,-29.333",
+     "kind": "warehouse",
+     "x": 34.972,
+     "z": -29.333,
+     "w": 5.3,
+     "d": 8.6,
+     "h": 5.9,
+     "face": 0,
+     "name": "Karakol"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 32.381,
+     "z": -35.227
+    }
+   ]
+  },
+  {
+   "id": "n_hangar/c1_0",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:34.144,9.806",
+     "kind": "warehouse",
+     "x": 34.144,
+     "z": 9.806,
+     "w": 5.9,
+     "d": 8,
+     "h": 6.6,
+     "face": 2,
+     "name": "Okul"
+    },
+    {
+     "id": "n_hangar:road:23,9.5",
+     "kind": "road",
+     "x": 23,
+     "z": 9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_hangar/c1_1",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:21.737,29.539",
+     "kind": "warehouse",
+     "x": 21.737,
+     "z": 29.539,
+     "w": 4.6,
+     "d": 8.3,
+     "h": 5.6,
+     "face": 2,
+     "name": "İş Bulma Merkezi"
+    },
+    {
+     "id": "n_hangar:warehouse:39.287,29.688",
+     "kind": "warehouse",
+     "x": 39.287,
+     "z": 29.688,
+     "w": 9.4,
+     "d": 7.8,
+     "h": 6.2,
+     "face": 2,
+     "name": "Üniversite"
+    },
+    {
+     "id": "n_hangar:warehouse:27.337,29.539",
+     "kind": "warehouse",
+     "x": 27.337,
+     "z": 29.539,
+     "w": 4.6,
+     "d": 8.3,
+     "h": 5.6,
+     "face": 2,
+     "name": "Plaza"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 25.136,
+     "z": 35.326
+    },
+    {
+     "kind": "tree",
+     "x": 32.906,
+     "z": 25.6
+    },
+    {
+     "kind": "tree",
+     "x": 39.843,
+     "z": 34.959
+    }
+   ]
+  },
+  {
+   "id": "n_hangar/c2_0",
+   "items": [
+    {
+     "id": "n_hangar:warehouse:41.044,9.806",
+     "kind": "warehouse",
+     "x": 41.044,
+     "z": 9.806,
+     "w": 5.9,
+     "d": 8,
+     "h": 6.6,
+     "face": 2,
+     "name": "Şantiye ofisi"
+    }
+   ],
+   "trees": []
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+// V2.1 World Exporter: turns the game's world data (packages/world-system) into versioned JSON for the Unity importer.
+// Usage: node --experimental-strip-types tools/world-exporter/export-world.mjs [--check]
+// Hierarchy: World > Country > City > Hood > Chunk > (Parcel) > Building > (Interior). Country/Parcel/Interior are not in the
+// source data yet; the manifest says so explicitly instead of inventing them.
+import {mkdirSync,readFileSync,writeFileSync,existsSync,rmSync,readdirSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
+const W=await import(resolve(root,'packages/world-system/src/index.ts'));
+const outDir=resolve(root,'apps/unity-client/Assets/StreamingAssets/World');
+const CHUNK=20;           // metres per chunk side
+const SCHEMA=1;
+const r=n=>Math.round(n*1000)/1000;
+const chunkId=(hood,x,z)=>`${hood}/c${Math.floor(x/CHUNK)}_${Math.floor(z/CHUNK)}`;
+
+function rectOf(o) {return {x:r(o.x),z:r(o.z),w:r(o.w),d:r(o.d)};}
+function hoodItems(id) {
+  const items=[];
+  const add=(kind,o,extra={})=>items.push({id:`${id}:${kind}:${r(o.x)},${r(o.z)}`,kind,...rectOf(o),h:r(o.h??0),face:o.face??0,...extra});
+  if(id==='district') {
+    for(const b of W.buildings) items.push({id:`district:building:${b.id}`,kind:b.kind??'building',...rectOf(b),h:r(b.h),face:b.face,name:b.name});
+    for(const rd of W.roads) add('road',{x:rd.x,z:rd.z,w:rd.along==='x'?rd.length:rd.width,d:rd.along==='x'?rd.width:rd.length,h:0});
+    add('lake',W.lake); for(const f of W.fields) add('field',f); add('park',W.park);
+    const trees=W.trees.map(t=>({kind:'tree',x:r(t.x),z:r(t.z)}));
+    return {items,trees};
+  }
+  const h=W.hood(id);
+  for(const it of h.items) add(it.kind,it,it.name?{name:it.name}:{});
+  for(const rd of h.roads) add('road',{x:rd.x,z:rd.z,w:rd.along==='x'?rd.length:rd.width,d:rd.along==='x'?rd.width:rd.length,h:0});
+  return {items,trees:h.trees.map(t=>({kind:'tree',x:r(t.x),z:r(t.z)}))};
+}
+
+const hoods=W.specs.map(s=>s.id);
+const files=new Map();
+const manifest={schema:SCHEMA,world:'life',source:'packages/world-system',generatedFrom:'world data, not hand-edited',
+  coordinates:{handedness:'right',up:'y',ground:'x,z',unit:'metre',faceCodes:'0 south(+z) 1 east(+x) 2 north(-z) 3 west(-x)',
+    unityConversion:'unity.x=-x, unity.z=z (see Coordinates.cs)'},
+  chunkSize:CHUNK,
+  hierarchy:{country:'not in source data yet (F1-07)',parcel:'not in source data yet: building plots live in the database',interior:'separate room zones, not exported here'},
+  hoods:[]};
+for(const id of hoods) {
+  const spec=W.specOf[id]; const {items,trees}=hoodItems(id);
+  const chunks={};
+  for(const it of items) (chunks[chunkId(id,it.x,it.z)]??={id:chunkId(id,it.x,it.z),items:[],trees:[]}).items.push(it);
+  for(const t of trees) (chunks[chunkId(id,t.x,t.z)]??={id:chunkId(id,t.x,t.z),items:[],trees:[]}).trees.push(t);
+  const origin=W.offsetOf(id);
+  const hood={schema:SCHEMA,id:`hood:${id}`,name:spec.name,theme:spec.theme,ground:spec.ground??'grass',growth:Boolean(spec.growth),
+    origin:{x:origin.x,z:origin.z},extent:id==='district'?{x:50,z:42}:W.hoodEdge,chunks:Object.values(chunks).sort((a,b)=>a.id<b.id?-1:1)};
+  files.set(`hoods/${id}.json`,JSON.stringify(hood,null,1));
+  manifest.hoods.push({id:`hood:${id}`,file:`hoods/${id}.json`,name:spec.name,origin:hood.origin,chunks:hood.chunks.length,items:items.length,trees:trees.length});
+}
+files.set('manifest.json',JSON.stringify(manifest,null,1));
+
+if(process.argv.includes('--check')) {
+  for(const [name,text] of files) {
+    const p=resolve(outDir,name);
+    if(!existsSync(p)||readFileSync(p,'utf8')!==text) {console.error(`World export is stale (${name}): run tools/world-exporter/export-world.mjs`);process.exit(1);}
+  }
+  console.log('World export is up to date');
+} else {
+  rmSync(resolve(outDir,'hoods'),{recursive:true,force:true});
+  for(const [name,text] of files) {const p=resolve(outDir,name);mkdirSync(dirname(p),{recursive:true});writeFileSync(p,text);}
+  console.log(`exported ${hoods.length} hoods, ${manifest.hoods.reduce((n,h)=>n+h.items,0)} items`);
+}

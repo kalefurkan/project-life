@@ -1,0 +1,834 @@
+{
+ "schema": 1,
+ "id": "hood:n_nobettepe",
+ "name": "Nöbettepe",
+ "theme": "Askerî",
+ "ground": "dry",
+ "growth": false,
+ "origin": {
+  "x": 416,
+  "z": 264
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_nobettepe/c-1_-1",
+   "items": [
+    {
+     "id": "n_nobettepe:square:-11.5,-9.5",
+     "kind": "square",
+     "x": -11.5,
+     "z": -9.5,
+     "w": 12.6,
+     "d": 8.6,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_nobettepe:monument:-11.5,-9.5",
+     "kind": "monument",
+     "x": -11.5,
+     "z": -9.5,
+     "w": 3.4,
+     "d": 3.4,
+     "h": 4.6,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -16.6,
+     "z": -12.6
+    },
+    {
+     "kind": "tree",
+     "x": -16.6,
+     "z": -6.4
+    },
+    {
+     "kind": "tree",
+     "x": -6.4,
+     "z": -12.6
+    },
+    {
+     "kind": "tree",
+     "x": -6.4,
+     "z": -6.4
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c-1_-2",
+   "items": [
+    {
+     "id": "n_nobettepe:barracks:-10.741,-29.185",
+     "kind": "barracks",
+     "x": -10.741,
+     "z": -29.185,
+     "w": 11.1,
+     "d": 6.7,
+     "h": 4.7,
+     "face": 0,
+     "name": "Polis Merkezi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -10.955,
+     "z": -34.97
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c-1_0",
+   "items": [
+    {
+     "id": "n_nobettepe:row:-12.393,10.116",
+     "kind": "row",
+     "x": -12.393,
+     "z": 10.116,
+     "w": 5.6,
+     "d": 6.3,
+     "h": 6.2,
+     "face": 0,
+     "name": "Konaklama"
+    },
+    {
+     "id": "n_nobettepe:row:-7.308,10.04",
+     "kind": "row",
+     "x": -7.308,
+     "z": 10.04,
+     "w": 4.2,
+     "d": 6.3,
+     "h": 6.2,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c-1_1",
+   "items": [
+    {
+     "id": "n_nobettepe:row:-14.282,28.171",
+     "kind": "row",
+     "x": -14.282,
+     "z": 28.171,
+     "w": 5.4,
+     "d": 6.7,
+     "h": 6.3,
+     "face": 2,
+     "name": "Üniversite"
+    },
+    {
+     "id": "n_nobettepe:row:-8.092,28.001",
+     "kind": "row",
+     "x": -8.092,
+     "z": 28.001,
+     "w": 5.8,
+     "d": 6.5,
+     "h": 5.7,
+     "face": 2,
+     "name": "Berber"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -13.493,
+     "z": 35.369
+    },
+    {
+     "kind": "tree",
+     "x": -8.537,
+     "z": 34.704
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c-2_-1",
+   "items": [
+    {
+     "id": "n_nobettepe:barracks:-36.227,-9.053",
+     "kind": "barracks",
+     "x": -36.227,
+     "z": -9.053,
+     "w": 12.2,
+     "d": 6,
+     "h": 4.8,
+     "face": 0,
+     "name": "Restoran"
+    },
+    {
+     "id": "n_nobettepe:road:-23,-19",
+     "kind": "road",
+     "x": -23,
+     "z": -19,
+     "w": 4.4,
+     "d": 38,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c-2_-2",
+   "items": [
+    {
+     "id": "n_nobettepe:barracks:-38.558,-27.547",
+     "kind": "barracks",
+     "x": -38.558,
+     "z": -27.547,
+     "w": 6.3,
+     "d": 6.2,
+     "h": 4.6,
+     "face": 0,
+     "name": "Otel"
+    },
+    {
+     "id": "n_nobettepe:barracks:-31.358,-27.547",
+     "kind": "barracks",
+     "x": -31.358,
+     "z": -27.547,
+     "w": 6.3,
+     "d": 6.2,
+     "h": 4.6,
+     "face": 0,
+     "name": "Plaza"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -34.98,
+     "z": -35.304
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c-2_0",
+   "items": [
+    {
+     "id": "n_nobettepe:shop:-31.021,10.241",
+     "kind": "shop",
+     "x": -31.021,
+     "z": 10.241,
+     "w": 7.2,
+     "d": 6.6,
+     "h": 5.2,
+     "face": 2,
+     "name": "Nöbettepe Market"
+    },
+    {
+     "id": "n_nobettepe:road:-21,9.5",
+     "kind": "road",
+     "x": -21,
+     "z": 9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c-2_1",
+   "items": [
+    {
+     "id": "n_nobettepe:row:-34.746,27.689",
+     "kind": "row",
+     "x": -34.746,
+     "z": 27.689,
+     "w": 6.1,
+     "d": 6.2,
+     "h": 6.9,
+     "face": 2,
+     "name": "Kafe"
+    },
+    {
+     "id": "n_nobettepe:road:-23,28.5",
+     "kind": "road",
+     "x": -23,
+     "z": 28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -34.109,
+     "z": 35.264
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c-3_0",
+   "items": [
+    {
+     "id": "n_nobettepe:shop:-40.588,9.267",
+     "kind": "shop",
+     "x": -40.588,
+     "z": 9.267,
+     "w": 6.3,
+     "d": 6.1,
+     "h": 4.3,
+     "face": 2,
+     "name": "Banka"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c-3_1",
+   "items": [
+    {
+     "id": "n_nobettepe:row:-40.813,27.584",
+     "kind": "row",
+     "x": -40.813,
+     "z": 27.584,
+     "w": 5.2,
+     "d": 6.2,
+     "h": 6.8,
+     "face": 2,
+     "name": "Şantiye ofisi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -40.16,
+     "z": 35.162
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c0_-1",
+   "items": [
+    {
+     "id": "n_nobettepe:barracks:9.006,-10.368",
+     "kind": "barracks",
+     "x": 9.006,
+     "z": -10.368,
+     "w": 6.9,
+     "d": 6.8,
+     "h": 5.3,
+     "face": 0
+    },
+    {
+     "id": "n_nobettepe:barracks:16.806,-10.368",
+     "kind": "barracks",
+     "x": 16.806,
+     "z": -10.368,
+     "w": 6.9,
+     "d": 6.8,
+     "h": 5.3,
+     "face": 0,
+     "name": "Karakol"
+    },
+    {
+     "id": "n_nobettepe:road:0,-19",
+     "kind": "road",
+     "x": 0,
+     "z": -19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c0_-2",
+   "items": [
+    {
+     "id": "n_nobettepe:warehouse:8.558,-28.984",
+     "kind": "warehouse",
+     "x": 8.558,
+     "z": -28.984,
+     "w": 5.5,
+     "d": 8.6,
+     "h": 5.7,
+     "face": 0,
+     "name": "Hastane"
+    },
+    {
+     "id": "n_nobettepe:warehouse:14.958,-28.984",
+     "kind": "warehouse",
+     "x": 14.958,
+     "z": -28.984,
+     "w": 5.5,
+     "d": 8.6,
+     "h": 5.7,
+     "face": 0,
+     "name": "Araç Galerisi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 12.316,
+     "z": -34.929
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c0_0",
+   "items": [
+    {
+     "id": "n_nobettepe:station:7.2,7.6",
+     "kind": "station",
+     "x": 7.2,
+     "z": 7.6,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_nobettepe:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_nobettepe:road:0,19",
+     "kind": "road",
+     "x": 0,
+     "z": 19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_nobettepe:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c0_1",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 12.803,
+     "z": 33.536
+    },
+    {
+     "kind": "tree",
+     "x": 15.993,
+     "z": 33.42
+    },
+    {
+     "kind": "tree",
+     "x": 17.945,
+     "z": 29.343
+    },
+    {
+     "kind": "tree",
+     "x": 14.857,
+     "z": 28.06
+    },
+    {
+     "kind": "tree",
+     "x": 14.768,
+     "z": 32.274
+    },
+    {
+     "kind": "tree",
+     "x": 12.441,
+     "z": 29.484
+    },
+    {
+     "kind": "tree",
+     "x": 12.821,
+     "z": 34.907
+    },
+    {
+     "kind": "tree",
+     "x": 9.153,
+     "z": 29.156
+    },
+    {
+     "kind": "tree",
+     "x": 12.003,
+     "z": 26.952
+    },
+    {
+     "kind": "tree",
+     "x": 18.56,
+     "z": 26.121
+    },
+    {
+     "kind": "tree",
+     "x": 8.054,
+     "z": 26.363
+    },
+    {
+     "kind": "tree",
+     "x": 14.135,
+     "z": 25.948
+    },
+    {
+     "kind": "tree",
+     "x": 13.534,
+     "z": 26.603
+    },
+    {
+     "kind": "tree",
+     "x": 9.738,
+     "z": 28.218
+    },
+    {
+     "kind": "tree",
+     "x": 8.63,
+     "z": 27.569
+    },
+    {
+     "kind": "tree",
+     "x": 7.381,
+     "z": 27.354
+    },
+    {
+     "kind": "tree",
+     "x": 7.382,
+     "z": 35.113
+    },
+    {
+     "kind": "tree",
+     "x": 6.598,
+     "z": 33.251
+    },
+    {
+     "kind": "tree",
+     "x": 16.902,
+     "z": 27.097
+    },
+    {
+     "kind": "tree",
+     "x": 15.556,
+     "z": 26.262
+    },
+    {
+     "kind": "tree",
+     "x": 10.469,
+     "z": 31.072
+    },
+    {
+     "kind": "tree",
+     "x": 11.337,
+     "z": 25.243
+    },
+    {
+     "kind": "tree",
+     "x": 19.675,
+     "z": 26.956
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c1_-1",
+   "items": [
+    {
+     "id": "n_nobettepe:barracks:24.855,-9.126",
+     "kind": "barracks",
+     "x": 24.855,
+     "z": -9.126,
+     "w": 6.5,
+     "d": 6,
+     "h": 4.7,
+     "face": 0,
+     "name": "İş Bulma Merkezi"
+    },
+    {
+     "id": "n_nobettepe:barracks:32.255,-9.126",
+     "kind": "barracks",
+     "x": 32.255,
+     "z": -9.126,
+     "w": 6.5,
+     "d": 6,
+     "h": 4.7,
+     "face": 0,
+     "name": "Kamu Yönetimi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 28.096,
+     "z": -13.142
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c1_-2",
+   "items": [
+    {
+     "id": "n_nobettepe:warehouse:28.422,-29.967",
+     "kind": "warehouse",
+     "x": 28.422,
+     "z": -29.967,
+     "w": 6.2,
+     "d": 8.4,
+     "h": 5.8,
+     "face": 0,
+     "name": "Belediye"
+    },
+    {
+     "id": "n_nobettepe:warehouse:35.522,-29.967",
+     "kind": "warehouse",
+     "x": 35.522,
+     "z": -29.967,
+     "w": 6.2,
+     "d": 8.4,
+     "h": 5.8,
+     "face": 0,
+     "name": "Fabrika"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 22.927,
+     "z": -25.6
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c1_0",
+   "items": [
+    {
+     "id": "n_nobettepe:barracks:33.428,8.995",
+     "kind": "barracks",
+     "x": 33.428,
+     "z": 8.995,
+     "w": 6.3,
+     "d": 6.4,
+     "h": 5.4,
+     "face": 2,
+     "name": "Okul"
+    },
+    {
+     "id": "n_nobettepe:road:23,9.5",
+     "kind": "road",
+     "x": 23,
+     "z": 9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c1_1",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 27.05,
+     "z": 29.655
+    },
+    {
+     "kind": "tree",
+     "x": 28.188,
+     "z": 26.376
+    },
+    {
+     "kind": "tree",
+     "x": 22.451,
+     "z": 29.871
+    },
+    {
+     "kind": "tree",
+     "x": 25.983,
+     "z": 35.37
+    },
+    {
+     "kind": "tree",
+     "x": 31.261,
+     "z": 28.621
+    },
+    {
+     "kind": "tree",
+     "x": 28.72,
+     "z": 34.669
+    },
+    {
+     "kind": "tree",
+     "x": 25.929,
+     "z": 26.194
+    },
+    {
+     "kind": "tree",
+     "x": 20.37,
+     "z": 35.217
+    },
+    {
+     "kind": "tree",
+     "x": 29.147,
+     "z": 31.352
+    },
+    {
+     "kind": "tree",
+     "x": 38.234,
+     "z": 28.401
+    },
+    {
+     "kind": "tree",
+     "x": 38.663,
+     "z": 28.617
+    },
+    {
+     "kind": "tree",
+     "x": 38.456,
+     "z": 28.959
+    },
+    {
+     "kind": "tree",
+     "x": 39.045,
+     "z": 30.702
+    },
+    {
+     "kind": "tree",
+     "x": 27.811,
+     "z": 34.212
+    },
+    {
+     "kind": "tree",
+     "x": 29.85,
+     "z": 27.902
+    },
+    {
+     "kind": "tree",
+     "x": 35.31,
+     "z": 31.017
+    },
+    {
+     "kind": "tree",
+     "x": 20.035,
+     "z": 26.469
+    },
+    {
+     "kind": "tree",
+     "x": 24.174,
+     "z": 25.988
+    },
+    {
+     "kind": "tree",
+     "x": 28.071,
+     "z": 33.567
+    },
+    {
+     "kind": "tree",
+     "x": 35.639,
+     "z": 30.958
+    },
+    {
+     "kind": "tree",
+     "x": 35.897,
+     "z": 32.009
+    },
+    {
+     "kind": "tree",
+     "x": 34.51,
+     "z": 32.149
+    },
+    {
+     "kind": "tree",
+     "x": 23.213,
+     "z": 26.518
+    }
+   ]
+  },
+  {
+   "id": "n_nobettepe/c2_-1",
+   "items": [
+    {
+     "id": "n_nobettepe:barracks:41.071,-10.026",
+     "kind": "barracks",
+     "x": 41.071,
+     "z": -10.026,
+     "w": 5.9,
+     "d": 6.1,
+     "h": 4.6,
+     "face": 0,
+     "name": "Ofis"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c2_0",
+   "items": [
+    {
+     "id": "n_nobettepe:barracks:40.728,8.995",
+     "kind": "barracks",
+     "x": 40.728,
+     "z": 8.995,
+     "w": 6.3,
+     "d": 6.4,
+     "h": 5.4,
+     "face": 2,
+     "name": "Adliye"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_nobettepe/c2_1",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 41.008,
+     "z": 25.958
+    },
+    {
+     "kind": "tree",
+     "x": 41.355,
+     "z": 27.544
+    },
+    {
+     "kind": "tree",
+     "x": 43.066,
+     "z": 31.538
+    },
+    {
+     "kind": "tree",
+     "x": 43.199,
+     "z": 26.644
+    },
+    {
+     "kind": "tree",
+     "x": 42.413,
+     "z": 32.024
+    }
+   ]
+  }
+ ]
+}

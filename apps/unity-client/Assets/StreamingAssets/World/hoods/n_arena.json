@@ -1,0 +1,673 @@
+{
+ "schema": 1,
+ "id": "hood:n_arena",
+ "name": "Arena",
+ "theme": "Spor ve sosyal",
+ "ground": "grass",
+ "growth": false,
+ "origin": {
+  "x": 624,
+  "z": 264
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_arena/c-1_-1",
+   "items": [
+    {
+     "id": "n_arena:shop:-16.077,-8.81",
+     "kind": "shop",
+     "x": -16.077,
+     "z": -8.81,
+     "w": 3.4,
+     "d": 6.8,
+     "h": 5.9,
+     "face": 0,
+     "name": "Arena Market"
+    },
+    {
+     "id": "n_arena:shop:-11.777,-8.81",
+     "kind": "shop",
+     "x": -11.777,
+     "z": -8.81,
+     "w": 3.4,
+     "d": 6.8,
+     "h": 5.9,
+     "face": 0,
+     "name": "Kafe"
+    },
+    {
+     "id": "n_arena:shop:-6.3,-12.9",
+     "kind": "shop",
+     "x": -6.3,
+     "z": -12.9,
+     "w": 4.4,
+     "d": 4.2,
+     "h": 4.8,
+     "face": 2,
+     "name": "Kamu Yönetimi"
+    },
+    {
+     "id": "n_arena:shop:-6.3,-6.1",
+     "kind": "shop",
+     "x": -6.3,
+     "z": -6.1,
+     "w": 4.4,
+     "d": 4.2,
+     "h": 4.8,
+     "face": 0,
+     "name": "Adliye"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c-1_-2",
+   "items": [
+    {
+     "id": "n_arena:shop:-14.26,-27.597",
+     "kind": "shop",
+     "x": -14.26,
+     "z": -27.597,
+     "w": 7.1,
+     "d": 6.4,
+     "h": 4.7,
+     "face": 0,
+     "name": "Berber"
+    },
+    {
+     "id": "n_arena:shop:-6.9,-26.4",
+     "kind": "shop",
+     "x": -6.9,
+     "z": -26.4,
+     "w": 5.2,
+     "d": 4.8,
+     "h": 4.8,
+     "face": 0,
+     "name": "Araç Galerisi"
+    },
+    {
+     "id": "n_arena:shop:-6.9,-33.4",
+     "kind": "shop",
+     "x": -6.9,
+     "z": -33.4,
+     "w": 5.2,
+     "d": 4.8,
+     "h": 4.8,
+     "face": 0,
+     "name": "Karakol"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -13.979,
+     "z": -35.027
+    }
+   ]
+  },
+  {
+   "id": "n_arena/c-1_0",
+   "items": [
+    {
+     "id": "n_arena:square:-11.5,9.5",
+     "kind": "square",
+     "x": -11.5,
+     "z": 9.5,
+     "w": 12.6,
+     "d": 8.6,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_arena:fountain:-11.5,9.5",
+     "kind": "fountain",
+     "x": -11.5,
+     "z": 9.5,
+     "w": 3.4,
+     "d": 3.4,
+     "h": 4.6,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -16.6,
+     "z": 6.4
+    },
+    {
+     "kind": "tree",
+     "x": -16.6,
+     "z": 12.6
+    },
+    {
+     "kind": "tree",
+     "x": -6.4,
+     "z": 6.4
+    },
+    {
+     "kind": "tree",
+     "x": -6.4,
+     "z": 12.6
+    }
+   ]
+  },
+  {
+   "id": "n_arena/c-1_1",
+   "items": [
+    {
+     "id": "n_arena:hotel:-15.669,27.961",
+     "kind": "hotel",
+     "x": -15.669,
+     "z": 27.961,
+     "w": 4.3,
+     "d": 7.1,
+     "h": 17.6,
+     "face": 2,
+     "name": "Hastane"
+    },
+    {
+     "id": "n_arena:hotel:-10.469,27.961",
+     "kind": "hotel",
+     "x": -10.469,
+     "z": 27.961,
+     "w": 4.3,
+     "d": 7.1,
+     "h": 17.6,
+     "face": 2,
+     "name": "Fabrika"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -13.68,
+     "z": 35.143
+    }
+   ]
+  },
+  {
+   "id": "n_arena/c-2_-1",
+   "items": [
+    {
+     "id": "n_arena:court:-32.15,-9.5",
+     "kind": "court",
+     "x": -32.15,
+     "z": -9.5,
+     "w": 6.3,
+     "d": 6.2,
+     "h": 0,
+     "face": 0,
+     "name": "tennis"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c-2_-2",
+   "items": [
+    {
+     "id": "n_arena:pitch:-32.15,-30.1",
+     "kind": "pitch",
+     "x": -32.15,
+     "z": -30.1,
+     "w": 6.3,
+     "d": 9.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c-2_0",
+   "items": [
+    {
+     "id": "n_arena:shop:-34.137,10.714",
+     "kind": "shop",
+     "x": -34.137,
+     "z": 10.714,
+     "w": 3.3,
+     "d": 5.8,
+     "h": 5.8,
+     "face": 0,
+     "name": "Banka"
+    },
+    {
+     "id": "n_arena:shop:-29.837,10.714",
+     "kind": "shop",
+     "x": -29.837,
+     "z": 10.714,
+     "w": 3.3,
+     "d": 5.8,
+     "h": 5.8,
+     "face": 0,
+     "name": "Restoran"
+    },
+    {
+     "id": "n_arena:road:-23,0",
+     "kind": "road",
+     "x": -23,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -32.072,
+     "z": 6.575
+    }
+   ]
+  },
+  {
+   "id": "n_arena/c-2_1",
+   "items": [
+    {
+     "id": "n_arena:court:-32.15,30.1",
+     "kind": "court",
+     "x": -32.15,
+     "z": 30.1,
+     "w": 6.3,
+     "d": 9.4,
+     "h": 0,
+     "face": 0,
+     "name": "volley"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c-3_-1",
+   "items": [
+    {
+     "id": "n_arena:court:-40.05,-9.5",
+     "kind": "court",
+     "x": -40.05,
+     "z": -9.5,
+     "w": 6.3,
+     "d": 6.2,
+     "h": 0,
+     "face": 0,
+     "name": "tennis"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c-3_-2",
+   "items": [
+    {
+     "id": "n_arena:pitch:-40.05,-30.1",
+     "kind": "pitch",
+     "x": -40.05,
+     "z": -30.1,
+     "w": 6.3,
+     "d": 9.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c-3_0",
+   "items": [
+    {
+     "id": "n_arena:shop:-40.837,10.156",
+     "kind": "shop",
+     "x": -40.837,
+     "z": 10.156,
+     "w": 6.3,
+     "d": 6.9,
+     "h": 5.9,
+     "face": 0,
+     "name": "Belediye"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c-3_1",
+   "items": [
+    {
+     "id": "n_arena:court:-40.05,30.1",
+     "kind": "court",
+     "x": -40.05,
+     "z": 30.1,
+     "w": 6.3,
+     "d": 9.4,
+     "h": 0,
+     "face": 0,
+     "name": "basket"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c0_-1",
+   "items": [
+    {
+     "id": "n_arena:station:7.2,-11.4",
+     "kind": "station",
+     "x": 7.2,
+     "z": -11.4,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_arena:road:0,-19",
+     "kind": "road",
+     "x": 0,
+     "z": -19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c0_-2",
+   "items": [
+    {
+     "id": "n_arena:court:8.35,-30.1",
+     "kind": "court",
+     "x": 8.35,
+     "z": -30.1,
+     "w": 4.7,
+     "d": 9.4,
+     "h": 0,
+     "face": 0,
+     "name": "basket"
+    },
+    {
+     "id": "n_arena:court:14.65,-30.1",
+     "kind": "court",
+     "x": 14.65,
+     "z": -30.1,
+     "w": 4.7,
+     "d": 9.4,
+     "h": 0,
+     "face": 0,
+     "name": "volley"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c0_0",
+   "items": [
+    {
+     "id": "n_arena:court:8.35,9.5",
+     "kind": "court",
+     "x": 8.35,
+     "z": 9.5,
+     "w": 4.7,
+     "d": 6.2,
+     "h": 0,
+     "face": 0,
+     "name": "tennis"
+    },
+    {
+     "id": "n_arena:court:14.65,9.5",
+     "kind": "court",
+     "x": 14.65,
+     "z": 9.5,
+     "w": 4.7,
+     "d": 6.2,
+     "h": 0,
+     "face": 0,
+     "name": "tennis"
+    },
+    {
+     "id": "n_arena:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_arena:road:0,19",
+     "kind": "road",
+     "x": 0,
+     "z": 19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_arena:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c0_1",
+   "items": [
+    {
+     "id": "n_arena:pitch:8.35,30.1",
+     "kind": "pitch",
+     "x": 8.35,
+     "z": 30.1,
+     "w": 4.7,
+     "d": 9.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_arena:pitch:14.65,30.1",
+     "kind": "pitch",
+     "x": 14.65,
+     "z": 30.1,
+     "w": 4.7,
+     "d": 9.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c1_-1",
+   "items": [
+    {
+     "id": "n_arena:slab:30.77,-10.504",
+     "kind": "slab",
+     "x": 30.77,
+     "z": -10.504,
+     "w": 5.1,
+     "d": 6.2,
+     "h": 12.7,
+     "face": 2,
+     "name": "Konaklama"
+    },
+    {
+     "id": "n_arena:slab:36.77,-10.504",
+     "kind": "slab",
+     "x": 36.77,
+     "z": -10.504,
+     "w": 5.1,
+     "d": 6.2,
+     "h": 12.7,
+     "face": 2,
+     "name": "Şantiye ofisi"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c1_-2",
+   "items": [
+    {
+     "id": "n_arena:shop:31.897,-27.76",
+     "kind": "shop",
+     "x": 31.897,
+     "z": -27.76,
+     "w": 7.4,
+     "d": 6.7,
+     "h": 5.1,
+     "face": 0,
+     "name": "İş Bulma Merkezi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 31.385,
+     "z": -35.048
+    }
+   ]
+  },
+  {
+   "id": "n_arena/c1_0",
+   "items": [
+    {
+     "id": "n_arena:shop:31.7,10.755",
+     "kind": "shop",
+     "x": 31.7,
+     "z": 10.755,
+     "w": 7,
+     "d": 5.7,
+     "h": 4.3,
+     "face": 0,
+     "name": "Okul"
+    },
+    {
+     "id": "n_arena:road:23,0",
+     "kind": "road",
+     "x": 23,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 32.306,
+     "z": 6.296
+    },
+    {
+     "kind": "tree",
+     "x": 39.476,
+     "z": 5.997
+    }
+   ]
+  },
+  {
+   "id": "n_arena/c1_1",
+   "items": [
+    {
+     "id": "n_arena:slab:30.551,27.931",
+     "kind": "slab",
+     "x": 30.551,
+     "z": 27.931,
+     "w": 4.7,
+     "d": 7.1,
+     "h": 13.7,
+     "face": 2,
+     "name": "Üniversite"
+    },
+    {
+     "id": "n_arena:slab:36.251,27.931",
+     "kind": "slab",
+     "x": 36.251,
+     "z": 27.931,
+     "w": 4.7,
+     "d": 7.1,
+     "h": 13.7,
+     "face": 2,
+     "name": "Otel"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 33.381,
+     "z": 34.67
+    }
+   ]
+  },
+  {
+   "id": "n_arena/c2_-1",
+   "items": [
+    {
+     "id": "n_arena:shop:42.7,-12.9",
+     "kind": "shop",
+     "x": 42.7,
+     "z": -12.9,
+     "w": 4.4,
+     "d": 4.2,
+     "h": 4.8,
+     "face": 2,
+     "name": "Plaza"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_arena/c2_-2",
+   "items": [
+    {
+     "id": "n_arena:shop:40.7,-27.547",
+     "kind": "shop",
+     "x": 40.7,
+     "z": -27.547,
+     "w": 6.4,
+     "d": 6.3,
+     "h": 4.7,
+     "face": 0,
+     "name": "Ofis"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 40.615,
+     "z": -35.018
+    }
+   ]
+  },
+  {
+   "id": "n_arena/c2_0",
+   "items": [
+    {
+     "id": "n_arena:shop:40.316,10.841",
+     "kind": "shop",
+     "x": 40.316,
+     "z": 10.841,
+     "w": 6.4,
+     "d": 5.5,
+     "h": 4.8,
+     "face": 0,
+     "name": "Polis Merkezi"
+    }
+   ],
+   "trees": []
+  }
+ ]
+}

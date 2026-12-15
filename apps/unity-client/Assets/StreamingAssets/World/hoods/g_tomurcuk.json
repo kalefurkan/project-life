@@ -1,0 +1,349 @@
+{
+ "schema": 1,
+ "id": "hood:g_tomurcuk",
+ "name": "Tomurcuk",
+ "theme": "Gelişim alanı",
+ "ground": "grass",
+ "growth": true,
+ "origin": {
+  "x": 312,
+  "z": -88
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "g_tomurcuk/c-1_-1",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:-11.5,-9.5",
+     "kind": "lot",
+     "x": -11.5,
+     "z": -9.5,
+     "w": 11.4,
+     "d": 7.4,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c-1_-2",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:-11.5,-30.1",
+     "kind": "lot",
+     "x": -11.5,
+     "z": -30.1,
+     "w": 11.4,
+     "d": 10.6,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c-1_0",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:-11.5,9.5",
+     "kind": "lot",
+     "x": -11.5,
+     "z": 9.5,
+     "w": 11.4,
+     "d": 7.4,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c-1_1",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:-11.5,30.1",
+     "kind": "lot",
+     "x": -11.5,
+     "z": 30.1,
+     "w": 11.4,
+     "d": 10.6,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c-2_-1",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:-36.1,-9.5",
+     "kind": "lot",
+     "x": -36.1,
+     "z": -9.5,
+     "w": 14.6,
+     "d": 7.4,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c-2_-2",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:-36.1,-30.1",
+     "kind": "lot",
+     "x": -36.1,
+     "z": -30.1,
+     "w": 14.6,
+     "d": 10.6,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c-2_0",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:-36.1,9.5",
+     "kind": "lot",
+     "x": -36.1,
+     "z": 9.5,
+     "w": 14.6,
+     "d": 7.4,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    },
+    {
+     "id": "g_tomurcuk:road:-23,0",
+     "kind": "road",
+     "x": -23,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c-2_1",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:-36.1,30.1",
+     "kind": "lot",
+     "x": -36.1,
+     "z": 30.1,
+     "w": 14.6,
+     "d": 10.6,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c0_-1",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:11.5,-9.5",
+     "kind": "lot",
+     "x": 11.5,
+     "z": -9.5,
+     "w": 11.4,
+     "d": 7.4,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    },
+    {
+     "id": "g_tomurcuk:road:0,-19",
+     "kind": "road",
+     "x": 0,
+     "z": -19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c0_-2",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:11.5,-30.1",
+     "kind": "lot",
+     "x": 11.5,
+     "z": -30.1,
+     "w": 11.4,
+     "d": 10.6,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c0_0",
+   "items": [
+    {
+     "id": "g_tomurcuk:station:7.2,7.6",
+     "kind": "station",
+     "x": 7.2,
+     "z": 7.6,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "g_tomurcuk:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "g_tomurcuk:road:0,19",
+     "kind": "road",
+     "x": 0,
+     "z": 19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "g_tomurcuk:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c0_1",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:11.5,30.1",
+     "kind": "lot",
+     "x": 11.5,
+     "z": 30.1,
+     "w": 11.4,
+     "d": 10.6,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c1_-1",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:36.1,-9.5",
+     "kind": "lot",
+     "x": 36.1,
+     "z": -9.5,
+     "w": 14.6,
+     "d": 7.4,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c1_-2",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:36.1,-30.1",
+     "kind": "lot",
+     "x": 36.1,
+     "z": -30.1,
+     "w": 14.6,
+     "d": 10.6,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c1_0",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:36.1,9.5",
+     "kind": "lot",
+     "x": 36.1,
+     "z": 9.5,
+     "w": 14.6,
+     "d": 7.4,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    },
+    {
+     "id": "g_tomurcuk:road:23,0",
+     "kind": "road",
+     "x": 23,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "g_tomurcuk/c1_1",
+   "items": [
+    {
+     "id": "g_tomurcuk:lot:36.1,30.1",
+     "kind": "lot",
+     "x": 36.1,
+     "z": 30.1,
+     "w": 14.6,
+     "d": 10.6,
+     "h": 0,
+     "face": 0,
+     "name": "Arsa"
+    }
+   ],
+   "trees": []
+  }
+ ]
+}

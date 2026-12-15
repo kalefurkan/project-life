@@ -1,0 +1,1060 @@
+{
+ "schema": 1,
+ "id": "hood:district",
+ "name": "Çınar",
+ "theme": "Merkez mahalle",
+ "ground": "grass",
+ "growth": false,
+ "origin": {
+  "x": 208,
+  "z": 176
+ },
+ "extent": {
+  "x": 50,
+  "z": 42
+ },
+ "chunks": [
+  {
+   "id": "district/c-1_-1",
+   "items": [
+    {
+     "id": "district:building:market",
+     "kind": "building",
+     "x": -11,
+     "z": -11,
+     "w": 9,
+     "d": 7,
+     "h": 4,
+     "face": 0,
+     "name": "Çınar Market"
+    },
+    {
+     "id": "district:building:hall",
+     "kind": "building",
+     "x": -16.8,
+     "z": -4,
+     "w": 8,
+     "d": 6,
+     "h": 6,
+     "face": 0,
+     "name": "Belediye"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -4,
+     "z": -17
+    },
+    {
+     "kind": "tree",
+     "x": -17,
+     "z": -17
+    },
+    {
+     "kind": "tree",
+     "x": -19.6,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": -13,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": -6.4,
+     "z": -18.2
+    }
+   ]
+  },
+  {
+   "id": "district/c-1_-2",
+   "items": [
+    {
+     "id": "district:building:school",
+     "kind": "building",
+     "x": -16,
+     "z": -30,
+     "w": 13,
+     "d": 9,
+     "h": 5.6,
+     "face": 0,
+     "name": "Okul"
+    },
+    {
+     "id": "district:building:cafe",
+     "kind": "building",
+     "x": -4,
+     "z": -28.6,
+     "w": 8,
+     "d": 6.6,
+     "h": 3.8,
+     "face": 0,
+     "name": "Kafe"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -13,
+     "z": -39.6
+    },
+    {
+     "kind": "tree",
+     "x": -5,
+     "z": -39.6
+    }
+   ]
+  },
+  {
+   "id": "district/c-1_0",
+   "items": [
+    {
+     "id": "district:building:home",
+     "kind": "building",
+     "x": -15,
+     "z": 13,
+     "w": 8,
+     "d": 8,
+     "h": 8.2,
+     "face": 0,
+     "name": "Apartman"
+    },
+    {
+     "id": "district:park:-3,12",
+     "kind": "park",
+     "x": -3,
+     "z": 12,
+     "w": 12,
+     "d": 9,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -8,
+     "z": 8
+    },
+    {
+     "kind": "tree",
+     "x": -8,
+     "z": 15
+    },
+    {
+     "kind": "tree",
+     "x": -4,
+     "z": 15
+    },
+    {
+     "kind": "tree",
+     "x": -19.6,
+     "z": 19.5
+    },
+    {
+     "kind": "tree",
+     "x": -6.4,
+     "z": 19.5
+    }
+   ]
+  },
+  {
+   "id": "district/c-1_1",
+   "items": [
+    {
+     "id": "district:lake:-11,33.5",
+     "kind": "lake",
+     "x": -11,
+     "z": 33.5,
+     "w": 17,
+     "d": 8,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -19.6,
+     "z": 25.9
+    },
+    {
+     "kind": "tree",
+     "x": -13,
+     "z": 25.9
+    },
+    {
+     "kind": "tree",
+     "x": -6.4,
+     "z": 25.9
+    }
+   ]
+  },
+  {
+   "id": "district/c-1_2",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -19.2,
+     "z": 40
+    },
+    {
+     "kind": "tree",
+     "x": -13.8,
+     "z": 40
+    },
+    {
+     "kind": "tree",
+     "x": -8.4,
+     "z": 40
+    },
+    {
+     "kind": "tree",
+     "x": -3,
+     "z": 40
+    }
+   ]
+  },
+  {
+   "id": "district/c-2_-1",
+   "items": [
+    {
+     "id": "district:building:police",
+     "kind": "building",
+     "x": -36,
+     "z": -9,
+     "w": 10,
+     "d": 9,
+     "h": 5.2,
+     "face": 1,
+     "name": "Polis Merkezi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -21,
+     "z": -14
+    },
+    {
+     "kind": "tree",
+     "x": -22,
+     "z": -5
+    },
+    {
+     "kind": "tree",
+     "x": -39.4,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": -32.8,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": -29.4,
+     "z": -14
+    }
+   ]
+  },
+  {
+   "id": "district/c-2_-2",
+   "items": [
+    {
+     "id": "district:building:hospital",
+     "kind": "building",
+     "x": -38,
+     "z": -30.5,
+     "w": 13,
+     "d": 10,
+     "h": 8,
+     "face": 0,
+     "name": "Hastane"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -29.4,
+     "z": -35
+    },
+    {
+     "kind": "tree",
+     "x": -29.4,
+     "z": -28
+    },
+    {
+     "kind": "tree",
+     "x": -37,
+     "z": -39.6
+    },
+    {
+     "kind": "tree",
+     "x": -29,
+     "z": -39.6
+    },
+    {
+     "kind": "tree",
+     "x": -21,
+     "z": -39.6
+    }
+   ]
+  },
+  {
+   "id": "district/c-2_0",
+   "items": [
+    {
+     "id": "district:building:terrace",
+     "kind": "building",
+     "x": -34.5,
+     "z": 10,
+     "w": 7,
+     "d": 7,
+     "h": 6,
+     "face": 1,
+     "name": "Sıra Evler"
+    },
+    {
+     "id": "district:building:villa",
+     "kind": "building",
+     "x": -35,
+     "z": 17,
+     "w": 6.6,
+     "d": 4.6,
+     "h": 5,
+     "face": 1,
+     "name": "Bahçeli Ev"
+    },
+    {
+     "id": "district:road:-26,0",
+     "kind": "road",
+     "x": -26,
+     "z": 0,
+     "w": 4,
+     "d": 84,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -21,
+     "z": 8
+    },
+    {
+     "kind": "tree",
+     "x": -21.5,
+     "z": 17
+    },
+    {
+     "kind": "tree",
+     "x": -29.4,
+     "z": 0
+    },
+    {
+     "kind": "tree",
+     "x": -29.4,
+     "z": 7
+    },
+    {
+     "kind": "tree",
+     "x": -29.4,
+     "z": 14
+    }
+   ]
+  },
+  {
+   "id": "district/c-2_1",
+   "items": [
+    {
+     "id": "district:field:-37,29.6",
+     "kind": "field",
+     "x": -37,
+     "z": 29.6,
+     "w": 7,
+     "d": 5.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "district:field:-37,37.4",
+     "kind": "field",
+     "x": -37,
+     "z": 37.4,
+     "w": 7,
+     "d": 5.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -39.4,
+     "z": 25.9
+    },
+    {
+     "kind": "tree",
+     "x": -32.8,
+     "z": 25.9
+    },
+    {
+     "kind": "tree",
+     "x": -29.4,
+     "z": 28
+    },
+    {
+     "kind": "tree",
+     "x": -29.4,
+     "z": 35
+    },
+    {
+     "kind": "tree",
+     "x": -21.5,
+     "z": 36
+    }
+   ]
+  },
+  {
+   "id": "district/c-2_2",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -30,
+     "z": 40
+    }
+   ]
+  },
+  {
+   "id": "district/c-3_-1",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -46,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": -48,
+     "z": -13.6
+    },
+    {
+     "kind": "tree",
+     "x": -48,
+     "z": -8
+    },
+    {
+     "kind": "tree",
+     "x": -48,
+     "z": -2.4
+    },
+    {
+     "kind": "tree",
+     "x": -46,
+     "z": -4
+    }
+   ]
+  },
+  {
+   "id": "district/c-3_-2",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -48,
+     "z": -36
+    },
+    {
+     "kind": "tree",
+     "x": -48,
+     "z": -30.4
+    },
+    {
+     "kind": "tree",
+     "x": -48,
+     "z": -24.8
+    },
+    {
+     "kind": "tree",
+     "x": -45,
+     "z": -39.6
+    }
+   ]
+  },
+  {
+   "id": "district/c-3_0",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -46,
+     "z": 19.5
+    },
+    {
+     "kind": "tree",
+     "x": -48,
+     "z": 8.8
+    },
+    {
+     "kind": "tree",
+     "x": -48,
+     "z": 14.4
+    },
+    {
+     "kind": "tree",
+     "x": -44,
+     "z": 11
+    },
+    {
+     "kind": "tree",
+     "x": -43,
+     "z": 18
+    }
+   ]
+  },
+  {
+   "id": "district/c-3_1",
+   "items": [
+    {
+     "id": "district:building:barn",
+     "kind": "building",
+     "x": -45,
+     "z": 29.6,
+     "w": 6,
+     "d": 5.4,
+     "h": 4.6,
+     "face": 1,
+     "name": "Çiftlik"
+    },
+    {
+     "id": "district:building:greenhouse",
+     "kind": "building",
+     "x": -45,
+     "z": 37.4,
+     "w": 6,
+     "d": 4.6,
+     "h": 2.6,
+     "face": 1,
+     "name": "Sera"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "district/c0_-1",
+   "items": [
+    {
+     "id": "district:building:barber",
+     "kind": "building",
+     "x": 0,
+     "z": -12,
+     "w": 7,
+     "d": 6,
+     "h": 3.8,
+     "face": 0,
+     "name": "Berber"
+    },
+    {
+     "id": "district:building:bank",
+     "kind": "building",
+     "x": 11,
+     "z": -12,
+     "w": 9,
+     "d": 7,
+     "h": 5.5,
+     "face": 0,
+     "name": "Banka"
+    },
+    {
+     "id": "district:building:office",
+     "kind": "building",
+     "x": 17,
+     "z": -4.2,
+     "w": 7,
+     "d": 6.4,
+     "h": 8,
+     "face": 0,
+     "name": "Ofis"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 8.4,
+     "z": -17
+    },
+    {
+     "kind": "tree",
+     "x": 16,
+     "z": -17
+    },
+    {
+     "kind": "tree",
+     "x": 0.2,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": 6.8,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": 13.4,
+     "z": -18.2
+    }
+   ]
+  },
+  {
+   "id": "district/c0_-2",
+   "items": [
+    {
+     "id": "district:building:restaurant",
+     "kind": "building",
+     "x": 8,
+     "z": -29,
+     "w": 9,
+     "d": 7.4,
+     "h": 4.4,
+     "face": 0,
+     "name": "Restoran"
+    },
+    {
+     "id": "district:building:residence",
+     "kind": "building",
+     "x": 19,
+     "z": -29.6,
+     "w": 7,
+     "d": 8,
+     "h": 10.5,
+     "face": 0,
+     "name": "Otel ve Konutlar"
+    },
+    {
+     "id": "district:road:0,-21.5",
+     "kind": "road",
+     "x": 0,
+     "z": -21.5,
+     "w": 100,
+     "d": 4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 3,
+     "z": -39.6
+    },
+    {
+     "kind": "tree",
+     "x": 11,
+     "z": -39.6
+    },
+    {
+     "kind": "tree",
+     "x": 19,
+     "z": -39.6
+    }
+   ]
+  },
+  {
+   "id": "district/c0_0",
+   "items": [
+    {
+     "id": "district:building:site",
+     "kind": "building",
+     "x": 15,
+     "z": 13,
+     "w": 8,
+     "d": 7,
+     "h": 4,
+     "face": 0,
+     "name": "Şantiye"
+    },
+    {
+     "id": "district:road:0,3",
+     "kind": "road",
+     "x": 0,
+     "z": 3,
+     "w": 100,
+     "d": 3.5,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "district:road:8,12.9",
+     "kind": "road",
+     "x": 8,
+     "z": 12.9,
+     "w": 3.4,
+     "d": 19.8,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 2,
+     "z": 8
+    },
+    {
+     "kind": "tree",
+     "x": 2,
+     "z": 15
+    },
+    {
+     "kind": "tree",
+     "x": 0.2,
+     "z": 19.5
+    }
+   ]
+  },
+  {
+   "id": "district/c0_1",
+   "items": [
+    {
+     "id": "district:building:jobs",
+     "kind": "building",
+     "x": 14.2,
+     "z": 30,
+     "w": 6.6,
+     "d": 7,
+     "h": 4.6,
+     "face": 2,
+     "name": "İş Bulma Merkezi"
+    },
+    {
+     "id": "district:road:0,22.8",
+     "kind": "road",
+     "x": 0,
+     "z": 22.8,
+     "w": 100,
+     "d": 4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 0.2,
+     "z": 25.9
+    },
+    {
+     "kind": "tree",
+     "x": 6.8,
+     "z": 25.9
+    },
+    {
+     "kind": "tree",
+     "x": 0,
+     "z": 37
+    },
+    {
+     "kind": "tree",
+     "x": 4,
+     "z": 30
+    },
+    {
+     "kind": "tree",
+     "x": 4,
+     "z": 36
+    },
+    {
+     "kind": "tree",
+     "x": 9,
+     "z": 37
+    }
+   ]
+  },
+  {
+   "id": "district/c0_2",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 2.4,
+     "z": 40
+    },
+    {
+     "kind": "tree",
+     "x": 7.8,
+     "z": 40
+    },
+    {
+     "kind": "tree",
+     "x": 13.2,
+     "z": 40
+    },
+    {
+     "kind": "tree",
+     "x": 18.6,
+     "z": 40
+    }
+   ]
+  },
+  {
+   "id": "district/c1_-1",
+   "items": [
+    {
+     "id": "district:building:gallery",
+     "kind": "building",
+     "x": 36.5,
+     "z": -9,
+     "w": 12,
+     "d": 9,
+     "h": 4.6,
+     "face": 3,
+     "name": "Araç Galerisi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 20,
+     "z": -10
+    },
+    {
+     "kind": "tree",
+     "x": 22,
+     "z": -4
+    },
+    {
+     "kind": "tree",
+     "x": 20,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": 33.2,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": 39.8,
+     "z": -18.2
+    }
+   ]
+  },
+  {
+   "id": "district/c1_-2",
+   "items": [
+    {
+     "id": "district:building:university",
+     "kind": "building",
+     "x": 38,
+     "z": -30.5,
+     "w": 14,
+     "d": 10,
+     "h": 7.4,
+     "face": 0,
+     "name": "Üniversite"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 35,
+     "z": -39.6
+    }
+   ]
+  },
+  {
+   "id": "district/c1_0",
+   "items": [
+    {
+     "id": "district:building:government",
+     "kind": "building",
+     "x": 37,
+     "z": 13,
+     "w": 11,
+     "d": 11,
+     "h": 7,
+     "face": 3,
+     "name": "Kamu Yönetimi"
+    },
+    {
+     "id": "district:road:27,0",
+     "kind": "road",
+     "x": 27,
+     "z": 0,
+     "w": 4,
+     "d": 84,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 21,
+     "z": 9
+    },
+    {
+     "kind": "tree",
+     "x": 22,
+     "z": 17
+    },
+    {
+     "kind": "tree",
+     "x": 20,
+     "z": 19.5
+    },
+    {
+     "kind": "tree",
+     "x": 30.4,
+     "z": 0
+    }
+   ]
+  },
+  {
+   "id": "district/c1_1",
+   "items": [
+    {
+     "id": "district:building:estate",
+     "kind": "building",
+     "x": 20.6,
+     "z": 29.6,
+     "w": 4.6,
+     "d": 6,
+     "h": 4,
+     "face": 2,
+     "name": "Emlak Ofisi"
+    },
+    {
+     "id": "district:building:factory",
+     "kind": "building",
+     "x": 38,
+     "z": 33,
+     "w": 16,
+     "d": 11,
+     "h": 6.4,
+     "face": 2,
+     "name": "Fabrika"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 33.2,
+     "z": 25.9
+    }
+   ]
+  },
+  {
+   "id": "district/c1_2",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 24,
+     "z": 40
+    }
+   ]
+  },
+  {
+   "id": "district/c2_-1",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 46.4,
+     "z": -18.2
+    },
+    {
+     "kind": "tree",
+     "x": 48,
+     "z": -13.6
+    },
+    {
+     "kind": "tree",
+     "x": 48,
+     "z": -8
+    },
+    {
+     "kind": "tree",
+     "x": 48,
+     "z": -2.4
+    },
+    {
+     "kind": "tree",
+     "x": 45,
+     "z": -2
+    }
+   ]
+  },
+  {
+   "id": "district/c2_-2",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 48,
+     "z": -36
+    },
+    {
+     "kind": "tree",
+     "x": 48,
+     "z": -30.4
+    },
+    {
+     "kind": "tree",
+     "x": 48,
+     "z": -24.8
+    },
+    {
+     "kind": "tree",
+     "x": 43,
+     "z": -39.6
+    }
+   ]
+  },
+  {
+   "id": "district/c2_0",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 46.4,
+     "z": 19.5
+    },
+    {
+     "kind": "tree",
+     "x": 48,
+     "z": 8.8
+    },
+    {
+     "kind": "tree",
+     "x": 48,
+     "z": 14.4
+    },
+    {
+     "kind": "tree",
+     "x": 45,
+     "z": 6.5
+    }
+   ]
+  },
+  {
+   "id": "district/c2_1",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 46.4,
+     "z": 25.9
+    }
+   ]
+  }
+ ]
+}

@@ -62,3 +62,8 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 - Ölçüm (başsız editör, 300 ms simüle gidiş-dönüş, yalnızca bizim mesajlarımız geciktirildi; sunucu durum yamaları gecikmesiz — gerçek ağın yaklaşık hali): tahminsiz ilk 0,25 sn'de hareket 0,00 m; tahminli 0,78 m. Durunca tahmin–sunucu farkı 0,00 m; duvarsız yolda düzeltme 0,00 m. Duvar/çarpışma düzeltmesi ve gerçek ağ jitter'ı ölçülmedi (tahmin duvarları bilmiyor, sunucu düzeltir).
 - Bulgu: sunucu bağlantı başına saniyede 45 mesaj kabul ediyor (`maxMessagesPerSecond`). Her karede 1 adım gönderen ilk sürüm bunu aşıp adımların yarısını kaybettirdi (karakter yarı hızda yürüdü). Artık en az 2 adımlık gruplarla (~30 mesaj/sn) gönderiliyor; yürüme testi 2,5 sn'de 12 m (beklenen 12,5).
 - Altı Unity PlayMode testi GEÇTİ. `PlayableBootstrap` kapanırken odadan çıkıyor.
+
+## V2.1 dünya dışa aktarıcı (15 Aralık 2026)
+- `tools/world-exporter/export-world.mjs`: 40 mahalle, 1389 öğe → `Assets/StreamingAssets/World/` (manifest + mahalle başına JSON, 20 m'lik parçalar, kararlı kimlikler). `tests/world-export.test.ts` (bayatlık, tüm bina/mahalle korunumu, parça yerleşimi) GEÇTİ.
+- `WorldImporter` (Unity): yalnız yakın parçaları kurar; `PlayableBootstrap` bunu tahmin edilen konuma göre çağırır. Yedi Unity PlayMode testi GEÇTİ. Ekran görüntüsü alındı: yollar, binalar (kutu), göl, park, ağaçlar doğru yerde; karakter parkta.
+- Eksik: bölge değişimi, Parcel/Country, `face`, Addressables, gerçek cihaz ölçümü. Ayrıntı `WORLD_MIGRATION_PLAN.md`.

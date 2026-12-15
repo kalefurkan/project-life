@@ -153,6 +153,29 @@ namespace ProjectLife.Tests
             UnityEngine.Object.Destroy(go); UnityEngine.Object.Destroy(cam.gameObject);
         }
 
+        [Test]
+        public void WorldImporterBuildsTheDistrictInChunks()
+        {
+            var go = new UnityEngine.GameObject("W");
+            var world = go.AddComponent<WorldImporter>();
+            world.LoadHood("district");
+            Assert.Greater(world.TotalChunks, 4, "the district is split into several chunks");
+            world.LoadAround(-11, -11, 0);                                    // the market stands here
+            Assert.Less(world.LiveChunks.Count, world.TotalChunks, "never the whole map at once");
+            var market = UnityEngine.GameObject.Find("district:building:market");
+            Assert.IsNotNull(market, "market building not built");
+            // server (-11,-11), 9 x 7 x 4 -> mirrored x: unity (11, 2, -11)
+            Assert.AreEqual(11f, market.transform.position.x, 1e-3); Assert.AreEqual(-11f, market.transform.position.z, 1e-3);
+            Assert.AreEqual(2f, market.transform.position.y, 1e-3);
+            Assert.AreEqual(new UnityEngine.Vector3(9, 4, 7), market.transform.localScale);
+            int near = world.LiveChunks.Count;
+            world.LoadAround(30, 30, 0);                                       // walk away: the old chunk goes, another comes
+            Assert.IsFalse(world.LiveChunks.ContainsKey("district/c-1_-1") && world.LiveChunks.Count > near + 1);
+            world.LoadAround(0, 0, 100);
+            Assert.AreEqual(world.TotalChunks, world.LiveChunks.Count, "a huge radius builds everything");
+            UnityEngine.Object.DestroyImmediate(go);
+        }
+
         [UnityTest]
         public IEnumerator PlayableSceneWalksAndFollows()
         {
@@ -171,7 +194,8 @@ namespace ProjectLife.Tests
             var moved = boot.follow.target.position - start;
             UnityEngine.Debug.Log("PL_WALKED dz=" + moved.z + " dx=" + moved.x);
             Assert.Greater(moved.z, 2f, "walking forward should cover several metres in 2.5 s");
-            yield return null;
+            boot.follow.offset = new UnityEngine.Vector3(0, 40, -30);   // wide view for the picture
+            yield return Wait(1.0f);
             ScreenshotTo("/private/tmp/claude-501/unity-dl/playable.png");
             UnityEngine.Object.Destroy(go);
         }

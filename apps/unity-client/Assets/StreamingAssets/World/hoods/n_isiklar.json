@@ -1,0 +1,559 @@
+{
+ "schema": 1,
+ "id": "hood:n_isiklar",
+ "name": "Işıklar",
+ "theme": "Metropol",
+ "ground": "paving",
+ "growth": false,
+ "origin": {
+  "x": 312,
+  "z": 264
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_isiklar/c-1_-1",
+   "items": [
+    {
+     "id": "n_isiklar:twin:-9.546,-9.198",
+     "kind": "twin",
+     "x": -9.546,
+     "z": -9.198,
+     "w": 8.7,
+     "d": 7.3,
+     "h": 18.4,
+     "face": 0,
+     "name": "İş Bulma Merkezi"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_isiklar/c-1_-2",
+   "items": [
+    {
+     "id": "n_isiklar:hotel:-11.584,-28.869",
+     "kind": "hotel",
+     "x": -11.584,
+     "z": -28.869,
+     "w": 10.1,
+     "d": 7.4,
+     "h": 16.3,
+     "face": 0,
+     "name": "Otel"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -10.943,
+     "z": -34.864
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c-1_0",
+   "items": [
+    {
+     "id": "n_isiklar:shop:-12.814,9.244",
+     "kind": "shop",
+     "x": -12.814,
+     "z": 9.244,
+     "w": 7.6,
+     "d": 6.7,
+     "h": 4.7,
+     "face": 2,
+     "name": "Işıklar Market"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_isiklar/c-1_1",
+   "items": [
+    {
+     "id": "n_isiklar:shop:-11.545,28.195",
+     "kind": "shop",
+     "x": -11.545,
+     "z": 28.195,
+     "w": 7,
+     "d": 6,
+     "h": 5.7,
+     "face": 2,
+     "name": "Berber"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -12.22,
+     "z": 34.804
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c-2_-1",
+   "items": [
+    {
+     "id": "n_isiklar:tower:-36.809,-10.067",
+     "kind": "tower",
+     "x": -36.809,
+     "z": -10.067,
+     "w": 9.4,
+     "d": 7.5,
+     "h": 22.2,
+     "face": 0,
+     "name": "Fabrika"
+    },
+    {
+     "id": "n_isiklar:spire:-21.554,-9.813",
+     "kind": "spire",
+     "x": -21.554,
+     "z": -9.813,
+     "w": 8.3,
+     "d": 8,
+     "h": 17.5,
+     "face": 0,
+     "name": "Ofis"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -27.957,
+     "z": -6.6
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c-2_-2",
+   "items": [
+    {
+     "id": "n_isiklar:mall:-38.712,-29.655",
+     "kind": "mall",
+     "x": -38.712,
+     "z": -29.655,
+     "w": 6.4,
+     "d": 7.6,
+     "h": 7.8,
+     "face": 0,
+     "name": "Araç Galerisi"
+    },
+    {
+     "id": "n_isiklar:mall:-31.412,-29.655",
+     "kind": "mall",
+     "x": -31.412,
+     "z": -29.655,
+     "w": 6.4,
+     "d": 7.6,
+     "h": 7.8,
+     "face": 0,
+     "name": "Adliye"
+    },
+    {
+     "id": "n_isiklar:road:-23,-28.5",
+     "kind": "road",
+     "x": -23,
+     "z": -28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -34.114,
+     "z": -35.252
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c-2_0",
+   "items": [
+    {
+     "id": "n_isiklar:shop:-31.824,9.859",
+     "kind": "shop",
+     "x": -31.824,
+     "z": 9.859,
+     "w": 7.6,
+     "d": 6.3,
+     "h": 5.2,
+     "face": 2,
+     "name": "Kafe"
+    },
+    {
+     "id": "n_isiklar:shop:-21.846,8.617",
+     "kind": "shop",
+     "x": -21.846,
+     "z": 8.617,
+     "w": 6.5,
+     "d": 5.8,
+     "h": 5.2,
+     "face": 2,
+     "name": "Banka"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -21.309,
+     "z": 13.012
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c-2_1",
+   "items": [
+    {
+     "id": "n_isiklar:twin:-35.392,28.402",
+     "kind": "twin",
+     "x": -35.392,
+     "z": 28.402,
+     "w": 4.7,
+     "d": 6.9,
+     "h": 18.5,
+     "face": 2,
+     "name": "Plaza"
+    },
+    {
+     "id": "n_isiklar:road:-23,28.5",
+     "kind": "road",
+     "x": -23,
+     "z": 28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -38.378,
+     "z": 34.76
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c-3_0",
+   "items": [
+    {
+     "id": "n_isiklar:shop:-40.739,9.744",
+     "kind": "shop",
+     "x": -40.739,
+     "z": 9.744,
+     "w": 6.5,
+     "d": 6.5,
+     "h": 5.3,
+     "face": 2,
+     "name": "Restoran"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_isiklar/c-3_1",
+   "items": [
+    {
+     "id": "n_isiklar:twin:-41.092,28.402",
+     "kind": "twin",
+     "x": -41.092,
+     "z": 28.402,
+     "w": 4.7,
+     "d": 6.9,
+     "h": 18.5,
+     "face": 2,
+     "name": "Karakol"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_isiklar/c0_-1",
+   "items": [
+    {
+     "id": "n_isiklar:square:11.5,-9.5",
+     "kind": "square",
+     "x": 11.5,
+     "z": -9.5,
+     "w": 12.6,
+     "d": 8.6,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_isiklar:fountain:11.5,-9.5",
+     "kind": "fountain",
+     "x": 11.5,
+     "z": -9.5,
+     "w": 3.4,
+     "d": 3.4,
+     "h": 4.6,
+     "face": 0
+    },
+    {
+     "id": "n_isiklar:road:0,-19",
+     "kind": "road",
+     "x": 0,
+     "z": -19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 6.4,
+     "z": -12.6
+    },
+    {
+     "kind": "tree",
+     "x": 6.4,
+     "z": -6.4
+    },
+    {
+     "kind": "tree",
+     "x": 16.6,
+     "z": -12.6
+    },
+    {
+     "kind": "tree",
+     "x": 16.6,
+     "z": -6.4
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c0_-2",
+   "items": [
+    {
+     "id": "n_isiklar:shop:11.36,-27.639",
+     "kind": "shop",
+     "x": 11.36,
+     "z": -27.639,
+     "w": 6.5,
+     "d": 6,
+     "h": 5.5,
+     "face": 0,
+     "name": "Belediye"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 11.499,
+     "z": -35.273
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c0_0",
+   "items": [
+    {
+     "id": "n_isiklar:station:7.2,7.6",
+     "kind": "station",
+     "x": 7.2,
+     "z": 7.6,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_isiklar:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_isiklar:road:0,19",
+     "kind": "road",
+     "x": 0,
+     "z": 19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_isiklar:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_isiklar/c0_1",
+   "items": [
+    {
+     "id": "n_isiklar:hotel:10.609,29.237",
+     "kind": "hotel",
+     "x": 10.609,
+     "z": 29.237,
+     "w": 9,
+     "d": 7,
+     "h": 12.8,
+     "face": 2,
+     "name": "Konaklama"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 10.99,
+     "z": 35.256
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c1_-1",
+   "items": [
+    {
+     "id": "n_isiklar:hotel:34.449,-9.057",
+     "kind": "hotel",
+     "x": 34.449,
+     "z": -9.057,
+     "w": 9.5,
+     "d": 7.3,
+     "h": 18,
+     "face": 2,
+     "name": "Üniversite"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_isiklar/c1_-2",
+   "items": [
+    {
+     "id": "n_isiklar:tower:32.249,-28.593",
+     "kind": "tower",
+     "x": 32.249,
+     "z": -28.593,
+     "w": 9.3,
+     "d": 8.1,
+     "h": 22,
+     "face": 0,
+     "name": "Şantiye ofisi"
+    },
+    {
+     "id": "n_isiklar:road:21,-28.5",
+     "kind": "road",
+     "x": 21,
+     "z": -28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 33.057,
+     "z": -35.342
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c1_0",
+   "items": [
+    {
+     "id": "n_isiklar:mall:33.389,9.067",
+     "kind": "mall",
+     "x": 33.389,
+     "z": 9.067,
+     "w": 6.4,
+     "d": 7.7,
+     "h": 7,
+     "face": 0,
+     "name": "Polis Merkezi"
+    },
+    {
+     "id": "n_isiklar:road:23,0",
+     "kind": "road",
+     "x": 23,
+     "z": 0,
+     "w": 4.4,
+     "d": 38,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_isiklar/c1_1",
+   "items": [
+    {
+     "id": "n_isiklar:hotel:22.514,29.678",
+     "kind": "hotel",
+     "x": 22.514,
+     "z": 29.678,
+     "w": 9.7,
+     "d": 7.7,
+     "h": 16,
+     "face": 2,
+     "name": "Okul"
+    },
+    {
+     "id": "n_isiklar:hotel:34.12,29.703",
+     "kind": "hotel",
+     "x": 34.12,
+     "z": 29.703,
+     "w": 8.3,
+     "d": 7.4,
+     "h": 15.8,
+     "face": 2,
+     "name": "Hastane"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 21.784,
+     "z": 35.266
+    },
+    {
+     "kind": "tree",
+     "x": 33.357,
+     "z": 35.213
+    }
+   ]
+  },
+  {
+   "id": "n_isiklar/c2_0",
+   "items": [
+    {
+     "id": "n_isiklar:mall:40.789,9.067",
+     "kind": "mall",
+     "x": 40.789,
+     "z": 9.067,
+     "w": 6.4,
+     "d": 7.7,
+     "h": 7,
+     "face": 0,
+     "name": "Kamu Yönetimi"
+    }
+   ],
+   "trees": []
+  }
+ ]
+}

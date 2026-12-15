@@ -9,7 +9,7 @@ namespace ProjectLife.Net
         public string api = "http://127.0.0.1:4311";
         public string roomEndpoint = "ws://127.0.0.1:4312";
         public string characterName = "Unity Oyuncu";
-        public CityView view; public WalkController walker; public FollowCamera follow;
+        public WorldImporter world; public CityView view; public WalkController walker; public FollowCamera follow;
         public string status = "connecting";
 
         async void Start()
@@ -23,6 +23,8 @@ namespace ProjectLife.Net
                 walker = gameObject.AddComponent<WalkController>(); walker.room = r.Room; walker.selfId = r.CharacterId; view.walker = walker;
                 var cam = Camera.main != null ? Camera.main : new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
                 cam.tag = "MainCamera"; follow = cam.gameObject.AddComponent<FollowCamera>();
+                world = gameObject.AddComponent<WorldImporter>();
+                world.LoadHood("district");   // TODO: follow the character's zone (hood changes) instead of the start hood
                 status = "playing";
             }
             catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }
@@ -32,6 +34,7 @@ namespace ProjectLife.Net
 
         void Update()
         {
+            if (world != null && walker != null && walker.PredictedPosition is Vector3 pos) { var (sx, sz) = Coordinates.ToServer(pos); world.LoadAround(sx, sz, 2); }
             if (follow != null && follow.target == null && view != null)
                 foreach (var b in view.Bodies) if (b.Key == walker.selfId) follow.target = b.Value.transform;
         }

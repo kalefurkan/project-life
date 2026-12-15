@@ -1,0 +1,502 @@
+{
+ "schema": 1,
+ "world": "life",
+ "source": "packages/world-system",
+ "generatedFrom": "world data, not hand-edited",
+ "coordinates": {
+  "handedness": "right",
+  "up": "y",
+  "ground": "x,z",
+  "unit": "metre",
+  "faceCodes": "0 south(+z) 1 east(+x) 2 north(-z) 3 west(-x)",
+  "unityConversion": "unity.x=-x, unity.z=z (see Coordinates.cs)"
+ },
+ "chunkSize": 20,
+ "hierarchy": {
+  "country": "not in source data yet (F1-07)",
+  "parcel": "not in source data yet: building plots live in the database",
+  "interior": "separate room zones, not exported here"
+ },
+ "hoods": [
+  {
+   "id": "hood:n_karacam",
+   "file": "hoods/n_karacam.json",
+   "name": "Karaçam",
+   "origin": {
+    "x": 0,
+    "z": 0
+   },
+   "chunks": 21,
+   "items": 28,
+   "trees": 152
+  },
+  {
+   "id": "hood:n_maden",
+   "file": "hoods/n_maden.json",
+   "name": "Kömürtepe",
+   "origin": {
+    "x": 104,
+    "z": 0
+   },
+   "chunks": 20,
+   "items": 44,
+   "trees": 13
+  },
+  {
+   "id": "hood:n_baraj",
+   "file": "hoods/n_baraj.json",
+   "name": "Baraj",
+   "origin": {
+    "x": 208,
+    "z": 0
+   },
+   "chunks": 17,
+   "items": 35,
+   "trees": 9
+  },
+  {
+   "id": "hood:n_goknar",
+   "file": "hoods/n_goknar.json",
+   "name": "Göknar",
+   "origin": {
+    "x": 312,
+    "z": 0
+   },
+   "chunks": 18,
+   "items": 28,
+   "trees": 11
+  },
+  {
+   "id": "hood:n_baglar",
+   "file": "hoods/n_baglar.json",
+   "name": "Bağlar",
+   "origin": {
+    "x": 416,
+    "z": 0
+   },
+   "chunks": 18,
+   "items": 40,
+   "trees": 5
+  },
+  {
+   "id": "hood:n_harman",
+   "file": "hoods/n_harman.json",
+   "name": "Harmanlı",
+   "origin": {
+    "x": 520,
+    "z": 0
+   },
+   "chunks": 20,
+   "items": 32,
+   "trees": 12
+  },
+  {
+   "id": "hood:n_bilgi",
+   "file": "hoods/n_bilgi.json",
+   "name": "Bilgi Tepesi",
+   "origin": {
+    "x": 0,
+    "z": 88
+   },
+   "chunks": 21,
+   "items": 38,
+   "trees": 31
+  },
+  {
+   "id": "hood:n_yesilvadi",
+   "file": "hoods/n_yesilvadi.json",
+   "name": "Yeşilvadi",
+   "origin": {
+    "x": 104,
+    "z": 88
+   },
+   "chunks": 18,
+   "items": 33,
+   "trees": 25
+  },
+  {
+   "id": "hood:ihlamur",
+   "file": "hoods/ihlamur.json",
+   "name": "Ihlamur",
+   "origin": {
+    "x": 208,
+    "z": 88
+   },
+   "chunks": 18,
+   "items": 37,
+   "trees": 19
+  },
+  {
+   "id": "hood:n_demirkoy",
+   "file": "hoods/n_demirkoy.json",
+   "name": "Demirköy",
+   "origin": {
+    "x": 312,
+    "z": 88
+   },
+   "chunks": 17,
+   "items": 37,
+   "trees": 10
+  },
+  {
+   "id": "hood:n_hangar",
+   "file": "hoods/n_hangar.json",
+   "name": "Ambarlı",
+   "origin": {
+    "x": 416,
+    "z": 88
+   },
+   "chunks": 18,
+   "items": 38,
+   "trees": 8
+  },
+  {
+   "id": "hood:n_gokkapi",
+   "file": "hoods/n_gokkapi.json",
+   "name": "Gökkapı",
+   "origin": {
+    "x": 520,
+    "z": 88
+   },
+   "chunks": 15,
+   "items": 39,
+   "trees": 0
+  },
+  {
+   "id": "hood:n_devre",
+   "file": "hoods/n_devre.json",
+   "name": "Devre",
+   "origin": {
+    "x": 0,
+    "z": 176
+   },
+   "chunks": 19,
+   "items": 35,
+   "trees": 21
+  },
+  {
+   "id": "hood:n_cumhuriyet",
+   "file": "hoods/n_cumhuriyet.json",
+   "name": "Cumhuriyet",
+   "origin": {
+    "x": 104,
+    "z": 176
+   },
+   "chunks": 20,
+   "items": 37,
+   "trees": 23
+  },
+  {
+   "id": "hood:district",
+   "file": "hoods/district.json",
+   "name": "Çınar",
+   "origin": {
+    "x": 208,
+    "z": 176
+   },
+   "chunks": 28,
+   "items": 33,
+   "trees": 101
+  },
+  {
+   "id": "hood:n_kuleler",
+   "file": "hoods/n_kuleler.json",
+   "name": "Kuleler",
+   "origin": {
+    "x": 312,
+    "z": 176
+   },
+   "chunks": 17,
+   "items": 34,
+   "trees": 11
+  },
+  {
+   "id": "hood:n_altinkopru",
+   "file": "hoods/n_altinkopru.json",
+   "name": "Altınköprü",
+   "origin": {
+    "x": 416,
+    "z": 176
+   },
+   "chunks": 18,
+   "items": 35,
+   "trees": 17
+  },
+  {
+   "id": "hood:n_zafer",
+   "file": "hoods/n_zafer.json",
+   "name": "Zafer",
+   "origin": {
+    "x": 520,
+    "z": 176
+   },
+   "chunks": 17,
+   "items": 31,
+   "trees": 22
+  },
+  {
+   "id": "hood:n_tashan",
+   "file": "hoods/n_tashan.json",
+   "name": "Taşhan",
+   "origin": {
+    "x": 0,
+    "z": 264
+   },
+   "chunks": 20,
+   "items": 39,
+   "trees": 29
+  },
+  {
+   "id": "hood:n_sifa",
+   "file": "hoods/n_sifa.json",
+   "name": "Şifa",
+   "origin": {
+    "x": 104,
+    "z": 264
+   },
+   "chunks": 18,
+   "items": 36,
+   "trees": 20
+  },
+  {
+   "id": "hood:n_yildiz",
+   "file": "hoods/n_yildiz.json",
+   "name": "Yıldız",
+   "origin": {
+    "x": 208,
+    "z": 264
+   },
+   "chunks": 16,
+   "items": 33,
+   "trees": 22
+  },
+  {
+   "id": "hood:n_isiklar",
+   "file": "hoods/n_isiklar.json",
+   "name": "Işıklar",
+   "origin": {
+    "x": 312,
+    "z": 264
+   },
+   "chunks": 19,
+   "items": 32,
+   "trees": 15
+  },
+  {
+   "id": "hood:n_nobettepe",
+   "file": "hoods/n_nobettepe.json",
+   "name": "Nöbettepe",
+   "origin": {
+    "x": 416,
+    "z": 264
+   },
+   "chunks": 21,
+   "items": 34,
+   "trees": 64
+  },
+  {
+   "id": "hood:n_perde",
+   "file": "hoods/n_perde.json",
+   "name": "Perde",
+   "origin": {
+    "x": 520,
+    "z": 264
+   },
+   "chunks": 19,
+   "items": 38,
+   "trees": 26
+  },
+  {
+   "id": "hood:n_marti",
+   "file": "hoods/n_marti.json",
+   "name": "Martı",
+   "origin": {
+    "x": 0,
+    "z": 352
+   },
+   "chunks": 15,
+   "items": 37,
+   "trees": 14
+  },
+  {
+   "id": "hood:n_kumsal",
+   "file": "hoods/n_kumsal.json",
+   "name": "Kumsal",
+   "origin": {
+    "x": 104,
+    "z": 352
+   },
+   "chunks": 16,
+   "items": 51,
+   "trees": 4
+  },
+  {
+   "id": "hood:n_yelken",
+   "file": "hoods/n_yelken.json",
+   "name": "Yelken",
+   "origin": {
+    "x": 208,
+    "z": 352
+   },
+   "chunks": 21,
+   "items": 46,
+   "trees": 12
+  },
+  {
+   "id": "hood:n_liman",
+   "file": "hoods/n_liman.json",
+   "name": "Demirliman",
+   "origin": {
+    "x": 312,
+    "z": 352
+   },
+   "chunks": 18,
+   "items": 59,
+   "trees": 11
+  },
+  {
+   "id": "hood:n_pruva",
+   "file": "hoods/n_pruva.json",
+   "name": "Pruva",
+   "origin": {
+    "x": 416,
+    "z": 352
+   },
+   "chunks": 16,
+   "items": 36,
+   "trees": 7
+  },
+  {
+   "id": "hood:n_burun",
+   "file": "hoods/n_burun.json",
+   "name": "Fenerburnu",
+   "origin": {
+    "x": 520,
+    "z": 352
+   },
+   "chunks": 18,
+   "items": 30,
+   "trees": 37
+  },
+  {
+   "id": "hood:n_osb",
+   "file": "hoods/n_osb.json",
+   "name": "Organize Sanayi",
+   "origin": {
+    "x": 624,
+    "z": 88
+   },
+   "chunks": 19,
+   "items": 35,
+   "trees": 13
+  },
+  {
+   "id": "hood:n_gokyuzu",
+   "file": "hoods/n_gokyuzu.json",
+   "name": "Gökyüzü",
+   "origin": {
+    "x": 624,
+    "z": 176
+   },
+   "chunks": 18,
+   "items": 34,
+   "trees": 10
+  },
+  {
+   "id": "hood:n_arena",
+   "file": "hoods/n_arena.json",
+   "name": "Arena",
+   "origin": {
+    "x": 624,
+    "z": 264
+   },
+   "chunks": 23,
+   "items": 42,
+   "trees": 12
+  },
+  {
+   "id": "hood:n_begonvil",
+   "file": "hoods/n_begonvil.json",
+   "name": "Begonvil",
+   "origin": {
+    "x": 624,
+    "z": 352
+   },
+   "chunks": 16,
+   "items": 41,
+   "trees": 10
+  },
+  {
+   "id": "hood:g_yeniufuk",
+   "file": "hoods/g_yeniufuk.json",
+   "name": "Yeni Ufuk",
+   "origin": {
+    "x": 0,
+    "z": -88
+   },
+   "chunks": 16,
+   "items": 22,
+   "trees": 0
+  },
+  {
+   "id": "hood:g_filizli",
+   "file": "hoods/g_filizli.json",
+   "name": "Filizli",
+   "origin": {
+    "x": 104,
+    "z": -88
+   },
+   "chunks": 16,
+   "items": 22,
+   "trees": 0
+  },
+  {
+   "id": "hood:g_fidanlik",
+   "file": "hoods/g_fidanlik.json",
+   "name": "Fidanlık",
+   "origin": {
+    "x": 208,
+    "z": -88
+   },
+   "chunks": 16,
+   "items": 22,
+   "trees": 0
+  },
+  {
+   "id": "hood:g_tomurcuk",
+   "file": "hoods/g_tomurcuk.json",
+   "name": "Tomurcuk",
+   "origin": {
+    "x": 312,
+    "z": -88
+   },
+   "chunks": 16,
+   "items": 22,
+   "trees": 0
+  },
+  {
+   "id": "hood:g_gelecek",
+   "file": "hoods/g_gelecek.json",
+   "name": "Gelecektepe",
+   "origin": {
+    "x": 416,
+    "z": -88
+   },
+   "chunks": 16,
+   "items": 22,
+   "trees": 0
+  },
+  {
+   "id": "hood:g_kuzeyyaka",
+   "file": "hoods/g_kuzeyyaka.json",
+   "name": "Kuzeyyaka",
+   "origin": {
+    "x": 520,
+    "z": -88
+   },
+   "chunks": 16,
+   "items": 22,
+   "trees": 0
+  }
+ ]
+}

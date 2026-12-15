@@ -1,0 +1,519 @@
+{
+ "schema": 1,
+ "id": "hood:n_gokkapi",
+ "name": "Gökkapı",
+ "theme": "Havaalanı",
+ "ground": "grass",
+ "growth": false,
+ "origin": {
+  "x": 520,
+  "z": 88
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_gokkapi/c-1_-1",
+   "items": [
+    {
+     "id": "n_gokkapi:airliner:-18,-11",
+     "kind": "airliner",
+     "x": -18,
+     "z": -11,
+     "w": 13,
+     "d": 12,
+     "h": 4.6,
+     "face": 2
+    },
+    {
+     "id": "n_gokkapi:baggage:-9,-6.4",
+     "kind": "baggage",
+     "x": -9,
+     "z": -6.4,
+     "w": 4.2,
+     "d": 1.4,
+     "h": 1.2,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c-1_0",
+   "items": [
+    {
+     "id": "n_gokkapi:terminal:-2,2.6",
+     "kind": "terminal",
+     "x": -2,
+     "z": 2.6,
+     "w": 34,
+     "d": 6,
+     "h": 7.5,
+     "face": 0
+    },
+    {
+     "id": "n_gokkapi:row:-17.527,18.1",
+     "kind": "row",
+     "x": -17.527,
+     "z": 18.1,
+     "w": 5.7,
+     "d": 6.2,
+     "h": 5.6,
+     "face": 2,
+     "name": "Üniversite"
+    },
+    {
+     "id": "n_gokkapi:row:-11.44,18.1",
+     "kind": "row",
+     "x": -11.44,
+     "z": 18.1,
+     "w": 6.3,
+     "d": 6.2,
+     "h": 6.1,
+     "face": 2,
+     "name": "Ofis"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c-1_1",
+   "items": [
+    {
+     "id": "n_gokkapi:row:-18.071,33.9",
+     "kind": "row",
+     "x": -18.071,
+     "z": 33.9,
+     "w": 5.3,
+     "d": 4.6,
+     "h": 6.8,
+     "face": 2,
+     "name": "Hastane"
+    },
+    {
+     "id": "n_gokkapi:row:-12.608,33.9",
+     "kind": "row",
+     "x": -12.608,
+     "z": 33.9,
+     "w": 5.5,
+     "d": 4.6,
+     "h": 6.5,
+     "face": 2,
+     "name": "Polis Merkezi"
+    },
+    {
+     "id": "n_gokkapi:row:-7.488,33.9",
+     "kind": "row",
+     "x": -7.488,
+     "z": 33.9,
+     "w": 4.6,
+     "d": 4.6,
+     "h": 6.1,
+     "face": 2,
+     "name": "Konaklama"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c-2_-1",
+   "items": [
+    {
+     "id": "n_gokkapi:hangarhall:-37,-1",
+     "kind": "hangarhall",
+     "x": -37,
+     "z": -1,
+     "w": 13,
+     "d": 10,
+     "h": 8,
+     "face": 2
+    },
+    {
+     "id": "n_gokkapi:helicopter:-34,-14",
+     "kind": "helicopter",
+     "x": -34,
+     "z": -14,
+     "w": 6,
+     "d": 3,
+     "h": 3,
+     "face": 0
+    },
+    {
+     "id": "n_gokkapi:fueltruck:-26.5,-11",
+     "kind": "fueltruck",
+     "x": -26.5,
+     "z": -11,
+     "w": 2,
+     "d": 5,
+     "h": 2.4,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c-2_0",
+   "items": [
+    {
+     "id": "n_gokkapi:row:-35.342,18.047",
+     "kind": "row",
+     "x": -35.342,
+     "z": 18.047,
+     "w": 5.9,
+     "d": 6.1,
+     "h": 5.5,
+     "face": 2,
+     "name": "Şantiye ofisi"
+    },
+    {
+     "id": "n_gokkapi:row:-29.107,18.1",
+     "kind": "row",
+     "x": -29.107,
+     "z": 18.1,
+     "w": 6.4,
+     "d": 6.2,
+     "h": 6.6,
+     "face": 2,
+     "name": "Kafe"
+    },
+    {
+     "id": "n_gokkapi:row:-23.14,18.1",
+     "kind": "row",
+     "x": -23.14,
+     "z": 18.1,
+     "w": 5.3,
+     "d": 6.2,
+     "h": 6.9,
+     "face": 2,
+     "name": "Banka"
+    },
+    {
+     "id": "n_gokkapi:shop:-23.3,2.8",
+     "kind": "shop",
+     "x": -23.3,
+     "z": 2.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 0,
+     "name": "Adliye"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c-2_1",
+   "items": [
+    {
+     "id": "n_gokkapi:row:-35.79,33.9",
+     "kind": "row",
+     "x": -35.79,
+     "z": 33.9,
+     "w": 5.6,
+     "d": 4.6,
+     "h": 5.6,
+     "face": 2,
+     "name": "Otel"
+    },
+    {
+     "id": "n_gokkapi:row:-29.939,33.9",
+     "kind": "row",
+     "x": -29.939,
+     "z": 33.9,
+     "w": 5.9,
+     "d": 4.6,
+     "h": 6.7,
+     "face": 2,
+     "name": "Restoran"
+    },
+    {
+     "id": "n_gokkapi:row:-23.837,33.9",
+     "kind": "row",
+     "x": -23.837,
+     "z": 33.9,
+     "w": 6.1,
+     "d": 4.6,
+     "h": 6.7,
+     "face": 2,
+     "name": "Belediye"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c-3_0",
+   "items": [
+    {
+     "id": "n_gokkapi:row:-41.184,18.1",
+     "kind": "row",
+     "x": -41.184,
+     "z": 18.1,
+     "w": 5.6,
+     "d": 6.2,
+     "h": 6.7,
+     "face": 2,
+     "name": "Fabrika"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c-3_1",
+   "items": [
+    {
+     "id": "n_gokkapi:row:-41.337,33.9",
+     "kind": "row",
+     "x": -41.337,
+     "z": 33.9,
+     "w": 5.3,
+     "d": 4.6,
+     "h": 5.8,
+     "face": 2,
+     "name": "Araç Galerisi"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c0_-1",
+   "items": [
+    {
+     "id": "n_gokkapi:apron:0,-13",
+     "kind": "apron",
+     "x": 0,
+     "z": -13,
+     "w": 90,
+     "d": 18,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_gokkapi:airliner:10,-11",
+     "kind": "airliner",
+     "x": 10,
+     "z": -11,
+     "w": 13,
+     "d": 12,
+     "h": 4.6,
+     "face": 2
+    },
+    {
+     "id": "n_gokkapi:baggage:0,-6.4",
+     "kind": "baggage",
+     "x": 0,
+     "z": -6.4,
+     "w": 4.2,
+     "d": 1.4,
+     "h": 1.2,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c0_-2",
+   "items": [
+    {
+     "id": "n_gokkapi:runway:0,-29",
+     "kind": "runway",
+     "x": 0,
+     "z": -29,
+     "w": 90,
+     "d": 9,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c0_0",
+   "items": [
+    {
+     "id": "n_gokkapi:station:7.2,17.2",
+     "kind": "station",
+     "x": 7.2,
+     "z": 17.2,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_gokkapi:shop:18.2,3.5",
+     "kind": "shop",
+     "x": 18.2,
+     "z": 3.5,
+     "w": 4.4,
+     "d": 4.2,
+     "h": 4.8,
+     "face": 0,
+     "name": "Plaza"
+    },
+    {
+     "id": "n_gokkapi:road:0,9.6",
+     "kind": "road",
+     "x": 0,
+     "z": 9.6,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c0_1",
+   "items": [
+    {
+     "id": "n_gokkapi:shop:6.913,33.9",
+     "kind": "shop",
+     "x": 6.913,
+     "z": 33.9,
+     "w": 3.4,
+     "d": 4.6,
+     "h": 5.5,
+     "face": 2,
+     "name": "Berber"
+    },
+    {
+     "id": "n_gokkapi:shop:18.135,33.9",
+     "kind": "shop",
+     "x": 18.135,
+     "z": 33.9,
+     "w": 6.4,
+     "d": 4.6,
+     "h": 5.8,
+     "face": 2,
+     "name": "İş Bulma Merkezi"
+    },
+    {
+     "id": "n_gokkapi:shop:11.313,33.9",
+     "kind": "shop",
+     "x": 11.313,
+     "z": 33.9,
+     "w": 3.4,
+     "d": 4.6,
+     "h": 5.5,
+     "face": 2,
+     "name": "Karakol"
+    },
+    {
+     "id": "n_gokkapi:road:0,26.2",
+     "kind": "road",
+     "x": 0,
+     "z": 26.2,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_gokkapi:road:0,23.8",
+     "kind": "road",
+     "x": 0,
+     "z": 23.8,
+     "w": 4.4,
+     "d": 28.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c1_-1",
+   "items": [
+    {
+     "id": "n_gokkapi:hangarhall:37,-1",
+     "kind": "hangarhall",
+     "x": 37,
+     "z": -1,
+     "w": 13,
+     "d": 10,
+     "h": 8,
+     "face": 2
+    },
+    {
+     "id": "n_gokkapi:propplane:30,-13",
+     "kind": "propplane",
+     "x": 30,
+     "z": -13,
+     "w": 7,
+     "d": 7,
+     "h": 2.6,
+     "face": 2
+    },
+    {
+     "id": "n_gokkapi:baggage:20,-6.4",
+     "kind": "baggage",
+     "x": 20,
+     "z": -6.4,
+     "w": 4.2,
+     "d": 1.4,
+     "h": 1.2,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c1_0",
+   "items": [
+    {
+     "id": "n_gokkapi:controltower:24,1.6",
+     "kind": "controltower",
+     "x": 24,
+     "z": 1.6,
+     "w": 5,
+     "d": 5,
+     "h": 17,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_gokkapi/c1_1",
+   "items": [
+    {
+     "id": "n_gokkapi:shop:26.804,33.9",
+     "kind": "shop",
+     "x": 26.804,
+     "z": 33.9,
+     "w": 7.1,
+     "d": 4.6,
+     "h": 4.5,
+     "face": 2,
+     "name": "Gökkapı Market"
+    },
+    {
+     "id": "n_gokkapi:shop:33.981,33.9",
+     "kind": "shop",
+     "x": 33.981,
+     "z": 33.9,
+     "w": 3.4,
+     "d": 4.6,
+     "h": 5.9,
+     "face": 2,
+     "name": "Okul"
+    },
+    {
+     "id": "n_gokkapi:shop:38.281,33.9",
+     "kind": "shop",
+     "x": 38.281,
+     "z": 33.9,
+     "w": 3.4,
+     "d": 4.6,
+     "h": 5.9,
+     "face": 2,
+     "name": "Kamu Yönetimi"
+    }
+   ],
+   "trees": []
+  }
+ ]
+}

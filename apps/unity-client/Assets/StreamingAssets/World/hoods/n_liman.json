@@ -1,0 +1,800 @@
+{
+ "schema": 1,
+ "id": "hood:n_liman",
+ "name": "Demirliman",
+ "theme": "Liman",
+ "ground": "dry",
+ "growth": false,
+ "origin": {
+  "x": 312,
+  "z": 352
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_liman/c-1_-1",
+   "items": [
+    {
+     "id": "n_liman:shop:-12.722,-7.255",
+     "kind": "shop",
+     "x": -12.722,
+     "z": -7.255,
+     "w": 7.5,
+     "d": 6.1,
+     "h": 5.4,
+     "face": 0,
+     "name": "Okul"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -13.509,
+     "z": -13.622
+    }
+   ]
+  },
+  {
+   "id": "n_liman/c-1_-2",
+   "items": [
+    {
+     "id": "n_liman:row:-14.414,-28.521",
+     "kind": "row",
+     "x": -14.414,
+     "z": -28.521,
+     "w": 6.3,
+     "d": 6.2,
+     "h": 6.6,
+     "face": 0,
+     "name": "Polis Merkezi"
+    },
+    {
+     "id": "n_liman:row:-8.016,-28.564",
+     "kind": "row",
+     "x": -8.016,
+     "z": -28.564,
+     "w": 5.6,
+     "d": 6.3,
+     "h": 6.2,
+     "face": 0,
+     "name": "Ofis"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -14.761,
+     "z": -35.399
+    },
+    {
+     "kind": "tree",
+     "x": -7.548,
+     "z": -34.717
+    }
+   ]
+  },
+  {
+   "id": "n_liman/c-1_0",
+   "items": [
+    {
+     "id": "n_liman:quaycrane:-11.5,14.5",
+     "kind": "quaycrane",
+     "x": -11.5,
+     "z": 14.5,
+     "w": 7,
+     "d": 3,
+     "h": 16,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-15.6,8.6",
+     "kind": "containers",
+     "x": -15.6,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 2.4,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-15.6,10.7",
+     "kind": "containers",
+     "x": -15.6,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 4.8,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-11.5,8.6",
+     "kind": "containers",
+     "x": -11.5,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 4.8,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-11.5,10.7",
+     "kind": "containers",
+     "x": -11.5,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 7.2,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-7.4,8.6",
+     "kind": "containers",
+     "x": -7.4,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 7.2,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-7.4,10.7",
+     "kind": "containers",
+     "x": -7.4,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 2.4,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c-2_-1",
+   "items": [
+    {
+     "id": "n_liman:row:-35.551,-11.531",
+     "kind": "row",
+     "x": -35.551,
+     "z": -11.531,
+     "w": 5.7,
+     "d": 6,
+     "h": 6.3,
+     "face": 2,
+     "name": "Hastane"
+    },
+    {
+     "id": "n_liman:row:-30.213,-11.316",
+     "kind": "row",
+     "x": -30.213,
+     "z": -11.316,
+     "w": 4,
+     "d": 6.2,
+     "h": 6.2,
+     "face": 2
+    },
+    {
+     "id": "n_liman:shop:-29.9,-4.4",
+     "kind": "shop",
+     "x": -29.9,
+     "z": -4.4,
+     "w": 5.2,
+     "d": 4.8,
+     "h": 4.8,
+     "face": 0,
+     "name": "Kamu Yönetimi"
+    },
+    {
+     "id": "n_liman:shop:-36.4,-4.4",
+     "kind": "shop",
+     "x": -36.4,
+     "z": -4.4,
+     "w": 5.2,
+     "d": 4.8,
+     "h": 4.8,
+     "face": 0,
+     "name": "Adliye"
+    },
+    {
+     "id": "n_liman:road:-23,-18",
+     "kind": "road",
+     "x": -23,
+     "z": -18,
+     "w": 4.4,
+     "d": 40,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c-2_-2",
+   "items": [
+    {
+     "id": "n_liman:row:-34.32,-28.876",
+     "kind": "row",
+     "x": -34.32,
+     "z": -28.876,
+     "w": 5.2,
+     "d": 6.9,
+     "h": 5.6,
+     "face": 0,
+     "name": "Banka"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -33.974,
+     "z": -34.925
+    }
+   ]
+  },
+  {
+   "id": "n_liman/c-2_0",
+   "items": [
+    {
+     "id": "n_liman:quaycrane:-36.1,14.5",
+     "kind": "quaycrane",
+     "x": -36.1,
+     "z": 14.5,
+     "w": 7,
+     "d": 3,
+     "h": 16,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-36.1,8.6",
+     "kind": "containers",
+     "x": -36.1,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 4.8,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-36.1,10.7",
+     "kind": "containers",
+     "x": -36.1,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 7.2,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-30.4,8.6",
+     "kind": "containers",
+     "x": -30.4,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 7.2,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-30.4,10.7",
+     "kind": "containers",
+     "x": -30.4,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 2.4,
+     "face": 0
+    },
+    {
+     "id": "n_liman:shop:-22.3,8.8",
+     "kind": "shop",
+     "x": -22.3,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Karakol"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c-2_1",
+   "items": [
+    {
+     "id": "n_liman:cargoship:-24.1,25",
+     "kind": "cargoship",
+     "x": -24.1,
+     "z": 25,
+     "w": 40,
+     "d": 8,
+     "h": 9,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c-3_-1",
+   "items": [
+    {
+     "id": "n_liman:row:-41.254,-11.234",
+     "kind": "row",
+     "x": -41.254,
+     "z": -11.234,
+     "w": 5.2,
+     "d": 6.7,
+     "h": 6.8,
+     "face": 2,
+     "name": "Belediye"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -41.165,
+     "z": -3.984
+    }
+   ]
+  },
+  {
+   "id": "n_liman/c-3_-2",
+   "items": [
+    {
+     "id": "n_liman:row:-40.652,-29.157",
+     "kind": "row",
+     "x": -40.652,
+     "z": -29.157,
+     "w": 6.5,
+     "d": 6.9,
+     "h": 6.8,
+     "face": 0,
+     "name": "Kafe"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -40.396,
+     "z": -35.348
+    }
+   ]
+  },
+  {
+   "id": "n_liman/c-3_0",
+   "items": [
+    {
+     "id": "n_liman:containers:-41.8,8.6",
+     "kind": "containers",
+     "x": -41.8,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 2.4,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:-41.8,10.7",
+     "kind": "containers",
+     "x": -41.8,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 4.8,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c0_-1",
+   "items": [
+    {
+     "id": "n_liman:station:7.2,-12.4",
+     "kind": "station",
+     "x": 7.2,
+     "z": -12.4,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_liman:road:0,-20",
+     "kind": "road",
+     "x": 0,
+     "z": -20,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_liman:road:0,-18",
+     "kind": "road",
+     "x": 0,
+     "z": -18,
+     "w": 4.4,
+     "d": 40,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c0_-2",
+   "items": [
+    {
+     "id": "n_liman:shop:8.634,-30.11",
+     "kind": "shop",
+     "x": 8.634,
+     "z": -30.11,
+     "w": 3.4,
+     "d": 6.4,
+     "h": 4.9,
+     "face": 0,
+     "name": "Demirliman Market"
+    },
+    {
+     "id": "n_liman:shop:18.336,-29.762",
+     "kind": "shop",
+     "x": 18.336,
+     "z": -29.762,
+     "w": 3.4,
+     "d": 7,
+     "h": 4.4,
+     "face": 0,
+     "name": "İş Bulma Merkezi"
+    },
+    {
+     "id": "n_liman:shop:12.934,-30.11",
+     "kind": "shop",
+     "x": 12.934,
+     "z": -30.11,
+     "w": 3.4,
+     "d": 6.4,
+     "h": 4.9,
+     "face": 0,
+     "name": "Şantiye ofisi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 11.738,
+     "z": -34.779
+    }
+   ]
+  },
+  {
+   "id": "n_liman/c0_0",
+   "items": [
+    {
+     "id": "n_liman:quaycrane:11.5,14.5",
+     "kind": "quaycrane",
+     "x": 11.5,
+     "z": 14.5,
+     "w": 7,
+     "d": 3,
+     "h": 16,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:7.4,8.6",
+     "kind": "containers",
+     "x": 7.4,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 2.4,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:7.4,10.7",
+     "kind": "containers",
+     "x": 7.4,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 4.8,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:11.5,8.6",
+     "kind": "containers",
+     "x": 11.5,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 4.8,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:11.5,10.7",
+     "kind": "containers",
+     "x": 11.5,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 7.2,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:15.6,8.6",
+     "kind": "containers",
+     "x": 15.6,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 7.2,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:15.6,10.7",
+     "kind": "containers",
+     "x": 15.6,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 2.4,
+     "face": 0
+    },
+    {
+     "id": "n_liman:shop:0.7,8.8",
+     "kind": "shop",
+     "x": 0.7,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Araç Galerisi"
+    },
+    {
+     "id": "n_liman:road:0,2",
+     "kind": "road",
+     "x": 0,
+     "z": 2,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c1_-1",
+   "items": [
+    {
+     "id": "n_liman:row:31.196,-10.737",
+     "kind": "row",
+     "x": 31.196,
+     "z": -10.737,
+     "w": 6,
+     "d": 7,
+     "h": 5.7,
+     "face": 2
+    },
+    {
+     "id": "n_liman:row:37.638,-11.03",
+     "kind": "row",
+     "x": 37.638,
+     "z": -11.03,
+     "w": 6.5,
+     "d": 6.5,
+     "h": 6.3,
+     "face": 2,
+     "name": "Konaklama"
+    },
+    {
+     "id": "n_liman:shop:29.2,-4.1",
+     "kind": "shop",
+     "x": 29.2,
+     "z": -4.1,
+     "w": 4.4,
+     "d": 4.2,
+     "h": 4.8,
+     "face": 0,
+     "name": "Plaza"
+    },
+    {
+     "id": "n_liman:road:23,-9",
+     "kind": "road",
+     "x": 23,
+     "z": -9,
+     "w": 4.4,
+     "d": 22,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 37.328,
+     "z": -3.913
+    }
+   ]
+  },
+  {
+   "id": "n_liman/c1_-2",
+   "items": [
+    {
+     "id": "n_liman:shop:27.479,-29.794",
+     "kind": "shop",
+     "x": 27.479,
+     "z": -29.794,
+     "w": 3.4,
+     "d": 6.9,
+     "h": 5.8,
+     "face": 0,
+     "name": "Berber"
+    },
+    {
+     "id": "n_liman:shop:39.429,-30.216",
+     "kind": "shop",
+     "x": 39.429,
+     "z": -30.216,
+     "w": 6.1,
+     "d": 7,
+     "h": 5.3,
+     "face": 0,
+     "name": "Üniversite"
+    },
+    {
+     "id": "n_liman:shop:31.879,-29.794",
+     "kind": "shop",
+     "x": 31.879,
+     "z": -29.794,
+     "w": 3.4,
+     "d": 6.9,
+     "h": 5.8,
+     "face": 0,
+     "name": "Restoran"
+    },
+    {
+     "id": "n_liman:shop:22.636,-29.762",
+     "kind": "shop",
+     "x": 22.636,
+     "z": -29.762,
+     "w": 3.4,
+     "d": 7,
+     "h": 4.4,
+     "face": 0,
+     "name": "Otel"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 20.227,
+     "z": -34.986
+    },
+    {
+     "kind": "tree",
+     "x": 30.197,
+     "z": -34.992
+    },
+    {
+     "kind": "tree",
+     "x": 38.959,
+     "z": -34.898
+    }
+   ]
+  },
+  {
+   "id": "n_liman/c1_0",
+   "items": [
+    {
+     "id": "n_liman:quaycrane:36.1,14.5",
+     "kind": "quaycrane",
+     "x": 36.1,
+     "z": 14.5,
+     "w": 7,
+     "d": 3,
+     "h": 16,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:30.4,8.6",
+     "kind": "containers",
+     "x": 30.4,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 2.4,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:30.4,10.7",
+     "kind": "containers",
+     "x": 30.4,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 4.8,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:36.1,8.6",
+     "kind": "containers",
+     "x": 36.1,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 4.8,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:36.1,10.7",
+     "kind": "containers",
+     "x": 36.1,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 7.2,
+     "face": 0
+    },
+    {
+     "id": "n_liman:shop:22.2,8.8",
+     "kind": "shop",
+     "x": 22.2,
+     "z": 8.8,
+     "w": 6.4,
+     "d": 5.6,
+     "h": 4.8,
+     "face": 2,
+     "name": "Fabrika"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c1_1",
+   "items": [
+    {
+     "id": "n_liman:tanker:34.1,27",
+     "kind": "tanker",
+     "x": 34.1,
+     "z": 27,
+     "w": 22,
+     "d": 7,
+     "h": 6,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_liman/c2_0",
+   "items": [
+    {
+     "id": "n_liman:containers:41.8,8.6",
+     "kind": "containers",
+     "x": 41.8,
+     "z": 8.6,
+     "w": 4,
+     "d": 1.8,
+     "h": 7.2,
+     "face": 0
+    },
+    {
+     "id": "n_liman:containers:41.8,10.7",
+     "kind": "containers",
+     "x": 41.8,
+     "z": 10.7,
+     "w": 4,
+     "d": 1.8,
+     "h": 2.4,
+     "face": 0
+    }
+   ],
+   "trees": []
+  }
+ ]
+}

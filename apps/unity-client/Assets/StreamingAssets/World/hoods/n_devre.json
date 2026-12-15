@@ -1,0 +1,614 @@
+{
+ "schema": 1,
+ "id": "hood:n_devre",
+ "name": "Devre",
+ "theme": "Teknopark",
+ "ground": "grass",
+ "growth": false,
+ "origin": {
+  "x": 0,
+  "z": 176
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_devre/c-1_-1",
+   "items": [
+    {
+     "id": "n_devre:park:-12.5,-9.25",
+     "kind": "park",
+     "x": -12.5,
+     "z": -9.25,
+     "w": 14.6,
+     "d": 14.1,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -18.8,
+     "z": -15.3
+    },
+    {
+     "kind": "tree",
+     "x": -16.15,
+     "z": -15.2
+    },
+    {
+     "kind": "tree",
+     "x": -18.8,
+     "z": -3.2
+    },
+    {
+     "kind": "tree",
+     "x": -16.15,
+     "z": -3.3
+    },
+    {
+     "kind": "tree",
+     "x": -6.2,
+     "z": -15.3
+    },
+    {
+     "kind": "tree",
+     "x": -8.85,
+     "z": -15.2
+    },
+    {
+     "kind": "tree",
+     "x": -6.2,
+     "z": -3.2
+    },
+    {
+     "kind": "tree",
+     "x": -8.85,
+     "z": -3.3
+    }
+   ]
+  },
+  {
+   "id": "n_devre/c-1_-2",
+   "items": [
+    {
+     "id": "n_devre:office:-13.633,-30.787",
+     "kind": "office",
+     "x": -13.633,
+     "z": -30.787,
+     "w": 4.1,
+     "d": 7,
+     "h": 11.2,
+     "face": 0,
+     "name": "Polis Merkezi"
+    },
+    {
+     "id": "n_devre:office:-8.533,-30.787",
+     "kind": "office",
+     "x": -8.533,
+     "z": -30.787,
+     "w": 4.1,
+     "d": 7,
+     "h": 11.2,
+     "face": 0,
+     "name": "Adliye"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c-1_0",
+   "items": [
+    {
+     "id": "n_devre:office:-12.541,12.837",
+     "kind": "office",
+     "x": -12.541,
+     "z": 12.837,
+     "w": 4.3,
+     "d": 6.8,
+     "h": 13.8,
+     "face": 2,
+     "name": "Okul"
+    },
+    {
+     "id": "n_devre:office:-7.341,12.837",
+     "kind": "office",
+     "x": -7.341,
+     "z": 12.837,
+     "w": 4.3,
+     "d": 6.8,
+     "h": 13.8,
+     "face": 2,
+     "name": "Kamu Yönetimi"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c-1_1",
+   "items": [
+    {
+     "id": "n_devre:flats:-13.053,32.111",
+     "kind": "flats",
+     "x": -13.053,
+     "z": 32.111,
+     "w": 8.3,
+     "d": 6.9,
+     "h": 9,
+     "face": 2,
+     "name": "Konaklama"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c-2_-1",
+   "items": [
+    {
+     "id": "n_devre:lab:-38.258,-12.243",
+     "kind": "lab",
+     "x": -38.258,
+     "z": -12.243,
+     "w": 9.5,
+     "d": 7.3,
+     "h": 7.9,
+     "face": 2,
+     "name": "Otel"
+    },
+    {
+     "id": "n_devre:road:-25,-9.25",
+     "kind": "road",
+     "x": -25,
+     "z": -9.25,
+     "w": 4.4,
+     "d": 24.5,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -37.569,
+     "z": -3.108
+    },
+    {
+     "kind": "tree",
+     "x": -37.722,
+     "z": -3.745
+    },
+    {
+     "kind": "tree",
+     "x": -35.631,
+     "z": -4.833
+    }
+   ]
+  },
+  {
+   "id": "n_devre/c-2_-2",
+   "items": [
+    {
+     "id": "n_devre:office:-35.461,-32.084",
+     "kind": "office",
+     "x": -35.461,
+     "z": -32.084,
+     "w": 4.9,
+     "d": 7.8,
+     "h": 12,
+     "face": 0,
+     "name": "Karakol"
+    },
+    {
+     "id": "n_devre:road:-23,-29.75",
+     "kind": "road",
+     "x": -23,
+     "z": -29.75,
+     "w": 4.4,
+     "d": 16.5,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c-2_0",
+   "items": [
+    {
+     "id": "n_devre:lab:-37.85,12.223",
+     "kind": "lab",
+     "x": -37.85,
+     "z": 12.223,
+     "w": 10.6,
+     "d": 8,
+     "h": 6.1,
+     "face": 0,
+     "name": "Kafe"
+    },
+    {
+     "id": "n_devre:road:-21,12.9",
+     "kind": "road",
+     "x": -21,
+     "z": 12.9,
+     "w": 4.4,
+     "d": 19.8,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c-2_1",
+   "items": [
+    {
+     "id": "n_devre:slab:-37.996,32.337",
+     "kind": "slab",
+     "x": -37.996,
+     "z": 32.337,
+     "w": 11.5,
+     "d": 7.1,
+     "h": 13.8,
+     "face": 2,
+     "name": "Restoran"
+    },
+    {
+     "id": "n_devre:road:-23,30.4",
+     "kind": "road",
+     "x": -23,
+     "z": 30.4,
+     "w": 4.4,
+     "d": 15.2,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c-3_-2",
+   "items": [
+    {
+     "id": "n_devre:office:-41.361,-32.084",
+     "kind": "office",
+     "x": -41.361,
+     "z": -32.084,
+     "w": 4.9,
+     "d": 7.8,
+     "h": 12,
+     "face": 0,
+     "name": "Hastane"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c0_-1",
+   "items": [
+    {
+     "id": "n_devre:square:11.5,-9.25",
+     "kind": "square",
+     "x": 11.5,
+     "z": -9.25,
+     "w": 12.6,
+     "d": 14.1,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_devre:fountain:11.5,-9.25",
+     "kind": "fountain",
+     "x": 11.5,
+     "z": -9.25,
+     "w": 3.4,
+     "d": 3.4,
+     "h": 4.6,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 6.4,
+     "z": -15.1
+    },
+    {
+     "kind": "tree",
+     "x": 6.4,
+     "z": -3.4
+    },
+    {
+     "kind": "tree",
+     "x": 16.6,
+     "z": -15.1
+    },
+    {
+     "kind": "tree",
+     "x": 16.6,
+     "z": -3.4
+    }
+   ]
+  },
+  {
+   "id": "n_devre/c0_-2",
+   "items": [
+    {
+     "id": "n_devre:tower:11.278,-30.956",
+     "kind": "tower",
+     "x": 11.278,
+     "z": -30.956,
+     "w": 8.2,
+     "d": 7.2,
+     "h": 15.2,
+     "face": 0,
+     "name": "Banka"
+    },
+    {
+     "id": "n_devre:road:0,-21.5",
+     "kind": "road",
+     "x": 0,
+     "z": -21.5,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c0_0",
+   "items": [
+    {
+     "id": "n_devre:station:7.2,10.6",
+     "kind": "station",
+     "x": 7.2,
+     "z": 10.6,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_devre:road:0,3",
+     "kind": "road",
+     "x": 0,
+     "z": 3,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_devre:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 4.4,
+     "d": 76,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c0_1",
+   "items": [
+    {
+     "id": "n_devre:lab:10.239,32.2",
+     "kind": "lab",
+     "x": 10.239,
+     "z": 32.2,
+     "w": 8.1,
+     "d": 8,
+     "h": 6.7,
+     "face": 2,
+     "name": "İş Bulma Merkezi"
+    },
+    {
+     "id": "n_devre:road:0,22.8",
+     "kind": "road",
+     "x": 0,
+     "z": 22.8,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_devre:road:19.5,30.4",
+     "kind": "road",
+     "x": 19.5,
+     "z": 30.4,
+     "w": 4.4,
+     "d": 15.2,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c1_-1",
+   "items": [
+    {
+     "id": "n_devre:lab:32.422,-7.454",
+     "kind": "lab",
+     "x": 32.422,
+     "z": -7.454,
+     "w": 5,
+     "d": 8.3,
+     "h": 6.8,
+     "face": 0,
+     "name": "Ofis"
+    },
+    {
+     "id": "n_devre:lab:38.322,-7.454",
+     "kind": "lab",
+     "x": 38.322,
+     "z": -7.454,
+     "w": 5,
+     "d": 8.3,
+     "h": 6.8,
+     "face": 0,
+     "name": "Plaza"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 35.294,
+     "z": -14.982
+    },
+    {
+     "kind": "tree",
+     "x": 33.136,
+     "z": -14.364
+    }
+   ]
+  },
+  {
+   "id": "n_devre/c1_-2",
+   "items": [
+    {
+     "id": "n_devre:twin:25.643,-31.546",
+     "kind": "twin",
+     "x": 25.643,
+     "z": -31.546,
+     "w": 5.5,
+     "d": 7.1,
+     "h": 16.5,
+     "face": 0,
+     "name": "Belediye"
+    },
+    {
+     "id": "n_devre:twin:32.043,-31.546",
+     "kind": "twin",
+     "x": 32.043,
+     "z": -31.546,
+     "w": 5.5,
+     "d": 7.1,
+     "h": 16.5,
+     "face": 0,
+     "name": "Fabrika"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 20.462,
+     "z": -28.1
+    }
+   ]
+  },
+  {
+   "id": "n_devre/c1_0",
+   "items": [
+    {
+     "id": "n_devre:shop:31.063,13.206",
+     "kind": "shop",
+     "x": 31.063,
+     "z": 13.206,
+     "w": 3.4,
+     "d": 6.3,
+     "h": 5,
+     "face": 0,
+     "name": "Devre Market"
+    },
+    {
+     "id": "n_devre:shop:35.463,13.206",
+     "kind": "shop",
+     "x": 35.463,
+     "z": 13.206,
+     "w": 3.4,
+     "d": 6.3,
+     "h": 5,
+     "face": 0,
+     "name": "Araç Galerisi"
+    },
+    {
+     "id": "n_devre:road:23,0.65",
+     "kind": "road",
+     "x": 23,
+     "z": 0.65,
+     "w": 4.4,
+     "d": 44.3,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 32.364,
+     "z": 8.8
+    }
+   ]
+  },
+  {
+   "id": "n_devre/c1_1",
+   "items": [
+    {
+     "id": "n_devre:lab:29.89,32.297",
+     "kind": "lab",
+     "x": 29.89,
+     "z": 32.297,
+     "w": 9.1,
+     "d": 7.4,
+     "h": 7.7,
+     "face": 2,
+     "name": "Berber"
+    },
+    {
+     "id": "n_devre:lab:39.972,32.118",
+     "kind": "lab",
+     "x": 39.972,
+     "z": 32.118,
+     "w": 8.1,
+     "d": 7.8,
+     "h": 7,
+     "face": 2,
+     "name": "Üniversite"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_devre/c2_-1",
+   "items": [],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 41.537,
+     "z": -14.425
+    },
+    {
+     "kind": "tree",
+     "x": 42.394,
+     "z": -7.021
+    }
+   ]
+  },
+  {
+   "id": "n_devre/c2_-2",
+   "items": [
+    {
+     "id": "n_devre:tower:41.009,-31.875",
+     "kind": "tower",
+     "x": 41.009,
+     "z": -31.875,
+     "w": 6,
+     "d": 7.4,
+     "h": 23,
+     "face": 0,
+     "name": "Şantiye ofisi"
+    }
+   ],
+   "trees": []
+  }
+ ]
+}

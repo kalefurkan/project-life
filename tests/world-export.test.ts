@@ -1,0 +1,30 @@
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {expect,test} from 'vitest';
+import {buildings,hood,specs} from '../packages/world-system/src/index';
+
+const dir='apps/unity-client/Assets/StreamingAssets/World';
+
+test('the committed world export is up to date with the game data',()=>{
+  const out=execFileSync('node',['--experimental-strip-types','tools/world-exporter/export-world.mjs','--check'],{encoding:'utf8'});
+  expect(out).toContain('up to date');
+},60_000);
+
+test('the export keeps every building and every hood',()=>{
+  const manifest=JSON.parse(readFileSync(`${dir}/manifest.json`,'utf8'));
+  expect(manifest.hoods).toHaveLength(specs.length);
+  const district=JSON.parse(readFileSync(`${dir}/hoods/district.json`,'utf8'));
+  const ids=new Set(district.chunks.flatMap((c:{items:{id:string}[]})=>c.items.map(i=>i.id)));
+  for(const b of buildings) expect(ids.has(`district:building:${b.id}`),b.id).toBe(true);
+  const other=specs.find(s=>s.id!=='district')!;
+  const exported=JSON.parse(readFileSync(`${dir}/hoods/${other.id}.json`,'utf8'));
+  const count=exported.chunks.reduce((n:number,c:{items:unknown[]})=>n+c.items.length,0);
+  expect(count).toBe(hood(other.id).items.length+hood(other.id).roads.length);
+});
+
+test('every exported item sits in the chunk its position says',()=>{
+  const district=JSON.parse(readFileSync(`${dir}/hoods/district.json`,'utf8'));
+  for(const chunk of district.chunks) for(const it of chunk.items) {
+    expect(chunk.id).toBe(`district/c${Math.floor(it.x/20)}_${Math.floor(it.z/20)}`);
+  }
+});

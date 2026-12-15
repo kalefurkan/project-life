@@ -1,0 +1,569 @@
+{
+ "schema": 1,
+ "id": "hood:n_demirkoy",
+ "name": "Demirköy",
+ "theme": "Sanayi",
+ "ground": "dry",
+ "growth": false,
+ "origin": {
+  "x": 312,
+  "z": 88
+ },
+ "extent": {
+  "x": 46,
+  "z": 38
+ },
+ "chunks": [
+  {
+   "id": "n_demirkoy/c-1_-1",
+   "items": [
+    {
+     "id": "n_demirkoy:warehouse:-10.525,-9.7",
+     "kind": "warehouse",
+     "x": -10.525,
+     "z": -9.7,
+     "w": 5.5,
+     "d": 8.6,
+     "h": 5.7,
+     "face": 0,
+     "name": "Ofis"
+    },
+    {
+     "id": "n_demirkoy:warehouse:-4.025,-9.7",
+     "kind": "warehouse",
+     "x": -4.025,
+     "z": -9.7,
+     "w": 5.5,
+     "d": 8.6,
+     "h": 5.7,
+     "face": 0,
+     "name": "Kamu Yönetimi"
+    },
+    {
+     "id": "n_demirkoy:road:-19.5,-9.5",
+     "kind": "road",
+     "x": -19.5,
+     "z": -9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c-1_-2",
+   "items": [
+    {
+     "id": "n_demirkoy:works:-14.848,-30.093",
+     "kind": "works",
+     "x": -14.848,
+     "z": -30.093,
+     "w": 5.5,
+     "d": 8.6,
+     "h": 7.8,
+     "face": 0,
+     "name": "Restoran"
+    },
+    {
+     "id": "n_demirkoy:works:-8.348,-30.093",
+     "kind": "works",
+     "x": -8.348,
+     "z": -30.093,
+     "w": 5.5,
+     "d": 8.6,
+     "h": 7.8,
+     "face": 0,
+     "name": "Plaza"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c-1_0",
+   "items": [
+    {
+     "id": "n_demirkoy:shop:-14.909,9.623",
+     "kind": "shop",
+     "x": -14.909,
+     "z": 9.623,
+     "w": 7.8,
+     "d": 5.9,
+     "h": 4.4,
+     "face": 2,
+     "name": "Demirköy Market"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c-1_1",
+   "items": [
+    {
+     "id": "n_demirkoy:row:-14.286,27.967",
+     "kind": "row",
+     "x": -14.286,
+     "z": 27.967,
+     "w": 5.9,
+     "d": 6.6,
+     "h": 6.6,
+     "face": 2,
+     "name": "Polis Merkezi"
+    },
+    {
+     "id": "n_demirkoy:row:-8.045,27.825",
+     "kind": "row",
+     "x": -8.045,
+     "z": 27.825,
+     "w": 5.7,
+     "d": 6.1,
+     "h": 6.8,
+     "face": 2,
+     "name": "Berber"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -13.542,
+     "z": 35.027
+    },
+    {
+     "kind": "tree",
+     "x": -8.527,
+     "z": 35.384
+    }
+   ]
+  },
+  {
+   "id": "n_demirkoy/c-2_-1",
+   "items": [
+    {
+     "id": "n_demirkoy:works:-37.362,-9.7",
+     "kind": "works",
+     "x": -37.362,
+     "z": -9.7,
+     "w": 10,
+     "d": 8.6,
+     "h": 7.2,
+     "face": 0,
+     "name": "Fabrika"
+    },
+    {
+     "id": "n_demirkoy:works:-27.245,-9.7",
+     "kind": "works",
+     "x": -27.245,
+     "z": -9.7,
+     "w": 5.1,
+     "d": 8.6,
+     "h": 6.4,
+     "face": 0,
+     "name": "Belediye"
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c-2_-2",
+   "items": [
+    {
+     "id": "n_demirkoy:silo:-38.257,-28.34",
+     "kind": "silo",
+     "x": -38.257,
+     "z": -28.34,
+     "w": 6.3,
+     "d": 6.5,
+     "h": 9.3,
+     "face": 0,
+     "name": "Karakol"
+    },
+    {
+     "id": "n_demirkoy:road:-23,-28.5",
+     "kind": "road",
+     "x": -23,
+     "z": -28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -38.552,
+     "z": -34.766
+    }
+   ]
+  },
+  {
+   "id": "n_demirkoy/c-2_0",
+   "items": [
+    {
+     "id": "n_demirkoy:warehouse:-38.181,9.23",
+     "kind": "warehouse",
+     "x": -38.181,
+     "z": 9.23,
+     "w": 10.6,
+     "d": 8.1,
+     "h": 6,
+     "face": 0,
+     "name": "Şantiye ofisi"
+    },
+    {
+     "id": "n_demirkoy:road:-25,9.5",
+     "kind": "road",
+     "x": -25,
+     "z": 9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c-2_1",
+   "items": [
+    {
+     "id": "n_demirkoy:row:-34.603,27.795",
+     "kind": "row",
+     "x": -34.603,
+     "z": 27.795,
+     "w": 6.4,
+     "d": 6.2,
+     "h": 6.5,
+     "face": 2,
+     "name": "Otel"
+    },
+    {
+     "id": "n_demirkoy:road:-23,28.5",
+     "kind": "road",
+     "x": -23,
+     "z": 28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -35.128,
+     "z": 34.933
+    }
+   ]
+  },
+  {
+   "id": "n_demirkoy/c-3_1",
+   "items": [
+    {
+     "id": "n_demirkoy:row:-40.83,27.817",
+     "kind": "row",
+     "x": -40.83,
+     "z": 27.817,
+     "w": 5,
+     "d": 6.1,
+     "h": 5.6,
+     "face": 2,
+     "name": "Araç Galerisi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": -41.608,
+     "z": 34.861
+    }
+   ]
+  },
+  {
+   "id": "n_demirkoy/c0_-1",
+   "items": [
+    {
+     "id": "n_demirkoy:warehouse:6.49,-9.716",
+     "kind": "warehouse",
+     "x": 6.49,
+     "z": -9.716,
+     "w": 10.5,
+     "d": 8.2,
+     "h": 6.5,
+     "face": 0
+    },
+    {
+     "id": "n_demirkoy:warehouse:16.543,-9.935",
+     "kind": "warehouse",
+     "x": 16.543,
+     "z": -9.935,
+     "w": 6.5,
+     "d": 7.7,
+     "h": 6.9,
+     "face": 0
+    },
+    {
+     "id": "n_demirkoy:road:0,-19",
+     "kind": "road",
+     "x": 0,
+     "z": -19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c0_-2",
+   "items": [
+    {
+     "id": "n_demirkoy:warehouse:11.051,-30.059",
+     "kind": "warehouse",
+     "x": 11.051,
+     "z": -30.059,
+     "w": 6.5,
+     "d": 8.2,
+     "h": 6.1,
+     "face": 0,
+     "name": "Banka"
+    },
+    {
+     "id": "n_demirkoy:road:0,-28.5",
+     "kind": "road",
+     "x": 0,
+     "z": -28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_demirkoy:road:19.5,-28.5",
+     "kind": "road",
+     "x": 19.5,
+     "z": -28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 11.17,
+     "z": -35.355
+    }
+   ]
+  },
+  {
+   "id": "n_demirkoy/c0_0",
+   "items": [
+    {
+     "id": "n_demirkoy:station:7.2,7.6",
+     "kind": "station",
+     "x": 7.2,
+     "z": 7.6,
+     "w": 3.6,
+     "d": 2.4,
+     "h": 3.4,
+     "face": 2
+    },
+    {
+     "id": "n_demirkoy:road:0,0",
+     "kind": "road",
+     "x": 0,
+     "z": 0,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_demirkoy:road:0,19",
+     "kind": "road",
+     "x": 0,
+     "z": 19,
+     "w": 92,
+     "d": 4.4,
+     "h": 0,
+     "face": 0
+    },
+    {
+     "id": "n_demirkoy:road:0,19",
+     "kind": "road",
+     "x": 0,
+     "z": 19,
+     "w": 4.4,
+     "d": 38,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c0_1",
+   "items": [
+    {
+     "id": "n_demirkoy:flats:10.476,28.98",
+     "kind": "flats",
+     "x": 10.476,
+     "z": 28.98,
+     "w": 8.9,
+     "d": 6.7,
+     "h": 8.8,
+     "face": 2,
+     "name": "Konaklama"
+    },
+    {
+     "id": "n_demirkoy:slab:19.583,29.342",
+     "kind": "slab",
+     "x": 19.583,
+     "z": 29.342,
+     "w": 6.4,
+     "d": 7,
+     "h": 12.6,
+     "face": 2,
+     "name": "İş Bulma Merkezi"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 10.042,
+     "z": 35.18
+    }
+   ]
+  },
+  {
+   "id": "n_demirkoy/c1_-1",
+   "items": [
+    {
+     "id": "n_demirkoy:works:38.479,-9.657",
+     "kind": "works",
+     "x": 38.479,
+     "z": -9.657,
+     "w": 11,
+     "d": 8.3,
+     "h": 7.5,
+     "face": 0,
+     "name": "Hastane"
+    },
+    {
+     "id": "n_demirkoy:road:25,-9.5",
+     "kind": "road",
+     "x": 25,
+     "z": -9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c1_-2",
+   "items": [
+    {
+     "id": "n_demirkoy:works:30.153,-29.371",
+     "kind": "works",
+     "x": 30.153,
+     "z": -29.371,
+     "w": 5.5,
+     "d": 7.8,
+     "h": 7.2,
+     "face": 0,
+     "name": "Kafe"
+    },
+    {
+     "id": "n_demirkoy:works:36.653,-29.371",
+     "kind": "works",
+     "x": 36.653,
+     "z": -29.371,
+     "w": 5.5,
+     "d": 7.8,
+     "h": 7.2,
+     "face": 0,
+     "name": "Adliye"
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 33.791,
+     "z": -35.189
+    }
+   ]
+  },
+  {
+   "id": "n_demirkoy/c1_0",
+   "items": [
+    {
+     "id": "n_demirkoy:warehouse:35.838,8.956",
+     "kind": "warehouse",
+     "x": 35.838,
+     "z": 8.956,
+     "w": 10.4,
+     "d": 7.5,
+     "h": 6.4,
+     "face": 0,
+     "name": "Okul"
+    },
+    {
+     "id": "n_demirkoy:road:23,9.5",
+     "kind": "road",
+     "x": 23,
+     "z": 9.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": []
+  },
+  {
+   "id": "n_demirkoy/c1_1",
+   "items": [
+    {
+     "id": "n_demirkoy:silo:38.64,27.978",
+     "kind": "silo",
+     "x": 38.64,
+     "z": 27.978,
+     "w": 6.1,
+     "d": 6.9,
+     "h": 10.6,
+     "face": 2,
+     "name": "Üniversite"
+    },
+    {
+     "id": "n_demirkoy:road:28,28.5",
+     "kind": "road",
+     "x": 28,
+     "z": 28.5,
+     "w": 4.4,
+     "d": 19,
+     "h": 0,
+     "face": 0
+    }
+   ],
+   "trees": [
+    {
+     "kind": "tree",
+     "x": 20.233,
+     "z": 35.043
+    },
+    {
+     "kind": "tree",
+     "x": 37.693,
+     "z": 35.352
+    }
+   ]
+  }
+ ]
+}
