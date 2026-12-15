@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Colyseus;
 using ProjectLife.Net;
 using NUnit.Framework;
+using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace ProjectLife.Tests
@@ -150,6 +151,38 @@ namespace ProjectLife.Tests
             System.IO.File.WriteAllBytes("/private/tmp/claude-501/unity-dl/view.png", UnityEngine.ImageConversion.EncodeToPNG(tex));
             await a.Room.Leave(); await b.Room.Leave();
             UnityEngine.Object.Destroy(go); UnityEngine.Object.Destroy(cam.gameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator PlayableSceneWalksAndFollows()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while (boot.status == "connecting" && DateTime.UtcNow < end) yield return null;
+            Assert.AreEqual("playing", boot.status);
+            while ((boot.follow == null || boot.follow.target == null) && DateTime.UtcNow < end) yield return null;
+            Assert.IsNotNull(boot.follow.target, "camera never found the own body");
+            var start = boot.follow.target.position;
+            boot.walker.moveOverride = new UnityEngine.Vector2(0, 1);   // hold "W"
+            var until = Time.realtimeSinceStartup + 2.5f;
+            while (Time.realtimeSinceStartup < until) yield return null;
+            boot.walker.moveOverride = null;
+            var moved = boot.follow.target.position - start;
+            UnityEngine.Debug.Log("PL_WALKED dz=" + moved.z + " dx=" + moved.x);
+            Assert.Greater(moved.z, 2f, "walking forward should cover several metres in 2.5 s");
+            yield return null;
+            ScreenshotTo("/private/tmp/claude-501/unity-dl/playable.png");
+            UnityEngine.Object.Destroy(go);
+        }
+
+        static void ScreenshotTo(string path)
+        {
+            var cam = UnityEngine.Camera.main;
+            var rt = new UnityEngine.RenderTexture(960, 540, 24); cam.targetTexture = rt; cam.Render(); cam.targetTexture = null;
+            UnityEngine.RenderTexture.active = rt;
+            var tex = new UnityEngine.Texture2D(960, 540, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 960, 540), 0, 0);
+            System.IO.File.WriteAllBytes(path, UnityEngine.ImageConversion.EncodeToPNG(tex));
         }
 
         static async Task Run()

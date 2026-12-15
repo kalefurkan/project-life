@@ -1,1 +1,9 @@
-{ "name": "ProjectLife.Net", "rootNamespace": "ProjectLife.Net", "references": ["ColyseusSDK"], "autoReferenced": true }
+{
+  "name": "ProjectLife.Net",
+  "rootNamespace": "ProjectLife.Net",
+  "references": [
+    "ColyseusSDK",
+    "Unity.InputSystem"
+  ],
+  "autoReferenced": true
+}

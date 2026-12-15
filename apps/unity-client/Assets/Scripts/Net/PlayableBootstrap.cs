@@ -1,0 +1,37 @@
+using System;
+using UnityEngine;
+
+namespace ProjectLife.Net
+{
+    /// <summary>Put on one object of a scene: logs in to a local server, joins the city and makes it walkable.</summary>
+    public class PlayableBootstrap : MonoBehaviour
+    {
+        public string api = "http://127.0.0.1:4311";
+        public string roomEndpoint = "ws://127.0.0.1:4312";
+        public string characterName = "Unity Oyuncu";
+        public CityView view; public WalkController walker; public FollowCamera follow;
+        public string status = "connecting";
+
+        async void Start()
+        {
+            try
+            {
+                var light = new GameObject("Sun").AddComponent<Light>();
+                light.type = LightType.Directional; light.intensity = 1.2f; light.transform.rotation = Quaternion.Euler(50, -30, 0);
+                var r = await LocalLogin.RegisterAndJoin(api, roomEndpoint, characterName);
+                view = gameObject.AddComponent<CityView>(); view.Attach(r.Room, r.CharacterId);
+                walker = gameObject.AddComponent<WalkController>(); walker.room = r.Room; walker.selfId = r.CharacterId;
+                var cam = Camera.main != null ? Camera.main : new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
+                cam.tag = "MainCamera"; follow = cam.gameObject.AddComponent<FollowCamera>();
+                status = "playing";
+            }
+            catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }
+        }
+
+        void Update()
+        {
+            if (follow != null && follow.target == null && view != null)
+                foreach (var b in view.Bodies) if (b.Key == walker.selfId) follow.target = b.Value.transform;
+        }
+    }
+}
