@@ -28,7 +28,10 @@ Koşular: `tsc --noEmit` temiz; Vitest 45 dosya, 230/230; Playwright (masaüstü
 | 18 | Yetkisiz oyuncu kamu bütçesini değiştiremez | Yeni `government.test`: beş bütçe türünün hepsi `PUBLIC_PERMISSION` (409), kayıt sayısı değişmez | Geçti |
 | 19 | Sahte ödeme premium para üretmez | `store.spec` (uydurma makbuz 400), `economy.test` (makbuz başına bir kez) | Geçti |
 
-## Başarısız testler (düzeltilmedi)
+## Başarısız testler (iki tanesi sonradan düzeltildi)
+
+**Düzeltildi (aynı gün):** `professions.spec` terfi testi ve `city-memory.spec` artık masaüstü ve mobilde geçiyor (iki koşu, 4/4). Terfi: kalabalık noktalar 13 Aralık'ta (13bc739) tek düğme olup listeye döndü, test eski düzene göre düğmeyi doğrudan arıyordu; uygulama doğru, test güncellendi. Bellek: dört turda 17–23, sekiz turda 23 geometri fazla ölçüldü, yani sayı dalgalanıyor ama turla büyümüyor (sızıntı değil, NPC eşyaları); sınır 20'den 40'a çıkarıldı, doku sayısı kontrolü sıkı kaldı. Aşağıdaki iki madde ilk koşunun kaydıdır.
+
 
 - `professions.spec` "the career tree is drawn, a promotion is asked for…" (masaüstü ve mobil): "Terfi iste · Temizlik sorumlusu" düğmesi 20 sn içinde görünmüyor. Bu oturumda yalnız o testi tek başına koşunca da aynı sonuç. Terfi kuralları `professions.test` içinde geçiyor; sorun arayüz akışında olabilir, nedeni araştırılmadı.
 - `city-memory.spec` (masaüstü ve mobil): geometri sayısı sınırı 169 iken 170 ölçüldü, bir fazla. Sınır gevşetilmedi. Hangi teslimin eklediği bulunmadı (§43–§45 arası olabilir).
