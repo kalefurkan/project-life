@@ -382,6 +382,9 @@ export type SupplyCommand =
   | {kind:'price';good:string;priceMinor:number|null}
   | {kind:'hire_npc'}
   | {kind:'dismiss_npc';workerId:string};
+/** §17: per neighbourhood, how many listings players have put up and how many places this character holds. */
+export type PropertyMarks=Record<string,{sale:number;rent:number;mine:number}>;
+
 export type SupplyState = {
   company:null|{id:string;name:string;sector:string;hood:string;storage:number;used:number;people:number;
     goods:{good:string;quality:number;quantity:number}[];prices:Record<string,number>;

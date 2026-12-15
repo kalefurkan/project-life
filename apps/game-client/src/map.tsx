@@ -1,9 +1,10 @@
-import {useState,type MouseEvent} from 'react';
+import {useEffect,useState,type MouseEvent} from 'react';
 import {brand,propertyRules,tr} from '@life/game-config';
 import {buildings,buildingKinds,distance,growthIds,hoodIds,regionOf,regions,lotsOf,doorsOf,edges,fareOf,fields,garagesOf,gatesOf,hood,zoneIds,hoodOf,isOutdoor,lake,offsetOf,park,plotEdge,portals,roads,seaStart,specOf,specs,stationOf,travelRules,walkRoute,workplaces,branches,branchCaps} from '@life/world-system';
-import type {HoodBranch,HoodsState,HoodZone,Passage,PlotStage,Point,Zone} from '@life/shared';
+import type {PropertyMarks,HoodBranch,HoodsState,HoodZone,Passage,PlotStage,Point,Zone} from '@life/shared';
 import type {SceneState} from './scene-state';
 import {formatBalance} from './life';
+import {request} from './account';
 import {lacks,specialistNote} from './hoods';
 
 const kinds:Record<string,string>={market:'#1f9d7a',barber:'#d0564f',office:'#3f6fa8',bank:'#c79a3c',hospital:'#e07a73',school:'#d99b3a',cafe:'#b5763f',restaurant:'#c9593f',police:'#34588f',university:'#8a6fb0',government:'#7b8894'};
@@ -118,14 +119,18 @@ export function CityPlan({zone,origin,position,driving,busy,balance,goal,hoods,o
   const gate=gatesOf(here).filter(g=>g.to===chosen).sort((a,b)=>distance(position,a.at)-distance(position,b.at))[0], metro=fareOf('metro',here,chosen), taxi=fareOf('taxi',here,chosen), stop=stationOf(here), atStop=distance(position,stop)<=travelRules.stationReach;
   const lock=hoods?.locks.find(item=>item.hood===chosen), closed=chosen!==here&&!open(chosen), route=chosen!==here&&!closed?walkRoute(here,chosen,open):undefined;
   const poor=(fare:number)=>balance!==undefined&&balance<fare;
+  const [marks,setMarks]=useState<PropertyMarks>({});
+  useEffect(()=>{const abort=new AbortController();request<PropertyMarks>('property/marks',{signal:abort.signal}).then(value=>{if(!abort.signal.aborted) setMarks(value);}).catch(()=>undefined);return()=>abort.abort();},[]);
+  const mark=marks[chosen];
   return <section className="city-plan" aria-label="Kent planı">
     <h3 className="map-title">Kent planı · {hoodIds.length} mahalle · {growthIds.length} gelişim alanı</h3>
     {hoods&&<div className="growth" aria-label="Gelişim puanın"><b>Gelişim: {Object.values(hoods.points).reduce((a,b)=>a+b,0)} puan</b>{(Object.keys(branches) as HoodBranch[]).map(key=><label key={key}>{branches[key]}<meter value={hoods.points[key]} max={branchCaps[key]}/><span>{hoods.points[key]}/{branchCaps[key]}</span></label>)}</div>}
-    <div className="city-grid">{[...specs].sort((a,b)=>a.row-b.row||a.col-b.col).map(s=><button key={s.id} aria-pressed={s.id===chosen} aria-label={`${s.name}, ${regions[regionOf(s.id)].name}, ${s.theme}${s.id===here||open(s.id)?'':', kilitli'}`} className={[s.id===here&&'here',s.id!==here&&!open(s.id)&&'locked',s.id===goal&&'goal'].filter(Boolean).join(' ')} style={{background:regions[regionOf(s.id)].color,gridColumn:s.col-Math.min(...columns)+1,gridRow:s.row-Math.min(...rows)+1}} onClick={()=>setChosen(s.id)}><b>{s.name}</b><small>{s.theme}</small></button>)}</div>
+    <div className="city-grid">{[...specs].sort((a,b)=>a.row-b.row||a.col-b.col).map(s=><button key={s.id} aria-pressed={s.id===chosen} aria-label={`${s.name}, ${regions[regionOf(s.id)].name}, ${s.theme}${s.id===here||open(s.id)?'':', kilitli'}`} className={[s.id===here&&'here',s.id!==here&&!open(s.id)&&'locked',s.id===goal&&'goal'].filter(Boolean).join(' ')} style={{background:regions[regionOf(s.id)].color,gridColumn:s.col-Math.min(...columns)+1,gridRow:s.row-Math.min(...rows)+1}} onClick={()=>setChosen(s.id)}><b>{s.name}</b><small>{s.theme}</small>{(marks[s.id]?.mine||marks[s.id]?.sale||marks[s.id]?.rent)?<i className="prop-mark" aria-hidden="true">{marks[s.id].mine?'★':''}{marks[s.id].sale+marks[s.id].rent>0?' ⌂'+(marks[s.id].sale+marks[s.id].rent):''}</i>:null}</button>)}</div>
     <ul className="region-legend" aria-label="Bölgeler">{(Object.keys(regions) as (keyof typeof regions)[]).map(id=><li key={id}><i style={{background:regions[id].color}}/>{regions[id].name}</li>)}</ul>
     <div className="city-info">
       <strong>{spec.name}</strong><span className="region-tag">{regions[regionOf(chosen)].name} · {spec.theme}</span><span>{spec.about}</span>
       {spec.growth&&<span>Kentin büyüdüğü yeşil alan: {propertyRules.landPerGrowthArea} arsa. Arsa Mülkler panelinden alınır, inşaat şirketiyle yapılır.</span>}
+      {mark&&(mark.mine>0||mark.sale>0||mark.rent>0)&&<span aria-label="Mülk ilanları">Mülk: {mark.mine>0&&`${mark.mine} tanesi senin`}{mark.mine>0&&(mark.sale>0||mark.rent>0)&&' · '}{(mark.sale>0||mark.rent>0)&&`oyuncu ilanı: ${mark.sale} satılık, ${mark.rent} kiralık`}. Belediye ve NPC emlakçı stoğu her zaman açıktır.</span>}
       {jobs.length>0&&<span>İş yerleri: {jobs.join(', ')}</span>}
       {closed?lock&&<><span className="lock-note"><b>Kilitli.</b> Açmak için: {lacks(lock).join(' ve ')||'gelişimini sürdür'}.</span><span>Gereken: {lock.need} puan (sende {lock.points}){lock.branchNeed>0&&` · ${branches[lock.branch]} ${lock.branchNeed} (sende ${lock.branchPoints})`}</span><span>{specialistNote(lock)}</span></>
         :chosen===here?<span>Şu an buradasın.</span>:!outside?<span>Yola çıkmak için önce dışarı çık.</span>:driving?<span>Araçla gitmek için yolu izle: mahalle sınırlarında yeşil tabelalar var.</span>:<div className="company-buttons">

@@ -31,7 +31,7 @@ export function PropertyPanel({hood:start,onChange,onBuild}:{hood:string;onChang
   const chosen=open?all.find(item=>item.id===open):undefined;
   const row=(item:PropertyView)=><button type="button" key={item.id} className="property-row" aria-pressed={open===item.id} onClick={()=>setOpen(open===item.id?undefined:item.id)}>
     <strong>{typeName(item.type)}{item.building&&' · inşaatta'}</strong>
-    <small>{hoodName(item.hood)} · {item.lot} · {item.mine?'Senin':item.renting?'Kiradasın':item.owner??(item.rentMinor?'NPC emlakçı ilanı':'Belediye')}{item.saleMinor!==null&&!item.mine?` · ${lira(item.saleMinor)}`:''}{item.rentMinor&&!item.tenant&&!item.mine?` · kira ${lira(item.rentMinor)}/gün`:''}</small>
+    <small>{hoodName(item.hood)} · {item.lot} · {item.mine?'Senin':item.renting?'Kiradasın':item.owner??'Belediye'}{item.saleMinor!==null&&!item.mine?` · ${lira(item.saleMinor)}`:''}{item.rentMinor&&!item.tenant&&!item.mine?` · kira ${lira(item.rentMinor)}/gün`:''}</small>
   </button>;
   return <div className="property">
     {(state.owned.length>0||state.rented.length>0)&&<section className="shift-task" aria-label="Mülklerim">

@@ -26,7 +26,7 @@ async function person(server:ReturnType<typeof createServer>,name:string,bankMin
   const act=async(body:Record<string,unknown>)=>{const r=await server.inject({method:'POST',url:'/api/property/action',headers,payload:body});return {status:r.statusCode,body:r.json()};};
   const look=async(hood:string)=>(await server.inject({method:'GET',url:'/api/property?hood='+hood,headers})).json() as PropertyState;
   const bank=async()=>Number((await testDb().query('SELECT bank_balance_minor AS b FROM life_state WHERE character_id=$1',[id])).rows[0].b);
-  return {id,act,look,bank};
+  return {id,act,look,bank,headers};
 }
 /** Each test works in its own neighbourhood's stock so that runs do not meet. */
 async function freeHood(type:string) {
@@ -166,5 +166,20 @@ run('§37: the NPC estate agent lets city-owned premises; rent goes to the marke
     expect(await can.bank()).toBeLessThanOrEqual(before);
     const {rows:[sum]}=await testDb().query("SELECT coalesce(sum(amount_minor),0)::int AS s FROM ledger_transfers WHERE reason='property_rent' AND credit_account=$1",['bank:'+can.id]);
     expect(Number(sum.s)).toBeGreaterThanOrEqual(propertyTypes.shop.rentMinor);
+  } finally {await server.close();}
+},60000);
+
+run('§17: the city plan counts player listings and own places per neighbourhood',async()=>{
+  const server=createServer(false,databaseUrl);
+  try {
+    const id=await freeHood('shop'), hood=id.split(':')[0];
+    const ada=await person(server,'Ada İlan',600_000), can=await person(server,'Can İlan');
+    expect((await ada.act({kind:'buy',id})).status).toBe(200);
+    expect((await ada.act({kind:'rent_out',id,rentMinor:2_000})).status).toBe(200);
+    const marks=async(who:{headers:Record<string,string>})=>(await server.inject({method:'GET',url:'/api/property/marks',headers:who.headers})).json()[hood];
+    // Other tests may list in the same neighbourhood at the same time, so only the lower bounds are exact.
+    expect((await marks(can)).rent).toBeGreaterThanOrEqual(1);
+    expect((await marks(can)).mine).toBe(0);
+    expect((await marks(ada)).mine).toBe(1);
   } finally {await server.close();}
 },60000);

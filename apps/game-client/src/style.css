@@ -614,3 +614,6 @@ dialog ul.phone-list{margin:0;padding:0;list-style:none}
   .hud-rail{gap:4px}
 }
 
+
+.city-grid .prop-mark{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px;font-weight:800}
+.city-grid button{position:relative}

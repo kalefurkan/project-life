@@ -440,6 +440,17 @@ export function registerProperty(api:FastifyInstance,db:Pool,identity:(request:F
     await propertySweep(db,Date.now(),await mineIds(id));
     return transaction(db,client=>propertyState(client,id,hood));
   });
+  // §17: listing counts per neighbourhood for the city plan.
+  api.get('/property/marks',async(request,reply)=>{
+    const {id,status,code}=await who(request);
+    if(!id) return reply.code(status).send({code});
+    const {rows}=await db.query<{hood:string;sale:number;rent:number;mine:number}>(
+      `SELECT hood,count(*) FILTER (WHERE owner_id IS NOT NULL AND sale_minor IS NOT NULL AND owner_id<>$1)::int AS sale,
+         count(*) FILTER (WHERE owner_id IS NOT NULL AND rent_minor IS NOT NULL AND tenant_id IS NULL AND owner_id<>$1)::int AS rent,
+         count(*) FILTER (WHERE owner_id=$1 OR tenant_id=$1)::int AS mine
+       FROM properties GROUP BY hood`,[id]);
+    return Object.fromEntries(rows.map(row=>[row.hood,{sale:row.sale,rent:row.rent,mine:row.mine}]));
+  });
   // §31: the homes this character may walk into, for the housing door's menu.
   api.get('/property/homes',async(request,reply)=>{
     const {id,status,code}=await who(request);
