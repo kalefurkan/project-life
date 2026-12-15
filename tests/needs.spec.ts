@@ -14,6 +14,8 @@ test('a tired character sees the warning, walks to the bench and showers at home
   await page.goto('/');
   const meter=(name:string)=>page.getByRole('meter',{name,exact:true});
   await expect(page.getByText('Mahalle yükleniyor…')).toHaveCount(0,{timeout:20000});
+  // On a narrow screen the needs panel sits behind its logo.
+  await hud(page,'İhtiyaçlar');
   await expect(meter('Stres')).toHaveAttribute('value','80');
   await expect(meter('Hijyen')).toBeVisible();
   await expect(meter('Mutluluk')).toHaveCount(0);

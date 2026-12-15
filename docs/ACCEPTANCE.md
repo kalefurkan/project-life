@@ -45,3 +45,7 @@ Yeni sistem için: birim test (kural), entegrasyon testi (sunucu `inject` ile ge
 ## Henüz yok
 
 Gerçek cihaz performansı, harici güvenlik testi, gerçek ödeme, gerçek çok oyunculu deneme. Tam Playwright paketi bu oturumda koşulmadı (yalnız yukarıdaki sekiz dosya).
+
+## Tam Playwright koşusu (15 Aralık 2026)
+
+116 test, masaüstü ve mobil. Koşu iki parça halinde tamamlandı (ilk parça ortamda portlar temizlenirken yarıda kesildi; kalan mobil testler ayrıca koşuldu). Sonuç: 3 test ilk koşuda düştü; `homes` (masaüstü) ve `moderation` (mobil) ikinci koşuda geçti (kırılgan, sebep tek koşuda görülmedi); `needs` (mobil) gerçek hataydı: 13bc739'dan beri dar ekranda ihtiyaç paneli logonun arkasında, test paneli açmıyordu. Test düzeltildi, iki profilde geçiyor. Bir test atlandı (skip). Koşu tek seferde kesintisiz bir paket değil; bunu tam kabul sayma.
