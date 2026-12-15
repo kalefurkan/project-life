@@ -17,7 +17,21 @@ async function state(client:PoolClient,id:string):Promise<NoticeState> {
       ('first_vehicle',EXISTS(SELECT 1 FROM owned_vehicles WHERE character_id=$1)),
       ('first_home',EXISTS(SELECT 1 FROM properties WHERE owner_id=$1)),
       ('first_company',EXISTS(SELECT 1 FROM companies WHERE owner_id=$1)),
-      ('saver',EXISTS(SELECT 1 FROM life_state WHERE character_id=$1 AND balance_minor+bank_balance_minor>=$3))
+      ('saver',EXISTS(SELECT 1 FROM life_state WHERE character_id=$1 AND balance_minor+bank_balance_minor>=$3)),
+      ('work_10',(SELECT count(*) FROM ledger_transfers WHERE debit_account=$4 AND reason=ANY($2))>=10),
+      ('career_up',EXISTS(SELECT 1 FROM character_careers WHERE character_id=$1 AND rank>=1)),
+      ('career_top',EXISTS(SELECT 1 FROM character_careers WHERE character_id=$1 AND rank>=2)),
+      ('diplomas_3',(SELECT count(*) FROM character_certificates WHERE character_id=$1)>=3),
+      ('employer',EXISTS(SELECT 1 FROM company_staff s JOIN companies c ON c.id=s.company_id WHERE c.owner_id=$1 AND s.character_id<>$1)),
+      ('builder',EXISTS(SELECT 1 FROM construction_projects WHERE client_id=$1 AND status='done')),
+      ('voter',EXISTS(SELECT 1 FROM characters ch WHERE ch.id=$1 AND (EXISTS(SELECT 1 FROM municipal_vote_receipts r WHERE r.user_id=ch.user_id)
+        OR EXISTS(SELECT 1 FROM parliament_vote_receipts r WHERE r.user_id=ch.user_id) OR EXISTS(SELECT 1 FROM presidency_vote_receipts r WHERE r.user_id=ch.user_id)))),
+      ('host',EXISTS(SELECT 1 FROM social_events WHERE host_id=$1)),
+      ('guest',EXISTS(SELECT 1 FROM event_attendees WHERE character_id=$1 AND present_at IS NOT NULL)),
+      ('explorer',(SELECT count(*) FROM character_visits WHERE character_id=$1)>=8),
+      ('collector',(SELECT count(*) FROM character_wardrobe WHERE character_id=$1)>=8),
+      ('landlord',(SELECT count(*) FROM properties WHERE owner_id=$1)>=3),
+      ('goals_10',(SELECT count(*) FROM character_goal_claims WHERE character_id=$1)>=10)
     ) AS v(name,earned) WHERE v.earned ON CONFLICT DO NOTHING`,[id,work,savingsGoalMinor,'wallet:'+id]);
   const {rows:items}=await client.query<{id:string;kind:NoticeState['items'][number]['kind'];subject:string;at:Date;read:boolean}>(
     `SELECT id,kind,subject,created_at AS at,read_at IS NOT NULL AS read FROM notifications WHERE character_id=$1 ORDER BY id DESC LIMIT 30`,[id]);

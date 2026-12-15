@@ -3,7 +3,7 @@
  * by the server when it starts and after every change, and by the client once when it loads.
  */
 import {barberRules,constructionRules,courierRules,furniture,marketProducts,marketTasks,officeTasks,pensionRules,professionRules,professions,
-  promotionRules,propertyTypes,starterQuests,courses} from './index.ts';
+  promotionRules,propertyTypes,starterQuests,courses,goalRules} from './index.ts';
 import {npcEconomy} from './npc.ts';
 import {vehiclePrices} from './vehicles.ts';
 import {premiumItems} from './premium.ts';
@@ -50,6 +50,8 @@ function build() {
   add('npc','npc:request_bring','Getirme isteği primi',npcEconomy.request,'bringBonusMinor');
   add('npc','npc:request_visit','Ziyaret isteği ödemesi',npcEconomy.request,'visitMinor');
   for(const quest of starterQuests) add('tasks',`quest:${quest.id}`,`Başlangıç görevi (${quest.id}) ödülü`,quest,'rewardMinor');
+  add('tasks','goals:daily','Günlük hedef ödülü',goalRules,'dailyRewardMinor');
+  add('tasks','goals:weekly','Haftalık hedef ödülü',goalRules,'weeklyRewardMinor');
   for(const item of premiumItems) add('premium',`stars:${item.id}`,`${item.name} (yıldız)`,item,'stars');
   return map;
 }

@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {achievements,premiumItems,premiumRules,storePromotion,storeProducts} from '@life/game-config';
 import {fareOf,hoodIds,specOf} from '@life/world-system';
-import type {HoodZone,NewsItem,NoticeState,NpcRequestState,SocialState,Zone} from '@life/shared';
+import type {GoalState,HoodZone,NewsItem,NoticeState,NpcRequestState,SocialState,Zone} from '@life/shared';
 import {request,submitAccount} from './account';
 import {Icon,type IconName} from './icons';
 import {formatBalance} from './life';
@@ -129,7 +129,23 @@ function noticeText(item:NoticeState['items'][number]) {
   }
 }
 
-export function NoticesApp({now,past,onRead}:{now:Notice[];past:{text:string;at:string}[];onRead?:()=>void}) {
+/** §45: the goals of the day and the week. A closed goal is only gone; nothing is taken away. */
+function GoalsList({onPaid}:{onPaid:()=>void}) {
+  const [state,setState]=useState<GoalState>();
+  const load=()=>request<GoalState>('goals').then(setState).catch(()=>undefined);
+  useEffect(()=>{void load();},[]);
+  if(!state) return null;
+  const claim=(id:string)=>void submitAccount<GoalState>('goals/claim',{goal:id}).then(next=>{setState(next);onPaid();}).catch(()=>void load());
+  const group=(period:'day'|'week',title:string,ends:string)=><>
+    <h3 className="map-title">{title}</h3>
+    <ul className="phone-list" aria-label={title}>{state.goals.filter(goal=>goal.period===period).map(goal=><li key={goal.id}>
+      <span><b>{goal.title}</b><small>{goal.progress}/{goal.target} · ödül {formatBalance(goal.rewardMinor)}</small></span>
+      {goal.claimed?<small>Alındı</small>:<button type="button" className="account-secondary" disabled={goal.progress<goal.target} onClick={()=>claim(goal.id)}>Ödülü al</button>}</li>)}</ul>
+    <small>Kapanış: {new Date(ends).toLocaleString('tr-TR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}. Kaçırılan hedef yalnız kapanır, hiçbir şey kaybolmaz.</small></>;
+  return <section aria-label="Hedefler">{group('day','Günlük hedefler',state.endsDay)}{group('week','Haftalık hedefler',state.endsWeek)}</section>;
+}
+
+export function NoticesApp({now,past,onRead,onPaid}:{now:Notice[];past:{text:string;at:string}[];onRead?:()=>void;onPaid?:()=>void}) {
   const [kept,setKept]=useState<NoticeState>();
   // Opening the list reads it; what was new stays marked for this look.
   useEffect(()=>{
@@ -139,6 +155,7 @@ export function NoticesApp({now,past,onRead}:{now:Notice[];past:{text:string;at:
     }).catch(()=>undefined);
   },[]);
   return <section className="company-form" aria-label="Bildirimler">
+    <GoalsList onPaid={()=>{onPaid?.();request<NoticeState>('notices').then(setKept).catch(()=>undefined);}}/>
     {now.length>0&&<ul className="phone-list">{now.map(item=><li key={item.text}><span><b>{item.text}</b></span>
       {item.run&&<button type="button" className="account-secondary" onClick={item.run}>{item.action}</button>}</li>)}</ul>}
     {kept&&kept.items.length>0&&<ul className="phone-list" aria-label="Bildirim geçmişi">{kept.items.map(item=><li key={item.id}><span>{item.read?noticeText(item):<b>{noticeText(item)}</b>}<small>{when(item.at)}</small></span></li>)}</ul>}

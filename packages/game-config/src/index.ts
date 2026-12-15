@@ -426,6 +426,7 @@ export * from './construction.ts';
 export * from './supply.ts';
 export * from './npc.ts';
 export * from './achievements.ts';
+export * from './goals.ts';
 
 /**
  * §16 banking. Every amount is game money: nothing here converts to real money, and a loan can never leave a real debt.

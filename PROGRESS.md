@@ -774,3 +774,11 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Atıf: `credits.ts`, Ayarlar > Emeği geçenler; `assets/licenses/*.json`, `ASSET_LICENSES.md`.
 - Tip denetimi temiz; vitest `sound.test.ts` 2/2; `sound.spec` (ses akışı + yağmurlu dilim) masaüstü+mobil geçti. Tam Playwright koşusu yapılmadı.
 - Denenmedi: gerçek hoparlörde dinleme ve seviye dengesi (başsız tarayıcı yalnız hangi sesin çalındığını gösterir); iOS Safari/WKWebView'da OGG çözme (yeni sürümler destekler, eski iOS'ta sessiz kalır); şehir, yağmur ve inşaat döngülerinin birlikte yoğunluğu.
+
+## §45 tutundurma (15 Aralık 2026)
+
+- Kararlar (kullanıcı): günde 3 + haftada 3 hedef, ceza ve seri yok; rozetler yeni olay kaydı olmadan mevcut verilerden çıkarılır.
+- Hedefler (`goals.ts`, `game-config/goals.ts`): UTC günü ve pazartesi başlayan hafta; karakter ve döneme göre havuzdan, her türden en çok biri. Ölçü: iş ödemesi, alışveriş, tüketim, bankaya yatırma, etkinliğe katılma. Ödül hazineden `goal_reward` ile, hedef başına bir kez (`character_goal_claims`, göç 088). Ödüller yönetim panelinde ayarlanır (`goals:daily`, `goals:weekly`).
+- Rozetler: `notices.ts` 8 eski + 13 yeni (çalışkan, terfi, usta, öğrenci ruhu, işveren, yapı sahibi, vatandaş, ev sahibi, davetli, kaşif, koleksiyoncu, uzun vadeli yatırımcı, hedef avcısı).
+- Test: tsc temiz; `goals.test.ts` 2/2 (aynı hedefler, bir kez ödeme, erken alma reddi); `goals.spec` ve `phone.spec` masaüstü+mobil geçti. Tam Playwright koşusu yapılmadı.
+- Denenmedi: hedeflerin gerçek oyunda dengesi ve ödül miktarının ekonomiye etkisi; 'consume' ve 'event' ölçüleri yalnız kodla okundu, testte simüle edilmedi.

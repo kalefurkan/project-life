@@ -178,3 +178,5 @@ Tam oyun kapsamı [MASTER_SCOPE.md](MASTER_SCOPE.md) üzerinden izlenir. Bu list
 - [ ] §43 kalan: Capacitor paketlerini kur ve `cap add ios/android`; fiziksel cihazda ölçüm; LOD ve KTX2; push gönderimi; mağaza satın alması.
 - [x] §44: gerçek ses kayıtları, sekiz ayrı ses kategorisi, görünmez hava durumu ve yağmur, Emeği geçenler.
 - [ ] §44 kalan: kulakla seviye ayarı, mahalle bazlı ambiyans, kuş türleri için ek kaynak.
+- [x] §45: günlük/haftalık hedefler, ödül, 13 yeni rozet.
+- [ ] §45 kalan: şirket ve inşaat için haftalık hedef türleri, etkinlik/seçim geri sayımı, hedef havuzunu genişletme.

@@ -372,6 +372,8 @@ export type PlotStage = {id:string;n:number;stage:number;buildType:string|null;s
 /** §19 production and supply. */
 export type NoticeState={unread:number;earned:string[];
   items:{id:number;kind:'application'|'hired'|'rejected'|'friend_request'|'friend_accepted'|'citation'|'achievement';subject:string;at:string;read:boolean}[]};
+export type GoalView={id:string;title:string;progress:number;target:number;rewardMinor:number;claimed:boolean;period:'day'|'week'};
+export type GoalState={goals:GoalView[];endsDay:string;endsWeek:string};
 export type NpcRequest={id:string;npcName:string;text:string;rewardMinor:number;done:boolean};
 export type NpcRequestState={requests:NpcRequest[]};
 export type SupplyCommand =
