@@ -55,7 +55,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 47 | Çalışma yöntemi | Var | On dört kalıcı belge mevcut; `AGENTS.md` kod, mimari, güvenlik, dosya düzeni, test, asset ve öncelik bölümleriyle tamamlandı; `PROGRESS.md` başında durum özeti, borçlar ve sonraki adım; `DECISIONS.md` ve `CHANGELOG.md` güncellendi. Süreç satırı: her oturum sonunda bunları güncelle. |
 | 48 | Beceri, MCP, açık kaynak | Var | `docs/TOOLING.md`: kategori başına gerçekte bulunan skill ve MCP, dokuz açık kaynak projenin lisansı ve projedeki yeri, beş asset kaynağının güncel lisansı. Bulgular: Rapier.js deposu arşivlendi, Quaternius CC0'dan kendi lisansına geçti; Kenney ve OpenGameArt sayfaları okunamadı. Süreç satırı: yeni araç ve kaynakları buraya işle. |
 | 49 | Test ve kabul | Var | `docs/ACCEPTANCE.md`: brief'teki 19 senaryo testle eşlendi (18 geçti, #4 kısmen kanıtlı); yetkisiz kamu bütçesi testi eklendi. Terfi ve `city-memory` testleri düzeltildi. Açık: `world.spec` eski hatası, tam Playwright koşulmadı. |
-| 50 | İlk oturum | Var | Oynanabilir mahalle çekirdeği var, kabul kanıtları ilerleme kayıtlarında. |
+| 50 | İlk oturum | Var | `docs/FIRST_SESSION.md`: brief'in 17 adımı ve 11 alanı koda ve masaüstü/mobil ekran görüntülerine karşı denetlendi, hepsi var; `world.spec` düzeltildi (iki profilde geçiyor). Açık: gerçek cihaz FPS ölçümü. |
 
 ## Bir sonraki uygulama dilimi
 

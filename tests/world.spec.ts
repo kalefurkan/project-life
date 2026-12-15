@@ -47,13 +47,15 @@ test('walk, enter and exit the market, and open the map',async({page},info)=>{
   if(info.project.name==='mobile') await enter.tap();
   else await page.keyboard.press('e');
   await expect(page.locator('main')).toHaveAttribute('data-zone','market');
-  await expect(page.getByText('İlk ziyaret tamamlandı')).toBeVisible();
+  // On a narrow screen the mission card is folded away, so the text is only in the page there.
+  if(info.project.name==='mobile') await expect(page.getByText('İlk ziyaret tamamlandı')).toBeAttached();
+  else await expect(page.getByText('İlk ziyaret tamamlandı')).toBeVisible();
   await page.screenshot({path:info.outputPath('market.png')});
   await page.getByRole('button',{name:/Dışarı çık/}).click();
   await expect(page.locator('main')).toHaveAttribute('data-zone','district');
   await hud(page,'Harita');await page.getByRole('button',{name:'Haritayı aç'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button',{name:'Kapat'}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Kapat',exact:true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

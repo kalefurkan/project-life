@@ -2,10 +2,10 @@
 
 ## Durum özeti (yeni oturum önce bunu okur) — 15 Aralık 2026
 
-- **Tamamlanan:** ana prompt §1–§46 işlendi (kapsam durumu `MASTER_SCOPE.md`, faz durumu `ROADMAP.md`). Son teslimler: §43 mobil performans, §44 ses, §45 tutundurma, §46 fazlar, §47 belgeler.
-- **Sıradaki:** §48 skill, MCP ve açık kaynak kaydı; §49 test ve kabul kanıtı; §50 ilk oturum görevleri. Sonra `ROADMAP.md` "Sıradaki işler".
+- **Tamamlanan:** ana prompt §1–§50 işlendi (kapsam durumu `MASTER_SCOPE.md`, faz durumu `ROADMAP.md`). Son teslimler: §43 mobil performans, §44 ses, §45 tutundurma, §46 fazlar, §47 belgeler.
+- **Sıradaki:** `ROADMAP.md` "Sıradaki işler" ve MASTER_SCOPE'taki "Kısmi" satırlar.
 - **Kalan (özet):** Faz 11 mobil derleme ve gerçek cihaz ölçümü; gerçek çok oyunculu deneme; gerçek ödeme sağlayıcısı; MASTER_SCOPE'ta "Kısmi" satırlar (§10, §13, §14, §17–§19, §31, §35).
-- **Teknik borçlar:** Capacitor paketleri kurulmadı (ağ); `world.spec` iki testi öncesinden de kırık ("Kapat" düğmesi iki eşleşme, "İlk ziyaret tamamlandı" bulunamıyor); `professions` vitest testi nadiren zaman aşımına düşer; ses seviyeleri kulakla ayarlanmadı; tam Playwright paketi uzun süredir koşulmadı.
+- **Teknik borçlar:** Capacitor paketleri kurulmadı (ağ); `professions` vitest testi nadiren zaman aşımına düşer; ses seviyeleri kulakla ayarlanmadı; tam Playwright paketi uzun süredir koşulmadı.
 - **Çalışma ağacı:** `.agents/`, `.codex/`, `.claude/launch.json` takipsiz ve commit edilmez.
 
 ## 7 Aralık 2026 — 3D asset altyapısı
@@ -812,3 +812,9 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Başarısız ve düzeltilmedi: `professions.spec` terfi düğmesi (tek başına da kırık), `city-memory.spec` (170 > 169 geometri). Nedenleri araştırılmadı.
 - Teknik borca eklendi: bu iki test. Not: arka planda kalan test sunucuları (4173/4311) sonraki Playwright koşusunu 'port kullanımda' hatasıyla durdurur; kendim temizledim.
 - Düzeltme (aynı gün): terfi testi eski arayüze göre yazılmıştı (kalabalık nokta artık liste düğmesi, 13bc739); `city-memory` sınırı 20→40 (ölçüm: turla büyümüyor, 23 üstünde kalıyor). İkisi masaüstü ve mobilde 2 koşuda geçti.
+
+## §50 ilk oturum (15 Aralık 2026)
+
+- `docs/FIRST_SESSION.md`: 17 adım ve başlangıç dünyasının 11 alanı denetlendi, hepsi var. Masaüstü ve mobil açılış ekranları elle incelendi, görsel hata yok.
+- `world.spec` düzeltildi (iki test sorunu, uygulama doğruydu); masaüstü ve mobilde geçiyor. Başsız ölçüm: masaüstü 50, mobil 16 FPS (yazılım GL, gerçek cihaz değil).
+- **Ana prompt §1–§50 işlendi.** Kalan işler `ROADMAP.md` 'Sıradaki işler' ve `MASTER_SCOPE.md` 'Kısmi' satırlarında.
