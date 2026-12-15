@@ -14,6 +14,7 @@ function csBase(schema) {
   if(schema.type==='number') return 'double';
   if(schema.type==='boolean') return 'bool';
   if(schema.type==='array') return csBase(schema.items)+'[]';
+  if(schema.type==='object'&&schema.properties&&schema.title) return schema.title;
   if(schema.type==='object'&&schema.additionalProperties&&typeof schema.additionalProperties==='object') return `Dictionary<string, ${csBase(schema.additionalProperties)}>`;
   throw new Error('unsupported schema '+JSON.stringify(schema));
 }
@@ -35,7 +36,11 @@ namespace ProjectLife.Net
         public const string Header = "${clientApiHeader}";
     }
 `;
-for(const [,schema] of Object.entries(contracts)) {
+// Nested object schemas (those with a title) get their own class, generated before the messages that use them.
+const nested=[];
+const seen=new Set(Object.values(contracts).map(c=>c.title));
+for(const schema of Object.values(contracts)) for(const prop of Object.values(schema.properties??{})) if(prop.type==='object'&&prop.properties&&prop.title&&!seen.has(prop.title)) {seen.add(prop.title);nested.push(prop);}
+for(const schema of [...nested,...Object.values(contracts)]) {
   const required=new Set(schema.required??[]);
   out+=`\n    /// <summary>${schema.title}. Optional fields that are null are left out by ToMap().</summary>\n    public class ${schema.title}\n    {\n`;
   for(const [name,prop] of Object.entries(schema.properties)) {
@@ -45,7 +50,8 @@ for(const [,schema] of Object.entries(contracts)) {
   out+=`\n        public Dictionary<string, object> ToMap()\n        {\n            var map = new Dictionary<string, object>();\n`;
   for(const [name,prop] of Object.entries(schema.properties)) {
     const optional=!required.has(name);
-    out+=optional?`            if (${name} != null) map["${name}"] = ${name};\n`:`            map["${name}"] = ${name};\n`;
+    const value=prop.type==='object'&&prop.properties&&prop.title?`${name}.ToMap()`:name;
+    out+=optional?`            if (${name} != null) map["${name}"] = ${value};\n`:`            map["${name}"] = ${value};\n`;
   }
   out+=`            return map;\n        }\n    }\n`;
 }

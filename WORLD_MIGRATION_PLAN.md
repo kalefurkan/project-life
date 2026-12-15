@@ -26,8 +26,14 @@ Amaç: oyunun dünyası (`packages/world-system`) Unity'de aynı yerde, aynı ö
 - `face` (kapı yönü) şimdilik kullanılmıyor; kutular döndürülmüyor. Gerçek binalarla birlikte eklenecek.
 
 ## Bilinen sınırlar / sıradaki işler
-1. Yalnız `district` oyunda gösteriliyor; karakterin bölgesi değişince (kapı/metro) `LoadHood` çağrılmıyor.
+1. ~~Bölge değişimi~~ Yapıldı (aşağıda). Kalan: oda/ev iç mekânları dışa aktarılmıyor, içerideyken dış dünya boş.
 2. Parçalar şu an hep önceden JSON'dan okunuyor; büyük dünyada Addressables'a geçilecek.
 3. Parcel ve Country seviyeleri veri gelince eklenecek.
 4. Çok oyunculu bölge geçişinde komşu mahalle ön yükleme (§27) Unity'de yok.
 5. Performans yalnızca kutularla ve başsız editörde görüldü; gerçek cihaz ölçümü yok.
+
+## Bölge geçişi (Unity, 15 Aralık 2026)
+- `WalkController.Travel(PortalWay)` sunucuya `portal` mesajı yollar (kapı `enter/exit`, `gate`, `metro`, `taxi`); karar sunucuda (`passage` kuralı). Cevap `travel` mesajıyla gelir (`problem` boşsa başarılı). Yeni yer sunucu durumundaki `zone` alanından okunur.
+- `PlayableBootstrap` kendi `zone` değerini izler: dış mekân ise `WorldImporter.LoadHood`, oda/ev ise `Clear`. Yer değişince tahmin sıfırlanır ve sunucunun verdiği noktadan başlar.
+- Testle doğrulandı: kilitli komşu mahalleye taksi `LOCKED` ile reddedilir (yeni karakterde yalnız başlangıç mahallesi açık), markete yürüyüp girilir (dış dünya boşalır), çıkınca merkez mahalle yeniden kurulur ve gövde kapının önünde durur.
+- Doğrulanmadı: mahalleden mahalleye gerçek geçiş (yeni karakter için kilitli; içe aktarıcı başka mahalleyle doğrudan test edildi), araçla geçiş, komşu mahalle ön yükleme.

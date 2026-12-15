@@ -10,6 +10,25 @@ namespace ProjectLife.Net
         public const string Header = "x-life-api";
     }
 
+    /// <summary>PortalWay. Optional fields that are null are left out by ToMap().</summary>
+    public class PortalWay
+    {
+        public string kind;
+        public string room;
+        public string place;
+        public string to;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["kind"] = kind;
+            if (room != null) map["room"] = room;
+            if (place != null) map["place"] = place;
+            if (to != null) map["to"] = to;
+            return map;
+        }
+    }
+
     /// <summary>RegisterBody. Optional fields that are null are left out by ToMap().</summary>
     public class RegisterBody
     {
@@ -110,6 +129,38 @@ namespace ProjectLife.Net
             if (model != null) map["model"] = model;
             if (vehicleId != null) map["vehicleId"] = vehicleId;
             if (garage != null) map["garage"] = garage;
+            return map;
+        }
+    }
+
+    /// <summary>PortalMessage. Optional fields that are null are left out by ToMap().</summary>
+    public class PortalMessage
+    {
+        public long seq;
+        public string zone;
+        public PortalWay way;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["seq"] = seq;
+            map["zone"] = zone;
+            map["way"] = way.ToMap();
+            return map;
+        }
+    }
+
+    /// <summary>TravelMessage. Optional fields that are null are left out by ToMap().</summary>
+    public class TravelMessage
+    {
+        public long seq;
+        public string problem;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["seq"] = seq;
+            map["problem"] = problem;
             return map;
         }
     }

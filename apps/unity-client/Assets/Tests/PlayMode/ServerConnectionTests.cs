@@ -153,6 +153,63 @@ namespace ProjectLife.Tests
             UnityEngine.Object.Destroy(go); UnityEngine.Object.Destroy(cam.gameObject);
         }
 
+        static IEnumerator WalkTo(PlayableBootstrap boot, double tx, double tz, float reach, float seconds)
+        {
+            var until = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < until)
+            {
+                var (x, z) = Coordinates.ToServer(boot.walker.PredictedPosition ?? boot.follow.target.position);
+                double dx = tx - x, dz = tz - z; var len = Math.Sqrt(dx * dx + dz * dz);
+                if (len < reach) break;
+                boot.walker.moveOverride = new UnityEngine.Vector2((float)(-dx / len), (float)(dz / len));   // server direction -> screen input
+                yield return null;
+            }
+            boot.walker.moveOverride = new UnityEngine.Vector2(0, 0);
+            yield return Wait(0.6f);   // let the last steps be acknowledged
+        }
+
+        [UnityTest]
+        public IEnumerator DoorAndGateChangeThePlaceAndTheWorldFollows()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.follow == null || boot.follow.target == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
+            Assert.AreEqual("district", boot.world.HoodId, "start hood not loaded");
+
+            // A neighbouring hood is locked for a brand-new character: the server must say so and nothing may change.
+            boot.walker.Travel(new PortalWay { kind = "taxi", to = "ihlamur" });
+            yield return Wait(1.0f);
+            Assert.AreEqual("LOCKED", boot.walker.LastTravelProblem, "a locked hood must be refused");
+            Assert.AreEqual("district", boot.world.HoodId);
+
+            // Walk to the market door and go in: no outdoor world inside a room.
+            yield return WalkTo(boot, -11, -6.5, 1.0f, 8f);
+            boot.walker.Travel(new PortalWay { kind = "enter", room = "market" });
+            var until = Time.realtimeSinceStartup + 4f;
+            while (boot.world.HoodId != null && Time.realtimeSinceStartup < until) yield return null;
+            UnityEngine.Debug.Log("PL_TRAVEL enter problem='" + boot.walker.LastTravelProblem + "' zone=" + boot.walker.room.State.players[boot.walker.selfId].zone);
+            Assert.AreEqual("", boot.walker.LastTravelProblem ?? "", "the server refused the door");
+            Assert.AreEqual("market", boot.walker.room.State.players[boot.walker.selfId].zone);
+            Assert.IsNull(boot.world.HoodId, "nothing outdoors is drawn inside a room");
+            Assert.AreEqual(0, boot.world.LiveChunks.Count);
+
+            // Walk out again: the district comes back around the character.
+            yield return WalkTo(boot, 0, 4.15, 1.0f, 4f);
+            boot.walker.Travel(new PortalWay { kind = "exit", room = "market" });
+            until = Time.realtimeSinceStartup + 4f;
+            while (boot.world.HoodId != "district" && Time.realtimeSinceStartup < until) yield return null;
+            yield return Wait(0.8f);
+            var me = boot.walker.room.State.players[boot.walker.selfId];
+            UnityEngine.Debug.Log("PL_TRAVEL exit problem='" + boot.walker.LastTravelProblem + "' zone=" + me.zone + " at=" + me.x + "," + me.z + " chunks=" + boot.world.LiveChunks.Count);
+            Assert.AreEqual("district", me.zone);
+            Assert.AreEqual("district", boot.world.HoodId);
+            Assert.Greater(boot.world.LiveChunks.Count, 0);
+            Assert.Less(UnityEngine.Vector3.Distance(Coordinates.ToUnity(me.x, me.z, 1f), boot.follow.target.position), 0.5f, "body must be at the door outside");
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
         [Test]
         public void WorldImporterBuildsTheDistrictInChunks()
         {
@@ -173,6 +230,10 @@ namespace ProjectLife.Tests
             Assert.IsFalse(world.LiveChunks.ContainsKey("district/c-1_-1") && world.LiveChunks.Count > near + 1);
             world.LoadAround(0, 0, 100);
             Assert.AreEqual(world.TotalChunks, world.LiveChunks.Count, "a huge radius builds everything");
+            // Another neighbourhood replaces it entirely (hood-to-hood travel itself is locked for new characters, so the importer is tested directly).
+            world.LoadHood("ihlamur"); world.LoadAround(0, 0, 100);
+            Assert.AreEqual("ihlamur", world.HoodId); Assert.Greater(world.LiveChunks.Count, 0);
+            Assert.IsFalse(world.HasHood("market"), "rooms are not exported");
             UnityEngine.Object.DestroyImmediate(go);
         }
 

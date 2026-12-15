@@ -28,12 +28,23 @@ namespace ProjectLife.Net
         public int TotalChunks => chunkData.Count;
         public IReadOnlyDictionary<string, GameObject> LiveChunks => live;
 
+        string Folder => string.IsNullOrEmpty(worldFolder) ? Path.Combine(Application.streamingAssetsPath, "World") : worldFolder;
+
+        /// <summary>True when the world export has this outdoor place (rooms and homes are not exported).</summary>
+        public bool HasHood(string id) => File.Exists(Path.Combine(Folder, "hoods", id + ".json"));
+
+        /// <summary>Removes everything drawn (we are inside a room, nothing outdoors to show).</summary>
+        public void Clear()
+        {
+            foreach (var go in live.Values) Destroy(go);
+            live.Clear(); chunkData.Clear(); hoodId = null;
+        }
+
         public void LoadHood(string id)
         {
             foreach (var go in live.Values) Destroy(go);
             live.Clear(); chunkData.Clear(); hoodId = id;
-            var folder = string.IsNullOrEmpty(worldFolder) ? Path.Combine(Application.streamingAssetsPath, "World") : worldFolder;
-            var hood = JsonUtility.FromJson<WorldHood>(File.ReadAllText(Path.Combine(folder, "hoods", id + ".json")));
+            var hood = JsonUtility.FromJson<WorldHood>(File.ReadAllText(Path.Combine(Folder, "hoods", id + ".json")));
             if (hood.schema != 1) throw new InvalidOperationException("unsupported world schema " + hood.schema);
             foreach (var c in hood.chunks) chunkData[c.id] = c;
             if (root == null) root = new GameObject("World").transform;

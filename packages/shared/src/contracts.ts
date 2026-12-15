@@ -57,10 +57,27 @@ export const vehicleMessage = {
   },
 } as const;
 
+/** One way of changing place: a door of a room (`enter`/`exit`), a border gate, the metro or a taxi. */
+export const portalWay = {
+  title:'PortalWay',type:'object',required:['kind'],
+  properties:{kind:{type:'string',enum:['enter','exit','gate','metro','taxi']},room:nonEmpty,place:{type:'string',minLength:5,maxLength:60},to:nonEmpty},
+} as const;
+
+/** Room message "portal". Which doors/neighbours exist is game data; the server decides (world-system `passage`). */
+export const portalMessage = {
+  title:'PortalMessage',type:'object',required:['seq','zone','way'],
+  properties:{seq:{type:'integer',minimum:1,maximum:Number.MAX_SAFE_INTEGER},zone:nonEmpty,way:portalWay},
+} as const;
+
+/** Room message "travel" (server to client): the answer to a portal message; `problem` is empty when it worked. */
+export const travelMessage = {
+  title:'TravelMessage',type:'object',required:['seq','problem'],properties:{seq:{type:'integer'},problem:{type:'string'}},
+} as const;
+
 /** Room message "ack" (server to client): where the server put the character after a given input. */
 export const ackMessage = {
   title:'AckMessage',type:'object',required:['seq','zone','x','z','dropped'],
   properties:{seq:{type:'integer'},zone:nonEmpty,x:{type:'number'},z:{type:'number'},dropped:{type:'integer',minimum:0}},
 } as const;
 
-export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,ackMessage} as const;
+export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,portalMessage,travelMessage,ackMessage} as const;

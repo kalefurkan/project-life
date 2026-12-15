@@ -24,7 +24,6 @@ namespace ProjectLife.Net
                 var cam = Camera.main != null ? Camera.main : new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
                 cam.tag = "MainCamera"; follow = cam.gameObject.AddComponent<FollowCamera>();
                 world = gameObject.AddComponent<WorldImporter>();
-                world.LoadHood("district");   // TODO: follow the character's zone (hood changes) instead of the start hood
                 status = "playing";
             }
             catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }
@@ -34,7 +33,11 @@ namespace ProjectLife.Net
 
         void Update()
         {
-            if (world != null && walker != null && walker.PredictedPosition is Vector3 pos) { var (sx, sz) = Coordinates.ToServer(pos); world.LoadAround(sx, sz, 2); }
+            if (world != null && walker?.room?.State?.players != null && walker.room.State.players.TryGetValue(walker.selfId, out var me) && me != null && me.zone != world.HoodId)
+            {
+                if (world.HasHood(me.zone)) world.LoadHood(me.zone); else world.Clear();   // outdoors: that place; inside a room or home: nothing outdoors
+            }
+            if (world != null && world.HoodId != null && walker != null && walker.PredictedPosition is Vector3 pos) { var (sx, sz) = Coordinates.ToServer(pos); world.LoadAround(sx, sz, 2); }
             if (follow != null && follow.target == null && view != null)
                 foreach (var b in view.Bodies) if (b.Key == walker.selfId) follow.target = b.Value.transform;
         }

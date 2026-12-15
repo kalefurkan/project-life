@@ -54,10 +54,23 @@ namespace ProjectLife.Net
             return from + d * ((run ? RunSpeed : WalkSpeed) / 60f);
         }
 
+        string lastZone;
+        public string LastTravelProblem { get; private set; }
+        public int TravelAnswers { get; private set; }
+
         void Subscribe()
         {
             subscribed = true;
             room.OnMessage<AckMessage>("ack", OnAck);
+            room.OnMessage<TravelMessage>("travel", t => { LastTravelProblem = t.problem; TravelAnswers++; });
+        }
+
+        /// <summary>Asks the server to change place (door, gate, metro, taxi). The server decides; the zone change arrives in the state.</summary>
+        public void Travel(PortalWay way)
+        {
+            var players = room?.State?.players;
+            if (players == null || !players.TryGetValue(selfId, out var self) || self == null) return;
+            _ = room.Send("portal", new PortalMessage { seq = ++seq, zone = self.zone, way = way }.ToMap());
         }
 
         void OnAck(AckMessage ack)
@@ -76,6 +89,7 @@ namespace ProjectLife.Net
             var players = room?.State?.players;
             if (players == null || !players.TryGetValue(selfId, out var self) || self == null) return;
             if (!subscribed) Subscribe();
+            if (lastZone != self.zone) { lastZone = self.zone; hasPrediction = false; pending.Clear(); delayed.Clear(); owed = 0; }   // new place: start from the server's spot
             if (!hasPrediction) { predicted = new Vector2((float)self.x, (float)self.z); hasPrediction = true; }
 
             while (delayed.Count > 0 && delayed.Peek().due <= Time.realtimeSinceStartup)

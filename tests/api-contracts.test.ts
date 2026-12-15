@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
 import {apiVersion,clientApiHeader,contracts} from '../packages/shared/src/contracts';
 import {movementRules} from '../packages/game-config/src/index';
-import {parseInput,parseVehicle} from '../apps/game-server/src/rooms';
+import {parseInput,parsePortal,parseVehicle} from '../apps/game-server/src/rooms';
 import {createServer} from '../apps/game-server/src/server';
 
 // ajv is fastify's own validator; take the very copy the server uses.
@@ -40,6 +40,17 @@ test('the shared vehicle contract and the server parser agree on samples',()=>{
   const bad:unknown[]=[{seq:1,action:'steal'},{seq:0,action:'take'},{seq:1,action:'enter',vehicleId:'nope'},{action:'take'}];
   for(const sample of good) {expect(check('vehicleMessage',sample)).toBe(true);expect(parseVehicle(sample)).toBeDefined();}
   for(const sample of bad) {expect(check('vehicleMessage',sample),JSON.stringify(sample)).toBe(false);expect(parseVehicle(sample),JSON.stringify(sample)).toBeUndefined();}
+});
+
+test('the shared portal contract and the server parser agree on samples',()=>{
+  const good=[{seq:1,zone:'district',way:{kind:'taxi',to:'ihlamur'}},{seq:2,zone:'district',way:{kind:'metro',to:'ihlamur'}},{seq:3,zone:'district',way:{kind:'gate',to:'ihlamur'}}];
+  const bad:unknown[]=[{seq:1,zone:'district',way:{kind:'warp',to:'ihlamur'}},{seq:0,zone:'district',way:{kind:'taxi',to:'ihlamur'}},{seq:1,zone:'district'},{seq:1,zone:'district',way:{kind:'taxi'}}];
+  for(const sample of good) {expect(check('portalMessage',sample),JSON.stringify(sample)).toBe(true);expect(parsePortal(sample),JSON.stringify(sample)).toBeDefined();}
+  for(const sample of bad) {
+    // The schema rejects bad shapes; the parser also rejects them (a taxi without `to` is a shape error only the parser sees).
+    expect(parsePortal(sample),JSON.stringify(sample)).toBeUndefined();
+  }
+  for(const sample of bad.slice(0,3)) expect(check('portalMessage',sample),JSON.stringify(sample)).toBe(false);
 });
 
 test('HTTP body contracts accept and reject the right shapes',()=>{
