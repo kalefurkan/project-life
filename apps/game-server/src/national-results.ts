@@ -41,9 +41,10 @@ export async function settleNationalElection(db:Pool,kind:NationalElectionKind) 
         const candidates=rows.filter(row=>row.office===seat.id);
         const {status,winnerIndex}=municipalOutcome(candidates.map(row=>row.votes));
         if(winnerIndex>=0) winners.push(candidates[winnerIndex]);
-        await client.query(`INSERT INTO ${kind}_election_results(election_at,office_id,term_ends_at,status,candidates)
-          VALUES($1,$2,$3,$4,$5)`,[start,seat.id,termEnd,status,
-          JSON.stringify(candidates.map(({name,partyName,votes},i)=>({name,partyName,votes,winner:i===winnerIndex})))]);
+        await client.query(`INSERT INTO ${kind}_election_results(election_at,office_id,term_ends_at,status,candidates${kind==='presidency'?',winner_id':''})
+          VALUES($1,$2,$3,$4,$5${kind==='presidency'?',$6':''})`,[start,seat.id,termEnd,status,
+          JSON.stringify(candidates.map(({name,partyName,votes},i)=>({name,partyName,votes,winner:i===winnerIndex}))),
+          ...(kind==='presidency'?[winnerIndex>=0?candidates[winnerIndex].id:null]:[])]);
       }
       await assignElectedSeats(client,seats.map(seat=>seat.id),winners,end);
     }

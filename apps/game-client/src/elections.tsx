@@ -17,6 +17,7 @@ const applicationErrors:Record<string,string>={
   CANDIDACY_INELIGIBLE:'Adaylık için 18 yaşını doldurmalısın.',
   CANDIDACY_NOT_NOMINATED:'Bu belediye için geçerli bir parti adaylığın bulunmuyor.',
   COUNCIL_WRONG_DISTRICT:'Yalnızca kayıtlı mahallenin belediye meclisine aday olabilirsin.',
+  CANDIDACY_TERM_LIMIT:'Cumhurbaşkanlığına üst üste en fazla iki dönem seçilebilirsin.',
   CANDIDACY_EXISTS:'Bu dönem için adaylık kaydı zaten var.',
   CAMPAIGN_CLOSED:'Bu seçimin kampanya dönemi kapalı.',
   CAMPAIGN_NOT_CANDIDATE:'Etkinlik yayımlamak için partinin onaylı adayı olmalısın.',

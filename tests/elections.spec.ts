@@ -91,6 +91,12 @@ test('an approved candidate can campaign and the local voter can cast one secret
         await db.query("UPDATE presidency_election_calendar SET first_vote_at=clock_timestamp()+interval '5 days'");
         const nominated=await page.request.post('/api/parties/action',{headers,data:{kind:'nominate',officeId,characterId}});
         expect(nominated.status()).toBe(200);
+        // V2: two terms in a row is the limit.
+        await db.query("INSERT INTO presidency_election_results(election_at,office_id,term_ends_at,status,candidates,winner_id) SELECT now()-(g||' days')::interval,'president',now(),'elected','[]',$1 FROM generate_series(100,101) g",[characterId]);
+        const blocked=await postNational('apply',{officeId,votingStartsAt:(await get()).votingStartsAt});
+        expect(blocked.status()).toBe(409);
+        expect(await blocked.json()).toEqual({code:'CANDIDACY_TERM_LIMIT'});
+        await db.query('DELETE FROM presidency_election_results WHERE election_at<now()-interval \'50 days\'');
         const applied=await postNational('apply',{officeId,votingStartsAt:(await get()).votingStartsAt});
         expect(applied.status(),await applied.text()).toBe(200);
         await db.query("UPDATE presidency_election_calendar SET first_vote_at=clock_timestamp()+interval '2 days'");

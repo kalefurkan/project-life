@@ -224,6 +224,10 @@ export function registerElections(api:FastifyInstance,db:Pool,identity:(request:
         const nomination=(await nominations(client,current.characterId,nationalSeats[kind].map(seat=>seat.id)))
           .find(row=>row.office_id===request.body.officeId);
         if(!nomination) throw new Refused('CANDIDACY_NOT_NOMINATED');
+        if(kind==='presidency') {   // V2 karar 28: at most 2 terms in a row
+          const {rows:last}=await client.query<{winner_id:string|null}>('SELECT winner_id FROM presidency_election_results ORDER BY election_at DESC LIMIT 2');
+          if(last.length===2&&last.every(row=>row.winner_id===current.characterId)) throw new Refused('CANDIDACY_TERM_LIMIT');
+        }
         const added=await client.query(`
           INSERT INTO ${kind}_candidacies(election_at,office_id,character_id,party_id)
           SELECT $1::timestamptz,$2,$3::uuid,$4::uuid WHERE clock_timestamp() < $5::timestamptz ON CONFLICT DO NOTHING`,

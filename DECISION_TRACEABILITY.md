@@ -30,8 +30,8 @@ Kaynak: `Project_Life_Master_Development_Prompt.md` bölüm 1. Durumlar 15 Aral�
 | 24 | Yeni nesle sınırlı servet, mülkiyet, aile geçmişi | Yok | Miras/vergi yok. | Faz 5 |
 | 25 | Nihai Legacy: prestij, tarih, özel sosyal içerik | Yok | Rozet/başarı sistemi (achievements.ts) var; Legacy yok. | Faz 2 (temel), Faz 5 |
 | 26 | Ulusal savaş gönüllü, mesleğe özel teşvik | Yok | Yok. | Faz 7 |
-| 27 | Cumhurbaşkanlığı 30 gerçek gün | Doğrulanacak | Belediye seçim döngüsü gerçek gün olarak ayarlı (elections.ts); ulusal makam süresi koddan doğrulanmadı. | Faz 1 görev F1-04 |
-| 28 | En fazla 2 ardışık dönem | Doğrulanacak | Kodda sınır bulunamadı. | Faz 1 görev F1-04 |
+| 27 | Cumhurbaşkanlığı 30 gerçek gün | Var (15 Aralık) | Migration 093: presidency_election_calendar.cycle_days=30. | F1-04 ☑ |
+| 28 | En fazla 2 ardışık dönem | Var (15 Aralık) | `CANDIDACY_TERM_LIMIT`; tests/elections.spec.ts. | F1-04 ☑ |
 | 29 | Uzun çevrim dışında yaşlanma durur | Var (15 Aralık) | Migration 092: 168 oyun günü/yıl, `activity_at` + `touch_activity`, 5 dk'lık oturum sayılır; tests/character.test.ts. Gerçek zamanlı uzun soak ölçülmedi. | F1-01 ☑ |
 | 30 | Emeklilik belirli yaştan sonra isteğe bağlı | Var | ageRequirements.retirement=60, retire eylemi. | — |
 | 31 | Oyuncu ekonomisi + dinamik NPC desteği | Var | npcEconomy, tedarik, ayarlanabilir değerler, testli. | Sürekli ölçüm |

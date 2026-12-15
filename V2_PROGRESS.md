@@ -14,7 +14,7 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 |---|---|---|---|
 | F1-01 | Yaşlanma: 14 gerçek gün = 1 yıl; 14 gün çevrim dışında duraklama | 17, 29, 41 | ☑ |
 | F1-03 | Ekonomi simülasyonu 1/10/50/100/500/1000/5000 sentetik ajan, ölçüm raporu | 31, 45 | ☐ |
-| F1-04 | Ulusal makam: 30 gün (bugün 90 gün: PROGRESS.md satır 641), en çok 2 ardışık dönem (doğrula, gerekirse ekle) | 27, 28 | ☐ |
+| F1-04 | Ulusal makam: 30 gün (30 gün ve 2 dönem sınırı uygulandı, migration 093) | 27, 28 | ☑ |
 | F1-05 | Genel oyuncu sözleşmesi + emanet durum makinesi | 33 | ☐ |
 | F1-07 | Dünya hiyerarşisi veri katmanı (Ülke>Şehir>Mahalle) + ülke bayrağı | 1, 19 | ☐ |
 | F1-08 | İlk 30 dakika ölçümü (docs/FIRST_SESSION.md ile) | — | ☐ |
@@ -29,4 +29,4 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 | Faz 3–8 | Yeraltı/PvP, medeniyet, nesil, ülkeler, savaş, dünya liderliği | bkz. V2 bölüm 18 | ☐ |
 
 ## Oturum günlüğü
-- **15 Aralık 2026 (oturum 1):** Ana prompt okundu, Faz 0 belgeleri yazıldı. F1-01 bitti: migration 092 (168 oyun günü/yıl, çevrim dışı duraklama), oyun sunucusu 5 dakikayı geçen oturumu "oynadı" sayıyor (`touchActivity`), testler: Vitest 235/235, friends/moderation/professions (masaüstü) geçti. Geliştirici veritabanına (`project_life`) uygulandı, mevcut yaşlar değişmedi. Bilinen: devlet başkanlığı seçim takvimi bugün 90 gerçek gün (karar 30 gün) → F1-04. Sıradaki: F1-04, sonra F1-05.
+- **15 Aralık 2026 (oturum 1):** Ana prompt okundu, Faz 0 belgeleri yazıldı. F1-01 bitti: migration 092 (168 oyun günü/yıl, çevrim dışı duraklama), oyun sunucusu 5 dakikayı geçen oturumu "oynadı" sayıyor (`touchActivity`), testler: Vitest 235/235, friends/moderation/professions (masaüstü) geçti. Geliştirici veritabanına (`project_life`) uygulandı, mevcut yaşlar değişmedi. Bilinen: devlet başkanlığı seçim takvimi bugün 90 gerçek gün (karar 30 gün) → F1-04. F1-04 bitti: devlet başkanlığı döngüsü 30 gün, üst üste en fazla 2 dönem (`CANDIDACY_TERM_LIMIT`, tests/elections.spec.ts). Sıradaki: F1-05 (genel sözleşme + emanet).
