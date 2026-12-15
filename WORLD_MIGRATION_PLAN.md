@@ -51,3 +51,9 @@ Amaç: oyunun dünyası (`packages/world-system`) Unity'de aynı yerde, aynı ö
 - Testle doğrulandı (başsız, yerel sunucu): doğu garajına yürüyüp bisiklet kiralama, sürüş (2 sn'de 7,6 m, hız üst sınırda 6,5), sağa direksiyon aracı saat yönünde döndürür (yaw artar), fren, inme ve yürüme tahmininin geri gelmesi.
 - Sürüşte yerel tahmin YOK: araç yalnız sunucu durumundan çizilir. 6,5 m/s'de görsel gecikme ~0,9 m (20 Hz yama + yumuşatma); aradeğerleme sonraki iş.
 - Denenmedi: sahip olunan araç (`vehicleId`), yolcu (`ride`/`open`), benzin/bakım, çarpışma ve duvara sürtme, kiralık otomobil (ehliyet gerekir), mahalle sınırı geçişi araçla.
+
+## Oyun içi arayüz (Unity, 15 Aralık 2026)
+- Sözleşmeler: `LifeSummary` (cüzdan + dokuz ihtiyaç; `GET /api/life`'ın HUD'un okuduğu kısmı), `ChatSend`, `ChatEvent`. C# `Messages.cs`'e üretilir.
+- `LifeClient` (açılışta, 15 sn'de bir ve `needs` mesajında okur), `ChatClient` (`chat`/`chat_error`), `HudView` (uGUI, kodla kurulur): sol üst cüzdan + dokuz ihtiyaç çubuğu (stres yüksekse, diğerleri düşükse kırmızı), sol alt sohbet kutusu (Enter ile yaz, yakınlık kanalı). Yazarken yürüme girdisi kapanır. Salt okunur: HUD oyun durumunu değiştirmez.
+- Testle doğrulandı: yeni karakter 250,00 ₺ ile başlar, ihtiyaçlar 0-100, hazır mesaj sunucudan geçip kutuda görünür; ekran görüntüsü alındı. On yedi Unity testi GEÇTİ.
+- Yok: sohbet kanalı seçimi (yalnız yakınlık), serbest yazı yaş kapısı hata mesajı görsel testi, envanter, görevler, harita, ayarlar, dokunmatik düzen, Türkçe yazı tipi dışında font/ikon; mobil ölçek denenmedi.

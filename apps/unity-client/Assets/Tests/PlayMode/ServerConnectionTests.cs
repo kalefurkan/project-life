@@ -216,6 +216,34 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        [UnityTest]
+        public IEnumerator HudShowsWalletNeedsAndChat()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.hud == null || boot.life == null || boot.life.Current == null) && DateTime.UtcNow < end) yield return null;
+            Assert.IsNotNull(boot.life.Current, "the life data arrived: " + boot.life?.Error);
+            yield return Wait(0.5f);
+            StringAssert.Contains("₺", boot.hud.WalletText);
+            Assert.AreEqual(250.0, boot.life.Current.balanceMinor / 100.0, 0.001, "a new character starts with the start cash");
+            Assert.That(boot.life.Current.fullness, Is.InRange(0, 100));
+            // Chat: a ready phrase goes through and comes back to the sender.
+            _ = boot.chat.SendPhrase("nearby", 0);
+            var until = Time.realtimeSinceStartup + 4f;
+            while (boot.chat.Log.Count == 0 && boot.chat.LastError == null && Time.realtimeSinceStartup < until) yield return null;
+            Assert.IsNull(boot.chat.LastError, "chat refused: " + boot.chat.LastError);
+            Assert.AreEqual(1, boot.chat.Log.Count);
+            yield return Wait(0.3f);
+            StringAssert.Contains(boot.chat.Log[0].text, boot.hud.ChatText);
+            // screenshot for the record
+            var rt = new RenderTexture(960, 540, 24); var cam = Camera.main; cam.targetTexture = rt; cam.Render(); cam.targetTexture = null;
+            RenderTexture.active = rt; var tex = new Texture2D(960, 540); tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); tex.Apply(); RenderTexture.active = null;
+            System.IO.File.WriteAllBytes("/private/tmp/claude-501/unity-dl/hud.png", tex.EncodeToPNG());
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
         [Test]
         public void VehicleHeadingMatchesTheServerDrivingDirection()
         {

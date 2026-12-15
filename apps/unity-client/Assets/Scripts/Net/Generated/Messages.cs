@@ -180,6 +180,79 @@ namespace ProjectLife.Net
         }
     }
 
+    /// <summary>LifeSummary. Optional fields that are null are left out by ToMap().</summary>
+    public class LifeSummary
+    {
+        public long balanceMinor;
+        public long bankBalanceMinor;
+        public double fullness;
+        public double hydration;
+        public double energy;
+        public double health;
+        public double hygiene;
+        public double happiness;
+        public double social;
+        public double stress;
+        public double motivation;
+        public long revision;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["balanceMinor"] = balanceMinor;
+            map["bankBalanceMinor"] = bankBalanceMinor;
+            map["fullness"] = fullness;
+            map["hydration"] = hydration;
+            map["energy"] = energy;
+            map["health"] = health;
+            map["hygiene"] = hygiene;
+            map["happiness"] = happiness;
+            map["social"] = social;
+            map["stress"] = stress;
+            map["motivation"] = motivation;
+            map["revision"] = revision;
+            return map;
+        }
+    }
+
+    /// <summary>ChatSend. Optional fields that are null are left out by ToMap().</summary>
+    public class ChatSend
+    {
+        public string channel;
+        public long? phrase;
+        public string text;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["channel"] = channel;
+            if (phrase != null) map["phrase"] = phrase;
+            if (text != null) map["text"] = text;
+            return map;
+        }
+    }
+
+    /// <summary>ChatEvent. Optional fields that are null are left out by ToMap().</summary>
+    public class ChatEvent
+    {
+        public long id;
+        public string channel;
+        public string from;
+        public string name;
+        public string text;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["id"] = id;
+            map["channel"] = channel;
+            map["from"] = from;
+            map["name"] = name;
+            map["text"] = text;
+            return map;
+        }
+    }
+
     /// <summary>AckMessage. Optional fields that are null are left out by ToMap().</summary>
     public class AckMessage
     {

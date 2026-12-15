@@ -79,10 +79,33 @@ export const vehicleAnswer = {
   title:'VehicleAnswer',type:'object',required:['seq','problem'],properties:{seq:{type:'integer'},problem:{type:'string'}},
 } as const;
 
+/** The part of GET /api/life a HUD needs: wallet and the nine needs (0 to 100). The server sends much more; extra fields are ignored. */
+export const lifeSummary = {
+  title:'LifeSummary',type:'object',
+  required:['balanceMinor','bankBalanceMinor','fullness','hydration','energy','health','hygiene','happiness','social','stress','motivation','revision'],
+  properties:{
+    balanceMinor:{type:'integer'},bankBalanceMinor:{type:'integer'},
+    fullness:{type:'number'},hydration:{type:'number'},energy:{type:'number'},health:{type:'number'},hygiene:{type:'number'},
+    happiness:{type:'number'},social:{type:'number'},stress:{type:'number'},motivation:{type:'number'},revision:{type:'integer'},
+  },
+} as const;
+
+/** Room message "chat" (client to server): a ready phrase (`phrase` index) or free text (adults only); the server checks everything. */
+export const chatSend = {
+  title:'ChatSend',type:'object',required:['channel'],
+  properties:{channel:{type:'string',pattern:'^(general|nearby|(company|party|trade|group):[\\w-]{1,64})$'},phrase:{type:'integer',minimum:0},text:{type:'string'}},
+} as const;
+
+/** Room message "chat" (server to client). */
+export const chatEvent = {
+  title:'ChatEvent',type:'object',required:['id','channel','from','name','text'],
+  properties:{id:{type:'integer'},channel:nonEmpty,from:nonEmpty,name:nonEmpty,text:{type:'string'}},
+} as const;
+
 /** Room message "ack" (server to client): where the server put the character after a given input. */
 export const ackMessage = {
   title:'AckMessage',type:'object',required:['seq','zone','x','z','dropped'],
   properties:{seq:{type:'integer'},zone:nonEmpty,x:{type:'number'},z:{type:'number'},dropped:{type:'integer',minimum:0}},
 } as const;
 
-export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,portalMessage,travelMessage,vehicleAnswer,ackMessage} as const;
+export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,portalMessage,travelMessage,vehicleAnswer,lifeSummary,chatSend,chatEvent,ackMessage} as const;

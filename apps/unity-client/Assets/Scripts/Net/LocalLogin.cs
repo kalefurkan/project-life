@@ -11,7 +11,7 @@ namespace ProjectLife.Net
     /// <summary>Dev-only login against a LOCAL game server: registers a throw-away test account and joins the city room.</summary>
     public static class LocalLogin
     {
-        public class Result { public string CharacterId; public Room<CityState> Room; }
+        public class Result { public string CharacterId; public Room<CityState> Room; public string Api; public HttpClient Http; }
 
         public static string Between(string text, string key)
         {
@@ -40,7 +40,7 @@ namespace ProjectLife.Net
             if (ch.Item1 != HttpStatusCode.Created) throw new Exception("character: " + ch.Item2);
             var ticket = await Post("presence/ticket", "");
             var room = await new Client(roomEndpoint).JoinOrCreate<CityState>("city", new Dictionary<string, object> { { "ticket", Between(ticket.Item2, "ticket") } });
-            return new Result { CharacterId = Between(ch.Item2, "id"), Room = room };
+            return new Result { CharacterId = Between(ch.Item2, "id"), Room = room, Api = api, Http = http };
         }
     }
 }

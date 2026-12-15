@@ -44,7 +44,7 @@ namespace ProjectLife.Net
         {
             if (moveOverride.HasValue) return moveOverride.Value;
             var k = Keyboard.current;
-            if (k == null) return Vector2.zero;
+            if (k == null || HudView.TypingInChat) return Vector2.zero;   // typing a chat message is not walking
             float x = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1 : 0) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1 : 0);
             float y = (k.wKey.isPressed || k.upArrowKey.isPressed ? 1 : 0) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1 : 0);
             sprint = k.leftShiftKey.isPressed;

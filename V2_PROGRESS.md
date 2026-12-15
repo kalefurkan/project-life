@@ -77,3 +77,6 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 
 ## V2.1 araçlar (15 Aralık 2026)
 - Unity: araç çizimi, `vehicle` mesajı, sürüş girdisi (gaz/direksiyon); `config.json` ile hız/ölçü tek kaynak. On Unity PlayMode testi GEÇTİ (bisiklet kirala-sür-döndür-fren-in), `world-export`+`api-contracts`+`unity-contract` Vitest GEÇTİ, tsc temiz. Sürüşte tahmin yok; sahip olunan/yolcu/ehliyetli araç denenmedi.
+
+## V2.1 oyun içi arayüz (15 Aralık 2026)
+- Unity HUD: cüzdan, dokuz ihtiyaç, şehir sohbeti. Unity testleri 17/17 GEÇTİ, Vitest 11 GEÇTİ, tsc temiz. Gerçek cihaz/dokunmatik denenmedi.

@@ -3,7 +3,8 @@
   "rootNamespace": "ProjectLife.Net",
   "references": [
     "ColyseusSDK",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "UnityEngine.UI"
   ],
   "autoReferenced": true
 }

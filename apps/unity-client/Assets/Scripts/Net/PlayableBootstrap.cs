@@ -9,7 +9,7 @@ namespace ProjectLife.Net
         public string api = "http://127.0.0.1:4311";
         public string roomEndpoint = "ws://127.0.0.1:4312";
         public string characterName = "Unity Oyuncu";
-        public WorldImporter world; public CityView view; public WalkController walker; public FollowCamera follow;
+        public WorldImporter world; public CityView view; public WalkController walker; public FollowCamera follow; public LifeClient life; public ChatClient chat; public HudView hud;
         public string status = "connecting";
 
         async void Start()
@@ -23,6 +23,9 @@ namespace ProjectLife.Net
                 walker = gameObject.AddComponent<WalkController>(); walker.room = r.Room; walker.selfId = r.CharacterId; view.walker = walker;
                 var cam = Camera.main != null ? Camera.main : new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
                 cam.tag = "MainCamera"; follow = cam.gameObject.AddComponent<FollowCamera>();
+                life = gameObject.AddComponent<LifeClient>(); life.http = r.Http; life.api = r.Api; life.room = r.Room;
+                chat = gameObject.AddComponent<ChatClient>(); chat.room = r.Room;
+                hud = gameObject.AddComponent<HudView>(); hud.life = life; hud.chat = chat; hud.Build(cam);
                 world = gameObject.AddComponent<WorldImporter>();
                 status = "playing";
             }
