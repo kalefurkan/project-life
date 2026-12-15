@@ -54,7 +54,7 @@ export function useCompany(open:boolean,registered:boolean,onMoney:()=>void) {
 }
 type Company = ReturnType<typeof useCompany>;
 
-export function CompanyPanel({company,registered,perform,onDesk,zone,onHall}:{company:Company;registered:boolean;perform:Perform;onDesk:()=>void;zone:string;onHall:()=>void}) {
+export function CompanyPanel({company,registered,perform,onDesk,zone,onHall,onWork}:{company:Company;registered:boolean;perform:Perform;onDesk:()=>void;zone:string;onHall:()=>void;onWork:()=>void}) {
   const [chosen,setTab]=useState<'jobs'|'mine'|'sale'|null>(null);
   if(!registered) return <p className="account-description">Şirket işlemleri için Hesap menüsünden bir karakter oluştur.</p>;
   const {state,error}=company;
@@ -67,7 +67,7 @@ export function CompanyPanel({company,registered,perform,onDesk,zone,onHall}:{co
       <button role="tab" aria-selected={tab==='mine'} onClick={()=>setTab('mine')}>{state.company?'Şirketim':state.desk?'Departmanım':'Şirket kur'}</button>
       <button role="tab" aria-selected={tab==='sale'} onClick={()=>setTab('sale')}>Satılık</button>
     </div>
-    {tab==='sale'?<ForSale company={company} state={state} perform={perform} zone={zone} onHall={onHall}/>:tab==='jobs'?<Jobs company={company} state={state} onDesk={onDesk}/>
+    {tab==='sale'?<ForSale company={company} state={state} perform={perform} zone={zone} onHall={onHall}/>:tab==='jobs'?<Jobs company={company} state={state} onWork={onWork} onDesk={onDesk}/>
       :state.company?<Manage company={company} state={state} perform={perform} zone={zone} onHall={onHall}/>
       :state.desk?<Powers.Provider value={state.desk.powers}><Manage company={company} state={state} desk={state.desk.company} perform={perform} zone={zone} onHall={onHall}/></Powers.Provider>
       :<Found company={company} state={state} perform={perform} zone={zone} onHall={onHall}/>}
@@ -75,7 +75,7 @@ export function CompanyPanel({company,registered,perform,onDesk,zone,onHall}:{co
   </div>;
 }
 
-function Jobs({company,state,onDesk}:{company:Company;state:CompanyState;onDesk:()=>void}) {
+function Jobs({company,state,onDesk,onWork}:{company:Company;state:CompanyState;onDesk:()=>void;onWork:()=>void}) {
   const {busy,act}=company;
   const pending=new Set(state.applications.filter(item=>item.status==='pending').map(item=>item.listingId));
   const applied=new Set(state.applications.map(item=>item.listingId));
@@ -94,6 +94,11 @@ function Jobs({company,state,onDesk}:{company:Company;state:CompanyState;onDesk:
         aria-label={`${item.title} ilanına başvur`} onClick={()=>act({kind:'apply',listingId:item.id})}>
         {pending.has(item.id)?'Başvuruldu':applied.has(item.id)?'Sonuçlandı':'Başvur'}</button>
     </div>)}
+    {state.npcListings.length>0&&<><h3>NPC işveren ilanları</h3>
+      {state.npcListings.map(item=><div className="product-row" key={item.profession} data-npc-ad={item.profession}>
+        <div><strong>{item.title}</strong><small>{item.employer} · {money(item.wageMinor)} / gün · {item.hours}</small><small>{item.site} · en az {item.minAge} yaş · başvuru meslek panelinde</small></div>
+        <button className="account-secondary" disabled={state.age<item.minAge} aria-label={`${item.title} NPC ilanı, meslek panelinde başvur`} onClick={onWork}>Meslek panelinde başvur</button>
+      </div>)}</>}
     {state.applications.length>0&&<><h3>Başvurularım</h3>
       {state.applications.map(item=><div className="product-row" key={item.id}>
         <div><strong>{item.title}</strong><small>{item.companyName} · {({pending:'Bekliyor',hired:'İşe alındın',rejected:'Reddedildi',withdrawn:'Geri çekildi'})[item.status]}</small></div>

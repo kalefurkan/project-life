@@ -209,6 +209,8 @@ export type CompanyState = {
   employment:(CompanyAssignment&{staffId:string; companyName:string; position:string; wageMinor:number; hiredAt:string})|null;
   applications:{id:string; listingId:string; title:string; companyName:string; status:'pending'|'hired'|'rejected'|'withdrawn'; createdAt:string}[];
   listings:CompanyListing[];
+  /** §37: adverts of NPC employers (open posts of the profession catalogue); they are applied for in the work panel. */
+  npcListings:{profession:string;title:string;employer:string;wageMinor:number;hours:string;site:string;minAge:number}[];
   documents:string[];
   companies:{id:string;name:string;kind:CompanyKind;active:boolean}[];   // all the player owns; a holding has several
   canFound:boolean;

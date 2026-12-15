@@ -5,6 +5,8 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
 import {departmentPowers,documentNames,listingRules,powersOf,skillLevel,skills,directorGate,missing,ageRequirements,companyCareerRules,companyCriteria,companyPerformance,careerRules,companyDepartments,companyRoles,companyCampaigns,companyColors,companyForms,companyLogos,companyRules,companySites,companyShiftRules,companyVehicles,businessRules,competence,formOf,gameDayIndex,needRules,roleSkills,sectorSkills,skillGains,skillRules,type SkillId} from '@life/game-config';
 import type {CompanyAction,CompanyApplicant,CompanyCareer,CompanyKind,CompanyManagement,CompanyOwnedListing,CompanyListing,CompanyState} from '@life/shared';
+import {npcEconomy,professions,employerOf,workHours} from '@life/game-config';
+import {workplaces} from '@life/world-system';
 import {unfitForWork,workEffects} from './needs.ts';
 import {ageOf,ageSql} from './age.ts';
 import {afterWage} from './finance.ts';
@@ -97,6 +99,16 @@ async function characterOf(client:PoolClient,userId:string) {
   const {rows:[row]}=await client.query<{id:string;name:string;age:number}>(`SELECT id,name,${ageSql} AS age FROM characters WHERE user_id=$1`,[userId]);
   return row;
 }
+/** §37: NPC employers advertise the open posts of the profession catalogue while the board is thin; the pick turns daily. */
+export function npcAds(listed:number,age:number,day:number):CompanyState['npcListings'] {
+  const room=Math.max(0,Math.round(npcEconomy.jobAds.fillTo)-listed);
+  if(!room) return [];
+  const open=Object.values(professions).filter(p=>p.entry==='open'&&!p.selfEmployed&&p.minAge<=age).sort((a,b)=>a.id.localeCompare(b.id));
+  if(!open.length) return [];
+  return Array.from({length:Math.min(room,open.length)},(_,i)=>open[(day*3+i)%open.length]).map(p=>({profession:p.id,title:p.career[0].name,
+    employer:employerOf(p,workplaces[p.workplace].name),wageMinor:p.salary.start,hours:workHours[p.hours].name,site:workplaces[p.workplace].name,minAge:p.minAge}));
+}
+
 export async function lockCompany(client:PoolClient,where:'owner'|'id',value:string):Promise<Company|undefined> {
   const {rows:[row]}=await client.query<Company>(
     `SELECT id,owner_id AS "ownerId",name,kind,sector,account_id AS "accountId",balance_minor AS "balanceMinor"
@@ -330,7 +342,8 @@ export async function companyState(client:PoolClient,characterId:string,now:numb
     `SELECT amount_minor AS "amountMinor",status FROM payroll_records
      WHERE character_id=$1 ORDER BY day DESC,created_at DESC,id DESC LIMIT 1`,[characterId]);
   return {...await marketOf(client,characterId,gameDayIndex(now),company?.id),licenceRateBps:await licenceRateFor(client,characterId,gameDayIndex(now)),
-    vehicleTaxBps:await rateOf(client,'vehicle',gameDayIndex(now)),age:me.age,career:await careerOf(client,characterId,staffId,me.age,gameDayIndex(now)),management,secondManagement,desk,employment:employment??null,applications,listings,company:mine,
+    vehicleTaxBps:await rateOf(client,'vehicle',gameDayIndex(now)),age:me.age,career:await careerOf(client,characterId,staffId,me.age,gameDayIndex(now)),management,secondManagement,desk,employment:employment??null,applications,listings,
+    npcListings:npcAds(listings.length,me.age,gameDayIndex(now)),company:mine,
     shift:shift?{id:shift.id,completedSteps:shift.completedSteps,readyAt:shift.readyAt}:null,
     canStartShift:Boolean(staffId&&!shift&&await dayAvailable(client,staffId,gameDayIndex(now))),lastWage:wage??null};
 }

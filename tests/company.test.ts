@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
-import {taxOf,taxRules,businessRules,companyCampaigns,companyForms,companySites,companyVehicles,foundingCost,formOf,gameDayIndex,priceFactor,sectorGoods,sectorLicences,sectorSkills,sitesFor,companyCareerRules,companyCriteria,companyPerformance,companyRules,companyShiftRules} from '../packages/game-config/src/index';
+import {npcEconomy,professions,taxOf,taxRules,businessRules,companyCampaigns,companyForms,companySites,companyVehicles,foundingCost,formOf,gameDayIndex,priceFactor,sectorGoods,sectorLicences,sectorSkills,sitesFor,companyCareerRules,companyCriteria,companyPerformance,companyRules,companyShiftRules} from '../packages/game-config/src/index';
 import type {CompanyState} from '../packages/shared/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {businessSweep,tenderSweep} from '../apps/game-server/src/business';
@@ -716,3 +716,19 @@ run('eight departments: each lead acts only within their own powers and never on
     await expectLedgerConsistent();
   } finally {await r.server.close();}
 },90000);
+
+run('§37: NPC employers fill a thin job board with open posts the character is old enough for, and none once the board is full',async()=>{
+  const {npcAds}=await import('../apps/game-server/src/company');
+  const day=gameDayIndex(Date.now());
+  const young=npcAds(0,16,day), old=npcAds(0,30,day);
+  expect(old.length).toBeGreaterThan(0);
+  expect(old.length).toBeLessThanOrEqual(npcEconomy.jobAds.fillTo);
+  expect(young.every(item=>item.minAge<=16)).toBe(true);
+  expect(old.length).toBeGreaterThanOrEqual(young.length);
+  expect(new Set(old.map(item=>item.profession)).size).toBe(old.length);
+  for(const item of old) expect(professions[item.profession].entry).toBe('open');
+  expect(npcAds(npcEconomy.jobAds.fillTo-2,30,day).length).toBeLessThanOrEqual(2);
+  expect(npcAds(npcEconomy.jobAds.fillTo,30,day)).toEqual([]);
+  // The pick turns with the day.
+  expect(npcAds(0,30,day+1).map(item=>item.profession)).not.toEqual(old.map(item=>item.profession));
+});
