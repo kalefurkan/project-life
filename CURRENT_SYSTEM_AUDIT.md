@@ -18,7 +18,8 @@
 | Android SDK (cmdline-tools, build-tools, platform android-36) | Kurulu |
 | Docker, Node 22, Python 3.15 | Kurulu |
 | pnpm | Bu kabukta PATH'te yok (proje betikleri başka yoldan çalışıyor) |
-| **Unity Hub / Unity Editor** | **Kurulu değil** |
+| Unity Hub + Unity CLI 1.3.0 | Kurulu (hesap girişi var, Personal lisans) |
+| **Unity 6 LTS (6000.3.30f1, arm64) + iOS Build Support** | **Kuruldu (15 Aralık 2026)**; Android desteği kurulmadı (lisans onayı verilmedi) |
 | **Git LFS** | **Kurulu değil** |
 
 Unity Hub ve Editor lisans kabulü ve hesap girişi gerektirir; kullanıcı yapmalı (kurulum talimatı `NEXT_TASKS.md`).
