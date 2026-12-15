@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using Colyseus;
+using ProjectLife.Net;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
@@ -49,6 +50,58 @@ namespace ProjectLife.Tests
             var task = Run();
             while (!task.IsCompleted) yield return null;
             if (task.IsFaulted) throw task.Exception.GetBaseException();
+        }
+
+        class Session { public HttpClient Http; public string CharacterId; public Room<CityState> Room; }
+
+        static async Task<Session> SignIn(string name)
+        {
+            var http = NewHttp(out _);
+            var email = Guid.NewGuid() + "@example.test";
+            Assert.AreEqual(HttpStatusCode.Created, (await Post(http, "register", "{\"email\":\"" + email + "\",\"password\":\"Unity-probe-passphrase-3\"}")).Item1);
+            var (created, body) = await Post(http, "character", "{\"name\":\"" + name + "\",\"outfit\":\"sage\"}");
+            Assert.AreEqual(HttpStatusCode.Created, created, body);
+            var (_, ticketBody) = await Post(http, "presence/ticket", "");
+            var room = await new Client(Room).JoinOrCreate<CityState>("city", new Dictionary<string, object> { { "ticket", Between(ticketBody, "ticket") } });
+            return new Session { Http = http, CharacterId = Between(body, "id"), Room = room };
+        }
+
+        static async Task<T> Until<T>(Func<T> get, Func<T, bool> ok, int ms = 8000)
+        {
+            var end = DateTime.UtcNow.AddMilliseconds(ms);
+            while (DateTime.UtcNow < end) { var v = get(); if (ok(v)) return v; await Task.Delay(50); }
+            return get();
+        }
+
+        [UnityTest]
+        public IEnumerator TwoClientsSeeEachOtherAndMovement()
+        {
+            var task = TwoClients();
+            while (!task.IsCompleted) yield return null;
+            if (task.IsFaulted) throw task.Exception.GetBaseException();
+        }
+
+        static async Task TwoClients()
+        {
+            var a = await SignIn("Unity Birinci");
+            var b = await SignIn("Unity Ikinci");
+            // Each client first sees itself, then the other one standing nearby.
+            var mine = await Until(() => a.Room.State?.players, p => p != null && p.ContainsKey(a.CharacterId));
+            Assert.IsTrue(mine.ContainsKey(a.CharacterId), "A does not see itself");
+            var seen = await Until(() => b.Room.State?.players, p => p != null && p.ContainsKey(a.CharacterId));
+            Assert.IsTrue(seen.ContainsKey(a.CharacterId), "B does not see A");
+            var self = a.Room.State.players[a.CharacterId];
+            double x0 = seen[a.CharacterId].x, z0 = seen[a.CharacterId].z;
+            UnityEngine.Debug.Log("PL_SEEN zone=" + self.zone + " start=" + x0 + "," + z0 + " name=" + seen[a.CharacterId].name);
+
+            // A walks forward for 12 steps (server limit per message); B must see the position change (server-authoritative).
+            var ticks = new List<object>();
+            for (int i = 0; i < 12; i++) ticks.Add(new object[] { 0.0, 1.0 });
+            await a.Room.Send("input", new Dictionary<string, object> { { "seq", 1 }, { "zone", self.zone }, { "sprint", false }, { "riding", false }, { "ticks", ticks } });
+            var moved = await Until(() => b.Room.State.players[a.CharacterId], p => Math.Abs(p.x - x0) + Math.Abs(p.z - z0) > 0.05);
+            UnityEngine.Debug.Log("PL_MOVED end=" + moved.x + "," + moved.z);
+            Assert.Greater(Math.Abs(moved.x - x0) + Math.Abs(moved.z - z0), 0.05, "B never saw A move");
+            await a.Room.Leave(); await b.Room.Leave();
         }
 
         static async Task Run()

@@ -41,5 +41,7 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 ## V2.1 Unity prototipi — bağlantı kanıtı (15 Aralık 2026)
 - `apps/unity-client`: Unity 6.3 LTS (6000.3.30f1), URP 3D şablonu, Colyseus C# SDK 0.18.11 (UPM, git).
 - PlayMode testi `ServerConnectionTests` GEÇTİ (unity test, headless): kayıt → karakter → cüzdan (`/api/life`, 250 ₺) → oda bileti → mevcut `city` Colyseus odasına katılım → ayrılma. Sunucuda hiçbir değişiklik gerekmedi.
-- Henüz YOK: durum şeması (oyuncu listesi) okuma, hareket mesajı, başka oyuncuyu görme, render. Sıradaki adım bunlar.
+- Eklendi: elle yazılmış C# durum şeması (`Assets/Scripts/Net/CityState.cs`, sunucudaki `Player/Vehicle/CityState` ile birebir). Test `TwoClientsSeeEachOtherAndMovement` GEÇTİ: iki Unity istemcisi, B istemcisi A'yı görüyor (bölge `district`, başlangıç -4,1), A `input` gönderiyor (sunucu sınırı: mesaj başına en çok 12 adım), sunucu konumu -4,1 → -4,2 yapıyor ve B bunu görüyor. Hareket sunucu kontrolünde.
+- Bulgu: şema elle tutuluyor; sunucu şeması değişirse sessizce bozulur → sözleşme üretimi (schema-codegen) Faz 1 işi.
+- Henüz YOK: render (karakteri ekranda çizme), tahmin/uzlaştırma (prediction), araçlar, iç mekân geçişi, mobil ölçüm.
 - Test çalıştırma: yerel test sunucusu (4311/4312) açıkken `unity test apps/unity-client --mode PlayMode`.

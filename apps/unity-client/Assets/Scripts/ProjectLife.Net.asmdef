@@ -1,0 +1,1 @@
+{ "name": "ProjectLife.Net", "rootNamespace": "ProjectLife.Net", "references": ["ColyseusSDK"], "autoReferenced": true }
