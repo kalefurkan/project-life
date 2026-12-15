@@ -51,3 +51,8 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 ## V2.1 sözleşme üretimi (15 Aralık 2026)
 - Elle yazılan `CityState.cs` silindi; Unity oda durumu sınıfları `tools/contracts/generate-unity-schema.sh` ile `rooms.ts`'ten üretiliyor (`Net/Generated/`). `tests/unity-contract.test.ts` bayat dosyayı yakalar (elle bozarak doğrulandı). Beş Unity PlayMode testi üretilen sınıflarla GEÇTİ.
 - Kapsam dışı kaldı ve `SHARED_API_CONTRACTS.md`'de açıkça yazıldı: mesaj/HTTP sözleşmeleri ve API sürümü.
+
+## V2.1 mesaj/HTTP sözleşmeleri (15 Aralık 2026)
+- `packages/shared/src/contracts.ts` (JSON Schema): register/login/character gövdeleri, bilet cevabı, `input`, `vehicle`, `ack` + `apiVersion`. Sunucu kayıt/giriş şemasını buradan kullanıyor; Unity `Messages.cs` buradan üretiliyor, `WalkController` üretilen `InputMessage` ile çalışıyor (beş Unity testi GEÇTİ).
+- Sürüm kapısı: `GET /api/version`, `X-Life-Api` başlığı, eski istemciye 426 `CLIENT_TOO_OLD`; başlıksız web istemcisi etkilenmiyor (`accounts` Playwright özelliği GEÇTİ, `accounts`+`api-contracts`+`unity-contract` Vitest GEÇTİ, tsc temiz).
+- Bulgu: `parseInput` ek alanları yok sayıyor; sözleşme buna uyduruldu. Tam Vitest takımı bu adımda koşulmadı.

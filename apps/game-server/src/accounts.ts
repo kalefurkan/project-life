@@ -7,6 +7,7 @@ import type {Pool,PoolClient} from 'pg';
 import {characterChoices,outfits,rules} from '@life/game-config';
 import {ageSql} from './age.ts';
 import type {AccountSession,CharacterProfile} from '@life/shared';
+import {apiVersion,clientApiHeader,loginBody,registerBody} from '@life/shared';
 import {transaction} from './transaction.ts';
 import {registerLife} from './life.ts';
 import {registerPresence} from './presence.ts';
@@ -51,13 +52,7 @@ type Identity = {id:string; email:string};
 type PasswordInput = {email:string; password:string};
 type CharacterInput = {name:string; outfit:string; customization?:Record<string,string>};
 
-const credentials = {
-  type:'object', additionalProperties:false, required:['email','password'],
-  properties:{
-    email:{type:'string',maxLength:254,pattern:'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'},
-    password:{type:'string',minLength:8,maxLength:128},
-  },
-};
+const credentials = registerBody;   // V2.1: one shared contract (packages/shared/src/contracts.ts)
 
 function readToken(request:FastifyRequest) {
   return request.headers.cookie?.split(/;\s*/).find(part=>part.startsWith(cookieName+'='))
@@ -136,11 +131,16 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
       reply.header('Cache-Control','no-store').header('X-Content-Type-Options','nosniff').header('X-Frame-Options','DENY')
         .header('Referrer-Policy','no-referrer').header('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'");
       if(requests.add(request.ip)>securityRules.requestsPerMinute) return reply.header('Retry-After','60').code(429).send({code:'TRY_LATER'});
+      // V2.1 version gate: a client that says which API it speaks and is too old is refused with a clear code.
+      const spoken=request.headers[clientApiHeader];
+      if(spoken!==undefined&&!(Number(spoken)>=apiVersion.minimumClient)) return reply.header('X-Life-Api',String(apiVersion.current)).code(426).send({code:'CLIENT_TOO_OLD',minimum:apiVersion.minimumClient});
+      reply.header('X-Life-Api',String(apiVersion.current));
       if(request.method!=='GET' && (request.headers['x-life-request']!=='1' || request.headers['sec-fetch-site']==='cross-site')) {
         return reply.code(403).send({code:'REQUEST_REJECTED'});
       }
     });
 
+    api.get('/version',async()=>({api:apiVersion.current,minimumClient:apiVersion.minimumClient}));
     registerLife(api,db,identity);
     registerPresence(api,db,identity);
     registerCompany(api,db,identity);
@@ -200,9 +200,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
       return reply.code(201).send({email:result.user.email,character:null});
     });
 
-    api.post<{Body:PasswordInput}>('/login',{schema:{body:{...credentials,properties:{
-      ...credentials.properties,password:{type:'string',minLength:1,maxLength:128},
-    }}},preHandler:throttle},async(request,reply)=>{
+    api.post<{Body:PasswordInput}>('/login',{schema:{body:loginBody},preHandler:throttle},async(request,reply)=>{
       // Guessing one account's password is stopped wherever the guesses come from.
       const name=request.body.email.toLowerCase();
       if(failures.count(name)>=securityRules.loginFailures) return reply.header('Retry-After','900').code(429).send({code:'TRY_LATER'});

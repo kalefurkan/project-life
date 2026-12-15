@@ -38,9 +38,10 @@ namespace ProjectLife.Net
             owed -= n; if (owed > 2) owed = 0;
             var m = ReadMove();
             // Screen right (+x Unity) is -x on the server (mirror, see Coordinates).
-            var ticks = new List<object>(n);
-            for (int i = 0; i < n; i++) ticks.Add(new object[] { (double)-m.x, (double)m.y });
-            _ = room.Send("input", new Dictionary<string, object> { { "seq", ++seq }, { "zone", self.zone }, { "sprint", sprint }, { "riding", false }, { "ticks", ticks } });
+            var ticks = new double[n][];
+            for (int i = 0; i < n; i++) ticks[i] = new[] { (double)-m.x, (double)m.y };
+            var msg = new InputMessage { seq = ++seq, zone = self.zone, sprint = sprint, riding = false, ticks = ticks };
+            _ = room.Send("input", msg.ToMap());
         }
     }
 }

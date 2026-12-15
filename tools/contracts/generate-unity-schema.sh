@@ -10,7 +10,9 @@ target="$out"
 mkdir -p "$target"
 (cd "$root/apps/game-server" && ./node_modules/.bin/schema-codegen src/rooms.ts --output "$target" --csharp --namespace ProjectLife.Net >/dev/null)
 if [ "$mode" = "--check" ]; then
-  diff -r "$target" "$out" >/dev/null || { echo "Unity schema is stale: run tools/contracts/generate-unity-schema.sh"; rm -rf "$target"; exit 1; }
+  # Compare only the files this script generates (the folder also holds Messages.cs from generate-unity-messages.mjs).
+  for f in "$target"/*.cs; do cmp -s "$f" "$out/$(basename "$f")" || { echo "Unity schema is stale: run tools/contracts/generate-unity-schema.sh"; rm -rf "$target"; exit 1; }; done
+  true || { echo "Unity schema is stale: run tools/contracts/generate-unity-schema.sh"; rm -rf "$target"; exit 1; }
   rm -rf "$target"; echo "Unity schema is up to date"
 else
   echo "generated into $out"

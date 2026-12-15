@@ -1,0 +1,66 @@
+/**
+ * V2.1 shared contracts: JSON Schema for the messages and HTTP bodies every client (web, Unity) must speak.
+ * One source: the server validates with these, `tools/contracts/generate-unity-messages.mjs` generates the C# classes
+ * from them, and `tests/contracts.test.ts` checks that the server's own parsers agree with them.
+ * Plain JSON Schema (draft-07 subset) so Fastify/ajv can use it as is.
+ */
+export const apiVersion = {current:1,minimumClient:1} as const;
+/** Header a client sends so the server can refuse a client that is too old. */
+export const clientApiHeader = 'x-life-api';
+
+const nonEmpty = {type:'string',minLength:1} as const;
+
+/** POST /api/register */
+export const registerBody = {
+  title:'RegisterBody',type:'object',additionalProperties:false,required:['email','password'],
+  properties:{
+    email:{type:'string',maxLength:254,pattern:'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'},
+    password:{type:'string',minLength:8,maxLength:128},
+  },
+} as const;
+
+/** POST /api/login (the password is only checked against the stored hash, so no minimum length). */
+export const loginBody = {
+  ...registerBody,title:'LoginBody',
+  properties:{...registerBody.properties,password:{type:'string',minLength:1,maxLength:128}},
+} as const;
+
+/** POST /api/character. `outfit` and `customization` values are checked against live game data by the server. */
+export const characterBody = {
+  title:'CharacterBody',type:'object',additionalProperties:false,required:['name','outfit'],
+  properties:{name:{type:'string',maxLength:40},outfit:nonEmpty,customization:{type:'object',additionalProperties:{type:'string'}}},
+} as const;
+
+/** Response of POST /api/presence/ticket */
+export const ticketResponse = {
+  title:'TicketResponse',type:'object',required:['ticket'],properties:{ticket:nonEmpty},
+} as const;
+
+/** Room message "input" (the server ignores unknown extra fields: tolerant reader, so newer clients keep working): at most 12 steps of 60 Hz per message (movementRules.maxTicksPerMessage). */
+export const inputMessage = {
+  title:'InputMessage',type:'object',required:['seq','zone','sprint','riding','ticks'],
+  properties:{
+    seq:{type:'integer',minimum:1,maximum:Number.MAX_SAFE_INTEGER},
+    zone:nonEmpty,
+    sprint:{type:'boolean'},riding:{type:'boolean'},drive:{type:'boolean'},
+    ticks:{type:'array',maxItems:12,items:{type:'array',minItems:2,maxItems:2,items:{type:'number',minimum:-1.5,maximum:1.5}}},
+  },
+} as const;
+
+/** Room message "vehicle". */
+export const vehicleMessage = {
+  title:'VehicleMessage',type:'object',required:['seq','action'],
+  properties:{
+    seq:{type:'integer',minimum:1,maximum:Number.MAX_SAFE_INTEGER},
+    action:{type:'string',enum:['take','enter','leave','ride','open','close']},
+    model:nonEmpty,vehicleId:{type:'string',pattern:'^[0-9a-f-]{36}$'},garage:{type:'string'},
+  },
+} as const;
+
+/** Room message "ack" (server to client): where the server put the character after a given input. */
+export const ackMessage = {
+  title:'AckMessage',type:'object',required:['seq','zone','x','z','dropped'],
+  properties:{seq:{type:'integer'},zone:nonEmpty,x:{type:'number'},z:{type:'number'},dropped:{type:'integer',minimum:0}},
+} as const;
+
+export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,ackMessage} as const;

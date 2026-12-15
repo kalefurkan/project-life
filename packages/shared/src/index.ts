@@ -457,3 +457,4 @@ export type PanelSettings={numbers:{key:string;section:string;label:string;initi
   switches:{key:string;section:string;label:string;off:boolean}[]};
 export type PanelStatus={server:{uptimeSeconds:number;memoryMb:number;online:number;databaseMb:number;databaseMs:number;migrations:number|null;connections:number;waiting:number};
   players:Record<'accounts'|'newDay'|'newWeek'|'activeDay'|'activeWeek'|'suspended'|'characters'|'companies'|'openReports',number>|null};
+export * from './contracts.ts';

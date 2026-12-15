@@ -27,6 +27,7 @@ namespace ProjectLife.Net
             if (uri.Host != "127.0.0.1" && uri.Host != "localhost") throw new InvalidOperationException("LocalLogin only talks to a local server.");
             var http = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer(), UseCookies = true });
             http.DefaultRequestHeaders.Add("X-Life-Request", "1");
+            http.DefaultRequestHeaders.Add(ApiVersion.Header, ApiVersion.Current.ToString());
             async Task<(HttpStatusCode, string)> Post(string path, string json)
             {
                 var r = await http.PostAsync(api + "/api/" + path, string.IsNullOrEmpty(json) ? null : new StringContent(json, Encoding.UTF8, "application/json"));
