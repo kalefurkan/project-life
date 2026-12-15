@@ -840,3 +840,5 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - §31: evde aynı parçadan en fazla 3 kopya (`piece#2`), `remove_piece` ile kaldırma ve yarı iade; ızgarada taşıma/döndürme zaten vardı. Vitest geçti. `homes` spec'i değişikliklerim olmadan da düşüyor (önceden var olan kırılganlık, ayrı incelenmeli).
 
 - §32: kişisel araç park yeri ve yönü sunucuda kalıcı (migration 091), yeniden başlatmada geri gelir; kişisel araç römorkla garaja gitmez. NPC trafiği ortak saate bağlı, sabit adımlı ve deterministik (`art/traffic.ts`); aynı anda başka ekran aynı arabayı aynı yerde görür (tests/traffic.test.ts). Sınır: yayalara göre yavaşlama kaldırıldı (ekranlar arası fark yaratırdı), sahipsiz araç hareket etmez, trafik 15 dakikalık pencerelerle başa döner. Sunucu tarafında yeniden başlatma sonrası geri yükleme elle denenmedi.
+
+- Görsel denetim: 40 mahalle + 35 oda otomatik gezildi ve gözle bakıldı, sorun bulunmadı (docs/ACCEPTANCE.md). Mobil ve hava durumları kapsam dışı.

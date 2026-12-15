@@ -49,3 +49,12 @@ Gerçek cihaz performansı, harici güvenlik testi, gerçek ödeme, gerçek çok
 ## Tam Playwright koşusu (15 Aralık 2026)
 
 116 test, masaüstü ve mobil. Koşu iki parça halinde tamamlandı (ilk parça ortamda portlar temizlenirken yarıda kesildi; kalan mobil testler ayrıca koşuldu). Sonuç: 3 test ilk koşuda düştü; `homes` (masaüstü) ve `moderation` (mobil) ikinci koşuda geçti (kırılgan, sebep tek koşuda görülmedi); `needs` (mobil) gerçek hataydı: 13bc739'dan beri dar ekranda ihtiyaç paneli logonun arkasında, test paneli açmıyordu. Test düzeltildi, iki profilde geçiyor. Bir test atlandı (skip). Koşu tek seferde kesintisiz bir paket değil; bunu tam kabul sayma.
+
+## Mahalle ve oda görsel denetimi (15 Aralık 2026)
+
+`tests/visual-audit.spec.ts` (`LIFE_VISUAL_AUDIT=1` ile bilerek çalıştırılır; ekran görüntüleri `.local/visual-audit/`, commit edilmez). 75 yer gezildi: 40 mahalle (merkez, 28 tema mahallesi, 6 büyüme alanı) ve 35 oda. Her biri yeni karakterle, yürünebilir bir noktadan açıldı.
+
+- Hepsi yüklendi, çizildi (yüzlerce ayrı renk), 60 kare/sn verdi; sayfa veya konsol hatası çıkmadı.
+- İnsan gözüyle dört bölümlük kontakt sayfasından bakıldı: her mahalle kendi temasında (liman, maden, havalimanı, sahil, çiftlik, gökdelen vb.), odalar kendi donanımıyla dolu.
+- Boş görünenler: daire, ev, villa içleri. Test karakterinin eşyası yok, beklenen durum.
+- Denetlenmeyenler: mobil boyut, gece/yağmur hava durumları, kalabalık saatler, her odanın her kamera açısı. Ekran görüntüleri tek anlık karedir; hareketli davranış bu denetimin dışında.
