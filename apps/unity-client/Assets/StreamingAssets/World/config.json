@@ -1,0 +1,99 @@
+{
+ "schema": 1,
+ "walkSpeed": 5,
+ "runSpeed": 8,
+ "tickSeconds": 0.016666666666666666,
+ "maxTicksPerMessage": 12,
+ "vehicles": [
+  {
+   "id": "bicycle",
+   "name": "Bisiklet",
+   "length": 1.8,
+   "width": 0.7,
+   "max": 6.5,
+   "color": 3112824,
+   "open": true
+  },
+  {
+   "id": "scooter",
+   "name": "Motosiklet",
+   "length": 2.1,
+   "width": 0.8,
+   "max": 11,
+   "color": 14247727,
+   "open": true
+  },
+  {
+   "id": "car",
+   "name": "Otomobil",
+   "length": 3.3,
+   "width": 1.6,
+   "max": 13,
+   "color": 3111088,
+   "open": false
+  },
+  {
+   "id": "van",
+   "name": "Panelvan",
+   "length": 4,
+   "width": 1.75,
+   "max": 11,
+   "color": 15921126,
+   "open": false
+  },
+  {
+   "id": "truck",
+   "name": "Kamyon",
+   "length": 4.6,
+   "width": 1.9,
+   "max": 9.5,
+   "color": 14522933,
+   "open": false
+  },
+  {
+   "id": "electric",
+   "name": "Elektrikli otomobil",
+   "length": 3.3,
+   "width": 1.6,
+   "max": 13.5,
+   "color": 15328474,
+   "open": false
+  },
+  {
+   "id": "suv",
+   "name": "Arazi aracı",
+   "length": 3.6,
+   "width": 1.75,
+   "max": 12.5,
+   "color": 3817286,
+   "open": false
+  },
+  {
+   "id": "pickup",
+   "name": "Kamyonet",
+   "length": 4,
+   "width": 1.75,
+   "max": 12,
+   "color": 5597279,
+   "open": false
+  },
+  {
+   "id": "cabrio",
+   "name": "Üstü açık otomobil",
+   "length": 3.4,
+   "width": 1.65,
+   "max": 13,
+   "color": 8007493,
+   "open": false
+  },
+  {
+   "id": "sports",
+   "name": "Spor otomobil",
+   "length": 3.6,
+   "width": 1.65,
+   "max": 17,
+   "color": 13187642,
+   "open": false
+  }
+ ]
+}

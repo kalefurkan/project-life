@@ -74,10 +74,15 @@ export const travelMessage = {
   title:'TravelMessage',type:'object',required:['seq','problem'],properties:{seq:{type:'integer'},problem:{type:'string'}},
 } as const;
 
+/** Room message "vehicle" (server to client): the answer to a vehicle message; `problem` is empty when it worked. */
+export const vehicleAnswer = {
+  title:'VehicleAnswer',type:'object',required:['seq','problem'],properties:{seq:{type:'integer'},problem:{type:'string'}},
+} as const;
+
 /** Room message "ack" (server to client): where the server put the character after a given input. */
 export const ackMessage = {
   title:'AckMessage',type:'object',required:['seq','zone','x','z','dropped'],
   properties:{seq:{type:'integer'},zone:nonEmpty,x:{type:'number'},z:{type:'number'},dropped:{type:'integer',minimum:0}},
 } as const;
 
-export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,portalMessage,travelMessage,ackMessage} as const;
+export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,portalMessage,travelMessage,vehicleAnswer,ackMessage} as const;

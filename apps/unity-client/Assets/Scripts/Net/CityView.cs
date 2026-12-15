@@ -17,6 +17,9 @@ namespace ProjectLife.Net
         string selfId;
         readonly Dictionary<string, GameObject> bodies = new();
         readonly Dictionary<string, Vector3> targets = new();
+        readonly Dictionary<string, GameObject> carBodies = new();
+        readonly Dictionary<string, string> bodyZone = new();   // a body that changes place jumps instead of gliding across the map
+        public IReadOnlyDictionary<string, GameObject> CarBodies => carBodies;
 
         public IReadOnlyDictionary<string, GameObject> Bodies => bodies;
 
@@ -31,12 +34,37 @@ namespace ProjectLife.Net
             }
         }
 
+        void DrawVehicles()
+        {
+            var cars = room?.State?.vehicles;
+            if (cars == null) return;
+            foreach (var key in new List<string>(carBodies.Keys)) if (!cars.ContainsKey(key)) { Destroy(carBodies[key]); carBodies.Remove(key); }
+            foreach (var key in cars.Keys)
+            {
+                var c = cars[key];
+                if (c == null) continue;
+                if (!carBodies.TryGetValue(key, out var go))
+                {
+                    var spec = GameConfig.Vehicle(c.model);
+                    go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "Vehicle " + c.model;
+                    Destroy(go.GetComponent<Collider>());
+                    go.transform.localScale = new Vector3(spec.width, 1.1f, spec.length);   // local z is the driving direction
+                    go.GetComponent<Renderer>().material.color = new Color(((spec.color >> 16) & 255) / 255f, ((spec.color >> 8) & 255) / 255f, (spec.color & 255) / 255f);
+                    carBodies[key] = go;
+                }
+                var target = Coordinates.ToUnity(c.x, c.z, 0.55f);
+                go.transform.position = Vector3.Lerp(go.transform.position, target, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
+                go.transform.rotation = Quaternion.Euler(0, Coordinates.VehicleYawToUnity(c.h), 0);
+            }
+        }
+
         void Update()
         {
+            DrawVehicles();
             var players = room?.State?.players;
             if (players == null) return;
             foreach (var key in new List<string>(bodies.Keys))
-                if (!players.ContainsKey(key)) { Destroy(bodies[key]); bodies.Remove(key); targets.Remove(key); }
+                if (!players.ContainsKey(key)) { Destroy(bodies[key]); bodies.Remove(key); targets.Remove(key); bodyZone.Remove(key); }
             foreach (var key in players.Keys)
             {
                 var p = players[key];
@@ -55,6 +83,8 @@ namespace ProjectLife.Net
                     bodies[key] = body;
                 }
                 targets[key] = target;
+                if (!bodyZone.TryGetValue(key, out var zoneBefore) || zoneBefore != p.zone) { bodyZone[key] = p.zone; body.transform.position = target; }
+                body.SetActive(string.IsNullOrEmpty(p.vehicle));   // a person in a vehicle is drawn as the vehicle
                 body.transform.position = Vector3.Lerp(body.transform.position, target, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
             }
         }

@@ -13,6 +13,12 @@ namespace ProjectLife.Net
         public static Vector3 ToUnity(double x, double z, float y = 0f) => new Vector3(-(float)x, y, (float)z);
         public static (double x, double z) ToServer(Vector3 p) => (-p.x, p.z);
         public static float YawToUnity(float serverRadians) => -serverRadians * Mathf.Rad2Deg;
+        /// <summary>
+        /// A server vehicle heading h moves it along (cos h, -sin h) on the (x, z) ground plane (driveStep). In Unity that is
+        /// (-cos h, -sin h); a Unity yaw φ faces (sin φ, cos φ), so φ = atan2(-cos h, -sin h).
+        /// </summary>
+        public static float VehicleYawToUnity(double h) => Mathf.Atan2((float)-System.Math.Cos(h), (float)-System.Math.Sin(h)) * Mathf.Rad2Deg;
+
         public static float YawToServer(float unityDegrees) => -unityDegrees * Mathf.Deg2Rad;
     }
 }

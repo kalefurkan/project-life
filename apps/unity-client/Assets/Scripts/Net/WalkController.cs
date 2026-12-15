@@ -12,7 +12,8 @@ namespace ProjectLife.Net
     /// </summary>
     public class WalkController : MonoBehaviour
     {
-        public const float WalkSpeed = 5f, RunSpeed = 8f;   // rules.walkSpeed / runSpeed (packages/game-config); TODO generate from config
+        static float WalkSpeed => GameConfig.Data.walkSpeed;   // from the server's own config (exported)
+        static float RunSpeed => GameConfig.Data.runSpeed;
 
         public Colyseus.Room<CityState> room;
         public string selfId;
@@ -34,7 +35,10 @@ namespace ProjectLife.Net
         public float LargestCorrection { get; private set; }
         public int PendingCount => pending.Count;
         /// <summary>Predicted position in Unity coordinates, or null while we have none (or prediction is off).</summary>
-        public Vector3? PredictedPosition => predict && hasPrediction ? Coordinates.ToUnity(predicted.x, predicted.y, 1f) : null;
+        public bool Driving { get; private set; }
+        public string LastVehicleProblem { get; private set; }
+        public int VehicleAnswers { get; private set; }
+        public Vector3? PredictedPosition => predict && hasPrediction && !Driving ? Coordinates.ToUnity(predicted.x, predicted.y, 1f) : null;
 
         Vector2 ReadMove()
         {
@@ -62,8 +66,19 @@ namespace ProjectLife.Net
         {
             subscribed = true;
             room.OnMessage<AckMessage>("ack", OnAck);
+            room.OnMessage<VehicleAnswer>("vehicle", v => { LastVehicleProblem = v.problem; VehicleAnswers++; });
             room.OnMessage<TravelMessage>("travel", t => { LastTravelProblem = t.problem; TravelAnswers++; });
         }
+
+        /// <summary>Take a rental from a garage (model), enter a vehicle standing nearby (vehicleId), or leave it. The server decides.</summary>
+        public void Vehicle(string action, string model = null, string vehicleId = null, string garage = null)
+        {
+            var players = room?.State?.players;
+            if (players == null || !players.TryGetValue(selfId, out var self) || self == null) return;
+            _ = room.Send("vehicle", new VehicleMessage { seq = ++seq, action = action, model = model, vehicleId = vehicleId, garage = garage }.ToMap());
+        }
+
+        public Vector2 driveOverride;   // (steer, gas) for tests; only used with moveOverride set
 
         /// <summary>Asks the server to change place (door, gate, metro, taxi). The server decides; the zone change arrives in the state.</summary>
         public void Travel(PortalWay way)
@@ -101,6 +116,18 @@ namespace ProjectLife.Net
             if (n < 2) return;
             owed -= n; if (owed > 2) owed = 0;
             var m = ReadMove();
+            Driving = !string.IsNullOrEmpty(self.vehicle) && room.State.vehicles != null && room.State.vehicles.TryGetValue(self.vehicle, out var ride) && ride != null && ride.driver == selfId;
+            if (Driving)
+            {
+                // Steering/gas: A/D steer (right = +1), W/S gas. No local prediction while driving: the car is drawn from the server state.
+                var dticks = new double[n][];
+                for (int i = 0; i < n; i++) dticks[i] = new[] { (double)m.y, (double)m.x };
+                var dmsg = new InputMessage { seq = ++seq, zone = self.zone, sprint = false, riding = false, drive = true, ticks = dticks };
+                if (simulatedRoundTripSeconds > 0) delayed.Enqueue((Time.realtimeSinceStartup + simulatedRoundTripSeconds, dmsg));
+                else _ = room.Send("input", dmsg.ToMap());
+                hasPrediction = false; pending.Clear();
+                return;
+            }
             // Screen right (+x Unity) is -x on the server (mirror, see Coordinates).
             var ticks = new double[n][];
             for (int i = 0; i < n; i++) ticks[i] = new[] { (double)-m.x, (double)m.y };

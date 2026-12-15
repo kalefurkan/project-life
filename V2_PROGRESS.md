@@ -74,3 +74,6 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 
 ## V2.1 iç mekânlar (15 Aralık 2026)
 - Dışa aktarıcı 35 oda yazıyor (`rooms/`), `tests/world-export.test.ts` 4/4 GEÇTİ. Unity `LoadRoom`; sekiz Unity testi GEÇTİ (markete girince oda çiziliyor, çıkınca mahalle dönüyor). Gövde ve mobilya kutu, doku/ışık/mobilya türü yok.
+
+## V2.1 araçlar (15 Aralık 2026)
+- Unity: araç çizimi, `vehicle` mesajı, sürüş girdisi (gaz/direksiyon); `config.json` ile hız/ölçü tek kaynak. On Unity PlayMode testi GEÇTİ (bisiklet kirala-sür-döndür-fren-in), `world-export`+`api-contracts`+`unity-contract` Vitest GEÇTİ, tsc temiz. Sürüşte tahmin yok; sahip olunan/yolcu/ehliyetli araç denenmedi.

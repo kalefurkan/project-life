@@ -43,3 +43,11 @@ Amaç: oyunun dünyası (`packages/world-system`) Unity'de aynı yerde, aynı ö
 - `WorldImporter.LoadRoom`: zemin, dört alçak dış duvar (açık hava işyerinde yok; kamera içeri görsün diye 1,2 m), mobilya ve iç duvarlar kutu olarak. Bootstrap oda kimliği `zone` olunca bunu çağırır.
 - Test: markete girince oda çizilir, dış parçalar boşalır, karakter zeminin içinde; ev odasının zemin ölçüsü kaynaktan beklenen (10,9 × 8,5). Ekran görüntüsü alındı.
 - Eksik: mobilya türleri/boyutları (kasa, raf, yatak ayrımı yok), ışık/doku, kapı çizimi, oda içi etkileşim noktaları (`spots`), karakterin evi seçme (`place`) farkı: her ev türü aynı planı kullanır.
+
+## Araçlar (Unity, 15 Aralık 2026)
+- Oyun sayıları artık dışa aktarılıyor: `config.json` (yürüme/koşu hızı, adım süresi, tüm araç ölçüleri/renkleri). `GameConfig` okur; Unity'deki elle kopya hızlar kaldırıldı. `tests/world-export.test.ts` bunu kaynakla karşılaştırır.
+- `CityView` sunucudaki tüm araçları kutu olarak çizer (ölçü `config.json`'dan; yön `Coordinates.VehicleYawToUnity`: sunucu yönü h → (cos h, −sin h), Unity'de aynalanmış). Araçtaki kişinin gövdesi gizlenir, araç çizilir. Yer değiştiren gövde süzülmek yerine zıplar.
+- `WalkController.Vehicle(action, model, vehicleId, garage)` `vehicle` mesajı yollar (`take`, `enter`, `leave`, `ride`, `open`, `close`); cevap `vehicle` mesajıyla gelir (`VehicleAnswer`, sözleşmede). Sürüşte girdi `drive:true`: adım `[gaz, direksiyon]`, D = sağa dönüş.
+- Testle doğrulandı (başsız, yerel sunucu): doğu garajına yürüyüp bisiklet kiralama, sürüş (2 sn'de 7,6 m, hız üst sınırda 6,5), sağa direksiyon aracı saat yönünde döndürür (yaw artar), fren, inme ve yürüme tahmininin geri gelmesi.
+- Sürüşte yerel tahmin YOK: araç yalnız sunucu durumundan çizilir. 6,5 m/s'de görsel gecikme ~0,9 m (20 Hz yama + yumuşatma); aradeğerleme sonraki iş.
+- Denenmedi: sahip olunan araç (`vehicleId`), yolcu (`ride`/`open`), benzin/bakım, çarpışma ve duvara sürtme, kiralık otomobil (ehliyet gerekir), mahalle sınırı geçişi araçla.

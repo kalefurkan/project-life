@@ -2,6 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {expect,test} from 'vitest';
 import {buildings,hood,portals,solid,homePlans,specs} from '../packages/world-system/src/index';
+import {driveModels,rules} from '../packages/game-config/src/index';
 
 const dir='apps/unity-client/Assets/StreamingAssets/World';
 
@@ -38,4 +39,12 @@ test('every room is exported with its furniture and homes keep their walls',()=>
   }
   const house=JSON.parse(readFileSync(`${dir}/rooms/house.json`,'utf8'));
   expect(house.solids.filter((b:{kind:string})=>b.kind==='wall')).toHaveLength(homePlans.house.walls.length);
+});
+
+test('the exported game config carries the speeds and every vehicle size',()=>{
+  const config=JSON.parse(readFileSync(`${dir}/config.json`,'utf8'));
+  expect(config.walkSpeed).toBe(rules.walkSpeed);
+  expect(config.runSpeed).toBe(rules.runSpeed);
+  expect(config.vehicles.map((v:{id:string})=>v.id).sort()).toEqual(Object.keys(driveModels).sort());
+  expect(config.vehicles.find((v:{id:string})=>v.id==='bicycle')).toMatchObject({length:driveModels.bicycle.length,width:driveModels.bicycle.width});
 });

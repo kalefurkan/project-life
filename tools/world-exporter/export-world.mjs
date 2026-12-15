@@ -7,6 +7,7 @@ import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const W=await import(resolve(root,'packages/world-system/src/index.ts'));
+const C=await import(resolve(root,'packages/game-config/src/index.ts'));
 const outDir=resolve(root,'apps/unity-client/Assets/StreamingAssets/World');
 const CHUNK=20;           // metres per chunk side
 const SCHEMA=1;
@@ -62,6 +63,9 @@ for(const id of Object.keys(W.portals)) {
   manifest.rooms.push({id:`room:${id}`,file:`rooms/${id}.json`,name:room.name,home:room.home,solids:solids.length});
 }
 manifest.hierarchy.interior='rooms/<id>.json: floor extent, furniture and walls (boxes); furniture kinds and heights are not in the source data yet';
+// Game numbers the client must share with the server (movement speeds, vehicle sizes): exported, never copied by hand.
+files.set('config.json',JSON.stringify({schema:SCHEMA,walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,tickSeconds:C.movementRules.tickSeconds,maxTicksPerMessage:C.movementRules.maxTicksPerMessage,
+  vehicles:Object.entries(C.driveModels).map(([id,m])=>({id,name:m.name,length:m.length,width:m.width,max:m.max,color:m.color,open:Boolean(m.open)}))},null,1));
 files.set('manifest.json',JSON.stringify(manifest,null,1));
 
 if(process.argv.includes('--check')) {

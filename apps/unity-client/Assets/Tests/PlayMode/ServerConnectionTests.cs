@@ -217,6 +217,72 @@ namespace ProjectLife.Tests
         }
 
         [Test]
+        public void VehicleHeadingMatchesTheServerDrivingDirection()
+        {
+            // server: heading h moves along (cos h, -sin h); Unity yaw must face the mirrored direction.
+            foreach (var h in new[] { 0.0, 0.7, 1.6, -2.2, 3.0 })
+            {
+                var fwd = Quaternion.Euler(0, Coordinates.VehicleYawToUnity(h), 0) * Vector3.forward;
+                var expected = Coordinates.ToUnity(Math.Cos(h), -Math.Sin(h));
+                Assert.AreEqual(expected.x, fwd.x, 1e-4, "h=" + h); Assert.AreEqual(expected.z, fwd.z, 1e-4, "h=" + h);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RentBicycleDriveSteerAndGetOff()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.follow == null || boot.follow.target == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
+            Assert.AreEqual("district", boot.world.HoodId);
+            yield return WalkTo(boot, 16.2, 6.2, 1.0f, 12f);                   // the east garage stand
+            boot.walker.Vehicle("take", model: "bicycle", garage: "east");
+            var until = Time.realtimeSinceStartup + 4f;
+            while (!boot.walker.Driving && Time.realtimeSinceStartup < until) yield return null;
+            UnityEngine.Debug.Log("PL_VEHICLE take problem='" + boot.walker.LastVehicleProblem + "' driving=" + boot.walker.Driving);
+            Assert.AreEqual("", boot.walker.LastVehicleProblem ?? "", "the server refused the rental");
+            Assert.IsTrue(boot.walker.Driving, "the character is in the vehicle");
+            var me = boot.walker.room.State.players[boot.walker.selfId];
+            var car = boot.walker.room.State.vehicles[me.vehicle];
+            Assert.AreEqual("bicycle", car.model);
+            yield return Wait(0.5f);
+            Assert.IsTrue(boot.view.CarBodies.ContainsKey(car.id), "the vehicle is drawn");
+            double x0 = car.x, z0 = car.z; float yaw0 = boot.view.CarBodies[car.id].transform.eulerAngles.y;
+
+            boot.walker.moveOverride = new UnityEngine.Vector2(0, 1);           // gas straight
+            yield return Wait(2.0f);
+            double straight = Math.Sqrt((car.x - x0) * (car.x - x0) + (car.z - z0) * (car.z - z0));
+            Assert.Greater(straight, 3.0, "pedalling for 2 s must cover several metres");
+            Assert.Less(car.v, GameConfig.Vehicle("bicycle").max + 0.5f);
+            float yawStraight = boot.view.CarBodies[car.id].transform.eulerAngles.y;
+
+            boot.walker.moveOverride = new UnityEngine.Vector2(1, 1);           // gas + steer right
+            yield return Wait(1.2f);
+            float yawNow = boot.view.CarBodies[car.id].transform.eulerAngles.y;
+            float turned = Mathf.DeltaAngle(yawStraight, yawNow);
+            UnityEngine.Debug.Log("PL_VEHICLE straight=" + straight + " v=" + car.v + " turned=" + turned);
+            Assert.Greater(turned, 10f, "steering right must turn the vehicle clockwise seen from above (yaw grows)");
+            var drawn = boot.view.CarBodies[car.id].transform.position;
+            Assert.Less(Vector3.Distance(Coordinates.ToUnity(car.x, car.z, 0.55f), drawn), 1.3f, "the drawn vehicle follows the server (at 6.5 m/s the smoothing and 20 Hz patches show up as about 0.9 m of visual lag)");
+
+            boot.walker.moveOverride = new UnityEngine.Vector2(0, -1);          // brake
+            yield return Wait(2.0f);
+            boot.walker.moveOverride = new UnityEngine.Vector2(0, 0);
+            yield return Wait(1.0f);
+            Assert.Less(Math.Abs(car.v), 0.5, "the vehicle has stopped");
+            boot.walker.Vehicle("leave");
+            until = Time.realtimeSinceStartup + 3f;
+            while (boot.walker.Driving && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual("", boot.walker.LastVehicleProblem ?? "");
+            Assert.IsFalse(boot.walker.Driving, "got off");
+            yield return Wait(0.8f);
+            Assert.IsNotNull(boot.walker.PredictedPosition, "walking prediction resumes on foot");
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
+        [Test]
         public void WorldImporterBuildsTheDistrictInChunks()
         {
             var go = new UnityEngine.GameObject("W");

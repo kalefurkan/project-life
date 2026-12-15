@@ -165,6 +165,21 @@ namespace ProjectLife.Net
         }
     }
 
+    /// <summary>VehicleAnswer. Optional fields that are null are left out by ToMap().</summary>
+    public class VehicleAnswer
+    {
+        public long seq;
+        public string problem;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["seq"] = seq;
+            map["problem"] = problem;
+            return map;
+        }
+    }
+
     /// <summary>AckMessage. Optional fields that are null are left out by ToMap().</summary>
     public class AckMessage
     {
