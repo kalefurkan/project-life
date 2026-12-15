@@ -1,6 +1,6 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {npcEconomy,switchedOff,fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
+import {companySites,siteProperty,npcEconomy,switchedOff,fiscalCharge,furniture,furnitureUnits,gameDayIndex,interiorSlots,propertyRules,propertyStock,propertyTypes,propertyValue} from '@life/game-config';
 import type {HomeInside,HomeKey,HomeZone,PropertyCommand,PropertyState,PropertyView} from '@life/shared';
 import {homeFinishes,homeLayout,homePieces,isHome,pieceProblem,zoneIds} from '@life/world-system';
 import {ownsItem} from './premium.ts';
@@ -21,11 +21,11 @@ import {transaction} from './transaction.ts';
  */
 type Db=Pick<PoolClient,'query'>;
 type Row={id:string;hood:string;type:string;owner:string|null;ownerName:string|null;development:number;use:string;sale:number|null;rent:number|null;
-  tenant:string|null;tenantName:string|null;rentPaidDay:number|null;chargedDay:number;arrears:number;taxArrears:number;buildType:string|null;buildDoneDay:number|null;reserved:boolean};
+  tenant:string|null;tenantName:string|null;rentPaidDay:number|null;chargedDay:number;arrears:number;taxArrears:number;buildType:string|null;buildDoneDay:number|null;reserved:boolean;company:string|null;companyName:string|null};
 const select=`SELECT p.id,p.hood,p.type,p.owner_id AS owner,o.name AS "ownerName",p.development,p.use,p.sale_minor::float8 AS sale,p.rent_minor::float8 AS rent,
   p.tenant_id AS tenant,t.name AS "tenantName",p.rent_paid_day AS "rentPaidDay",p.charged_day AS "chargedDay",p.arrears_minor::float8 AS arrears,p.tax_arrears_minor::float8 AS "taxArrears",
-  p.build_type AS "buildType",p.build_done_day AS "buildDoneDay",p.reserved
-  FROM properties p LEFT JOIN characters o ON o.id=p.owner_id LEFT JOIN characters t ON t.id=p.tenant_id`;
+  p.build_type AS "buildType",p.build_done_day AS "buildDoneDay",p.reserved,p.company_id AS company,cm.name AS "companyName"
+  FROM properties p LEFT JOIN characters o ON o.id=p.owner_id LEFT JOIN characters t ON t.id=p.tenant_id LEFT JOIN companies cm ON cm.id=p.company_id`;
 const id={type:'string',minLength:5,maxLength:60};
 const money={type:'integer',minimum:1,maximum:100_000_000};
 const only=(kind:string,extra:Record<string,unknown>,optional:string[]=[])=>({type:'object',additionalProperties:false,
@@ -54,6 +54,8 @@ function stockOf(propertyId:string) {
   const [hood,type,unit]=propertyId.split(':');
   if(!zoneIds.includes(hood as never)) return undefined;
   // Flats of a block built on a plot (§18); they exist only once the block is handed over.
+  // Premises a company bought (§17): the id carries the site and the company.
+  if(type==='company') {const site=(unit??'').split('-')[0], kind=siteProperty[site];if(kind) return {id:propertyId,hood,type:kind,lot:companySites[site].name};}
   if(type==='unit'&&/^\d+-\d+$/.test(unit??'')) {const [n,k]=unit.split('-');return {id:propertyId,hood,type:'apartment',lot:`Arsa ${n}, daire ${k}`};}
   return stockList(hood).find(item=>item.id===propertyId&&item.type===type);
 }
@@ -87,7 +89,7 @@ const mine=(row:Row|undefined,character:string)=>{
   return row;
 };
 /** §37: the NPC estate agent lists city-owned premises for rent; land and sites still being built are not let. */
-const cityRent=(row:Row|undefined,stock:{type:string})=>!row?.owner&&!row?.buildType&&!row?.reserved&&stock.type!=='land'
+const cityRent=(row:Row|undefined,stock:{type:string})=>!row?.owner&&!row?.company&&!row?.buildType&&!row?.reserved&&stock.type!=='land'
   ?Math.max(1,Math.round(propertyTypes[stock.type].rentMinor*npcEconomy.realtor.rentFactor)):null;
 async function mortgaged(client:Db,propertyId:string) {
   const {rows:[row]}=await client.query("SELECT 1 FROM bank_loans WHERE property_id=$1 AND closed_at IS NULL",[propertyId]);
@@ -154,6 +156,7 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
   case 'buy': {
     if(!row) throw new Refused('PROPERTY_UNKNOWN');
     if(switchedOff(`property:${row.type}`)) throw new Refused('SWITCHED_OFF');
+    if(row.company) throw new Refused('PROPERTY_NOT_FOR_SALE');
     if(row.owner===character) throw new Refused('PROPERTY_OWN');
     if(row.reserved||(!row.owner&&row.buildType)) throw new Refused('PROPERTY_RESERVED');
     if(!row.owner&&row.tenant) throw new Refused('PROPERTY_RENTED');
@@ -380,8 +383,8 @@ function view(row:Row|undefined,stock:{id:string;hood:string;type:string;lot:str
   const type=row?.type??stock.type, rule=propertyTypes[type], development=row?.development??0;
   return {id:stock.id,hood:stock.hood,lot:stock.lot,type,floors:rule.floors,area:rule.area,valueMinor:propertyValue(type,development),
     baseRentMinor:rule.rentMinor,upkeepMinor:rule.upkeepMinor,taxMinor:fiscalCharge(propertyValue(type,development),taxRate),development,
-    use:row?.use??rule.uses[0],owner:row?.ownerName??null,mine:row?.owner===character,tenant:row?.tenantName??null,renting:row?.tenant===character,
-    saleMinor:row?row.owner?row.sale:propertyValue(type,development):propertyValue(type,0),cityOwned:!row?.owner,rentMinor:row?.owner?row.rent:cityRent(row,stock),
+    use:row?.use??rule.uses[0],owner:row?.ownerName??row?.companyName??null,mine:row?.owner===character,tenant:row?.tenantName??null,renting:row?.tenant===character,
+    saleMinor:row?row.company?null:row.owner?row.sale:propertyValue(type,development):propertyValue(type,0),cityOwned:!row?.owner&&!row?.company,rentMinor:row?.owner?row.rent:cityRent(row,stock),
     arrearsMinor:row?.arrears??0,building:row?.buildType?{type:row.buildType,daysLeft:Math.max(0,(row.buildDoneDay??day)-day)}:null,furniture:furnished,
     guests:row&&(row.owner===character||row.tenant===character)?guests:[]};
 }
@@ -403,7 +406,9 @@ export async function propertyState(client:Db,character:string,hood:string|undef
     // Rows whose id the stock no longer knows (land that used to lie inside the neighbourhoods) are left out.
     owned:rows.filter(row=>row.owner===character&&stockOf(row.id)).map(make),
     rented:rows.filter(row=>row.tenant===character&&stockOf(row.id)).map(make),
-    hood:hood?stockList(hood).map(stock=>view(byId.get(stock.id),stock,character,day,furnishedOf(stock.id),rates.get(stock.hood)!,guestsOf(stock.id))):[],
+    hood:hood?[...stockList(hood).map(stock=>view(byId.get(stock.id),stock,character,day,furnishedOf(stock.id),rates.get(stock.hood)!,guestsOf(stock.id))),
+      // Premises of companies, as entries of their own.
+      ...rows.filter(row=>row.company&&row.hood===hood&&stockOf(row.id)).map(make)]:[],
     homes:await homesOf(client,character),
   };
 }

@@ -22,7 +22,7 @@ type Db=Pick<PoolClient,'query'>;
 export type Payer=(to:string,amount:number,reason:Parameters<typeof transfer>[4])=>Promise<void>;
 
 /** Where a company stands: the neighbourhood of its main premises. */
-const siteHood=(site:string)=>(roomHosts[`w_${site}` as never] as HoodZone|undefined)??'district';
+export const siteHood=(site:string)=>(roomHosts[`w_${site}` as never] as HoodZone|undefined)??'district';
 async function hoodOf(client:Db,companyId:string) {
   const {rows:[main]}=await client.query<{site:string}>('SELECT site FROM company_sites WHERE company_id=$1 ORDER BY main DESC LIMIT 1',[companyId]);
   return main?siteHood(main.site):'district';

@@ -1,6 +1,7 @@
 import {collectCorporateTax} from './corporate-tax.ts';
 import {rateOf,licenceRateFor,reserveNationalTender} from './fiscal.ts';
-import {fiscalCharge} from '@life/game-config';
+import {fiscalCharge,propertyTypes,siteProperty} from '@life/game-config';
+import {siteHood} from './supply.ts';
 import {randomUUID} from 'node:crypto';
 import type {Pool,PoolClient} from 'pg';
 import {bankNumber,businessRules,companyCampaigns,companyRules,companySites,companyTradeRules,companyVehicles,foundingCost,formOf,gameDayIndex,gameDayMs,licenceMissing,nextForm,priceFactor,sectorGoods,sectorLicences,sitesFor,taxNumber,tenderTitles,
@@ -335,14 +336,19 @@ export async function manage(client:PoolClient,who:Who,body:CompanyAction,now:nu
         if(site.owned) throw reject('PROPERTY_OWNED');
         await mustBeIn(client,id,'w_hall');
         await spend(client,company,'market',price,'company_property');
-        await client.query('UPDATE company_sites SET owned=true WHERE id=$1',[site.id]);
+        // The premises enter the land registry as the company's own entry (§17).
+        const hood=siteHood(body.site), propertyId=`${hood}:company:${body.site}-${company.id.slice(0,8)}`, kind=siteProperty[body.site]??'office';
+        await client.query(`INSERT INTO properties(id,hood,type,use,charged_day,company_id) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO UPDATE SET company_id=EXCLUDED.company_id`,
+          [propertyId,hood,kind,propertyTypes[kind].uses[0],day,company.id]);
+        await client.query('UPDATE company_sites SET owned=true,property_id=$2 WHERE id=$1',[site.id,propertyId]);
         return true;
       }
       if(body.kind==='close_branch'&&site.main) throw reject('MAIN_SITE');
       if(body.kind==='sell_property'&&!site.owned) throw reject('PROPERTY_MISSING');
       if(site.owned) await receive(client,company,'market',Math.round(price*businessRules.resale.property),'company_assets');
+      if(site.owned) await client.query('UPDATE properties SET company_id=NULL WHERE company_id=$1 AND id=(SELECT property_id FROM company_sites WHERE id=$2)',[company.id,site.id]);
       if(body.kind==='close_branch') await client.query('DELETE FROM company_sites WHERE id=$1',[site.id]);
-      else await client.query('UPDATE company_sites SET owned=false WHERE id=$1',[site.id]);
+      else await client.query('UPDATE company_sites SET owned=false,property_id=NULL WHERE id=$1',[site.id]);
       await settlePayroll(client,company);
       return true;
     }

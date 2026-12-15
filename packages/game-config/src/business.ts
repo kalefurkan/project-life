@@ -42,6 +42,8 @@ export const licenceMissing=(need:string[]|undefined,documents:readonly string[]
   need&&!need.some(id=>documents.includes(id))?need.map(id=>documentNames[id]).join(' veya '):'';
 
 /** Premises. Those without sectors suit everyone. The fee opens the place; buying it makes it an asset of the company. */
+/** §17: the kind of premises in the land registry that a bought company site becomes. */
+export const siteProperty:Record<string,string>={plaza:'office',workshop:'depot',depot:'depot',bakery:'shop',cafe:'shop',restaurant:'restaurant',hotel:'hotel',site:'depot',mine:'factory',port:'depot'};
 export const companySites:Record<string,{name:string;sectors?:SectorId[];feeMinor:number;propertyMinor:number}>={
   plaza:{name:'Çınar Plaza',feeMinor:5000,propertyMinor:90_000},
   workshop:{name:'Sanayi atölyesi',feeMinor:4000,propertyMinor:70_000},

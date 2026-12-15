@@ -504,6 +504,14 @@ run('the owner sets wages, posts, departments, prices, places, vehicles and adve
     await place(owner.headers,spots.hall);
     const bought=(await r.act(owner,{kind:'buy_property',site:'plaza'})).body.company!;
     expect(bought).toMatchObject({trade:{stockLimit:60},business:{assetsMinor:companySites.plaza.propertyMinor*.8}});
+    // §17: the premises are an entry in the land registry, owned by the company and not for sale to others.
+    const {rows:[entry]}=await testDb().query("SELECT id,type,owner_id,company_id FROM properties WHERE company_id=$1",[bought.id]);
+    expect(entry).toMatchObject({type:'office',owner_id:null});
+    const {rows:[linked]}=await testDb().query("SELECT property_id FROM company_sites WHERE company_id=$1 AND site='plaza'",[bought.id]);
+    expect(linked.property_id).toBe(entry.id);
+    const listed=(await r.server.inject({method:'GET',url:'/api/property?hood='+String(entry.id).split(':')[0],headers:owner.headers})).json().hood.find((item:{id:string})=>item.id===entry.id);
+    expect(listed).toMatchObject({owner:expect.any(String),cityOwned:false,saleMinor:null});
+    expect((await r.server.inject({method:'POST',url:'/api/property/action',headers:owner.headers,payload:{kind:'buy',id:entry.id}})).json().code).toBe('PROPERTY_NOT_FOR_SALE');
     expect((await r.act(owner,{kind:'buy_vehicle',model:'van'})).body.code).toBe('WRONG_PLACE');
     await place(owner.headers,spots.gallery);
     expect((await r.act(owner,{kind:'buy_vehicle',model:'van'})).body.code).toBe('VEHICLE_DRIVER');
@@ -515,6 +523,7 @@ run('the owner sets wages, posts, departments, prices, places, vehicles and adve
     const before=(await r.state(owner)).company!.balanceMinor;
     expect((await r.act(owner,{kind:'sell_vehicle',vehicleId:van.business.vehicles[0].id})).body.company!.balanceMinor).toBe(before+20_000);
     expect((await r.act(owner,{kind:'sell_property',site:'plaza'})).body.company!.balanceMinor).toBe(before+20_000+72_000);
+    expect((await testDb().query('SELECT 1 FROM properties WHERE company_id=$1',[bought.id])).rows).toHaveLength(0);
     expect((await r.act(owner,{kind:'close_branch',site:'depot'})).body.company!.trade.stockLimit).toBe(30);
     // Nothing may be bought with the money kept for wages.
     const now=(await r.state(owner)).company!;
