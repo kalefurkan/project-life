@@ -74,12 +74,20 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     // Only where none of the character itself is visible: the body marks its visible pixels in the stencil buffer, so
     // hair over the head or a jacket over the arm never counts as a cover.
     stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc});
-  const ghosted=new WeakSet<T.Object3D>();
+  const ghosted=new WeakSet<T.Object3D>(), staged=new WeakSet<T.Object3D>();
   function ghost(group:T.Object3D) {
     const bodies:T.SkinnedMesh[]=[];
     group.traverse(o=>{
       const mesh=o as T.Mesh;
-      if(mesh.isMesh&&mesh.name!=='ghost') for(const m of [mesh.material].flat()) if(!m.stencilWrite) {m.stencilWrite=true;m.stencilRef=1;m.stencilZPass=T.ReplaceStencilOp;}
+      if(mesh.isMesh&&mesh.name!=='ghost'&&!staged.has(mesh)) {
+        staged.add(mesh);
+        // Own copies of the materials: loaded models share them with the buildings of the city, and a shared material that
+        // writes the stencil buffer would make every roof mark the character's pixels as visible.
+        const own=(m:T.Material)=>{const c=m.clone();c.stencilWrite=true;c.stencilRef=1;c.stencilZPass=T.ReplaceStencilOp;return c;};
+        mesh.material=Array.isArray(mesh.material)?mesh.material.map(own):own(mesh.material);
+        // Drawn after every other opaque object, so a building drawn later cannot leave the body's mark under its roof.
+        mesh.renderOrder=5;
+      }
       const m=o as T.SkinnedMesh;
       if(m.isSkinnedMesh&&m.visible&&!ghosted.has(m)&&m.name!=='ghost') bodies.push(m);});
     for(const body of bodies) {

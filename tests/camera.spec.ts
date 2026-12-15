@@ -21,6 +21,19 @@ test('the character behind a building shows through as a silhouette',async({page
   await expect.poll(ghosts,{timeout:30000}).toBeGreaterThan(0);
   await page.waitForTimeout(1500);
   await page.screenshot({path:info.outputPath('behind.png')});
+  // The silhouette must really be on the screen, not only exist in the scene: count teal pixels just under the name tag
+  // (the tag itself is excluded by starting below it).
+  const tag=(await page.locator('.avatar-tag').first().boundingBox())!;
+  const shot=(await page.screenshot({clip:{x:tag.x-20,y:tag.y+tag.height+3,width:tag.width+40,height:70}})).toString('base64');
+  const teal=await page.evaluate(async(data)=>{
+    const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+data)).blob());
+    const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+    const context=canvas.getContext('2d')!;context.drawImage(bitmap,0,0);
+    const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let n=0;
+    for(let i=0;i<pixels.length;i+=4) if(pixels[i+1]-pixels[i]>70&&pixels[i+2]-pixels[i]>60) n++;
+    return n;
+  },shot);
+  expect(teal).toBeGreaterThan(40);
   // In the open the character is drawn in its own colours.
   await page.goto('about:blank');await page.waitForTimeout(1500);
   await place(headers,{zone:'district',x:-4,z:1});

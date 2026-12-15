@@ -827,3 +827,10 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - §35: mülk paneli ve kent planı metinleri i18n tablosuna taşındı. Kalan ekranlar yerinde.
 - MASTER_SCOPE §16, §31, §32 satırları koda göre güncellendi.
 - Bilinen kırılganlık: `property.spec` rastgele mahalle seçtiği için test veritabanında önceki testlerin sahip olduğu dükkânla ara sıra "Belediye" beklentisi tutmuyor (bu turdan önce de vardı; iki ardışık koşuda biri düştü, sonra geçti).
+
+## Bina arkası siluet onarımı (15 Aralık 2026)
+
+- Belirti: karakter binanın arkasındayken siluet çizilmiyordu (§30 özelliği sessizce bozulmuştu, test yalnızca nesnenin varlığına baktığı için geçiyordu).
+- Neden: karakterin kıyafet malzemeleri yüklenen modellerle paylaşılıyor; karakter için `stencilWrite` açınca dünya binalarının malzemeleri de stencil yazıyordu, çatılar kendi piksellerini "karakter görünüyor" diye işaretliyordu.
+- Çözüm: karakter meshleri kendi malzeme kopyasını kullanır ve tüm opak nesnelerden sonra çizilir (`scene.ts` `ghost()`).
+- Test: `camera.spec` artık adın altındaki ekran pikselleri arasında turkuaz sayar; düzeltme geri alınınca 0 çıkıp düşüyor.
