@@ -4,6 +4,7 @@ import type {BankCommand,BankState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {parseMoney} from './business';
 import {formatBalance} from './life';
+import {t as tt} from './i18n';
 
 const lira=(minor:number)=>`₺ ${formatBalance(minor)}`;
 type Answer={state:BankState;recipient:string|null};
@@ -29,23 +30,23 @@ export function FinancePanel({onChange}:{onChange:()=>void}) {
   const rule=financeRules.loans[loan], borrow=parseMoney(loanAmount), save=parseMoney(saveAmount), give=parseMoney(sendAmount);
   return <div className="finance">
     <dl className="bank-balances">
-      <div><dt>Hesap numaran</dt><dd className="finance-no">{state.accountNo}</dd></div>
-      <div><dt>Kredi notu</dt><dd>{state.score}</dd></div>
+      <div><dt>{tt('s65271aa')}</dt><dd className="finance-no">{state.accountNo}</dd></div>
+      <div><dt>{tt('scba6dd0')}</dt><dd>{state.score}</dd></div>
     </dl>
     <label className="admin-check"><input type="checkbox" checked={state.salaryToBank} disabled={busy}
       onChange={event=>send({kind:'salary_account',on:event.target.checked},answer=>answer.state.salaryToBank?'Maaşın artık bankaya yatacak.':'Maaşın cüzdanına ödenecek.')}/> Maaş hesabı: ücretler bankaya yatsın</label>
 
-    <section className="shift-task" aria-label="Para transferi">
-      <strong>Para transferi</strong>
-      <label>Alıcının hesap numarası<input value={to} maxLength={30} onChange={event=>setTo(event.target.value)} placeholder="PL 0000 0000 0000 0000"/></label>
+    <section className="shift-task" aria-label={tt('s9789dbd')}>
+      <strong>{tt('s9789dbd')}</strong>
+      <label>Alıcının hesap numarası<input value={to} maxLength={30} onChange={event=>setTo(event.target.value)} placeholder={tt('sd5e7906')}/></label>
       <label>Gönderilecek tutar (₺)<input value={sendAmount} inputMode="decimal" onChange={event=>setSendAmount(event.target.value)} placeholder="0,00"/></label>
       <small>Bugün gönderilen {lira(state.sentTodayMinor)} / {lira(financeRules.transferDailyMinor)}</small>
       <button type="button" className="account-primary" disabled={busy||give<1||to.trim().length<8}
         onClick={()=>send({kind:'transfer',to,amountMinor:give},answer=>`${lira(give)} ${answer.recipient} adlı kişiye gönderildi.`)}>Gönder</button>
     </section>
 
-    <section className="shift-task" aria-label="Vadeli mevduat">
-      <strong>Vadeli mevduat</strong>
+    <section className="shift-task" aria-label={tt('s55cc88f')}>
+      <strong>{tt('s55cc88f')}</strong>
       {state.deposits.map(item=><small key={item.id}>{financeRules.deposit.terms[item.term].name}: {lira(item.amountMinor)} + faiz {lira(item.interestMinor)} · {item.daysLeft>0?`${item.daysLeft} gün kaldı`:'bugün doluyor'}</small>)}
       <label>Vade<select value={term} onChange={event=>setTerm(event.target.value as DepositTerm)}>
         {(Object.keys(financeRules.deposit.terms) as DepositTerm[]).map(id=>{const item=financeRules.deposit.terms[id];
@@ -57,8 +58,8 @@ export function FinancePanel({onChange}:{onChange:()=>void}) {
         onClick={()=>send({kind:'open_deposit',term,amountMinor:save},()=>'Vadeli hesap açıldı.')}>Vadeli hesap aç</button>
     </section>
 
-    <section className="shift-task" aria-label="Krediler">
-      <strong>Krediler</strong>
+    <section className="shift-task" aria-label={tt('s45db0a3')}>
+      <strong>{tt('s45db0a3')}</strong>
       <small>Kredi notu ödeme geçmişinden gelir: zamanında {state.history.onTime} taksit, geciken {state.history.missed}. Limitler son {financeRules.incomeDays} günlük gelirine göre hesaplanır.</small>
       {state.loans.map(item=>{const left=item.totalMinor-item.paidMinor;
         return <div className="finance-loan" key={item.id}>
@@ -68,7 +69,7 @@ export function FinancePanel({onChange}:{onChange:()=>void}) {
       <label>Kredi türü<select value={loan} onChange={event=>{const next=event.target.value as LoanKind;setLoan(next);setDays(financeRules.loans[next].days[0]);}}>
         {(Object.keys(financeRules.loans) as LoanKind[]).map(id=><option key={id} value={id}>{financeRules.loans[id].name}{financeRules.loans[id].open?` · limit ${lira(state.limits[id])}`:' · kapalı'}</option>)}
       </select></label>
-      {!rule.open?<small>{rule.closedNote}</small>:loan==='mortgage'?<small>Konut kredisi, mülk satın alırken Mülkler ekranından kullanılır; para doğrudan satıcıya gider.</small>:loan==='vehicle'?<small>Taşıt kredisi, araç alırken otoparktaki galeriden kullanılır.</small>:<>
+      {!rule.open?<small>{rule.closedNote}</small>:loan==='mortgage'?<small>{tt('s3958622')}</small>:loan==='vehicle'?<small>{tt('s98fe820')}</small>:<>
         <label>Vade (gün)<select value={days} onChange={event=>setDays(Number(event.target.value))}>{rule.days.map(item=><option key={item} value={item}>{item} gün</option>)}</select></label>
         <label>Kredi tutarı (₺)<input value={loanAmount} inputMode="decimal" onChange={event=>setLoanAmount(event.target.value)} placeholder="0,00"/></label>
         <small>%{Math.round(rule.rate*100)} sabit faiz{borrow>0&&` · toplam geri ödeme ${lira(loanTotal(borrow,loan))} · günlük ${lira(instalmentOf(borrow,loan,days))}`}{loan==='commercial'&&' · şirket hesabına yatar, taksitler şirket hesabından alınır'}</small>
@@ -77,8 +78,8 @@ export function FinancePanel({onChange}:{onChange:()=>void}) {
       </>}
       {state.score<financeRules.score.needed&&<small>Kredi için en az {financeRules.score.needed} not gerekir (başlangıç {creditScore(0,0)}).</small>}
     </section>
-    {state.company&&<dl className="bank-balances"><div><dt>Şirket hesabı · {state.company.name}</dt><dd>{lira(state.company.balanceMinor)}</dd></div><div><dt>IBAN</dt><dd className="finance-no">{state.company.accountNo}</dd></div></dl>}
-    <small className="account-description">Oyun parası gerçek paraya çevrilemez; ödenmeyen kredi yalnızca oyun içindeki ücretlerden alınır.</small>
+    {state.company&&<dl className="bank-balances"><div><dt>Şirket hesabı · {state.company.name}</dt><dd>{lira(state.company.balanceMinor)}</dd></div><div><dt>{tt('se81566a')}</dt><dd className="finance-no">{state.company.accountNo}</dd></div></dl>}
+    <small className="account-description">{tt('sec3aab9')}</small>
     {note&&<p className="account-description" role="status">{note}</p>}
   </div>;
 }

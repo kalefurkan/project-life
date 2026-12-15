@@ -4,6 +4,7 @@ import {ageMilestones,ageRequirements,apprenticeshipRules,clothing,clothingSlots
 import type {CharacterCommand,CharacterProgress,GameCalendar,Zone} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {formatBalance} from './life';
+import {t as tt} from './i18n';
 
 const tradeNames={market:'Market',barber:'Berber',office:'Ofis',courier:'Motosikletli kurye',construction:'Şantiye'} as const;
 
@@ -79,28 +80,28 @@ export function ProfilePanel({profile,name,day,onEducation,onJobs}:{profile:Prof
     {label:'Emeklilik',min:ageRequirements.retirement},
   ];
   return <div className="company-panel">
-    <section className="company-card" aria-label="Yaş ve takvim">
+    <section className="company-card" aria-label={tt('sd08fa97')}>
       <div><strong>{name} · {state.age} yaş</strong><small>{state.retired?state.retiredAs??'Emekli':stage?.label}{!state.retired&&state.retiredAs?` · ${state.retiredAs}`:''}{day!==undefined&&` · Oyun günü ${day}`}</small></div>
     </section>
 
-    <h3>Başlangıç görevleri</h3>
+    <h3>{tt('s8c0c361')}</h3>
     {state.quests.map(quest=>{
       const info=starterQuests.find(item=>item.id===quest.id)!;
       return <div className="product-row" key={quest.id}>
         <div><strong>{info.title}</strong><small>{info.hint} · ₺ {formatBalance(info.rewardMinor)}</small></div>
-        {quest.claimed?<small>Tamamlandı</small>:<button className="account-primary" disabled={busy||!quest.done}
+        {quest.claimed?<small>{tt('s0dbadb3')}</small>:<button className="account-primary" disabled={busy||!quest.done}
           aria-label={`${info.title} ödülünü al`} onClick={()=>act({kind:'claim_quest',questId:quest.id})}>{quest.done?'Ödülü al':'Sürüyor'}</button>}
       </div>;
     })}
 
-    <h3>Eğitim ve çıraklık</h3>
+    <h3>{tt('s369db5d')}</h3>
     <ul className="company-payroll">
       {state.education.map(level=><li key={level}>{documentNames[level]??level}</li>)}
       {state.certificates.map(id=><li key={id}>{documentNames[id]??id}</li>)}
     </ul>
-    <button className="account-secondary" onClick={onEducation}>Eğitimleri aç</button>
-    <button className="account-secondary" onClick={onJobs}>Meslekleri aç</button>
-    {training?<section className="shift-task" aria-label="Çıraklık">
+    <button className="account-secondary" onClick={onEducation}>{tt('s36c3fdb')}</button>
+    <button className="account-secondary" onClick={onJobs}>{tt('s891794d')}</button>
+    {training?<section className="shift-task" aria-label={tt('s825c2e6')}>
       <strong>{apprenticeshipRules.trades[training.trade]}</strong>
       <progress value={training.progress} max={apprenticeshipRules.tasks}/>
       <small>{training.progress}/{apprenticeshipRules.tasks} görev</small>
@@ -110,24 +111,24 @@ export function ProfilePanel({profile,name,day,onEducation,onJobs}:{profile:Prof
       <p className="account-description">16–17 yaşında bir meslekte çırak olabilirsin. {apprenticeshipRules.tasks} görev tamamlayınca çıraklık belgesi alırsın.</p>
       <div className="company-buttons">{(Object.keys(apprenticeshipRules.trades) as (keyof typeof apprenticeshipRules.trades)[]).map(trade=>
         <button key={trade} className="account-secondary" disabled={busy} onClick={()=>act({kind:'start_apprenticeship',trade})}>{apprenticeshipRules.trades[trade]}</button>)}</div>
-    </>:<p className="account-description">Çıraklığa 18 yaşından önce başlanır.</p>}
+    </>:<p className="account-description">{tt('s5cb07ed')}</p>}
 
-    <h3>Kıyafetlerim</h3>
+    <h3>{tt('s7569fec')}</h3>
     {owned.map(item=><div className="product-row" key={item.id}>
       <div><strong>{item.label}</strong><small>{clothingSlots[item.slot]}</small></div>
-      {item.slot!=='top'||item.id===state.outfit?<small>Üzerinde</small>
+      {item.slot!=='top'||item.id===state.outfit?<small>{tt('sf121a8c')}</small>
         :<button className="account-secondary" disabled={busy} aria-label={`${item.label} giy`} onClick={()=>act({kind:'equip',itemId:item.id})}>Giy</button>}
     </div>)}
 
-    <h3>Kimlik ve eşyalar</h3>
+    <h3>{tt('s1f6e9d7')}</h3>
     <ul className="company-payroll">{[...starterProfile.items,'Banka hesabı',starterProfile.lodging].map(item=><li key={item}>{item}</li>)}</ul>
 
-    <h3>Yaş hakları</h3>
-    <ul className="company-payroll" aria-label="Yaş hakları">{rights.map(item=><li key={item.label}>{item.label} · {state.age>=item.min?'Açık':`${item.min} yaşında açılır`}</li>)}
+    <h3>{tt('s8892536')}</h3>
+    <ul className="company-payroll" aria-label={tt('s8892536')}>{rights.map(item=><li key={item.label}>{item.label} · {state.age>=item.min?'Açık':`${item.min} yaşında açılır`}</li>)}
       <li>Genel sohbet · {state.age>=ageRequirements.adultWork?'Açık':'18 yaşına kadar yalnızca yakınlık kanalı'}</li></ul>
 
-    {state.age>=state.retirement.age&&<section className="shift-task" aria-label="Emeklilik">
-      <strong>Emeklilik</strong>
+    {state.age>=state.retirement.age&&<section className="shift-task" aria-label={tt('sbd16c05')}>
+      <strong>{tt('sbd16c05')}</strong>
       {state.retirement.colonel&&!state.retired&&<p className="account-description">Albay olarak hizmet süreni doldurdun: yaşını beklemeden emekli olabilir, günde ₺ {formatBalance(state.retirement.dailyMinor)} emekli maaşı alırsın. Emekli subay olarak güvenlik mesleklerine belgesiz ve bir unvan yukarıdan başlarsın.</p>}
       {state.retired?<>
         <p className="account-description">Her oyun günü ₺ {formatBalance(state.retirement.dailyMinor)} maaş alabilirsin. Varlıkların ve deneyimin korunur.{state.retiredAs&&' Emekli subay olarak Güvenlik görevlisi ve İş güvenliği uzmanı mesleklerine belgesiz, bir unvan yukarıdan başlayabilirsin.'}</p>

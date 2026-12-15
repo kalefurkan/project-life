@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {financeRules,furniture,interiorSlots,propertyRules,propertyTypes,propertyUses} from '@life/game-config';
 import type {PropertyCommand,PropertyState,PropertyView} from '@life/shared';
 import {isHome,specOf} from '@life/world-system';
-import {t} from './i18n';
+import {t,t as tt} from './i18n';
 import {AccountError,request,submitAccount} from './account';
 import {parseMoney} from './business';
 import {formatBalance} from './life';
@@ -57,11 +57,11 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
   return <section className="shift-task property-detail" aria-label={t('property.detail')}>
     <strong>{typeName(item.type)} · {hoodName(item.hood)}</strong>
     <dl className="property-facts">
-      <div><dt>Mülk no</dt><dd>{item.id}</dd></div><div><dt>Konum</dt><dd>{item.lot}</dd></div>
-      <div><dt>{t('property.owner')}</dt><dd>{item.owner??t('property.city')}</dd></div><div><dt>Kat · alan</dt><dd>{item.floors} kat · {item.area} m²</dd></div>
-      <div><dt>Değer</dt><dd>{lira(item.valueMinor)}</dd></div><div><dt>Kira (taban)</dt><dd>{lira(item.baseRentMinor)}/gün</dd></div>
-      <div><dt>Bakım · vergi</dt><dd>{lira(item.upkeepMinor)} · {lira(item.taxMinor)}/gün</dd></div><div><dt>Geliştirme</dt><dd>{item.development}/{propertyRules.maxDevelopment}</dd></div>
-      <div><dt>Kullanım</dt><dd>{propertyUses[item.use]}</dd></div><div><dt>Kiracı</dt><dd>{item.tenant??'—'}</dd></div>
+      <div><dt>{tt('s284463a')}</dt><dd>{item.id}</dd></div><div><dt>{tt('s141e669')}</dt><dd>{item.lot}</dd></div>
+      <div><dt>{t('property.owner')}</dt><dd>{item.owner??t('property.city')}</dd></div><div><dt>{tt('sadbbbd9')}</dt><dd>{item.floors} kat · {item.area} m²</dd></div>
+      <div><dt>{tt('s4556bc4')}</dt><dd>{lira(item.valueMinor)}</dd></div><div><dt>{tt('s63e0e69')}</dt><dd>{lira(item.baseRentMinor)}/gün</dd></div>
+      <div><dt>{tt('sae59dda')}</dt><dd>{lira(item.upkeepMinor)} · {lira(item.taxMinor)}/gün</dd></div><div><dt>{tt('sbf2da2f')}</dt><dd>{item.development}/{propertyRules.maxDevelopment}</dd></div>
+      <div><dt>{tt('scedd920')}</dt><dd>{propertyUses[item.use]}</dd></div><div><dt>{tt('sb586d2c')}</dt><dd>{item.tenant??'—'}</dd></div>
     </dl>
     {item.building&&<small>{typeName(item.building.type)} inşa ediliyor. Aşamaları İnşaat panelinden izlenir.</small>}
     {item.arrearsMinor>0&&<small>Ödenmemiş bakım ve vergi: {lira(item.arrearsMinor)}. Borç bitene kadar satış ve kiraya verme kapalı.</small>}
@@ -71,7 +71,7 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
 
     {!item.mine&&item.saleMinor!==null&&<>
       <label>Konut kredisi<select value={days} onChange={event=>setDays(Number(event.target.value))}>
-        <option value={0}>Kredisiz, banka bakiyesinden</option>
+        <option value={0}>{tt('s94b32fd')}</option>
         {financeRules.loans.mortgage.days.map(value=><option key={value} value={value}>{value} gün vadeli kredi</option>)}
       </select></label>
       {days>0&&<label>Peşinat (₺, en az %{propertyRules.mortgageDown*100})<input value={down} inputMode="decimal" onChange={event=>setDown(event.target.value)}/></label>}
@@ -82,13 +82,13 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
     {item.renting&&<button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'end_lease',id},t('property.leaseEnded'))}>{t('property.endLease')}</button>}
 
     {(item.mine||item.renting)&&slots.length>0&&<>
-      <label>Mobilya<select value={piece} onChange={event=>setPiece(event.target.value)}><option value="">Seç</option>
+      <label>Mobilya<select value={piece} onChange={event=>setPiece(event.target.value)}><option value="">{tt('sa958cab')}</option>
         {Object.entries(furniture).filter(([key,value])=>slots.some(slot=>slot.id===value.slot)&&!(isHome(item.type)&&Object.values(item.furniture).includes(key))).map(([key,value])=><option key={key} value={key}>{value.name} · {slots.find(slot=>slot.id===value.slot)!.name} · {lira(value.priceMinor)}</option>)}
       </select></label>
       <button type="button" className="account-secondary" disabled={busy||!piece} onClick={()=>send({kind:'furnish',id,item:piece},'Mobilya yerleştirildi.')}>Satın al ve yerleştir</button>
     </>}
 
-    {(item.mine||item.renting)&&isHome(item.type)&&<div className="property-guests" aria-label="Davetliler">
+    {(item.mine||item.renting)&&isHome(item.type)&&<div className="property-guests" aria-label={tt('s10a08af')}>
       <small>Eve sen{item.tenant&&item.mine?', kiracın':''} ve davet ettiklerin girer; kapı bu mahallenin konut girişidir. {item.guests.length?'Davetliler:':'Davetli yok.'}</small>
       {item.guests.map(name=><button type="button" key={name} className="account-secondary" disabled={busy} onClick={()=>send({kind:'uninvite',id,name},`${name} artık giremez.`)}>{name} · daveti kaldır</button>)}
       <label>Davet edilecek kişinin adı<input value={guest} maxLength={60} onChange={event=>setGuest(event.target.value)}/></label>
@@ -110,8 +110,8 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
         onClick={()=>send({kind:'develop',id},'Bina geliştirildi.')}>Binayı geliştir ({lira(Math.round(rule.valueMinor*propertyRules.developCost*(item.development+1)))})</button>}
       {rule.uses.length>1&&<><label>Kullanım amacı<select value={use} onChange={event=>setUse(event.target.value)}>{rule.uses.map(value=><option key={value} value={value}>{propertyUses[value]}</option>)}</select></label>
         <button type="button" className="account-secondary" disabled={busy||use===item.use} onClick={()=>send({kind:'change_use',id,use},'Kullanım izni alındı.')}>İzin al ve değiştir ({lira(propertyRules.useChangeFeeMinor)})</button></>}
-      {item.type==='land'&&!item.building&&<><small>Arsaya bina, inşaat sektöründeki bir şirketle yapılan sözleşmeyle yapılır.</small>
-        {onBuild&&<button type="button" className="account-secondary" onClick={onBuild}>Müteahhitle sözleşme yap</button>}</>}
+      {item.type==='land'&&!item.building&&<><small>{tt('scc20e0b')}</small>
+        {onBuild&&<button type="button" className="account-secondary" onClick={onBuild}>{tt('sf4ce352')}</button>}</>}
     </>}
   </section>;
 }

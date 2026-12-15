@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
 import type {Controls} from './scene-state';
+import {t as tt} from './i18n';
 
 /** Something that takes time: what it is, when it is done, and whether the character is where it happens. */
 export type Timed={id:string;label:string;readyAt:string;seconds:number;here:boolean;busy:boolean;finish:()=>Promise<string>;cancel?:()=>Promise<string>;done:string|(()=>string)};
@@ -37,7 +38,7 @@ export function Spot({controls,place,task,note,onNote}:{controls:RefObject<Contr
   const left=task?Math.max(0,Date.parse(task.readyAt)-now):0;
   return <>
     <div ref={box} className="spot" hidden>
-      {task?<div className="spot-card" role="group" aria-label="Süren iş">
+      {task?<div className="spot-card" role="group" aria-label={tt('sed21440')}>
         <strong>{task.label}</strong>
         <i className="spot-bar" role="progressbar" aria-label={task.label} aria-valuemin={0} aria-valuemax={task.seconds} aria-valuenow={Math.round(task.seconds-left/1000)}>
           <b style={{width:`${Math.min(100,100-left/task.seconds/10)}%`}}/></i>

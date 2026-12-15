@@ -5,6 +5,7 @@ import type {EducationCommand,EducationState,Zone} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {formatBalance} from './life';
 import {flushPresence} from './presence';
+import {t as tt} from './i18n';
 
 export function useEducation(characterId:string|undefined,revision:number|undefined,open:boolean,onChange:()=>void) {
   const [state,setState]=useState<EducationState>();
@@ -69,7 +70,7 @@ export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:Retu
   const walk=<button className="account-secondary" disabled={!isOutdoor(zone)} onClick={()=>onWalk(campus)}>{campuses[campus].name} binasına yürü</button>;
   const open=opens(id,[...openGates,...professionGates]), later=opens(id,futureGates);
   return <div className="company-panel skills-panel">
-    {exam?<section className="shift-task" aria-label="Sınav">
+    {exam?<section className="shift-task" aria-label={tt('sc549af8')}>
       <strong>{course.name} sınavı</strong>
       <small>{educationRules.examQuestions} sorudan en az {educationRules.passMark} doğru gerekir.</small>
       {exam.questions.map((question,index)=><fieldset className="exam-question" key={index}>
@@ -77,7 +78,7 @@ export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:Retu
         {question.choices.map((choice,value)=><label key={choice}><input type="radio" name={`q${index}`} checked={answers[index]===value} onChange={()=>setAnswers(list=>{const next=[...list];next[index]=value;return next;})}/><span>{choice}</span></label>)}
       </fieldset>)}
       {here?<button className="account-primary" disabled={busy||exam.questions.some((_,index)=>answers[index]===undefined)} onClick={()=>act({kind:'submit_exam',id:exam.id,answers})}>Sınavı bitir</button>:walk}
-    </section>:<section className="shift-task" aria-label="Seçili eğitim">
+    </section>:<section className="shift-task" aria-label={tt('s300674e')}>
       <strong>{course.name}</strong>
       <small>{institutions[course.institution].name} · {campuses[campus].name}</small>
       <small>Sonunda alınan belge: {course.document.name} ({documentKinds[course.document.kind].toLocaleLowerCase('tr')})</small>
@@ -88,9 +89,9 @@ export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:Retu
       {lacking.length>0&&!done&&!mine&&<small role="status">Önce gerekli: {lacking.join(' · ')}</small>}
       {young&&!done&&!mine&&<small role="status">{course.minAge} yaşında açılır.</small>}
       {state.lastExam?.course===id&&<small role="status">Son sınav: {state.lastExam.score}/{educationRules.examQuestions} doğru. {state.lastExam.passed?'Geçtin.':'Bir ders daha alıp yeniden dene.'}</small>}
-      {mine&&!done&&<><progress aria-label="Ders ilerlemesi" value={mine.lessons} max={course.lessons}/><small>{mine.lessons}/{course.lessons} ders · bugün {mine.today}/{course.perDay}</small></>}
-      {mine&&mine.notes.length>0&&<ul className="lesson-notes" aria-label="Ders notları">{mine.notes.map(note=><li key={note}>{note}</li>)}</ul>}
-      {done?<small role="status">Bu belge sende var.</small>
+      {mine&&!done&&<><progress aria-label={tt('s5d4835a')} value={mine.lessons} max={course.lessons}/><small>{mine.lessons}/{course.lessons} ders · bugün {mine.today}/{course.perDay}</small></>}
+      {mine&&mine.notes.length>0&&<ul className="lesson-notes" aria-label={tt('s3ab58dc')}>{mine.notes.map(note=><li key={note}>{note}</li>)}</ul>}
+      {done?<small role="status">{tt('sec4f776')}</small>
         :state.lesson?<div className="company-buttons">
           <button className="account-primary" disabled={busy||seconds>0||!here} onClick={()=>act({kind:'finish_lesson',id:state.lesson!.id})}>{!here?'Dersliğe dön':seconds>0?`${seconds} sn`:'Dersi bitir'}</button>
           <button className="account-secondary" disabled={busy} onClick={()=>act({kind:'cancel_lesson',id:state.lesson!.id})}>Dersten çık</button>
@@ -116,16 +117,16 @@ export function EducationPanel({data,zone,age,onWalk,onSit,onStarted}:{data:Retu
       </section>;
     })}
 
-    <h3>Belgelerim</h3>
-    <ul className="company-payroll" aria-label="Belgelerim">{state.documents.map(item=><li key={item.id}>{documentNames[item.id]??item.id}{item.score!==null&&` · sınav ${item.score}/${educationRules.examQuestions}`} · {new Date(item.earnedAt).toLocaleDateString('tr-TR')}</li>)}</ul>
+    <h3>{tt('s60d8c98')}</h3>
+    <ul className="company-payroll" aria-label={tt('s60d8c98')}>{state.documents.map(item=><li key={item.id}>{documentNames[item.id]??item.id}{item.score!==null&&` · sınav ${item.score}/${educationRules.examQuestions}`} · {new Date(item.earnedAt).toLocaleDateString('tr-TR')}</li>)}</ul>
 
-    <h3>İşlerin istediği belgeler</h3>
-    <ul className="company-payroll" aria-label="Mevcut işler">{[...openGates,...professionGates].map(gate=>{
+    <h3>{tt('s9f6e53d')}</h3>
+    <ul className="company-payroll" aria-label={tt('seab3de9')}>{[...openGates,...professionGates].map(gate=>{
       const lack=missing(gate,owned,state.experience);
       return <li key={gate.name}>{gate.name} · {gate.by==='experience'?'deneyim':documentKinds[gate.by].toLocaleLowerCase('tr')} · {lack.length?`Gerekli: ${lack.join(' · ')}`:'Belge tamam'}</li>;
     })}</ul>
-    <h3>Seçim veya atama isteyen görevler</h3>
-    <ul className="company-payroll" aria-label="Gelecek meslekler">{futureGates.map(gate=>{
+    <h3>{tt('s5a4974f')}</h3>
+    <ul className="company-payroll" aria-label={tt('s6b17e8f')}>{futureGates.map(gate=>{
       const lack=missing(gate,owned,state.experience);
       return <li key={gate.name}>{gate.name} · {lack.length?`Gerekecek: ${lack.join(' · ')}`:'Belgen hazır'}</li>;
     })}</ul>

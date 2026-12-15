@@ -5,6 +5,7 @@ import {educationRules,maxSkillLevel,studyLimit,promotionRules,roleSkills,sector
 import type {SkillCommand,SkillState,Zone} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {flushPresence} from './presence';
+import {t as tt} from './i18n';
 
 const all=Object.keys(skills) as SkillId[];
 export const tradeNames:Record<Trade,string>={market:'Market',barber:'Berber',office:'Ofis',courier:'Kurye',construction:'İnşaat'};
@@ -68,7 +69,7 @@ export function SkillsPanel({data,zone,onWalk,onStarted}:{data:ReturnType<typeof
   const level=levelOf(chosen), xp=state.skills[chosen]??0, atHome=zone==='lodging';
   const limit=studyLimit(chosen,state.documents,rule.maxLevel);
   return <div className="company-panel skills-panel">
-    <section className="shift-task" aria-label="Seçili beceri">
+    <section className="shift-task" aria-label={tt('s9238b16')}>
       <strong>{skills[chosen].name} · Seviye {level}</strong>
       <small>{level>=maxSkillLevel?`${xp} XP · en yüksek seviye`:`${xp} / ${skillLevelXp(level+1)} XP`}</small>
       <small>{usedIn(chosen).length?`İşe yaradığı yerler: ${usedIn(chosen).join(', ')}`:'Bu beceriyi kullanan meslekler ileride açılacak.'}</small>
@@ -80,7 +81,7 @@ export function SkillsPanel({data,zone,onWalk,onStarted}:{data:ReturnType<typeof
         </div>
       </>:level>=limit?<small>Kendi kendine çalışma {limit}. seviyede biter. {limit<educationRules.studyLimitWithDocument?'Bu beceriyi öğreten bir eğitimi bitirince sınır yükselir.':'Daha ilerisi için bu beceriyi kullanan bir işte çalış.'}</small>
         :atHome?<button className="account-primary" disabled={busy} onClick={async()=>{if(!await act({kind:'start_study',skill:chosen})) onStarted();}}>Çalış · {rule.seconds} sn · +{rule.xp} XP · {rule.energy} enerji</button>
-        :<button className="account-secondary" disabled={!isOutdoor(zone)} onClick={onWalk}>Çalışmak için odana yürü</button>}
+        :<button className="account-secondary" disabled={!isOutdoor(zone)} onClick={onWalk}>{tt('se6971ca')}</button>}
     </section>
 
     {skillGroups.map(group=><section key={group} aria-label={group}>
@@ -94,7 +95,7 @@ export function SkillsPanel({data,zone,onWalk,onStarted}:{data:ReturnType<typeof
       })}</div>
     </section>)}
 
-    <h3>Meslekler ve terfi</h3>
+    <h3>{tt('sc68bc30')}</h3>
     <p className="account-description">Yeterlilik, mesleğin kullandığı becerilerden hesaplanır. Her tam seviye kazancı %{skillRules.payPerLevel*100} artırır ve süreyi %{skillRules.timePerLevel*100} kısaltır. Her terfi kazanca %{skillRules.payPerRank*100} ekler.</p>
     {(Object.keys(tradeSkills) as Trade[]).map(trade=>{
       const career=state.careers[trade], titles=promotionRules.titles[trade], next=titles[career.rank+1];

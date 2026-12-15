@@ -3,6 +3,7 @@ import {furniture} from '@life/game-config';
 import type {HomeInside,PropertyCommand} from '@life/shared';
 import {homeFinishes,homeGrid,pieceProblem} from '@life/world-system';
 import {AccountError,submitAccount} from './account';
+import {t as tt} from './i18n';
 
 const problems:Record<string,string>={PIECE_OUTSIDE:'Oraya sığmıyor.',PIECE_BLOCKED:'Orada başka bir şey var.',PIECE_DOORWAY:'Kapının ve geçitlerin önü boş kalmalı.'};
 
@@ -37,20 +38,20 @@ export function HomeEditor({home,step,onSelect,onChange,onClose}:{home:HomeInsid
     setNote('Döndürünce sığacağı bir yer yok.');
   };
   const pick=(slot:string)=>{setChosen(slot);onSelect(slot);};
-  return <aside className="home-editor" aria-label="Ev düzeni">
-    <header><strong>Evi düzenle</strong><button type="button" className="account-secondary" onClick={onClose}>Bitti</button></header>
+  return <aside className="home-editor" aria-label={tt('s7eff37f')}>
+    <header><strong>{tt('sf70209c')}</strong><button type="button" className="account-secondary" onClick={onClose}>{tt('s7d78dcb')}</button></header>
     {home.pieces.length?<>
       <label>Mobilya<select value={chosen} onChange={event=>pick(event.target.value)}>
         {home.pieces.map(item=><option key={item.slot} value={item.slot}>{furniture[item.item]?.name??item.item}</option>)}
       </select></label>
-      <div className="home-editor-pad" role="group" aria-label="Taşı">
-        <span/><button type="button" aria-label="Yukarı taşı" disabled={busy} onClick={()=>move(0,-1)}>↑</button><span/>
-        <button type="button" aria-label="Sola taşı" disabled={busy} onClick={()=>move(-1,0)}>←</button>
-        <button type="button" aria-label="Döndür" disabled={busy||!piece} onClick={turn}>⟳</button>
-        <button type="button" aria-label="Sağa taşı" disabled={busy} onClick={()=>move(1,0)}>→</button>
-        <span/><button type="button" aria-label="Aşağı taşı" disabled={busy} onClick={()=>move(0,1)}>↓</button><span/>
+      <div className="home-editor-pad" role="group" aria-label={tt('se7d3aa4')}>
+        <span/><button type="button" aria-label={tt('s59e4751')} disabled={busy} onClick={()=>move(0,-1)}>↑</button><span/>
+        <button type="button" aria-label={tt('s3b653c6')} disabled={busy} onClick={()=>move(-1,0)}>←</button>
+        <button type="button" aria-label={tt('s3868d97')} disabled={busy||!piece} onClick={turn}>⟳</button>
+        <button type="button" aria-label={tt('s28d6dde')} disabled={busy} onClick={()=>move(1,0)}>→</button>
+        <span/><button type="button" aria-label={tt('s93776f6')} disabled={busy} onClick={()=>move(0,1)}>↓</button><span/>
       </div>
-    </>:<small>Evde mobilya yok. Mülkler panelinden satın alabilirsin.</small>}
+    </>:<small>{tt('s8c0168d')}</small>}
     <label>Duvar rengi<select value={home.wall} disabled={busy} onChange={event=>send({kind:'finish',id:home.id,wall:Number(event.target.value),floor:home.floor},'Duvarlar boyandı.')}>
       {homeFinishes.wallNames.map((name,index)=><option key={name} value={index}>{name}</option>)}
     </select></label>

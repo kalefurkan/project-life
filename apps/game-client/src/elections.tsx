@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {partyPolicies} from '@life/game-config';
 import type {ElectionSchedule,MunicipalCampaign,NationalElectionKind,ParliamentElectionState,MunicipalCouncilElectionState,MunicipalElectionState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
+import {t as tt} from './i18n';
 
 const date=new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Istanbul'});
 const phaseLabels={
@@ -33,11 +34,11 @@ const policy=(topic:string)=>partyPolicies[topic as keyof typeof partyPolicies]?
 
 function CampaignDetails({campaign}:{campaign:MunicipalCampaign}) {
   return <dl className="candidate-campaign">
-    <dt>Parti programı</dt>
+    <dt>{tt('s0961202')}</dt>
     <dd>{campaign.topics.map(policy).join(' · ')||'Henüz yayımlanmadı.'}</dd>
-    <dt>Seçim vaatleri</dt>
+    <dt>{tt('se8c6c87')}</dt>
     <dd>{campaign.promises.map(policy).join(' · ')||'Henüz yayımlanmadı.'}</dd>
-    <dt>Kampanya etkinlikleri</dt>
+    <dt>{tt('sb9593a3')}</dt>
     <dd>{campaign.events.length?<ul>{campaign.events.map(event=>
       <li key={event.topic}>{policy(event.topic)} · <time dateTime={event.publishedAt}>{date.format(new Date(event.publishedAt))}</time></li>
     )}</ul>:'Henüz etkinlik duyurusu yok.'}</dd>
@@ -64,9 +65,9 @@ function ElectionDates({calendar,title,applicationsCloseAt,footer,preview=false}
     <strong>{title} seçimi · {calendar.round}. dönem</strong>
     <small>{phase} · Her {calendar.cycleDays} gerçek günde bir</small>
     <dl>
-      <dt>Seçim ilanı</dt><dd><time dateTime={calendar.announcementAt}>{date.format(new Date(calendar.announcementAt))}</time></dd>
+      <dt>{tt('s493b77d')}</dt><dd><time dateTime={calendar.announcementAt}>{date.format(new Date(calendar.announcementAt))}</time></dd>
       {applicationsCloseAt&&<>
-        <dt>Başvuru kapanışı ve kampanya başlangıcı</dt><dd><time dateTime={applicationsCloseAt}>{date.format(new Date(applicationsCloseAt))}</time></dd>
+        <dt>{tt('s70591cc')}</dt><dd><time dateTime={applicationsCloseAt}>{date.format(new Date(applicationsCloseAt))}</time></dd>
       </>}
       <dt>{preview?'Planlanan oy verme başlangıcı':'Oy verme başlangıcı'}</dt>
       <dd><time dateTime={calendar.votingStartsAt}>{date.format(new Date(calendar.votingStartsAt))}</time></dd>
@@ -99,18 +100,18 @@ function SecretBallot({url,round,municipality,candidates,alreadyVoted}:{
     } finally {setPending(false);}
   };
 
-  return <section className="shift-task" aria-label="Gizli oy pusulası">
-    <strong>Gizli oy pusulası</strong>
+  return <section className="shift-task" aria-label={tt('sbad0fe5')}>
+    <strong>{tt('sbad0fe5')}</strong>
     {municipality&&<small>{municipality}</small>}
-    {voted?<p role="status">Oyun kaydedildi.</p>:!municipality?<small>Oy vermek için karakterin 18 yaşında veya daha büyük, hesabın da seçim ilanından önce açılmış olmalı.</small>
-      :!candidates.length?<small>Bu seçimde oy pusulasında aday yok.</small>
+    {voted?<p role="status">{tt('sb2bdd96')}</p>:!municipality?<small>{tt('sd8b8a0d')}</small>
+      :!candidates.length?<small>{tt('see3a11e')}</small>
       :<form className="company-form" onSubmit={event=>{event.preventDefault();if(chosen&&!pending) void vote();}}>
         <label>Aday<select value={choice} onChange={event=>setChoice(event.target.value)}>
-          <option value="">Aday seç</option>
+          <option value="">{tt('s0eb3c79')}</option>
           {candidates.map(candidate=><option key={candidate.candidateId} value={candidate.candidateId}>{candidate.name} · {candidate.partyName}</option>)}
         </select></label>
-        <small>Bir kez oy verebilirsin. Gönderdiğin oy değiştirilemez.</small>
-        <button className="account-primary" disabled={pending||!chosen}>Oyumu gönder</button>
+        <small>{tt('s5ca7dfc')}</small>
+        <button className="account-primary" disabled={pending||!chosen}>{tt('s09be7b6')}</button>
         {error&&<p role="alert">{error}</p>}
       </form>}
   </section>;
@@ -143,13 +144,13 @@ function CouncilElectionsPanel() {
   };
 
   return <div className="government elections">
-    <ElectionDates calendar={calendar} title="Belediye meclisi" applicationsCloseAt={calendar.applicationsCloseAt}
+    <ElectionDates calendar={calendar} title={tt('s59477c4')} applicationsCloseAt={calendar.applicationsCloseAt}
       footer={`En çok oy alan ${calendar.seatsPerCouncil} adaya kadar meclise girer. Son sandalyeyi etkileyen eşitlikte ilgili sandalyeler boş kalır.`}/>
     {calendar.phase==='voting_window'&&<SecretBallot url="elections/municipal/council/vote" round={calendar.votingStartsAt}
       municipality={calendar.councils.find(council=>council.districtId===calendar.myVotingDistrict)?.municipality}
       candidates={calendar.candidates.filter(candidate=>candidate.districtId===calendar.myVotingDistrict)} alreadyVoted={calendar.hasVoted}/>}
-    {calendar.latestResults&&<section className="shift-task" aria-label="Son belediye meclisi seçim sonuçları">
-      <strong>Son belediye meclisi seçim sonuçları</strong>
+    {calendar.latestResults&&<section className="shift-task" aria-label={tt('s3e0a471')}>
+      <strong>{tt('s3e0a471')}</strong>
       <small>Dönem sonu · {date.format(new Date(calendar.latestResults.termEndsAt))}</small>
       {calendar.latestResults.councils.map(result=><div className="election-contest" key={result.districtId}>
         <strong>{calendar.councils.find(council=>council.districtId===result.districtId)?.municipality} Meclisi</strong>
@@ -159,8 +160,8 @@ function CouncilElectionsPanel() {
         )}</ul>}
       </div>)}
     </section>}
-    <section className="shift-task" aria-label="Seçime katılacak belediye meclisleri">
-      <strong>Belediye meclisleri</strong>
+    <section className="shift-task" aria-label={tt('sfbb959f')}>
+      <strong>{tt('s2c00c86')}</strong>
       {note&&<p role="status">{note}</p>}
       <ul className="company-payroll">
         {calendar.councils.map(council=>{
@@ -170,10 +171,10 @@ function CouncilElectionsPanel() {
             {candidates.length?<ul>{candidates.map(candidate=><li key={candidate.candidateId}>{candidate.name} · {candidate.partyName}
               {candidate.campaign&&<CampaignDetails campaign={candidate.campaign}/>}
             </li>)}</ul>
-              :<small>Henüz onaylı aday yok.</small>}
+              :<small>{tt('se5b691f')}</small>}
             {calendar.myNomination===council.districtId&&calendar.phase==='announced'&&<button className="account-secondary"
               disabled={pending} onClick={()=>void submit('apply',{districtId:council.districtId},'Meclis adaylığın onaylandı.')}>Meclis adaylığını onayla</button>}
-            {calendar.myCandidacy===council.districtId&&<small>Adaylığın onaylandı.</small>}
+            {calendar.myCandidacy===council.districtId&&<small>{tt('s311e1f1')}</small>}
             {calendar.myCandidacy===council.districtId&&<CampaignPublication topics={calendar.myCampaignTopics} pending={pending}
               onPublish={topic=>void submit('campaign',{topic},'Kampanya etkinliği duyuruldu.')}/>}
           </li>;
@@ -238,10 +239,10 @@ function NationalElectionsPanel({kind}:{kind:NationalElectionKind}) {
               {candidate.name} · {candidate.partyName}
               {candidate.campaign&&<CampaignDetails campaign={candidate.campaign}/>}
             </li>)}</ul>
-              :<small>Henüz onaylı aday yok.</small>}
+              :<small>{tt('se5b691f')}</small>}
             {calendar.myNominations.includes(seat.officeId)&&calendar.applicationsOpen&&<button className="account-secondary"
               disabled={pending} onClick={()=>void submit('apply',{officeId:seat.officeId},title+' adaylığın onaylandı.')}>{title} adaylığını onayla</button>}
-             {calendar.myCandidacy===seat.officeId&&<small>Adaylığın onaylandı.</small>}
+             {calendar.myCandidacy===seat.officeId&&<small>{tt('s311e1f1')}</small>}
             {calendar.myCandidacy===seat.officeId&&<CampaignPublication topics={calendar.myCampaignTopics} pending={pending}
               onPublish={topic=>void submit('campaign',{topic},'Kampanya etkinliği duyuruldu.')}/>}
           </li>;
@@ -254,7 +255,7 @@ function NationalElectionsPanel({kind}:{kind:NationalElectionKind}) {
 export function ElectionsPanel() {
   const [view,setView]=useState<'mayor'|'council'|NationalElectionKind>('mayor');
   return <>
-    <nav className="bank-actions government-nav" aria-label="Seçim türü">
+    <nav className="bank-actions government-nav" aria-label={tt('se9228ef')}>
       <button className="account-secondary" aria-pressed={view==='mayor'} onClick={()=>setView('mayor')}>Belediye başkanlığı</button>
       <button className="account-secondary" aria-pressed={view==='council'} onClick={()=>setView('council')}>Belediye meclisi</button>
       <button className="account-secondary" aria-pressed={view==='parliament'} onClick={()=>setView('parliament')}>Milletvekilliği</button>
@@ -294,10 +295,10 @@ function MayorElectionsPanel() {
   const ballot=calendar.candidacies.filter(candidate=>candidate.officeId===ballotOffice?.officeId);
 
   return <div className="government elections">
-    <ElectionDates calendar={calendar} title="Belediye başkanlığı" applicationsCloseAt={calendar.applicationsCloseAt}
+    <ElectionDates calendar={calendar} title={tt('sd8a6f40')} applicationsCloseAt={calendar.applicationsCloseAt}
       footer={`Saatler Türkiye saatiyle gösterilir. Aday başvurusu ${calendar.applicationsOpen?'açık':'kapalı'}.`}/>
-    {calendar.latestResults&&<section className="shift-task" aria-label="Son belediye seçim sonuçları">
-      <strong>Son belediye seçim sonuçları</strong>
+    {calendar.latestResults&&<section className="shift-task" aria-label={tt('s6ef7150')}>
+      <strong>{tt('s6ef7150')}</strong>
       <small>İlan · {date.format(new Date(calendar.latestResults.publishedAt))}</small>
       <small>Dönem sonu · {date.format(new Date(calendar.latestResults.termEndsAt))}</small>
       {calendar.latestResults.contests.map(result=><div className="election-contest" key={result.officeId}>
@@ -312,8 +313,8 @@ function MayorElectionsPanel() {
     </section>}
     {calendar.phase==='voting_window'&&<SecretBallot url="elections/municipal/vote" round={calendar.votingStartsAt}
       municipality={ballotOffice?.municipality} candidates={ballot} alreadyVoted={calendar.hasVoted}/>}
-    <section className="shift-task" aria-label="Seçime katılacak belediyeler">
-      <strong>Belediyeler</strong>
+    <section className="shift-task" aria-label={tt('s06250ee')}>
+      <strong>{tt('s326fd64')}</strong>
       {note&&<p role="status">{note}</p>}
       {calendar.contests.map(item=>{
         const candidates=calendar.candidacies.filter(candidate=>candidate.officeId===item.officeId);
@@ -324,8 +325,8 @@ function MayorElectionsPanel() {
               <strong>{candidate.name} · {candidate.partyName}</strong>
               {candidate.campaign&&<CampaignDetails campaign={candidate.campaign}/>}
             </li>
-          )}</ul>:<small>Henüz onaylı aday yok.</small>}
-          {calendar.myCandidacy===item.officeId&&<small>Aday başvurun onaylandı.</small>}
+          )}</ul>:<small>{tt('se5b691f')}</small>}
+          {calendar.myCandidacy===item.officeId&&<small>{tt('s6467153')}</small>}
           {calendar.myCandidacy===item.officeId&&<CampaignPublication topics={calendar.myCampaignTopics} pending={pending}
             onPublish={topic=>void submit('campaign',{topic},'Kampanya etkinliği duyuruldu.')}/>}
           {calendar.myNominations.includes(item.officeId)&&<button className="account-secondary"

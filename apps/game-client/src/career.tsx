@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {branchesOf,businessText,careerModes,companyCareerRules,documentNames,onTrack,type CareerStep,type CompanyRank,type Profession} from '@life/game-config';
 import type {CareerCriterion,CompanyCareer,WorkState} from '@life/shared';
 import type {useWork} from './work';
+import {t as tt} from './i18n';
 
 const show=(value:number)=>value.toLocaleString('tr-TR',{maximumFractionDigits:1});
 const papers=(groups:string[][])=>groups.map(group=>group.map(id=>documentNames[id]).join(' veya ')).join(' · ');
@@ -30,7 +31,7 @@ function Tree({nodes,at,title,branches}:{nodes:Node[];at:number|null;title:strin
     </ol>
     <div className="career-needs" aria-live="polite"><strong>{node.name}</strong>
       <dl className="job-facts">{node.needs.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
-    {branches&&branches.length>0&&<div className="career-branches"><small>Bu mesleğin açtığı yan dallar</small>{branches.map(item=><span key={item.id}>{item.name} · {item.minXp} XP</span>)}</div>}
+    {branches&&branches.length>0&&<div className="career-branches"><small>{tt('s5adc48a')}</small>{branches.map(item=><span key={item.id}>{item.name} · {item.minXp} XP</span>)}</div>}
   </section>;
 }
 export function Criteria({list,name}:{list:CareerCriterion[];name:string}) {
@@ -44,14 +45,14 @@ export function ProfessionCareer({p,state}:{p:Profession;state:WorkState}) {
   return <Tree key={p.id+(progress?.track??'')} nodes={t.career.map(professionNode(t))} at={progress?progress.rank:null} title={`${p.name} kariyer ağacı`} branches={branchesOf(p.id)}/>;
 }
 export const CompanyTree=({career,employed}:{career:CompanyCareer;employed:boolean})=>
-  <Tree nodes={companyCareerRules.ranks.map(companyNode)} at={employed||career.completedShifts>0?career.level:null} title="Şirket kariyer ağacı"/>;
+  <Tree nodes={companyCareerRules.ranks.map(companyNode)} at={employed||career.completedShifts>0?career.level:null} title={tt('sbcc723f')}/>;
 
 /** The promotion of the current job: criteria, the request, and the answer. */
 export function Promotion({p,state,work,here}:{p:Profession;state:WorkState;work:ReturnType<typeof useWork>;here:boolean}) {
   const career=state.career, next=career&&p.career[career.rank+1];
   if(!career) return null;
   const ready=career.criteria.length>0&&career.criteria.every(item=>item.ok);
-  return <section className="shift-task" aria-label="Terfi durumu">
+  return <section className="shift-task" aria-label={tt('sdd9901a')}>
     <strong>{next?`Sıradaki unvan: ${next.name}`:'En yüksek unvandasın'}</strong>
     <small>Performans %{career.performance} · {p.selfEmployed?'müşteri':'işveren'} notu {stars(career.rating)} · {career.shifts} vardiya</small>
     {next&&<Criteria list={career.criteria} name={next.name}/>}

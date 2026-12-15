@@ -7,6 +7,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {buildRules,decisions,municipalProjectKinds,municipalWorkSteps,type Power} from '@life/game-config';
 import type {GovernmentCommand,GovernmentOffice,GovernmentState,HoodZone,Point} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
+import {t as tt} from './i18n';
 
 const holderText=(o:GovernmentOffice)=>o.holder?o.holder.name:`${o.deputy} (NPC vekil)`;
 const projectStatus={submitted:'Ön inceleme bekliyor',reviewed:'Ön inceleme tamamlandı',returned:'İade edildi'} as const;
@@ -25,7 +26,7 @@ function AllocationRequest({busy,available,send}:{busy:boolean;available:number;
   return <form className="company-form" onSubmit={event=>{event.preventDefault();if(valid&&!busy) send(minor);}}>
     <label>Ödenek tutarı (₺)<input type="number" min=".01" step=".01" max={available/100}
       value={amount} onChange={event=>setAmount(event.target.value)}/></label>
-    <button className="account-secondary" disabled={busy||!valid}>Ödenek iste</button>
+    <button className="account-secondary" disabled={busy||!valid}>{tt('sa4cde76')}</button>
   </form>;
 }
 
@@ -41,7 +42,7 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery,o
   const [publicNote,setPublicNote]=useState('');
   const load=useCallback(()=>request<GovernmentState>('government').then(setState).catch(()=>undefined),[]);
   useEffect(()=>{if(view==='government') void load();},[load,view]);
-  const navigation=<nav className="bank-actions government-nav" aria-label="Devlet bölümleri">
+  const navigation=<nav className="bank-actions government-nav" aria-label={tt('s273e5ca')}>
     <button className="account-secondary" aria-pressed={view==='government'} onClick={()=>setView('government')}>Kurumlar</button>
     <button className="account-secondary" aria-pressed={view==='parties'} onClick={()=>setView('parties')}>Partiler</button>
     <button className="account-secondary" aria-pressed={view==='treasury'} onClick={()=>setView('treasury')}>Hazine</button>
@@ -72,14 +73,14 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery,o
   const institutions=[...new Map(state.offices.filter(o=>o.institution!=='headman'&&o.institution!=='municipality'&&o.institution!=='district_governorship').map(o=>[o.institution,o.institutionName])).entries()];
   return <div className="government">
     {navigation}
-    <section className="shift-task" aria-label="Ülke">
+    <section className="shift-task" aria-label={tt('sbbc688c')}>
       <strong>{state.country}</strong>
       <small>Kurgusal bir ülke. İller: {state.provinces.map(p=>p.name+(p.played?' (oynanan)':'')).join(' · ')}</small>
-      <small>Belediye başkanlığı takvimi ve sonuçları Seçimler sekmesinde. Oyuncunun olmadığı makamı NPC vekil tutar, vekil karar vermez.</small>
+      <small>{tt('sb9cc0e8')}</small>
     </section>
 
-    <section className="shift-task" aria-label="Makamlarım">
-      <strong>Makamlarım</strong>
+    <section className="shift-task" aria-label={tt('s5b63016')}>
+      <strong>{tt('s5b63016')}</strong>
       {mine.length?<>{mine.map(o=><small key={o.id}>{o.title} · {o.institutionName}</small>)}
         {powers.map(p=>{const rule=decisions[p];return <div key={p} className="company-form">
           <label>{rule.name} önerisi ({rule.min}–{rule.max})<input aria-label={rule.name} inputMode="numeric" value={value} onChange={event=>setValue(event.target.value)}/></label>
@@ -87,13 +88,13 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery,o
           <button className="account-primary" disabled={busy||!value} onClick={()=>send({kind:'propose',power:p,value:Number(value)},'Öneri onaya sunuldu.')}>Öner</button>
         </div>;})}
         <button className="account-secondary" disabled={busy} onClick={()=>send({kind:'resign'},'Makamdan ayrıldın.')}>Makamdan ayrıl</button></>
-        :!state.councilMemberships.length&&<small>Bir devlet makamın yok.</small>}
+        :!state.councilMemberships.length&&<small>{tt('sc726e13')}</small>}
       {state.councilMemberships.map(member=><small key={member.districtId}>{state.districts.find(district=>district.id===member.districtId)?.municipality} Meclisi üyesi</small>)}
       {note&&<small role="status">{note}</small>}
     </section>
 
-    <section className="shift-task municipal-projects" aria-label="Belediye proje önerileri">
-      <strong>Belediye proje önerileri</strong>
+    <section className="shift-task municipal-projects" aria-label={tt('s8326d96')}>
+      <strong>{tt('s8326d96')}</strong>
       {district&&<form className="company-form" onSubmit={event=>{
         event.preventDefault();
         if(hood&&!busy) send({kind:'propose_municipal_project',project:projectKind,hood},'Proje ön incelemeye gönderildi.');
@@ -104,7 +105,7 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery,o
         <label>Proje mahallesi<select value={hood} onChange={event=>setProjectHood(event.target.value)}>
           {projectHoods.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
-        <button className="account-primary" disabled={busy||!hood}>Proje öner</button>
+        <button className="account-primary" disabled={busy||!hood}>{tt('s808325e')}</button>
       </form>}
       {projectNote&&<small role="status">{projectNote}</small>}
       {state.municipalProjects.length?<ul className="company-payroll">{state.municipalProjects.map(project=>{
@@ -118,12 +119,12 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery,o
             <button className="account-secondary" disabled={busy} onClick={()=>send({kind:'review_municipal_project',proposalId:project.id,approve:false},'Öneri iade edildi.')}>İade et</button>
           </div>}
         </li>;
-      })}</ul>:<small>Henüz öneri yok.</small>}
+      })}</ul>:<small>{tt('s6ede8a5')}</small>}
     </section>
 
-    <section className="shift-task municipal-projects" aria-label="Belediye bütçeleri">
-      <strong>Belediye bütçeleri</strong>
-      <small>Onaylanan ödenek bütçe tavanından ayrılır. Harcama, ihale ve ödeme aşamasında gerçekleşir.</small>
+    <section className="shift-task municipal-projects" aria-label={tt('s9c3a05d')}>
+      <strong>{tt('s9c3a05d')}</strong>
+      <small>{tt('s567328d')}</small>
       {budgetNote&&<small role="status">{budgetNote}</small>}
       {state.budgets.map(budget=>{
         const area=state.districts.find(item=>item.id===budget.districtId);
@@ -157,7 +158,7 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery,o
               onClick={()=>onWalk(item.hood as HoodZone,site)}>Proje alanına git</button>}
             {item.tenderStatus==='awarded'&&tenderId&&steps&&<>
               <small>Saha işi {item.progress}/{steps.length} · {site?'Yeni proje alanı':isPublicFacility(item.project)?'Tesis girişi':'Mahalle varış noktası'}</small>
-              {item.progress===steps.length&&<small>Kaymakamın sahada kabulü bekleniyor.</small>}
+              {item.progress===steps.length&&<small>{tt('s57e93a1')}</small>}
               {item.crew&&item.progress<steps.length&&<>
                 <small>{steps[item.progress]} · {buildRules.unitSeconds} saniye</small>
                 <button className="account-secondary" disabled={busy} onClick={()=>item.workStarted
@@ -182,24 +183,24 @@ export function GovernmentPanel({character,onBalanceChange,onMunicipalDelivery,o
 
     <PublicAdministration state={state} busy={busy} note={publicNote} send={(body,done)=>send(body,done,true)}/>
 
-    <section className="shift-task" aria-label="Kararlar">
-      <strong>Kararlar</strong>
+    <section className="shift-task" aria-label={tt('s7a531cf')}>
+      <strong>{tt('s7a531cf')}</strong>
       {state.decisions.length?<ul className="company-payroll">{state.decisions.map(d=><li key={d.id} data-decision={d.status}>
         <span>{d.name}: %{d.value} · öneren {d.proposer} · {statusText[d.status]}</span>
         <small>{d.votes.map(v=>`${v.title}: ${v.approve===null?(v.npc?'NPC vekil, karar vermez':'bekliyor'):v.approve?'onay':'ret'}`).join(' · ')}</small>
         {d.status==='open'&&d.votes.some(v=>state.mine.includes(v.office)&&v.approve===null)&&<span className="bank-actions">
           <button className="account-primary" disabled={busy} onClick={()=>send({kind:'vote',decisionId:d.id,approve:true},'Onay verdin.')}>Onayla</button>
           <button className="account-secondary" disabled={busy} onClick={()=>send({kind:'vote',decisionId:d.id,approve:false},'Reddettin.')}>Reddet</button></span>}
-      </li>)}</ul>:<small>Henüz karar yok.</small>}
+      </li>)}</ul>:<small>{tt('sb64fd6d')}</small>}
     </section>
 
-    <section className="shift-task" aria-label="Devlet kurumları">
-      <strong>Devlet kurumları</strong>
+    <section className="shift-task" aria-label={tt('s123fe95')}>
+      <strong>{tt('s123fe95')}</strong>
       {institutions.map(([id,name])=><details key={id}><summary>{name}</summary><ul className="company-payroll">
         {state.offices.filter(o=>o.institution===id).map(o=><li key={o.id} data-office={o.id}>{o.title} · {holderText(o)} · {o.selection==='elected'?'Seçim':'Atama'}</li>)}</ul></details>)}
     </section>
 
-    <section className="shift-task" aria-label="Yönetim kademeleri">
+    <section className="shift-task" aria-label={tt('s3ae7936')}>
       <strong>Çınar İli · {byId.get('governor')&&holderText(byId.get('governor')!)} (vali)</strong>
       {state.districts.map(d=><details key={d.id}><summary>{d.name}</summary><ul className="company-payroll">
         <li data-office={`kaymakam_${d.id}`}>Kaymakam · {holderText(byId.get(`kaymakam_${d.id}`)!)}</li>

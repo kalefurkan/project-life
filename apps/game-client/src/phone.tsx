@@ -5,6 +5,7 @@ import type {GoalState,HoodZone,NewsItem,NoticeState,NpcRequestState,SocialState
 import {request,submitAccount} from './account';
 import {Icon,type IconName} from './icons';
 import {formatBalance} from './life';
+import {t as tt} from './i18n';
 
 /** §34: the character's phone. Every app opens the screen the game already has, under the rules it already has. */
 export type PhoneApp={id:string;label:string;icon:IconName;badge?:number;run:()=>void};
@@ -25,7 +26,7 @@ export function PhoneHome({apps,time}:{apps:PhoneApp[];time:string}) {
 export function TaxiApp({here,outside,driving,busy,balance,open,onRide}:{here:HoodZone;outside:boolean;driving:boolean;busy:boolean;balance?:number;open:(id:HoodZone)=>boolean;onRide:(to:HoodZone)=>void}) {
   const blocked=!outside?'Taksi çağırmak için önce dışarı çık.':driving?'Araçtayken taksi çağrılmaz.':'';
   const reachable=hoodIds.filter(id=>id!==here&&open(id));
-  return <section className="company-form" aria-label="Taksi">
+  return <section className="company-form" aria-label={tt('s86a164a')}>
     <p>{blocked||(reachable.length?'Nereye gidiyorsun? Ücret bankadan ödenir.':'Taksiyle gidebileceğin başka açık mahalle yok. Mahalleler gelişimine göre açılır; kilit şartları haritada yazar.')}</p>
     <ul className="phone-list">{reachable.map(id=>{
       const fare=fareOf('taxi',here,id);
@@ -37,8 +38,8 @@ export function TaxiApp({here,outside,driving,busy,balance,open,onRide}:{here:Ho
 
 export function ShoppingApp({onGo}:{onGo:(zone:Zone)=>void}) {
   const shops:[Zone,string,string][]=[['market','Market','Yiyecek ve içecek'],['barber','Berber','Saç ve bakım hizmeti'],['jobs','İş bulma panosu','İlanlar istasyonun yanında']];
-  return <section className="company-form" aria-label="Alışveriş">
-    <p>Alışveriş dükkânda yapılır; buradan yolunu tutarsın.</p>
+  return <section className="company-form" aria-label={tt('s8436b8b')}>
+    <p>{tt('sbac3388')}</p>
     <ul className="phone-list">{shops.map(([zone,name,about])=><li key={zone}><span><b>{name}</b><small>{about}</small></span>
       <button type="button" className="account-secondary" aria-label={`${name}: yürü`} onClick={()=>onGo(zone)}>Yürü</button></li>)}</ul>
   </section>;
@@ -71,7 +72,7 @@ function useLoaded<T>(path:string) {
 export function NewsApp() {
   const {data,failed}=useLoaded<{items:NewsItem[]}>('news');
   if(!data) return <p>{failed?'Haberler alınamadı.':'Yükleniyor…'}</p>;
-  if(!data.items.length) return <p>Henüz haber yok. Seçim sonuçları, vergi değişiklikleri ve teslim edilen belediye işleri burada görünür.</p>;
+  if(!data.items.length) return <p>{tt('saaad541')}</p>;
   return <ul className="phone-list">{data.items.map((item,n)=><li key={n}><span><b>{headline(item)}</b><small>{when(item.at)}</small></span></li>)}</ul>;
 }
 
@@ -89,10 +90,10 @@ export function CalendarApp({game}:{game?:{day:number;time:string}}) {
   },[]);
   const mine=social.data?.events.filter(event=>event.mine||event.going)??[];
   const rows=[...mine.map(event=>({name:event.title,at:event.startsAt})),...votes].sort((a,b)=>a.at.localeCompare(b.at));
-  return <section className="company-form" aria-label="Takvim">
+  return <section className="company-form" aria-label={tt('s49c2769')}>
     {game&&<p>Oyun günü <b>{game.day}</b>, saat {game.time}.</p>}
     {rows.length?<ul className="phone-list">{rows.map(row=><li key={row.name+row.at}><span><b>{row.name}</b><small>{when(row.at)}</small></span></li>)}</ul>
-      :<p>Takviminde bir şey yok. Katıldığın etkinlikler ve seçim günleri burada görünür.</p>}
+      :<p>{tt('s24ac7cf')}</p>}
   </section>;
 }
 
@@ -108,11 +109,11 @@ export function RequestsApp({onDone}:{onDone:()=>void}) {
     catch(failure) {setNote(failure instanceof Error?failure.message:'İşlem tamamlanamadı.');}
     finally {setBusy(false);}
   }
-  return <section className="company-form" aria-label="NPC istekleri">
-    <p>Mahallelinin (NPC) bugünkü küçük istekleri. Her gün yenilenir.</p>
+  return <section className="company-form" aria-label={tt('s98ff05a')}>
+    <p>{tt('s86bb889')}</p>
     {note&&<p role="status">{note}</p>}
     <ul className="phone-list">{state?.requests.map(item=><li key={item.id}><span><b>NPC · {item.npcName}</b><small>{item.text} Ödül ₺ {formatBalance(item.rewardMinor)}</small></span>
-      {item.done?<small>Tamamlandı</small>:<button type="button" className="account-secondary" aria-label={`${item.npcName} isteğini teslim et`} disabled={busy} onClick={()=>void claim(item.id)}>Teslim et</button>}</li>)}</ul>
+      {item.done?<small>{tt('s0dbadb3')}</small>:<button type="button" className="account-secondary" aria-label={`${item.npcName} isteğini teslim et`} disabled={busy} onClick={()=>void claim(item.id)}>Teslim et</button>}</li>)}</ul>
   </section>;
 }
 
@@ -140,9 +141,9 @@ function GoalsList({onPaid}:{onPaid:()=>void}) {
     <h3 className="map-title">{title}</h3>
     <ul className="phone-list" aria-label={title}>{state.goals.filter(goal=>goal.period===period).map(goal=><li key={goal.id}>
       <span><b>{goal.title}</b><small>{goal.progress}/{goal.target} · ödül {formatBalance(goal.rewardMinor)}</small></span>
-      {goal.claimed?<small>Alındı</small>:<button type="button" className="account-secondary" disabled={goal.progress<goal.target} onClick={()=>claim(goal.id)}>Ödülü al</button>}</li>)}</ul>
+      {goal.claimed?<small>{tt('s9b92b3a')}</small>:<button type="button" className="account-secondary" disabled={goal.progress<goal.target} onClick={()=>claim(goal.id)}>Ödülü al</button>}</li>)}</ul>
     <small>Kapanış: {new Date(ends).toLocaleString('tr-TR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}. Kaçırılan hedef yalnız kapanır, hiçbir şey kaybolmaz.</small></>;
-  return <section aria-label="Hedefler">{group('day','Günlük hedefler',state.endsDay)}{group('week','Haftalık hedefler',state.endsWeek)}</section>;
+  return <section aria-label={tt('s1f0778a')}>{group('day','Günlük hedefler',state.endsDay)}{group('week','Haftalık hedefler',state.endsWeek)}</section>;
 }
 
 export function NoticesApp({now,past,onRead,onPaid}:{now:Notice[];past:{text:string;at:string}[];onRead?:()=>void;onPaid?:()=>void}) {
@@ -154,15 +155,15 @@ export function NoticesApp({now,past,onRead,onPaid}:{now:Notice[];past:{text:str
       if(state.unread) void submitAccount('notices/read').then(()=>onRead?.()).catch(()=>undefined);
     }).catch(()=>undefined);
   },[]);
-  return <section className="company-form" aria-label="Bildirimler">
+  return <section className="company-form" aria-label={tt('sef68bc8')}>
     <GoalsList onPaid={()=>{onPaid?.();request<NoticeState>('notices').then(setKept).catch(()=>undefined);}}/>
     {now.length>0&&<ul className="phone-list">{now.map(item=><li key={item.text}><span><b>{item.text}</b></span>
       {item.run&&<button type="button" className="account-secondary" onClick={item.run}>{item.action}</button>}</li>)}</ul>}
-    {kept&&kept.items.length>0&&<ul className="phone-list" aria-label="Bildirim geçmişi">{kept.items.map(item=><li key={item.id}><span>{item.read?noticeText(item):<b>{noticeText(item)}</b>}<small>{when(item.at)}</small></span></li>)}</ul>}
-    {past.length>0&&<><h3 className="map-title">Bu oturumda</h3><ul className="phone-list">{past.map((item,n)=><li key={n}><span>{item.text}<small>{item.at}</small></span></li>)}</ul></>}
-    {!now.length&&!past.length&&kept&&!kept.items.length&&<p>Yeni bildirim yok.</p>}
+    {kept&&kept.items.length>0&&<ul className="phone-list" aria-label={tt('s08d8a90')}>{kept.items.map(item=><li key={item.id}><span>{item.read?noticeText(item):<b>{noticeText(item)}</b>}<small>{when(item.at)}</small></span></li>)}</ul>}
+    {past.length>0&&<><h3 className="map-title">{tt('s28923ca')}</h3><ul className="phone-list">{past.map((item,n)=><li key={n}><span>{item.text}<small>{item.at}</small></span></li>)}</ul></>}
+    {!now.length&&!past.length&&kept&&!kept.items.length&&<p>{tt('s95ce001')}</p>}
     {kept&&<><h3 className="map-title">Başarımlar {kept.earned.length}/{Object.keys(achievements).length}</h3>
-      <ul className="phone-list" aria-label="Başarımlar">{Object.entries(achievements).map(([id,item])=><li key={id}><span><b>{item.name}</b><small>{item.about}</small></span>
+      <ul className="phone-list" aria-label={tt('s3a26bc0')}>{Object.entries(achievements).map(([id,item])=><li key={id}><span><b>{item.name}</b><small>{item.about}</small></span>
         <small>{kept.earned.includes(id)?'Kazanıldı':'—'}</small></li>)}</ul></>}
   </section>;
 }
@@ -187,13 +188,13 @@ function CompanyExtras({onSpend}:{onSpend:()=>void}) {
   return <>
     <h3>{company.name}</h3>
     <ul className="phone-list">
-      <li><span><b>Haberlerde sponsorlu tanıtım</b><small>★ {storePromotion.advertStars} · {storePromotion.days} gün</small></span>
+      <li><span><b>{tt('sc85b8b1')}</b><small>★ {storePromotion.advertStars} · {storePromotion.days} gün</small></span>
         {company.advertUntil?<small>{when(company.advertUntil)} tarihine kadar</small>:<button type="button" className="account-secondary" onClick={()=>void promote({kind:'advert'})}>Yayınla</button>}</li>
       {company.listings.map(item=><li key={item.id}><span><b>İlan: {item.title}</b><small>★ {storePromotion.listingStars} · {storePromotion.days} gün</small></span>
-        {item.featuredUntil?<small>Öne çıkarıldı</small>:<button type="button" className="account-secondary" aria-label={`${item.title} ilanını öne çıkar`} onClick={()=>void promote({kind:'listing',listingId:item.id})}>Öne çıkar</button>}</li>)}
+        {item.featuredUntil?<small>{tt('s469829c')}</small>:<button type="button" className="account-secondary" aria-label={`${item.title} ilanını öne çıkar`} onClick={()=>void promote({kind:'listing',listingId:item.id})}>Öne çıkar</button>}</li>)}
     </ul>
-    <h3>Gelişmiş finans raporu (son 30 gün)</h3>
-    {!company.report?<p>Rapor ve çalışan özeti Premium üyelikle açılır.</p>:<>
+    <h3>{tt('s8fc8f10')}</h3>
+    {!company.report?<p>{tt('s42d69de')}</p>:<>
       <ul className="phone-list">{company.report.lines.map((line,n)=><li key={n}><span><b>{reasonNames[line.reason]??line.reason}</b></span><small>{lira(line.amountMinor)}</small></li>)}</ul>
       <p>Çalışan: {company.report.staff.length} · Vardiya başına toplam maaş {lira(company.report.staff.reduce((sum,item)=>sum+item.wageMinor,0))}</p>
       <ul className="phone-list">{company.report.staff.map(item=><li key={item.name}><span><b>{item.name}</b><small>{item.position}</small></span><small>{lira(item.wageMinor)}</small></li>)}</ul>
@@ -225,17 +226,17 @@ export function PremiumApp({onChange}:{onChange:(balance:number)=>void}) {
     setBusy(false);
   }
   const bonus=premiumRules.bonus, percent=(rate:number)=>`%${Math.round(rate*100)}`;
-  return <section className="company-form" aria-label="Premium mağaza">
+  return <section className="company-form" aria-label={tt('s5acceb0')}>
     {store?<p>Bakiyen: <b>★ {store.balance}</b>{store.memberUntil&&<> · Üyelik {when(store.memberUntil)} tarihine kadar</>}</p>:<p>Yükleniyor…</p>}
     <p>Üyelik: iş deneyimi ve beceri +{percent(bonus.experience)}, ders {percent(bonus.education)}, şantiye {percent(bonus.construction)}, üretim {percent(bonus.production)} daha hızlı. Oy, makam, rütbe ve oyun parası satılmaz.</p>
-    {store&&!store.purchasesOpen&&<p>Mağaza şu an kapalı.</p>}
-    {store?.purchasesOpen&&<p><small>Test mağazası: gerçek para alınmaz.</small></p>}
+    {store&&!store.purchasesOpen&&<p>{tt('scbaf576')}</p>}
+    {store?.purchasesOpen&&<p><small>{tt('s972db8b')}</small></p>}
     <ul className="phone-list">{storeProducts.map(item=><li key={item.id}><span><b>{item.name}</b><small>{item.price}</small></span>
       <button type="button" className="account-secondary" aria-label={`${item.name} satın al`} disabled={busy||!store?.purchasesOpen} onClick={()=>void buy(item.id,item.name)}>Satın al</button></li>)}</ul>
     <CompanyExtras onSpend={()=>request<Store>('premium').then(next=>{setStore(next);onChange(next.balance);}).catch(()=>{})}/>
-    <h3>Yıldızla alınanlar</h3>
+    <h3>{tt('s16f2cd7')}</h3>
     <ul className="phone-list">{premiumItems.map(item=><li key={item.id}><span><b>{item.name}</b><small>★ {item.stars}</small></span>
-      {store?.items.includes(item.id)?<small>Senin</small>
+      {store?.items.includes(item.id)?<small>{tt('sbcba030')}</small>
         :<button type="button" className="account-secondary" aria-label={`${item.name} al`} disabled={busy||!store||store.balance<item.stars} onClick={()=>void spend(item.id,item.name)}>Al</button>}</li>)}</ul>
     {note&&<p role="status">{note}</p>}
   </section>;

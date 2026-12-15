@@ -4,6 +4,7 @@ import {bankRules,barberRules,constructionRules,courierRules,marketProducts,mark
 import type {ActivityCommand,LifeAction,LifeCommand,LifeState,Point} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {flushPresence} from './presence';
+import {t as tt} from './i18n';
 
 const labels = {fullness:'Tokluk',hydration:'Su',energy:'Enerji'} as const;
 const currency=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
@@ -109,7 +110,7 @@ export function LifePanel({life,view,registered,perform}:{life:LifeControls;view
   const {state,error,busy,loading,pending}=life;
   if(!state) return <>
     <p role={loading?'status':undefined}>{loading?'Karakter bilgileri yükleniyor…':error||'Karakter bilgileri bekleniyor.'}</p>
-    {!loading&&<button className="account-secondary" onClick={life.reload}>Tekrar yükle</button>}
+    {!loading&&<button className="account-secondary" onClick={life.reload}>{tt('s5167eb8')}</button>}
   </>;
   const products=marketProducts.filter(product=>state.inventory.some(item=>item.sku===product.sku));
   return <>
@@ -117,8 +118,8 @@ export function LifePanel({life,view,registered,perform}:{life:LifeControls;view
     {view==='work'&&<MarketCareer state={state}/>}
     {view!=='bag'&&view!=='bank'&&view!=='work'&&<JobInfo view={view} state={state}/>}
     {view==='bag'&&<>
-      <ul className="identity-items"><li>Kimlik kartı</li><li>Akıllı telefon</li></ul>
-      {products.length===0&&<p className="account-description">Çantanda tüketilebilir ürün yok.</p>}
+      <ul className="identity-items"><li>{tt('s5aa752e')}</li><li>{tt('s8b75f04')}</li></ul>
+      {products.length===0&&<p className="account-description">{tt('sc5d068f')}</p>}
       <div className="product-list">{products.map(product=>{
         const count=state.inventory.find(item=>item.sku===product.sku)!.quantity;
         const effects=(Object.keys(labels) as (keyof typeof labels)[]).filter(key=>product.effect[key]>0).map(key=>`${labels[key]} +${product.effect[key]}`).join(' · ');
@@ -129,7 +130,7 @@ export function LifePanel({life,view,registered,perform}:{life:LifeControls;view
       })}</div>
     </>}
     {error&&<p className="account-error" role="alert">{error}</p>}
-    {pending&&error&&<button className="account-secondary" onClick={life.retry} disabled={busy}>İşlemi yeniden dene</button>}
+    {pending&&error&&<button className="account-secondary" onClick={life.retry} disabled={busy}>{tt('s45f8f16')}</button>}
   </>;
 }
 
@@ -143,8 +144,8 @@ function BankForm({life,state,perform}:{life:LifeControls;state:LifeState;perfor
     run:()=>life.act({kind,amountMinor:amount}),done:`₺ ${formatBalance(amount)} ${kind==='deposit'?'bankaya yatırıldı':'cüzdana çekildi'}`});
   return <div className="bank-form">
     <dl className="bank-balances">
-      <div><dt>Cüzdan</dt><dd>₺ {formatBalance(state.balanceMinor)}</dd></div>
-      <div><dt>Banka bakiyesi</dt><dd>₺ {formatBalance(state.bankBalanceMinor)}</dd></div>
+      <div><dt>{tt('s4d52113')}</dt><dd>₺ {formatBalance(state.balanceMinor)}</dd></div>
+      <div><dt>{tt('s744052d')}</dt><dd>₺ {formatBalance(state.bankBalanceMinor)}</dd></div>
     </dl>
     <label>Tutar (₺)<input value={input} inputMode="decimal" maxLength={8} onChange={event=>setInput(event.target.value)} placeholder="0,00"/></label>
     <div className="bank-actions">
@@ -165,7 +166,7 @@ function MarketCareer({state}:{state:LifeState}) {
   return <div className="work-form">
     <div className="shift-summary">
       <div><strong>{titles[rank].name}</strong><small>{titleText(titles[rank+1])}</small></div>
-      <span aria-label="Market deneyimi">{state.marketXp} XP</span>
+      <span aria-label={tt('sf8ce24a')}>{state.marketXp} XP</span>
     </div>
     <div className="shift-task-list">{(['shelf_stock','price_check'] as const).map(id=>{
       const task=marketTasks[id];
@@ -174,12 +175,12 @@ function MarketCareer({state}:{state:LifeState}) {
         <small>{costText(task.cost)}</small>
         {id==='price_check'&&<small>{task.minXp} XP ve Ticaret seviye {taskSkill.price_check.level} gerekir</small>}</div>;
     })}</div>
-    <p className="account-description">İşlere marketteki kasadan başlanır.</p>
-    {shift?.task==='price_check'&&<section aria-label="Market kataloğu"><h3>Market kataloğu</h3>
+    <p className="account-description">{tt('se268149')}</p>
+    {shift?.task==='price_check'&&<section aria-label={tt('sba151df')}><h3>{tt('sba151df')}</h3>
       <ul>{shift.priceCatalog.map(product=><li key={product.sku}>{itemName(product.sku)} <strong>₺ {formatBalance(product.priceMinor)}</strong></li>)}</ul></section>}
     <details className="shift-history">
-      <summary>Son vardiyalar</summary>
-      {state.marketHistory.length===0?<p className="account-description">Henüz vardiya tamamlanmadı.</p>:<ul>
+      <summary>{tt('sb456d21')}</summary>
+      {state.marketHistory.length===0?<p className="account-description">{tt('sd2c43c2')}</p>:<ul>
         {state.marketHistory.map(entry=><li key={entry.id}>
           <div>{marketTasks[entry.task].name}<small><time dateTime={entry.completedAt}>{shiftDate.format(new Date(entry.completedAt))}</time></small></div>
           <strong>₺ {formatBalance(entry.payMinor)} · +{entry.xp} XP</strong>

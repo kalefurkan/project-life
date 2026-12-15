@@ -1,4 +1,4 @@
-import {t} from './i18n';
+import {t,t as tt} from './i18n';
 import {lazy,Suspense,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ageMilestones,brand,characterChoices,documentNames,outfits,rules,starterProfile,topColor} from '@life/game-config';
 import type {AccountSession} from '@life/shared';
@@ -372,7 +372,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
     <div className="dialog-head">
       <i className="dialog-icon"><Icon name="account"/></i>
       <h2 id="account-title">{title}</h2>
-      <button type="button" onClick={onDismiss} disabled={working} aria-label="Kapat"><Icon name="close"/></button>
+      <button type="button" onClick={onDismiss} disabled={working} aria-label={tt('s9e6ecd5')}><Icon name="close"/></button>
     </div>
     {welcome&&session?.character ? <div className="company-form">
       <p className="character-name"><strong>{session.character.name}</strong> · {session.character.age} yaş</p>
@@ -391,7 +391,7 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
         <li>{documentNames.basic}</li>
         <li>{starterProfile.lodging}</li>
         {starterProfile.items.map(item=><li key={item}>{item}</li>)}
-        <li>Banka hesabı</li>
+        <li>{tt('se00e79a')}</li>
       </ul>
       <PanelLink/>
       </div><div className="character-actions">
@@ -403,14 +403,14 @@ export function AccountDialog({session,onSession,onDismiss}:DialogProps) {
       </Suspense>
       <div className="character-side">
         <div className="character-intro">
-          <label>Ad ve soyad<input name="name" autoComplete="off" required minLength={3} maxLength={40} placeholder="Deniz Kaya"/></label>
+          <label>Ad ve soyad<input name="name" autoComplete="off" required minLength={3} maxLength={40} placeholder={tt('s03cd577')}/></label>
           <p className="account-description">{brand.district} · {rules.startAge} yaş</p>
         </div>
-        <div className="character-tabs" role="tablist" aria-label="Karakter bölümleri">
+        <div className="character-tabs" role="tablist" aria-label={tt('s2e3fbc1')}>
           {tabs.map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id} onClick={()=>setTab(item.id)}><Icon name={item.icon}/><span>{item.label}</span></button>)}
         </div>
         <div className="character-fields" role="tabpanel" aria-label={tabs.find(item=>item.id===tab)!.label}>
-          {tab==='outfit'&&<fieldset className="choice"><legend>Başlangıç kıyafeti</legend>
+          {tab==='outfit'&&<fieldset className="choice"><legend>{tt('s2798fda')}</legend>
             <div className="choice-grid outfits">{outfits.map(option=><label key={option.id} className="choice-card">
               <input type="radio" name="outfit" value={option.id} checked={outfit===option.id} onChange={()=>setOutfit(option.id)}/>
               <span className="outfit-art" style={{color:'#'+option.color.toString(16)}}><Icon name="shirt"/></span><span>{option.label}</span>
@@ -454,5 +454,5 @@ function Choice({id,value,onChange}:{id:ChoiceKey;value:string;onChange:(value:s
 function PanelLink() {
   const [shown,setShown]=useState(false);
   useEffect(()=>{request('panel/me').then(()=>setShown(true)).catch(()=>undefined);},[]);
-  return shown?<a className="account-secondary" href={`${import.meta.env.BASE_URL}admin.html`}>Yönetim paneli</a>:null;
+  return shown?<a className="account-secondary" href={`${import.meta.env.BASE_URL}admin.html`}>{tt('s5d22ead')}</a>:null;
 }

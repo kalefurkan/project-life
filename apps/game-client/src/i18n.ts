@@ -1,9 +1,12 @@
 /**
  * §35: the interface is Turkish, and another language is added by writing one more table here.
- * Moved so far: the main screen, the phone, sign-in and registration, settings and help, the property panel and the city plan.
+ * Most other screens were moved by a script into i18n-screens.ts (keys are hashes of the Turkish text). Moved by hand: the main screen, the phone, sign-in and registration, settings and help, the property panel and the city plan.
  * The other screens still carry their Turkish text in place.
  */
+import {screenText} from './i18n-screens';
+
 const tr={
+  ...screenText,
   'hud.menu':'Oyun menüsü','hud.phone':'Telefon','hud.needs':'İhtiyaçlar','hud.tasks':'Görevler','hud.openings':'Sana açık olanlar',
   'hud.bag':'Envanter','hud.notices':'Bildirimler','hud.view':'Görünüm','hud.map':'Harita','hud.camera':'Kamera','hud.premium':'Premium bakiyen',
   'app.phone':'Telefon','app.bank':'Banka','app.jobs':'İş ilanları','app.chat':'Mesajlar','app.friends':'Arkadaşlar','app.map':'Harita','app.property':'Emlak',

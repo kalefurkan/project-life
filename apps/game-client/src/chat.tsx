@@ -3,6 +3,7 @@ import {chatProblem,cityChatRules,tidyChat} from '@life/game-config';
 import type {CityChatChannel,CityChatMessage,SocialCommand,SocialState,Zone} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {Conversation,FriendList,GroupList,EventList,type EventAct,type GroupAct,PlayerCard,type Act,type Chosen} from './friends';
+import {t as tt} from './i18n';
 
 export function ChatPanel({view='chat',adult,self,area,onWalk,messages,connected,error,send}:{view?:'chat'|'friends';
   adult:boolean;self:string;area:string;
@@ -46,10 +47,10 @@ export function ChatPanel({view='chat',adult,self,area,onWalk,messages,connected
   const blocked=new Set(social?.blocked.map(item=>item.id));
   return <div className="company-form">
     {view==='chat'&&<><label>Kanal<select value={current} onChange={event=>setChannel(event.target.value as CityChatChannel)}>
-      <option value="general">Genel</option><option value="nearby">Yakınlık</option>
+      <option value="general">{tt('s5621a1c')}</option><option value="nearby">{tt('s918ab01')}</option>
       {channels.map(item=><option value={item.key} key={item.key}>{item.label}</option>)}
     </select></label>
-    <ul className="chat-history" role="log" aria-label="Sohbet mesajları">
+    <ul className="chat-history" role="log" aria-label={tt('s3c03887')}>
       {messages.filter(message=>message.channel===current&&!blocked.has(message.from)).map(message=>
         <li key={message.id}>{message.from===self?<strong>{message.name}</strong>
           :<button type="button" className="chat-name" aria-label={`${message.name} için seçenekler`} onClick={()=>card({id:message.from,name:message.name})}>{message.name}</button>} {message.text}</li>)}
@@ -65,7 +66,7 @@ export function ChatPanel({view='chat',adult,self,area,onWalk,messages,connected
         {cityChatRules.phrases.map((text,index)=><option value={index} key={text}>{text}</option>)}
       </select></label>
       {current==='general'&&!adult&&<p>18 yaşından küçük karakterler yalnızca yakınlık kanalında yazabilir.</p>}
-      <button className="account-primary" disabled={!connected||(current==='general'&&!adult)}>Gönder</button>
+      <button className="account-primary" disabled={!connected||(current==='general'&&!adult)}>{tt('s6a23eb2')}</button>
     </form>
     {adult?<form className="company-form" onSubmit={event=>{
       event.preventDefault();
@@ -75,16 +76,16 @@ export function ChatPanel({view='chat',adult,self,area,onWalk,messages,connected
       if(!problem) {send(current,line);setDraft('');}
     }}>
       <label>Mesajın<input value={draft} maxLength={cityChatRules.textMax} autoComplete="off" onChange={event=>{setDraft(event.target.value);setRefused('');}}/></label>
-      <small>Yalnızca 18 yaşından büyükler okur. Telefon, e-posta, bağlantı ve sosyal medya hesabı paylaşılamaz.</small>
+      <small>{tt('s07ac2cb')}</small>
       {refused&&<p role="alert">{refused}</p>}
-      <button className="account-primary" disabled={!connected||!draft.trim()}>İlet</button>
-    </form>:<p>Serbest yazı 18 yaşından büyük karakterlere açık.</p>}
+      <button className="account-primary" disabled={!connected||!draft.trim()}>{tt('s3da605f')}</button>
+    </form>:<p>{tt('s491fde5')}</p>}
     {social?.mutedUntil&&<p role="alert">Hakkındaki şikâyetler nedeniyle {new Date(social.mutedUntil).toLocaleString('tr-TR')} tarihine kadar mesaj gönderemezsin.</p>}
     {social&&social.blocked.length>0&&<details><summary>Engellediklerin ({social.blocked.length})</summary>
       {social.blocked.map(item=><div className="product-row" key={item.id}><strong>{item.name}</strong>
         <button type="button" className="account-secondary" aria-label={`${item.name} engelini kaldır`} onClick={()=>act({kind:'unblock',target:item.id},`${item.name} engeli kaldırıldı.`)}>Engeli kaldır</button></div>)}
     </details>}
-    {!connected&&<p role="status">Şehir odasına bağlanınca sohbet açılır.</p>}
+    {!connected&&<p role="status">{tt('s0103c33')}</p>}
     {error&&<p role="alert">{error}</p>}</>}
   </div>;
 }

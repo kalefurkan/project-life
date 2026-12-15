@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {eyeHeight,humanReady,person,type Pose} from './art/character';
 import {Icon} from './icons';
+import {t as tt} from './i18n';
 
 type Stage={scene:T.Scene;camera:T.PerspectiveCamera;renderer:T.WebGLRenderer;draw:()=>void};
 const turn=(value:number)=>((value+180)%360+360)%360-180;
@@ -88,7 +89,7 @@ export default function CharacterPreview({look,shirt,focus='face',onRandom}:{loo
   useEffect(()=>()=>{model.current?.dispose();model.current=null;},[]);
   useEffect(()=>{stage.current?.draw();},[angle,face]);
 
-  return <section className="character-preview" aria-label="Karakter önizlemesi">
+  return <section className="character-preview" aria-label={tt('s01fabdb')}>
     <div className="character-preview-stage" ref={host}
       onPointerDown={event=>{
         if(unavailable||event.button!==0) return;
@@ -100,7 +101,7 @@ export default function CharacterPreview({look,shirt,focus='face',onRandom}:{loo
         if(start?.pointer===event.pointerId) setAngle(turn(start.angle+(event.clientX-start.x)*.8));
       }}
       onLostPointerCapture={()=>{drag.current=null;}}>
-      {unavailable&&<p>Bu tarayıcıda 3B önizleme açılamadı.</p>}
+      {unavailable&&<p>{tt('sceb49e5')}</p>}
     </div>
     {!unavailable&&<div className="character-tools">
       <div className="character-preview-views">
@@ -109,7 +110,7 @@ export default function CharacterPreview({look,shirt,focus='face',onRandom}:{loo
       </div>
       <button type="button" className="tool" onClick={()=>{pose.current={pose:'wave',until:performance.now()/1000+2.2};}}>Selam ver</button>
       {onRandom&&<button type="button" className="tool" onClick={onRandom}><Icon name="dice"/> Rastgele</button>}
-      <label className="turn"><span>Modeli döndür</span><input type="range" min={-180} max={180} value={angle} onChange={event=>setAngle(event.currentTarget.valueAsNumber)}/></label>
+      <label className="turn"><span>{tt('s43bc741')}</span><input type="range" min={-180} max={180} value={angle} onChange={event=>setAngle(event.currentTarget.valueAsNumber)}/></label>
     </div>}
   </section>;
 }

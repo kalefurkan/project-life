@@ -2,6 +2,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {districts,offices,partyColors,partyEvents,partyLogos,partyNames,partyPolicies,partyRules} from '@life/game-config';
 import type {PartyCommand,PartyEvent,PartyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
+import {t as tt} from './i18n';
 
 const title=(id:string)=>offices.find(office=>office.id===id)?.title??id;
 const policies=Object.entries(partyPolicies);
@@ -28,7 +29,7 @@ function EventList({items,day}:{items:PartyEvent[];day:number}) {
   return items.length?<ul className="company-payroll">{items.map(item=><li key={item.id}>
     <span>{partyEvents[item.event as keyof typeof partyEvents]} · {policy(item.topic)}</span>
     <small>{item.organizer} · {Math.floor(item.day)===Math.floor(day)?'Bugün':(Math.floor(day)-Math.floor(item.day))+' oyun günü önce'}</small>
-  </li>)}</ul>:<small>Henüz etkinlik kaydı yok.</small>;
+  </li>)}</ul>:<small>{tt('s435d154')}</small>;
 }
 
 export function PartiesPanel({character,onBalanceChange}:{character:string;onBalanceChange:()=>void}) {
@@ -72,17 +73,17 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
     <button className="account-secondary" disabled={busy||disabled} onClick={()=>void send(command,done)}>{label}</button>
   );
 
-  return <div className="government parties" aria-label="Siyasi partiler">
+  return <div className="government parties" aria-label={tt('sb365b9e')}>
     <section className="shift-task">
-      <strong>Siyasi partiler</strong>
-      <small>Kurgusal Ardıçova partileri ve kuruluş girişimleri.</small>
+      <strong>{tt('sb365b9e')}</strong>
+      <small>{tt('s1e57b93')}</small>
       <button className="account-secondary" disabled={busy} onClick={()=>void load()}>Kayıtları yenile</button>
       <p role="status">{note}</p>
-      {!state.adult&&<small>Siyasi katılım 18 yaşında açılır.</small>}
+      {!state.adult&&<small>{tt('s288d892')}</small>}
     </section>
 
     {!own&&<section className="shift-task">
-      <strong>Kuruluş girişimi başlat</strong>
+      <strong>{tt('sd0c987b')}</strong>
       <small>En az {partyRules.founders} kurucu, kurucu başına {partyRules.foundingDays} oyun günü, Siyasi Bilgi {partyRules.politicsLevel}. seviye ve kurucu onayı gerekir. Kuruluş harcı {money(partyRules.feeMinor)}.</small>
       {state.eligible&&<div className="company-form">
         <label>Kurgusal parti adı<select value={name} onChange={e=>setName(e.target.value)}>{partyNames.map(item=><option key={item}>{item}</option>)}</select></label>
@@ -108,11 +109,11 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
       </div>}
       {(!chair||current.status==='draft')&&button(chair?'Girişimi kapat':'Üyelikten ayrıl',{kind:'leave'},'Üyelik işlemi tamamlandı.',Boolean(own.ballot))}
       {own.role!=='member'&&<>
-        <strong>Üyelik başvuruları</strong>
+        <strong>{tt('s1b43258')}</strong>
         {own.requests.length?own.requests.map(item=><div key={item.id} className="company-form"><span>{item.name}</span><div className="bank-actions">
           {button('Kabul et',{kind:'decide',characterId:item.id,accept:true},'Başvuru kabul edildi.')}
           {button('Reddet',{kind:'decide',characterId:item.id,accept:false},'Başvuru reddedildi.')}
-        </div></div>):<small>Bekleyen başvuru yok.</small>}
+        </div></div>):<small>{tt('s2ae075a')}</small>}
       </>}
     </section>}
 
@@ -127,7 +128,7 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
       </section>
 
       <section className="shift-task">
-        <strong>Parti içi başkanlık seçimi</strong>
+        <strong>{tt('sbb9e347')}</strong>
         {!own.ballot&&own.nextBallotDay!==null&&<small>Sonraki düzenli seçime {Math.max(0,Math.ceil(own.nextBallotDay-state.day))} oyun günü kaldı.</small>}
         {own.latestBallot&&<>
           <small>{own.latestBallot.winner?'Son seçim · '+own.latestBallot.winner:'Son seçimde başkan değişmedi.'}</small>
@@ -137,12 +138,12 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
           {own.ballot.candidates.map(item=><div className="bank-actions" key={item.id}><span>{item.name}</span>
             {button('Oy ver',{kind:'vote',characterId:item.id},'Oyun kaydedildi.',!own.ballot?.eligible||Boolean(own.ballot?.voted))}
           </div>)}
-          {own.ballot.voted&&<small>Oyun kaydedildi.</small>}
-        </>:chair?button('Başkanlık oylaması aç',{kind:'open_ballot'},'Parti içi oylama başladı.'):<small>Açık oylama yok.</small>}
+          {own.ballot.voted&&<small>{tt('sb2bdd96')}</small>}
+        </>:chair?button('Başkanlık oylaması aç',{kind:'open_ballot'},'Parti içi oylama başladı.'):<small>{tt('s8487d27')}</small>}
       </section>
 
       <section className="shift-task">
-        <strong>Parti programı ve vaatleri</strong>
+        <strong>{tt('sf8301fd')}</strong>
         {chair&&<><div className="company-form">{policies.map(([id,label])=><div className="bank-actions" key={id}>
           <label><input type="checkbox" checked={topics.includes(id)} onChange={e=>{
             if(e.target.checked) setTopics([...topics,id]);
@@ -156,13 +157,13 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
       </section>
 
       <section className="shift-task">
-        <strong>Toplantılar ve kampanya</strong>
+        <strong>{tt('s9f2969d')}</strong>
         {chair&&<div className="company-form">
           <label>Etkinlik türü<select value={event} onChange={e=>setEvent(e.target.value)}>
             {Object.entries(partyEvents).map(([id,label])=><option key={id} value={id}>{label}</option>)}
           </select></label>
           <label>Etkinlik konusu<select value={chosenTopic} onChange={e=>setTopic(e.target.value)}>
-            {!current.topics.length&&<option value="">Önce bir program yayımla</option>}
+            {!current.topics.length&&<option value="">{tt('sa7a3167')}</option>}
             {current.topics.map(id=><option key={id} value={id}>{policy(id)}</option>)}
           </select></label>
           {event==='campaign'&&<small>Kampanya gideri {money(partyRules.campaignFeeMinor)}.</small>}
@@ -172,9 +173,9 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
       </section>
 
       <section className="shift-task">
-        <strong>Parti adayları</strong>
+        <strong>{tt('s12fa5cc')}</strong>
         {own.nominees.map(item=><small key={item.officeId}>{title(item.officeId)} · {item.name}</small>)}
-        {!own.nominees.length&&<small>Henüz aday belirlenmedi.</small>}
+        {!own.nominees.length&&<small>{tt('sbb2f48a')}</small>}
         {chair&&<div className="company-form">
           <label>Makam<select value={office} onChange={e=>setOffice(e.target.value)}>
             {offices.filter(item=>item.id==='president'||item.id.startsWith('mayor_')||item.id.startsWith('deputy_')).map(item=><option key={item.id} value={item.id}>{item.title}</option>)}
@@ -184,7 +185,7 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
           </select></label>
           {button('Aday belirle',{kind:'nominate',officeId:office,characterId:chosenNominee},'Parti adayı kaydedildi.',!chosenNominee)}
         </div>}
-        <strong>Belediye meclisi adayları</strong>
+        <strong>{tt('s811a8f5')}</strong>
         {own.councilNominees.map(item=><small key={item.characterId}>{districts.find(district=>district.id===item.districtId)?.municipality} Meclisi · {item.name}</small>)}
         {chair&&<div className="company-form">
           <label>Meclis<select value={councilDistrict} onChange={e=>setCouncilDistrict(e.target.value)}>
@@ -199,8 +200,8 @@ export function PartiesPanel({character,onBalanceChange}:{character:string;onBal
     </>}
 
     <section className="shift-task">
-      <strong>Parti ve girişim rehberi</strong>
-      {!state.parties.length&&<small>Henüz parti veya girişim yok.</small>}
+      <strong>{tt('sc96ca17')}</strong>
+      {!state.parties.length&&<small>{tt('s4bd1071')}</small>}
       {state.parties.map(party=><details key={party.id}>
         <summary><span style={{color:party.color}} aria-hidden="true">{party.logo}</span> {party.name} · {party.status==='draft'?'Kuruluş girişimi':'Parti'}</summary>
         <p>{party.chair} · {party.members} {party.status==='draft'?'kurucu':'üye'}</p>

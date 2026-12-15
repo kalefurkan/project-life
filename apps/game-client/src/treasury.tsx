@@ -3,6 +3,7 @@ import {fiscalRules,localFiscalRules,municipalProjectKinds} from '@life/game-con
 import type {TreasuryState} from '@life/shared';
 import {request} from './account';
 import {reasons} from './business';
+import {t as tt} from './i18n';
 
 const cash=(minor:number)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(minor/100);
 const percent=(value:number)=>'%'+(value/100).toLocaleString('tr-TR');
@@ -23,11 +24,11 @@ export function TreasuryPanel({districts}:{districts:{id:string;name:string}[]})
     return ()=>{abort.abort();clearInterval(timer);};
   },[]);
   if(!state) return <p role="status">{error?'Hazine kayıtları alınamadı.':'Hazine kayıtları yükleniyor…'}</p>;
-  return <section className="shift-task" aria-label="Kamu hazinesi">
+  return <section className="shift-task" aria-label={tt('sb72b5a2')}>
     <strong>Kamu hazinesi · {cash(state.balanceMinor)}</strong>
     <small>Son {state.windowDays} oyun gününün gelir ve giderleri</small>
-    {error&&<small role="status">Son güncelleme alınamadı.</small>}
-    <details open><summary>Yürürlükteki vergi ve ruhsat oranları</summary>
+    {error&&<small role="status">{tt('s5dc7d50')}</small>}
+    <details open><summary>{tt('sae46d5b')}</summary>
       <ul className="company-payroll">{state.rates.map(rate=>{
         const rule=fiscalRules[rate.kind as keyof typeof fiscalRules];
         const scope=districts.find(district=>district.id===rate.scope)?.name;
@@ -41,7 +42,7 @@ export function TreasuryPanel({districts}:{districts:{id:string;name:string}[]})
     {([{name:'Hazine gelirleri',entries:state.receipts},{name:'Kamu harcamaları',entries:state.payments}]).map(({name,entries})=><details key={name} open>
       <summary>{name} · {cash(entries.reduce((total,item)=>total+item.amountMinor,0))}</summary>
       {entries.length?<ul className="company-payroll">{entries.map(item=><li key={item.category}>{label(item.category)} · {cash(item.amountMinor)}</li>)}</ul>
-        :<small>Bu dönemde kayıt yok.</small>}
+        :<small>{tt('s8b44595')}</small>}
     </details>)}
   </section>;
 }

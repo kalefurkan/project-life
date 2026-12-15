@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {t as tt} from './i18n';
 
 type InstallPrompt=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
 
@@ -41,7 +42,7 @@ export function PwaStatus() {
 
   if(online&&!install&&!installed&&!appleMobile) return null;
   return <div className="pwa-status" role="status" aria-live="polite">
-    {!online?<span>Çevrimdışısın · Misafir mahallesi kullanılabilir</span>:installed?<span>Project Life yüklü</span>:null}
+    {!online?<span>{tt('s19a2390')}</span>:installed?<span>{tt('s5387142')}</span>:null}
     {online&&appleMobile&&!installed&&!install&&<span>Yüklemek için Paylaş → Ana Ekrana Ekle</span>}
     {install&&<button type="button" onClick={()=>void installApp()}>Uygulamayı yükle</button>}
   </div>;

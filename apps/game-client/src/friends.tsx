@@ -4,6 +4,7 @@ import {chatProblem,cityChatRules,eventRules,moderationRules,groupRules,tidyChat
 import type {ChatGroupView,EventCommand,GroupCommand,SocialEventView,Zone,PlayerProfile,PrivateMessage,SocialCommand,SocialState} from '@life/shared';
 import {eventPlace,specOf,type EventVenue} from '@life/world-system';
 import {request} from './account';
+import {t as tt} from './i18n';
 
 export type Act=(command:SocialCommand,done:string)=>Promise<boolean>;
 export type GroupAct=(command:GroupCommand,done:string)=>Promise<boolean>;
@@ -24,15 +25,15 @@ export function PlayerCard({player,social,act,onWrite,onClose}:{player:Chosen;so
   },[player.id,blocked,social]);
   const button=(label:string,command:SocialCommand,done:string)=><button type="button" className="account-secondary" onClick={()=>void act(command,done)}>{label}</button>;
   const target=player.id;
-  return <section className="shift-task" aria-label="Oyuncu seçenekleri">
+  return <section className="shift-task" aria-label={tt('s2605469')}>
     <strong>{player.name}</strong>
-    {blocked?<small>Engellendi. Mesajları birbirinize ulaşmaz.</small>:profile&&<>
+    {blocked?<small>{tt('s5812c80')}</small>:profile&&<>
       <small>{specOf[profile.home as keyof typeof specOf]?.name??'Bilinmeyen'} mahallesinden · {profile.friends} arkadaş · {profile.followers} takipçi</small>
-      {!profile.canFriend?<small>Arkadaşlık yalnızca aynı yaş grubunda kurulabilir.</small>
+      {!profile.canFriend?<small>{tt('sb574447')}</small>
         :profile.status===null?button('Arkadaş ekle',{kind:'friend',target},'Arkadaşlık isteği gönderildi.')
         :profile.status==='incoming'?<>{button('İsteği kabul et',{kind:'friend',target},`${player.name} artık arkadaşın.`)}{button('Reddet',{kind:'unfriend',target},'İstek reddedildi.')}</>
         :profile.status==='outgoing'?button('İsteği geri çek',{kind:'unfriend',target},'İstek geri çekildi.')
-        :<><button type="button" className="account-secondary" onClick={onWrite}>Mesaj yaz</button>{button('Arkadaşlıktan çıkar',{kind:'unfriend',target},'Arkadaşlıktan çıkarıldı.')}</>}
+        :<><button type="button" className="account-secondary" onClick={onWrite}>{tt('sa317ea4')}</button>{button('Arkadaşlıktan çıkar',{kind:'unfriend',target},'Arkadaşlıktan çıkarıldı.')}</>}
       {profile.followed?button('Takibi bırak',{kind:'unfollow',target},'Takip bırakıldı.'):button('Takip et',{kind:'follow',target},'Takip ediliyor. Etkinlikleri sana duyurulacak.')}
     </>}
     {!blocked&&button('Engelle',{kind:'block',target},`${player.name} engellendi.`)}
@@ -40,7 +41,7 @@ export function PlayerCard({player,social,act,onWrite,onClose}:{player:Chosen;so
       {Object.entries(moderationRules.reasons).map(([id,label])=><option value={id} key={id}>{label}</option>)}
     </select></label>
     {button('Şikâyet et',{kind:'report',target,reason},'Şikâyetin, sana ulaşan mesajlarla birlikte yöneticiye gönderildi.')}
-    <button type="button" className="account-secondary" onClick={onClose}>Vazgeç</button>
+    <button type="button" className="account-secondary" onClick={onClose}>{tt('s14d2482')}</button>
   </section>;
 }
 
@@ -65,7 +66,7 @@ export function Conversation({friend,adult,act,onClose}:{friend:Chosen;adult:boo
   };
   return <section className="shift-task" aria-label={`${friend.name} ile özel mesajlar`}>
     <strong>{friend.name}</strong>
-    <ul className="chat-history" role="log" aria-label="Özel mesajlar">
+    <ul className="chat-history" role="log" aria-label={tt('s29d5344')}>
       {messages.map(message=><li key={message.id}><strong>{message.mine?'Sen':friend.name}</strong> {message.text}</li>)}
     </ul>
     {adult&&<form className="company-form" onSubmit={event=>{
@@ -76,20 +77,20 @@ export function Conversation({friend,adult,act,onClose}:{friend:Chosen;adult:boo
     }}>
       <label>Özel mesajın<input value={draft} maxLength={cityChatRules.textMax} autoComplete="off" onChange={event=>{setDraft(event.target.value);setRefused('');}}/></label>
       {refused&&<p role="alert">{refused}</p>}
-      <button className="account-primary" disabled={!draft.trim()}>Özel mesajı yolla</button>
+      <button className="account-primary" disabled={!draft.trim()}>{tt('sed1cb57')}</button>
     </form>}
     <label>Hazır özel mesaj<select value={phrase} onChange={event=>setPhrase(Number(event.target.value))}>
       {cityChatRules.phrases.map((text,index)=><option value={index} key={text}>{text}</option>)}
     </select></label>
     <button type="button" className="account-secondary" onClick={()=>void send({phrase})}>Hazır mesajı yolla</button>
-    <button type="button" className="account-secondary" onClick={onClose}>Konuşmayı kapat</button>
+    <button type="button" className="account-secondary" onClick={onClose}>{tt('s1b85461')}</button>
   </section>;
 }
 
 export function FriendList({social,onCard,onWrite}:{social:SocialState;onCard:(player:Chosen)=>void;onWrite:(player:Chosen)=>void}) {
   const waiting=social.friends.filter(friend=>friend.status==='incoming'||friend.unread>0).length;
   return <details><summary>Arkadaşlar ({social.friends.filter(friend=>friend.status==='friend').length}){waiting>0&&` · ${waiting} yeni`}</summary>
-    {social.friends.length===0&&<p>Sohbette bir oyuncunun adına dokunup arkadaş ekleyebilirsin.</p>}
+    {social.friends.length===0&&<p>{tt('s401d828')}</p>}
     {social.friends.map(friend=><div className="product-row" key={friend.id}>
       <button type="button" className="chat-name" aria-label={`${friend.name} profilini aç`} onClick={()=>onCard(friend)}>{friend.name}</button>
       <small>{friend.status==='incoming'?'Seni arkadaş eklemek istiyor':friend.status==='outgoing'?'İstek bekliyor':friend.unread>0?`${friend.unread} okunmamış mesaj`:'Arkadaş'}</small>
@@ -115,9 +116,9 @@ function GroupCard({group,friends,act}:{group:ChatGroupView;friends:Chosen[];act
   const chosen=outside.some(item=>item.id===friend)?friend:outside[0]?.id;
   return <section className="shift-task" aria-label={`${group.name} grubu`}>
     <strong>{group.name}</strong>
-    {group.invited?<><small>Bu gruba davet edildin.</small>
+    {group.invited?<><small>{tt('s9c60063')}</small>
       <button type="button" className="account-secondary" onClick={()=>void act({kind:'accept',group:group.id},'Gruba katıldın.')}>Daveti kabul et</button></>
-    :group.members.map(member=><div className="product-row" key={member.id}><span>{member.name}</span>{member.invited&&<small>davetli</small>}
+    :group.members.map(member=><div className="product-row" key={member.id}><span>{member.name}</span>{member.invited&&<small>{tt('s728eafe')}</small>}
       {group.own&&!group.members.slice(0,1).some(first=>first.id===member.id)&&<button type="button" className="account-secondary" aria-label={`${member.name} adlı üyeyi çıkar`} onClick={()=>void act({kind:'remove',group:group.id,target:member.id},`${member.name} gruptan çıkarıldı.`)}>Çıkar</button>}</div>)}
     {group.own&&outside.length>0&&<><label>Davet edilecek arkadaş<select value={chosen} onChange={event=>setFriend(event.target.value)}>
       {outside.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
@@ -158,7 +159,7 @@ function EventCard({item,act,onWalk}:{item:SocialEventView;act:EventAct;onWalk:(
     {!item.going&&<button type="button" className="account-secondary" onClick={()=>void act({kind:'join',event:item.id},'Katılacağını bildirdin.')}>Katıl</button>}
     {place&&<button type="button" className="account-secondary" onClick={()=>onWalk(place.zone,place.at)}>Oraya git</button>}
     {running&&!item.present&&<button type="button" className="account-secondary" onClick={()=>void act({kind:'arrive',event:item.id},'Etkinliktesin. Keyfin yerine geldi.')}>Buradayım</button>}
-    {item.present&&<small>Katıldın.</small>}
+    {item.present&&<small>{tt('sdddc8d7')}</small>}
     {item.mine?<button type="button" className="account-secondary" onClick={()=>void act({kind:'cancel',event:item.id},'Etkinlik iptal edildi.')}>Etkinliği iptal et</button>
       :item.going&&!item.present&&<button type="button" className="account-secondary" onClick={()=>void act({kind:'leave',event:item.id},'Katılımdan vazgeçtin.')}>Vazgeçtim</button>}
   </section>;

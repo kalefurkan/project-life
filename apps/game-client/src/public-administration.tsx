@@ -3,6 +3,7 @@ import {buildRules,fiscalRules,localFiscalRules,ministryDutyLimit,ministryDutyTa
 import type {GovernmentState,PublicAdministrationCommand} from '@life/shared';
 import {districtOfRow} from '@life/game-config';
 import {isOutdoor,specOf} from '@life/world-system';
+import {t as tt} from './i18n';
 
 const money=(minor:number)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(minor/100);
 const jobName=(role:string)=>municipalJobs[role as keyof typeof municipalJobs]??role;
@@ -79,13 +80,13 @@ export function PublicAdministration({state,busy,note,send}:Props) {
     ??state.municipalProjects.find(v=>v.id===target)?.hood
     ??fiscalRules[target as keyof typeof fiscalRules]?.name
     ??({duty_limit:'Kurumsal görev sınırı'} as Record<string,string>)[target]??'Kayıtlı hedef';
-  return <section className="shift-task" aria-label="Kamu yönetimi">
-    <strong>Kamu yönetimi</strong>
+  return <section className="shift-task" aria-label={tt('sfa1942c')}>
+    <strong>{tt('sfa1942c')}</strong>
     {note&&<small role="status">{note}</small>}
-    <details><summary>Kamu bütçe tavanları</summary>
+    <details><summary>{tt('s0e19542')}</summary>
       <ul className="company-payroll">{state.publicLimits.map(item=><li key={item.scope}>{scopeName(item.scope)} · {money(item.ceilingMinor)}</li>)}</ul>
     </details>
-    {selected&&<details open><summary>İşlem başlat</summary>
+    {selected&&<details open><summary>{tt('sd0e7ee8')}</summary>
       <label>Yetki<select value={selected.action+'/'+selected.scope} onChange={event=>setDraftId(event.target.value)}>
         {drafts.map(item=><option key={item.action+'/'+item.scope} value={item.action+'/'+item.scope}>{recordName(item.action)} · {scopeName(item.scope)}</option>)}
       </select></label>
@@ -97,7 +98,7 @@ export function PublicAdministration({state,busy,note,send}:Props) {
           title:String(data.get('title')),detail:String(data.get('detail')),value:selected.action==='ministry_policy'?value:Math.round(value*100)},'İşlem kaydedildi.');
       }}>
         {selected.targets&&<label>Hedef<select name="target" required>
-          <option value="">Hedef seç</option>
+          <option value="">{tt('scb9c446')}</option>
           {selected.targets.map(target=><option key={target.id} value={target.id}>{target.label}</option>)}
         </select></label>}
         <label>{selected.action==='cabinet'?'Adayın tam karakter adı':'Başlık'}<input name="title" required minLength={3} maxLength={80}/></label>
@@ -108,11 +109,11 @@ export function PublicAdministration({state,busy,note,send}:Props) {
           <small>{selected.action==='tax_law'?'Dört milletvekili ve Maliye Bakanı onayı gerekir.':'Belediye meclisinin üç kabul oyu gerekir.'} Kabul edilen oran ertesi oyun günü uygulanır.</small>
         </>}
         {selected.action==='ministry_policy'&&<label>En fazla açık görev<input name="value" type="number" required min={ministryDutyLimit.min} max={ministryDutyLimit.max} step={1}/></label>}
-        <button className="account-primary" disabled={busy||selected.targets?.length===0}>Kaydet</button>
-        {selected.targets?.length===0&&<small>Bu işlem için uygun hedef bulunamadı.</small>}
+        <button className="account-primary" disabled={busy||selected.targets?.length===0}>{tt('sb809440')}</button>
+        {selected.targets?.length===0&&<small>{tt('sd9d2951')}</small>}
       </form>
     </details>}
-    {state.records.length>0&&<details open><summary>Kamu kayıtları</summary>
+    {state.records.length>0&&<details open><summary>{tt('s2e640ed')}</summary>
       {state.records.map(item=><div key={item.id} className="election-contest">
         <strong>{item.title} · {recordName(item.action)}</strong>
         <small>{scopeName(item.scope)} · {item.author} · {statusNames[item.status]}{item.target&&' · '+targetName(item.target)}</small>
@@ -138,7 +139,7 @@ export function PublicAdministration({state,busy,note,send}:Props) {
         {item.outcome&&<small>Sonuç · {item.outcome}</small>}
       </div>)}
     </details>}
-    <details open><summary>Belediye personeli</summary>
+    <details open><summary>{tt('s5b9fd73')}</summary>
       {mayor&&<form className="company-form" onSubmit={event=>{
         event.preventDefault();
         send({kind:'open_municipal_vacancy',role:jobRole,district:mayor.area,shifts:Number(shifts)},'Kadro ilanı yayımlandı.');
@@ -147,16 +148,16 @@ export function PublicAdministration({state,busy,note,send}:Props) {
           {Object.entries(municipalJobs).map(([id,name])=><option key={id} value={id}>{name}</option>)}
         </select></label>
         <label>Vardiya sayısı<input type="number" min={1} max={20} required value={shifts} onChange={event=>setShifts(event.target.value)}/></label>
-        <button className="account-primary" disabled={busy}>Kadro ilanı aç</button>
+        <button className="account-primary" disabled={busy}>{tt('sb30dc3e')}</button>
       </form>}
-      {!state.vacancies.length&&<small>Henüz belediye kadrosu yok.</small>}
+      {!state.vacancies.length&&<small>{tt('se464b3c')}</small>}
       {state.vacancies.map(job=><div key={job.id} className="election-contest">
         <strong>{jobName(job.role)} · {scopeName(job.districtId)}</strong>
         <small>{job.paidShifts}/{job.shifts} vardiya · Brüt {money(municipalWageMinor)} / vardiya
           {job.hired&&' · '+job.hired} · {{open:'Başvuruya açık',active:'Görevde',completed:'Tamamlandı',cancelled:'Kapatıldı'}[job.state]}</small>
         {job.state==='open'&&!job.applied&&mayor?.area!==job.districtId&&<button className="account-secondary" disabled={busy}
           onClick={()=>send({kind:'apply_municipal_vacancy',id:job.id},'Başvurun kaydedildi.')}>Başvur</button>}
-        {job.state==='open'&&job.applied&&<small>Başvurun alındı.</small>}
+        {job.state==='open'&&job.applied&&<small>{tt('se879b3f')}</small>}
         {job.applicants.map(applicant=><button key={applicant.id} className="account-secondary" disabled={busy}
           onClick={()=>send({kind:'hire_municipal_worker',id:job.id,candidateId:applicant.id},'Aday işe alındı.')}>{applicant.name} adlı adayı işe al</button>)}
         {mayor?.area===job.districtId&&['open','active'].includes(job.state)&&<button className="account-secondary" disabled={busy}

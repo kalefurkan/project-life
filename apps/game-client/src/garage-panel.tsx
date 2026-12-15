@@ -3,6 +3,7 @@ import {driveModels,financeRules,fiscalCharge,fuelTanks,ownershipRules,refuelCos
 import type {GarageCommand,GarageState} from '@life/shared';
 import {submitAccount} from './account';
 import {formatBalance} from './life';
+import {t as tt} from './i18n';
 
 const lira=(minor:number)=>'₺ '+formatBalance(minor);
 
@@ -19,7 +20,7 @@ export function GaragePanel({garage,balance,reload,onTraded}:{garage?:GarageStat
   if(!garage) return <p className="account-description">Garaj yükleniyor…</p>;
   return <>
     <h3>Araçlarım ({garage.owned.length}/{ownershipRules.maxOwned})</h3>
-    {!garage.owned.length&&<p className="account-description">Henüz aracın yok. Aldığın araç otoparktan çıkarılır.</p>}
+    {!garage.owned.length&&<p className="account-description">{tt('sd72722b')}</p>}
     {garage.owned.map(car=>{
       const value=car.model==='cabrio'?0:Math.round(vehiclePrices[car.model as OwnableModel]*ownershipRules.resale);
       const model=car.model as OwnableModel, cost=refuelCost(model,car.fuelM), fill=cost+fiscalCharge(cost,garage.vehicleTaxBps);
@@ -32,9 +33,9 @@ export function GaragePanel({garage,balance,reload,onTraded}:{garage?:GarageStat
         <button className="account-secondary" aria-label={`${car.plate} sat`} disabled={busy||car.financed} onClick={()=>send({kind:'sell',id:car.id},`${car.plate} satıldı.`)}>Sat</button>
       </div>;
     })}
-    <h3>Galeri</h3>
+    <h3>{tt('s55ff234')}</h3>
     <label className="garage-pay">Ödeme<select value={days} onChange={event=>setDays(Number(event.target.value))}>
-      <option value={0}>Nakit (cüzdandan)</option>
+      <option value={0}>{tt('s66edaf5')}</option>
       {financeRules.loans.vehicle.days.map(value=><option key={value} value={value}>%{ownershipRules.downShare*100} peşinat, {value} gün taşıt kredisi</option>)}
     </select></label>
     {days>0&&<p className="account-description">Kredi limitin {lira(garage.loanLimitMinor)}; son günlerdeki gelirine göre belirlenir.</p>}

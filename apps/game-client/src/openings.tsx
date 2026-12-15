@@ -3,6 +3,7 @@ import {barberRules,constructionRules,courierRules,courses,institutions,jobMinAg
 import {hostOf,isOutdoor,specOf,workplaces} from '@life/world-system';
 import type {CharacterProgress,CompanyState,EducationState,HoodZone,Point,WorkState,Zone} from '@life/shared';
 import {formatBalance} from './life';
+import {t as tt} from './i18n';
 
 type Row={id:string;title:string;note:string;action:string;run:()=>void;hot?:boolean};
 type Props={profile?:CharacterProgress;education?:EducationState;work?:WorkState;company?:CompanyState;age:number;here:HoodZone;site:Point;hoodOpen:(id:HoodZone)=>boolean;
@@ -45,11 +46,11 @@ export function Openings(p:Props) {
   const rows=openRows(p);
   const [tab,setTab]=useState<Tab>(()=>rows.quests.length?'quests':'jobs');
   const small=()=>matchMedia('(pointer:coarse),(max-width:700px),(max-height:700px)').matches;
-  const tabs=<div className="openings-tabs" role="group" aria-label="Açık fırsatlar">{(Object.keys(names) as Tab[]).map(id=><button key={id} aria-pressed={tab===id} onClick={()=>{
+  const tabs=<div className="openings-tabs" role="group" aria-label={tt('s2c0ef83')}>{(Object.keys(names) as Tab[]).map(id=><button key={id} aria-pressed={tab===id} onClick={()=>{
     if(p.compact&&small()) {p.onExpand();return;}
     setTab(id);
   }}><b>{rows[id].length}</b>{names[id]}</button>)}</div>;
-  return <section className={p.compact?'openings':'openings openings-full'} aria-label="Açık görevler, eğitimler ve işler">
+  return <section className={p.compact?'openings':'openings openings-full'} aria-label={tt('s1372109')}>
     {tabs}
     <ul>{rows[tab].map(row=><li key={row.id} className={row.hot?'lead':undefined}><div><b>{row.title}</b><small>{row.note}</small></div><button aria-label={`${row.title}: ${row.action}`} onClick={row.run}>{row.action}</button></li>)}
       {!rows[tab].length&&<li><small>Şu an açık {names[tab].toLocaleLowerCase('tr')} yok.</small></li>}</ul>

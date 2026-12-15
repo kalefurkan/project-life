@@ -6,6 +6,7 @@ import {AccountError,request,submitAccount} from './account';
 import {ProfessionCareer,Promotion} from './career';
 import {formatBalance} from './life';
 import {flushPresence} from './presence';
+import {t as tt} from './i18n';
 
 export function useWork(characterId:string|undefined,onChange:()=>void) {
   const [state,setState]=useState<WorkState>();
@@ -91,9 +92,9 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
   ];
   return <div className="company-panel skills-panel">
     <p className="account-description">Durumun: {state.statuses.map(id=>workStatuses[id as keyof typeof workStatuses]).join(', ')}</p>
-    {mine&&progress&&<section className="shift-task" aria-label="Mesleğim">
+    {mine&&progress&&<section className="shift-task" aria-label={tt('s8137abb')}>
       <strong>{mine.name} · {progress.track&&mine.tracks?.[progress.track as 'officer']?`${mine.tracks[progress.track as 'officer']!.name} · `:''}{mine.career[progress.rank].name}</strong>
-      {deal&&<dl className="job-facts" aria-label="İş sözleşmesi">{([['İşveren',deal.employer],['Çalışan',deal.employee],['Meslek',mine.name],['Pozisyon',deal.position],['Maaş',`Günde ₺ ${formatBalance(deal.salaryMinor)}`],
+      {deal&&<dl className="job-facts" aria-label={tt('s37ccf0a')}>{([['İşveren',deal.employer],['Çalışan',deal.employee],['Meslek',mine.name],['Pozisyon',deal.position],['Maaş',`Günde ₺ ${formatBalance(deal.salaryMinor)}`],
         ['Çalışma süresi',`${deal.shiftHours} oyun saati`],['Vardiya',shiftOf(mine,deal.shift).name],['Prim',`En az ${deal.bonusDuties} görev, ${shiftRules.bonusHours.toLocaleString('tr-TR')} saat ve hatasız vardiyaya %${deal.bonusPercent}`],
         ['İşe giriş',new Date(deal.hiredAt).toLocaleDateString('tr-TR')],['İzin hakkı',`Oyun yılında ${deal.leaveDays} gün · kullanılan ${deal.leaveUsed}`],['Sözleşme durumu',contractStatuses[deal.status]]] as const)
         .map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
@@ -110,12 +111,12 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
       </div>
     </section>}
     {mine&&<Promotion p={mine} state={state} work={work} here={zone===workplaces[mine.workplace].zone}/>}
-    <section className="shift-task" aria-label="Seçili meslek">
+    <section className="shift-task" aria-label={tt('sc7a23f9')}>
       <strong>{pick.name}</strong>
       <dl className="job-facts">{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       {lack.length>0&&<small role="status">Eksik: {lack.join(' · ')}</small>}
       {pick.entry!=='open'?<small role="status">{pick.entry==='election'?'Bu göreve seçimle gelinir. Seçimler henüz oyunda değil.':'Bu göreve atamayla gelinir. Atamalar henüz oyunda değil.'}</small>
-        :mine?.id===pick.id?<small role="status">Bu işte çalışıyorsun.</small>
+        :mine?.id===pick.id?<small role="status">{tt('se0290eb')}</small>
         :!here?<button className="account-secondary" disabled={!isOutdoor(zone)} onClick={onJobs}>{isOutdoor(zone)?'Başvuru için İş Bulma Merkezi’ne yürü':'Başvuru yeri: İş Bulma Merkezi'}</button>
         :<>{!mine&&shiftsOf(pick).length>1&&<label className="job-shift">Vardiya seç<select value={shiftOf(pick,shift).id} onChange={event=>setShift(event.target.value)}>{shiftsOf(pick).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
           <button className="account-primary" disabled={busy||lack.length>0||Boolean(mine)} onClick={()=>act({kind:'apply',profession:pick.id,shift:shiftOf(pick,shift).id})}>{mine?'Önce işinden ayrıl':'Sözleşmeyi imzala ve işe gir'}</button></>}
@@ -123,7 +124,7 @@ export function WorkPanel({work,zone,age,onWalk,onJobs}:{work:ReturnType<typeof 
     <h3>{pick.name} kariyer ağacı</h3>
     <ProfessionCareer p={pick} state={state}/>
     {error&&<p className="account-error" role="alert">{error}</p>}
-    <div className="job-filter" role="group" aria-label="Meslek süzgeci">{([['all','Hepsi'],['fit','Bana uygun'],...Object.entries(professionClasses)] as [typeof cls,string][]).map(([id,label])=>
+    <div className="job-filter" role="group" aria-label={tt('s8b44cdc')}>{([['all','Hepsi'],['fit','Bana uygun'],...Object.entries(professionClasses)] as [typeof cls,string][]).map(([id,label])=>
       <button key={id} className="account-secondary" aria-pressed={cls===id} onClick={()=>setClass(id)}>{label}</button>)}</div>
     {(Object.keys(professionGroups) as (keyof typeof professionGroups)[]).map(group=>{
       const list=Object.values(professions).filter(p=>p.groups.includes(group)&&fits(p)).sort((a,b)=>Number(local.includes(b.workplace))-Number(local.includes(a.workplace)));
@@ -143,6 +144,6 @@ export function CareerPanel({work,zone}:{work:ReturnType<typeof useWork>;zone:Zo
   const {state,load}=work;
   useEffect(()=>{void load();},[load]);
   const mine=state?.employment&&onTrack(professions[state.employment.profession],state.progress[state.employment.profession]?.track);
-  if(!state||!mine) return <p className="account-description">Kariyerini görmek için önce bir meslekte işe gir.</p>;
+  if(!state||!mine) return <p className="account-description">{tt('sbc8e264')}</p>;
   return <div className="company-panel skills-panel"><ProfessionCareer p={mine} state={state}/><Promotion p={mine} state={state} work={work} here={zone===workplaces[mine.workplace].zone}/></div>;
 }

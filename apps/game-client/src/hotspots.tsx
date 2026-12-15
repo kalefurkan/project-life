@@ -2,6 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type RefObject} from 'react';
 import type {Point,Zone} from '@life/shared';
 import {distance} from '@life/world-system';
 import type {Controls} from './scene-state';
+import {t as tt} from './i18n';
 
 export type Option={id:string;label:string;aria?:string;disabled?:boolean;run:()=>void};
 /** Something in the world that can be used. `at` is where the button floats, `stand` where the character must be. */
@@ -58,7 +59,7 @@ export function Hotspots({controls,zone,position,spots}:{controls:RefObject<Cont
   // Steering by hand drops the errand.
   useEffect(()=>{controls.current.dropErrand=()=>{goal.current=undefined;};},[controls]);
   return <>{list&&<div className="spot-sheet" role="group" aria-label={list.title??'Seçenekler'}>
-    <header><strong>{list.title??'Seçenekler'}</strong><button type="button" aria-label="Listeyi kapat" onClick={()=>setListed(undefined)}>×</button></header>
+    <header><strong>{list.title??'Seçenekler'}</strong><button type="button" aria-label={tt('s4aa7c70')} onClick={()=>setListed(undefined)}>×</button></header>
     <ul>{list.options.map(option=><li key={option.id}><button type="button" aria-label={option.aria} disabled={option.disabled} onClick={()=>{setListed(undefined);use(list,option);}}>{option.label}</button></li>)}</ul>
   </div>}{spots.map(spot=>{
     const near=inReach(spot,position), single=spot.options.length===1;

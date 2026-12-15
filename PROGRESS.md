@@ -834,3 +834,5 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Neden: karakterin kıyafet malzemeleri yüklenen modellerle paylaşılıyor; karakter için `stencilWrite` açınca dünya binalarının malzemeleri de stencil yazıyordu, çatılar kendi piksellerini "karakter görünüyor" diye işaretliyordu.
 - Çözüm: karakter meshleri kendi malzeme kopyasını kullanır ve tüm opak nesnelerden sonra çizilir (`scene.ts` `ghost()`).
 - Test: `camera.spec` artık adın altındaki ekran pikselleri arasında turkuaz sayar; düzeltme geri alınınca 0 çıkıp düşüyor.
+
+- §35: 381 düz ekran metni `i18n-screens.ts` tablosuna taşındı (komut dosyası; görünen metin aynı). Şablonlu cümleler ve yönetim paneli yerinde. 13 ilgili spec koşuldu: 2 düştü (`education`, `friends`), ikisi de tek başına yeniden koşunca geçti (yük altında kırılgan).

@@ -5,6 +5,7 @@ import {lotsOf,specOf} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
 import {parseMoney} from './business';
 import {formatBalance} from './life';
+import {t as tt} from './i18n';
 
 const lira=(minor:number)=>`₺ ${formatBalance(minor)}`;
 const typeName=(type:string)=>propertyTypes[type]?.name??type;
@@ -48,12 +49,12 @@ export function ConstructionPanel({onChange,onWalk}:{onChange:()=>void;onWalk:(h
   const left=state.work?Math.max(0,state.work.secondsLeft-tick):0;
   return <div className="property construction">
     {land.length>0&&<Offer land={land} contractors={state.contractors} busy={busy} send={send}/>}
-    {state.company&&<section className="shift-task" aria-label="İş makineleri">
+    {state.company&&<section className="shift-task" aria-label={tt('s4c446fe')}>
       <strong>{state.company.name} · {lira(state.company.balanceMinor)}</strong>
       <small>Makineler: {state.company.machines.length?state.company.machines.map(id=>buildMachines[id as BuildMachine]?.name??id).join(', '):'yok'}</small>
       <BuyMachine busy={busy} send={send}/>
     </section>}
-    {state.projects.length===0&&<p className="account-description">Açık inşaat yok. Arsan varsa bir inşaat şirketine sözleşme önerebilirsin; inşaat şirketin varsa belediye ihalelerine Şirket panelinden teklif verebilirsin.</p>}
+    {state.projects.length===0&&<p className="account-description">{tt('saeb6c4f')}</p>}
     {state.projects.map(project=><Project key={project.id} project={project} busy={busy} send={send}
       work={state.work?.projectId===project.id?left:null} onWalk={onWalk}/>)}
     {note&&<p className="account-description" role="status">{note}</p>}
@@ -62,17 +63,17 @@ export function ConstructionPanel({onChange,onWalk}:{onChange:()=>void;onWalk:(h
 
 function Offer({land,contractors,busy,send}:{land:PropertyState['owned'];contractors:ConstructionState['contractors'];busy:boolean;send:(command:ConstructionCommand|ConstructionCommand[],done:string)=>void}) {
   const [plot,setPlot]=useState(land[0].id), [company,setCompany]=useState(''), [type,setType]=useState(''), [price,setPrice]=useState(''), [design,setDesign]=useState(0);
-  return <section className="shift-task" aria-label="Sözleşme öner">
-    <strong>Arsana bina yaptır</strong>
+  return <section className="shift-task" aria-label={tt('s6c8c849')}>
+    <strong>{tt('sb8d640d')}</strong>
     <label>Arsa<select value={plot} onChange={event=>setPlot(event.target.value)}>{land.map(item=><option key={item.id} value={item.id}>{hoodName(item.hood)} · {item.lot}</option>)}</select></label>
-    <label>Müteahhit<select value={company} onChange={event=>setCompany(event.target.value)}><option value="">Seç</option>
+    <label>Müteahhit<select value={company} onChange={event=>setCompany(event.target.value)}><option value="">{tt('sa958cab')}</option>
       {contractors.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-    {contractors.length===0&&<small>Şehirde henüz inşaat şirketi yok.</small>}
-    <label>Yapı türü<select value={type} onChange={event=>setType(event.target.value)}><option value="">Seç</option>
+    {contractors.length===0&&<small>{tt('s87a99f5')}</small>}
+    <label>Yapı türü<select value={type} onChange={event=>setType(event.target.value)}><option value="">{tt('sa958cab')}</option>
       {buildable.map(([key,value])=><option key={key} value={key}>{value.name} · tahmini maliyet {lira(value.build!.costMinor)}</option>)}</select></label>
     <label>Cephe tasarımı<select value={design} onChange={event=>setDesign(Number(event.target.value))}>{buildingDesigns.map((item,index)=><option key={item.name} value={index}>{item.name}</option>)}</select></label>
     <label>Sözleşme bedeli (₺)<input value={price} inputMode="decimal" onChange={event=>setPrice(event.target.value)}/></label>
-    <small>Bedel, şirket kabul edince banka hesabından emanete alınır ve teslimde şirkete ödenir.</small>
+    <small>{tt('s5290330')}</small>
     <button type="button" className="account-primary" disabled={busy||!company||!type||parseMoney(price)<1}
       onClick={()=>send({kind:'offer',propertyId:plot,companyId:company,buildType:type,priceMinor:parseMoney(price),design},'Sözleşme önerisi şirkete gitti.')}>Sözleşme öner</button>
   </section>;
@@ -81,7 +82,7 @@ function Offer({land,contractors,busy,send}:{land:PropertyState['owned'];contrac
 function BuyMachine({busy,send}:{busy:boolean;send:(command:ConstructionCommand|ConstructionCommand[],done:string)=>void}) {
   const [machine,setMachine]=useState('');
   return <>
-    <label>Makine satın al<select value={machine} onChange={event=>setMachine(event.target.value)}><option value="">Seç</option>
+    <label>Makine satın al<select value={machine} onChange={event=>setMachine(event.target.value)}><option value="">{tt('sa958cab')}</option>
       {Object.entries(buildMachines).map(([key,value])=><option key={key} value={key}>{value.name} · {lira(value.priceMinor)}</option>)}</select></label>
     <button type="button" className="account-secondary" disabled={busy||!machine} onClick={()=>send({kind:'buy_machine',machine},'Makine şirkete katıldı.')}>Satın al</button>
   </>;
@@ -99,13 +100,13 @@ function Project({project,busy,send,work,onWalk}:{project:ConstructionProject;bu
     <strong>{typeName(project.buildType)} · {hoodName(project.hood)} · {project.lot}</strong>
     <small>{project.company.name} · {project.cityTender?'Belediye ihalesi':`Arsa sahibi: ${project.client??'—'}`} · {lira(project.priceMinor)}</small>
     {project.status==='offered'&&<>
-      <small>Sözleşme onay bekliyor.</small>
+      <small>{tt('s2dbec74')}</small>
       {manager&&<button type="button" className="account-primary" disabled={busy} onClick={()=>send({kind:'accept',projectId},'Sözleşme imzalandı; bedel emanette.')}>Sözleşmeyi kabul et</button>}
       <button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:project.role==='client'?'cancel':'decline',projectId},'Sözleşme kapandı.')}>{project.role==='client'?'Öneriyi geri çek':'Reddet'}</button>
     </>}
-    {project.status==='done'&&<small>Bina teslim edildi.</small>}
+    {project.status==='done'&&<small>{tt('s7d3e90a')}</small>}
     {project.status==='active'&&<>
-      <ol className="construction-stages" aria-label="Aşamalar">
+      <ol className="construction-stages" aria-label={tt('sdeb9d0f')}>
         {buildStages.map((item,index)=><li key={item.name} aria-current={index+1===project.stage?'step':undefined} data-done={index+1<project.stage||undefined}>
           {item.name}{project.planDays[index]?` · ${project.planDays[index]} gün`:''}</li>)}
       </ol>
@@ -120,7 +121,7 @@ function Project({project,busy,send,work,onWalk}:{project:ConstructionProject;bu
           <button type="button" className="account-secondary" disabled={busy} onClick={()=>send(lack.map(([material,quantity])=>({kind:'order',projectId,material,quantity})),'Malzeme sipariş edildi ve şantiyeye geldi.')}>Eksikleri sipariş et ({lira(lack.reduce((sum,[id,n])=>sum+buildMaterials[id as BuildMaterial].unitMinor*n,0))})</button>
         </>}
         {stage.machines&&!project.machineReady&&<>
-          <label>Operatörlü makine kirala<select value={hire} onChange={event=>setHire(event.target.value)}><option value="">Seç</option>
+          <label>Operatörlü makine kirala<select value={hire} onChange={event=>setHire(event.target.value)}><option value="">{tt('sa958cab')}</option>
             {stage.machines.map(id=><option key={id} value={id}>{buildMachines[id].name} · {lira(buildMachines[id].hireMinor)} bu aşama için</option>)}</select></label>
           <button type="button" className="account-secondary" disabled={busy||!hire} onClick={()=>send({kind:'hire_machine',projectId,machine:hire},'Makine operatörüyle şantiyede.')}>Kirala</button>
         </>}
@@ -144,7 +145,7 @@ function Schedule({project,busy,save}:{project:ConstructionProject;busy:boolean;
   const total=days.reduce((sum,value)=>sum+value,0);
   return <details className="construction-schedule" open={project.planDays.length===0}>
     <summary>{project.planDays.length?`İnşaat takvimi · ${project.planDays.reduce((sum,value)=>sum+value,0)} gün`:'İnşaat takvimi · henüz yok'}</summary>
-    <div className="schedule-grid" role="group" aria-label="Aşama günleri">
+    <div className="schedule-grid" role="group" aria-label={tt('sd2ff376')}>
       {buildStages.map((item,index)=><label key={item.name}>{item.name}
         <input type="number" min={0} max={10} value={days[index]} disabled={busy||index<project.stage-1}
           onChange={event=>{const next=[...days];next[index]=Math.max(0,Math.min(10,Math.round(Number(event.target.value)||0)));setDays(next);}}/></label>)}

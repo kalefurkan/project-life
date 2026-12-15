@@ -4,6 +4,7 @@ import type {SupplyCommand,SupplyState} from '@life/shared';
 import {AccountError,request,submitAccount} from './account';
 import {parseMoney} from './business';
 import {formatBalance} from './life';
+import {t as tt} from './i18n';
 
 const money=(minor:number)=>`₺ ${formatBalance(minor)}`;
 const nameOf=(id:string)=>goods[id as GoodId]?.name??id;
@@ -22,43 +23,43 @@ export function SupplyPart({sector}:{sector:string}) {
     submitAccount('supply/action',body).then(()=>{setNote(done);return load();})
       .catch(error=>setNote(error instanceof AccountError?error.message:'İşlem yapılamadı.')).finally(()=>setBusy(false));
   };
-  if(!state?.company) return <p className="account-description">Tedarik bilgisi yükleniyor.</p>;
+  if(!state?.company) return <p className="account-description">{tt('s29260fd')}</p>;
   const c=state.company, retail=sector==='retail';
   const held=(good:string)=>c.goods.filter(item=>item.good===good).reduce((sum,item)=>sum+item.quantity,0);
   const buyable=goodIds.filter(id=>retail?goods[id].final:goodIds.some(out=>goods[out].sector===sector&&id in goods[out].inputs));
   const sellable=[...new Set([...c.makeable,...c.goods.map(item=>item.good)])] as GoodId[];
   const field=(key:string,placeholder:string)=><input aria-label={placeholder} value={amounts[key]??''} placeholder={placeholder} inputMode="decimal" maxLength={8}
     onChange={event=>setAmounts({...amounts,[key]:event.target.value})}/>;
-  return <section className="shift-task supply" aria-label="Tedarik zinciri">
+  return <section className="shift-task supply" aria-label={tt('s848e21e')}>
     <strong>Depo · {c.used}/{c.storage} birim yer · {c.people} kişi</strong>
-    <progress max={c.storage} value={c.used} aria-label="Depo doluluğu"/>
+    <progress max={c.storage} value={c.used} aria-label={tt('s3046e2a')}/>
     {note&&<small role="status">{note}</small>}
 
-    {c.makeable.length>0&&<><h3>Üretim</h3>
-    <ul className="company-payroll" aria-label="Üretilebilen mallar">{c.makeable.map(id=>{const g=goods[id as GoodId],run=c.runs.find(item=>item.good===id);
+    {c.makeable.length>0&&<><h3>{tt('sbe75312')}</h3>
+    <ul className="company-payroll" aria-label={tt('s07d1147')}>{c.makeable.map(id=>{const g=goods[id as GoodId],run=c.runs.find(item=>item.good===id);
       return <li key={id} data-good={id}><span><b>{g.name}</b> · {recipe(id as GoodId)} → {g.batch} birim · {g.seconds} sn · {g.labor} kişi</span>
         {run?<small>Üretiliyor: {run.quantity} birim {stars(run.quality)} · {new Date(run.readyAt).toLocaleTimeString('tr-TR')}</small>
           :<span className="bank-actions">{field('make:'+id,'Parti')}<button className="account-primary" disabled={busy}
             onClick={()=>act({kind:'produce',good:id,batches:Math.max(1,Math.min(supplyRules.maxBatches,Number(amounts['make:'+id])||1))},`${g.name} üretimi başladı.`)}>Üret</button></span>}
       </li>;})}</ul></>}
 
-    {c.transit.length>0&&<><h3>Yolda</h3>
-    <ul className="company-payroll" aria-label="Yoldaki yükler">{c.transit.map((load,i)=><li key={i}><span>{goods[load.good as GoodId]?.name??load.good} · {load.quantity} birim {stars(load.quality)}</span><small>Varış {new Date(load.readyAt).toLocaleTimeString('tr-TR')}</small></li>)}</ul></>}
+    {c.transit.length>0&&<><h3>{tt('scec2a35')}</h3>
+    <ul className="company-payroll" aria-label={tt('sfe0cac4')}>{c.transit.map((load,i)=><li key={i}><span>{goods[load.good as GoodId]?.name??load.good} · {load.quantity} birim {stars(load.quality)}</span><small>Varış {new Date(load.readyAt).toLocaleTimeString('tr-TR')}</small></li>)}</ul></>}
 
-    {c.makeable.length>0&&<><h3>NPC çalışan</h3>
+    {c.makeable.length>0&&<><h3>{tt('s94455d9')}</h3>
     <small>Oyuncu başvurusu yokken eksik eli tamamlar; kaliteyi artırmaz, partiyi yavaşlatır. Günlük ücret {money(npcEconomy.worker.dailyWageMinor)}; ödenemezse ayrılır, bir oyuncu işe alınca yerini bırakır.</small>
-    <ul className="company-payroll" aria-label="NPC çalışanlar">{c.npcWorkers.map(worker=><li key={worker.id}><span>NPC · {worker.name}</span>
+    <ul className="company-payroll" aria-label={tt('s91d6344')}>{c.npcWorkers.map(worker=><li key={worker.id}><span>NPC · {worker.name}</span>
       <button className="account-secondary" disabled={busy} aria-label={`NPC ${worker.name} işten çıkar`} onClick={()=>act({kind:'dismiss_npc',workerId:worker.id},'NPC çalışan ayrıldı.')}>Çıkar</button></li>)}</ul>
     {c.npcWorkers.length<npcEconomy.worker.max&&<button className="account-secondary" disabled={busy} onClick={()=>act({kind:'hire_npc'},'NPC çalışan işe alındı.')}>NPC çalışan al</button>}</>}
 
     <p className="account-description">NPC müşteriler bugün {c.npcSales.units} birim aldı: {money(c.npcSales.amountMinor)}. Günlük alımları sınırlıdır ve oyuncular aldıkça azalır.</p>
 
-    <h3>Stok</h3>
-    <ul className="company-payroll" aria-label="Şirket stoğu">{c.goods.length?c.goods.map(item=><li key={item.good+item.quality}>{nameOf(item.good)} {stars(item.quality)} · {item.quantity} birim</li>):<li>Depo boş.</li>}</ul>
+    <h3>{tt('se3cf2af')}</h3>
+    <ul className="company-payroll" aria-label={tt('s6c66475')}>{c.goods.length?c.goods.map(item=><li key={item.good+item.quality}>{nameOf(item.good)} {stars(item.quality)} · {item.quantity} birim</li>):<li>{tt('sde36ec0')}</li>}</ul>
 
-    {!retail&&sellable.length>0&&<><h3>Satış fiyatı</h3>
+    {!retail&&sellable.length>0&&<><h3>{tt('se17acbe')}</h3>
     <small>Fiyat koymadığın mal satılmaz. Kalite 2 ×{supplyRules.quality[2]}, kalite 3 ×{supplyRules.quality[3]} ile satılır.</small>
-    <ul className="company-payroll" aria-label="Satış fiyatları">{sellable.map(id=><li key={id} data-good={id}>
+    <ul className="company-payroll" aria-label={tt('s95918e2')}>{sellable.map(id=><li key={id} data-good={id}>
       <span>{nameOf(id)} · olağan {money(goods[id].priceMinor)} · {c.prices[id]?`senin fiyatın ${money(c.prices[id])}`:'satışta değil'} · stok {held(id)}</span>
       <span className="bank-actions">{field('price:'+id,'₺')}
         <button className="account-secondary" disabled={busy||parseMoney(amounts['price:'+id]??'')<1} onClick={()=>act({kind:'price',good:id,priceMinor:parseMoney(amounts['price:'+id]??'')},'Fiyat kaydedildi.')}>Fiyat koy</button>
@@ -66,15 +67,15 @@ export function SupplyPart({sector}:{sector:string}) {
     </li>)}</ul></>}
 
     {buyable.length>0&&<><h3>{retail?'Rafa mal al':'Girdi al'}</h3>
-    <small>Önce oyuncu şirketlerinin stoğundan, kalanı NPC üreticiden gelir. Taşıma mahalle mesafesine göre ödenir.</small>
-    <ul className="company-payroll" aria-label="Satın alınabilen mallar">{buyable.map(id=>{const m=state.market.find(item=>item.good===id);
+    <small>{tt('sd5fe731')}</small>
+    <ul className="company-payroll" aria-label={tt('s40efebc')}>{buyable.map(id=>{const m=state.market.find(item=>item.good===id);
       return <li key={id} data-good={id}><span>{nameOf(id)} · NPC {money(goods[id].priceMinor)}{m?.bestPriceMinor?` · en ucuz oyuncu ${money(m.bestPriceMinor)}`:''} · {m?.sellers??0} satıcı · NPC payı %{Math.round((m?.npcShare??1)*100)}</span>
         <span className="bank-actions">{field('buy:'+id,'Adet')}<button className="account-primary" disabled={busy||!(Number(amounts['buy:'+id])>0)}
           onClick={()=>act({kind:'buy',good:id,quantity:Math.floor(Number(amounts['buy:'+id]))},`${nameOf(id)} alındı.`)}>Satın al</button></span></li>;})}</ul></>}
 
-    <h3>Son sevkiyatlar</h3>
-    <ul className="company-payroll" aria-label="Sevkiyatlar">{state.shipments.length?state.shipments.map(item=><li key={item.id}>
+    <h3>{tt('sc92b731')}</h3>
+    <ul className="company-payroll" aria-label={tt('s82f9417')}>{state.shipments.length?state.shipments.map(item=><li key={item.id}>
       {item.quantity} {nameOf(item.good)} {stars(item.quality)} · {item.seller} → {item.buyer} · {item.fromHood} → {item.toHood} · mal {money(item.goodsMinor)}{item.carryMinor?` · taşıma ${money(item.carryMinor)} (${item.carrier})`:''}
-    </li>):<li>Henüz sevkiyat yok.</li>}</ul>
+    </li>):<li>{tt('se6c2dc3')}</li>}</ul>
   </section>;
 }

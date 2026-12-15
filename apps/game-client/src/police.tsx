@@ -5,6 +5,7 @@ import {distance,specOf} from '@life/world-system';
 import {AccountError,request,submitAccount} from './account';
 import {Board} from './mini';
 import {flushPresence} from './presence';
+import {t as tt} from './i18n';
 
 type Incident={id:string;hood:HoodZone;kind:string;name:string;how?:string;place:string;point:Point};
 export type PoliceState={onDuty:boolean;reviewer:boolean;open:(Incident&{mini:MiniView})|null;incidents:Incident[];
@@ -35,8 +36,8 @@ export function CitationsSection() {
   if(!state) return null;
   const act=async(command:object,done:string)=>{const r=await send<PoliceState>(command);if(r.state) {setState(r.state);setWriting(null);} else void load();setNote(r.note??done);};
   if(!state.citations.length&&!state.complainable.length&&!state.detainedUntil&&!state.appeals?.length) return null;
-  return <section className="company-card" aria-label="Cezalar ve şikâyetler">
-    <div><strong>Cezalar ve şikâyetler</strong></div>
+  return <section className="company-card" aria-label={tt('se94ae5c')}>
+    <div><strong>{tt('se94ae5c')}</strong></div>
     {note&&<p role="status">{note}</p>}
     {state.detainedUntil&&<p role="alert">Gözaltındasın: yaklaşık {Math.max(1,Math.ceil((Date.parse(state.detainedUntil)-Date.now())/60000))} dakika (1 oyun saati) çalışamaz ve araç kullanamazsın.</p>}
     {state.citations.map(item=><div className="product-row" key={item.id}><span>{item.name} · {money(item.fine)}{item.paid<item.fine&&item.status!=='cancelled'?` (kalan ${money(item.fine-item.paid)})`:''} · {({active:'geçerli',appealed:'itirazda',upheld:'itiraz reddedildi',cancelled:'iptal edildi'} as Record<string,string>)[item.status]}</span>
@@ -44,12 +45,12 @@ export function CitationsSection() {
       {item.status==='active'&&<button type="button" onClick={()=>setWriting({id:item.id,mode:'appeal'})}>İtiraz et</button>}
       {item.decision&&<small>Karar: {item.decision}</small>}
       {writing?.id===item.id&&writing.mode==='appeal'&&<Reason label="İtiraz gerekçen" min={citationRules.appeal.min} max={citationRules.appeal.max} onSend={text=>act({kind:'appeal',citation:item.id,text},'İtirazın hâkime iletildi. 1 gün içinde bakılmazsa sunucu kanıta göre karar verir.')}/>}</div>)}
-    {state.appeals&&<><div><strong>Hâkim incelemesi bekleyen itirazlar</strong></div>{state.appeals.map(item=><div className="product-row" key={item.id}>
+    {state.appeals&&<><div><strong>{tt('s8315062')}</strong></div>{state.appeals.map(item=><div className="product-row" key={item.id}>
       <span>{item.name} · {money(item.fine)} · polis {item.officer}, itiraz eden {item.target}<small>İtiraz: {item.appeal}</small><small>Kanıt: {Object.entries(item.evidence).map(([k,v])=>`${k}: ${String(v)}`).join(', ')}</small></span>
       {writing?.id===item.id&&writing.mode!=='appeal'?<Reason label={writing.mode==='upheld'?'Cezayı onaylama gerekçesi':'İptal gerekçesi'} min={citationRules.decision.min} max={citationRules.decision.max}
         onSend={text=>act({kind:'decide',citation:item.id,verdict:writing.mode,text},writing.mode==='upheld'?'Ceza onaylandı.':'Ceza iptal edildi, para iade edildi.')}/>
         :<><button type="button" onClick={()=>setWriting({id:item.id,mode:'upheld'})}>Cezayı onayla</button><button type="button" onClick={()=>setWriting({id:item.id,mode:'cancelled'})}>İptal et</button></>}
-    </div>)}{!state.appeals.length&&<p>Bekleyen itiraz yok.</p>}</>}
+    </div>)}{!state.appeals.length&&<p>{tt('s539d64b')}</p>}</>}
     {state.complainable.map(item=><div className="product-row" key={item.id}><span>{item.name} son 10 dakikada sana {item.messages} mesaj gönderdi.</span>
       <button type="button" onClick={()=>act({kind:'complain',target:item.id},'Şikâyetin polise iletildi.')}>Şikâyet et</button></div>)}
   </section>;
@@ -78,14 +79,14 @@ export function PolicePanel({zone,here,onWalk}:{zone:Zone;here:Point;onWalk:(hoo
   }
   if(!state) return <p role="status">{note||'Yükleniyor…'}</p>;
   const close=(item:Incident)=>zone===item.hood&&distance(here,item.point)<=policeRules.reach;
-  return <section className="police-panel" aria-label="Polis görevleri">
-    <h3>Devriye ve olaylar</h3>
+  return <section className="police-panel" aria-label={tt('sb99012d')}>
+    <h3>{tt('sc878320')}</h3>
     {note&&<p role="status">{note}</p>}
-    {!state.onDuty&&<p className="account-description">Olayları görmek için vardiyanı başlat.</p>}
+    {!state.onDuty&&<p className="account-description">{tt('s69a59bc')}</p>}
     {state.open?<div className="police-open">
       <p><b>{state.open.name}</b> · {hoodName(state.open.hood)}, {state.open.place}</p>
       {!close(state.open)?<button type="button" onClick={()=>onWalk(state.open!.hood,state.open!.point)}>Olay yerine git</button>
-        :answer?<><label>Olay raporu<textarea value={report} maxLength={policeRules.report.max} onChange={event=>setReport(event.target.value)} placeholder="Ne oldu, nasıl çözüldü?"/></label>
+        :answer?<><label>Olay raporu<textarea value={report} maxLength={policeRules.report.max} onChange={event=>setReport(event.target.value)} placeholder={tt('sf924d1d')}/></label>
           <button type="button" disabled={busy||report.trim().length<policeRules.report.min} onClick={()=>act({kind:'solve',incident:state.open!.id,answer,report},'Olay çözüldü, rapor amire gönderildi.')}>Raporu gönder</button></>
         :<><strong>{state.open.mini.title}</strong><Board key={state.open.id} view={state.open.mini} busy={busy} onAnswer={setAnswer}/></>}
     </div>:state.onDuty&&<ul className="police-list">{[...state.incidents].sort((a,b)=>Number(b.hood===zone)-Number(a.hood===zone)||(a.hood===zone?distance(here,a.point)-distance(here,b.point):0)).slice(0,6).map(item=><li key={item.id}>
@@ -93,17 +94,17 @@ export function PolicePanel({zone,here,onWalk}:{zone:Zone;here:Point;onWalk:(hoo
       {close(item)?<button type="button" disabled={busy} onClick={()=>act({kind:'claim',incident:item.id},'Olaya müdahale ediyorsun.')}>Müdahale et</button>
         :<button type="button" onClick={()=>onWalk(item.hood,item.point)}>Git</button>}
     </li>)}{!state.incidents.length&&<li>Şu an açık olay yok. Yeni olaylar yaklaşık {Math.max(1,Math.ceil((Date.parse(state.nextSlotAt)-Date.now())/60000))} dakika sonra.</li>}</ul>}
-    {state.onDuty&&state.nearby.length>0&&<><h3>Yakındaki kişiler</h3><ul className="police-list">{state.nearby.map(person=><li key={person.id}><span><b>{person.name}</b>
+    {state.onDuty&&state.nearby.length>0&&<><h3>{tt('s7889e62')}</h3><ul className="police-list">{state.nearby.map(person=><li key={person.id}><span><b>{person.name}</b>
       <small>{person.proven.length?person.proven.map(kind=>violations[kind].name).join(', '):'Kanıtlanmış ihlal yok'}</small></span>
       {person.proven.map(kind=><span key={kind}><button type="button" disabled={busy} onClick={()=>act({kind:'cite',target:person.id,violation:kind},`${violations[kind].name} cezası yazıldı (${money(violations[kind].fineMinor)}).`)}>Ceza yaz · {money(violations[kind].fineMinor)}</button>
         {violations[kind].detain&&<button type="button" disabled={busy} onClick={()=>act({kind:'cite',target:person.id,violation:kind,detain:true},'Ceza yazıldı, kişi gözaltına alındı.')}>Ceza + gözaltı</button>}</span>)}
     </li>)}</ul></>}
-    {state.lost.length>0&&<><h3>Karakoldaki kayıp eşyalar</h3><ul className="police-list">{state.lost.map(item=><li key={item.id}><span>{item.item} · sahibi {item.owner}</span>
+    {state.lost.length>0&&<><h3>{tt('s1375bd9')}</h3><ul className="police-list">{state.lost.map(item=><li key={item.id}><span>{item.item} · sahibi {item.owner}</span>
       {state.onDuty&&zone==='w_station'&&<button type="button" disabled={busy} onClick={()=>act({kind:'return_lost',item:item.id},'Eşya sahibine teslim edildi.')}>Teslim et</button>}</li>)}</ul></>}
-    {state.reviewer&&<><h3>Onay bekleyen raporlar</h3><ul className="police-list">{state.reports.map(item=><li key={item.id}><span><b>{item.name}</b> · {item.officer}<small>{item.report}</small></span>
+    {state.reviewer&&<><h3>{tt('sd4c40b7')}</h3><ul className="police-list">{state.reports.map(item=><li key={item.id}><span><b>{item.name}</b> · {item.officer}<small>{item.report}</small></span>
       <button type="button" disabled={busy} onClick={()=>act({kind:'review',incident:item.id,verdict:'approved'},'Rapor onaylandı.')}>Onayla</button>
       <button type="button" disabled={busy} onClick={()=>act({kind:'review',incident:item.id,verdict:'returned'},'Rapor iade edildi.')}>İade et</button></li>)}
-      {!state.reports.length&&<li>Bekleyen rapor yok.</li>}</ul></>}
+      {!state.reports.length&&<li>{tt('s15b88e9')}</li>}</ul></>}
     {state.history.length>0&&<p className="account-description">Son raporların: {state.history.map(item=>`${item.name} (${item.review==='approved'?'onaylandı':item.review==='returned'?'iade':'bekliyor'})`).join(', ')}</p>}
   </section>;
 }

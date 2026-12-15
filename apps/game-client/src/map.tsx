@@ -5,7 +5,7 @@ import type {PropertyMarks,HoodBranch,HoodsState,HoodZone,Passage,PlotStage,Poin
 import type {SceneState} from './scene-state';
 import {formatBalance} from './life';
 import {request} from './account';
-import {t} from './i18n';
+import {t,t as tt} from './i18n';
 import {lacks,specialistNote} from './hoods';
 
 const kinds:Record<string,string>={market:'#1f9d7a',barber:'#d0564f',office:'#3f6fa8',bank:'#c79a3c',hospital:'#e07a73',school:'#d99b3a',cafe:'#b5763f',restaurant:'#c9593f',police:'#34588f',university:'#8a6fb0',government:'#7b8894'};
@@ -35,9 +35,9 @@ export function CityMap({plots,expanded=false,whole=false,target,state,open,note
     const id=zoneIds.find(item=>{const o=offsetOf(item);return Math.abs(p.x-o.x)<plotEdge.x&&Math.abs(p.y-o.z)<plotEdge.z;});
     if(id) onPick(id,{x:p.x-offsetOf(id).x,z:p.y-offsetOf(id).z});
   }
-  const toggle=expanded&&<div className="map-scale" role="group" aria-label="Harita ölçeği"><button aria-pressed={!city} onClick={()=>setCity(false)}>Mahalle</button><button aria-pressed={city} onClick={()=>setCity(true)}>Bütün kent</button></div>;
+  const toggle=expanded&&<div className="map-scale" role="group" aria-label={tt('sfc20bac')}><button aria-pressed={!city} onClick={()=>setCity(false)}>Mahalle</button><button aria-pressed={city} onClick={()=>setCity(true)}>Bütün kent</button></div>;
   const hint=expanded&&onPick&&<p className="account-description">Haritada bir yere dokun: karakterin oraya yürür.{city&&' Bulutlu mahalleler kilitli.'}</p>;
-  if(city) return <>{toggle}{hint}<svg viewBox={`${sheet.x} ${sheet.z} ${sheet.w} ${sheet.h}`} role="img" aria-label="Kent haritası" className={expanded?'map large-map city-sheet':'map city-sheet'} onClick={pick}>
+  if(city) return <>{toggle}{hint}<svg viewBox={`${sheet.x} ${sheet.z} ${sheet.w} ${sheet.h}`} role="img" aria-label={tt('scd0c2b9')} className={expanded?'map large-map city-sheet':'map city-sheet'} onClick={pick}>
     <City here={here} open={open} note={note} names={expanded}/><Me x={me.x+offsetOf(here).x} z={me.z+offsetOf(here).z} size={expanded?7:11} title={specOf[here].name}/>
   </svg></>;
   // The small map is a moving window around the player; the large one shows everything.
@@ -53,7 +53,7 @@ export function CityMap({plots,expanded=false,whole=false,target,state,open,note
     {garagesOf(here).map(g=><g key={g.id}><rect x={g.sign.x-1.3} y={g.sign.z-1.3} width="2.6" height="2.6" rx=".6" fill="#2a5fa8"/><text x={g.sign.x} y={g.sign.z+.75} textAnchor="middle" fontSize="2" fontWeight="800" fill="#fff">P</text></g>)}
     <g><circle cx={stop.x} cy={stop.z} r="1.7" fill="#2b4a78" stroke="#fff" strokeWidth=".35"/><text x={stop.x} y={stop.z+.75} textAnchor="middle" fontSize="2" fontWeight="800" fill="#fff">M</text></g>
     {expanded&&gatesOf(here).map(g=><text key={g.to+g.pair} x={Math.max(-W+9,Math.min(W-9,g.at.x))} y={Math.max(-H+2.4,Math.min(H-.8,g.at.z))} textAnchor="middle" fontSize="1.9" fontWeight="800" fill={open(g.to)?'#1f5f4c':'#66747c'} stroke="#fff" strokeWidth=".55" paintOrder="stroke">{['↓','→','↑','←'][g.side]} {specOf[g.to].name}{open(g.to)?'':' (kilitli)'}</text>)}
-    {target&&<path aria-label="Hedef" d={`M${target.x} ${target.z-1.8}l1.800 1.800-1.800 1.800-1.800-1.800Z`} fill="#f0a22f" stroke="#fff" strokeWidth=".45"/>}
+    {target&&<path aria-label={tt('sdfb4bbf')} d={`M${target.x} ${target.z-1.8}l1.800 1.800-1.800 1.800-1.800-1.800Z`} fill="#f0a22f" stroke="#fff" strokeWidth=".45"/>}
     <Me x={me.x} z={me.z} size={1.1} title={here==='district'?brand.district:specOf[here].name}/>
   </svg></>;
 }
@@ -74,7 +74,7 @@ function City({here,open,note,names}:{names:boolean;here:HoodZone;open:(id:HoodZ
       {!free&&<Cloud/>}
       <rect x={-plotEdge.x} y={-plotEdge.z} width={plotEdge.x*2} height={plotEdge.z*2} fill="none" stroke={id===here?'#f0642f':free?'#1f6f57':'#6f7f88'} strokeWidth={id===here?5:2.4}/>
       {names&&<text y="4" textAnchor="middle" fontSize={specOf[id].name.length>9?13:15} fontWeight="800" fill="#22303a" stroke="#fff" strokeWidth="4" paintOrder="stroke">{specOf[id].name}</text>}
-      {names&&!free&&<text y="20" textAnchor="middle" fontSize="10" fontWeight="700" fill="#53636d" stroke="#fff" strokeWidth="2.5" paintOrder="stroke">Kilitli</text>}
+      {names&&!free&&<text y="20" textAnchor="middle" fontSize="10" fontWeight="700" fill="#53636d" stroke="#fff" strokeWidth="2.5" paintOrder="stroke">{tt('s0457b3f')}</text>}
     </g>;
   })}</>;
 }
@@ -133,8 +133,8 @@ export function CityPlan({zone,origin,position,driving,busy,balance,goal,hoods,o
       {spec.growth&&<span>Kentin büyüdüğü yeşil alan: {propertyRules.landPerGrowthArea} arsa. Arsa Mülkler panelinden alınır, inşaat şirketiyle yapılır.</span>}
       {mark&&(mark.mine>0||mark.sale>0||mark.rent>0)&&<span aria-label={t('map.listings')}>Mülk: {mark.mine>0&&`${mark.mine} tanesi senin`}{mark.mine>0&&(mark.sale>0||mark.rent>0)&&' · '}{(mark.sale>0||mark.rent>0)&&`oyuncu ilanı: ${mark.sale} satılık, ${mark.rent} kiralık`}. Belediye ve NPC emlakçı stoğu her zaman açıktır.</span>}
       {jobs.length>0&&<span>İş yerleri: {jobs.join(', ')}</span>}
-      {closed?lock&&<><span className="lock-note"><b>Kilitli.</b> Açmak için: {lacks(lock).join(' ve ')||'gelişimini sürdür'}.</span><span>Gereken: {lock.need} puan (sende {lock.points}){lock.branchNeed>0&&` · ${branches[lock.branch]} ${lock.branchNeed} (sende ${lock.branchPoints})`}</span><span>{specialistNote(lock)}</span></>
-        :chosen===here?<span>{t('map.here')}</span>:!outside?<span>Yola çıkmak için önce dışarı çık.</span>:driving?<span>Araçla gitmek için yolu izle: mahalle sınırlarında yeşil tabelalar var.</span>:<div className="company-buttons">
+      {closed?lock&&<><span className="lock-note"><b>{tt('s9fe6eaa')}</b> Açmak için: {lacks(lock).join(' ve ')||'gelişimini sürdür'}.</span><span>Gereken: {lock.need} puan (sende {lock.points}){lock.branchNeed>0&&` · ${branches[lock.branch]} ${lock.branchNeed} (sende ${lock.branchPoints})`}</span><span>{specialistNote(lock)}</span></>
+        :chosen===here?<span>{t('map.here')}</span>:!outside?<span>{tt('s0873a5a')}</span>:driving?<span>{tt('s8f8c49e')}</span>:<div className="company-buttons">
         {atStop?<button className="account-primary" disabled={busy||poor(metro)} onClick={()=>onTravel({kind:'metro',to:chosen})}>Metro · ₺ {formatBalance(metro)}</button>
           :<button className="account-secondary" onClick={()=>onWalk(stop)}>Metro durağına yürü</button>}
         <button className="account-secondary" disabled={busy||poor(taxi)} onClick={()=>onTravel({kind:'taxi',to:chosen})}>Taksi · ₺ {formatBalance(taxi)}</button>
