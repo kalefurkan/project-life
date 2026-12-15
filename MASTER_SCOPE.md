@@ -53,7 +53,7 @@ Durumlar: **Var** = çalışan temel mevcut, tam kabul ayrıca denetlenir. **Kı
 | 45 | Oyuncu tutundurma | Var | Telefon > Bildirimler'de günlük (3) ve haftalık (3) hedefler, küçük ödül (tunable); 21 başarım rozeti mevcut kayıtlardan çıkarılır (kariyer, şirket, inşaat, seçim, etkinlik, koleksiyon, sertifika, mülk). Kayıp cezası, seri, kumar yok. Açık: şehir etkinliği/seçim dönemi için ayrı geri sayım ekranı yok; hedef havuzu küçük (5 tür). |
 | 46 | Fazlar 0–11 | Var | Her fazın maddeleri `ROADMAP.md` içinde koda göre Var/Kısmi/Yok olarak işlendi, bağımlılık sırası yazıldı. Süreç satırı: yeni teslimleri bu sıraya göre seç. |
 | 47 | Çalışma yöntemi | Var | On dört kalıcı belge mevcut; `AGENTS.md` kod, mimari, güvenlik, dosya düzeni, test, asset ve öncelik bölümleriyle tamamlandı; `PROGRESS.md` başında durum özeti, borçlar ve sonraki adım; `DECISIONS.md` ve `CHANGELOG.md` güncellendi. Süreç satırı: her oturum sonunda bunları güncelle. |
-| 48 | Beceri, MCP, açık kaynak | Süreç | Uygun araçları kullan ve lisansı kaydet. |
+| 48 | Beceri, MCP, açık kaynak | Var | `docs/TOOLING.md`: kategori başına gerçekte bulunan skill ve MCP, dokuz açık kaynak projenin lisansı ve projedeki yeri, beş asset kaynağının güncel lisansı. Bulgular: Rapier.js deposu arşivlendi, Quaternius CC0'dan kendi lisansına geçti; Kenney ve OpenGameArt sayfaları okunamadı. Süreç satırı: yeni araç ve kaynakları buraya işle. |
 | 49 | Test ve kabul | Süreç | Birim, entegrasyon, gerekli E2E, ekran, güvenlik ve performans kanıtı. |
 | 50 | İlk oturum | Var | Oynanabilir mahalle çekirdeği var, kabul kanıtları ilerleme kayıtlarında. |
 

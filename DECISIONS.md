@@ -14,3 +14,4 @@
 12. **Tutundurma cezasız.** Günde 3 ve haftada 3 hedef; kaçırılan hedef kapanır, seri ve kayıp yok; rozetler mevcut verilerden çıkarılır (§45).
 13. **Mobil kabuk Capacitor.** Paketler ağ erişimi olunca kurulur; `platform.ts` paketsiz çalışır (§43).
 14. **Tam Playwright yalnız kullanıcı isteyince.** Hedefli spec'ler serbest.
+15. **Düz three.js, R3F ve Recast yok.** Sahne React döngüsünün dışında; yol bulma kendi A*'ımız. Sorun çıkarsa yeniden değerlendirilir (§48).

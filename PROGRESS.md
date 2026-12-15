@@ -799,3 +799,9 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 ## §47 çalışma yöntemi (15 Aralık 2026)
 
 - On dört belgenin hepsi var. `AGENTS.md`e yedi başlık eklendi; `DECISIONS.md` 4'ten 14 karara çıktı; `CHANGELOG.md` 3 Aralık'tan 15 Aralık'a tamamlandı; `PROGRESS.md` başına durum özeti eklendi; `MASTER_SCOPE.md` §25 ve §26 koddan düzeltildi. Kod değişmedi, test koşmadım.
+
+## §48 skill, MCP ve açık kaynak (15 Aralık 2026)
+
+- `docs/TOOLING.md` yazıldı. Lisanslar GitHub API ve kaynak sitelerin lisans sayfalarından okundu. Kod değişmedi, test koşmadım.
+- Bulgular: `dimforge/rapier.js` arşivlendi (taşındı); Quaternius güncel lisansı QAL v1.0; karakter kayıtları paket `License.txt`'ine (CC0) dayanıyor, zip metni yeniden okunmalı. Kenney (403) ve OpenGameArt (TLS) doğrulanamadı; TLS atlanmadı.
+- Yok: Capacitor skill'i, Playwright MCP, yetkilendirilmiş GitHub MCP.

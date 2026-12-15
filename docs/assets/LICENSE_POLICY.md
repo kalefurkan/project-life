@@ -1,7 +1,8 @@
 # Lisans politikası
 
 ## Kabul sırası
-1. **CC0 / Public Domain** — Poly Haven, ambientCG, Kenney, Quaternius, KayKit (CC0 olanlar), MakeHuman asset'leri (CC0).
+1. **CC0 / Public Domain** — Poly Haven, ambientCG, Kenney, KayKit (CC0 olanlar), MakeHuman asset'leri (CC0).
+   - Quaternius artık kendi **Quaternius Asset License (QAL) v1.0** lisansını kullanıyor (ticari serbest, atıf yok, varlıkları asset olarak yeniden dağıtmak yasak; 15 Aralık 2026'da `quaternius.com/license.html` okundu). Bu yüzden 2. sıraya girer; her pakette kendi lisans metni okunur.
 2. **Ticari kullanım ve dağıtımı açıkça serbest**, atıf istemeyen lisanslar (ör. MIT/Apache kod, "royalty-free, no attribution" ses paketleri — paket metni okunarak).
 3. **CC-BY 4.0** (atıf zorunlu): yalnızca atıf `assetId` ile kayda geçirilip oyundaki "Emeği geçenler" ekranına ve `ASSET_LICENSES.md`'ye yazılırsa.
 4. Blender ile özgün üretim (bu depo; lisans = proje sahibine ait).
