@@ -104,6 +104,54 @@ namespace ProjectLife.Tests
             await a.Room.Leave(); await b.Room.Leave();
         }
 
+        [Test]
+        public void CoordinatesRoundTripAndMirror()
+        {
+            var u = Coordinates.ToUnity(-4, 2);
+            Assert.AreEqual(4f, u.x, 1e-5); Assert.AreEqual(2f, u.z, 1e-5);   // x is mirrored, z is kept
+            var (x, z) = Coordinates.ToServer(u);
+            Assert.AreEqual(-4.0, x, 1e-5); Assert.AreEqual(2.0, z, 1e-5);
+            // facing +z (θ=0) stays +z; facing +x (θ=90°) becomes -x in Unity (mirror), i.e. yaw -90°.
+            var forward = UnityEngine.Quaternion.Euler(0, Coordinates.YawToUnity(UnityEngine.Mathf.PI / 2), 0) * UnityEngine.Vector3.forward;
+            Assert.AreEqual(-1f, forward.x, 1e-4); Assert.AreEqual(0f, forward.z, 1e-4);
+            Assert.AreEqual(UnityEngine.Mathf.PI / 2, Coordinates.YawToServer(Coordinates.YawToUnity(UnityEngine.Mathf.PI / 2)), 1e-5);
+        }
+
+        [UnityTest]
+        public IEnumerator ViewDrawsOtherCharacterAtServerPosition()
+        {
+            var task = DrawTest();
+            while (!task.IsCompleted) yield return null;
+            if (task.IsFaulted) throw task.Exception.GetBaseException();
+            yield return null;
+        }
+
+        static async Task DrawTest()
+        {
+            var a = await SignIn("Unity Cizen");
+            var b = await SignIn("Unity Gorunen");
+            var go = new UnityEngine.GameObject("CityView");
+            var view = go.AddComponent<CityView>();
+            view.Attach(a.Room, a.CharacterId);
+            var cam = new UnityEngine.GameObject("Cam").AddComponent<UnityEngine.Camera>();
+            cam.transform.position = new UnityEngine.Vector3(0, 8, -8); cam.transform.LookAt(new UnityEngine.Vector3(4, 0, 1));
+            await Until(() => view.Bodies.Count, c => c >= 2, 8000);
+            Assert.AreEqual(2, view.Bodies.Count, "view should show both characters");
+            var other = b.Room.State.players[b.CharacterId];
+            await Task.Delay(1200);   // let the smoothing settle
+            var expected = Coordinates.ToUnity(other.x, other.z, 1f);
+            var actual = view.Bodies[b.CharacterId].transform.position;
+            Assert.Less(UnityEngine.Vector3.Distance(expected, actual), 0.05f, "body not at the server position");
+            UnityEngine.Debug.Log("PL_DRAWN bodies=" + view.Bodies.Count + " at=" + actual);
+            // Screenshot to a file (works only when the editor has a graphics device).
+            var rt = new UnityEngine.RenderTexture(960, 540, 24); cam.targetTexture = rt; cam.Render();
+            UnityEngine.RenderTexture.active = rt;
+            var tex = new UnityEngine.Texture2D(960, 540, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 960, 540), 0, 0);
+            System.IO.File.WriteAllBytes("/private/tmp/claude-501/unity-dl/view.png", UnityEngine.ImageConversion.EncodeToPNG(tex));
+            await a.Room.Leave(); await b.Room.Leave();
+            UnityEngine.Object.Destroy(go); UnityEngine.Object.Destroy(cam.gameObject);
+        }
+
         static async Task Run()
         {
             var http = NewHttp(out _);
