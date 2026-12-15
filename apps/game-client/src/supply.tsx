@@ -42,6 +42,9 @@ export function SupplyPart({sector}:{sector:string}) {
             onClick={()=>act({kind:'produce',good:id,batches:Math.max(1,Math.min(supplyRules.maxBatches,Number(amounts['make:'+id])||1))},`${g.name} üretimi başladı.`)}>Üret</button></span>}
       </li>;})}</ul></>}
 
+    {c.transit.length>0&&<><h3>Yolda</h3>
+    <ul className="company-payroll" aria-label="Yoldaki yükler">{c.transit.map((load,i)=><li key={i}><span>{goods[load.good as GoodId]?.name??load.good} · {load.quantity} birim {stars(load.quality)}</span><small>Varış {new Date(load.readyAt).toLocaleTimeString('tr-TR')}</small></li>)}</ul></>}
+
     {c.makeable.length>0&&<><h3>NPC çalışan</h3>
     <small>Oyuncu başvurusu yokken eksik eli tamamlar; kaliteyi artırmaz, partiyi yavaşlatır. Günlük ücret {money(npcEconomy.worker.dailyWageMinor)}; ödenemezse ayrılır, bir oyuncu işe alınca yerini bırakır.</small>
     <ul className="company-payroll" aria-label="NPC çalışanlar">{c.npcWorkers.map(worker=><li key={worker.id}><span>NPC · {worker.name}</span>

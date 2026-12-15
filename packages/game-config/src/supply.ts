@@ -51,6 +51,8 @@ export const supplyRules={
   quality:{1:1,2:1.2,3:1.45} as Record<number,number>,
   /** Shipping: per unit of load per neighbourhood crossed; a logistics company earns it, without one the NPC carrier does. */
   carryMinorPerBulkHop:4,carryBaseMinor:20,
+  /** Seconds a load is on the road per neighbourhood crossed; goods from the buyer's own neighbourhood arrive at once. */
+  carrySecondsPerHop:20,
   /** The share of each purchase NPC producers still fill: all of it with no player producer, falling with each one. */
   npc:{fullShare:1,perProducer:.15,minShare:.2},
   listing:{minFactor:.5,maxFactor:2},

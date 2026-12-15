@@ -388,6 +388,8 @@ export type SupplyState = {
     runs:{id:string;good:string;quantity:number;quality:number;readyAt:string}[];
     /** Goods this company can make with the premises it holds. */
     makeable:string[];
+    /** Loads still on the road to this company's store. */
+    transit:{good:string;quality:number;quantity:number;fromHood:string;readyAt:string}[];
     /** §37: NPC workers and what NPC customers bought today. */
     npcWorkers:{id:string;name:string}[];npcSales:{units:number;amountMinor:number}};
   market:{good:string;npcPriceMinor:number;sellers:number;bestPriceMinor:number|null;npcShare:number}[];

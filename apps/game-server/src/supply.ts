@@ -46,7 +46,8 @@ async function storageOf(client:Db,companyId:string) {
 /** Room taken in store: goods held and the output of batches still in the making. */
 async function usedOf(client:Db,companyId:string) {
   const {rows}=await client.query<{good:GoodId;quantity:number}>(
-    `SELECT good,quantity FROM company_goods WHERE company_id=$1 UNION ALL SELECT good,quantity FROM production_runs WHERE company_id=$1 AND done_at IS NULL`,[companyId]);
+    `SELECT good,quantity FROM company_goods WHERE company_id=$1 UNION ALL SELECT good,quantity FROM production_runs WHERE company_id=$1 AND done_at IS NULL
+     UNION ALL SELECT good,quantity FROM supply_deliveries WHERE company_id=$1 AND done_at IS NULL`,[companyId]);
   return rows.reduce((sum,row)=>sum+(goods[row.good]?.bulk??1)*row.quantity,0);
 }
 async function peopleOf(client:Db,companyId:string) {
@@ -82,6 +83,10 @@ export async function collectRuns(client:Db,companyId:string) {
   const {rows}=await client.query<{id:string;good:string;quality:number;quantity:number}>(
     `UPDATE production_runs SET done_at=clock_timestamp() WHERE company_id=$1 AND done_at IS NULL AND ready_at<=clock_timestamp() RETURNING id,good,quality,quantity`,[companyId]);
   for(const run of rows) await put(client,companyId,run.good,run.quality,run.quantity);
+  // Loads that finished their journey.
+  const {rows:arrived}=await client.query<{good:string;quality:number;quantity:number}>(
+    `UPDATE supply_deliveries SET done_at=clock_timestamp() WHERE company_id=$1 AND done_at IS NULL AND ready_at<=clock_timestamp() RETURNING good,quality,quantity`,[companyId]);
+  for(const load of arrived) await put(client,companyId,load.good,load.quality,load.quantity);
 }
 
 /** A logistics company with a van or truck carries the load; the one that carried least lately goes first. */
@@ -140,7 +145,12 @@ export async function source(client:Db,order:Source) {
     if(toPlayer) {const tax=fiscalCharge(paid,salesRate);if(tax){await transfer(client as PoolClient,'treasury',row.accountId,tax,'vat');await client.query('UPDATE companies SET balance_minor=balance_minor-$2 WHERE id=$1',[row.id,tax]);}}
     if(carry) await order.pay(carrier?carrier.accountId:'market',carry,'supply_carry');
     if(carry&&carrier) await client.query('UPDATE companies SET balance_minor=balance_minor+$2 WHERE id=$1',[carrier.id,carry]);
-    if(order.buyer.company&&order.purpose==='input') await put(client,order.buyer.company.id,order.good,row.quality,n);
+    if(order.buyer.company&&order.purpose==='input') {
+      const hops=hopsBetween(from,order.toHood);
+      if(hops) await client.query(`INSERT INTO supply_deliveries(company_id,good,quality,quantity,from_hood,to_hood,ready_at) VALUES ($1,$2,$3,$4,$5,$6,clock_timestamp()+$7*interval '1 second')`,
+        [order.buyer.company.id,order.good,row.quality,n,from,order.toHood,hops*supplyRules.carrySecondsPerHop]);
+      else await put(client,order.buyer.company.id,order.good,row.quality,n);
+    }
     await record(row,row.quality,n,from,paid,carry,carrier??null);
     goodsMinor+=paid;carryMinor+=carry;playerUnits-=n;
   }
@@ -254,6 +264,8 @@ export async function supplyState(client:Db,character:string):Promise<SupplyStat
       npcWorkers:await npcWorkersOf(client,own.id),
       npcSales:(await client.query<{units:number;amountMinor:number}>(
         `SELECT units,amount_minor AS "amountMinor" FROM npc_sales WHERE company_id=$1 AND day=(clock_timestamp() AT TIME ZONE 'Europe/Istanbul')::date`,[own.id])).rows[0]??{units:0,amountMinor:0},
+      transit:(await client.query<{good:string;quality:number;quantity:number;fromHood:string;readyAt:Date}>(
+        `SELECT good,quality,quantity,from_hood AS "fromHood",ready_at AS "readyAt" FROM supply_deliveries WHERE company_id=$1 AND done_at IS NULL ORDER BY ready_at`,[own.id])).rows.map(load=>({...load,readyAt:new Date(load.readyAt).toISOString()})),
       goods:held,prices:Object.fromEntries(prices.map(item=>[item.good,item.price])),runs:runs.map(run=>({...run,readyAt:new Date(run.readyAt).toISOString()})),makeable:makeableBy(row.sector,sites)};
   }
   const override=await overrideOf(client);

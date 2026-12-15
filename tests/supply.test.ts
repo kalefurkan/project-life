@@ -49,7 +49,10 @@ async function company(owner:string,sector:string,site:string,fundMinor:number) 
 }
 const balanceOf=async(id:string)=>Number((await testDb().query('SELECT balance_minor AS b FROM companies WHERE id=$1',[id])).rows[0].b);
 const ledgerOf=async(account:string)=>Number((await testDb().query('SELECT coalesce(sum(delta_minor),0) AS b FROM ledger_entries WHERE account_id=$1',[account])).rows[0].b);
-const finish=(companyId:string)=>testDb().query("UPDATE production_runs SET ready_at=clock_timestamp()-interval '1 second' WHERE company_id=$1 AND done_at IS NULL",[companyId]);
+const finish=async(companyId:string)=>{
+  await testDb().query("UPDATE production_runs SET ready_at=clock_timestamp()-interval '1 second' WHERE company_id=$1 AND done_at IS NULL",[companyId]);
+  await testDb().query("UPDATE supply_deliveries SET ready_at=clock_timestamp()-interval '1 second' WHERE company_id=$1 AND done_at IS NULL",[companyId]);
+};
 
 run('food chain: a farm grows wheat, a factory buys it carried by a logistics company and mills flour, a shop sells a sandwich',async()=>{
   const server=createServer(false,databaseUrl), db=testDb();
@@ -91,6 +94,13 @@ run('food chain: a farm grows wheat, a factory buys it carried by a logistics co
     expect(await balanceOf(truck.id)).toBe(truckBefore+Number(ship.carry_minor));
     expect(await balanceOf(mill.id)).toBe(await ledgerOf(mill.account));
     expect((await fa.look()).company?.goods).toEqual([{good:'wheat',quality:1,quantity:8}]);
+    // §19: the wheat is on the road first; the mill cannot use it until it arrives.
+    const road=(await ok.look()).company;
+    expect(road?.transit).toMatchObject([{good:'wheat',quantity:4}]);
+    expect(road?.goods.find(item=>item.good==='wheat')).toBeUndefined();
+    expect((await ok.supply({kind:'produce',good:'flour',batches:1})).body).toEqual({code:'INPUT_MISSING'});
+    await finish(mill.id);
+    expect((await ok.look()).company?.transit).toEqual([]);
 
     // Two batches of flour from four wheat; the output is quality 1 like its input.
     expect((await ok.supply({kind:'produce',good:'flour',batches:3})).body).toEqual({code:'INPUT_MISSING'});
