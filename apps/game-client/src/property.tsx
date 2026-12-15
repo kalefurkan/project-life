@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {financeRules,furniture,interiorSlots,propertyRules,propertyTypes,propertyUses} from '@life/game-config';
 import type {PropertyCommand,PropertyState,PropertyView} from '@life/shared';
 import {isHome,specOf} from '@life/world-system';
+import {t} from './i18n';
 import {AccountError,request,submitAccount} from './account';
 import {parseMoney} from './business';
 import {formatBalance} from './life';
@@ -31,17 +32,17 @@ export function PropertyPanel({hood:start,onChange,onBuild}:{hood:string;onChang
   const chosen=open?all.find(item=>item.id===open):undefined;
   const row=(item:PropertyView)=><button type="button" key={item.id} className="property-row" aria-pressed={open===item.id} onClick={()=>setOpen(open===item.id?undefined:item.id)}>
     <strong>{typeName(item.type)}{item.building&&' · inşaatta'}</strong>
-    <small>{hoodName(item.hood)} · {item.lot} · {item.mine?'Senin':item.renting?'Kiradasın':item.owner??'Belediye'}{item.saleMinor!==null&&!item.mine?` · ${lira(item.saleMinor)}`:''}{item.rentMinor&&!item.tenant&&!item.mine?` · kira ${lira(item.rentMinor)}/gün`:''}</small>
+    <small>{hoodName(item.hood)} · {item.lot} · {item.mine?t('property.you'):item.renting?t('property.renting'):item.owner??t('property.city')}{item.saleMinor!==null&&!item.mine?` · ${lira(item.saleMinor)}`:''}{item.rentMinor&&!item.tenant&&!item.mine?` · kira ${lira(item.rentMinor)}/gün`:''}</small>
   </button>;
   return <div className="property">
-    {(state.owned.length>0||state.rented.length>0)&&<section className="shift-task" aria-label="Mülklerim">
-      <strong>Mülklerim</strong>{state.owned.map(row)}{state.rented.map(row)}
+    {(state.owned.length>0||state.rented.length>0)&&<section className="shift-task" aria-label={t('property.mine')}>
+      <strong>{t('property.mine')}</strong>{state.owned.map(row)}{state.rented.map(row)}
     </section>}
-    <label>Mahalle<select value={hood} onChange={event=>{setHood(event.target.value);setOpen(undefined);}}>
+    <label>{t('property.hood')}<select value={hood} onChange={event=>{setHood(event.target.value);setOpen(undefined);}}>
       {Object.keys(specOf).map(id=><option key={id} value={id}>{hoodName(id)}</option>)}
     </select></label>
-    <section className="shift-task" aria-label="Satıştaki ve kiralık mülkler">
-      <strong>{hoodName(hood)} tapu listesi</strong>{state.hood.map(row)}
+    <section className="shift-task" aria-label={t('property.list')}>
+      <strong>{hoodName(hood)} {t('property.deed')}</strong>{state.hood.map(row)}
     </section>
     {chosen&&<Detail key={chosen.id} item={chosen} busy={busy} send={send} onBuild={onBuild}/>}
     {note&&<p className="account-description" role="status">{note}</p>}
@@ -53,11 +54,11 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
   const [price,setPrice]=useState(''), [rent,setRent]=useState(''), [down,setDown]=useState(''), [days,setDays]=useState<number>(0);
   const [use,setUse]=useState(item.use), [piece,setPiece]=useState(''), [guest,setGuest]=useState('');
   const id=item.id, slots=rule.interior==='none'?[]:interiorSlots[rule.interior];
-  return <section className="shift-task property-detail" aria-label="Mülk ayrıntısı">
+  return <section className="shift-task property-detail" aria-label={t('property.detail')}>
     <strong>{typeName(item.type)} · {hoodName(item.hood)}</strong>
     <dl className="property-facts">
       <div><dt>Mülk no</dt><dd>{item.id}</dd></div><div><dt>Konum</dt><dd>{item.lot}</dd></div>
-      <div><dt>Sahibi</dt><dd>{item.owner??'Belediye'}</dd></div><div><dt>Kat · alan</dt><dd>{item.floors} kat · {item.area} m²</dd></div>
+      <div><dt>{t('property.owner')}</dt><dd>{item.owner??t('property.city')}</dd></div><div><dt>Kat · alan</dt><dd>{item.floors} kat · {item.area} m²</dd></div>
       <div><dt>Değer</dt><dd>{lira(item.valueMinor)}</dd></div><div><dt>Kira (taban)</dt><dd>{lira(item.baseRentMinor)}/gün</dd></div>
       <div><dt>Bakım · vergi</dt><dd>{lira(item.upkeepMinor)} · {lira(item.taxMinor)}/gün</dd></div><div><dt>Geliştirme</dt><dd>{item.development}/{propertyRules.maxDevelopment}</dd></div>
       <div><dt>Kullanım</dt><dd>{propertyUses[item.use]}</dd></div><div><dt>Kiracı</dt><dd>{item.tenant??'—'}</dd></div>
@@ -78,7 +79,7 @@ function Detail({item,busy,send,onBuild}:{item:PropertyView;busy:boolean;send:(c
         onClick={()=>send(days?{kind:'buy',id,mortgageDays:days,downMinor:Math.max(1,parseMoney(down))}:{kind:'buy',id},'Tapu senin adına geçti.')}>{lira(item.saleMinor)} öde ve satın al</button>
     </>}
     {!item.mine&&!item.renting&&item.rentMinor!==null&&!item.tenant&&<button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'rent',id},'Kira sözleşmesi başladı.')}>Günlük {lira(item.rentMinor)} kirala</button>}
-    {item.renting&&<button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'end_lease',id},'Kira sözleşmesi bitti.')}>Kirayı bitir</button>}
+    {item.renting&&<button type="button" className="account-secondary" disabled={busy} onClick={()=>send({kind:'end_lease',id},t('property.leaseEnded'))}>{t('property.endLease')}</button>}
 
     {(item.mine||item.renting)&&slots.length>0&&<>
       <label>Mobilya<select value={piece} onChange={event=>setPiece(event.target.value)}><option value="">Seç</option>

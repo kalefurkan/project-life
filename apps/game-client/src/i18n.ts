@@ -1,6 +1,6 @@
 /**
  * §35: the interface is Turkish, and another language is added by writing one more table here.
- * Moved so far: the main screen, the phone, sign-in and registration, settings and help.
+ * Moved so far: the main screen, the phone, sign-in and registration, settings and help, the property panel and the city plan.
  * The other screens still carry their Turkish text in place.
  */
 const tr={
@@ -14,6 +14,9 @@ const tr={
   'auth.email':'E-posta','auth.password':'Parola','auth.passwordHint':'En az 8 karakter kullan.','auth.working':'İşleniyor…','auth.signIn':'Giriş yap','auth.signUp':'Kayıt ol',
   'auth.newAccount':'Yeni hesap oluştur','auth.haveAccount':'Zaten hesabım var','auth.signOut':'Çıkış yap','auth.welcome':'Tekrar hoş geldin','auth.continue':'Oyuna devam et',
   'settings.language':'Dil','settings.account':'Hesap ayarları',
+  'property.mine':'Mülklerim','property.hood':'Mahalle','property.list':'Satıştaki ve kiralık mülkler','property.deed':'tapu listesi','property.detail':'Mülk ayrıntısı',
+  'property.owner':'Sahibi','property.city':'Belediye','property.you':'Senin','property.renting':'Kiradasın','property.endLease':'Kirayı bitir','property.leaseEnded':'Kira sözleşmesi bitti.',
+  'map.cityPlan':'Kent planı','map.regions':'Bölgeler','map.growth':'Gelişim puanın','map.here':'Şu an buradasın.','map.listings':'Mülk ilanları',
   'help.moving':'Yürüme ve kullanma','help.camera':'Kamera ve harita','help.work':'Para ve iş','help.social':'Sosyal yaşam ve güvenlik',
 } as const;
 
