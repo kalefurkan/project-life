@@ -58,6 +58,8 @@ test('a player buys a vehicle at the gallery, takes it out, and sells it; a loan
   await expect(page.getByLabel('Bakım',{exact:true})).toHaveCount(0,{timeout:10_000});
   await page.getByRole('button',{name:'Araçtan in'}).click();
   await expect(main).toHaveAttribute('data-driving','false',{timeout:10_000});
+  // §32: the car stays where it was left; the server keeps its place, so a restart brings it back there.
+  await expect.poll(async()=>(await testDb().query('SELECT park_zone,park_x FROM owned_vehicles WHERE id=$1',[car.id])).rows[0].park_zone,{timeout:30_000}).toBe('district');
 
   // Sold from the panel: it leaves the street and the money comes back.
   // The drive ends wherever the fuel let it: back to the car park first. The page leaves before the position is set,

@@ -3,8 +3,8 @@ import {CloseCode,matchMaker,Room,Server,ServerError,type Client} from '@colyseu
 import {WebSocketTransport} from '@colyseus/ws-transport';
 import {Encoder,schema,StateView,t,type SchemaType} from '@colyseus/schema';
 import {besideVehicle,initPhysics,vehicleDistance,vehicleFits,type Body} from '@life/game-engine';
-import {driveModels,driveRules,handlingOf,passengerSeats,gestures,props,cityChatRules,chatProblem,tidyChat,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
-import type {DriveModelId} from '@life/game-config';
+import {driveModels,driveRules,fuelTanks,serviceRules,handlingOf,passengerSeats,gestures,props,cityChatRules,chatProblem,tidyChat,movementRules,needRules,presenceRules,roomRules} from '@life/game-config';
+import type {DriveModelId,OwnableModel} from '@life/game-config';
 import type {CityChatMessage,HoodZone,Passage,Zone} from '@life/shared';
 import {distance,garagesOf,hops,isOutdoor,nearestWalkable,passage,portals,walkable} from '@life/world-system';
 import type {Pool} from 'pg';
@@ -148,6 +148,18 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
 
     onCreate() {
       this.setPatchRate(100);
+      // §32: personal vehicles left in the streets are still there after a restart.
+      void db.query<{id:string;model:string;owner:string;plate:string;fuel:number|null;service:number|null;zone:string;x:number;z:number;h:number}>(
+        `SELECT id,model,character_id AS owner,plate,fuel_m AS fuel,service_m AS service,park_zone AS zone,park_x AS x,park_z AS z,park_h AS h
+         FROM owned_vehicles WHERE sold_at IS NULL AND park_zone IS NOT NULL ORDER BY bought_at DESC LIMIT 40`).then(({rows})=>{
+        for(const row of rows) {
+          if(this.state.vehicles.has(row.id)||!zones.has(row.zone)||!Object.hasOwn(driveModels,row.model)) continue;
+          const car=new Vehicle();
+          car.id=row.id;car.model=row.model;car.owner=row.owner;car.label=row.plate;car.driver='';car.zone=row.zone;car.x=row.x;car.z=row.z;car.h=row.h;car.v=0;
+          car.fuel=row.fuel??fuelTanks[row.model as OwnableModel]?.range??-1;car.service=row.service??serviceRules[row.model as OwnableModel]?.interval??-1;car.open=false;car.riders='';
+          this.state.vehicles.set(car.id,car);streets.set(car.id,car);
+        }
+      },error=>console.error('parked vehicles not restored',error));
       this.onMessage('chat',(client:Seat,message:unknown)=>this.#chat(client,message));
       this.onMessage('input',(client:Seat,message:unknown)=>this.#input(client,message));
       this.onMessage('gesture',(client:Seat,message:unknown)=>{
@@ -472,17 +484,24 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.#publish(id,pilot);
     }
     #tow() {
-      for(const [vehicle,since] of this.#idle) if(Date.now()-since>driveRules.towSeconds*1000) this.#drop(vehicle);
+      // A personal vehicle (it has a tank) stays where it was left; rentals and company vehicles go back to the garage.
+      for(const [vehicle,since] of this.#idle) if(Date.now()-since>driveRules.towSeconds*1000&&(this.state.vehicles.get(vehicle)?.fuel??-1)<0) this.#drop(vehicle);
       for(const car of this.state.vehicles.values()) void this.#saveFuel(car);
     }
     #saveFuel(car:Vehicle) {
       if(car.fuel<0) return Promise.resolve();
-      return db.query('UPDATE owned_vehicles SET fuel_m=$2,service_m=$3 WHERE id=$1',[car.id,Math.round(car.fuel),Math.round(car.service)]).then(()=>undefined,error=>console.error('vehicle wear not saved',error));
+      // Parked: where it stands and which way it faces is kept as well (§32).
+      const parked=!car.driver;
+      return db.query(`UPDATE owned_vehicles SET fuel_m=$2,service_m=$3${parked?',park_zone=$4,park_x=$5,park_z=$6,park_h=$7':''} WHERE id=$1`,
+        parked?[car.id,Math.round(car.fuel),Math.round(car.service),car.zone,car.x,car.z,car.h]:[car.id,Math.round(car.fuel),Math.round(car.service)])
+        .then(()=>undefined,error=>console.error('vehicle wear not saved',error));
     }
     /** Takes a vehicle off the street. */
     #drop(vehicleId:string) {
       const car=this.state.vehicles.get(vehicleId);
       if(car) void this.#saveFuel(car);
+      // Back in the garage: no parking place any more.
+      void db.query('UPDATE owned_vehicles SET park_zone=NULL WHERE id=$1',[vehicleId]).catch(()=>undefined);
       this.state.vehicles.delete(vehicleId);this.#idle.delete(vehicleId);streets.delete(vehicleId);
     }
     #vehicle(client:Seat,message:unknown) {
@@ -568,7 +587,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       if(typeof taken==='string') return taken;
       if(vehicles.has(key)) return 'VEHICLE_OUT';
       // One rental each: an earlier one goes back when nobody sits in it.
-      for(const old of [...vehicles.values()]) if(old.owner===id&&!old.driver) this.#drop(old.id);
+      for(const old of [...vehicles.values()]) if(old.owner===id&&!old.driver&&old.fuel<0) this.#drop(old.id);
       const car=new Vehicle();
       car.id=key;car.model=taken.model;car.owner=taken.owner;car.label=taken.label;car.driver='';car.zone=zone;car.x=bay.x;car.z=bay.z;car.h=bay.h;car.v=0;car.fuel=taken.fuel??-1;car.service=taken.service??-1;car.open=false;car.riders='';
       vehicles.set(key,car);streets.set(key,car);

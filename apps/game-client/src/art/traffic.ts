@@ -81,31 +81,51 @@ export function traffic(h?:Hood) {
     }
     return false;
   }
-  return {group,places:()=>cars.map(c=>({x:c.holder.position.x,z:c.holder.position.z,half:c.half})),tick(dt:number,people:Point[]) {
-    const t=Date.now()/1000;
-    lights.show(t);
-    const where=cars.map(place);
+  // §32: the traffic runs on the shared clock in fixed steps, so every player sees the same car in the same place (the
+  // lights use that clock as well). People do not slow it down: that would make it differ from screen to screen. The
+  // simulation restarts every `window` seconds from the same starting grid; a late joiner catches up in one go.
+  const step=.1, window=900, start=cars.map(c=>({road:c.road,dir:c.dir,at:c.at}));
+  const prev=cars.map(()=>({x:0,z:0})), cur=cars.map(()=>({x:0,z:0}));
+  let simT=-1, win=-1;
+  const reset=(w:number)=>{
+    win=w;simT=w*window;
+    cars.forEach((c,i)=>{c.road=start[i].road;c.dir=start[i].dir;c.at=start[i].at;c.v=0;c.turned=0;const q=place(c);prev[i]={...q};cur[i]={...q};});
+  };
+  function advance() {
+    const t=simT, where=cars.map(place);
     cars.forEach((c,i)=>{
       const s=streets[c.road], p=where[i], dx=s.along==='x'?c.dir:0, dz=s.along==='z'?c.dir:0;
       let clear=stopAhead(junctions,s.along,s.along==='x'?s.z:s.x,c.at+c.dir*c.half,c.dir,t);
-      const look=(px:number,pz:number,wide:number,room=0)=>{
-        const ahead=(px-p.x)*dx+(pz-p.z)*dz, side=Math.abs((px-p.x)*dz)+Math.abs((pz-p.z)*dx);
-        if(ahead>0&&side<wide) clear=Math.min(clear,ahead-room);
-      };
-      for(const q of people) look(q.x,q.z,1.5,c.half);
-      cars.forEach((o,k)=>{if(o!==c) look(where[k].x,where[k].z,1,c.half+o.half-1.5);});
+      cars.forEach((o,k)=>{
+        if(o===c) return;
+        const ahead=(where[k].x-p.x)*dx+(where[k].z-p.z)*dz;
+        if(ahead<=0) return;
+        const side=Math.abs((where[k].x-p.x)*dz)+Math.abs((where[k].z-p.z)*dx);
+        if(side<1) clear=Math.min(clear,ahead-(c.half+o.half-1.5));
+      });
       const target=clear<1.2?0:clear<6?c.max*Math.min(1,clear/6):c.max;
-      c.v+=(target-c.v)*Math.min(1,dt*(target<c.v?7:1.6));
-      const from=c.at;c.at+=c.dir*c.v*dt;
+      c.v+=(target-c.v)*Math.min(1,step*(target<c.v?7:1.6));
+      const from=c.at;c.at+=c.dir*c.v*step;
       if(!turn(c,from,c.at)&&(c.at>s.to||c.at<s.from)) {
-        // Off the edge of the map it comes back at the other end; at a closed end it turns round in its own street.
         if(c.dir>0?s.openTo:s.openFrom) c.at=c.dir>0?s.from:s.to;
         else {c.dir=-c.dir as 1|-1;c.at=c.dir>0?s.from:s.to;}
       }
-      const now=streets[c.road], q=place(c), want=Math.atan2(-(now.along==='z'?c.dir:0),now.along==='x'?c.dir:0);
+      prev[i]=cur[i];cur[i]=place(c);
+    });
+    simT+=step;
+  }
+  return {group,places:()=>cars.map(c=>({x:c.holder.position.x,z:c.holder.position.z,half:c.half})),tick(dt:number,_people:Point[]) {
+    const t=Date.now()/1000;
+    lights.show(t);
+    if(Math.floor(t/window)!==win) reset(Math.floor(t/window));
+    while(simT<t) advance();
+    const alpha=Math.min(1,Math.max(0,(t-(simT-step))/step));
+    cars.forEach((c,i)=>{
+      const x=prev[i].x+(cur[i].x-prev[i].x)*alpha, z=prev[i].z+(cur[i].z-prev[i].z)*alpha;
+      const now=streets[c.road], want=Math.atan2(-(now.along==='z'?c.dir:0),now.along==='x'?c.dir:0);
       let d=want-c.heading;d=Math.atan2(Math.sin(d),Math.cos(d));
       c.heading+=Math.abs(d)>2.5?d:d*Math.min(1,dt*6);
-      c.holder.rotation.y=c.heading;c.holder.position.set(q.x,.06,q.z);
+      c.holder.rotation.y=c.heading;c.holder.position.set(x,.06,z);
     });
   }};
 }

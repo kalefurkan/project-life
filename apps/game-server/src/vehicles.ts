@@ -70,7 +70,7 @@ async function trade(client:PoolClient,id:string,body:GarageCommand) {
     const value=Math.round(vehiclePrices[own.model as OwnableModel]*ownershipRules.resale);
     await transfer(client,'wallet:'+id,'treasury',value,'vehicle_resale');
     await client.query('UPDATE life_state SET balance_minor=balance_minor+$2,revision=revision+1 WHERE character_id=$1',[id,value]);
-    await client.query('UPDATE owned_vehicles SET sold_at=clock_timestamp() WHERE id=$1',[own.id]);
+    await client.query('UPDATE owned_vehicles SET sold_at=clock_timestamp(),park_zone=NULL WHERE id=$1',[own.id]);
     return own.id;
   }
   const model=body.model as OwnableModel, price=vehiclePrices[model];
