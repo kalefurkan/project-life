@@ -1,0 +1,11 @@
+{
+ "assetId": "meta-piano",
+ "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-piano",
+ "author": "Meta (Creative Audio team)",
+ "license": "CC0-1.0",
+ "licenseEvidence": "https://github.com/facebookincubator/Meta-open-sound/blob/main/LICENSE (erişim 2026-12-15, commit 514c926)",
+ "commercialUse": true,
+ "attributionRequired": false,
+ "acquiredOn": "2026-12-15",
+ "notes": "18 OGG nota (Vel02): F2 G2 A2 C3 D3 E3 G3 A3 B3 C4 E4 A4 C5 D5 E5 F5 G5 A5. Deponun SHA256SUMS dosyası yalnız Oculus paketi için var; piyano dosyaları doğrulanamadı."
+}

@@ -1,13 +1,21 @@
-/** §44: every sound of the game is made here with WebAudio; no audio file is shipped. */
-export type SoundCategory='music'|'ambience'|'effects'|'interface';
-export type Cue='ui'|'notify'|'done'|'door'|'step'|'run'|'indoorStep'|'hammer'|'saw'|'scan';
+/**
+ * §44: the sounds of the game are recordings (Oculus Audio Pack 1, CC BY 4.0; Meta Piano, CC0; see credits.ts and
+ * ASSET_LICENSES.md). Nothing here is synthesised. The page records which sounds it has played, because a headless
+ * browser has no speaker.
+ */
+export type SoundCategory='music'|'city'|'nature'|'steps'|'construction'|'market'|'notify'|'interface';
+export type Cue='ui'|'back'|'error'|'notify'|'done'|'door'|'doorGlass'|'step'|'run'|'indoorStep'|'hammer'|'saw'|'scan';
 export type SoundWorld={outdoor:boolean;night:boolean;market:boolean;traffic:number;building:number;engine:number;rain:number};
 
 export const soundCategories:{id:SoundCategory;label:string;level:number}[]=[
   {id:'music',label:'Ortam müziği',level:.3},
-  {id:'ambience',label:'Şehir, kuş, trafik ve yağmur',level:.7},
-  {id:'effects',label:'Ayak, kapı, inşaat ve market',level:.8},
-  {id:'interface',label:'Arayüz ve bildirimler',level:.7},
+  {id:'city',label:'Şehir ve trafik',level:.6},
+  {id:'nature',label:'Kuş ve yağmur',level:.7},
+  {id:'steps',label:'Ayak ve kapı sesleri',level:.8},
+  {id:'construction',label:'İnşaat',level:.7},
+  {id:'market',label:'Market',level:.7},
+  {id:'notify',label:'Telefon bildirimleri ve görev sesi',level:.7},
+  {id:'interface',label:'Arayüz',level:.6},
 ];
 /** One switch silences everything; the levels stay as they were. */
 let muted=false;
@@ -19,11 +27,11 @@ export const watchMuted=(changed:()=>void)=>{watchers.add(changed);return ()=>{w
 export function setSoundMuted(value:boolean) {
   muted=value;
   try {localStorage.setItem('sound-muted',value?'1':'0');} catch { /* Only a remembered preference. */ }
-  // Set at once: notes already scheduled must not be heard either.
+  // Set at once: sounds already scheduled must not be heard either.
   if(output&&audio) {output.gain.cancelScheduledValues(audio.ctx.currentTime);output.gain.value=value?0:1;}
   watchers.forEach(changed=>changed());
 }
-const key='sound-levels';
+const key='sound-levels-v2';
 const levels:Record<SoundCategory,number>=Object.fromEntries(soundCategories.map(item=>[item.id,item.level])) as Record<SoundCategory,number>;
 try {
   const saved=JSON.parse(localStorage.getItem(key)??'{}') as Partial<Record<SoundCategory,number>>;
@@ -37,75 +45,108 @@ export function setSoundLevel(id:SoundCategory,value:number) {
   if(audio) audio.bus[id].gain.setTargetAtTime(levels[id],audio.ctx.currentTime,.05);
 }
 
-type Loop='rain'|'engine';
-type Audio={ctx:AudioContext;bus:Record<SoundCategory,GainNode>;noise:AudioBuffer;loop:Record<Loop,GainNode>;engine:OscillatorNode};
+/**
+ * The weather nobody sees: it rains in one 20-minute stretch out of five, the same for everyone because it follows the
+ * clock, and it fades in and out over the first and last two minutes. It changes sound and a little light, no rule.
+ */
+export function weather(at=Date.now()) {
+  const slot=Math.floor(at/1_200_000);
+  const wet=(n:number)=>{const h=Math.imul(n^0x9e3779b9,0x85ebca6b)>>>0;return ((h^(h>>>13))>>>0)%5===0;};
+  if(!wet(slot)) return 0;
+  const into=(at%1_200_000)/1000;
+  return Math.min(1,into/120,(1200-into)/120);
+}
+
+// ---- the recordings ---------------------------------------------------------------------------------------------
+const files=import.meta.glob('./audio/**/*.ogg',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const url=(name:string)=>Object.entries(files).filter(([path])=>path.split('/').pop()!.startsWith(name+'_')||path.split('/').pop()===name+'.ogg').sort(([a],[b])=>a.localeCompare(b)).map(([,u])=>u);
+/** Sets of interchangeable takes, by the pack's own names. */
+const sets={
+  ui:['UIClick_WoodConfirm_OS'],back:['UIClick_WoodBack_OS'],error:['UIAlert_WoodError_OS'],notify:['UIAlert_Notification_OS'],done:['MUSCStngr_VictoryMallet_OS'],
+  doorOpen:['DOORWood_FrontDoorOpen_OS'],doorClose:['DOORWood_FrontDoorClose_OS'],glassOpen:['DOORGlas_GlassDoorOpen_OS'],glassClose:['DOORGlas_GlassDoorClose_OS'],
+  step:['FEETHmn_ShoeConcreteWalk_OS'],run:['FEETHmn_ShoeConcreteRun_OS'],indoorStep:['FEETHmn_ShoeWoodWalk_OS'],
+  hammer:['METLImpt_HammerAnvil_OS'],saw:['TOOLPowr_CircularSaw_OS','TOOLHand_WoodCutSaw_OS'],tool:['TOOLPowr_PowerTool_OS'],
+  coin:['OBJCoin_CoinDrop_OS'],bag:['OBJBag_KnapsackNylonOpen_OS'],birds:['AMBForst_ForestBirds_OS'],
+} as const;
+const loops={
+  city:'AMBUrbn_CityEuroDaytime_LOOP_01',night:'AMBForst_Night_LOOP_01',rain:'RAIN_CityRain_LOOP_01',site:'AMBCnst_ConstructionSiteMedium_LOOP_01',
+  crowd:'CRWDConv_Restaurant_LOOP_01',engineSlow:'VEHCar_CarEngineSlow_LOOP_01',engineFast:'VEHCar_CarEngineHigh_LOOP_01',
+} as const;
+type Loop=keyof typeof loops;
+type SetName=keyof typeof sets;
+type Audio={ctx:AudioContext;bus:Record<SoundCategory,GainNode>;takes:Partial<Record<SetName,AudioBuffer[]>>;loop:Partial<Record<Loop,GainNode>>;piano:Map<number,AudioBuffer>};
 let audio:Audio|undefined;
 let world:SoundWorld={outdoor:true,night:false,market:false,traffic:0,building:0,engine:0,rain:0};
 
-/** What has been heard since the page opened, for the tests: a headless browser has no speaker. */
 function heard(name:string) {
   const list=new Set((document.documentElement.dataset.sound??'').split(' ').filter(Boolean));
   if(!list.has(name)) document.documentElement.dataset.sound=[...list,name].join(' ');
 }
-
-function tone(to:AudioNode,freq:number,start:number,length:number,peak:number,type:OscillatorType='sine',slide?:number) {
-  const {ctx}=audio!, osc=ctx.createOscillator(), gain=ctx.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(freq,start);
-  if(slide) osc.frequency.exponentialRampToValueAtTime(slide,start+length);
-  gain.gain.setValueAtTime(.0001,start);
-  gain.gain.exponentialRampToValueAtTime(peak,start+(length>2.2?length/2:Math.min(.012,length/4)));
-  gain.gain.exponentialRampToValueAtTime(.0001,start+length);
-  osc.connect(gain).connect(to);osc.start(start);osc.stop(start+length+.02);
+async function decode(ctx:AudioContext,address:string) {
+  const response=await fetch(address);
+  if(!response.ok) throw new Error('sound '+response.status);
+  return ctx.decodeAudioData(await response.arrayBuffer());
 }
+const pick=<T>(list:readonly T[]|undefined)=>list?.length?list[Math.floor(Math.random()*list.length)]:undefined;
 
-function burst(to:AudioNode,filter:BiquadFilterType,freq:number,start:number,length:number,peak:number,q=1) {
-  const {ctx,noise}=audio!, source=ctx.createBufferSource(), band=ctx.createBiquadFilter(), gain=ctx.createGain();
-  source.buffer=noise;band.type=filter;band.frequency.value=freq;band.Q.value=q;
-  gain.gain.setValueAtTime(peak,start);
-  gain.gain.exponentialRampToValueAtTime(.0001,start+length);
-  source.connect(band).connect(gain).connect(to);source.start(start,Math.random()*1.5,length+.02);
+/** A short recording, once, a little different each time. */
+function shot(set:SetName,bus:SoundCategory,peak=1,at=0,detune=.06) {
+  const a=audio, buffer=a&&pick(a.takes[set]);
+  if(!a||!buffer) return false;
+  const source=a.ctx.createBufferSource(), gain=a.ctx.createGain();
+  source.buffer=buffer;source.playbackRate.value=1+(Math.random()*2-1)*detune;gain.gain.value=peak;
+  source.connect(gain).connect(a.bus[bus]);source.start(a.ctx.currentTime+at);
+  return true;
 }
 
 export function play(cue:Cue) {
   if(!audio||muted||audio.ctx.state!=='running') return;
-  const now=audio.ctx.currentTime, ui=audio.bus.interface, fx=audio.bus.effects, vary=.9+Math.random()*.2;
-  heard(cue);
+  let ok=false;
   switch(cue) {
-    case 'ui': tone(ui,660,now,.07,.12,'triangle',880);break;
-    case 'notify': tone(ui,784,now,.14,.2);tone(ui,1175,now+.13,.24,.18);break;
-    case 'done': [523,659,784,1047].forEach((note,i)=>tone(ui,note,now+i*.11,.32,.18,'triangle'));break;
-    case 'door': burst(fx,'lowpass',320,now,.16,.5);burst(fx,'bandpass',2200,now+.2,.05,.16,4);tone(fx,150,now,.18,.14,'sine',90);break;
-    case 'step': tone(fx,95*vary,now,.07,.09,'sine',55);burst(fx,'bandpass',1700*vary,now,.025,.025,.8);break;
-    case 'run': tone(fx,110*vary,now,.065,.12,'sine',60);burst(fx,'bandpass',2000*vary,now,.03,.04,.8);break;
-    case 'indoorStep': tone(fx,150*vary,now,.045,.07,'sine',90);burst(fx,'bandpass',2600*vary,now,.015,.03,1.5);break;
-    case 'hammer': tone(fx,210*vary,now,.09,.2,'square',120);burst(fx,'bandpass',2600,now,.04,.25,3);break;
-    case 'saw': for(let i=0;i<4;i++) burst(fx,'bandpass',1500+(i%2)*500,now+i*.13,.11,.12,2.5);break;
-    case 'scan': tone(fx,1480,now,.09,.08,'square');break;
+    case 'ui': ok=shot('ui','interface',.8);break;
+    case 'back': ok=shot('back','interface',.8);break;
+    case 'error': ok=shot('error','interface',.8);break;
+    case 'notify': ok=shot('notify','notify',.9);break;
+    case 'done': ok=shot('done','notify',.9,0,0);break;
+    case 'door': ok=shot('doorOpen','steps',.9,0,.03);shot('doorClose','steps',.8,.55,.03);break;
+    case 'doorGlass': ok=shot('glassOpen','steps',.9,0,.03);shot('glassClose','steps',.8,.7,.03);break;
+    case 'step': ok=shot('step','steps',.5,0,.1);break;
+    case 'run': ok=shot('run','steps',.55,0,.1);break;
+    case 'indoorStep': ok=shot('indoorStep','steps',.5,0,.1);break;
+    case 'hammer': ok=shot('hammer','construction',.6);break;
+    case 'saw': ok=shot(Math.random()<.5?'saw':'tool','construction',.5);break;
+    case 'scan': ok=shot(Math.random()<.6?'coin':'bag','market',.6);break;
   }
+  if(ok) heard(cue);
 }
 
-function bed(to:AudioNode,filter:BiquadFilterType,freq:number,q=.7) {
-  const {ctx,noise}=audio!, source=ctx.createBufferSource(), band=ctx.createBiquadFilter(), gain=ctx.createGain();
-  source.buffer=noise;source.loop=true;band.type=filter;band.frequency.value=freq;band.Q.value=q;gain.gain.value=0;
-  source.connect(band).connect(gain).connect(to);source.start(0,Math.random()*1.5);
-  return gain;
+/** A recording that goes on and on: it runs at gain zero until the world asks for it. */
+function startLoop(a:Audio,name:Loop,bus:SoundCategory,buffer:AudioBuffer) {
+  const source=a.ctx.createBufferSource(), gain=a.ctx.createGain();
+  source.buffer=buffer;source.loop=true;gain.gain.value=0;
+  source.connect(gain).connect(a.bus[bus]);source.start(0,Math.random()*buffer.duration);
+  a.loop[name]=gain;
 }
 
 /** The continuous layers follow where the character is; nothing jumps, every change glides. */
 export function setSoundWorld(next:SoundWorld) {
   world=next;
   if(!audio) return;
-  const {ctx,loop,engine}=audio, set=(node:GainNode,value:number)=>node.gain.setTargetAtTime(value,ctx.currentTime,.4);
-  set(loop.rain,next.rain*(next.outdoor?.3:.08));
-  set(loop.engine,next.engine?.05+next.engine*.05:0);
-  engine.frequency.setTargetAtTime(55+next.engine*95,ctx.currentTime,.1);
-  if(next.outdoor) heard('ambience');
+  const {ctx,loop}=audio, set=(node:GainNode|undefined,value:number)=>node?.gain.setTargetAtTime(value,ctx.currentTime,.5);
+  const day=next.outdoor&&!next.night;
+  set(loop.city,next.outdoor?.15+next.traffic*.5:0);
+  set(loop.night,next.outdoor&&next.night?.5:0);
+  set(loop.rain,next.rain*(next.outdoor?.75:.2));
+  set(loop.site,next.building*.8);
+  set(loop.crowd,next.market?.35:0);
+  set(loop.engineSlow,next.engine?(1-Math.min(1,next.engine))*.55+.15:0);
+  set(loop.engineFast,next.engine>.3?Math.min(1,(next.engine-.3)/.7)*.6:0);
+  if(loop.city&&next.outdoor) heard('ambience');
+  if(loop.city&&day&&next.traffic>0) heard('traffic');
+  if(loop.rain&&next.rain>.05) heard('rain');
 }
 
-/**
- * The background tune, written here note by note (nobody else's music): eight bars in C at 80 beats a minute, a plucked
- * chord figure under a melody that asks in the first four bars and answers in the last four. Then two bars rest.
- */
+// ---- music: a tune written note by note, played on recorded piano ----------------------------------------------------
 const beat=.75, rest=0;
 const harmony=[[48,55,64],[45,52,60],[41,48,57],[43,50,59],[48,55,64],[45,52,60],[41,48,57],[43,50,59]];
 /** Per bar: [note, beats]; notes are MIDI numbers, 0 is silence. */
@@ -113,39 +154,53 @@ const tune:number[][][]=[
   [[76,1.5],[74,.5],[72,2]],[[69,1],[72,1],[76,2]],[[77,1.5],[76,.5],[72,2]],[[74,3],[rest,1]],
   [[76,1.5],[74,.5],[72,2]],[[69,1],[72,1],[81,2]],[[79,1],[77,1],[76,1],[74,1]],[[72,3],[rest,1]],
 ];
-const pitch=(note:number)=>440*2**((note-69)/12);
+/** The recorded keys (MIDI numbers); the notes in between are the nearest key, shifted. */
+const keys:Record<string,number>={F2:41,G2:43,A2:45,C3:48,D3:50,E3:52,G3:55,A3:57,B3:59,C4:60,E4:64,A4:69,C5:72,D5:74,E5:76,F5:77,G5:79,A5:81};
 function pluck(note:number,start:number,length:number,peak:number) {
-  const to=audio!.bus.music;
-  tone(to,pitch(note),start,length,peak);
-  tone(to,pitch(note)*2,start,length*.4,peak*.18);
+  const a=audio!;
+  let nearest=-1;
+  for(const midi of a.piano.keys()) if(nearest<0||Math.abs(midi-note)<Math.abs(nearest-note)) nearest=midi;
+  const buffer=a.piano.get(nearest);
+  if(!buffer) return;
+  const source=a.ctx.createBufferSource(), gain=a.ctx.createGain();
+  source.buffer=buffer;source.playbackRate.value=2**((note-nearest)/12);
+  gain.gain.setValueAtTime(peak,start);gain.gain.setTargetAtTime(0,start+Math.max(.2,length),.25);
+  source.connect(gain).connect(a.bus.music);source.start(start);source.stop(start+length+1.6);
 }
 let bar=0, barAt=0;
 function music() {
-  if(!audio||audio.ctx.state!=='running'||!levels.music) return;
+  if(!audio||audio.ctx.state!=='running'||!levels.music||!audio.piano.size) return;
   const {currentTime}=audio.ctx;
   if(barAt>currentTime+.6) return;
   const start=Math.max(barAt,currentTime+.05), index=bar++%(tune.length+2), chord=harmony[index%harmony.length];
   barAt=start+beat*4;
   heard('music');
   // Root, fifth, third, fifth: one note each beat, ringing into the next.
-  [chord[0],chord[1],chord[2],chord[1]].forEach((note,i)=>pluck(note,start+i*beat,beat*2,i?.055:.08));
+  [chord[0],chord[1],chord[2],chord[1]].forEach((note,i)=>pluck(note,start+i*beat,beat*2,i?.35:.5));
   let at=start;
-  for(const [note,beats] of tune[index]??[]) {if(note!==rest) pluck(note,at,beats*beat*1.3,.1);at+=beats*beat;}
+  for(const [note,beats] of tune[index]??[]) {if(note!==rest) pluck(note,at,beats*beat*1.3,.55);at+=beats*beat;}
 }
 
 /** Birds, hammers and the till are scattered in time, so they never sound like a loop. */
 function scatter() {
   if(!audio||audio.ctx.state!=='running') return;
-  const {ctx,bus}=audio;
-  // A car going by far off: a low soft swell, now and then.
-  if(world.outdoor&&Math.random()<world.traffic*.05) {tone(bus.ambience,70+Math.random()*25,ctx.currentTime,2.4,.05,'sine',55);heard('traffic');}
-  if(world.outdoor&&!world.night&&!world.rain&&Math.random()<.16) {
-    const base=2300+Math.random()*1400, now=ctx.currentTime, notes=2+Math.floor(Math.random()*3);
-    for(let i=0;i<notes;i++) tone(bus.ambience,base,now+i*.13,.09,.035,'sine',base*(1.15+Math.random()*.3));
-    heard('birds');
+  if(world.outdoor&&!world.night&&world.rain<.2&&Math.random()<.12&&shot('birds','nature',.7,0,.03)) heard('birds');
+  if(world.building&&Math.random()<world.building*.35) play(Math.random()<.6?'hammer':'saw');
+  if(world.market&&Math.random()<.08) play('scan');
+}
+
+async function load(a:Audio) {
+  // What is heard first comes first: clicks and steps, then the beds, then the tools and the piano.
+  const order:SetName[]=['ui','back','error','notify','done','step','run','indoorStep','doorOpen','doorClose','glassOpen','glassClose','birds','hammer','saw','tool','coin','bag'];
+  const fetched=async(set:SetName)=>{try {a.takes[set]=(await Promise.all(sets[set].flatMap(name=>url(name)).map(address=>decode(a.ctx,address))));} catch { /* A sound that cannot load stays silent. */ }};
+  for(const set of order) await fetched(set);
+  for(const [name,bus] of [['city','city'],['night','city'],['rain','nature'],['site','construction'],['crowd','market'],['engineSlow','city'],['engineFast','city']] as [Loop,SoundCategory][]) {
+    try {startLoop(a,name,bus,await decode(a.ctx,url(loops[name])[0] ?? ''));setSoundWorld(world);} catch { /* Silent. */ }
   }
-  if(world.building&&Math.random()<world.building*.45) play(Math.random()<.75?'hammer':'saw');
-  if(world.market&&Math.random()<.1) play('scan');
+  for(const [note,midi] of Object.entries(keys)) {
+    try {const address=Object.entries(files).find(([path])=>path.endsWith(`INSPiano_Vel02_${note}_01.ogg`))?.[1];if(address) a.piano.set(midi,await decode(a.ctx,address));} catch { /* Silent. */ }
+  }
+  music();
 }
 
 function start() {
@@ -154,14 +209,8 @@ function start() {
   output=ctx.createGain();output.gain.value=muted?0:1;
   master.connect(output).connect(ctx.destination);
   const bus=Object.fromEntries(soundCategories.map(({id})=>{const gain=ctx.createGain();gain.gain.value=levels[id];gain.connect(master);return [id,gain];})) as Record<SoundCategory,GainNode>;
-  const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate), data=noise.getChannelData(0);
-  for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
-  const engine=ctx.createOscillator(), muffle=ctx.createBiquadFilter(), engineGain=ctx.createGain();
-  engine.type='sawtooth';engine.frequency.value=55;muffle.type='lowpass';muffle.frequency.value=320;engineGain.gain.value=0;
-  engine.connect(muffle).connect(engineGain).connect(bus.effects);engine.start();
-  audio={ctx,bus,noise,engine,loop:{} as Audio['loop']};
-  audio.loop={rain:bed(bus.ambience,'highpass',1800),engine:engineGain};
-  void ctx.resume().then(()=>{setSoundWorld(world);music();});
+  const a:Audio=audio={ctx,bus,takes:{},loop:{},piano:new Map()};
+  void ctx.resume().then(()=>void load(a));
   window.setInterval(music,250);
   window.setInterval(scatter,450);
 }
@@ -171,9 +220,11 @@ export function installSound() {
   const wake=()=>start();
   const click=(event:MouseEvent)=>{start();if((event.target as Element|null)?.closest?.('button,summary')) play('ui');};
   const hide=()=>{if(audio) void (document.hidden?audio.ctx.suspend():audio.ctx.resume());};
+  const sleep=()=>{if(audio) void audio.ctx.suspend();}, wakeUp=()=>{if(audio&&!document.hidden) void audio.ctx.resume();};
   window.addEventListener('pointerdown',wake);
   window.addEventListener('keydown',wake);
   window.addEventListener('click',click,true);
   document.addEventListener('visibilitychange',hide);
-  return ()=>{window.removeEventListener('pointerdown',wake);window.removeEventListener('keydown',wake);window.removeEventListener('click',click,true);document.removeEventListener('visibilitychange',hide);};
+  window.addEventListener('life-background',sleep);window.addEventListener('life-foreground',wakeUp);
+  return ()=>{window.removeEventListener('pointerdown',wake);window.removeEventListener('keydown',wake);window.removeEventListener('click',click,true);document.removeEventListener('visibilitychange',hide);window.removeEventListener('life-background',sleep);window.removeEventListener('life-foreground',wakeUp);};
 }

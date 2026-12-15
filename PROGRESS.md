@@ -764,3 +764,13 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Ölçüm (başsız Chrome, yazılım çizimi, `tests/graphics.spec.ts` masaüstü+mobil geçti): tüm düzey/FPS birleşimlerinde ölçülen kare hızı seçilen sınıra eşit; mobil profilde yaklaşık 100 çağrı ve 550 bin üçgen, düşük düzeyde de aynı (düşük düzey geometriyi azaltmaz, yalnız çözünürlük ve gölgeyi). Gerçek cihaz akıcılığı ölçülmedi.
 - Tip denetimi temiz; vitest 224/225 (`professions` zaman aşımı, tek başına geçer). `world.spec` iki profilde kırık; §43 öncesi kodda da aynı iki hatayla kırık (`Kapat` düğmesi iki eşleşme, ilk ziyaret metni).
 - Denenmedi: Capacitor kabuğu, push, satın alma (hepsi cihaz ve paket gerektirir).
+
+## §44 ses (15 Aralık 2026)
+
+- Karar: kodla üretilen sesler kaldırıldı; gerçek kayıtlar GitHub'daki `facebookincubator/Meta-open-sound` deposundan (commit 514c926), kullanıcı onayıyla 69 OGG, yaklaşık 9,4 MB. Oculus Audio Pack 1 (51 dosya, CC BY 4.0, depodaki SHA256SUMS ile doğrulandı) ve Meta Piano (18 nota, CC0; bu dosyalar için sağlama toplamı yok).
+- Sekiz kategori: müzik, şehir ve trafik, kuş ve yağmur, ayak ve kapı, inşaat, market, telefon bildirimleri ve görev sesi, arayüz. Ayarlar sürümü `sound-levels-v2` (eski ayar kaydı yok sayılır).
+- Müzik: aynı bestelenmiş melodi, gerçek piyano notalarıyla; aradaki notalar en yakın nota hızlandırılarak.
+- Görünmez hava durumu (`weather()`): her 20 dakikalık dilimin beşte biri yağmurlu, saate bağlı, herkes için aynı; yalnız ses ve ışıkta hafif karartma.
+- Atıf: `credits.ts`, Ayarlar > Emeği geçenler; `assets/licenses/*.json`, `ASSET_LICENSES.md`.
+- Tip denetimi temiz; vitest `sound.test.ts` 2/2; `sound.spec` (ses akışı + yağmurlu dilim) masaüstü+mobil geçti. Tam Playwright koşusu yapılmadı.
+- Denenmedi: gerçek hoparlörde dinleme ve seviye dengesi (başsız tarayıcı yalnız hangi sesin çalındığını gösterir); iOS Safari/WKWebView'da OGG çözme (yeni sürümler destekler, eski iOS'ta sessiz kalır); şehir, yağmur ve inşaat döngülerinin birlikte yoğunluğu.

@@ -3,7 +3,7 @@ import {currentGraphics,presetOf,watchGraphics} from './graphics';
 import {nearestFree, createPhysics, driveStep, type Body, type Drive, distance, findPath, initPhysics} from '@life/game-engine';
 import {isHome,pieceRect,seatNear,errandsOf,npcRules,pickErrand,wanderPoints,lineClear,type Errand,lotsOf,workRooms,activityAt,activitySpots,buildings,doors,doorsOf,fountain,gatesOf,hood,hoodOf,isOutdoor,zoneIds,hops,offsetOf,passage,patrols,plotEdge,portals,spawn,specOf,stationOf,travelRules} from '@life/world-system';
 import {workRoom} from './art/workrooms';
-import {play,setSoundWorld} from './sound';
+import {play,setSoundWorld,weather} from './sound';
 import {driveModels,handlingOf,type DriveModelId,professions,uniforms,campuses,brand,rules,strideSpeed,topColor,type Gesture,type Prop} from '@life/game-config';
 import type {ActivityKind,HoodZone,PlaceActivity,Passage,RoomZone,WorkZone,Point,Zone} from '@life/shared';
 import {adults,eyeHeight,humanReady,person,residents,type Pose} from './art/character';
@@ -698,8 +698,10 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
     const arc=T.MathUtils.clamp((hour-6)/13,0,1), turn=inside?.35:-.85+arc*1.15;
     shading.uNight.value=inside?0:night;setPhotoNight(inside?0:night);
     sun.color.copy(noon).lerp(dawn,low*.55).lerp(moon,night);
-    sun.intensity=inside?1.7:T.MathUtils.lerp(.95,3.3-low*.6,day);
-    hemi.intensity=inside?1.35:T.MathUtils.lerp(.62,.72,day);
+    sun.intensity=(inside?1.7:T.MathUtils.lerp(.95,3.3-low*.6,day))*(inside?1:1-.3*weather());
+    // A rainy spell dims the day a little (§44); it changes no rule.
+    const dim=inside?1:1-.14*weather();
+    hemi.intensity=(inside?1.35:T.MathUtils.lerp(.62,.72,day))*dim;
     hemi.color.setHex(0xeef0e6).lerp(moon,night*.75);
     scene.environmentIntensity=inside?.8:T.MathUtils.lerp(.2,.42,day);
     renderer.toneMappingExposure=inside?.98:T.MathUtils.lerp(1.02,.9,day);
@@ -882,7 +884,7 @@ export async function mountScene(host:HTMLElement, controls:Controls, update:(st
       const yard=zone==='district'?buildings.find(item=>item.id==='site'):undefined;
       const building=night?0:Math.max(0,...[...sites,...yard?[yard]:[]].map(at=>1-distance(at,position)/14));
       setSoundWorld({outdoor:out,night,market:zone==='market',traffic:out?night?.25:.7:0,building,
-        engine:own&&controls.driving?.12+Math.min(1,Math.abs(controls.driving.v)/8):0,rain:0});
+        engine:own&&controls.driving?.12+Math.min(1,Math.abs(controls.driving.v)/8):0,rain:out?weather():0});
     }
     avatar.animate(elapsed,{speed:own?0:walking,riding:riding||openRide||openLift,carrying,pose:seated||doing==='sit'?'rest':doing??(step&&still?step.pose:'none'),prop:step?step.prop:carrying?undefined:controls.holding});
     if(!town.group.visible) {town.people(dt,elapsed);syncVisitors(dt,elapsed);}

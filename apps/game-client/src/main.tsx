@@ -161,7 +161,7 @@ function Game({character,onAccount,onOutfit}:{character:CharacterProfile|null;on
   const waited=useRef(0), task=useRef(''), room=useRef(zone);
   useEffect(()=>{if(socialWaiting>waited.current) play('notify');waited.current=socialWaiting;},[socialWaiting]);
   useEffect(()=>{const now=quest?.ready?quest.id:'';if(now&&now!==task.current) play('done');task.current=now;},[quest?.id,quest?.ready]);
-  useEffect(()=>{if(room.current!==zone&&!(isOutdoor(room.current)&&isOutdoor(zone))) play('door');room.current=zone;},[zone]);
+  useEffect(()=>{if(room.current!==zone&&!(isOutdoor(room.current)&&isOutdoor(zone))) play(zone==='market'||room.current==='market'?'doorGlass':'door');room.current=zone;},[zone]);
   const hoods=useHoods(character?.id,life.state?.revision,names=>setNote(n=>n||`Yeni mahalle açıldı: ${names}`));
   // A character may already be where the list has not arrived yet.
   const hoodOpen=(id:HoodZone)=>id===here||hoods.open(id);

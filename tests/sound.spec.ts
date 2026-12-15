@@ -21,10 +21,12 @@ test('sounds follow what the player does, and their levels are remembered',async
 
   await menu(page,'Ayarlar');
   for(const cue of ['ui','ambience','music']) await expect.poll(heard,{timeout:15_000}).toContain(cue);
+  // Every category has its own slider.
+  await expect(page.getByRole('slider')).toHaveCount(8);
   const music=page.getByRole('slider',{name:'Ortam müziği sesi'});
   await expect(music).toHaveValue('30');
   await music.fill('0');
-  await page.getByRole('slider',{name:'Arayüz ve bildirimler sesi'}).scrollIntoViewIfNeeded();
+  await page.getByRole('slider',{name:'Arayüz sesi'}).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('ses.png')});
   await page.keyboard.press('Escape');
 
@@ -53,7 +55,25 @@ test('sounds follow what the player does, and their levels are remembered',async
   await expect(page.locator('main')).toHaveAttribute('data-registered','true',{timeout:30_000});
   await page.getByRole('button',{name:/içeri gir|markete gir|^market/i}).first().click({timeout:30_000});
   await expect(page.locator('main')).toHaveAttribute('data-zone','market',{timeout:20_000});
-  await expect.poll(heard).toContain('door');
+  await expect.poll(heard).toContain('doorGlass');
   await expect.poll(heard,{timeout:30_000}).toContain('scan');
   expect(errors).toEqual([]);
+});
+
+test('in a rainy spell the rain bed is heard outdoors',async({page})=>{
+  const write={'X-Life-Request':'1'};
+  // The same clock rule as the game's weather: find a slot that is wet and put the page's clock in its middle.
+  const wet=(n:number)=>{const h=Math.imul(n^0x9e3779b9,0x85ebca6b)>>>0;return ((h^(h>>>13))>>>0)%5===0;};
+  let slot=Math.floor(Date.now()/1_200_000);while(!wet(slot)) slot++;
+  const shift=slot*1_200_000+600_000-Date.now();
+  await page.addInitScript(offset=>{const real=Date.now.bind(Date);Date.now=()=>real()+offset;},shift);
+  const registered=await page.request.post('/api/register',{headers:write,data:{email:`${randomUUID()}@example.test`,password:'Rain-test-5'}});
+  expect(registered.status()).toBe(201);
+  expect((await page.request.post('/api/character',{headers:write,data:{name:'Yağmur Dinleyen',outfit:'sage'}})).status()).toBe(201);
+  const headers={cookie:String(registered.headers()['set-cookie']).split(';')[0]};
+  await place(headers,{zone:'district',x:-4,z:1});
+  await page.goto('/');
+  await expect(page.locator('main')).toHaveAttribute('data-registered','true',{timeout:30_000});
+  await page.keyboard.press('Space');
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.dataset.sound??''),{timeout:30_000}).toContain('rain');
 });

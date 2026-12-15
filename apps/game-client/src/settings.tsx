@@ -1,6 +1,7 @@
 import {language,languages,t} from './i18n';
 import {GraphicsSettings} from './graphics-settings';
 import {SoundSettings} from './sound-settings';
+import {credits} from './credits';
 
 export function SettingsPanel({onAccount}:{onAccount?:()=>void}) {
   return <div className="company-form">
@@ -9,6 +10,7 @@ export function SettingsPanel({onAccount}:{onAccount?:()=>void}) {
     <label>{t('settings.language')}<select value={language} onChange={()=>undefined}>
       {Object.entries(languages).map(([id,item])=><option value={id} key={id}>{item.name}</option>)}
     </select></label>
+    <details className="credits"><summary>Emeği geçenler</summary><ul>{credits.map(line=><li key={line.id}>{line.text}</li>)}</ul></details>
     {onAccount&&<button type="button" className="account-secondary" onClick={onAccount}>{t('settings.account')}</button>}
   </div>;
 }
