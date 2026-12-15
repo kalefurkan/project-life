@@ -47,3 +47,7 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 - Eklendi (oynanabilir dilim): `LocalLogin` (yalnız yerel sunucuya, tek kullanımlık test hesabı), `WalkController` (WASD/ok → 60 Hz adımlar, mesaj başına ≤12), `FollowCamera`, `PlayableBootstrap`; sahne `Assets/Scenes/PlayableCity.unity`. Test `PlayableSceneWalksAndFollows` GEÇTİ: W basılı 2,5 sn → karakter sunucuda +6,17 m ilerledi (başsız, simüle girdi), kamera takip etti, ekran görüntüsü alındı. Gerçek klavye ile elle denenmedi (Unity arayüzü açılmadı).
 - Henüz YOK: dokunmatik hareket, tahmin/uzlaştırma (prediction), araçlar, iç mekân geçişi, mobil ölçüm.
 - Test çalıştırma: yerel test sunucusu (4311/4312) açıkken `unity test apps/unity-client --mode PlayMode`.
+
+## V2.1 sözleşme üretimi (15 Aralık 2026)
+- Elle yazılan `CityState.cs` silindi; Unity oda durumu sınıfları `tools/contracts/generate-unity-schema.sh` ile `rooms.ts`'ten üretiliyor (`Net/Generated/`). `tests/unity-contract.test.ts` bayat dosyayı yakalar (elle bozarak doğrulandı). Beş Unity PlayMode testi üretilen sınıflarla GEÇTİ.
+- Kapsam dışı kaldı ve `SHARED_API_CONTRACTS.md`'de açıkça yazıldı: mesaj/HTTP sözleşmeleri ve API sürümü.
