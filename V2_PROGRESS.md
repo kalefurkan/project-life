@@ -4,6 +4,9 @@
 
 **Çalışma kuralları (V2 + kullanıcı):** mevcut sistemi yeniden yazma; küçük, geri alınabilir adımlar; her adım test + commit + push; sunucu otoritesi; Türkçe, teknik terimsiz soru (oyuncunun yaşayacağı deneyim üzerinden); onaylı 48 kararı tekrar sorma; gerçek kullanıcı verisini silme/reset yok; üretim yayını, ücretli hizmet ve gizli anahtar paylaşımı yalnızca ayrı onayla; tam Playwright yalnızca kullanıcı isterse; `.local/` ve `.claude/launch.json` commit edilmez; asset lisansı `ASSET_LICENSES.md`.
 
+## V2.1 (Unity + Blender hibrit) — 15 Aralık 2026
+Bağlayıcı özet: `UNITY_MIGRATION_PLAN.md`; denetim: `CURRENT_SYSTEM_AUDIT.md`, `FEATURE_PRESERVATION_MATRIX.md`; sıradaki: `NEXT_TASKS.md`. Çalışma dalı: `unity-migration` (main'de V2 oyun işleri sürebilir). Unity Editor ve Git LFS kurulu değil; kullanıcıdan kurulum bekleniyor.
+
 ## Faz 0 (denetim) — tamamlandı 15 Aralık 2026
 PROJECT_AUDIT.md, DECISION_TRACEABILITY.md (48 karar), GAP_ANALYSIS.md, FEATURE_COMPLETION_MATRIX.md, BALANCE_TABLE.md yazıldı. Taban çizgisi: Vitest 233/234 (1 bilinen dalgalanma).
 

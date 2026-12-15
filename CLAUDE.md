@@ -13,3 +13,4 @@ Genel kurallar için önce `AGENTS.md` dosyasını oku; bu dosya yalnız asset �
 ## V2 ana prompt (15 Aralık 2026'dan itibaren bağlayıcı)
 - Ana referans `Project_Life_Master_Development_Prompt.md` (V2 çelişkide Ek A'nın önündedir). Oturum başında `V2_PROGRESS.md` oku; oturum sonunda orayı güncelle.
 - 48 onaylı karar `DECISION_TRACEABILITY.md`'de; tekrar sorma. Kullanıcıya teknik terimsiz, oyuncu deneyimi üzerinden Türkçe soru sor.
+- **V2.1 (15 Aralık 2026):** Unity + Blender hibrit mimari; bağlayıcı özet `UNITY_MIGRATION_PLAN.md`. Three.js istemcisi silinmez, backend yeniden yazılmaz, ekonomi tek yerde (sunucu). Oturum başında ayrıca `NEXT_TASKS.md` oku.
