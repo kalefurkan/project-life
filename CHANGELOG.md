@@ -74,3 +74,26 @@ Market kariyerine üç rütbe, rütbe ilerleme göstergesi, fiyat etiketi kontro
 ## 2026-12-03 — İhtiyaçlar
 
 - §7: altı yeni ihtiyaç, beş faaliyet, zaman kuralı, ihtiyaç paneli. `019_needs.sql`, `/api/life/activity`.
+
+## 2026-12-10 – 2026-12-13 — Kamu, şehir, görsel, ev, araç, sosyal (§25–§33)
+
+Ayrıntı ve kanıt `PROGRESS.md` içinde, tek tek teslimler `git log` içinde.
+
+- §25–§26: polis (sekiz rütbe, kanıta dayalı ceza, gözaltı, itiraz, NPC olayları) ve asker (üç hat, kışla görevleri, emeklilik).
+- §27–§30: bölge türleri, komşu mahalle ön yükleme, Blender asset setleri (yol, bina, araç, ekipman), kamera ve mobil Etkileşim düğmesi.
+- §31–§32: daire, ev ve villa iç mekânları, ızgara mobilya; kişisel araç, galeri, garaj, yakıt, bakım, yolcu alma.
+- §33: sohbet kanalları, 18+ serbest yazı ve denetim, arkadaşlık, takip, özel mesaj, etkinlikler.
+
+## 2026-12-14 — Telefon, gelir, NPC, veritabanı, yönetim (§34–§42)
+
+- §34–§35: akıllı telefon uygulamaları, ana ekran, ayarlar, yardım merkezi, çeviri altyapısı.
+- §36–§37: test mağazası (gerçek para yok), yıldız paketleri, üyelik; NPC müşteri, çalışan ve günlük istek.
+- §38–§39: araç yakınlık filtresi, tekrar koruması, yük ölçümü; migration çalıştırıcı, bildirim ve başarımlar, demo seed.
+- §40–§42: rollü yönetim paneli (`/admin.html`), kuşbakışı harita editörü, istek ve deneme sınırları, kayıt sınırı, güvenlik başlıkları. Göçler 084–086.
+
+## 2026-12-15 — Mobil, ses, tutundurma, fazlar (§43–§47)
+
+- §43: grafik kalitesi ve 30/60 FPS, dinamik çözünürlük, uygulama kabuğu katmanı, push jetonu. Göç 087.
+- §44: gerçek ses kayıtları (Oculus Audio Pack 1 CC BY 4.0, Meta Piano CC0), sekiz kategori, görünmez hava durumu ve yağmur.
+- §45: günlük ve haftalık hedefler, 13 yeni rozet. Göç 088.
+- §46–§47: `ROADMAP.md` faz durumları; çalışma yöntemi belgeleri.

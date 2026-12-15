@@ -1,5 +1,13 @@
 # İlerleme — 1 Aralık 2026
 
+## Durum özeti (yeni oturum önce bunu okur) — 15 Aralık 2026
+
+- **Tamamlanan:** ana prompt §1–§46 işlendi (kapsam durumu `MASTER_SCOPE.md`, faz durumu `ROADMAP.md`). Son teslimler: §43 mobil performans, §44 ses, §45 tutundurma, §46 fazlar, §47 belgeler.
+- **Sıradaki:** §48 skill, MCP ve açık kaynak kaydı; §49 test ve kabul kanıtı; §50 ilk oturum görevleri. Sonra `ROADMAP.md` "Sıradaki işler".
+- **Kalan (özet):** Faz 11 mobil derleme ve gerçek cihaz ölçümü; gerçek çok oyunculu deneme; gerçek ödeme sağlayıcısı; MASTER_SCOPE'ta "Kısmi" satırlar (§10, §13, §14, §17–§19, §31, §35).
+- **Teknik borçlar:** Capacitor paketleri kurulmadı (ağ); `world.spec` iki testi öncesinden de kırık ("Kapat" düğmesi iki eşleşme, "İlk ziyaret tamamlandı" bulunamıyor); `professions` vitest testi nadiren zaman aşımına düşer; ses seviyeleri kulakla ayarlanmadı; tam Playwright paketi uzun süredir koşulmadı.
+- **Çalışma ağacı:** `.agents/`, `.codex/`, `.claude/launch.json` takipsiz ve commit edilmez.
+
 ## 7 Aralık 2026 — 3D asset altyapısı
 
 - Blender 5.3 + uv kuruldu; Blender MCP (`mcp-for-blender`, localhost, telemetri kapalı) `.mcp.json` ile eklendi.
@@ -787,3 +795,7 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 
 - `ROADMAP.md` yeniden yazıldı: 12 faz, her madde için durum ve kanıt, bağımlılığa göre sıradaki işler. Kod değişmedi.
 - Bulunan tutarsızlık: `MASTER_SCOPE.md` §25 ve §26 hâlâ "Açık", oysa polis ve askerlik kodu var; denetlenip güncellenmeli. Durumlar kodu ve önceki test kayıtlarını okuyarak yazıldı, bu oturumda her fazı yeniden çalıştırmadım.
+
+## §47 çalışma yöntemi (15 Aralık 2026)
+
+- On dört belgenin hepsi var. `AGENTS.md`e yedi başlık eklendi; `DECISIONS.md` 4'ten 14 karara çıktı; `CHANGELOG.md` 3 Aralık'tan 15 Aralık'a tamamlandı; `PROGRESS.md` başına durum özeti eklendi; `MASTER_SCOPE.md` §25 ve §26 koddan düzeltildi. Kod değişmedi, test koşmadım.
