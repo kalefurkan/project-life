@@ -818,3 +818,12 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - `docs/FIRST_SESSION.md`: 17 adım ve başlangıç dünyasının 11 alanı denetlendi, hepsi var. Masaüstü ve mobil açılış ekranları elle incelendi, görsel hata yok.
 - `world.spec` düzeltildi (iki test sorunu, uygulama doğruydu); masaüstü ve mobilde geçiyor. Başsız ölçüm: masaüstü 50, mobil 16 FPS (yazılım GL, gerçek cihaz değil).
 - **Ana prompt §1–§50 işlendi.** Kalan işler `ROADMAP.md` 'Sıradaki işler' ve `MASTER_SCOPE.md` 'Kısmi' satırlarında.
+
+## Kısmi satırlar turu (15 Aralık 2026)
+
+- §19: başka mahalleden alınan mal yolda kalır (mahalle başına 20 sn, tablo `supply_deliveries`, migration 089); şirket panelinde "Yolda". Depo yeri yoldaki yükü de sayar.
+- §37: NPC emlakçı belediye mülklerini (arsa ve inşaattakiler hariç) kiraya verir; kira piyasaya gider, çarpanı panelden ayarlanır (`npc:realtor_rent`). Kiradaki belediye mülkü satın alınamaz. Açık: NPC'nin iş ilanı vermesi.
+- §17: kent planında mahalle başına oyuncu ilanı sayısı ve kendi mülk rozeti (`GET /api/property/marks`). Açık: şirket yerlerinin tapuya bağlanması.
+- §35: mülk paneli ve kent planı metinleri i18n tablosuna taşındı. Kalan ekranlar yerinde.
+- MASTER_SCOPE §16, §31, §32 satırları koda göre güncellendi.
+- Bilinen kırılganlık: `property.spec` rastgele mahalle seçtiği için test veritabanında önceki testlerin sahip olduğu dükkânla ara sıra "Belediye" beklentisi tutmuyor (bu turdan önce de vardı; iki ardışık koşuda biri düştü, sonra geçti).
