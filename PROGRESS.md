@@ -782,3 +782,8 @@ Higgsfield'in sınırsız hakkı Claude Code'da kullanılamıyor (sunucu yanıt�
 - Rozetler: `notices.ts` 8 eski + 13 yeni (çalışkan, terfi, usta, öğrenci ruhu, işveren, yapı sahibi, vatandaş, ev sahibi, davetli, kaşif, koleksiyoncu, uzun vadeli yatırımcı, hedef avcısı).
 - Test: tsc temiz; `goals.test.ts` 2/2 (aynı hedefler, bir kez ödeme, erken alma reddi); `goals.spec` ve `phone.spec` masaüstü+mobil geçti. Tam Playwright koşusu yapılmadı.
 - Denenmedi: hedeflerin gerçek oyunda dengesi ve ödül miktarının ekonomiye etkisi; 'consume' ve 'event' ölçüleri yalnız kodla okundu, testte simüle edilmedi.
+
+## §46 fazlar (15 Aralık 2026)
+
+- `ROADMAP.md` yeniden yazıldı: 12 faz, her madde için durum ve kanıt, bağımlılığa göre sıradaki işler. Kod değişmedi.
+- Bulunan tutarsızlık: `MASTER_SCOPE.md` §25 ve §26 hâlâ "Açık", oysa polis ve askerlik kodu var; denetlenip güncellenmeli. Durumlar kodu ve önceki test kayıtlarını okuyarak yazıldı, bu oturumda her fazı yeniden çalıştırmadım.
