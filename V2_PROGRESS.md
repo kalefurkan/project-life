@@ -143,3 +143,5 @@ assets/review/motion içinde PL_eat ve PL_drink hareketlerini içeren iki Blende
 Beş yol ve levha örneği assets/review/roads altında. Çevrimdışı katalog 278 modele ulaştı.
 
 Üç ev cephesi çalışması assets/review/evolution altında. Modelle ilgili kararlar DESIGN_PROGRESS.md içinde, oyun içinde aşama geçişi henüz sınanmadı.
+
+Arayüz incelemesi docs/design/ui/index.html içinde. Dokunmatik ve geniş ekran yerleşimleri WebP olarak aynı dizinde.

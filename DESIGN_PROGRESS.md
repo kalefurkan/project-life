@@ -62,3 +62,6 @@ Düz yol, yaya geçidi, T kavşak, dört kollu kavşak ve sokak levhası için B
 
 ### 16 Aralık 2026 • Bina gelişimi
 Mahalle evinin başlangıç, yenilenmiş ve ayrıntılı cepheleri hazır. Temel 7 × 5 m, çatı 4,3 m ve giriş üç sürümde aynı yerde. Sürüm farkını renk, kepenk, söve ve saksılar gösteriyor. BUILDING_EVOLUTION_SYSTEM.md depoda bulunmadığı için bu üç aşamayı görsel öneri olarak hazırladım. GLB ve katalog denetimleri geçti.
+
+### 16 Aralık 2026 • Arayüz
+Katalogdan erişilen bağımsız HTML taslağında cüzdan, ihtiyaçlar, sohbet, envanter, market, banka, görevler ve vardiya yer alıyor. 390 ve 1366 piksel genişlikte panel gezinmesini, yatay taşmayı ve E etkileşim tuşunu tarayıcıda kontrol ettim. Fiyatlar ve oyuncu bilgileri örnek veri. Unity için panel yerleşimi ve durumların eşleştirilmesi set onayından sonra yapılacak.

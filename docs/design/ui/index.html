@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Life · Arayüz taslağı</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:clamp(14px,4vw,56px);background:#e5e8d9;color:#183d35;font:16px system-ui}
+header,main,footer{max-width:1080px;margin:auto}
+header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font:normal clamp(28px,5vw,48px) Georgia;margin:0}
+.wallet{font-size:24px;font-weight:750}
+.needs{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+.needs label{display:grid;gap:4px}
+meter{accent-color:#11665a;width:92px}
+main{margin:24px auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px}
+nav{display:grid;align-content:start;gap:4px}
+button,input{font:inherit;border:1px solid #77968a;border-radius:8px;padding:10px 14px;min-height:44px}
+button{background:#f9f8ef;color:#183d35;cursor:pointer;text-align:left}
+button[aria-pressed=true],.primary{background:#185b50;color:white}
+#panel{background:#f9f8ef;border-radius:14px;padding:20px;min-height:280px}
+h2{margin:0 0 12px}
+li{padding:10px 0;border-bottom:1px solid #d9ddd2}
+footer{background:#163e36;color:white;padding:14px;border-radius:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+kbd{background:white;color:#183d35;border-radius:5px;padding:5px 9px}
+@media(max-width:600px){main{grid-template-columns:1fr}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.wallet{font-size:21px}}
+</style>
+<header><h1>Çınar Mahallesi</h1><span class="wallet" aria-label="Cüzdan">₺250</span></header>
+<header class="needs">
+<label>Tokluk <meter value="72" max="100">72%</meter></label>
+<label>Enerji <meter value="90" max="100">90%</meter></label>
+<label>Susuzluk <meter value="63" max="100">63%</meter></label>
+</header>
+<main><nav aria-label="Telefon menüsü"></nav><section id="panel" aria-live="polite"></section></main>
+<footer><kbd>E</kbd> Çınar Market’e gir <button id="touch" type="button">Etkileşim</button></footer>
+<script>
+const screens = {
+ 'Sohbet': ['Mahalle sohbeti',['Deniz · Merhaba!','Ece · Marketin önündeyim.'],'Mesaj yaz'],
+ 'Envanter': ['Envanter · 3 / 12',['Su × 1','Elma × 2','Bisiklet anahtarı × 1'],'Eşyayı seç'],
+ 'Market': ['Çınar Market',['Su · ₺5','Ekmek · ₺12','Süt · ₺28'],'Sepeti incele'],
+ 'Banka': ['Mahalle bankası',['Cüzdan · ₺250','Hesap bakiyesi · ₺0'],'Para yatır'],
+ 'Görevler': ['Günün görevleri',['Markete uğra · Tamamlandı','Bisiklet sür · 0 / 1'],'Görevi izle'],
+ 'Vardiya': ['Market vardiyası',['Rafları doldur · 2 / 5','Kalan süre · 04:20'],'Vardiyayı bitir']
+};
+const nav = document.querySelector('nav');
+const panel = document.querySelector('#panel');
+function open(name){
+ for(const b of nav.children)b.setAttribute('aria-pressed',String(b.textContent===name));
+ const [title,items,action]=screens[name];
+ const heading=document.createElement('h2');heading.textContent=title;
+ const list=document.createElement('ul');
+ for(const text of items){const li=document.createElement('li');li.textContent=text;list.append(li);}
+ const button=document.createElement('button');button.className='primary';button.textContent=action;
+ button.addEventListener('click',()=>{button.textContent='Tasarım önizlemesi';});
+ panel.replaceChildren(heading,list,button);
+}
+for(const name of Object.keys(screens)){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>open(name);nav.append(b);
+}
+document.querySelector('#touch').onclick=()=>open('Market');
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')open('Market')});
+open('Market');
+</script>
+</html>

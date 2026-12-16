@@ -41,6 +41,7 @@ video{display:block;width:100%;aspect-ratio:1}
 <header><small>PROJECT LIFE　 /　 TASARIM İNCELEMESİ</small><h1>Şehrin parçaları</h1>
 <p>Çınar Market görsel referansımız. Diğer tasarımlar incelemede. Bir görseli büyütmek için seç, kapatmak için tekrar dokun.</p>
 <h2>Mekânlar</h2><section>${layouts}</section>
+<p><a href="ui/index.html">Masaüstü ve telefon arayüzü</a></p>
 <h2>Hareketler</h2>
 <p>Bir klibi oynatarak hareketi döngüde inceleyebilirsin. Bu çekimlerde karakterler sahne eşyalarından ayrı gösteriliyor.</p>
 <section id="motion">${movies}</section>
