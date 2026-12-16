@@ -1,0 +1,35 @@
+[
+  {
+    "id": "nb_center",
+    "path": "assets/review/neighborhoods/nb_center.glb",
+    "triangles": 5212,
+    "size": [
+      35,
+      6.68,
+      26
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nb_industrial",
+    "path": "assets/review/neighborhoods/nb_industrial.glb",
+    "triangles": 4920,
+    "size": [
+      35,
+      7.01,
+      26
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nb_residential",
+    "path": "assets/review/neighborhoods/nb_residential.glb",
+    "triangles": 6516,
+    "size": [
+      35,
+      6.82,
+      26
+    ],
+    "warnings": 0
+  }
+]

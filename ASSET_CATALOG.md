@@ -285,6 +285,9 @@
 | [Mahalle evi · Başlangıç](assets/review/evolution/ev_home_basic.glb) | Bina gelişimi | 116 | Düz renk | Taslak |
 | [Mahalle evi · Ayrıntılı](assets/review/evolution/ev_home_finished.glb) | Bina gelişimi | 380 | Düz renk | Taslak |
 | [Mahalle evi · Yenilenmiş](assets/review/evolution/ev_home_renewed.glb) | Bina gelişimi | 200 | Düz renk | Taslak |
+| [Merkez · Banka ve dükkânlar](assets/review/neighborhoods/nb_center.glb) | Mahalleler | 5212 | Düz renk | Taslak |
+| [Sanayi · Atölye ve depo](assets/review/neighborhoods/nb_industrial.glb) | Mahalleler | 4920 | Düz renk | Taslak |
+| [Konut · Yeşil sokak](assets/review/neighborhoods/nb_residential.glb) | Mahalleler | 6516 | Düz renk | Taslak |
 
 ## Hareketler
 

@@ -145,3 +145,5 @@ Beş yol ve levha örneği assets/review/roads altında. Çevrimdışı katalog 
 Üç ev cephesi çalışması assets/review/evolution altında. Modelle ilgili kararlar DESIGN_PROGRESS.md içinde, oyun içinde aşama geçişi henüz sınanmadı.
 
 Arayüz incelemesi docs/design/ui/index.html içinde. Dokunmatik ve geniş ekran yerleşimleri WebP olarak aynı dizinde.
+
+Üç mahalle kompozisyonu assets/review/neighborhoods altında. Katalog doğrulaması geçti.

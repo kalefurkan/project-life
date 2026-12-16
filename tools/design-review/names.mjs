@@ -59,3 +59,6 @@ Object.assign(designNames,{
 Object.assign(designNames,{
  ev_home_basic:'Mahalle evi · Başlangıç',ev_home_renewed:'Mahalle evi · Yenilenmiş',ev_home_finished:'Mahalle evi · Ayrıntılı'
 });
+Object.assign(designNames,{
+ nb_center:'Merkez · Banka ve dükkânlar',nb_residential:'Konut · Yeşil sokak',nb_industrial:'Sanayi · Atölye ve depo'
+});
