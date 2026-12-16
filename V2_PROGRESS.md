@@ -154,3 +154,6 @@ Gündüz, gün batımı ve gece önizlemeleri ile ses yerleşimi notu docs/desig
 Tasarım seti kullanıcıya onay için gösterildi. docs/design/index.html içinde 284 model ve sahne çalışması, dört oda düzeni, sekiz animasyon, masaüstü ve telefon arayüzü ve üç ışık karşılaştırması yer alıyor. 284 katalog girdisinin her biri için Blender kaynağı, GLB ve görsel dosyası doğrulandı. Çınar Market kaynağı assets/source/buildings altında.
 
 Sonraki adım, setin tamamı için kullanıcı onayını aldıktan sonra Unity aktarımı. İlk aşamada market, sokak ve bisikleti mevcut oynanabilir sahnede birlikte doğrula. Sabit pozlu karakter GLB dosyaları yerine iskeletli Blender kaynaklarını kullan. Tasarım ve kataloğun doğrulandığı son sürüm 741b243.
+
+### 16 Aralık 2026 • Set onayı
+Kullanıcı setin tamamını onayladı ve Unity entegrasyonuna başlama yetkisi verdi. Entegrasyon seti 741b243 üzerindeki kataloğu esas alıyor. İlk aktarım 10 sürülebilir araç modelini kapsıyor.
