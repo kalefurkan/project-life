@@ -79,14 +79,28 @@ export const vehicleAnswer = {
   title:'VehicleAnswer',type:'object',required:['seq','problem'],properties:{seq:{type:'integer'},problem:{type:'string'}},
 } as const;
 
+const inventoryStack = {
+  title:'InventoryStack',type:'object',required:['sku','quantity'],properties:{sku:nonEmpty,quantity:{type:'integer',minimum:1}},
+} as const;
+const goalView = {
+  title:'GoalView',type:'object',required:['id','title','progress','target','rewardMinor','claimed','period'],
+  properties:{id:nonEmpty,title:nonEmpty,progress:{type:'integer'},target:{type:'integer'},rewardMinor:{type:'integer'},claimed:{type:'boolean'},period:{type:'string',enum:['day','week']}},
+} as const;
+
+/** GET /api/goals and the answer to POST /api/goals/claim: today's and this week's goals. */
+export const goalState = {
+  title:'GoalState',type:'object',required:['goals','endsDay','endsWeek'],
+  properties:{goals:{type:'array',items:goalView},endsDay:{type:'string'},endsWeek:{type:'string'}},
+} as const;
+
 /** The part of GET /api/life a HUD needs: wallet and the nine needs (0 to 100). The server sends much more; extra fields are ignored. */
 export const lifeSummary = {
   title:'LifeSummary',type:'object',
-  required:['balanceMinor','bankBalanceMinor','fullness','hydration','energy','health','hygiene','happiness','social','stress','motivation','revision'],
+  required:['balanceMinor','bankBalanceMinor','fullness','hydration','energy','health','hygiene','happiness','social','stress','motivation','revision','inventory'],
   properties:{
     balanceMinor:{type:'integer'},bankBalanceMinor:{type:'integer'},
     fullness:{type:'number'},hydration:{type:'number'},energy:{type:'number'},health:{type:'number'},hygiene:{type:'number'},
-    happiness:{type:'number'},social:{type:'number'},stress:{type:'number'},motivation:{type:'number'},revision:{type:'integer'},
+    happiness:{type:'number'},social:{type:'number'},stress:{type:'number'},motivation:{type:'number'},revision:{type:'integer'},inventory:{type:'array',items:inventoryStack},
   },
 } as const;
 
@@ -108,4 +122,4 @@ export const ackMessage = {
   properties:{seq:{type:'integer'},zone:nonEmpty,x:{type:'number'},z:{type:'number'},dropped:{type:'integer',minimum:0}},
 } as const;
 
-export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,portalMessage,travelMessage,vehicleAnswer,lifeSummary,chatSend,chatEvent,ackMessage} as const;
+export const contracts = {registerBody,loginBody,characterBody,ticketResponse,inputMessage,vehicleMessage,portalMessage,travelMessage,vehicleAnswer,lifeSummary,goalState,chatSend,chatEvent,ackMessage} as const;

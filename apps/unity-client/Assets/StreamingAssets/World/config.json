@@ -2,6 +2,20 @@
  "schema": 1,
  "walkSpeed": 5,
  "runSpeed": 8,
+ "products": [
+  {
+   "sku": "water",
+   "name": "Su"
+  },
+  {
+   "sku": "sandwich",
+   "name": "Sandviç"
+  },
+  {
+   "sku": "apple",
+   "name": "Elma"
+  }
+ ],
  "tickSeconds": 0.016666666666666666,
  "maxTicksPerMessage": 12,
  "vehicles": [

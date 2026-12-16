@@ -11,6 +11,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>PortalWay. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class PortalWay
     {
         public string kind;
@@ -29,7 +30,50 @@ namespace ProjectLife.Net
         }
     }
 
+    /// <summary>InventoryStack. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class InventoryStack
+    {
+        public string sku;
+        public long quantity;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["sku"] = sku;
+            map["quantity"] = quantity;
+            return map;
+        }
+    }
+
+    /// <summary>GoalView. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class GoalView
+    {
+        public string id;
+        public string title;
+        public long progress;
+        public long target;
+        public long rewardMinor;
+        public bool claimed;
+        public string period;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["id"] = id;
+            map["title"] = title;
+            map["progress"] = progress;
+            map["target"] = target;
+            map["rewardMinor"] = rewardMinor;
+            map["claimed"] = claimed;
+            map["period"] = period;
+            return map;
+        }
+    }
+
     /// <summary>RegisterBody. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class RegisterBody
     {
         public string email;
@@ -45,6 +89,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>LoginBody. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class LoginBody
     {
         public string email;
@@ -60,6 +105,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>CharacterBody. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class CharacterBody
     {
         public string name;
@@ -77,6 +123,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>TicketResponse. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class TicketResponse
     {
         public string ticket;
@@ -90,6 +137,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>InputMessage. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class InputMessage
     {
         public long seq;
@@ -113,6 +161,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>VehicleMessage. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class VehicleMessage
     {
         public long seq;
@@ -134,6 +183,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>PortalMessage. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class PortalMessage
     {
         public long seq;
@@ -151,6 +201,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>TravelMessage. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class TravelMessage
     {
         public long seq;
@@ -166,6 +217,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>VehicleAnswer. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class VehicleAnswer
     {
         public long seq;
@@ -181,6 +233,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>LifeSummary. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class LifeSummary
     {
         public long balanceMinor;
@@ -195,6 +248,7 @@ namespace ProjectLife.Net
         public double stress;
         public double motivation;
         public long revision;
+        public InventoryStack[] inventory;
 
         public Dictionary<string, object> ToMap()
         {
@@ -211,11 +265,31 @@ namespace ProjectLife.Net
             map["stress"] = stress;
             map["motivation"] = motivation;
             map["revision"] = revision;
+            map["inventory"] = inventory;
+            return map;
+        }
+    }
+
+    /// <summary>GoalState. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class GoalState
+    {
+        public GoalView[] goals;
+        public string endsDay;
+        public string endsWeek;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["goals"] = goals;
+            map["endsDay"] = endsDay;
+            map["endsWeek"] = endsWeek;
             return map;
         }
     }
 
     /// <summary>ChatSend. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class ChatSend
     {
         public string channel;
@@ -233,6 +307,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>ChatEvent. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class ChatEvent
     {
         public long id;
@@ -254,6 +329,7 @@ namespace ProjectLife.Net
     }
 
     /// <summary>AckMessage. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
     public class AckMessage
     {
         public long seq;

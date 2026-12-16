@@ -19,6 +19,11 @@ namespace ProjectLife.Net
             ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
         static readonly CultureInfo Tr = new("tr-TR");
 
+        string shownError; float errorUntil; Transform bag, goalPanel; Text actionNote; string bagKey, goalKey;
+        /// <summary>Buttons by name ("use:water", "claim:work_1"), for tests.</summary>
+        public readonly System.Collections.Generic.Dictionary<string, Button> Buttons = new();
+        public bool InventoryOpen => bag != null && bag.gameObject.activeSelf;
+        public bool GoalsOpen => goalPanel != null && goalPanel.gameObject.activeSelf;
         public Canvas Canvas => canvas;
         public string WalletText => wallet != null ? wallet.text : null;
         public string ChatText => chatLog != null ? chatLog.text : null;
@@ -47,6 +52,15 @@ namespace ProjectLife.Net
             }
             status = Label(canvas.transform, font, "", 11, new Vector2(10, -214), new Vector2(210, 16), TextAnchor.UpperLeft, new Vector2(0, 1));
 
+            Button(canvas.transform, font, "Envanter (I)", new Vector2(1, 1), new Vector2(-10, -10), new Vector2(120, 26), () => Toggle(bag), "open:bag");
+            Button(canvas.transform, font, "Görevler (G)", new Vector2(1, 1), new Vector2(-138, -10), new Vector2(120, 26), () => Toggle(goalPanel), "open:goals");
+            bag = Panel("Inventory", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 260), new Color(0, 0, 0, 0.6f));
+            goalPanel = Panel("Goals", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 300), new Color(0, 0, 0, 0.6f));
+            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false);
+            actionNote = Label(canvas.transform, font, "", 13, new Vector2(-10, -350), new Vector2(320, 20), TextAnchor.UpperRight, new Vector2(1, 1));
+            actionNote.color = new Color(1f, 0.55f, 0.5f);
+            this.font = font;
+
             var box = Panel("Chat", new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 10), new Vector2(360, 150), new Color(0, 0, 0, 0.45f));
             chatLog = Label(box, font, "", 12, new Vector2(8, 34), new Vector2(344, 108), TextAnchor.LowerLeft, new Vector2(0, 0));
             var field = Panel("InputBack", box, new Vector2(0, 0), new Vector2(0, 0), new Vector2(8, 6), new Vector2(344, 24), new Color(1, 1, 1, 0.9f));
@@ -59,6 +73,72 @@ namespace ProjectLife.Net
                 if (!string.IsNullOrWhiteSpace(text) && chat != null) _ = chat.SendText("nearby", text.Trim());
                 input.text = "";
             });
+        }
+
+        Font font;
+        void Toggle(Transform panel)
+        {
+            bool open = !panel.gameObject.activeSelf;
+            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false);   // one panel at a time
+            panel.gameObject.SetActive(open);
+            if (open) life?.RefreshSoon();
+        }
+
+        Button Button(Transform parent, Font f, string text, Vector2 corner, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction onClick, string key)
+        {
+            var img = Panel(key, parent, corner, corner, pos, size, new Color(0.2f, 0.45f, 0.75f, 0.95f));
+            var b = img.gameObject.AddComponent<Button>(); b.targetGraphic = img; b.onClick.AddListener(onClick);
+            Label(img.transform, f, text, 12, Vector2.zero, size, TextAnchor.MiddleCenter);
+            Buttons[key] = b; return b;
+        }
+
+        static void Empty(Transform t) { for (int i = t.childCount - 1; i >= 0; i--) Destroy(t.GetChild(i).gameObject); }
+
+        static string Refusal(string code) => code switch
+        {
+            "ITEM_MISSING" => "Bu ürün envanterinde yok.",
+            "NEEDS_FULL" => "Buna şu an ihtiyacın yok.",
+            "GOAL_OPEN" => "Görev henüz tamamlanmadı.",
+            "GOAL_CLAIMED" => "Ödül zaten alındı.",
+            "WALLET_LIMIT" => "Cüzdan sınırı dolu.",
+            _ => "İşlem yapılamadı (" + code + ")",
+        };
+
+        // Rows are rebuilt only when the data they show changes, so a click is never lost to a rebuild.
+        void DrawBag(LifeSummary l)
+        {
+            var stacks = l.inventory ?? new InventoryStack[0];
+            var key = new StringBuilder("k");
+            foreach (var s in stacks) key.Append(s.sku).Append(s.quantity).Append(';');
+            if (key.ToString() == bagKey) return;
+            bagKey = key.ToString(); Empty(bag);
+            Label(bag, font, "Envanter", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
+            if (stacks.Length == 0) Label(bag, font, "Çantan boş. Marketten bir şeyler alabilirsin.", 12, new Vector2(10, -36), new Vector2(300, 40), TextAnchor.UpperLeft);
+            for (int i = 0; i < stacks.Length; i++)
+            {
+                var stack = stacks[i]; float y = -36 - i * 30;
+                Label(bag, font, GameConfig.ProductName(stack.sku) + "  ×" + stack.quantity, 13, new Vector2(10, y), new Vector2(200, 26), TextAnchor.MiddleLeft);
+                Button(bag, font, "Kullan", new Vector2(0, 1), new Vector2(230, y), new Vector2(80, 26), () => _ = life.Consume(stack.sku), "use:" + stack.sku);
+            }
+        }
+
+        void DrawGoals(GoalState g)
+        {
+            var key = new StringBuilder("k");
+            foreach (var goal in g.goals) key.Append(goal.id).Append(goal.period).Append(goal.progress).Append(goal.claimed).Append(';');
+            if (key.ToString() == goalKey) return;
+            goalKey = key.ToString(); Empty(goalPanel);
+            Label(goalPanel, font, "Görevler", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
+            for (int i = 0; i < g.goals.Length; i++)
+            {
+                var goal = g.goals[i]; float y = -36 - i * 43;
+                Label(goalPanel, font, goal.title, 12, new Vector2(10, y), new Vector2(214, 22), TextAnchor.UpperLeft);
+                var sub = Label(goalPanel, font, (goal.period == "day" ? "Bugün" : "Bu hafta") + " · " + goal.progress + "/" + goal.target + " · ₺" + (goal.rewardMinor / 100.0).ToString("N0", Tr),
+                    11, new Vector2(10, y - 22), new Vector2(214, 18), TextAnchor.UpperLeft);
+                sub.color = new Color(1, 1, 1, 0.65f);
+                if (goal.claimed) Label(goalPanel, font, "Alındı", 12, new Vector2(230, y - 6), new Vector2(80, 26), TextAnchor.MiddleCenter);
+                else if (goal.progress >= goal.target) Button(goalPanel, font, "Ödülü al", new Vector2(0, 1), new Vector2(230, y - 6), new Vector2(80, 26), () => _ = life.ClaimGoal(goal.id), "claim:" + goal.id);
+            }
         }
 
         Transform Panel(string name, Vector2 amin, Vector2 amax, Vector2 pos, Vector2 size, Color c) => Panel(name, canvas.transform, amin, amax, pos, size, c).transform;
@@ -95,6 +175,15 @@ namespace ProjectLife.Net
                     fills[i].color = bad ? new Color(0.9f, 0.3f, 0.25f) : new Color(0.3f, 0.8f, 0.4f);
                 }
             }
+            if (!TypingInChat && UnityEngine.InputSystem.Keyboard.current is { } keys)
+            {
+                if (keys.iKey.wasPressedThisFrame) Toggle(bag);
+                if (keys.gKey.wasPressedThisFrame) Toggle(goalPanel);
+            }
+            if (l != null) DrawBag(l);
+            if (life?.Goals != null) DrawGoals(life.Goals);
+            if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }
+            actionNote.text = shownError != null && Time.realtimeSinceStartup < errorUntil ? Refusal(shownError) : "";
             status.text = life?.Error != null ? "Veri alınamadı" : "";
             if (chat != null)
             {

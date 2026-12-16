@@ -55,5 +55,11 @@ Amaç: oyunun dünyası (`packages/world-system`) Unity'de aynı yerde, aynı ö
 ## Oyun içi arayüz (Unity, 15 Aralık 2026)
 - Sözleşmeler: `LifeSummary` (cüzdan + dokuz ihtiyaç; `GET /api/life`'ın HUD'un okuduğu kısmı), `ChatSend`, `ChatEvent`. C# `Messages.cs`'e üretilir.
 - `LifeClient` (açılışta, 15 sn'de bir ve `needs` mesajında okur), `ChatClient` (`chat`/`chat_error`), `HudView` (uGUI, kodla kurulur): sol üst cüzdan + dokuz ihtiyaç çubuğu (stres yüksekse, diğerleri düşükse kırmızı), sol alt sohbet kutusu (Enter ile yaz, yakınlık kanalı). Yazarken yürüme girdisi kapanır. Salt okunur: HUD oyun durumunu değiştirmez.
-- Testle doğrulandı: yeni karakter 250,00 ₺ ile başlar, ihtiyaçlar 0-100, hazır mesaj sunucudan geçip kutuda görünür; ekran görüntüsü alındı. On yedi Unity testi GEÇTİ.
+- Testle doğrulandı: yeni karakter 250,00 ₺ ile başlar, ihtiyaçlar 0-100, hazır mesaj sunucudan geçip kutuda görünür; ekran görüntüsü alındı. On bir Unity testi GEÇTİ (önceki "17" sayısı test gruplarını da sayıyordu).
 - Yok: sohbet kanalı seçimi (yalnız yakınlık), serbest yazı yaş kapısı hata mesajı görsel testi, envanter, görevler, harita, ayarlar, dokunmatik düzen, Türkçe yazı tipi dışında font/ikon; mobil ölçek denenmedi.
+
+## Envanter ve görevler (Unity, 16 Aralık 2026)
+- Sözleşmeler: `LifeSummary.inventory`, `GoalState`/`GoalView`. Ürün adları `config.json` (`products`) ile sunucu ayarından gelir.
+- HUD: Envanter (I) ve Görevler (G) panelleri; "Kullan" `POST /api/life/action` (consume), "Ödülü al" `POST /api/goals/claim`. Kurallar ve para yalnız sunucuda; ret kodları Türkçe gösterilir ve 4 sn sonra silinir.
+- Test (başsız, yerel sunucu): olmayan ürün reddedilir; markete girip su alınır (dışarıdan alım `WRONG_PLACE`), kullanılır, su ihtiyacı artar; "marketten bir şey al" görevi tamamlanıp ödülü bir kez ödenir; bitmemiş görev reddedilir. 12/12 Unity testi GEÇTİ.
+- Yok: Unity'de market satın alma ekranı (test alımı doğrudan API ile yaptı), ürün ikonları, görev süresi sayacı, iş görevleri (vardiya, kurye, berber vb.), dokunmatik/mobil.

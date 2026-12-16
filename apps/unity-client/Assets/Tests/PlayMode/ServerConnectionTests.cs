@@ -244,6 +244,79 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        [UnityTest]
+        public IEnumerator InventoryAndGoalsShowConsumeAndClaim()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.hud == null || boot.life == null || boot.life.Goals == null) && DateTime.UtcNow < end) yield return null;
+            Assert.IsNotNull(boot.life.Goals, "goals arrived: " + boot.life?.Error);
+            Assert.AreEqual(6, boot.life.Goals.goals.Length, "three a day and three a week");
+            boot.hud.Buttons["open:bag"].onClick.Invoke();
+            Assert.IsTrue(boot.hud.InventoryOpen);
+
+            // Using something that is not there is refused by the server and said in words.
+            var none = boot.life.Consume("water");
+            yield return new WaitUntil(() => none.IsCompleted);
+            Assert.AreEqual("ITEM_MISSING", boot.life.ActionError);
+
+            // Buying is only possible inside the market: walk to the door and go in.
+            yield return WalkTo(boot, -11, -6.5, 1.0f, 8f);
+            boot.walker.Travel(new PortalWay { kind = "enter", room = "market" });
+            var entered = Time.realtimeSinceStartup + 4f;
+            while (boot.world.HoodId != "market" && Time.realtimeSinceStartup < entered) yield return null;
+            Assert.AreEqual("market", boot.world.HoodId, "inside the market: " + boot.walker.LastTravelProblem);
+            var buy = boot.life.http.PostAsync(boot.life.api + "/api/life/action", new System.Net.Http.StringContent(
+                "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"buy\",\"sku\":\"water\"}", System.Text.Encoding.UTF8, "application/json"));
+            yield return new WaitUntil(() => buy.IsCompleted);
+            Assert.IsTrue(buy.Result.IsSuccessStatusCode, "buying water: " + buy.Result.StatusCode + " " + buy.Result.Content.ReadAsStringAsync().Result);
+            boot.life.RefreshSoon();
+            var until = Time.realtimeSinceStartup + 5f;
+            while (!boot.hud.Buttons.ContainsKey("use:water") && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual(1, boot.life.Current.inventory.Length);
+            yield return Wait(0.3f);
+            Shot("/private/tmp/claude-501/unity-dl/bag.png");
+
+            double before = boot.life.Current.hydration;
+            boot.hud.Buttons["use:water"].onClick.Invoke();
+            until = Time.realtimeSinceStartup + 5f;
+            while (boot.life.Current.inventory.Length > 0 && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual(0, boot.life.Current.inventory.Length, "the water is used up");
+            Assert.Greater(boot.life.Current.hydration, before);
+
+            boot.hud.Buttons["open:goals"].onClick.Invoke();
+            Assert.IsTrue(boot.hud.GoalsOpen); Assert.IsFalse(boot.hud.InventoryOpen);
+            yield return Wait(0.8f);
+            Shot("/private/tmp/claude-501/unity-dl/goals.png");
+
+            // Claim whatever is complete by now; an unfinished goal is refused.
+            GoalView done = null, open = null;
+            foreach (var g in boot.life.Goals.goals) { if (g.progress >= g.target) done ??= g; else open ??= g; }
+            var refused = boot.life.ClaimGoal(open.id);
+            yield return new WaitUntil(() => refused.IsCompleted);
+            Assert.AreEqual("GOAL_OPEN", boot.life.ActionError);
+            UnityEngine.Debug.Log("PL_GOALS done=" + done?.id);
+            if (done != null)
+            {
+                yield return Wait(0.8f);
+                long money = boot.life.Current.balanceMinor;
+                boot.hud.Buttons["claim:" + done.id].onClick.Invoke();
+                until = Time.realtimeSinceStartup + 5f;
+                while (boot.life.Current.balanceMinor == money && Time.realtimeSinceStartup < until) yield return null;
+                Assert.AreEqual(money + done.rewardMinor, boot.life.Current.balanceMinor, "the reward is paid once");
+            }
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
+        static void Shot(string path)
+        {
+            var rt = new RenderTexture(960, 540, 24); var cam = Camera.main; cam.targetTexture = rt; cam.Render(); cam.targetTexture = null;
+            RenderTexture.active = rt; var tex = new Texture2D(960, 540); tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); tex.Apply(); RenderTexture.active = null;
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+        }
+
         [Test]
         public void VehicleHeadingMatchesTheServerDrivingDirection()
         {

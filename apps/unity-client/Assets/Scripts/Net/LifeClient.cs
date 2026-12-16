@@ -14,6 +14,10 @@ namespace ProjectLife.Net
         public LifeSummary Current { get; private set; }
         public int Refreshes { get; private set; }
         public string Error { get; private set; }
+        public GoalState Goals { get; private set; }
+        /// <summary>The server's refusal code of the last action, or null.</summary>
+        public string ActionError { get; private set; }
+        public bool Acting { get; private set; }
         float next; bool busy, dirty = true, subscribed;
 
         async Task Refresh()
@@ -23,7 +27,9 @@ namespace ProjectLife.Net
             try
             {
                 var json = await http.GetStringAsync(api + "/api/life");
-                Current = JsonUtility.FromJson<LifeSummary>(json); Refreshes++; Error = null;
+                Current = JsonUtility.FromJson<LifeSummary>(json);
+                Goals = JsonUtility.FromJson<GoalState>(await http.GetStringAsync(api + "/api/goals"));
+                Refreshes++; Error = null;
             }
             catch (Exception e) { Error = e.Message; }
             finally { busy = false; }
@@ -37,5 +43,24 @@ namespace ProjectLife.Net
         }
 
         public void RefreshSoon() => dirty = true;
+
+        /// <summary>Eat or drink one item. The server checks and applies it; a fresh request id makes a repeat harmless.</summary>
+        public Task<bool> Consume(string sku) => Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"consume\",\"sku\":\"" + sku + "\"}");
+
+        public Task<bool> ClaimGoal(string goal) => Act("/api/goals/claim", "{\"goal\":\"" + goal + "\"}");
+
+        async Task<bool> Act(string path, string body)
+        {
+            if (Acting) return false;   // one action at a time: a double click does nothing
+            Acting = true; ActionError = null;
+            try
+            {
+                var response = await http.PostAsync(api + path, new StringContent(body, System.Text.Encoding.UTF8, "application/json"));
+                if (!response.IsSuccessStatusCode) ActionError = LocalLogin.Between(await response.Content.ReadAsStringAsync(), "code") ?? response.StatusCode.ToString();
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception e) { ActionError = e.Message; return false; }
+            finally { Acting = false; dirty = true; }
+        }
     }
 }

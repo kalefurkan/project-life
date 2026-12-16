@@ -5,7 +5,8 @@ using UnityEngine;
 namespace ProjectLife.Net
 {
     [Serializable] public class VehicleSpec { public string id, name; public float length, width, max; public int color; public bool open; }
-    [Serializable] public class GameConfigData { public int schema; public float walkSpeed, runSpeed, tickSeconds; public int maxTicksPerMessage; public VehicleSpec[] vehicles; }
+    [Serializable] public class ProductSpec { public string sku, name; }
+    [Serializable] public class GameConfigData { public int schema; public float walkSpeed, runSpeed, tickSeconds; public int maxTicksPerMessage; public VehicleSpec[] vehicles; public ProductSpec[] products; }
 
     /// <summary>Game numbers shared with the server, read from StreamingAssets/World/config.json (written by tools/world-exporter).</summary>
     public static class GameConfig
@@ -23,6 +24,12 @@ namespace ProjectLife.Net
                 if (data.schema != 1) throw new InvalidOperationException("unsupported config schema " + data.schema);
                 return data;
             }
+        }
+
+        public static string ProductName(string sku)
+        {
+            foreach (var p in Data.products) if (p.sku == sku) return p.name;
+            return sku;
         }
 
         public static VehicleSpec Vehicle(string model)
