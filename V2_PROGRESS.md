@@ -106,3 +106,8 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 
 ## 16 Aralık 2026 — Görsel tarz kabulü ve set önceliği
 Kullanıcı Çınar Market'in görsel tarzını onayladı. Yeni sıra tüm seti Unity dışında hazırlamak, kullanıcıya göstermek, set için açık onay almak ve sonra Unity’ye aktarmak. Mevcut tek market örneği korunur. Tarz onayı tek başına set onayı sayılmaz.
+
+## 16 Aralık 2026 — Daha önce başlatılan etkileşimler
+- Kapı, dışarı çıkma, garaj ve araca binme/inme için E ve ekran düğmesi. Yakınlık ve fiyatlar dünya verisinden gelir. Özel konut seçimi kapsam dışında. Dünya aktarımı artık var olan Unity kimlik dosyalarını korur.
+- Yerel Unity proje kopyası, gerçek test sunucusu. DoorAndGateChangeThePlaceAndTheWorldFollows düğmeyle geçti. Sanal klavye denemesinde odak nedeniyle ilk giriş başarısız oldu. Testin klavye yönlendirmesi düzeltildi ve E ile giriş, düğmeyle çıkış geçti. RentBicycleDriveSteerAndGetOff düğmelerden kiralama, sürüş, inme ve tekrar binme geçti. BankPanelDepositsAndWithdraws ve InventoryAndGoalsShowConsumeAndClaim geçti. Fiziksel klavye ve ücretli araç kiralama denenmedi.
+- tsc temiz. Test veritabanıyla api-contracts, unity-contract ve world-export 13/13 geçti. Yeni öncelik yalnızca Unity dışı set hazırlığı.

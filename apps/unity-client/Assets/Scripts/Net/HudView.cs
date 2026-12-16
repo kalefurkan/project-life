@@ -9,7 +9,7 @@ namespace ProjectLife.Net
     /// First in-game HUD (uGUI, built in code, placeholder styling): wallet, the nine needs as bars, and the city chat.
     /// It only shows server data and sends chat; nothing here changes game state.
     /// </summary>
-    public class HudView : MonoBehaviour
+    public partial class HudView : MonoBehaviour
     {
         public LifeClient life; public ChatClient chat;
         /// <summary>True while the own character is inside the market (set by the bootstrap); only shows the shop, the server still checks.</summary>
@@ -46,6 +46,7 @@ namespace ProjectLife.Net
             if (FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
                 new GameObject("EventSystem").AddComponent<UnityEngine.EventSystems.EventSystem>().gameObject.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
 
+            BuildInteractions(font);
             var panel = Panel("Needs", new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(210, 200), new Color(0, 0, 0, 0.45f));
             wallet = Label(panel, font, "₺ …", 20, new Vector2(8, -6), new Vector2(194, 26), TextAnchor.UpperLeft);
             fills = new Image[Needs.Length]; needLabels = new Text[Needs.Length];
@@ -115,7 +116,7 @@ namespace ProjectLife.Net
         void Toggle(Transform panel)
         {
             bool open = !panel.gameObject.activeSelf;
-            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false); shop.gameObject.SetActive(false); bank.gameObject.SetActive(false);   // one panel at a time
+            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false); shop.gameObject.SetActive(false); bank.gameObject.SetActive(false); garage.gameObject.SetActive(false);   // one panel at a time
             panel.gameObject.SetActive(open);
             if (open) life?.RefreshSoon();
         }
@@ -254,6 +255,7 @@ namespace ProjectLife.Net
                 if (keys.bKey.wasPressedThisFrame) Toggle(bank);
                 if (keys.mKey.wasPressedThisFrame && ShopAvailable) Toggle(shop);
             }
+            UpdateInteractions();
             bool market = inMarket != null && inMarket();
             if (shopButton.activeSelf != market) { shopButton.SetActive(market); if (!market) shop.gameObject.SetActive(false); }
             if (l != null) bankText.text = "Cüzdan: ₺" + (l.balanceMinor / 100.0).ToString("N2", Tr) + "\nBankada: ₺" + (l.bankBalanceMinor / 100.0).ToString("N2", Tr);
@@ -261,6 +263,7 @@ namespace ProjectLife.Net
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }
             actionNote.text = shownError != null && Time.realtimeSinceStartup < errorUntil ? Refusal(shownError) : "";
+            if (Time.unscaledTime < interactionNoteUntil) actionNote.text = interactionNote;
             status.text = life?.Error != null ? "Veri alınamadı" : "";
             if (chat != null)
             {

@@ -1,8 +1,8 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {expect,test} from 'vitest';
-import {buildings,hood,portals,solid,homePlans,specs} from '../packages/world-system/src/index';
-import {driveModels,rules} from '../packages/game-config/src/index';
+import {buildings,hood,travelRules,garagesOf,portals,solid,homePlans,specs} from '../packages/world-system/src/index';
+import {driveModels,driveRules,rentalModels,rules} from '../packages/game-config/src/index';
 
 const dir='apps/unity-client/Assets/StreamingAssets/World';
 
@@ -47,4 +47,15 @@ test('the exported game config carries the speeds and every vehicle size',()=>{
   expect(config.runSpeed).toBe(rules.runSpeed);
   expect(config.vehicles.map((v:{id:string})=>v.id).sort()).toEqual(Object.keys(driveModels).sort());
   expect(config.vehicles.find((v:{id:string})=>v.id==='bicycle')).toMatchObject({length:driveModels.bicycle.length,width:driveModels.bicycle.width});
+});
+
+test('Unity interactions use public door, garage and rental data from the world',()=>{
+  const config=JSON.parse(readFileSync(`${dir}/config.json`,'utf8'));
+  expect(config.interactions).toEqual(expect.arrayContaining([
+    expect.objectContaining({zone:'district',action:'enter',target:'market',...portals.market.outside,reach:travelRules.portalReach}),
+    expect.objectContaining({zone:'market',action:'exit',...portals.market.inside,reach:travelRules.portalReach}),
+    ...garagesOf('district').map(g=>expect.objectContaining({zone:'district',action:'garage',target:g.id,...g.stand,reach:driveRules.garageReach}))
+  ]));
+  expect(config.boardReach).toBe(driveRules.boardReach);
+  expect(config.rentals).toEqual(rentalModels.map(id=>({id,name:driveModels[id].name,feeMinor:driveModels[id].feeMinor})));
 });

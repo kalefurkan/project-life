@@ -25,7 +25,7 @@ namespace ProjectLife.Net
                 cam.tag = "MainCamera"; follow = cam.gameObject.AddComponent<FollowCamera>();
                 life = gameObject.AddComponent<LifeClient>(); life.http = r.Http; life.api = r.Api; life.room = r.Room;
                 chat = gameObject.AddComponent<ChatClient>(); chat.room = r.Room;
-                hud = gameObject.AddComponent<HudView>(); hud.life = life; hud.chat = chat; hud.Build(cam);
+                hud = gameObject.AddComponent<HudView>(); hud.walker = walker; hud.life = life; hud.chat = chat; hud.Build(cam);
                 hud.inMarket = () => world != null && world.IsRoom && world.HoodId == "market";
                 world = gameObject.AddComponent<WorldImporter>();
                 status = "playing";

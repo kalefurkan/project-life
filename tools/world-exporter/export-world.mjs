@@ -64,7 +64,20 @@ for(const id of Object.keys(W.portals)) {
 }
 manifest.hierarchy.interior='rooms/<id>.json: floor extent, furniture and walls (boxes); furniture kinds and heights are not in the source data yet';
 // Game numbers the client must share with the server (movement speeds, vehicle sizes): exported, never copied by hand.
-files.set('config.json',JSON.stringify({schema:SCHEMA,walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
+// Public entrances only. Private home doors require a property id and access checks.
+const interactions=hoods.flatMap(zone=>[
+  ...W.doorsOf(zone).filter(d=>!W.isHome(d.room)).map(({room,at})=>({
+    zone,action:'enter',target:room,...at,reach:W.travelRules.portalReach,
+    name:W.workRooms[room]?.name??W.buildings.find(b=>b.id===room)?.name??'İçeri'
+  })),
+  ...W.garagesOf(zone).map(g=>({zone,action:'garage',target:g.id,...g.stand,reach:C.driveRules.garageReach,name:g.name}))
+]);
+for(const [zone,p] of Object.entries(W.portals)) {
+  interactions.push({zone,action:'exit',target:zone,...p.inside,reach:W.travelRules.portalReach,name:'Dışarı'});
+}
+files.set('config.json',JSON.stringify({schema:SCHEMA,interactions,boardReach:C.driveRules.boardReach,
+  rentals:C.rentalModels.map(id=>({id,name:C.driveModels[id].name,feeMinor:C.driveModels[id].feeMinor})),
+  walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
   products:C.marketProducts.map(({sku,name,priceMinor})=>({sku,name,priceMinor})),tickSeconds:C.movementRules.tickSeconds,maxTicksPerMessage:C.movementRules.maxTicksPerMessage,
   vehicles:Object.entries(C.driveModels).map(([id,m])=>({id,name:m.name,length:m.length,width:m.width,max:m.max,color:m.color,open:Boolean(m.open)}))},null,1));
 files.set('manifest.json',JSON.stringify(manifest,null,1));
@@ -76,7 +89,14 @@ if(process.argv.includes('--check')) {
   }
   console.log('World export is up to date');
 } else {
-  rmSync(resolve(outDir,'hoods'),{recursive:true,force:true});rmSync(resolve(outDir,'rooms'),{recursive:true,force:true});
+  // Preserve Unity's stable asset identifiers when refreshing the export.
+  for(const folder of ['hoods','rooms']) {
+    const dir=resolve(outDir,folder);
+    if(!existsSync(dir)) continue;
+    for(const file of readdirSync(dir)) {
+      if(file.endsWith('.json')&&!files.has(folder+'/'+file)) rmSync(resolve(dir,file));
+    }
+  }
   for(const [name,text] of files) {const p=resolve(outDir,name);mkdirSync(dirname(p),{recursive:true});writeFileSync(p,text);}
   console.log(`exported ${hoods.length} hoods, ${manifest.hoods.reduce((n,h)=>n+h.items,0)} items, ${manifest.rooms.length} rooms`);
 }

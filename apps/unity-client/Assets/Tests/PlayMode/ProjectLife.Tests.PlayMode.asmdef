@@ -1,7 +1,7 @@
 {
   "name": "ProjectLife.Tests.PlayMode",
   "rootNamespace": "ProjectLife.Tests",
-  "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "ColyseusSDK", "ProjectLife.Net"],
+  "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "ColyseusSDK", "Unity.InputSystem", "ProjectLife.Net"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

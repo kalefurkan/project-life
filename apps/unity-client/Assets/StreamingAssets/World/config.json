@@ -1,5 +1,7263 @@
 {
  "schema": 1,
+ "interactions": [
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "market",
+   "x": 25.974940742366016,
+   "z": 23.422781117504925,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "lodging",
+   "x": -10.250413823616695,
+   "z": 4.4041211059549825,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "jobs",
+   "x": 17.28520976509899,
+   "z": 23.397522390226367,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "school",
+   "x": 34.96881975661963,
+   "z": 23.405971217306796,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "barber",
+   "x": 8.608742210827767,
+   "z": 23.398409547342453,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "office",
+   "x": -10.115419053973168,
+   "z": -4.416180568980053,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "police",
+   "x": -10.641562249662824,
+   "z": 23.397144931647926,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "university",
+   "x": -17.800375786039517,
+   "z": 4.388948098383844,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -18.082045115367514,
+   "z": -4.383115685288795,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -18.634526435006414,
+   "z": 23.379329066886566,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -25.049070403375666,
+   "z": 4.402400844800287,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -25.90652340742527,
+   "z": -4.405677245464176,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -26.09841063349741,
+   "z": 23.40373438927345,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_site",
+   "x": -11.004571647127163,
+   "z": -29.10005868428852,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -32.757676478789655,
+   "z": 4.418786110030488,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -33.252252097730526,
+   "z": -4.379210968292319,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -18.723469856556044,
+   "z": -29.619173604808744,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_station",
+   "x": -33.78344659777358,
+   "z": 23.40795811808202,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_government",
+   "x": -40.86702223366592,
+   "z": 4.3957054752158005,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_court",
+   "x": -26.532207676605324,
+   "z": -29.08148006808478,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -40.8846018127515,
+   "z": -4.37978719486855,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_karacam",
+   "action": "garage",
+   "target": "n_karacam",
+   "x": 13.400000000000002,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Karaçam Otoparkı"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_mine",
+   "x": 19.908621265803234,
+   "z": -14.600000000000001,
+   "reach": 1.8,
+   "name": "Maden"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "market",
+   "x": 8.699875466513912,
+   "z": 23.73264845930971,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "lodging",
+   "x": -9.95999149710405,
+   "z": 14.39883939176798,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "jobs",
+   "x": 12.406163356313481,
+   "z": -13.717832704703325,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "school",
+   "x": 28.388736472686286,
+   "z": 23.592064601229502,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "barber",
+   "x": -4.875591502978933,
+   "z": -14.160908866440879,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "office",
+   "x": 36.32424682523124,
+   "z": 4.754575188923629,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "police",
+   "x": -16.537932426284527,
+   "z": 14.118847828218716,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "university",
+   "x": -10.959739100839943,
+   "z": -14.185896950773897,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 34.81267102418933,
+   "z": 23.60615971907973,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -12.576464691502043,
+   "z": 23.417003200692125,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 38.97475430991035,
+   "z": -4.836107533238829,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -30.960492619881407,
+   "z": 24.211582204094153,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -23.085226418729867,
+   "z": 14.420932772289962,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_site",
+   "x": 9.607704092445783,
+   "z": -24.203837936557825,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 41.21502676308155,
+   "z": 23.71467174827121,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 17.318108334264252,
+   "z": -23.639129670197143,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -29.26674481226364,
+   "z": 14.412443671142684,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_station",
+   "x": 33.62413889686577,
+   "z": -23.73241349479649,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_government",
+   "x": -29.00289477886399,
+   "z": -4.638653751602397,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_court",
+   "x": -35.35464885653928,
+   "z": 14.256764558237048,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_maden",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 41.33340262328391,
+   "z": -24.15125889937626,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_maden",
+   "action": "garage",
+   "target": "n_maden",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Kömürtepe Otoparkı"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "market",
+   "x": 14.885372232971715,
+   "z": 23.389037697529417,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "lodging",
+   "x": 33.98917675423436,
+   "z": 4.4046824390301484,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "jobs",
+   "x": 8.210365069145336,
+   "z": 23.41459033587016,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "school",
+   "x": -8.433119990117849,
+   "z": 4.414839281293098,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "barber",
+   "x": -7.474750718718861,
+   "z": 23.40082270570565,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "office",
+   "x": 34.85208688011626,
+   "z": 23.3941176624503,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "police",
+   "x": -17.18311999011785,
+   "z": 4.375887796527241,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "university",
+   "x": -12.492869641736617,
+   "z": 23.424874398391694,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 40.61265929609072,
+   "z": 23.392416898882946,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -18.018118923017756,
+   "z": 23.401143233827312,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -35.75988102137344,
+   "z": 23.404604309704155,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -41.23326148209162,
+   "z": 23.405714949942194,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 19.285372232971717,
+   "z": 23.389037697529417,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_site",
+   "x": 38.58917675423436,
+   "z": 4.4046824390301484,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 2.700000000000003,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 25.200000000000003,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 32.7,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_station",
+   "x": 40.2,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_government",
+   "x": -26.299999999999997,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_court",
+   "x": -33.8,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -41.3,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_baraj",
+   "action": "garage",
+   "target": "n_baraj",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Baraj Otoparkı"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "market",
+   "x": -13.167743321228773,
+   "z": 4.574564819433727,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "lodging",
+   "x": 34.776309267082254,
+   "z": 27.153445352427656,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "jobs",
+   "x": 35.55644262877759,
+   "z": 4.906321996357292,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "school",
+   "x": -13.809909475687892,
+   "z": 28.513183601386842,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "barber",
+   "x": 18.608189344464336,
+   "z": -5.0151120821945385,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "office",
+   "x": 9.978096494788769,
+   "z": -5.636730994144456,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "police",
+   "x": 26.589091656717937,
+   "z": -5.080317653296516,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "university",
+   "x": 35.34163046048721,
+   "z": -4.535882718861104,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -12.576564857165796,
+   "z": -5.601609042054043,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 41.6978750725463,
+   "z": -5.32981481780298,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -32.024385324826,
+   "z": 28.602756055863573,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -37.892899571568705,
+   "z": 5.49638749503065,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 16.807049698524644,
+   "z": -27.482898296904743,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_site",
+   "x": -39.87798625935102,
+   "z": 28.860053491313003,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 8.689943870459683,
+   "z": -28.972183032310568,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 25.49497691715602,
+   "z": -28.40042336347978,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 34.42924869125942,
+   "z": -29.579632732667953,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_station",
+   "x": -38.53978132514749,
+   "z": -5.536908584367483,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_government",
+   "x": -14.462782135535964,
+   "z": -28.625542446854524,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_court",
+   "x": -40.92035769883078,
+   "z": -25.438145706057547,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -35.22035769883078,
+   "z": -25.438145706057547,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_goknar",
+   "action": "garage",
+   "target": "n_goknar",
+   "x": 13.399999999999999,
+   "z": 5.300000000000001,
+   "reach": 3,
+   "name": "Göknar Otoparkı"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "market",
+   "x": 23.754387435596435,
+   "z": -4.377251421485562,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "lodging",
+   "x": 29.479035068536177,
+   "z": -4.402764804591425,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "jobs",
+   "x": 17.937208174215627,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "school",
+   "x": 35.105352805834265,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "barber",
+   "x": 11.829521017428487,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "office",
+   "x": 40.97301801610738,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "police",
+   "x": -7.093603305146093,
+   "z": -12.0964014556841,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "university",
+   "x": -10.470212220074602,
+   "z": 23.404482717579228,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -12.917236852692435,
+   "z": -12.100000000000001,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -16.09410001570358,
+   "z": 23.424383737391324,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -18.415313542261714,
+   "z": -12.100000000000001,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -21.564626373955974,
+   "z": 23.3945707679959,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -24.07426239275373,
+   "z": -12.100000000000001,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_site",
+   "x": -26.72032828563824,
+   "z": 23.402938380406702,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -30.021462111920115,
+   "z": -12.110284506727478,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -31.88817894128151,
+   "z": 23.410602038633076,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -35.875966717349364,
+   "z": -12.07684944595676,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_station",
+   "x": -36.80753360511735,
+   "z": 23.409865932364482,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_government",
+   "x": -41.53349855914712,
+   "z": -12.077322289708537,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_court",
+   "x": -41.66280067921616,
+   "z": 23.414121768879703,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -25.4,
+   "z": 31,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_baglar",
+   "action": "garage",
+   "target": "n_baglar",
+   "x": 13.400000000000002,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Bağlar Otoparkı"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_farm",
+   "x": 31.935600566957145,
+   "z": 28.51510884191375,
+   "reach": 1.8,
+   "name": "Çiftlik"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "market",
+   "x": -3.019064710498789,
+   "z": -4.3812419703928756,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "lodging",
+   "x": 3.0764663199079205,
+   "z": -4.397084488160909,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "jobs",
+   "x": -8.752103268855718,
+   "z": -4.392392047913745,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "school",
+   "x": 9.165858620102515,
+   "z": -4.384637756855227,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "barber",
+   "x": 14.914830401411743,
+   "z": -4.4209527115803215,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "office",
+   "x": -14.591494113975205,
+   "z": -4.391324268211611,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "police",
+   "x": 32.507706142310056,
+   "z": 4.401298306998797,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "university",
+   "x": -32.7820492692641,
+   "z": 4.402971520880238,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -33.221320437116084,
+   "z": 28.99791925898753,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 40.78560056695714,
+   "z": 27.924967249995095,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -40.79584776808042,
+   "z": 4.413924611476251,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -41.17602741823066,
+   "z": 29.607519606756973,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 41.35770614231005,
+   "z": 4.379838219890371,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_site",
+   "x": 32.0620270700194,
+   "z": -4.422396002453752,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 3.7529601897695084,
+   "z": -28.003731181006877,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 40.91202707001939,
+   "z": -4.391441144281998,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -2.3700374837731957,
+   "z": -28.191831732750867,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_station",
+   "x": -8.678434475313408,
+   "z": -27.9205379799474,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_government",
+   "x": 9.932522412878459,
+   "z": -28.70392056170385,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_court",
+   "x": -14.831573530635797,
+   "z": -28.486020379676482,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_harman",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 15.506385684013367,
+   "z": -28.786279474338514,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_harman",
+   "action": "garage",
+   "target": "n_harman",
+   "x": -9.600000000000001,
+   "z": 5.300000000000001,
+   "reach": 3,
+   "name": "Harmanlı Otoparkı"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "market",
+   "x": 33.145449818391356,
+   "z": 14.208998000074644,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "lodging",
+   "x": -16.788823091518136,
+   "z": 14.39916689178208,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "jobs",
+   "x": -12.0467754307203,
+   "z": -23.74939160806825,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "school",
+   "x": -40.44522140310146,
+   "z": -14.297949720406905,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "barber",
+   "x": 40.86567220589845,
+   "z": 14.438513904134744,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "office",
+   "x": -38.8526801562868,
+   "z": -23.526815778028684,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "police",
+   "x": 32.27695000758395,
+   "z": -14.371234203083443,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "university",
+   "x": -15.941366514097902,
+   "z": 24.334578648337626,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 36.03878536606208,
+   "z": 24.09907893842319,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -38.422605166677386,
+   "z": 13.391383435577154,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 41.40237910212483,
+   "z": -14.487291383417325,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": 37.13980795843527,
+   "z": -24.298222798691132,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -41.87554489942267,
+   "z": 23.643848919845187,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_site",
+   "x": -32.84522140310146,
+   "z": -14.297949720406905,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -36.97554489942267,
+   "z": 23.643848919845187,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -31.452680156286803,
+   "z": -23.526815778028684,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -7.146775430720299,
+   "z": -23.74939160806825,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_station",
+   "x": 40.83878536606207,
+   "z": 24.09907893842319,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_government",
+   "x": -12.088823091518135,
+   "z": 14.39916689178208,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_court",
+   "x": -11.341366514097901,
+   "z": 24.334578648337626,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -30.299999999999997,
+   "z": 22,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_bilgi",
+   "action": "garage",
+   "target": "n_bilgi",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Bilgi Tepesi Otoparkı"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "market",
+   "x": 33.48199354046956,
+   "z": 4.890695770794993,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "lodging",
+   "x": 10.130224854964762,
+   "z": 23.78096799867926,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "jobs",
+   "x": -8.012492217352847,
+   "z": 13.475649292289745,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "school",
+   "x": 28.43007165500894,
+   "z": -5.084824603248853,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "barber",
+   "x": 30.407875621970742,
+   "z": 24.90401733173057,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "office",
+   "x": -13.534720324445516,
+   "z": 24.963183105946516,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "police",
+   "x": -21.942744481556584,
+   "z": 13.611930513381957,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "university",
+   "x": 40.5915183253109,
+   "z": -5.012908935162705,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 40.49203160536243,
+   "z": 24.34204444696661,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 11.500064248498528,
+   "z": -24.308059233333914,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 21.587447837819344,
+   "z": -24.972553770220838,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -13.288189827185125,
+   "z": -24.787390600692014,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -30.724707720103908,
+   "z": -4.555152436241043,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_site",
+   "x": 36.87212279062253,
+   "z": -24.654026170319412,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -38.156584836076945,
+   "z": 13.444591831939762,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -38.430994459893554,
+   "z": 24.582601551909466,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -39.092987592797726,
+   "z": -5.408718082297128,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_station",
+   "x": -39.87921482818201,
+   "z": -23.722037340537646,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_government",
+   "x": 33.430071655008945,
+   "z": -5.084824603248853,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_court",
+   "x": -8.634720324445516,
+   "z": 24.963183105946516,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -34.97921482818201,
+   "z": -23.722037340537646,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_yesilvadi",
+   "action": "garage",
+   "target": "n_yesilvadi",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Yeşilvadi Otoparkı"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_rail",
+   "x": 0,
+   "z": -10.5,
+   "reach": 1.8,
+   "name": "Tren garı"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "market",
+   "x": 15.15693655910436,
+   "z": 23.581595312885472,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "lodging",
+   "x": 8.727724066306838,
+   "z": 23.6379959913902,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "jobs",
+   "x": 2.96230661617592,
+   "z": 23.692184894683304,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "school",
+   "x": 36.59602024191991,
+   "z": 13.824389675294515,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "barber",
+   "x": -12.271511350863149,
+   "z": 14.5711559784133,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "office",
+   "x": -18.115640556276777,
+   "z": 14.185995035711677,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "police",
+   "x": -17.663381903793198,
+   "z": 23.808011831482872,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "university",
+   "x": -34.206535342824644,
+   "z": 4.383235737239011,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -33.776181713340335,
+   "z": 23.56634491118602,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -40.535596994217485,
+   "z": 4.7079856867087075,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -40.06889086822048,
+   "z": 23.548476178385314,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": 40.89602024191991,
+   "z": 13.824389675294515,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 24.200000000000003,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_site",
+   "x": 31.700000000000003,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 39.2,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -24.299999999999997,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 21.200000000000003,
+   "z": -11,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_station",
+   "x": 34.2,
+   "z": -11,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_government",
+   "x": -31.799999999999997,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_court",
+   "x": 41.7,
+   "z": -11,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -39.3,
+   "z": -3,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "ihlamur",
+   "action": "garage",
+   "target": "ihlamur",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Ihlamur Otoparkı"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_workshop",
+   "x": 6.489562839574646,
+   "z": -4.616361837938895,
+   "reach": 1.8,
+   "name": "Sanayi atölyesi"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_bakery",
+   "x": 16.543231551008066,
+   "z": -5.085128630092369,
+   "reach": 1.8,
+   "name": "Fırın"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "market",
+   "x": -14.909366852324457,
+   "z": 5.672665780491662,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "lodging",
+   "x": 10.475593263562768,
+   "z": 24.630301985796542,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "jobs",
+   "x": 19.583327860764694,
+   "z": 24.84177326185163,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "school",
+   "x": 35.83780616899021,
+   "z": 13.70590455380734,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "barber",
+   "x": -8.044839183788282,
+   "z": 23.77514890176244,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "office",
+   "x": -10.524674957571552,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "police",
+   "x": -14.286193850287237,
+   "z": 23.667164064850656,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "university",
+   "x": 38.63986993725412,
+   "z": 23.52809037512634,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 38.47881364137866,
+   "z": -4.506849764182698,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 11.05123790865764,
+   "z": -24.958814702404197,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -27.244829273408975,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": 30.152551170717928,
+   "z": -24.470989424141585,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -14.848408418428154,
+   "z": -24.792520466551647,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_site",
+   "x": -38.1808865328785,
+   "z": 14.279744714614935,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -34.602718107029794,
+   "z": 23.695068871323016,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -37.36159020685591,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -40.83042744983686,
+   "z": 23.766977453744037,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_station",
+   "x": -38.25685764721129,
+   "z": -24.089840494003145,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_government",
+   "x": -4.024674957571552,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_court",
+   "x": 36.65255117071793,
+   "z": -24.470989424141585,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -8.348408418428154,
+   "z": -24.792520466551647,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_demirkoy",
+   "action": "garage",
+   "target": "n_demirkoy",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Demirköy Otoparkı"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_depot",
+   "x": 5.5981468471465625,
+   "z": -4.420304139121436,
+   "reach": 1.8,
+   "name": "Kargo ve depo"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_garage",
+   "x": 8.238859679829329,
+   "z": 24.093936471792404,
+   "reach": 1.8,
+   "name": "Taksi ve otobüs garajı"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "market",
+   "x": -31.06589285641676,
+   "z": 4.562789898517076,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "lodging",
+   "x": -9.636152703431435,
+   "z": 14.599215927370825,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "jobs",
+   "x": 21.736950463922692,
+   "z": 24.38898968901485,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "school",
+   "x": 34.14442312167958,
+   "z": 4.8055002859444365,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "barber",
+   "x": -40.337180039379746,
+   "z": 5.2636124594602745,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "office",
+   "x": 28.79107257202268,
+   "z": -13.705443870963062,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "police",
+   "x": -10.157976555172354,
+   "z": 24.844842382741625,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "university",
+   "x": 39.28656337330001,
+   "z": 24.787766175204887,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 28.67174447532743,
+   "z": -24.033219854708292,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -9.36119341938407,
+   "z": -23.93445945502026,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -25.007948426278308,
+   "z": -24.358016032818703,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -38.122074259002694,
+   "z": -14.083568545500746,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -38.43587884167209,
+   "z": -24.307702028064522,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_site",
+   "x": 41.04442312167957,
+   "z": 4.8055002859444365,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 35.49107257202268,
+   "z": -13.705443870963062,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -18.507948426278308,
+   "z": -24.358016032818703,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -31.935878841672093,
+   "z": -24.307702028064522,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_station",
+   "x": 34.971744475327434,
+   "z": -24.033219854708292,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_government",
+   "x": 11.698146847146564,
+   "z": -4.420304139121436,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_court",
+   "x": 14.238859679829329,
+   "z": 24.093936471792404,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 27.33695046392269,
+   "z": 24.38898968901485,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_hangar",
+   "action": "garage",
+   "target": "n_hangar",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Ambarlı Otoparkı"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_airport",
+   "x": -2,
+   "z": 6.6,
+   "reach": 1.8,
+   "name": "Havaalanı"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "market",
+   "x": 26.80396652687341,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "lodging",
+   "x": -7.487842338520565,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "jobs",
+   "x": 18.134559092018755,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "school",
+   "x": 33.98054179782048,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "barber",
+   "x": 6.913029267452656,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "office",
+   "x": -11.439615177339869,
+   "z": 14.000000000000002,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "police",
+   "x": -12.608231746009546,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "university",
+   "x": -17.526920876430808,
+   "z": 14.000000000000002,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -18.07142110258573,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -23.13963305733632,
+   "z": 14.000000000000002,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -23.837373103643763,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -29.106566083629147,
+   "z": 14.000000000000002,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -29.93938878086628,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_site",
+   "x": -35.34232046965044,
+   "z": 13.996919321059249,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -35.79021285797935,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -41.18377581384266,
+   "z": 14.000000000000002,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -41.33716548566008,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_station",
+   "x": 11.313029267452656,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_government",
+   "x": 38.280541797820476,
+   "z": 30.599999999999998,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_court",
+   "x": -23.299999999999997,
+   "z": 6.6,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 18.200000000000003,
+   "z": 6.6,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_gokkapi",
+   "action": "garage",
+   "target": "n_gokkapi",
+   "x": 13.400000000000002,
+   "z": 14.899999999999999,
+   "reach": 3,
+   "name": "Gökkapı Otoparkı"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "market",
+   "x": 31.063279086258266,
+   "z": 17.35606828997843,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "lodging",
+   "x": -13.05317652290687,
+   "z": 27.661074834468312,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "jobs",
+   "x": 10.238880518940277,
+   "z": 27.200000000000003,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "school",
+   "x": -12.5406781491125,
+   "z": 8.437412957497871,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "barber",
+   "x": 29.889547942602075,
+   "z": 27.596848073368893,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "office",
+   "x": 32.4219902647892,
+   "z": -2.304066197155043,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "police",
+   "x": -13.63269020759035,
+   "z": -26.28674038371537,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "university",
+   "x": 39.971827792065454,
+   "z": 27.2179229499423,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -41.36111733135767,
+   "z": -27.183726393349936,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 11.278405468259006,
+   "z": -26.356085241446273,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 25.642723033805378,
+   "z": -26.99600342491176,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -37.84968655509874,
+   "z": 17.222634603839833,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -37.99563345196657,
+   "z": 27.786642035352994,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_site",
+   "x": 41.00855064820731,
+   "z": -27.174823590274897,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -38.25828416470904,
+   "z": -16.89336513418239,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 32.04272303380538,
+   "z": -26.99600342491176,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 35.46327908625826,
+   "z": 17.35606828997843,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_station",
+   "x": -35.46111733135767,
+   "z": -27.183726393349936,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_government",
+   "x": -7.340678149112501,
+   "z": 8.437412957497871,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_court",
+   "x": -8.532690207590349,
+   "z": -26.28674038371537,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_devre",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 38.32199026478921,
+   "z": -2.304066197155043,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_devre",
+   "action": "garage",
+   "target": "n_devre",
+   "x": 13.399999999999999,
+   "z": 8.299999999999999,
+   "reach": 3,
+   "name": "Devre Otoparkı"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "market",
+   "x": 35.419961324241015,
+   "z": 28.27617036118172,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "lodging",
+   "x": -11.679443640355021,
+   "z": 27.313526306860147,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "jobs",
+   "x": 31.631767061073337,
+   "z": 8.185194793425037,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "school",
+   "x": -15.90165057242848,
+   "z": 16.969846747396517,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "barber",
+   "x": -39.21140260016546,
+   "z": 17.972275534772784,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "office",
+   "x": 34.08486160237808,
+   "z": -16.61717149205506,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "police",
+   "x": -14.51852621731814,
+   "z": -26.54205169524066,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "university",
+   "x": 11.042454155441373,
+   "z": -26.01252854056656,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -38.787015388906006,
+   "z": -2.9582414062111644,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -40.93577785571106,
+   "z": -27.393366715591398,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 29.749964187759907,
+   "z": -26.687759609881322,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -41.22314594453201,
+   "z": 27.250821248220745,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 41.395628542368065,
+   "z": -27.20661366683198,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_site",
+   "x": 39.03176706107334,
+   "z": 8.185194793425037,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -36.22314594453201,
+   "z": 27.250821248220745,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 40.98486160237808,
+   "z": -16.61717149205506,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -32.187015388906005,
+   "z": -2.9582414062111644,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_station",
+   "x": -8.01852621731814,
+   "z": -26.54205169524066,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_government",
+   "x": -9.50165057242848,
+   "z": 16.969846747396517,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_court",
+   "x": -34.735777855711056,
+   "z": -27.393366715591398,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 34.44996418775991,
+   "z": -26.687759609881322,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_cumhuriyet",
+   "action": "garage",
+   "target": "n_cumhuriyet",
+   "x": 13.399999999999999,
+   "z": 8.299999999999999,
+   "reach": 3,
+   "name": "Cumhuriyet Otoparkı"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "market",
+   "x": -11,
+   "z": -6.5,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "barber",
+   "x": 0,
+   "z": -7.9,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "lodging",
+   "x": -15,
+   "z": 17.8,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "office",
+   "x": 17,
+   "z": -0.5,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "school",
+   "x": -16,
+   "z": -24.5,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "university",
+   "x": 38,
+   "z": -24.5,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "police",
+   "x": -30,
+   "z": -9,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "jobs",
+   "x": 14.2,
+   "z": 25.5,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 8,
+   "z": -24.3,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -4,
+   "z": -24.3,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 19,
+   "z": -24.6,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -38,
+   "z": -24.5,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 11,
+   "z": -7.5,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -16.8,
+   "z": 0,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_site",
+   "x": 17.8,
+   "z": 17.5,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 29.5,
+   "z": -9,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_government",
+   "x": 30.5,
+   "z": 13,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_court",
+   "x": 30.5,
+   "z": 17,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 38,
+   "z": 26.5,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_station",
+   "x": -30,
+   "z": -12.4,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "district",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 19.8,
+   "z": -0.2,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "district",
+   "action": "garage",
+   "target": "west",
+   "x": -36,
+   "z": 0.2,
+   "reach": 3,
+   "name": "Çınar Otopark"
+  },
+  {
+   "zone": "district",
+   "action": "garage",
+   "target": "east",
+   "x": 16.2,
+   "z": 6.2,
+   "reach": 3,
+   "name": "Ofis Otoparkı"
+  },
+  {
+   "zone": "district",
+   "action": "garage",
+   "target": "south",
+   "x": -6.4,
+   "z": 25,
+   "reach": 3,
+   "name": "Göl Otoparkı"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "market",
+   "x": 11.705104857799597,
+   "z": -15.533789367042484,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "lodging",
+   "x": 11.032636613119394,
+   "z": 27.200000000000003,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "jobs",
+   "x": 31.09719950677827,
+   "z": 16.983837916527413,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "school",
+   "x": -16.069481066963636,
+   "z": 16.820005435170607,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "barber",
+   "x": 29.47078233538196,
+   "z": 27.308238409156914,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "office",
+   "x": 32.0905209278455,
+   "z": -1.6158031591679904,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "police",
+   "x": -12.286681951675565,
+   "z": 27.200000000000003,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "university",
+   "x": 41.08992574988632,
+   "z": -2.8069721345324075,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 8.650261047389357,
+   "z": -26.963593035796656,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 23.01344741806388,
+   "z": -25.999837533198296,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -37.59092988399789,
+   "z": 18.036401969799776,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": 32.72899235179648,
+   "z": -26.39933558721095,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -38.72014298518188,
+   "z": 27.200000000000003,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_site",
+   "x": -11.379388764221222,
+   "z": -27.07888889559544,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -39.28277302021161,
+   "z": -2.248892101272941,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -38.63408146845177,
+   "z": -26.19088438088074,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -31.620142985181882,
+   "z": 27.200000000000003,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_station",
+   "x": 35.37078233538196,
+   "z": 27.308238409156914,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_government",
+   "x": 36.897199506778264,
+   "z": 16.983837916527413,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_court",
+   "x": 14.250261047389355,
+   "z": -26.963593035796656,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 38.028992351796475,
+   "z": -26.39933558721095,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_kuleler",
+   "action": "garage",
+   "target": "n_kuleler",
+   "x": 13.399999999999999,
+   "z": 8.299999999999999,
+   "reach": 3,
+   "name": "Kuleler Otoparkı"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "market",
+   "x": 10.480363110289908,
+   "z": 27.40897215534933,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "lodging",
+   "x": -36.65802897885442,
+   "z": 27.207245522039013,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "jobs",
+   "x": -9.372553908498958,
+   "z": 17.898362856311728,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "school",
+   "x": 33.511018180567774,
+   "z": 7.565805432957129,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "barber",
+   "x": 25.211170026133768,
+   "z": 27.200000000000003,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "office",
+   "x": 13.909535914422012,
+   "z": -17.075980611937123,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "police",
+   "x": -13.439300571777858,
+   "z": -26.794189085508698,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "university",
+   "x": 37.34663334056968,
+   "z": 27.618473966268358,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -39.53910055526067,
+   "z": -2.442201843694784,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -1.1105179760418835,
+   "z": -16.96742478143424,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -11.944934819545598,
+   "z": 27.420951664925084,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -12.542170777637512,
+   "z": -16.54314153091982,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 10.740879573766142,
+   "z": -26.139419751951934,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_site",
+   "x": -40.216826082672924,
+   "z": 17.206818147457675,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 36.131491849536545,
+   "z": -26.737350800167764,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -37.22218979848549,
+   "z": -26.379031403118276,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -33.716826082672924,
+   "z": 17.206818147457675,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_station",
+   "x": -33.839100555260664,
+   "z": -2.442201843694784,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_government",
+   "x": 16.08036311028991,
+   "z": 27.40897215534933,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_court",
+   "x": -8.739300571777859,
+   "z": -26.794189085508698,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 16.940879573766143,
+   "z": -26.139419751951934,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_altinkopru",
+   "action": "garage",
+   "target": "n_altinkopru",
+   "x": 13.399999999999999,
+   "z": 8.299999999999999,
+   "reach": 3,
+   "name": "Altınköprü Otoparkı"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_fire",
+   "x": 10.682655245345085,
+   "z": 28.188572750962336,
+   "reach": 1.8,
+   "name": "İtfaiye"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "market",
+   "x": -12.046820390173233,
+   "z": 7.671199625998269,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "lodging",
+   "x": 33.18998968158849,
+   "z": 18.135838303179483,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "jobs",
+   "x": -8.865216245016784,
+   "z": 28.21080923076952,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "school",
+   "x": 30.176011204207317,
+   "z": -2.1694105428876362,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "barber",
+   "x": -21.395879808992614,
+   "z": 8.231748155411331,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "office",
+   "x": -20.328663077712996,
+   "z": 27.211640132090544,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "police",
+   "x": -30.958088992713016,
+   "z": 7.678627871209754,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "university",
+   "x": -27.629579982955477,
+   "z": 27.894034103828016,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 29.590478374995293,
+   "z": -26.915868399210733,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -40.165917152073234,
+   "z": 8.09436582737835,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -37.61391943646595,
+   "z": 27.519045280350838,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -17.095879808992613,
+   "z": 8.231748155411331,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -7.746820390173234,
+   "z": 7.671199625998269,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_site",
+   "x": 36.790478374995295,
+   "z": -26.915868399210733,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 36.47601120420732,
+   "z": -2.1694105428876362,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 39.08998968158849,
+   "z": 18.135838303179483,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -16.028663077712995,
+   "z": 27.211640132090544,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_station",
+   "x": 40.2,
+   "z": -10,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_government",
+   "x": 26.700000000000003,
+   "z": -13,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_court",
+   "x": 34.2,
+   "z": -17.400000000000002,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 41.6,
+   "z": -18.200000000000003,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_zafer",
+   "action": "garage",
+   "target": "n_zafer",
+   "x": 13.399999999999999,
+   "z": 8.299999999999999,
+   "reach": 3,
+   "name": "Zafer Otoparkı"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "market",
+   "x": -8.648286570928759,
+   "z": 4.639281205937732,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "lodging",
+   "x": -7.917193113814575,
+   "z": 23.429473733832126,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "jobs",
+   "x": 31.281906882114708,
+   "z": -4.584798558964394,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "school",
+   "x": 32.82975716264919,
+   "z": 23.5585117046372,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "barber",
+   "x": -18.25317033911124,
+   "z": 4.500754706934094,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "office",
+   "x": -14.262585153523833,
+   "z": 23.776613528921732,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "police",
+   "x": 37.82037909557111,
+   "z": -4.607411920337473,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "university",
+   "x": 38.44569507364649,
+   "z": 23.58899087477475,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 8.437465266138314,
+   "z": -23.522183852782472,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 15.139606172405184,
+   "z": -23.653384016209746,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -8.878907910245472,
+   "z": -23.428117349185047,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -14.775760075729341,
+   "z": -23.812194828374775,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 37.27702762167901,
+   "z": -23.523624841799027,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_site",
+   "x": -35.57512057442218,
+   "z": 14.469669477653225,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -33.995034041441976,
+   "z": 23.5163494226872,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -34.10557458291296,
+   "z": -4.782345364964567,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -40.81259746942669,
+   "z": 14.428142484812998,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_station",
+   "x": -40.30007201759145,
+   "z": -4.526459686888848,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_government",
+   "x": -40.46114664897323,
+   "z": 23.503412986686453,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_court",
+   "x": -35.30611665009055,
+   "z": -23.396191127807832,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -41.1187153221108,
+   "z": -23.680635221104602,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_tashan",
+   "action": "garage",
+   "target": "n_tashan",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Taşhan Otoparkı"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "market",
+   "x": 11.174434319417923,
+   "z": 24.33851373621728,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "lodging",
+   "x": -15.908053398970512,
+   "z": 14.20919862035662,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "jobs",
+   "x": 18.48590029832092,
+   "z": 24.40320498725632,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "school",
+   "x": 31.28813278391026,
+   "z": 14.409513212228193,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "barber",
+   "x": -38.88969384459779,
+   "z": 5.341364011995029,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "office",
+   "x": 35.091902648378166,
+   "z": -4.654536888969596,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "police",
+   "x": -15.15896183019504,
+   "z": 24.433095573971514,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "university",
+   "x": 36.46625670315698,
+   "z": 23.85654650981305,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -14.8089682680089,
+   "z": -24.434196668118236,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 30.3330419187434,
+   "z": -23.475482741685116,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 40.22738210139913,
+   "z": -24.28644810944097,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -38.80436273263767,
+   "z": -4.524838232656476,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -39.946937459055334,
+   "z": 24.517466836329547,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_site",
+   "x": -39.48557588378899,
+   "z": -24.464696090645155,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -10.25896183019504,
+   "z": 24.433095573971514,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -31.404362732637672,
+   "z": -4.524838232656476,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -32.785575883788994,
+   "z": -24.464696090645155,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_station",
+   "x": 37.588132783910254,
+   "z": 14.409513212228193,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_government",
+   "x": -8.708968268008903,
+   "z": -24.434196668118236,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_court",
+   "x": 41.16625670315698,
+   "z": 23.85654650981305,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -11.308053398970515,
+   "z": 14.20919862035662,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_sifa",
+   "action": "garage",
+   "target": "n_sifa",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Şifa Otoparkı"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "market",
+   "x": 37.469833394791934,
+   "z": 4.88409627773799,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "lodging",
+   "x": 8.40842432831414,
+   "z": 23.75939911508467,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "jobs",
+   "x": -13.566699541453271,
+   "z": 14.286428850144148,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "school",
+   "x": 26.956918641692024,
+   "z": 23.472618813870938,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "barber",
+   "x": 37.74437906062231,
+   "z": -14.291914410144091,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "office",
+   "x": 17.26817115040496,
+   "z": -24.24552765372209,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "police",
+   "x": -17.338800199050457,
+   "z": 24.061864015797617,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "university",
+   "x": 6.688698365632445,
+   "z": -24.90950322751887,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -29.459270170857195,
+   "z": 13.996076681325214,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -29.779352408300618,
+   "z": -4.813664291333407,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 38.39497104873881,
+   "z": -23.493274122150613,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -14.088365721399896,
+   "z": -23.770734728779644,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -39.14676716038957,
+   "z": 13.337472769757735,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_site",
+   "x": -38.22039111191407,
+   "z": 23.447532166913152,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -39.615185341052715,
+   "z": -24.659917653154114,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -39.76748799526831,
+   "z": -4.70989794144407,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 34.256918641692025,
+   "z": 23.472618813870938,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_station",
+   "x": -10.338800199050457,
+   "z": 24.061864015797617,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_government",
+   "x": 15.308424328314139,
+   "z": 23.75939911508467,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_court",
+   "x": -33.71518534105272,
+   "z": -24.659917653154114,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -8.266699541453274,
+   "z": 14.286428850144148,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_yildiz",
+   "action": "garage",
+   "target": "n_yildiz",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Yıldız Otoparkı"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "market",
+   "x": -12.81434138312936,
+   "z": 4.894113946158905,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "lodging",
+   "x": 10.608650646917521,
+   "z": 24.737388031231237,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "jobs",
+   "x": -9.546147650799249,
+   "z": -4.548373741761315,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "school",
+   "x": 22.51367822265718,
+   "z": 24.82781034335494,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "barber",
+   "x": -11.545356492232532,
+   "z": 24.194844233279582,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "office",
+   "x": -21.554374986449258,
+   "z": -4.813093921681869,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "police",
+   "x": 33.38889526573476,
+   "z": 13.916542609990573,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "university",
+   "x": 34.4494094662834,
+   "z": -13.706682287948206,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 34.120495817780025,
+   "z": 25.00322114280425,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -21.84579270643415,
+   "z": 4.716541756805965,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 11.360357752349227,
+   "z": -23.638642466673627,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -31.82423370236298,
+   "z": 5.709240081219468,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -40.73869210341945,
+   "z": 5.4938211718108505,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_site",
+   "x": 32.24861464677379,
+   "z": -23.543032776471225,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -11.584144538571127,
+   "z": -24.169163014460352,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -36.80931514734402,
+   "z": -5.317437593266369,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -38.71164383541327,
+   "z": -24.855139215663073,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_station",
+   "x": -41.09197461130098,
+   "z": 23.951979455607944,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_government",
+   "x": 40.78889526573475,
+   "z": 13.916542609990573,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_court",
+   "x": -31.411643835413273,
+   "z": -24.855139215663073,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -35.39197461130098,
+   "z": 23.951979455607944,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_isiklar",
+   "action": "garage",
+   "target": "n_isiklar",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Işıklar Otoparkı"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_barracks",
+   "x": 9.006482634413988,
+   "z": -5.967908715899101,
+   "reach": 1.8,
+   "name": "Kışla"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "market",
+   "x": -31.020527829288042,
+   "z": 5.94107921704417,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "lodging",
+   "x": -12.393155785056297,
+   "z": 14.265823305351661,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "jobs",
+   "x": 24.85526071062777,
+   "z": -5.125709802890196,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "school",
+   "x": 33.427514671767135,
+   "z": 4.794619740871712,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "barber",
+   "x": -8.092476608685685,
+   "z": 23.750790558615698,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "office",
+   "x": 41.0707729626249,
+   "z": -5.975901563256049,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "police",
+   "x": -10.741387741174549,
+   "z": -24.834662117646076,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "university",
+   "x": -14.282459711725824,
+   "z": 23.820667827222493,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 8.55793629353866,
+   "z": -23.6837560820044,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -40.58766577253118,
+   "z": 5.2169196043629205,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 28.422400678833945,
+   "z": -24.76737561497139,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -34.7464919005055,
+   "z": 23.588994349073616,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -36.22739616339095,
+   "z": -5.053154916875066,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_site",
+   "x": -40.81327804265311,
+   "z": 23.483619704796,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -38.55810232977383,
+   "z": -23.446765473741102,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 35.52240067883394,
+   "z": -24.76737561497139,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 14.957936293538658,
+   "z": -23.6837560820044,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_station",
+   "x": 16.806482634413985,
+   "z": -5.967908715899101,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_government",
+   "x": 32.25526071062777,
+   "z": -5.125709802890196,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_court",
+   "x": 40.72751467176713,
+   "z": 4.794619740871712,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -31.35810232977383,
+   "z": -23.446765473741102,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_nobettepe",
+   "action": "garage",
+   "target": "n_nobettepe",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Nöbettepe Otoparkı"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "market",
+   "x": -40.10772762307897,
+   "z": 13.901352823851632,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "lodging",
+   "x": 32.44554641498253,
+   "z": 13.494048801879401,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "jobs",
+   "x": 8.75473561277613,
+   "z": -13.780499551503453,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "school",
+   "x": 11.033755529299377,
+   "z": 23.749015238170976,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "barber",
+   "x": -15.175813063746318,
+   "z": 14.600000000000001,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "office",
+   "x": 24.955804539634848,
+   "z": -14.294642212498005,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "police",
+   "x": 27.477091634427193,
+   "z": 23.936173811159094,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "university",
+   "x": 39.92912717816536,
+   "z": -13.904230659955646,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 41.13133774746442,
+   "z": 13.321101183234715,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 9.441140286531299,
+   "z": -24.673014539538414,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 32.70481922593899,
+   "z": -23.678869697335173,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -37.633185835089535,
+   "z": 24.636149907030628,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -35.668774569174275,
+   "z": -23.645582340680992,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_site",
+   "x": 16.654735612776133,
+   "z": -13.780499551503453,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 15.141140286531298,
+   "z": -24.673014539538414,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 35.277091634427194,
+   "z": 23.936173811159094,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -35.60772762307897,
+   "z": 13.901352823851632,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_station",
+   "x": 40.104819225938996,
+   "z": -23.678869697335173,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_government",
+   "x": 18.133755529299375,
+   "z": 23.749015238170976,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_court",
+   "x": -8.175813063746318,
+   "z": 14.600000000000001,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_perde",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 31.555804539634842,
+   "z": -14.294642212498005,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_perde",
+   "action": "garage",
+   "target": "n_perde",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Perde Otoparkı"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "market",
+   "x": 14.039202744676732,
+   "z": -24.724642387987114,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "lodging",
+   "x": 8.193970805313437,
+   "z": -24.86082742268918,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "jobs",
+   "x": 20.115358518180436,
+   "z": -24.55829695157008,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "school",
+   "x": 33.260521786392204,
+   "z": -3.36657205070369,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "barber",
+   "x": -11.566186005901546,
+   "z": -14.443274946662134,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "office",
+   "x": 26.164000744232908,
+   "z": -24.67119306870736,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "police",
+   "x": -7.4152083068597126,
+   "z": -25.124774399958547,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "university",
+   "x": 31.50761017263867,
+   "z": -24.70363152272766,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 31.85472516423324,
+   "z": 7.878733098926023,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 41.25355013849446,
+   "z": -2.8857448119670153,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -14.018302692461294,
+   "z": -25.419153647264466,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": 37.280519745708446,
+   "z": -24.810456181014885,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 39.83079159541288,
+   "z": 6.989655418787151,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_site",
+   "x": -30.656576970176538,
+   "z": -2.731770474161022,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -30.45892091032467,
+   "z": -25.419749254244376,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -30.76394615445053,
+   "z": 7.346207956201397,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -38.33681400993373,
+   "z": -2.8115834051975988,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_station",
+   "x": -38.520801988313906,
+   "z": -24.820907778316176,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_government",
+   "x": -38.514766143867746,
+   "z": 6.8116865215590225,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_court",
+   "x": 30.200000000000003,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_marti",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 1.2000000000000028,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_marti",
+   "action": "garage",
+   "target": "n_marti",
+   "x": 13.399999999999999,
+   "z": -14.700000000000001,
+   "reach": 3,
+   "name": "Martı Otoparkı"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "market",
+   "x": 9.292796363402157,
+   "z": -25.22833334695315,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "lodging",
+   "x": 30.936159957014024,
+   "z": -2.6907213045284157,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "jobs",
+   "x": -15.055501211900264,
+   "z": -14.239857664075682,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "school",
+   "x": 36.592625652567946,
+   "z": -2.8812190763186667,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "barber",
+   "x": -33.638599028787574,
+   "z": -15.287247142195703,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "office",
+   "x": 29.834476797841493,
+   "z": -25.68361556236632,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "police",
+   "x": -15.059838662389666,
+   "z": -25.481079711625352,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "university",
+   "x": -40.206990611332,
+   "z": -15.219680031342433,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -39.31516476878897,
+   "z": -25.036025465698913,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -10.655501211900262,
+   "z": -14.239857664075682,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 35.734476797841495,
+   "z": -25.68361556236632,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -9.659838662389665,
+   "z": -25.481079711625352,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -34.715164768788966,
+   "z": -25.036025465698913,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_site",
+   "x": 37.1,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 42.1,
+   "z": -24,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -40.9,
+   "z": -1.0000000000000004,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 42.1,
+   "z": -31,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_station",
+   "x": 29.200000000000003,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_government",
+   "x": -29.299999999999997,
+   "z": -0.9999999999999996,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_court",
+   "x": -29.299999999999997,
+   "z": -23,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -34.8,
+   "z": -0.9999999999999996,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_kumsal",
+   "action": "garage",
+   "target": "n_kumsal",
+   "x": 13.399999999999999,
+   "z": -14.700000000000001,
+   "reach": 3,
+   "name": "Kumsal Otoparkı"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "market",
+   "x": -7.6358331361028835,
+   "z": -2.620102806447539,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "lodging",
+   "x": 34.95557607128285,
+   "z": -3.006515345210209,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "jobs",
+   "x": 9.69309038883075,
+   "z": -25.994419118389487,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "school",
+   "x": -15.984595104772598,
+   "z": -2.8666778197279204,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "barber",
+   "x": 36.1486074638553,
+   "z": 7.579002705414314,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "office",
+   "x": 37.1309111643117,
+   "z": -25.39837380998069,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "police",
+   "x": -16.716456256457604,
+   "z": -24.659413584228602,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "university",
+   "x": -40.41827474762685,
+   "z": -15.365935851493852,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -42.00327309882268,
+   "z": -25.23124702820787,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 14.69309038883075,
+   "z": -25.994419118389487,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 40.85557607128285,
+   "z": -3.006515345210209,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -34.81827474762685,
+   "z": -15.365935851493852,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -11.316456256457604,
+   "z": -24.659413584228602,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_site",
+   "x": 42.03091116431169,
+   "z": -25.39837380998069,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -37.20327309882268,
+   "z": -25.23124702820787,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 21.200000000000003,
+   "z": -23,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 26.200000000000003,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_station",
+   "x": 0.7000000000000028,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_government",
+   "x": -25.299999999999997,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_court",
+   "x": -6.899999999999999,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 20.6,
+   "z": -31,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_yelken",
+   "action": "garage",
+   "target": "n_yelken",
+   "x": 13.399999999999999,
+   "z": -14.700000000000001,
+   "reach": 3,
+   "name": "Yelken Otoparkı"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_port",
+   "x": 31.195676247461233,
+   "z": -15.236779575841503,
+   "reach": 1.8,
+   "name": "Liman"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "market",
+   "x": 8.634215538110583,
+   "z": -25.90986429187469,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "lodging",
+   "x": 37.63817945211194,
+   "z": -15.279594789166005,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "jobs",
+   "x": 18.33639427713817,
+   "z": -25.261608023324513,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "school",
+   "x": -12.722356593888254,
+   "z": -3.204753797582817,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "barber",
+   "x": 27.478652106721423,
+   "z": -25.34381542808842,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "office",
+   "x": -8.016172417893541,
+   "z": -24.414460078114644,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "police",
+   "x": -14.414174482761883,
+   "z": -24.421063232887533,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "university",
+   "x": 39.42892601923552,
+   "z": -25.71608492952073,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -35.55101647970732,
+   "z": -15.531167371571065,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -34.320029431348665,
+   "z": -24.426458819117396,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -41.254356353136245,
+   "z": -15.58419842789881,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -40.651540403661784,
+   "z": -24.706952999858185,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 31.87865210672142,
+   "z": -25.34381542808842,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_site",
+   "x": 12.934215538110585,
+   "z": -25.90986429187469,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 22.63639427713817,
+   "z": -25.261608023324513,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 22.200000000000003,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 0.7000000000000028,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_station",
+   "x": -22.299999999999997,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_government",
+   "x": -29.9,
+   "z": -1.0000000000000004,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_court",
+   "x": -36.4,
+   "z": -1.0000000000000004,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_liman",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 29.200000000000003,
+   "z": -0.9999999999999996,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_liman",
+   "action": "garage",
+   "target": "n_liman",
+   "x": 13.399999999999999,
+   "z": -14.700000000000001,
+   "reach": 3,
+   "name": "Demirliman Otoparkı"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "market",
+   "x": -15.462510436307639,
+   "z": -3.7746851313277157,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "lodging",
+   "x": 8.260208903392776,
+   "z": -24.51782846599817,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "jobs",
+   "x": 14.049148485891056,
+   "z": -24.71601896448992,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "school",
+   "x": 33.374227022984996,
+   "z": -14.792492602742279,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "barber",
+   "x": -33.63869069392094,
+   "z": -2.4660993650089953,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "office",
+   "x": -14.370617357594892,
+   "z": -25.039061709691303,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "police",
+   "x": 35.62013675090857,
+   "z": -25.48424805488903,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "university",
+   "x": 33.16756852883846,
+   "z": 6.4,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -40.00679087266326,
+   "z": -2.812522912584246,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -41.03527292590588,
+   "z": -25.62169015322579,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 39.66756852883846,
+   "z": 6.4,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -11.062510436307637,
+   "z": -3.7746851313277157,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 39.774227022985,
+   "z": -14.792492602742279,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_site",
+   "x": -7.970617357594891,
+   "z": -25.039061709691303,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -35.13527292590588,
+   "z": -25.62169015322579,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_factory",
+   "x": 20.200000000000003,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 1.7000000000000028,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_station",
+   "x": -21.299999999999997,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_government",
+   "x": -29.9,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_court",
+   "x": -36.4,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": -6.299999999999997,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_pruva",
+   "action": "garage",
+   "target": "n_pruva",
+   "x": 13.399999999999999,
+   "z": -14.700000000000001,
+   "reach": 3,
+   "name": "Pruva Otoparkı"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "market",
+   "x": 31.269899164140224,
+   "z": -15.245127690723168,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "lodging",
+   "x": 9.762440158100798,
+   "z": -25.918780492222865,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "jobs",
+   "x": 17.921887907099446,
+   "z": -25.373330432758664,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "school",
+   "x": -12.93457211246714,
+   "z": -15.522403269994541,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "barber",
+   "x": 25.50818221865222,
+   "z": -25.825719015370122,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "office",
+   "x": 36.489334664493796,
+   "z": -15.368934317829554,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "police",
+   "x": -9.293221144750715,
+   "z": -24.610864571516867,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "university",
+   "x": 33.277991218485404,
+   "z": -25.61850881122518,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 41.57175008869963,
+   "z": -15.273965069581756,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -14.82181214094162,
+   "z": -24.871406167792156,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 41.45047132456675,
+   "z": -25.666698652668853,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -33.84127054035198,
+   "z": -2.900935737509281,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -40.64172715647146,
+   "z": -2.726993594656233,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_site",
+   "x": 11.700000000000003,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 4.200000000000003,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -7.299999999999997,
+   "z": -1,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": 19.200000000000003,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_station",
+   "x": 26.700000000000003,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_government",
+   "x": -14.799999999999997,
+   "z": -1,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_court",
+   "x": 34.2,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_burun",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 41.7,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_burun",
+   "action": "garage",
+   "target": "n_burun",
+   "x": 13.399999999999999,
+   "z": -14.700000000000001,
+   "reach": 3,
+   "name": "Fenerburnu Otoparkı"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "market",
+   "x": 16.823251658538357,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "lodging",
+   "x": 6.108182294573635,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "jobs",
+   "x": 11.885646606911905,
+   "z": 24.72556186439469,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "school",
+   "x": -10.516869348274778,
+   "z": 14.612345211813228,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "barber",
+   "x": 34.28990193391219,
+   "z": 4.4872667647781785,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "office",
+   "x": 26.08067793223541,
+   "z": -4.406907440489158,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "police",
+   "x": -11.635492829559372,
+   "z": 23.833369723078796,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "university",
+   "x": 35.670050118826325,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -14.264370160060935,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -27.178586227309424,
+   "z": 14.283623749564867,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_hall",
+   "x": 14.950769834266975,
+   "z": -21.891365716396827,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -9.782858167262749,
+   "z": -22.04196251539979,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 35.14283898973372,
+   "z": -20.968592151370828,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_site",
+   "x": -32.82130571862799,
+   "z": -4.400000000000001,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -37.4880222461652,
+   "z": 13.78438985941466,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -37.21823085332289,
+   "z": 24.73235208826372,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -40.749042893527076,
+   "z": -4.375362642598339,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_station",
+   "x": -40.20187226859853,
+   "z": -20.912133278243708,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_government",
+   "x": -33.50187226859853,
+   "z": -20.912133278243708,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_court",
+   "x": -20.578586227309426,
+   "z": 14.283623749564867,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_osb",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 41.34283898973372,
+   "z": -20.968592151370828,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_osb",
+   "action": "garage",
+   "target": "n_osb",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Organize Sanayi Otoparkı"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "market",
+   "x": 9.931103078532033,
+   "z": 27.923688857792875,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "lodging",
+   "x": -9.00292260835413,
+   "z": 8.800438708206638,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "jobs",
+   "x": 11.565763492137194,
+   "z": -12.547100771078842,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "school",
+   "x": 36.453525183070454,
+   "z": 17.715469468629458,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "barber",
+   "x": 30.08674546102993,
+   "z": 27.21696558450349,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "office",
+   "x": -10.343014957848936,
+   "z": 28.299210794421377,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "police",
+   "x": 8.217885236558503,
+   "z": -22.654738108254968,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "university",
+   "x": 31.453152774004266,
+   "z": -22.9131199197378,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": 18.167274295566603,
+   "z": -22.159928469615984,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 40.54152798719006,
+   "z": 27.576497036544605,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -41.05476985832211,
+   "z": 27.211314833955843,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": 29.7246374075301,
+   "z": -2.9949939231737526,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -28.334223295876292,
+   "z": 16.925192501244602,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_site",
+   "x": -11.316201869235375,
+   "z": -22.851082947244862,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -38.069716637488455,
+   "z": 18.34752033236437,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -38.332103289314546,
+   "z": -2.6111847968306385,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -38.74597545125289,
+   "z": -22.09618544289842,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_station",
+   "x": 13.017885236558504,
+   "z": -22.654738108254968,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_government",
+   "x": 22.7672742955666,
+   "z": -22.159928469615984,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_court",
+   "x": -36.45476985832211,
+   "z": 27.211314833955843,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 36.0246374075301,
+   "z": -2.9949939231737526,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_gokyuzu",
+   "action": "garage",
+   "target": "n_gokyuzu",
+   "x": 13.399999999999999,
+   "z": 8.299999999999999,
+   "reach": 3,
+   "name": "Gökyüzü Otoparkı"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "market",
+   "x": -16.076837600022557,
+   "z": -4.409917822864372,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "lodging",
+   "x": 30.769850127678367,
+   "z": -14.604033834231087,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "jobs",
+   "x": 31.896957737440243,
+   "z": -23.41048552044667,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "school",
+   "x": 31.700352887436747,
+   "z": 14.6054785312037,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "barber",
+   "x": -14.25960237341933,
+   "z": -23.396589122526347,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "office",
+   "x": 40.700099998293446,
+   "z": -23.397426444804296,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "police",
+   "x": 40.31574116125703,
+   "z": 14.590558982070071,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "university",
+   "x": 30.550633179396396,
+   "z": 23.380651521228717,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -15.669359247293324,
+   "z": 23.41120041613467,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_bank",
+   "x": -34.13663586317561,
+   "z": 14.614488112856636,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -40.836635863175616,
+   "z": 14.605563314119355,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": -11.776837600022557,
+   "z": -4.409917822864372,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": -29.83663586317561,
+   "z": 14.614488112856636,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_site",
+   "x": 36.76985012767837,
+   "z": -14.604033834231087,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": 36.250633179396395,
+   "z": 23.380651521228717,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -10.469359247293324,
+   "z": 23.41120041613467,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -6.899999999999999,
+   "z": -23,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_station",
+   "x": -6.899999999999999,
+   "z": -30,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_government",
+   "x": -6.299999999999997,
+   "z": -16,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_court",
+   "x": -6.299999999999997,
+   "z": -2.9999999999999996,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_arena",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 42.7,
+   "z": -16,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_arena",
+   "action": "garage",
+   "target": "n_arena",
+   "x": 13.399999999999999,
+   "z": -13.700000000000001,
+   "reach": 3,
+   "name": "Arena Otoparkı"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "market",
+   "x": 9.628960248362272,
+   "z": 7.094413990085014,
+   "reach": 1.8,
+   "name": "Çınar Market"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "lodging",
+   "x": 8.52733248276636,
+   "z": -24.87112801449839,
+   "reach": 1.8,
+   "name": "İçeri"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "jobs",
+   "x": 34.13861119216308,
+   "z": -3.5514515697024764,
+   "reach": 1.8,
+   "name": "İş Bulma Merkezi"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "school",
+   "x": 32.763521389383826,
+   "z": -24.565588740247765,
+   "reach": 1.8,
+   "name": "Okul"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "barber",
+   "x": -13.66906129596755,
+   "z": 7.475749780412298,
+   "reach": 1.8,
+   "name": "Berber"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "office",
+   "x": -13.815298724081368,
+   "z": -25.30407885686727,
+   "reach": 1.8,
+   "name": "Ofis"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "police",
+   "x": -38.488234700169414,
+   "z": -3.0266853663255464,
+   "reach": 1.8,
+   "name": "Polis Merkezi"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "university",
+   "x": -38.72003140905872,
+   "z": -24.997797965770587,
+   "reach": 1.8,
+   "name": "Üniversite"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_hospital",
+   "x": -8.86906129596755,
+   "z": 7.475749780412298,
+   "reach": 1.8,
+   "name": "Hastane"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_bank",
+   "x": 13.227332482766359,
+   "z": -24.87112801449839,
+   "reach": 1.8,
+   "name": "Banka"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_hall",
+   "x": -9.115298724081367,
+   "z": -25.30407885686727,
+   "reach": 1.8,
+   "name": "Belediye"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_cafe",
+   "x": 17.700000000000003,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Kafe"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_restaurant",
+   "x": 1.7000000000000028,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Restoran"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_site",
+   "x": 40.7,
+   "z": -23,
+   "reach": 1.8,
+   "name": "Şantiye sahası"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_hotel",
+   "x": -20.299999999999997,
+   "z": 5.000000000000001,
+   "reach": 1.8,
+   "name": "Çınar Oteli"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_factory",
+   "x": -30.299999999999997,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Fabrika"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_gallery",
+   "x": -30.299999999999997,
+   "z": -1,
+   "reach": 1.8,
+   "name": "Araç Galerisi ve servis"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_station",
+   "x": -30.299999999999997,
+   "z": -23,
+   "reach": 1.8,
+   "name": "Polis karakolu"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_government",
+   "x": 41.6,
+   "z": -17,
+   "reach": 1.8,
+   "name": "Kamu Yönetimi"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_court",
+   "x": 41.6,
+   "z": -1.0000000000000004,
+   "reach": 1.8,
+   "name": "Adliye"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "enter",
+   "target": "w_plaza",
+   "x": 40.1,
+   "z": -31,
+   "reach": 1.8,
+   "name": "Çınar Plaza"
+  },
+  {
+   "zone": "n_begonvil",
+   "action": "garage",
+   "target": "n_begonvil",
+   "x": 13.399999999999999,
+   "z": -14.700000000000001,
+   "reach": 3,
+   "name": "Begonvil Otoparkı"
+  },
+  {
+   "zone": "g_yeniufuk",
+   "action": "garage",
+   "target": "g_yeniufuk",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Yeni Ufuk Otoparkı"
+  },
+  {
+   "zone": "g_filizli",
+   "action": "garage",
+   "target": "g_filizli",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Filizli Otoparkı"
+  },
+  {
+   "zone": "g_fidanlik",
+   "action": "garage",
+   "target": "g_fidanlik",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Fidanlık Otoparkı"
+  },
+  {
+   "zone": "g_tomurcuk",
+   "action": "garage",
+   "target": "g_tomurcuk",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Tomurcuk Otoparkı"
+  },
+  {
+   "zone": "g_gelecek",
+   "action": "garage",
+   "target": "g_gelecek",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Gelecektepe Otoparkı"
+  },
+  {
+   "zone": "g_kuzeyyaka",
+   "action": "garage",
+   "target": "g_kuzeyyaka",
+   "x": 13.399999999999999,
+   "z": 5.299999999999999,
+   "reach": 3,
+   "name": "Kuzeyyaka Otoparkı"
+  },
+  {
+   "zone": "market",
+   "action": "exit",
+   "target": "market",
+   "x": 0,
+   "z": 4.15,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "barber",
+   "action": "exit",
+   "target": "barber",
+   "x": 0,
+   "z": 3.17,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "lodging",
+   "action": "exit",
+   "target": "lodging",
+   "x": 0,
+   "z": 2.9,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "office",
+   "action": "exit",
+   "target": "office",
+   "x": 0,
+   "z": 4.9,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "school",
+   "action": "exit",
+   "target": "school",
+   "x": 0,
+   "z": 4.4,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "university",
+   "action": "exit",
+   "target": "university",
+   "x": 0,
+   "z": 4.4,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "police",
+   "action": "exit",
+   "target": "police",
+   "x": 0,
+   "z": 4.4,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "jobs",
+   "action": "exit",
+   "target": "jobs",
+   "x": 0,
+   "z": 4.4,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_restaurant",
+   "action": "exit",
+   "target": "w_restaurant",
+   "x": 0,
+   "z": 6.3999999999999995,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_cafe",
+   "action": "exit",
+   "target": "w_cafe",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_hotel",
+   "action": "exit",
+   "target": "w_hotel",
+   "x": 0,
+   "z": 6.3999999999999995,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_hospital",
+   "action": "exit",
+   "target": "w_hospital",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_bank",
+   "action": "exit",
+   "target": "w_bank",
+   "x": 0,
+   "z": 6.3999999999999995,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_hall",
+   "action": "exit",
+   "target": "w_hall",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_site",
+   "action": "exit",
+   "target": "w_site",
+   "x": 0,
+   "z": 6.3999999999999995,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_gallery",
+   "action": "exit",
+   "target": "w_gallery",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_government",
+   "action": "exit",
+   "target": "w_government",
+   "x": 0,
+   "z": 6.3999999999999995,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_court",
+   "action": "exit",
+   "target": "w_court",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_factory",
+   "action": "exit",
+   "target": "w_factory",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_farm",
+   "action": "exit",
+   "target": "w_farm",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_station",
+   "action": "exit",
+   "target": "w_station",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_plaza",
+   "action": "exit",
+   "target": "w_plaza",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_workshop",
+   "action": "exit",
+   "target": "w_workshop",
+   "x": 0,
+   "z": 6.3999999999999995,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_bakery",
+   "action": "exit",
+   "target": "w_bakery",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_depot",
+   "action": "exit",
+   "target": "w_depot",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_garage",
+   "action": "exit",
+   "target": "w_garage",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_rail",
+   "action": "exit",
+   "target": "w_rail",
+   "x": 0,
+   "z": 2.6,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_airport",
+   "action": "exit",
+   "target": "w_airport",
+   "x": 0,
+   "z": 2.6,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_port",
+   "action": "exit",
+   "target": "w_port",
+   "x": 0,
+   "z": 2.6,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_mine",
+   "action": "exit",
+   "target": "w_mine",
+   "x": 0,
+   "z": 2.6,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_fire",
+   "action": "exit",
+   "target": "w_fire",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "w_barracks",
+   "action": "exit",
+   "target": "w_barracks",
+   "x": 0,
+   "z": 4.5,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "apartment",
+   "action": "exit",
+   "target": "apartment",
+   "x": 0,
+   "z": 3.05,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "house",
+   "action": "exit",
+   "target": "house",
+   "x": 0,
+   "z": 3.65,
+   "reach": 1.8,
+   "name": "Dışarı"
+  },
+  {
+   "zone": "villa",
+   "action": "exit",
+   "target": "villa",
+   "x": 0,
+   "z": 4.3500000000000005,
+   "reach": 1.8,
+   "name": "Dışarı"
+  }
+ ],
+ "boardReach": 1.5,
+ "rentals": [
+  {
+   "id": "bicycle",
+   "name": "Bisiklet",
+   "feeMinor": 0
+  },
+  {
+   "id": "scooter",
+   "name": "Motosiklet",
+   "feeMinor": 1000
+  },
+  {
+   "id": "car",
+   "name": "Otomobil",
+   "feeMinor": 2500
+  },
+  {
+   "id": "electric",
+   "name": "Elektrikli otomobil",
+   "feeMinor": 3000
+  },
+  {
+   "id": "suv",
+   "name": "Arazi aracı",
+   "feeMinor": 3500
+  },
+  {
+   "id": "pickup",
+   "name": "Kamyonet",
+   "feeMinor": 3500
+  },
+  {
+   "id": "sports",
+   "name": "Spor otomobil",
+   "feeMinor": 8000
+  }
+ ],
  "walkSpeed": 5,
  "runSpeed": 8,
  "phrases": [

@@ -10,6 +10,8 @@ using ProjectLife.Net;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace ProjectLife.Tests
 {
@@ -185,7 +187,31 @@ namespace ProjectLife.Tests
 
             // Walk to the market door and go in: no outdoor world inside a room.
             yield return WalkTo(boot, -11, -6.5, 1.0f, 8f);
-            boot.walker.Travel(new PortalWay { kind = "enter", room = "market" });
+            Assert.IsTrue(boot.hud.Buttons["interact"].gameObject.activeSelf);
+#if UNITY_EDITOR
+            var route = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            var background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            keyboard.MakeCurrent();
+            try
+            {
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                InputSystem.settings.backgroundBehavior = background;
+#if UNITY_EDITOR
+                InputSystem.settings.editorInputBehaviorInPlayMode = route;
+#endif
+            }
             var until = Time.realtimeSinceStartup + 4f;
             while (boot.world.HoodId != "market" && Time.realtimeSinceStartup < until) yield return null;
             UnityEngine.Debug.Log("PL_TRAVEL enter problem='" + boot.walker.LastTravelProblem + "' zone=" + boot.walker.room.State.players[boot.walker.selfId].zone);
@@ -202,7 +228,8 @@ namespace ProjectLife.Tests
 
             // Walk out again: the district comes back around the character.
             yield return WalkTo(boot, 0, 4.15, 1.0f, 4f);
-            boot.walker.Travel(new PortalWay { kind = "exit", room = "market" });
+            Assert.IsTrue(boot.hud.Buttons["interact"].gameObject.activeSelf);
+            boot.hud.Buttons["interact"].onClick.Invoke();
             until = Time.realtimeSinceStartup + 4f;
             while (boot.world.HoodId != "district" && Time.realtimeSinceStartup < until) yield return null;
             yield return Wait(0.8f);
@@ -418,7 +445,9 @@ namespace ProjectLife.Tests
             while ((boot.follow == null || boot.follow.target == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
             Assert.AreEqual("district", boot.world.HoodId);
             yield return WalkTo(boot, 16.2, 6.2, 1.0f, 12f);                   // the east garage stand
-            boot.walker.Vehicle("take", model: "bicycle", garage: "east");
+            boot.hud.Buttons["interact"].onClick.Invoke();
+            Assert.IsTrue(boot.hud.Buttons["rent:bicycle"].gameObject.activeInHierarchy);
+            boot.hud.Buttons["rent:bicycle"].onClick.Invoke();
             var until = Time.realtimeSinceStartup + 4f;
             while (!boot.walker.Driving && Time.realtimeSinceStartup < until) yield return null;
             UnityEngine.Debug.Log("PL_VEHICLE take problem='" + boot.walker.LastVehicleProblem + "' driving=" + boot.walker.Driving);
@@ -452,13 +481,19 @@ namespace ProjectLife.Tests
             boot.walker.moveOverride = new UnityEngine.Vector2(0, 0);
             yield return Wait(1.0f);
             Assert.Less(Math.Abs(car.v), 0.5, "the vehicle has stopped");
-            boot.walker.Vehicle("leave");
+            Assert.IsTrue(boot.hud.Buttons["interact"].gameObject.activeSelf);
+            boot.hud.Buttons["interact"].onClick.Invoke();
             until = Time.realtimeSinceStartup + 3f;
             while (boot.walker.Driving && Time.realtimeSinceStartup < until) yield return null;
             Assert.AreEqual("", boot.walker.LastVehicleProblem ?? "");
             Assert.IsFalse(boot.walker.Driving, "got off");
             yield return Wait(0.8f);
             Assert.IsNotNull(boot.walker.PredictedPosition, "walking prediction resumes on foot");
+            Assert.IsTrue(boot.hud.Buttons["interact"].gameObject.activeSelf);
+            boot.hud.Buttons["interact"].onClick.Invoke();
+            until = Time.realtimeSinceStartup + 3f;
+            while (!boot.walker.Driving && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual(car.id, me.vehicle, "board the parked rental again");
             UnityEngine.Object.Destroy(go);
             yield return Wait(0.2f);
         }
