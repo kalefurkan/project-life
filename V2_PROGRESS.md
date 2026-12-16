@@ -123,3 +123,6 @@ Market, berber, ofis ve derslik görselleri docs/design/index.html sayfasına ek
 
 ### 16 Aralık 2026 • Çevrimdışı araç seti
 25 araç için Blender kaynakları ve GLB dosyaları assets/review/vehicles altında. Önizlemeler docs/design/index.html içinde. 10 sürülebilir aracın ölçüleri oyun verisiyle eşleşiyor. Set onayı beklenirken Unity projesine ekleme yapılmadı.
+
+### 16 Aralık 2026 • Karakter görünümleri
+İlk sekiz görünümle katalog 230 modele ulaştı. assets/review/characters içindeki .blend dosyalarında iskelet ve klipler var. Aynı dizindeki GLB dosyaları yalnızca katalog pozu içeriyor. Set onayı henüz alınmadı, Unity değişmedi.

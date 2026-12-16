@@ -226,3 +226,11 @@
 | [Tarla traktörü](assets/review/vehicles/vh_tractor.glb) | Araçlar | 452 | Düz renk | Taslak |
 | [Yük kamyonu](assets/review/vehicles/vh_truck.glb) | Araçlar | 696 | Düz renk | Taslak |
 | [Panelvan](assets/review/vehicles/vh_van.glb) | Araçlar | 480 | Düz renk | Taslak |
+| [Şantiye çalışanı](assets/review/characters/qt_builder.glb) | Karakterler | 6812 | Düz renk | Taslak |
+| [Banka görevlisi](assets/review/characters/qt_clerk.glb) | Karakterler | 6498 | Düz renk | Taslak |
+| [Çiftçi](assets/review/characters/qt_grower.glb) | Karakterler | 6548 | Düz renk | Taslak |
+| [Yönetici](assets/review/characters/qt_manager.glb) | Karakterler | 6634 | Düz renk | Taslak |
+| [Tamirci](assets/review/characters/qt_mechanic.glb) | Karakterler | 7924 | Düz renk | Taslak |
+| [Mahalle sakini](assets/review/characters/qt_neighbor.glb) | Karakterler | 5776 | Düz renk | Taslak |
+| [Sporcu](assets/review/characters/qt_runner.glb) | Karakterler | 4544 | Düz renk | Taslak |
+| [Üniversite öğrencisi](assets/review/characters/qt_student.glb) | Karakterler | 6424 | Düz renk | Taslak |

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "qt_builder",
+    "path": "assets/review/characters/qt_builder.glb",
+    "triangles": 6812,
+    "size": [
+      0.52,
+      1.82,
+      0.34
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "qt_clerk",
+    "path": "assets/review/characters/qt_clerk.glb",
+    "triangles": 6498,
+    "size": [
+      0.52,
+      1.84,
+      0.39
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "qt_grower",
+    "path": "assets/review/characters/qt_grower.glb",
+    "triangles": 6548,
+    "size": [
+      0.53,
+      1.86,
+      0.37
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "qt_manager",
+    "path": "assets/review/characters/qt_manager.glb",
+    "triangles": 6634,
+    "size": [
+      0.53,
+      1.85,
+      0.37
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "qt_mechanic",
+    "path": "assets/review/characters/qt_mechanic.glb",
+    "triangles": 7924,
+    "size": [
+      0.53,
+      1.85,
+      0.38
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "qt_neighbor",
+    "path": "assets/review/characters/qt_neighbor.glb",
+    "triangles": 5776,
+    "size": [
+      0.53,
+      1.85,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "qt_runner",
+    "path": "assets/review/characters/qt_runner.glb",
+    "triangles": 4544,
+    "size": [
+      0.52,
+      1.83,
+      0.32
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "qt_student",
+    "path": "assets/review/characters/qt_student.glb",
+    "triangles": 6424,
+    "size": [
+      0.52,
+      1.85,
+      0.37
+    ],
+    "warnings": 0
+  }
+]

@@ -40,3 +40,7 @@ Object.assign(designNames,{
  vh_pickup:'Kamyonet',vh_jeep:'Arazi aracı',vh_truck:'Yük kamyonu',vh_tanker:'Tanker',vh_mixer:'Beton mikseri',
  vh_garbage:'Çöp kamyonu',vh_fire:'İtfaiye aracı',vh_tractor:'Tarla traktörü',vh_motorbike:'Motosiklet',vh_scooter:'Skuter'
 });
+Object.assign(designNames,{
+ qt_builder:'Şantiye çalışanı',qt_clerk:'Banka görevlisi',qt_grower:'Çiftçi',qt_manager:'Yönetici',
+ qt_mechanic:'Tamirci',qt_neighbor:'Mahalle sakini',qt_runner:'Sporcu',qt_student:'Üniversite öğrencisi'
+});

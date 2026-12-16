@@ -33,3 +33,8 @@ node tools/design-review/test-catalogue.mjs
 - Sepetli bisikleti sıfırdan modelledim. Mevcut şehir üreticisinden 24 aracı uyarladım. Her tekerleğin dönüş merkezi ayrı. Ön camları ve yan camları katalog görüntülerinde kontrol ettim, minibüs ve karavandaki yüzey çakışmasını giderdim.
 - Üretim için `blender -b --factory-startup --python-exit-code 1 -P tools/design-review/vehicles.py`, ardından `node tools/design-review/render.mjs vehicles` ve `node tools/design-review/test-vehicles.mjs` çalıştırılır. 25 modelde tekerlekler ve zemin, 10 sürülebilir modelde ayrıca uzunluk ve genişlik denetlendi.
 - 222 model ve 4 oda düzeni mevcut. Karakterler ve çevre tasarımı devam edecek. Yeni araçlar henüz oyunda denenmedi.
+
+### 16 Aralık 2026 • İlk sekiz karakter görünümü
+Depodaki Quaternius Modular Men/Women ve Universal Animation Library kaynaklarını (CC0, docs/assets/ART_BIBLE.md §10–11) kullandım. İki iskelette sekiz farklı baş, iş kıyafetleri, gündelik giysiler ve takım elbiseler kullanıldı. Her görünümün baş, gövde, ten, saç ve kumaş tarifi tools/design-review/characters.py içindeki looks listesinde.
+
+Blender dosyalarını test-characters.py ile yeniden açarak her birinde dört parçanın aynı iskelete bağlı olduğunu ve 16 klibin korunduğunu doğruladım. Katalog GLB dosyaları sabit pozlu önizlemelerdir. Sekiz görüntüyü inceledim. Hareketlerin görsel denetimi, yeme ve içme pozları ile ek meslek aksesuarları henüz tamamlanmadı.
