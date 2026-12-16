@@ -103,3 +103,6 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 - Mac kilitliyken aynı projenin yerel kopyasında WorldImporter ve ayrı inceleme kamerası ile Unity görüntüleri alındı. Oyuncu takip kamerası, gerçek telefon, elle alışveriş ve bisiklet henüz doğrulanmadı. Diğer binalar geçici kutular. Kullanıcı görünüşü onaylamadan üretimi genişletme. Sırada E ve araç düğmeleri var.
 
 - Görüntüler [yakın](docs/assets/market/near.png), [uzak](docs/assets/market/far.png), [web](docs/assets/market/lab.png). Belediye kutusu soldaki tezgâhı kısmen kapatıyor.
+
+## 16 Aralık 2026 — Görsel tarz kabulü ve set önceliği
+Kullanıcı Çınar Market'in görsel tarzını onayladı. Yeni sıra tüm seti Unity dışında hazırlamak, kullanıcıya göstermek, set için açık onay almak ve sonra Unity’ye aktarmak. Mevcut tek market örneği korunur. Tarz onayı tek başına set onayı sayılmaz.

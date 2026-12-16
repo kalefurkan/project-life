@@ -1646,7 +1646,7 @@
     },
     {
       "assetId": "cb_market_v21",
-      "name": "cb market v21",
+      "name": "Çınar Market",
       "category": "buildings",
       "subcategory": null,
       "sourceUrl": null,
@@ -1676,7 +1676,7 @@
         ]
       },
       "animationClips": [],
-      "qualityStatus": "draft",
+      "qualityStatus": "approved",
       "version": 4,
       "hash": "625c43569f78864a0641b850805405f60fb6cb55db3a8c48bfae985d7216acff",
       "tags": [
