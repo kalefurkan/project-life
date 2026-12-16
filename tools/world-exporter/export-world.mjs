@@ -65,7 +65,7 @@ for(const id of Object.keys(W.portals)) {
 manifest.hierarchy.interior='rooms/<id>.json: floor extent, furniture and walls (boxes); furniture kinds and heights are not in the source data yet';
 // Game numbers the client must share with the server (movement speeds, vehicle sizes): exported, never copied by hand.
 files.set('config.json',JSON.stringify({schema:SCHEMA,walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,
-  products:C.marketProducts.map(({sku,name})=>({sku,name})),tickSeconds:C.movementRules.tickSeconds,maxTicksPerMessage:C.movementRules.maxTicksPerMessage,
+  products:C.marketProducts.map(({sku,name,priceMinor})=>({sku,name,priceMinor})),tickSeconds:C.movementRules.tickSeconds,maxTicksPerMessage:C.movementRules.maxTicksPerMessage,
   vehicles:Object.entries(C.driveModels).map(([id,m])=>({id,name:m.name,length:m.length,width:m.width,max:m.max,color:m.color,open:Boolean(m.open)}))},null,1));
 files.set('manifest.json',JSON.stringify(manifest,null,1));
 

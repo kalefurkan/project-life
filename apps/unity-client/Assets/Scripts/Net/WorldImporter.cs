@@ -44,6 +44,8 @@ namespace ProjectLife.Net
         /// <summary>Removes everything drawn (we are inside a room, nothing outdoors to show).</summary>
         public bool HasRoom(string id) => File.Exists(Path.Combine(Folder, "rooms", id + ".json"));
 
+        void OnDestroy() { if (root != null) Destroy(root.gameObject); }
+
         public void Clear()
         {
             if (roomObject != null) Destroy(roomObject); roomObject = null;

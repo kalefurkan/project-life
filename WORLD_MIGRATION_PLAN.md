@@ -63,3 +63,8 @@ Amaç: oyunun dünyası (`packages/world-system`) Unity'de aynı yerde, aynı ö
 - HUD: Envanter (I) ve Görevler (G) panelleri; "Kullan" `POST /api/life/action` (consume), "Ödülü al" `POST /api/goals/claim`. Kurallar ve para yalnız sunucuda; ret kodları Türkçe gösterilir ve 4 sn sonra silinir.
 - Test (başsız, yerel sunucu): olmayan ürün reddedilir; markete girip su alınır (dışarıdan alım `WRONG_PLACE`), kullanılır, su ihtiyacı artar; "marketten bir şey al" görevi tamamlanıp ödülü bir kez ödenir; bitmemiş görev reddedilir. 12/12 Unity testi GEÇTİ.
 - Yok: Unity'de market satın alma ekranı (test alımı doğrudan API ile yaptı), ürün ikonları, görev süresi sayacı, iş görevleri (vardiya, kurye, berber vb.), dokunmatik/mobil.
+
+## Market satın alma (Unity, 16 Aralık 2026)
+- Market içindeyken "Market (M)" düğmesi: üç ürün, fiyat (`config.json`), "Satın al" (`consume` ile aynı uç, `buy`). Dışarıda düğme yok; sunucu yine de `WRONG_PLACE` ile reddeder. Döngü: al → envanter → kullan → görev ödülü.
+- Testler arası kalıntı düzeltildi: görünüm, harita, arayüz ve güneş, sahibi silinince birlikte silinir.
+- 12/12 Unity testi GEÇTİ. Dokunmatik/mobil denenmedi.

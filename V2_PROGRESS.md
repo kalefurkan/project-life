@@ -83,3 +83,6 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 
 ## V2.1 envanter ve görevler (16 Aralık 2026)
 - Unity HUD'a envanter (kullan) ve günlük/haftalık görevler (ödül al). 12/12 Unity testi, 11 Vitest GEÇTİ, tsc temiz. Unity'de satın alma ekranı yok.
+
+## V2.1 market satın alma (16 Aralık 2026)
+- Unity'de al-kullan-görev ödülü döngüsü tamam. 12/12 Unity, 11 Vitest GEÇTİ, tsc temiz.

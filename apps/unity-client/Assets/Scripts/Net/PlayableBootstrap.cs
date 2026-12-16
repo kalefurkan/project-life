@@ -16,7 +16,7 @@ namespace ProjectLife.Net
         {
             try
             {
-                var light = new GameObject("Sun").AddComponent<Light>();
+                var light = new GameObject("Sun").AddComponent<Light>(); sun = light.gameObject;
                 light.type = LightType.Directional; light.intensity = 1.2f; light.transform.rotation = Quaternion.Euler(50, -30, 0);
                 var r = await LocalLogin.RegisterAndJoin(api, roomEndpoint, characterName);
                 view = gameObject.AddComponent<CityView>(); view.Attach(r.Room, r.CharacterId);
@@ -26,13 +26,15 @@ namespace ProjectLife.Net
                 life = gameObject.AddComponent<LifeClient>(); life.http = r.Http; life.api = r.Api; life.room = r.Room;
                 chat = gameObject.AddComponent<ChatClient>(); chat.room = r.Room;
                 hud = gameObject.AddComponent<HudView>(); hud.life = life; hud.chat = chat; hud.Build(cam);
+                hud.inMarket = () => world != null && world.IsRoom && world.HoodId == "market";
                 world = gameObject.AddComponent<WorldImporter>();
                 status = "playing";
             }
             catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }
         }
 
-        void OnDestroy() { _ = walker?.room?.Leave(); }   // leave the street at once instead of lingering for the reconnect window
+        GameObject sun;
+        void OnDestroy() { if (sun != null) Destroy(sun); _ = walker?.room?.Leave(); }   // leave the street at once instead of lingering for the reconnect window
 
         void Update()
         {

@@ -12,6 +12,11 @@ namespace ProjectLife.Net
     public class HudView : MonoBehaviour
     {
         public LifeClient life; public ChatClient chat;
+        /// <summary>True while the own character is inside the market (set by the bootstrap); only shows the shop, the server still checks.</summary>
+        public System.Func<bool> inMarket;
+        Transform shop; GameObject shopButton;
+        public bool ShopOpen => shop != null && shop.gameObject.activeSelf;
+        public bool ShopAvailable => shopButton != null && shopButton.activeSelf;
         public static bool TypingInChat;
         Text wallet, chatLog, status; InputField input; Image[] fills; Text[] needLabels; Canvas canvas;
         static readonly (string name, string label)[] Needs = {
@@ -27,6 +32,8 @@ namespace ProjectLife.Net
         public Canvas Canvas => canvas;
         public string WalletText => wallet != null ? wallet.text : null;
         public string ChatText => chatLog != null ? chatLog.text : null;
+
+        void OnDestroy() { if (canvas != null) Destroy(canvas.gameObject); }
 
         public void Build(Camera cam)
         {
@@ -57,6 +64,17 @@ namespace ProjectLife.Net
             bag = Panel("Inventory", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 260), new Color(0, 0, 0, 0.6f));
             goalPanel = Panel("Goals", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 300), new Color(0, 0, 0, 0.6f));
             bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false);
+            shopButton = Button(canvas.transform, font, "Market (M)", new Vector2(1, 1), new Vector2(-266, -10), new Vector2(120, 26), () => Toggle(shop), "open:shop").gameObject;
+            shop = Panel("Shop", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 140), new Color(0, 0, 0, 0.6f));
+            shop.gameObject.SetActive(false); shopButton.SetActive(false);
+            Label(shop, font, "Market", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
+            var products = GameConfig.Data.products;
+            for (int i = 0; i < products.Length; i++)
+            {
+                var item = products[i]; float y = -36 - i * 30;
+                Label(shop, font, item.name + "  ₺" + (item.priceMinor / 100.0).ToString("N2", Tr), 13, new Vector2(10, y), new Vector2(200, 26), TextAnchor.MiddleLeft);
+                Button(shop, font, "Satın al", new Vector2(0, 1), new Vector2(230, y), new Vector2(80, 26), () => _ = life.Buy(item.sku), "buy:" + item.sku);
+            }
             actionNote = Label(canvas.transform, font, "", 13, new Vector2(-10, -350), new Vector2(320, 20), TextAnchor.UpperRight, new Vector2(1, 1));
             actionNote.color = new Color(1f, 0.55f, 0.5f);
             this.font = font;
@@ -79,7 +97,7 @@ namespace ProjectLife.Net
         void Toggle(Transform panel)
         {
             bool open = !panel.gameObject.activeSelf;
-            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false);   // one panel at a time
+            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false); shop.gameObject.SetActive(false);   // one panel at a time
             panel.gameObject.SetActive(open);
             if (open) life?.RefreshSoon();
         }
@@ -96,6 +114,8 @@ namespace ProjectLife.Net
 
         static string Refusal(string code) => code switch
         {
+            "INSUFFICIENT_FUNDS" => "Paran yetmiyor.",
+            "WRONG_PLACE" => "Bunun için marketin içinde olmalısın.",
             "ITEM_MISSING" => "Bu ürün envanterinde yok.",
             "NEEDS_FULL" => "Buna şu an ihtiyacın yok.",
             "GOAL_OPEN" => "Görev henüz tamamlanmadı.",
@@ -179,7 +199,10 @@ namespace ProjectLife.Net
             {
                 if (keys.iKey.wasPressedThisFrame) Toggle(bag);
                 if (keys.gKey.wasPressedThisFrame) Toggle(goalPanel);
+                if (keys.mKey.wasPressedThisFrame && ShopAvailable) Toggle(shop);
             }
+            bool market = inMarket != null && inMarket();
+            if (shopButton.activeSelf != market) { shopButton.SetActive(market); if (!market) shop.gameObject.SetActive(false); }
             if (l != null) DrawBag(l);
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }

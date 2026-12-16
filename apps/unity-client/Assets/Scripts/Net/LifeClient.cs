@@ -47,6 +47,9 @@ namespace ProjectLife.Net
         /// <summary>Eat or drink one item. The server checks and applies it; a fresh request id makes a repeat harmless.</summary>
         public Task<bool> Consume(string sku) => Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"consume\",\"sku\":\"" + sku + "\"}");
 
+        /// <summary>Buy one item; the server takes the money and refuses anyone who is not inside the market.</summary>
+        public Task<bool> Buy(string sku) => Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"buy\",\"sku\":\"" + sku + "\"}");
+
         public Task<bool> ClaimGoal(string goal) => Act("/api/goals/claim", "{\"goal\":\"" + goal + "\"}");
 
         async Task<bool> Act(string path, string body)

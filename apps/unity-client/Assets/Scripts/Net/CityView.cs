@@ -28,10 +28,18 @@ namespace ProjectLife.Net
             room = joined; selfId = characterId;
             if (GameObject.Find("Ground") == null)
             {
-                var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); groundObject = ground;
                 ground.name = "Ground"; ground.transform.localScale = new Vector3(20, 1, 20);
                 ground.GetComponent<Renderer>().material.color = new Color(0.45f, 0.55f, 0.4f);
             }
+        }
+
+        GameObject groundObject;
+        void OnDestroy()
+        {
+            if (groundObject != null) Destroy(groundObject);
+            foreach (var go in bodies.Values) if (go != null) Destroy(go);
+            foreach (var go in carBodies.Values) if (go != null) Destroy(go);
         }
 
         void DrawVehicles()

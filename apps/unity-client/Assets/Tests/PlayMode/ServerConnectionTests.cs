@@ -261,16 +261,28 @@ namespace ProjectLife.Tests
             yield return new WaitUntil(() => none.IsCompleted);
             Assert.AreEqual("ITEM_MISSING", boot.life.ActionError);
 
-            // Buying is only possible inside the market: walk to the door and go in.
+            // Outside: no shop, and the server refuses a purchase.
+            Assert.IsFalse(boot.hud.ShopAvailable);
+            var outside = boot.life.Buy("water");
+            yield return new WaitUntil(() => outside.IsCompleted);
+            Assert.AreEqual("WRONG_PLACE", boot.life.ActionError);
+
             yield return WalkTo(boot, -11, -6.5, 1.0f, 8f);
             boot.walker.Travel(new PortalWay { kind = "enter", room = "market" });
             var entered = Time.realtimeSinceStartup + 4f;
-            while (boot.world.HoodId != "market" && Time.realtimeSinceStartup < entered) yield return null;
-            Assert.AreEqual("market", boot.world.HoodId, "inside the market: " + boot.walker.LastTravelProblem);
-            var buy = boot.life.http.PostAsync(boot.life.api + "/api/life/action", new System.Net.Http.StringContent(
-                "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"buy\",\"sku\":\"water\"}", System.Text.Encoding.UTF8, "application/json"));
-            yield return new WaitUntil(() => buy.IsCompleted);
-            Assert.IsTrue(buy.Result.IsSuccessStatusCode, "buying water: " + buy.Result.StatusCode + " " + buy.Result.Content.ReadAsStringAsync().Result);
+            while (!boot.hud.ShopAvailable && Time.realtimeSinceStartup < entered) yield return null;
+            Assert.IsTrue(boot.hud.ShopAvailable, "inside the market: " + boot.walker.LastTravelProblem);
+            boot.hud.Buttons["open:shop"].onClick.Invoke();
+            Assert.IsTrue(boot.hud.ShopOpen); Assert.IsFalse(boot.hud.InventoryOpen);
+            yield return Wait(4.2f);   // the earlier refusal note expires
+            Shot("/private/tmp/claude-501/unity-dl/shop.png");
+            long cash = boot.life.Current.balanceMinor;
+            boot.hud.Buttons["buy:water"].onClick.Invoke();
+            var bought = Time.realtimeSinceStartup + 5f;
+            while (boot.life.Current.balanceMinor == cash && Time.realtimeSinceStartup < bought) yield return null;
+            Assert.AreEqual(cash - 800, boot.life.Current.balanceMinor, "water costs 8");
+            boot.hud.Buttons["open:bag"].onClick.Invoke();
+            Assert.IsFalse(boot.hud.ShopOpen);
             boot.life.RefreshSoon();
             var until = Time.realtimeSinceStartup + 5f;
             while (!boot.hud.Buttons.ContainsKey("use:water") && Time.realtimeSinceStartup < until) yield return null;

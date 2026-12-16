@@ -5,15 +5,18 @@
  "products": [
   {
    "sku": "water",
-   "name": "Su"
+   "name": "Su",
+   "priceMinor": 800
   },
   {
    "sku": "sandwich",
-   "name": "Sandviç"
+   "name": "Sandviç",
+   "priceMinor": 2200
   },
   {
    "sku": "apple",
-   "name": "Elma"
+   "name": "Elma",
+   "priceMinor": 1200
   }
  ],
  "tickSeconds": 0.016666666666666666,
