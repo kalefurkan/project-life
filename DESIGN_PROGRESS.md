@@ -17,3 +17,9 @@ node tools/design-review/test-catalogue.mjs
 
 ## Sıradaki
 İç mekân, raf ve iş ekipmanını aynı kataloğa ekle. Sonra karakter, araç (özgün bisiklet eksik), doğa, yollar, geçişler, arayüz, atmosfer ve eksik sınıfları tamamla. Kayıttaki eski prototipleri ve aynı modelin renk/kalite sürümlerini ayrı özgün model olarak sayma. Araç ölçülerini dünya verisiyle karşılaştır. Tüm seti kullanıcıya sunmadan Unity'ye başka varlık aktarma.
+
+## İç mekân ve ekipman — 16 Aralık
+- 58 mevcut mobilya çeşidi ve 76 iş ekipmanı Blender kaynağıyla incelemeye alındı. Yeni su şişesi, elma, ekmek ve süt kutusu eklendi. Katalogda binalarla birlikte 197 kayıt var. Mevcut modellerin tamamı yeni tasarım sayılmıyor.
+- Çınar Market paleti, fiyat kartları, kasa okuyucuları ve berber aynaları eklendi. Görsel incelemede soğutucuların içinin kapalı kaldığı görüldü. Arka paneller geri çekildi, şarküteri ve tatlı bölmesi camları saydamlaştırıldı. Kavanozlu raf 2296 üçgene indirildi.
+- 138 GLB dosyasında doğrulama hatası ve uyarı yok. Mobilya başına 2500 sınırının altındalar. Yeni ürünler 60–96 üçgen. Katalogda arama, açma, kapama, görsel yükleme ve genişlik testleri geçti. Birkaç örnek gözle incelendi. Tüm modeller için tek tek sanat kabulü yapılmadı. Unity aktarımı yok.
+- Yenileme için Blender ile tools/design-review/furnishings.py çalıştırılır. Ardından node tools/design-review/render.mjs interiors ve node tools/design-review/render.mjs workrooms çalıştırılır. Kataloğu ve testini yukarıdaki komutlarla yenile.

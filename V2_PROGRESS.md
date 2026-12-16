@@ -114,3 +114,6 @@ Kullanıcı Çınar Market'in görsel tarzını onayladı. Yeni sıra tüm seti 
 
 ## 16 Aralık 2026 — Unity dışında bina taslakları
 DESIGN_PROGRESS.md ve docs/design/index.html eklendi. Onaylı market referansı ve 58 bina taslağı görüntülendi. 59 dosya doğrulandı. Tüm set henüz hazır değil. Sırada iç mekân ve ekipman var.
+
+## 16 Aralık — Mobilya ve iş ekipmanı
+Sete 62 iç mekân/ürün ve 76 iş ekipmanı taslağı eklendi. Blender kaynakları ve önizlemeler Unity dışında. 138 GLB doğrulaması ve 197 kayıtlı katalog testi geçti. Set onayı bekleniyor.
