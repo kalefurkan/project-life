@@ -73,6 +73,7 @@ namespace ProjectLife.Net
             var cars = room?.State?.vehicles;
             if (cars == null) return;
             foreach (var key in new List<string>(carBodies.Keys)) if (!cars.ContainsKey(key)) { Destroy(carBodies[key]); carBodies.Remove(key); }
+            var zone = room.State.players[selfId]?.zone;
             foreach (var key in cars.Keys)
             {
                 var c = cars[key];
@@ -103,6 +104,7 @@ namespace ProjectLife.Net
                     go.transform.position = Coordinates.ToUnity(c.x, c.z);
                     carBodies[key] = go;
                 }
+                go.SetActive(zone == null || c.zone == zone);
                 var target = Coordinates.ToUnity(c.x, c.z);
                 go.transform.position = Vector3.Lerp(go.transform.position, target, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
                 go.transform.rotation = Quaternion.Euler(0, Coordinates.VehicleYawToUnity(c.h), 0);

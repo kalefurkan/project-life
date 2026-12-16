@@ -179,6 +179,8 @@ namespace ProjectLife.Tests
             while ((boot.follow == null || boot.follow.target == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
             Assert.AreEqual("district", boot.world.HoodId, "start hood not loaded");
 
+            var shots = Environment.GetEnvironmentVariable("PL_MARKET_SHOTS");
+
             // A neighbouring hood is locked for a brand-new character: the server must say so and nothing may change.
             boot.walker.Travel(new PortalWay { kind = "taxi", to = "ihlamur" });
             yield return Wait(1.0f);
@@ -187,6 +189,14 @@ namespace ProjectLife.Tests
 
             // Walk to the market door and go in: no outdoor world inside a room.
             yield return WalkTo(boot, -11, -6.5, 1.0f, 8f);
+            var hall = GameObject.Find("district:building:hall");
+            Assert.That(hall, Is.Not.Null);
+            Assert.That(hall.GetComponentInChildren<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(24));
+            if (!string.IsNullOrEmpty(shots))
+            {
+                System.IO.Directory.CreateDirectory(shots);
+                ScreenshotTo(System.IO.Path.Combine(shots,"district-live.png"), Coordinates.ToUnity(-11,-11), new Vector3(-8,10,14));
+            }
             Assert.IsTrue(boot.hud.Buttons["interact"].gameObject.activeSelf);
 #if UNITY_EDITOR
             var route = InputSystem.settings.editorInputBehaviorInPlayMode;
@@ -224,7 +234,10 @@ namespace ProjectLife.Tests
             // The character stands inside the floor.
             var inside = boot.follow.target.position;
             Assert.Less(Mathf.Abs(inside.x), 5.7f + 0.3f); Assert.Less(Mathf.Abs(inside.z), 4.7f + 0.3f);
-            ScreenshotTo("/private/tmp/claude-501/unity-dl/room.png");
+            Assert.That(boot.world.RoomObject.transform.Find("Furniture in_checkout_a"), Is.Not.Null);
+            Assert.That(boot.world.RoomObject.transform.Find("Furniture in_gondola_a"), Is.Not.Null);
+            if (!string.IsNullOrEmpty(shots))
+                ScreenshotTo(System.IO.Path.Combine(shots,"market-live.png"), Vector3.zero, new Vector3(4,14,9));
 
             // Walk out again: the district comes back around the character.
             yield return WalkTo(boot, 0, 4.15, 1.0f, 4f);
@@ -516,8 +529,8 @@ namespace ProjectLife.Tests
             Assert.IsNotNull(market, "market building not built");
             // server (-11,-11), 9 x 7 x 4 -> mirrored x: unity (11, 2, -11)
             Assert.AreEqual(11f, market.transform.position.x, 1e-3); Assert.AreEqual(-11f, market.transform.position.z, 1e-3);
-            Assert.AreEqual(2f, market.transform.position.y, 1e-3);
-            Assert.AreEqual(new UnityEngine.Vector3(9, 4, 7), market.transform.localScale);
+            Assert.AreEqual(0f, market.transform.position.y, 1e-3);
+            Assert.That(market.GetComponent<LODGroup>(), Is.Not.Null);
             int near = world.LiveChunks.Count;
             world.LoadAround(30, 30, 0);                                       // walk away: the old chunk goes, another comes
             Assert.IsFalse(world.LiveChunks.ContainsKey("district/c-1_-1") && world.LiveChunks.Count > near + 1);
@@ -607,13 +620,36 @@ namespace ProjectLife.Tests
             Assert.Less(on.pendingAtEnd, 15, "only the messages still in flight (about 0.3 s of them) may be unanswered");
         }
 
-        static void ScreenshotTo(string path)
+        static void ScreenshotTo(string path, Vector3? focus = null, Vector3? offset = null)
         {
-            var cam = UnityEngine.Camera.main;
-            var rt = new UnityEngine.RenderTexture(960, 540, 24); cam.targetTexture = rt; cam.Render(); cam.targetTexture = null;
-            UnityEngine.RenderTexture.active = rt;
-            var tex = new UnityEngine.Texture2D(960, 540, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 960, 540), 0, 0);
-            System.IO.File.WriteAllBytes(path, UnityEngine.ImageConversion.EncodeToPNG(tex));
+            var cam = Camera.main;
+            var position = cam.transform.position;
+            var rotation = cam.transform.rotation;
+            var previous = RenderTexture.active;
+            var previousTarget = cam.targetTexture;
+            var rt = RenderTexture.GetTemporary(1280, 720, 24);
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            try
+            {
+                if (focus.HasValue && offset.HasValue)
+                {
+                    cam.transform.position = focus.Value + offset.Value;
+                    cam.transform.LookAt(focus.Value);
+                }
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0,0,1280,720),0,0);
+                System.IO.File.WriteAllBytes(path, ImageConversion.EncodeToPNG(tex));
+            }
+            finally
+            {
+                cam.transform.SetPositionAndRotation(position,rotation);
+                cam.targetTexture = previousTarget;
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(rt);
+                UnityEngine.Object.Destroy(tex);
+            }
         }
 
         static async Task Run()

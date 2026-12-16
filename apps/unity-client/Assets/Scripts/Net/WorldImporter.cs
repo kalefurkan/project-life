@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace ProjectLife.Net
 {
+    [Serializable] public class WorldArtSize { public string id; public float w,h,d; }
+    [Serializable] public class WorldArtBounds { public WorldArtSize[] entries; }
     [Serializable] public class WorldItem { public string id, kind, name; public float x, z, w, d, h; public int face; }
     [Serializable] public class WorldTree { public float x, z; }
     [Serializable] public class WorldChunk { public string id; public WorldItem[] items; public WorldTree[] trees; }
@@ -78,8 +80,15 @@ namespace ProjectLife.Net
                 Cube(roomObject.transform, "wall west", -room.edge.x, 0, t, room.edge.z * 2, wallH, wallH / 2, c, mat);
                 Cube(roomObject.transform, "wall east", room.edge.x, 0, t, room.edge.z * 2, wallH, wallH / 2, c, mat);
             }
+            int furnishing = 0;
             foreach (var b in room.solids)
             {
+                if (b.kind == "furniture")
+                {
+                    var choice = Furnishing(id, room.look, furnishing++);
+                    if (BuildArt(choice.id, "Furniture " + choice.id, roomObject.transform,
+                        b.x, b.z, b.w, b.d, 0, choice.turn, choice.copies)) continue;
+                }
                 float h = b.kind == "wall" ? 2.6f : 0.9f;
                 Cube(roomObject.transform, b.kind, b.x, b.z, b.w, b.d, h, h / 2, b.kind == "wall" ? new Color(0.9f, 0.9f, 0.88f) : new Color(0.55f, 0.4f, 0.3f), mat);
             }
@@ -128,6 +137,117 @@ namespace ProjectLife.Net
             return (int.Parse(tail[0]), int.Parse(tail[1]));
         }
 
+        static readonly Dictionary<string,string[]> roomFurniture = new()
+        {
+            ["market"] = new[] {"in_gondola_a","in_gondola_c","in_gondola_a","in_checkout_a","in_fridge_b","in_produce","in_deli","in_drinks","in_baskets"},
+            ["barber"] = new[] {"in_station_a","in_station_c","in_barber_chair_a","in_barber_chair_c","in_wait_a","in_product_stand","in_wash"},
+            ["office"] = new[] {"in_desk_a","in_desk_b","in_desk_c","in_desk_a","in_desk_a","in_desk_a","in_printer","in_filing","in_sofa_a"},
+            ["school"] = new[] {"in_class_desk_a","in_class_desk_a","in_class_desk_a","in_class_desk_a","in_class_desk_a","in_class_desk_a","in_teacher_desk","in_bookshelf","in_bookshelf"},
+            ["w_hospital"] = new[] {"wk_bed","wk_pharmacy","wk_sink","wk_desk"},
+            ["w_airport"] = new[] {"wk_plane","wk_luggage","wk_gate"},
+            ["w_farm"] = new[] {"wk_field","wk_seedlings","wk_tractor","wk_animals"},
+            ["w_rail"] = new[] {"wk_train","wk_signal","wk_track"},
+            ["w_port"] = new[] {"wk_ship","wk_crane","wk_containers"},
+            ["w_mine"] = new[] {"wk_cart","wk_lamp","wk_timber"},
+            ["w_factory"] = new[] {"wk_conveyor","wk_press","wk_parcels","wk_computer"},
+            ["w_workshop"] = new[] {"wk_tools","wk_weld","wk_saw","wk_bench"},
+            ["w_depot"] = new[] {"wk_forklift","wk_crates","wk_parcels"},
+            ["w_garage"] = new[] {"wk_lift","wk_tyres","wk_tools"},
+            ["w_restaurant"] = new[] {"wk_stove","wk_sink","wk_counter","wk_table"},
+            ["w_bakery"] = new[] {"wk_oven","wk_dough","wk_pastry","wk_counter"},
+            ["w_cafe"] = new[] {"wk_coffee","wk_counter","wk_table"},
+            ["w_fire"] = new[] {"wk_hose","wk_ladder","wk_radio"},
+            ["w_court"] = new[] {"wk_court","wk_desk","wk_bench"},
+            ["w_bank"] = new[] {"wk_safe","wk_counter","wk_computer","wk_desk"},
+            ["w_barracks"] = new[] {"wk_course","wk_flag","wk_map"},
+            ["w_government"] = new[] {"wk_ballot","wk_booth","wk_posters","wk_podium"},
+            ["w_site"] = new[] {"wk_mixer","wk_excavator","wk_rebar","wk_formwork"},
+            ["home"] = new[] {"in_bed_a","in_wardrobe_a"},
+            ["kitchen"] = new[] {"in_kitchen_a","in_cooler","in_low_cab_a"},
+            ["garage"] = new[] {"in_work_desk","in_trolley","in_low_cab_b"},
+            ["clinic"] = new[] {"in_bed_b","in_low_cab_a","in_desk_b"},
+            ["shop"] = new[] {"in_checkout_b","in_gondola_b","in_bread_rack"},
+            ["hall"] = new[] {"in_wait_b","in_desk_c","in_plant_b"},
+            ["room"] = new[] {"in_desk_b","in_office_chair_a","in_bookshelf"},
+        };
+        static (string id, int turn, int copies) Furnishing(string room, string look, int index)
+        {
+            var key = room.Replace("room:", "");
+            if (!roomFurniture.TryGetValue(key, out var assets))
+            {
+                if (!roomFurniture.TryGetValue(look ?? "", out assets)) return (null,0,1);
+                return (assets[index % assets.Length],0,1);
+            }
+            int turn = key switch
+            {
+                "market" => index == 5 ? 1 : index == 6 || index == 7 ? -1 : 0,
+                "barber" => index == 5 ? 2 : 0,
+                "office" => index == 7 ? -1 : 0,
+                "school" => index < 6 || index == 8 ? 2 : 0,
+                _ => 0,
+            };
+            return (assets[index % assets.Length],turn,key=="market" && index<3 ? (index==0 ? 4 : 3) : 1);
+        }
+
+        readonly Dictionary<string, (GameObject prefab, WorldArtSize size)> worldArt = new();
+        bool artLoaded;
+        bool BuildArt(string asset, string name, Transform parent, float x, float z,
+            float width, float depth, float height, int turns, int copies = 1)
+        {
+            if (asset == null || width <= 0 || depth <= 0) return false;
+            if (!artLoaded)
+            {
+                artLoaded = true;
+                var manifest = Resources.Load<TextAsset>("WorldArt/bounds");
+                if (manifest != null)
+                    foreach (var entry in JsonUtility.FromJson<WorldArtBounds>(manifest.text).entries)
+                        worldArt[entry.id] = (null, entry);
+            }
+            if (!worldArt.TryGetValue(asset, out var entryData)) return false;
+            var (prefab, size) = entryData;
+            if (prefab == null)
+            {
+                prefab = Resources.Load<GameObject>("WorldArt/" + asset);
+                if (prefab == null) return false;
+                worldArt[asset] = (prefab, size);
+            }
+            bool turned = turns % 2 != 0;
+            for (int i=0; i<copies; i++)
+            {
+                var model = Instantiate(prefab, parent);
+                model.name = name;
+                model.transform.SetPositionAndRotation(Coordinates.ToUnity(x,z+(i-(copies-1)*.5f)*depth/copies),
+                    Quaternion.Euler(0,-90*turns,0));
+                model.transform.localScale = new Vector3(
+                    (turned ? depth/copies : width)/size.w, height>0 ? height/size.h : 1f,
+                    (turned ? width : depth/copies)/size.d);
+                foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
+                    ApplyPalette(renderer);
+            }
+            return true;
+        }
+
+        void ApplyPalette(MeshRenderer renderer)
+        {
+            var slots=renderer.sharedMaterials;
+            for (int i=0; i<slots.Length; i++)
+            {
+                if (slots[i]==null) continue;
+                var name=slots[i].name;
+                if (!marketMaterials.TryGetValue(name,out var material))
+                {
+                    var hex=name.Substring(name.LastIndexOf('_')+1);
+                    if (!ColorUtility.TryParseHtmlString("#"+hex,out var colour)) continue;
+                    var shader=Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                    material=new Material(shader) {name=name,color=colour};
+                    material.SetFloat("_Smoothness",name.Contains("glass") ? .7f : .16f);
+                    marketMaterials[name]=material;
+                }
+                slots[i]=material;
+            }
+            renderer.sharedMaterials=slots;
+        }
+
         readonly Dictionary<string, Material> marketMaterials = new();
 
         void BuildMarket(WorldItem item, Transform parent)
@@ -168,6 +288,13 @@ namespace ProjectLife.Net
             foreach (var it in chunk.items)
             {
                 if (it.id == "district:building:market") { BuildMarket(it, parent); continue; }
+                var key = it.id.Split(':')[^1];
+                var art = it.kind == "building" ? "cb_"+key : it.kind switch
+                {
+                    "icehouse" => "cb_w_fishmarket", "stationhall" => "cb_w_rail", "terminal" => "cb_w_airport",
+                    "beachbar" or "bazaar" => "cb_"+it.kind, _ => "cb_k_"+it.kind,
+                };
+                if (it.h>0 && BuildArt(art,it.id,parent,it.x,it.z,it.w,it.d,it.h,it.face)) continue;
                 bool isFlat = it.h <= 0.01f || it.kind == "road" || it.kind == "lake" || it.kind == "field" || it.kind == "park";
                 float height = isFlat ? 0.1f : it.h;
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
