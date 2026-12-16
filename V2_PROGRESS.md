@@ -138,3 +138,6 @@ assets/review/motion içinde PL_eat ve PL_drink hareketlerini içeren iki Blende
 
 ### 16 Aralık 2026 • Çevre varlıkları
 Çevrimdışı katalog 273 modele ulaştı. Doğa ve geçişler assets/review altında, yeniden üretim dosyası tools/design-review/environment.py.
+
+### 16 Aralık 2026 • Yol modülleri
+Beş yol ve levha örneği assets/review/roads altında. Çevrimdışı katalog 278 modele ulaştı.

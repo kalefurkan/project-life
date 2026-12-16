@@ -52,3 +52,7 @@ Object.assign(designNames,{
  sf_bench:'Park bankı',sf_bin:'Çöp kutusu',sf_hydrant:'Yangın musluğu',
  cx_tunnel:'Tünel girişi',cx_bridge:'Kanal köprüsü',cx_viaduct:'Viyadük',cx_gantry:'Yol tabela takı'
 });
+Object.assign(designNames,{
+ rd_straight:'Çift yönlü mahalle yolu',rd_crosswalk:'Yaya geçidi',rd_corner:'T kavşak',
+ rd_junction:'Dört kollu kavşak',rd_street_sign:'Sokak levhası'
+});

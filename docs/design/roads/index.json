@@ -1,0 +1,57 @@
+[
+  {
+    "id": "rd_corner",
+    "path": "assets/review/roads/rd_corner.glb",
+    "triangles": 192,
+    "size": [
+      8,
+      0.22,
+      8
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "rd_crosswalk",
+    "path": "assets/review/roads/rd_crosswalk.glb",
+    "triangles": 192,
+    "size": [
+      7.1,
+      0.22,
+      8
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "rd_junction",
+    "path": "assets/review/roads/rd_junction.glb",
+    "triangles": 180,
+    "size": [
+      8,
+      0.22,
+      8
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "rd_straight",
+    "path": "assets/review/roads/rd_straight.glb",
+    "triangles": 108,
+    "size": [
+      7.1,
+      0.22,
+      8
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "rd_street_sign",
+    "path": "assets/review/roads/rd_street_sign.glb",
+    "triangles": 80,
+    "size": [
+      0.68,
+      2.25,
+      0.25
+    ],
+    "warnings": 0
+  }
+]

@@ -56,3 +56,6 @@ Blender ile tools/design-review/gestures.py ve test-gestures.py çalıştırıl�
 
 ### 16 Aralık 2026 • Doğa, sokak eşyaları ve geçişler
 Mevcut şehir üreticilerinden 19 doğa ve sokak öğesi ile dört geçişi Blender ve GLB olarak inceleme setine aldım. Lambanın direk merkezi ve geçişlerin yol kotu korundu. 23 önizlemeyi görsel olarak kontrol ettim. GLB doğrulaması ve kataloğun iki ekran genişliğindeki testi geçti. Yol, kaldırım ve mahalle yerleşimleri ayrı tasarım işi olarak devam ediyor.
+
+### 16 Aralık 2026 • Yol parçaları
+Düz yol, yaya geçidi, T kavşak, dört kollu kavşak ve sokak levhası için Blender kaynakları ve GLB önizlemeleri hazır. Yol genişliği mevcut sınır geçişlerindeki 4,4 metreyi izliyor. Düz yolun 1,35 metrelik kaldırımı görsel inceleme ölçüsü. Kavşaklarda parkur ve araç dönüşleri oyun içinde henüz denenmedi. Beş GLB doğrulandı ve katalog tarayıcı testi geçti.

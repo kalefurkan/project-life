@@ -277,6 +277,11 @@
 | [Cübbe](assets/review/uniforms/job_robe.glb) | Meslek kıyafetleri | 5962 | Düz renk | Taslak |
 | [Denizci kıyafeti](assets/review/uniforms/job_sea.glb) | Meslek kıyafetleri | 6250 | Düz renk | Taslak |
 | [Takım elbise](assets/review/uniforms/job_suit.glb) | Meslek kıyafetleri | 5862 | Düz renk | Taslak |
+| [T kavşak](assets/review/roads/rd_corner.glb) | Yollar | 192 | Düz renk | Taslak |
+| [Yaya geçidi](assets/review/roads/rd_crosswalk.glb) | Yollar | 192 | Düz renk | Taslak |
+| [Dört kollu kavşak](assets/review/roads/rd_junction.glb) | Yollar | 180 | Düz renk | Taslak |
+| [Çift yönlü mahalle yolu](assets/review/roads/rd_straight.glb) | Yollar | 108 | Düz renk | Taslak |
+| [Sokak levhası](assets/review/roads/rd_street_sign.glb) | Yollar | 80 | Düz renk | Taslak |
 
 ## Hareketler
 
