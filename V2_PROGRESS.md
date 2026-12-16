@@ -89,3 +89,5 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 
 ## V2.1 banka (16 Aralık 2026)
 - Unity HUD banka paneli (B): yatır/çek. `BankPanelDepositsAndWithdraws` GEÇTİ (yalnız bu test koşuldu). Blender işi kullanıcı söyleyene kadar bekliyor.
+- Hazır sohbet mesajı düğmeleri eklendi (18 yaş altı yalnız bunlarla konuşabilir).
+- Tam paket (13 test) tek sunucuda kayıt sınırına (pencere başına 12) takılıyor: 12 GEÇTİ, kalan 1 test ayrı koşuda GEÇTİ. Sunucu sınırı değiştirilmedi; testler gruplar halinde koşulmalı.

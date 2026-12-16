@@ -2,6 +2,14 @@
  "schema": 1,
  "walkSpeed": 5,
  "runSpeed": 8,
+ "phrases": [
+  "Merhaba!",
+  "Nasılsın?",
+  "Teşekkürler!",
+  "Yardıma ihtiyacım var.",
+  "Birlikte çalışalım mı?",
+  "Görüşürüz!"
+ ],
  "products": [
   {
    "sku": "water",

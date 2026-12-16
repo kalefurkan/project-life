@@ -64,7 +64,7 @@ namespace ProjectLife.Net
             bag = Panel("Inventory", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 260), new Color(0, 0, 0, 0.6f));
             goalPanel = Panel("Goals", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 300), new Color(0, 0, 0, 0.6f));
             bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false);
-            shopButton = Button(canvas.transform, font, "Market (M)", new Vector2(1, 1), new Vector2(-266, -10), new Vector2(120, 26), () => Toggle(shop), "open:shop").gameObject;
+            shopButton = Button(canvas.transform, font, "Market (M)", new Vector2(1, 1), new Vector2(-394, -10), new Vector2(120, 26), () => Toggle(shop), "open:shop").gameObject;
             shop = Panel("Shop", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 140), new Color(0, 0, 0, 0.6f));
             shop.gameObject.SetActive(false); shopButton.SetActive(false);
             Label(shop, font, "Market", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
@@ -75,7 +75,7 @@ namespace ProjectLife.Net
                 Label(shop, font, item.name + "  ₺" + (item.priceMinor / 100.0).ToString("N2", Tr), 13, new Vector2(10, y), new Vector2(200, 26), TextAnchor.MiddleLeft);
                 Button(shop, font, "Satın al", new Vector2(0, 1), new Vector2(230, y), new Vector2(80, 26), () => _ = life.Buy(item.sku), "buy:" + item.sku);
             }
-            Button(canvas.transform, font, "Banka (B)", new Vector2(1, 1), new Vector2(-394, -10), new Vector2(120, 26), () => Toggle(bank), "open:bank");
+            Button(canvas.transform, font, "Banka (B)", new Vector2(1, 1), new Vector2(-266, -10), new Vector2(120, 26), () => Toggle(bank), "open:bank");
             bank = Panel("Bank", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 150), new Color(0, 0, 0, 0.6f));
             bank.gameObject.SetActive(false);
             Label(bank, font, "Banka", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
@@ -93,6 +93,13 @@ namespace ProjectLife.Net
             var field = Panel("InputBack", box, new Vector2(0, 0), new Vector2(0, 0), new Vector2(8, 6), new Vector2(344, 24), new Color(1, 1, 1, 0.9f));
             var inText = Label(field.transform, font, "", 13, new Vector2(6, 0), new Vector2(332, 24), TextAnchor.MiddleLeft, new Vector2(0, 0)); inText.color = Color.black;
             var hint = Label(field.transform, font, "Enter: yaz (yakındakiler duyar)", 12, new Vector2(6, 0), new Vector2(332, 24), TextAnchor.MiddleLeft, new Vector2(0, 0)); hint.color = new Color(0, 0, 0, 0.4f);
+            // Ready phrases: the only way to talk for characters under 18 (the server enforces the age rule).
+            var said = GameConfig.Data.phrases;
+            for (int i = 0; i < said.Length; i++)
+            {
+                int index = i;
+                Button(canvas.transform, font, said[i], new Vector2(0, 0), new Vector2(378, 10 + (said.Length - 1 - i) * 30), new Vector2(170, 26), () => { if (chat != null) _ = chat.SendPhrase("nearby", index); }, "say:" + i);
+            }
             input = field.gameObject.AddComponent<InputField>(); input.textComponent = inText; input.placeholder = hint;
             input.onEndEdit.AddListener(text =>
             {

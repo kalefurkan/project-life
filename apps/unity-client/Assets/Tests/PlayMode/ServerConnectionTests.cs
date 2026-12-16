@@ -229,7 +229,7 @@ namespace ProjectLife.Tests
             Assert.AreEqual(250.0, boot.life.Current.balanceMinor / 100.0, 0.001, "a new character starts with the start cash");
             Assert.That(boot.life.Current.fullness, Is.InRange(0, 100));
             // Chat: a ready phrase goes through and comes back to the sender.
-            _ = boot.chat.SendPhrase("nearby", 0);
+            boot.hud.Buttons["say:0"].onClick.Invoke();
             var until = Time.realtimeSinceStartup + 4f;
             while (boot.chat.Log.Count == 0 && boot.chat.LastError == null && Time.realtimeSinceStartup < until) yield return null;
             Assert.IsNull(boot.chat.LastError, "chat refused: " + boot.chat.LastError);
