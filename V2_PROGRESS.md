@@ -92,3 +92,7 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 - Hazır sohbet mesajı düğmeleri eklendi (18 yaş altı yalnız bunlarla konuşabilir).
 - Tam paket (13 test) tek sunucuda kayıt sınırına (pencere başına 12) takılıyor: 12 GEÇTİ, kalan 1 test ayrı koşuda GEÇTİ. Sunucu sınırı değiştirilmedi; testler gruplar halinde koşulmalı.
 - Raf dizme vardiyası (market paneli): başla, koli diz, bitir, ücret. `ShelvingShiftPaysTheCharacter` GEÇTİ (yalnız bu test koşuldu; ret metinleri sonradan eklendi, derleme/test yeniden koşulmadı). Fiyat kontrolü, kurye, berber, ofis, inşaat Unity'de yok.
+
+## 16 Aralık 2026 — Unity editörü ve market görsel kuralları
+- PlayableCity editörde açıldı. Yerel 4312 bağlantısı, ₺250,00 başlangıç, W ile yürüyüş, hazır Merhaba mesajı ve G ile görevler ekranda doğrulandı. İlk derlemede C# hatası görülmedi. Banka, envanter, market, vardiya ve bisiklet elle doğrulanmayı bekliyor.
+- ASSET_ART_BIBLE.md ve BLENDER_ASSET_FACTORY.md yazıldı. Kullanıcı yalnız tek market örneğini istedi. Görsel onay bekleniyor.
