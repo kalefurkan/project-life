@@ -28,3 +28,8 @@ node tools/design-review/test-catalogue.mjs
 - [Market](docs/design/rooms/market.webp), [berber](docs/design/rooms/barber.webp), [ofis](docs/design/rooms/office.webp) ve [derslik](docs/design/rooms/school.webp) için Blender kesitleri hazırlandı. Dört görüntü katalogda ayrı bölümde. 197 parçaya tekrar dahil edilmedi.
 - tools/design-review/rooms.py mevcut dışa aktarılmış oda ölçülerini ve sabit mobilya yerlerini okur. Blender içinde mobilya yerleşimini kurar. Sandalyeler ve duvar ayrıntıları görsel öneridir. Oyuncunun hareket alanı, çarpışma veya yetki kuralları değişmedi. Oda başına birleştirilmiş GLB yalnız inceleme içindir. Bunlar Unity sahnesi veya performans ölçümü değildir.
 - Görsel kontrol sırasında kapalı kalan kitaplık ve saç bakım standının önü açıldı. Dört GLB uyarısız doğrulandı. Dört görüntü gözle kontrol edildi. node tools/design-review/render.mjs rooms ile görüntüleri oluştur, ardından katalog ve test komutlarını çalıştır. Sırada araç ve karakter tasarımları var. Kullanıcının set onayı olmadan Unity’ye aktarım yapılmaz.
+
+### 16 Aralık 2026 • Araçlar
+- Sepetli bisikleti sıfırdan modelledim. Mevcut şehir üreticisinden 24 aracı uyarladım. Her tekerleğin dönüş merkezi ayrı. Ön camları ve yan camları katalog görüntülerinde kontrol ettim, minibüs ve karavandaki yüzey çakışmasını giderdim.
+- Üretim için `blender -b --factory-startup --python-exit-code 1 -P tools/design-review/vehicles.py`, ardından `node tools/design-review/render.mjs vehicles` ve `node tools/design-review/test-vehicles.mjs` çalıştırılır. 25 modelde tekerlekler ve zemin, 10 sürülebilir modelde ayrıca uzunluk ve genişlik denetlendi.
+- 222 model ve 4 oda düzeni mevcut. Karakterler ve çevre tasarımı devam edecek. Yeni araçlar henüz oyunda denenmedi.

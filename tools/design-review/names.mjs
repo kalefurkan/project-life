@@ -1,4 +1,4 @@
-export const furnishingNames={
+export const designNames={
  in_gondola_a:'Çift taraflı paket rafı',in_gondola_b:'Ahşap kavanoz rafı',in_gondola_c:'Basamaklı manav rafı',
  in_checkout_a:'Bantlı kasa',in_checkout_b:'Terazili bakkal tezgâhı',in_checkout_c:'Tabletli ahşap kasa',
  in_fridge_a:'Cam kapılı soğutucu',in_fridge_b:'Açık soğuk reyon',in_produce:'Meyve kasası',in_baskets:'Alışveriş sepetleri',
@@ -33,3 +33,10 @@ export const furnishingNames={
  wk_radio:'Telsiz masası',wk_flag:'Bayrak',wk_course:'Engel parkuru',wk_map:'Harita panosu',wk_hose:'Yangın hortumu',
  wk_ladder:'Merdiven',wk_ballot:'Oy sandığı',wk_booth:'Oy kabini',wk_posters:'Seçim panosu'
 };
+Object.assign(designNames,{
+ vh_bicycle:'Sepetli bisiklet',vh_car:'Sedan',vh_hatch:'Kompakt otomobil',vh_suv:'SUV',vh_sports:'Spor otomobil',
+ vh_cabrio:'Üstü açık otomobil',vh_electric:'Elektrikli otomobil',vh_limo:'Limuzin',vh_taxi:'Taksi',vh_police:'Polis aracı',
+ vh_ambulance:'Ambulans',vh_van:'Panelvan',vh_minibus:'Minibüs',vh_bus:'Şehir otobüsü',vh_camper:'Karavan',
+ vh_pickup:'Kamyonet',vh_jeep:'Arazi aracı',vh_truck:'Yük kamyonu',vh_tanker:'Tanker',vh_mixer:'Beton mikseri',
+ vh_garbage:'Çöp kamyonu',vh_fire:'İtfaiye aracı',vh_tractor:'Tarla traktörü',vh_motorbike:'Motosiklet',vh_scooter:'Skuter'
+});

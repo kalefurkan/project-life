@@ -120,3 +120,6 @@ Sete 62 iç mekân/ürün ve 76 iş ekipmanı taslağı eklendi. Blender kaynakl
 
 ## 16 Aralık — Dört oda yerleşimi
 Market, berber, ofis ve derslik görselleri docs/design/index.html sayfasına eklendi. Dört oda kesiti doğrulandı. Görseller yalnız tasarım incelemesi için. Sonraki adım bisiklet ve araçlar.
+
+### 16 Aralık 2026 • Çevrimdışı araç seti
+25 araç için Blender kaynakları ve GLB dosyaları assets/review/vehicles altında. Önizlemeler docs/design/index.html içinde. 10 sürülebilir aracın ölçüleri oyun verisiyle eşleşiyor. Set onayı beklenirken Unity projesine ekleme yapılmadı.

@@ -201,3 +201,28 @@
 | [Tuğla duvar](assets/review/workrooms/wk_wall.glb) | İş ekipmanı | 1452 | Düz renk | Taslak |
 | [Araç yıkama alanı](assets/review/workrooms/wk_wash.glb) | İş ekipmanı | 252 | Düz renk | Taslak |
 | [Kaynak tezgâhı](assets/review/workrooms/wk_weld.glb) | İş ekipmanı | 336 | Düz renk | Taslak |
+| [Ambulans](assets/review/vehicles/vh_ambulance.glb) | Araçlar | 564 | Düz renk | Taslak |
+| [Sepetli bisiklet](assets/review/vehicles/vh_bicycle.glb) | Araçlar | 1268 | Düz renk | Taslak |
+| [Şehir otobüsü](assets/review/vehicles/vh_bus.glb) | Araçlar | 460 | Düz renk | Taslak |
+| [Üstü açık otomobil](assets/review/vehicles/vh_cabrio.glb) | Araçlar | 504 | Düz renk | Taslak |
+| [Karavan](assets/review/vehicles/vh_camper.glb) | Araçlar | 548 | Düz renk | Taslak |
+| [Sedan](assets/review/vehicles/vh_car.glb) | Araçlar | 492 | Düz renk | Taslak |
+| [Elektrikli otomobil](assets/review/vehicles/vh_electric.glb) | Araçlar | 472 | Düz renk | Taslak |
+| [İtfaiye aracı](assets/review/vehicles/vh_fire.glb) | Araçlar | 864 | Düz renk | Taslak |
+| [Çöp kamyonu](assets/review/vehicles/vh_garbage.glb) | Araçlar | 696 | Düz renk | Taslak |
+| [Kompakt otomobil](assets/review/vehicles/vh_hatch.glb) | Araçlar | 472 | Düz renk | Taslak |
+| [Arazi aracı](assets/review/vehicles/vh_jeep.glb) | Araçlar | 588 | Düz renk | Taslak |
+| [Limuzin](assets/review/vehicles/vh_limo.glb) | Araçlar | 504 | Düz renk | Taslak |
+| [Minibüs](assets/review/vehicles/vh_minibus.glb) | Araçlar | 516 | Düz renk | Taslak |
+| [Beton mikseri](assets/review/vehicles/vh_mixer.glb) | Araçlar | 696 | Düz renk | Taslak |
+| [Motosiklet](assets/review/vehicles/vh_motorbike.glb) | Araçlar | 376 | Düz renk | Taslak |
+| [Kamyonet](assets/review/vehicles/vh_pickup.glb) | Araçlar | 524 | Düz renk | Taslak |
+| [Polis aracı](assets/review/vehicles/vh_police.glb) | Araçlar | 528 | Düz renk | Taslak |
+| [Skuter](assets/review/vehicles/vh_scooter.glb) | Araçlar | 372 | Düz renk | Taslak |
+| [Spor otomobil](assets/review/vehicles/vh_sports.glb) | Araçlar | 476 | Düz renk | Taslak |
+| [SUV](assets/review/vehicles/vh_suv.glb) | Araçlar | 544 | Düz renk | Taslak |
+| [Tanker](assets/review/vehicles/vh_tanker.glb) | Araçlar | 712 | Düz renk | Taslak |
+| [Taksi](assets/review/vehicles/vh_taxi.glb) | Araçlar | 504 | Düz renk | Taslak |
+| [Tarla traktörü](assets/review/vehicles/vh_tractor.glb) | Araçlar | 452 | Düz renk | Taslak |
+| [Yük kamyonu](assets/review/vehicles/vh_truck.glb) | Araçlar | 696 | Düz renk | Taslak |
+| [Panelvan](assets/review/vehicles/vh_van.glb) | Araçlar | 480 | Düz renk | Taslak |
