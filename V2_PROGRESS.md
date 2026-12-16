@@ -111,3 +111,6 @@ Kullanıcı Çınar Market'in görsel tarzını onayladı. Yeni sıra tüm seti 
 - Kapı, dışarı çıkma, garaj ve araca binme/inme için E ve ekran düğmesi. Yakınlık ve fiyatlar dünya verisinden gelir. Özel konut seçimi kapsam dışında. Dünya aktarımı artık var olan Unity kimlik dosyalarını korur.
 - Yerel Unity proje kopyası, gerçek test sunucusu. DoorAndGateChangeThePlaceAndTheWorldFollows düğmeyle geçti. Sanal klavye denemesinde odak nedeniyle ilk giriş başarısız oldu. Testin klavye yönlendirmesi düzeltildi ve E ile giriş, düğmeyle çıkış geçti. RentBicycleDriveSteerAndGetOff düğmelerden kiralama, sürüş, inme ve tekrar binme geçti. BankPanelDepositsAndWithdraws ve InventoryAndGoalsShowConsumeAndClaim geçti. Fiziksel klavye ve ücretli araç kiralama denenmedi.
 - tsc temiz. Test veritabanıyla api-contracts, unity-contract ve world-export 13/13 geçti. Yeni öncelik yalnızca Unity dışı set hazırlığı.
+
+## 16 Aralık 2026 — Unity dışında bina taslakları
+DESIGN_PROGRESS.md ve docs/design/index.html eklendi. Onaylı market referansı ve 58 bina taslağı görüntülendi. 59 dosya doğrulandı. Tüm set henüz hazır değil. Sırada iç mekân ve ekipman var.

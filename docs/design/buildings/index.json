@@ -1,0 +1,651 @@
+[
+  {
+    "id": "cb_bank",
+    "path": "assets/review/buildings/cb_bank.glb",
+    "triangles": 1356,
+    "size": [
+      9.4,
+      5.88,
+      8.46
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_barber",
+    "path": "assets/review/buildings/cb_barber.glb",
+    "triangles": 1768,
+    "size": [
+      7.4,
+      4.55,
+      7.33
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_bazaar",
+    "path": "assets/review/buildings/cb_bazaar.glb",
+    "triangles": 896,
+    "size": [
+      14.4,
+      7.7,
+      10.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_beachbar",
+    "path": "assets/review/buildings/cb_beachbar.glb",
+    "triangles": 176,
+    "size": [
+      7.2,
+      3.7,
+      5
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_cafe",
+    "path": "assets/review/buildings/cb_cafe.glb",
+    "triangles": 1072,
+    "size": [
+      8.4,
+      4.55,
+      7.93
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_estate",
+    "path": "assets/review/buildings/cb_estate.glb",
+    "triangles": 956,
+    "size": [
+      5,
+      4.75,
+      7.33
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_factory",
+    "path": "assets/review/buildings/cb_factory.glb",
+    "triangles": 1440,
+    "size": [
+      16.4,
+      9.2,
+      11.85
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_gallery",
+    "path": "assets/review/buildings/cb_gallery.glb",
+    "triangles": 1248,
+    "size": [
+      9.4,
+      5.35,
+      13.6
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_government",
+    "path": "assets/review/buildings/cb_government.glb",
+    "triangles": 1824,
+    "size": [
+      11.4,
+      8.35,
+      12.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_hall",
+    "path": "assets/review/buildings/cb_hall.glb",
+    "triangles": 1664,
+    "size": [
+      8.4,
+      7.35,
+      7.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_home",
+    "path": "assets/review/buildings/cb_home.glb",
+    "triangles": 1348,
+    "size": [
+      8.4,
+      8.95,
+      9.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_hospital",
+    "path": "assets/review/buildings/cb_hospital.glb",
+    "triangles": 1892,
+    "size": [
+      13.4,
+      9.45,
+      11.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_jobs",
+    "path": "assets/review/buildings/cb_jobs.glb",
+    "triangles": 1304,
+    "size": [
+      7,
+      5.35,
+      8.33
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_barn",
+    "path": "assets/review/buildings/cb_k_barn.glb",
+    "triangles": 248,
+    "size": [
+      8.4,
+      5.5,
+      6.83
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_barracks",
+    "path": "assets/review/buildings/cb_k_barracks.glb",
+    "triangles": 736,
+    "size": [
+      13.7,
+      6,
+      8.01
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_cabin",
+    "path": "assets/review/buildings/cb_k_cabin.glb",
+    "triangles": 388,
+    "size": [
+      6.65,
+      4.8,
+      7.35
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_civic",
+    "path": "assets/review/buildings/cb_k_civic.glb",
+    "triangles": 1688,
+    "size": [
+      13.4,
+      9.35,
+      9.65
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_clinic",
+    "path": "assets/review/buildings/cb_k_clinic.glb",
+    "triangles": 2464,
+    "size": [
+      13.4,
+      11.45,
+      9.65
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_cottage",
+    "path": "assets/review/buildings/cb_k_cottage.glb",
+    "triangles": 368,
+    "size": [
+      6.45,
+      4.39,
+      6.95
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_faculty",
+    "path": "assets/review/buildings/cb_k_faculty.glb",
+    "triangles": 1940,
+    "size": [
+      13.4,
+      9.35,
+      9.65
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_flats",
+    "path": "assets/review/buildings/cb_k_flats.glb",
+    "triangles": 1304,
+    "size": [
+      8.4,
+      10.75,
+      8.65
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_greenhouse",
+    "path": "assets/review/buildings/cb_k_greenhouse.glb",
+    "triangles": 296,
+    "size": [
+      9.9,
+      3.2,
+      6.3
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_hall",
+    "path": "assets/review/buildings/cb_k_hall.glb",
+    "triangles": 1940,
+    "size": [
+      13.4,
+      8.85,
+      9.65
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_hotel",
+    "path": "assets/review/buildings/cb_k_hotel.glb",
+    "triangles": 2524,
+    "size": [
+      9.9,
+      15.75,
+      9
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_lab",
+    "path": "assets/review/buildings/cb_k_lab.glb",
+    "triangles": 740,
+    "size": [
+      10.72,
+      7.75,
+      9.06
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_mall",
+    "path": "assets/review/buildings/cb_k_mall.glb",
+    "triangles": 1036,
+    "size": [
+      14.4,
+      8.75,
+      9.65
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_office",
+    "path": "assets/review/buildings/cb_k_office.glb",
+    "triangles": 784,
+    "size": [
+      9.72,
+      11.75,
+      8.56
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_row",
+    "path": "assets/review/buildings/cb_k_row.glb",
+    "triangles": 860,
+    "size": [
+      6.45,
+      6.33,
+      7.95
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_shop",
+    "path": "assets/review/buildings/cb_k_shop.glb",
+    "triangles": 1524,
+    "size": [
+      7.4,
+      5.98,
+      7.58
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_silo",
+    "path": "assets/review/buildings/cb_k_silo.glb",
+    "triangles": 656,
+    "size": [
+      6.32,
+      9.5,
+      7
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_slab",
+    "path": "assets/review/buildings/cb_k_slab.glb",
+    "triangles": 2308,
+    "size": [
+      12.4,
+      14.25,
+      8.15
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_spire",
+    "path": "assets/review/buildings/cb_k_spire.glb",
+    "triangles": 612,
+    "size": [
+      7.95,
+      21.48,
+      8.9
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_stone",
+    "path": "assets/review/buildings/cb_k_stone.glb",
+    "triangles": 536,
+    "size": [
+      6.4,
+      6.5,
+      7.15
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_tower",
+    "path": "assets/review/buildings/cb_k_tower.glb",
+    "triangles": 584,
+    "size": [
+      9.2,
+      19.68,
+      8.9
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_twin",
+    "path": "assets/review/buildings/cb_k_twin.glb",
+    "triangles": 876,
+    "size": [
+      11.2,
+      18.18,
+      8.55
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_villa",
+    "path": "assets/review/buildings/cb_k_villa.glb",
+    "triangles": 476,
+    "size": [
+      8.7,
+      5.78,
+      8.2
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_warehouse",
+    "path": "assets/review/buildings/cb_k_warehouse.glb",
+    "triangles": 656,
+    "size": [
+      12.4,
+      6.35,
+      9.6
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_k_works",
+    "path": "assets/review/buildings/cb_k_works.glb",
+    "triangles": 784,
+    "size": [
+      12.4,
+      9.8,
+      9.1
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_office",
+    "path": "assets/review/buildings/cb_office.glb",
+    "triangles": 812,
+    "size": [
+      7.22,
+      8.75,
+      7.71
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_police",
+    "path": "assets/review/buildings/cb_police.glb",
+    "triangles": 1616,
+    "size": [
+      9.4,
+      6.55,
+      11.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_residence",
+    "path": "assets/review/buildings/cb_residence.glb",
+    "triangles": 1304,
+    "size": [
+      7.4,
+      11.25,
+      9.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_restaurant",
+    "path": "assets/review/buildings/cb_restaurant.glb",
+    "triangles": 1264,
+    "size": [
+      9.4,
+      5.15,
+      8.73
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_school",
+    "path": "assets/review/buildings/cb_school.glb",
+    "triangles": 1892,
+    "size": [
+      13.4,
+      6.95,
+      10.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_terrace",
+    "path": "assets/review/buildings/cb_terrace.glb",
+    "triangles": 572,
+    "size": [
+      7.7,
+      6.08,
+      8.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_university",
+    "path": "assets/review/buildings/cb_university.glb",
+    "triangles": 1956,
+    "size": [
+      14.4,
+      8.75,
+      11.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_villa",
+    "path": "assets/review/buildings/cb_villa.glb",
+    "triangles": 440,
+    "size": [
+      5.3,
+      5.09,
+      8.05
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_airport",
+    "path": "assets/review/buildings/cb_w_airport.glb",
+    "triangles": 408,
+    "size": [
+      17,
+      13.9,
+      12.11
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_bakery",
+    "path": "assets/review/buildings/cb_w_bakery.glb",
+    "triangles": 800,
+    "size": [
+      8.4,
+      7.2,
+      7.81
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_court",
+    "path": "assets/review/buildings/cb_w_court.glb",
+    "triangles": 1988,
+    "size": [
+      13.4,
+      9.35,
+      10.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_depot",
+    "path": "assets/review/buildings/cb_w_depot.glb",
+    "triangles": 1200,
+    "size": [
+      14.4,
+      6.88,
+      10.9
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_farm",
+    "path": "assets/review/buildings/cb_w_farm.glb",
+    "triangles": 512,
+    "size": [
+      9.7,
+      6.08,
+      8.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_fire",
+    "path": "assets/review/buildings/cb_w_fire.glb",
+    "triangles": 1720,
+    "size": [
+      12.59,
+      9.8,
+      9.85
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_fishmarket",
+    "path": "assets/review/buildings/cb_w_fishmarket.glb",
+    "triangles": 444,
+    "size": [
+      9.6,
+      5,
+      7.6
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_garage",
+    "path": "assets/review/buildings/cb_w_garage.glb",
+    "triangles": 616,
+    "size": [
+      13.4,
+      6.5,
+      9.8
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_mine",
+    "path": "assets/review/buildings/cb_w_mine.glb",
+    "triangles": 696,
+    "size": [
+      10.4,
+      9,
+      8.85
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_port",
+    "path": "assets/review/buildings/cb_w_port.glb",
+    "triangles": 1104,
+    "size": [
+      10.4,
+      9.35,
+      9.58
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_rail",
+    "path": "assets/review/buildings/cb_w_rail.glb",
+    "triangles": 884,
+    "size": [
+      14.6,
+      6,
+      10.85
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_w_workshop",
+    "path": "assets/review/buildings/cb_w_workshop.glb",
+    "triangles": 1060,
+    "size": [
+      9.4,
+      5.75,
+      8.01
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cb_market_v21",
+    "path": "assets/generated/buildings/cb_market_v21.glb",
+    "triangles": 2732,
+    "size": [
+      9.12,
+      4.37,
+      7.85
+    ],
+    "warnings": 0
+  }
+]

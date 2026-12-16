@@ -1,0 +1,21 @@
+import {chromium} from '@playwright/test';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({channel:'chrome',headless:true});
+try{
+ for(const width of [390,1366]){
+  const page=await browser.newPage({viewport:{width,height:900}});
+  await page.goto(pathToFileURL('docs/design/index.html').href);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.locator('main img').evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode()})));
+  await page.getByRole('searchbox').fill('Çınar');
+  assert.equal(await page.locator('button:visible').count(),1);
+  await page.locator('button:visible').click();
+  assert(await page.getByRole('dialog').isVisible());
+  await page.keyboard.press('Escape');
+  await page.getByRole('searchbox').fill('');
+  assert(await page.locator('button:visible').count()>=59);
+  await page.close();
+ }
+ console.log('Catalogue passed at 390 and 1366 px');
+}finally{await browser.close()}
