@@ -6,7 +6,7 @@ Sen Project Life deposunda (`/Users/furkan/Documents/GitHub/project-life`, dal `
 `AGENTS.md`, `Project_Life_Master_Development_Prompt.md` (V2/V2.1), `UNITY_MIGRATION_PLAN.md`, `V2_PROGRESS.md` (son bölümler), `NEXT_TASKS.md`, `WORLD_MIGRATION_PLAN.md`, `SHARED_API_CONTRACTS.md`.
 
 ## Sınırlar
-- **Blender gerektiren hiçbir iş yapma** (model, asset factory, Art Bible dahil). Kullanıcı Blender'a geçişi kendisi söyleyecek.
+- Blender işi artık **serbest** (kullanıcı 16 Aralık'ta izin verdi); aşağıdaki "Blender assetleri" bölümüne uy. Önce Unity bağlantısını doğrula.
 - Backend yeniden yazılmaz, DB sıfırlanmaz (yalnız test DB'si sıfırlanabilir), Three.js istemcisi silinmez, ekonomi ve kurallar yalnız sunucuda.
 - Commit etme: `.local/`, `.claude/launch.json`, `.agents/`, `.codex/`, `before/`, gizli bilgiler. Test hesabı bilgilerini yazdırma.
 - Ücretli hizmet yok. İndirme öncesi dosya/kaynak/boyut ile izin iste. Lisans kabulü, giriş, parola işlemlerini kullanıcıya bırak.
@@ -31,6 +31,16 @@ Bağlantı bugüne kadar yalnız başsız testlerle doğrulandı; **editör aray
 4. Harita ve ayarlar ekranı; yürüme hızı gibi sayılar `config.json`'dan.
 5. Unity HUD'unda dokunmatik düzen (mobil ölçüm yalnız gerçek cihazda; ölçmediğini raporlama).
 Kurallar için web istemcisine (`apps/game-client`) ve sunucuya (`apps/game-server/src`) bak; davranışı aynen koru.
+
+## Blender assetleri (Unity bağlantısı doğrulandıktan sonra)
+Blender 5.3 kurulu (`/opt/homebrew/bin/blender`). Komut satırı: `blender -b -P tools/generators/<betik>.py -- ...`; istersen Blender MCP de kullanılabilir (`.mcp.json`, yalnız 127.0.0.1, telemetri kapalı).
+1. Oku: `CLAUDE.md` (asset bölümü), `docs/assets/ASSET_INFRASTRUCTURE.md`, `docs/assets/ART_BIBLE.md`, `docs/assets/LICENSE_POLICY.md`; V2.1 promptundaki Asset Factory maddeleri.
+2. Önce V2.1'in istediği `ASSET_ART_BIBLE.md` ve `BLENDER_ASSET_FACTORY.md`'yi mevcut Art Bible'ı temel alarak yaz (yeni stil icat etme).
+3. **Tek bina** ile başla (market): özgün model, `tools/asset-pipeline` (generate, optimize, validate, registry), Unity'ye al, oyunda kutunun yerine koy, yakın ve uzak ekran görüntüsü. **Kullanıcı görünüşü onaylamadan toplu üretime geçme.**
+4. Onaydan sonra sıra: diğer binalar, mobilya/raflar, araçlar, karakter.
+- Unity GLB'yi kendiliğinden açmaz: ya FBX dışa aktar ya da `com.unity.cloud.gltfast` paketini ekle (paket indirmesi için kullanıcıdan izin iste). Hangisini seçtiğini ve eksen/ölçek testini belgele.
+- Özgün model; dış asset yalnız kullanıcı onayı ve lisans kaydıyla. Kutu/küp "tamamlandı" sayılmaz. Büyük ikili dosyalar Git LFS'e gider.
+- Ücretli 3B üretim hizmeti kullanma.
 
 ## Çalışma biçimi
 - Mesaj biçimleri `packages/shared/src/contracts.ts`'e eklenir, sonra `node --experimental-strip-types tools/contracts/generate-unity-messages.mjs`. `Assets/Scripts/Net/Generated/` elle değiştirilmez.
