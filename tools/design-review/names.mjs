@@ -44,3 +44,11 @@ Object.assign(designNames,{
  qt_builder:'Şantiye çalışanı',qt_clerk:'Banka görevlisi',qt_grower:'Çiftçi',qt_manager:'Yönetici',
  qt_mechanic:'Tamirci',qt_neighbor:'Mahalle sakini',qt_runner:'Sporcu',qt_student:'Üniversite öğrencisi'
 });
+Object.assign(designNames,{
+ nt_broad_a:'Yuvarlak taçlı ağaç',nt_broad_b:'Oval taçlı ağaç',nt_broad_c:'Yayvan taçlı ağaç',
+ nt_autumn:'Altın yapraklı ağaç',nt_autumn_red:'Kızıl yapraklı ağaç',nt_pine_a:'Çam',nt_pine_b:'Boylu çam',
+ nt_poplar:'Kavak',nt_birch:'Huş',nt_palm:'Palmiye',nt_fruit:'Meyve ağacı',nt_bush:'Çalı',
+ nt_bush_flower:'Çiçekli çalı',nt_rock_a:'Kaya',nt_rock_b:'Yosunlu kaya',sf_lamp:'Sokak lambası',
+ sf_bench:'Park bankı',sf_bin:'Çöp kutusu',sf_hydrant:'Yangın musluğu',
+ cx_tunnel:'Tünel girişi',cx_bridge:'Kanal köprüsü',cx_viaduct:'Viyadük',cx_gantry:'Yol tabela takı'
+});

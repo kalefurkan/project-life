@@ -201,6 +201,29 @@
 | [Tuğla duvar](assets/review/workrooms/wk_wall.glb) | İş ekipmanı | 1452 | Düz renk | Taslak |
 | [Araç yıkama alanı](assets/review/workrooms/wk_wash.glb) | İş ekipmanı | 252 | Düz renk | Taslak |
 | [Kaynak tezgâhı](assets/review/workrooms/wk_weld.glb) | İş ekipmanı | 336 | Düz renk | Taslak |
+| [Altın yapraklı ağaç](assets/review/nature/nt_autumn.glb) | Doğa ve sokak | 144 | Düz renk | Taslak |
+| [Kızıl yapraklı ağaç](assets/review/nature/nt_autumn_red.glb) | Doğa ve sokak | 124 | Düz renk | Taslak |
+| [Huş](assets/review/nature/nt_birch.glb) | Doğa ve sokak | 140 | Düz renk | Taslak |
+| [Yuvarlak taçlı ağaç](assets/review/nature/nt_broad_a.glb) | Doğa ve sokak | 144 | Düz renk | Taslak |
+| [Oval taçlı ağaç](assets/review/nature/nt_broad_b.glb) | Doğa ve sokak | 124 | Düz renk | Taslak |
+| [Yayvan taçlı ağaç](assets/review/nature/nt_broad_c.glb) | Doğa ve sokak | 124 | Düz renk | Taslak |
+| [Çalı](assets/review/nature/nt_bush.glb) | Doğa ve sokak | 60 | Düz renk | Taslak |
+| [Çiçekli çalı](assets/review/nature/nt_bush_flower.glb) | Doğa ve sokak | 240 | Düz renk | Taslak |
+| [Meyve ağacı](assets/review/nature/nt_fruit.glb) | Doğa ve sokak | 304 | Düz renk | Taslak |
+| [Palmiye](assets/review/nature/nt_palm.glb) | Doğa ve sokak | 248 | Düz renk | Taslak |
+| [Çam](assets/review/nature/nt_pine_a.glb) | Doğa ve sokak | 132 | Düz renk | Taslak |
+| [Boylu çam](assets/review/nature/nt_pine_b.glb) | Doğa ve sokak | 132 | Düz renk | Taslak |
+| [Kavak](assets/review/nature/nt_poplar.glb) | Doğa ve sokak | 100 | Düz renk | Taslak |
+| [Kaya](assets/review/nature/nt_rock_a.glb) | Doğa ve sokak | 40 | Düz renk | Taslak |
+| [Yosunlu kaya](assets/review/nature/nt_rock_b.glb) | Doğa ve sokak | 60 | Düz renk | Taslak |
+| [Park bankı](assets/review/nature/sf_bench.glb) | Doğa ve sokak | 292 | Düz renk | Taslak |
+| [Çöp kutusu](assets/review/nature/sf_bin.glb) | Doğa ve sokak | 108 | Düz renk | Taslak |
+| [Yangın musluğu](assets/review/nature/sf_hydrant.glb) | Doğa ve sokak | 96 | Düz renk | Taslak |
+| [Sokak lambası](assets/review/nature/sf_lamp.glb) | Doğa ve sokak | 124 | Düz renk | Taslak |
+| [Kanal köprüsü](assets/review/crossings/cx_bridge.glb) | Geçişler | 1132 | Düz renk | Taslak |
+| [Yol tabela takı](assets/review/crossings/cx_gantry.glb) | Geçişler | 312 | Düz renk | Taslak |
+| [Tünel girişi](assets/review/crossings/cx_tunnel.glb) | Geçişler | 2182 | Düz renk | Taslak |
+| [Viyadük](assets/review/crossings/cx_viaduct.glb) | Geçişler | 1192 | Düz renk | Taslak |
 | [Ambulans](assets/review/vehicles/vh_ambulance.glb) | Araçlar | 564 | Düz renk | Taslak |
 | [Sepetli bisiklet](assets/review/vehicles/vh_bicycle.glb) | Araçlar | 1268 | Düz renk | Taslak |
 | [Şehir otobüsü](assets/review/vehicles/vh_bus.glb) | Araçlar | 460 | Düz renk | Taslak |

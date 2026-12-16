@@ -53,3 +53,6 @@ Tekrar üretmek için `blender -b --factory-startup --python-exit-code 1 -P tool
 Depodaki CC0 mahalle sakininin bekleme hareketi üzerine iki özgün sağ kol ve parmak hareketi hazırladım. Elma ve karton bardak sağ bileğe bağlı. Her döngü 24 kare/sn hızında üç saniye sürüyor. Parmak kavrayışını ve bardağın eğimini önizleme karelerine bakarak düzelttim. Yüz ve çiğneme animasyonu yok, döngüde elmanın biçimi ve içecek miktarı değişmiyor.
 
 Blender ile tools/design-review/gestures.py ve test-gestures.py çalıştırılır. Test iki kaynağı yeniden açarak her karede bilek mesafesini, hareket sürekliliğini, orta karede tahmini ağız hizasını ve döngü sonunda başlangıca dönüşü denetler. Sonra motion.py ve motion.mjs ile iki klip üretilir. Katalogdaki sekiz videoyu iki ekran genişliğinde oynattım.
+
+### 16 Aralık 2026 • Doğa, sokak eşyaları ve geçişler
+Mevcut şehir üreticilerinden 19 doğa ve sokak öğesi ile dört geçişi Blender ve GLB olarak inceleme setine aldım. Lambanın direk merkezi ve geçişlerin yol kotu korundu. 23 önizlemeyi görsel olarak kontrol ettim. GLB doğrulaması ve kataloğun iki ekran genişliğindeki testi geçti. Yol, kaldırım ve mahalle yerleşimleri ayrı tasarım işi olarak devam ediyor.

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "cx_bridge",
+    "path": "assets/review/crossings/cx_bridge.glb",
+    "triangles": 1132,
+    "size": [
+      6.9,
+      3.31,
+      7.1
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cx_gantry",
+    "path": "assets/review/crossings/cx_gantry.glb",
+    "triangles": 312,
+    "size": [
+      7.5,
+      4.97,
+      0.7
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cx_tunnel",
+    "path": "assets/review/crossings/cx_tunnel.glb",
+    "triangles": 2182,
+    "size": [
+      23.18,
+      10.6,
+      9.4
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "cx_viaduct",
+    "path": "assets/review/crossings/cx_viaduct.glb",
+    "triangles": 1192,
+    "size": [
+      22.63,
+      7.27,
+      4.2
+    ],
+    "warnings": 0
+  }
+]

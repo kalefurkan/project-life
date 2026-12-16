@@ -1,0 +1,211 @@
+[
+  {
+    "id": "nt_autumn",
+    "path": "assets/review/nature/nt_autumn.glb",
+    "triangles": 144,
+    "size": [
+      2.78,
+      3.99,
+      2.63
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_autumn_red",
+    "path": "assets/review/nature/nt_autumn_red.glb",
+    "triangles": 124,
+    "size": [
+      1.77,
+      4.73,
+      1.49
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_birch",
+    "path": "assets/review/nature/nt_birch.glb",
+    "triangles": 140,
+    "size": [
+      1.83,
+      4.2,
+      1.36
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_broad_a",
+    "path": "assets/review/nature/nt_broad_a.glb",
+    "triangles": 144,
+    "size": [
+      2.78,
+      3.94,
+      2.53
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_broad_b",
+    "path": "assets/review/nature/nt_broad_b.glb",
+    "triangles": 124,
+    "size": [
+      1.69,
+      4.96,
+      1.61
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_broad_c",
+    "path": "assets/review/nature/nt_broad_c.glb",
+    "triangles": 124,
+    "size": [
+      3.4,
+      3.3,
+      3.17
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_bush",
+    "path": "assets/review/nature/nt_bush.glb",
+    "triangles": 60,
+    "size": [
+      1.36,
+      0.68,
+      0.73
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_bush_flower",
+    "path": "assets/review/nature/nt_bush_flower.glb",
+    "triangles": 240,
+    "size": [
+      1.42,
+      0.72,
+      0.74
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_fruit",
+    "path": "assets/review/nature/nt_fruit.glb",
+    "triangles": 304,
+    "size": [
+      3.5,
+      2.92,
+      3.18
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_palm",
+    "path": "assets/review/nature/nt_palm.glb",
+    "triangles": 248,
+    "size": [
+      3.28,
+      3.82,
+      3.2
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_pine_a",
+    "path": "assets/review/nature/nt_pine_a.glb",
+    "triangles": 132,
+    "size": [
+      2.3,
+      4.01,
+      2.3
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_pine_b",
+    "path": "assets/review/nature/nt_pine_b.glb",
+    "triangles": 132,
+    "size": [
+      2.3,
+      5.21,
+      2.3
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_poplar",
+    "path": "assets/review/nature/nt_poplar.glb",
+    "triangles": 100,
+    "size": [
+      1.25,
+      5.17,
+      1.19
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_rock_a",
+    "path": "assets/review/nature/nt_rock_a.glb",
+    "triangles": 40,
+    "size": [
+      1.27,
+      0.62,
+      0.73
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "nt_rock_b",
+    "path": "assets/review/nature/nt_rock_b.glb",
+    "triangles": 60,
+    "size": [
+      1.94,
+      1,
+      1.39
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "sf_bench",
+    "path": "assets/review/nature/sf_bench.glb",
+    "triangles": 292,
+    "size": [
+      1.7,
+      0.89,
+      0.53
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "sf_bin",
+    "path": "assets/review/nature/sf_bin.glb",
+    "triangles": 108,
+    "size": [
+      0.53,
+      0.86,
+      0.56
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "sf_hydrant",
+    "path": "assets/review/nature/sf_hydrant.glb",
+    "triangles": 96,
+    "size": [
+      0.34,
+      0.69,
+      0.34
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "sf_lamp",
+    "path": "assets/review/nature/sf_lamp.glb",
+    "triangles": 124,
+    "size": [
+      0.52,
+      3.75,
+      1.07
+    ],
+    "warnings": 0
+  }
+]
