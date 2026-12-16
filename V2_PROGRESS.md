@@ -161,3 +161,10 @@ Kullanıcı setin tamamını onayladı ve Unity entegrasyonuna başlama yetkisi 
 10 sürülebilir araç modeli Unity Resources/Vehicles altına aktarıldı. CityView modelin rengine, zemin hizasına ve ağdan gelen yöne göre aracı çiziyor. Unity Play Mode testleri market cephesi, on aracın ölçüleri ve yerel sunucuda bisiklet kiralama, sürme, bırakma ve yeniden binme akışını doğruladı. Tekerlekler ayrı geometriler olarak içe aktarıldı, dönüş animasyonu henüz bağlanmadı.
 
 Kullanıcının son talimatı uyarınca Claude Code devri tüm varlıkların Unity uygulaması ve doğrulaması tamamlandıktan sonra yapılacak. Tamamlama noktasında repoda Claude Code için devir promptu hazırlanacak.
+
+### 16 Aralık 2026 • Bina ve iç mekân Unity aktarımı
+196 FBX ve ölçü kaydı WorldArt altında. WorldImporter bilinen bina türlerini ve iç mekân yerleşimlerini görsel modellerle çiziyor. Eşleşmeyen nesnelerde önceki görseller bulunuyor. Her katalog parçası için bire bir oynanış eşlemesi tamamlanmış sayılmaz.
+
+Yerel sunucuya bağlanan Play Mode oturumunda Çınar cephesini ve market içini görsel olarak inceledim. Kamera doğrulama kareleri docs/design/unity-review altında. Market cephesi, mahalle parçalarının yüklenmesi ve market kapısından giriş/çıkış testleri geçti. Bisiklet testi önceki araç paketinde geçti, bu paket sonrasındaki tekrarlar mesafe veya direksiyon beklentisinde başarısız oldu. Neden henüz izole edilmedi.
+
+Kullanıcı kalan asset aktarımını Claude Code'a ayırdı. Devir promptu CLAUDE_CODE_HANDOFF.md içinde.
