@@ -282,6 +282,9 @@
 | [Dört kollu kavşak](assets/review/roads/rd_junction.glb) | Yollar | 180 | Düz renk | Taslak |
 | [Çift yönlü mahalle yolu](assets/review/roads/rd_straight.glb) | Yollar | 108 | Düz renk | Taslak |
 | [Sokak levhası](assets/review/roads/rd_street_sign.glb) | Yollar | 80 | Düz renk | Taslak |
+| [Mahalle evi · Başlangıç](assets/review/evolution/ev_home_basic.glb) | Bina gelişimi | 116 | Düz renk | Taslak |
+| [Mahalle evi · Ayrıntılı](assets/review/evolution/ev_home_finished.glb) | Bina gelişimi | 380 | Düz renk | Taslak |
+| [Mahalle evi · Yenilenmiş](assets/review/evolution/ev_home_renewed.glb) | Bina gelişimi | 200 | Düz renk | Taslak |
 
 ## Hareketler
 

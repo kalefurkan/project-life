@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ev_home_basic",
+    "path": "assets/review/evolution/ev_home_basic.glb",
+    "triangles": 116,
+    "size": [
+      7,
+      4.3,
+      5
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "ev_home_finished",
+    "path": "assets/review/evolution/ev_home_finished.glb",
+    "triangles": 380,
+    "size": [
+      7,
+      4.3,
+      5.03
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "ev_home_renewed",
+    "path": "assets/review/evolution/ev_home_renewed.glb",
+    "triangles": 200,
+    "size": [
+      7,
+      4.3,
+      5
+    ],
+    "warnings": 0
+  }
+]

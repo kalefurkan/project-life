@@ -56,3 +56,6 @@ Object.assign(designNames,{
  rd_straight:'Çift yönlü mahalle yolu',rd_crosswalk:'Yaya geçidi',rd_corner:'T kavşak',
  rd_junction:'Dört kollu kavşak',rd_street_sign:'Sokak levhası'
 });
+Object.assign(designNames,{
+ ev_home_basic:'Mahalle evi · Başlangıç',ev_home_renewed:'Mahalle evi · Yenilenmiş',ev_home_finished:'Mahalle evi · Ayrıntılı'
+});

@@ -59,3 +59,6 @@ Mevcut şehir üreticilerinden 19 doğa ve sokak öğesi ile dört geçişi Blen
 
 ### 16 Aralık 2026 • Yol parçaları
 Düz yol, yaya geçidi, T kavşak, dört kollu kavşak ve sokak levhası için Blender kaynakları ve GLB önizlemeleri hazır. Yol genişliği mevcut sınır geçişlerindeki 4,4 metreyi izliyor. Düz yolun 1,35 metrelik kaldırımı görsel inceleme ölçüsü. Kavşaklarda parkur ve araç dönüşleri oyun içinde henüz denenmedi. Beş GLB doğrulandı ve katalog tarayıcı testi geçti.
+
+### 16 Aralık 2026 • Bina gelişimi
+Mahalle evinin başlangıç, yenilenmiş ve ayrıntılı cepheleri hazır. Temel 7 × 5 m, çatı 4,3 m ve giriş üç sürümde aynı yerde. Sürüm farkını renk, kepenk, söve ve saksılar gösteriyor. BUILDING_EVOLUTION_SYSTEM.md depoda bulunmadığı için bu üç aşamayı görsel öneri olarak hazırladım. GLB ve katalog denetimleri geçti.
