@@ -20,7 +20,7 @@ looks=[
 def linear(hexcode):
     return [((int(hexcode[i:i+2],16)/255+.055)/1.055)**2.4 for i in (0,2,4)]+[1]
 
-def build(key,sex,head,outfit,skin,hair,colors):
+def build(key,sex,head,outfit,skin,hair,colors,*,destination=OUT,prefix="qt_",accessories=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.import_scene.gltf(filepath=str(ROOT/f'assets/generated/characters/qt_char_{sex}.glb'))
@@ -39,11 +39,21 @@ def build(key,sex,head,outfit,skin,hair,colors):
             color=linear(palette[mat.name])
             mat.diffuse_color=color
             mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=color
+            # Imported glTF materials may multiply a swatch by vertex shading.
+            base=mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color']
+            for link in base.links:
+                if link.from_node.type=='MIX':
+                    for socket in link.from_node.inputs:
+                        if socket.type=='RGBA' and not socket.is_linked:
+                            socket.default_value=color
     rig=next(o for o in scene.objects if o.type=='ARMATURE')
     assert rig.animation_data.action.name=='Idle_Neutral' and len(bpy.data.actions)>=16
     scene.frame_set(1)
     scene.frame_end=int(rig.animation_data.action.frame_range[1])
-    path=OUT/('qt_'+key)
+    if accessories:
+        parts.extend(accessories(rig,parts))
+        bpy.context.view_layer.update()
+    path=destination/(prefix+key)
     bpy.ops.wm.save_as_mainfile(filepath=str(path.with_suffix('.blend')),compress=True)
     # Freeze only the gallery copy. The Blender source retains the skeleton and NLA tracks.
     graph=bpy.context.evaluated_depsgraph_get()
@@ -57,4 +67,8 @@ def build(key,sex,head,outfit,skin,hair,colors):
     bpy.ops.export_scene.gltf(filepath=str(path.with_suffix('.glb')),use_selection=True,
                               export_animations=False,export_skins=False,export_format='GLB')
 
-for look in looks: build(*look)
+if __name__=='__main__':
+    import sys
+    for look in looks:
+        if '--' not in sys.argv or look[0] in sys.argv[sys.argv.index('--')+1:]:
+            build(*look)

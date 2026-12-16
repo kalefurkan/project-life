@@ -38,3 +38,8 @@ node tools/design-review/test-catalogue.mjs
 Depodaki Quaternius Modular Men/Women ve Universal Animation Library kaynaklarını (CC0, docs/assets/ART_BIBLE.md §10–11) kullandım. İki iskelette sekiz farklı baş, iş kıyafetleri, gündelik giysiler ve takım elbiseler kullanıldı. Her görünümün baş, gövde, ten, saç ve kumaş tarifi tools/design-review/characters.py içindeki looks listesinde.
 
 Blender dosyalarını test-characters.py ile yeniden açarak her birinde dört parçanın aynı iskelete bağlı olduğunu ve 16 klibin korunduğunu doğruladım. Katalog GLB dosyaları sabit pozlu önizlemelerdir. Sekiz görüntüyü inceledim. Hareketlerin görsel denetimi, yeme ve içme pozları ile ek meslek aksesuarları henüz tamamlanmadı.
+
+### 16 Aralık 2026 • Meslek kıyafetleri
+- Depodaki Quaternius CC0 iskeletlerini ve modüler giysileri kullanarak professions.ts içindeki 20 kıyafet için görünüm oluşturdum. Şapka, baret, aşçı bonesi, hasır şapka ve siperlikler baş kemiğine, önlük ve cübbe parçaları kalça kemiğine bağlı. Kurye ve temizlik gibi bazı roller ortak gündelik kesimin renklerini kullanıyor.
+- İlk incelemede denizci pantolonunun koyu kaldığını gördüm. Blender renk çarpanını düzelttim, önceki iki karakterin pantolonlarını da yeniden dışa aktardım. Son 20 görünümü birlikte inceledim.
+- Üretim için Blender ile tools/design-review/uniforms.py, ardından Node ile render.mjs uniforms, test-uniforms.mjs ve catalogue.mjs çalıştırılır. test-characters.py toplam 28 iskeleti denetler. 20 GLB uyarısız geçti. Oturma ve koşma sırasında önlük ile cübbenin bacaklarla kesişmesi henüz sınanmadı.

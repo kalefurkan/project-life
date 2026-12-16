@@ -234,3 +234,23 @@
 | [Mahalle sakini](assets/review/characters/qt_neighbor.glb) | Karakterler | 5776 | Düz renk | Taslak |
 | [Sporcu](assets/review/characters/qt_runner.glb) | Karakterler | 4544 | Düz renk | Taslak |
 | [Üniversite öğrencisi](assets/review/characters/qt_student.glb) | Karakterler | 6424 | Düz renk | Taslak |
+| [Servis önlüğü](assets/review/uniforms/job_apron.glb) | Meslek kıyafetleri | 4720 | Düz renk | Taslak |
+| [Asker üniforması](assets/review/uniforms/job_army.glb) | Meslek kıyafetleri | 5934 | Düz renk | Taslak |
+| [Ofis kıyafeti](assets/review/uniforms/job_casual.glb) | Meslek kıyafetleri | 4544 | Düz renk | Taslak |
+| [Beyaz mutfak kıyafeti](assets/review/uniforms/job_chef.glb) | Meslek kıyafetleri | 6092 | Düz renk | Taslak |
+| [Temizlik tulumu](assets/review/uniforms/job_cleaner.glb) | Meslek kıyafetleri | 4780 | Düz renk | Taslak |
+| [Kurye montu](assets/review/uniforms/job_courier.glb) | Meslek kıyafetleri | 6012 | Düz renk | Taslak |
+| [Sürücü kıyafeti](assets/review/uniforms/job_driver.glb) | Meslek kıyafetleri | 4780 | Düz renk | Taslak |
+| [Çiftçi kıyafeti](assets/review/uniforms/job_farm.glb) | Meslek kıyafetleri | 6572 | Düz renk | Taslak |
+| [İtfaiye kıyafeti](assets/review/uniforms/job_fire.glb) | Meslek kıyafetleri | 4886 | Düz renk | Taslak |
+| [Bahçe kıyafeti](assets/review/uniforms/job_garden.glb) | Meslek kıyafetleri | 4772 | Düz renk | Taslak |
+| [Güvenlik üniforması](assets/review/uniforms/job_guard.glb) | Meslek kıyafetleri | 6250 | Düz renk | Taslak |
+| [Baret ve yelek](assets/review/uniforms/job_helmet.glb) | Meslek kıyafetleri | 4886 | Düz renk | Taslak |
+| [Otel üniforması](assets/review/uniforms/job_hotel.glb) | Meslek kıyafetleri | 4602 | Düz renk | Taslak |
+| [Sağlık kıyafeti](assets/review/uniforms/job_medical.glb) | Meslek kıyafetleri | 4544 | Düz renk | Taslak |
+| [İş tulumu](assets/review/uniforms/job_overall.glb) | Meslek kıyafetleri | 6012 | Düz renk | Taslak |
+| [Uçuş üniforması](assets/review/uniforms/job_pilot.glb) | Meslek kıyafetleri | 6250 | Düz renk | Taslak |
+| [Polis üniforması](assets/review/uniforms/job_police.glb) | Meslek kıyafetleri | 6250 | Düz renk | Taslak |
+| [Cübbe](assets/review/uniforms/job_robe.glb) | Meslek kıyafetleri | 5962 | Düz renk | Taslak |
+| [Denizci kıyafeti](assets/review/uniforms/job_sea.glb) | Meslek kıyafetleri | 6250 | Düz renk | Taslak |
+| [Takım elbise](assets/review/uniforms/job_suit.glb) | Meslek kıyafetleri | 5862 | Düz renk | Taslak |

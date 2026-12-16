@@ -2,9 +2,9 @@ import {designNames} from "./names.mjs";
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 const names={
  buildings:'Binalar',interiors:'İç mekân',workrooms:'İş ekipmanı',nature:'Doğa ve sokak',crossings:'Geçişler',
- vehicles:'Araçlar',characters:'Karakterler',roads:'Yollar'
+ vehicles:'Araçlar',characters:'Karakterler',uniforms:'Meslek kıyafetleri',roads:'Yollar'
 };
-const titles={...designNames,
+const titles={...designNames,...JSON.parse(readFileSync(new URL('./uniform-names.json',import.meta.url),'utf8')),
  market_v21:'Çınar Market',bank:'Banka',barber:'Berber',bazaar:'Kapalı çarşı',beachbar:'Sahil büfesi',cafe:'Kafe',estate:'Emlak ofisi',factory:'Fabrika',gallery:'Otomobil galerisi',government:'Kamu yönetimi',hall:'Belediye',home:'Mahalle evi',hospital:'Hastane',jobs:'İş bulma merkezi',k_barn:'Ahır',k_barracks:'Kışla',k_cabin:'Dağ kulübesi',k_civic:'Kamu binası',k_clinic:'Klinik',k_cottage:'Kır evi',k_faculty:'Fakülte',k_flats:'Apartman',k_greenhouse:'Sera',k_hall:'Müze',k_hotel:'Otel',k_lab:'Laboratuvar',k_mall:'Alışveriş merkezi',k_office:'İş merkezi',k_row:'Sıra evler',k_shop:'Mahalle dükkânı',k_silo:'Silo',k_slab:'Konut bloğu',k_spire:'Sivri kule',k_stone:'Taş ev',k_tower:'Gökdelen',k_twin:'İkiz kuleler',k_villa:'Bahçeli villa',k_warehouse:'Depo',k_works:'Üretim tesisi',office:'Ofis',police:'Polis merkezi',residence:'Rezidans',restaurant:'Lokanta',school:'Okul',terrace:'Teraslı evler',university:'Üniversite',villa:'Villa',w_airport:'Havalimanı',w_bakery:'Fırın',w_court:'Adliye',w_depot:'Dağıtım merkezi',w_farm:'Çiftlik',w_fire:'İtfaiye',w_fishmarket:'Balık hali',w_garage:'Garaj',w_mine:'Maden',w_port:'Liman',w_rail:'Tren garı',w_workshop:'Atölye'
 };
 const items=[];

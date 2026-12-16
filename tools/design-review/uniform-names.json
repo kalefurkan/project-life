@@ -1,0 +1,22 @@
+{
+  "job_apron": "Servis önlüğü",
+  "job_chef": "Beyaz mutfak kıyafeti",
+  "job_cleaner": "Temizlik tulumu",
+  "job_courier": "Kurye montu",
+  "job_hotel": "Otel üniforması",
+  "job_guard": "Güvenlik üniforması",
+  "job_garden": "Bahçe kıyafeti",
+  "job_overall": "İş tulumu",
+  "job_helmet": "Baret ve yelek",
+  "job_suit": "Takım elbise",
+  "job_robe": "Cübbe",
+  "job_casual": "Ofis kıyafeti",
+  "job_medical": "Sağlık kıyafeti",
+  "job_driver": "Sürücü kıyafeti",
+  "job_pilot": "Uçuş üniforması",
+  "job_sea": "Denizci kıyafeti",
+  "job_farm": "Çiftçi kıyafeti",
+  "job_police": "Polis üniforması",
+  "job_army": "Asker üniforması",
+  "job_fire": "İtfaiye kıyafeti"
+}

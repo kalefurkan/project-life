@@ -126,3 +126,6 @@ Market, berber, ofis ve derslik görselleri docs/design/index.html sayfasına ek
 
 ### 16 Aralık 2026 • Karakter görünümleri
 İlk sekiz görünümle katalog 230 modele ulaştı. assets/review/characters içindeki .blend dosyalarında iskelet ve klipler var. Aynı dizindeki GLB dosyaları yalnızca katalog pozu içeriyor. Set onayı henüz alınmadı, Unity değişmedi.
+
+### 16 Aralık 2026 • Meslek kıyafetleri
+20 üniforma görünümüyle çevrimdışı katalog 250 modele ulaştı. assets/review/uniforms altında düzenlenebilir Blender kaynakları ve sabit pozlu GLB önizlemeleri var. Hareket testleri bekliyor. Unity değişmedi.

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "job_apron",
+    "path": "assets/review/uniforms/job_apron.glb",
+    "triangles": 4720,
+    "size": [
+      0.52,
+      1.83,
+      0.34
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_army",
+    "path": "assets/review/uniforms/job_army.glb",
+    "triangles": 5934,
+    "size": [
+      0.52,
+      1.84,
+      0.35
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_casual",
+    "path": "assets/review/uniforms/job_casual.glb",
+    "triangles": 4544,
+    "size": [
+      0.52,
+      1.83,
+      0.32
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_chef",
+    "path": "assets/review/uniforms/job_chef.glb",
+    "triangles": 6092,
+    "size": [
+      0.53,
+      1.97,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_cleaner",
+    "path": "assets/review/uniforms/job_cleaner.glb",
+    "triangles": 4780,
+    "size": [
+      0.52,
+      1.85,
+      0.35
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_courier",
+    "path": "assets/review/uniforms/job_courier.glb",
+    "triangles": 6012,
+    "size": [
+      0.53,
+      1.87,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_driver",
+    "path": "assets/review/uniforms/job_driver.glb",
+    "triangles": 4780,
+    "size": [
+      0.52,
+      1.85,
+      0.35
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_farm",
+    "path": "assets/review/uniforms/job_farm.glb",
+    "triangles": 6572,
+    "size": [
+      0.53,
+      1.88,
+      0.48
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_fire",
+    "path": "assets/review/uniforms/job_fire.glb",
+    "triangles": 4886,
+    "size": [
+      0.52,
+      1.86,
+      0.38
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_garden",
+    "path": "assets/review/uniforms/job_garden.glb",
+    "triangles": 4772,
+    "size": [
+      0.52,
+      1.86,
+      0.47
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_guard",
+    "path": "assets/review/uniforms/job_guard.glb",
+    "triangles": 6250,
+    "size": [
+      0.53,
+      1.87,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_helmet",
+    "path": "assets/review/uniforms/job_helmet.glb",
+    "triangles": 4886,
+    "size": [
+      0.52,
+      1.86,
+      0.38
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_hotel",
+    "path": "assets/review/uniforms/job_hotel.glb",
+    "triangles": 4602,
+    "size": [
+      0.52,
+      1.82,
+      0.33
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_medical",
+    "path": "assets/review/uniforms/job_medical.glb",
+    "triangles": 4544,
+    "size": [
+      0.52,
+      1.83,
+      0.32
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_overall",
+    "path": "assets/review/uniforms/job_overall.glb",
+    "triangles": 6012,
+    "size": [
+      0.53,
+      1.87,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_pilot",
+    "path": "assets/review/uniforms/job_pilot.glb",
+    "triangles": 6250,
+    "size": [
+      0.53,
+      1.87,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_police",
+    "path": "assets/review/uniforms/job_police.glb",
+    "triangles": 6250,
+    "size": [
+      0.53,
+      1.87,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_robe",
+    "path": "assets/review/uniforms/job_robe.glb",
+    "triangles": 5962,
+    "size": [
+      0.53,
+      1.85,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_sea",
+    "path": "assets/review/uniforms/job_sea.glb",
+    "triangles": 6250,
+    "size": [
+      0.53,
+      1.87,
+      0.45
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "job_suit",
+    "path": "assets/review/uniforms/job_suit.glb",
+    "triangles": 5862,
+    "size": [
+      0.53,
+      1.85,
+      0.45
+    ],
+    "warnings": 0
+  }
+]

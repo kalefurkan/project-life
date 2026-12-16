@@ -74,7 +74,7 @@ try {
    const check=await validator.validateBytes(new Uint8Array(bytes));
    if(check.issues.numErrors)throw Error(id+' '+JSON.stringify(check.issues.messages.slice(0,2)));
    const {data,triangles,size}=await page.evaluate(s=>window.draw(s),bytes.toString('base64'));
-   if(!triangles||(category!=='rooms'&&triangles>(category==='characters'?8500:6000)))throw Error(id+' '+triangles);
+   if(!triangles||(category!=='rooms'&&triangles>(['characters','uniforms'].includes(category)?8500:6000)))throw Error(id+' '+triangles);
    writeFileSync(gallery+'/'+id+'.webp',Buffer.from(data,'base64'));
    results.push({id,path,triangles,size,warnings:check.issues.numWarnings});
  }
