@@ -50,6 +50,10 @@ namespace ProjectLife.Net
         /// <summary>Buy one item; the server takes the money and refuses anyone who is not inside the market.</summary>
         public Task<bool> Buy(string sku) => Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"buy\",\"sku\":\"" + sku + "\"}");
 
+        public Task<bool> Deposit(long minor) => Bank("deposit", minor);
+        public Task<bool> Withdraw(long minor) => Bank("withdraw", minor);
+        Task<bool> Bank(string kind, long minor) => Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"" + kind + "\",\"amountMinor\":" + minor + "}");
+
         public Task<bool> ClaimGoal(string goal) => Act("/api/goals/claim", "{\"goal\":\"" + goal + "\"}");
 
         async Task<bool> Act(string path, string body)

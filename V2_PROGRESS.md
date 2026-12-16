@@ -86,3 +86,6 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 
 ## V2.1 market satın alma (16 Aralık 2026)
 - Unity'de al-kullan-görev ödülü döngüsü tamam. 12/12 Unity, 11 Vitest GEÇTİ, tsc temiz.
+
+## V2.1 banka (16 Aralık 2026)
+- Unity HUD banka paneli (B): yatır/çek. `BankPanelDepositsAndWithdraws` GEÇTİ (yalnız bu test koşuldu). Blender işi kullanıcı söyleyene kadar bekliyor.

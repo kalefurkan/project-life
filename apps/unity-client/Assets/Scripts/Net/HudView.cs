@@ -24,7 +24,7 @@ namespace ProjectLife.Net
             ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
         static readonly CultureInfo Tr = new("tr-TR");
 
-        string shownError; float errorUntil; Transform bag, goalPanel; Text actionNote; string bagKey, goalKey;
+        string shownError; float errorUntil; Transform bag, goalPanel, bank; Text bankText; Text actionNote; string bagKey, goalKey;
         /// <summary>Buttons by name ("use:water", "claim:work_1"), for tests.</summary>
         public readonly System.Collections.Generic.Dictionary<string, Button> Buttons = new();
         public bool InventoryOpen => bag != null && bag.gameObject.activeSelf;
@@ -75,6 +75,15 @@ namespace ProjectLife.Net
                 Label(shop, font, item.name + "  ₺" + (item.priceMinor / 100.0).ToString("N2", Tr), 13, new Vector2(10, y), new Vector2(200, 26), TextAnchor.MiddleLeft);
                 Button(shop, font, "Satın al", new Vector2(0, 1), new Vector2(230, y), new Vector2(80, 26), () => _ = life.Buy(item.sku), "buy:" + item.sku);
             }
+            Button(canvas.transform, font, "Banka (B)", new Vector2(1, 1), new Vector2(-394, -10), new Vector2(120, 26), () => Toggle(bank), "open:bank");
+            bank = Panel("Bank", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 150), new Color(0, 0, 0, 0.6f));
+            bank.gameObject.SetActive(false);
+            Label(bank, font, "Banka", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
+            bankText = Label(bank, font, "", 13, new Vector2(10, -36), new Vector2(300, 40), TextAnchor.UpperLeft);
+            Button(bank, font, "₺50 yatır", new Vector2(0, 1), new Vector2(10, -80), new Vector2(145, 26), () => _ = life.Deposit(5000), "bank:deposit");
+            Button(bank, font, "₺50 çek", new Vector2(0, 1), new Vector2(165, -80), new Vector2(145, 26), () => _ = life.Withdraw(5000), "bank:withdraw");
+            Button(bank, font, "Hepsini yatır", new Vector2(0, 1), new Vector2(10, -112), new Vector2(145, 26), () => { var c = life.Current; if (c != null && c.balanceMinor > 0) _ = life.Deposit(System.Math.Min(c.balanceMinor, 1000000)); }, "bank:depositAll");
+            Button(bank, font, "Hepsini çek", new Vector2(0, 1), new Vector2(165, -112), new Vector2(145, 26), () => { var c = life.Current; if (c != null && c.bankBalanceMinor > 0) _ = life.Withdraw(System.Math.Min(c.bankBalanceMinor, 1000000)); }, "bank:withdrawAll");
             actionNote = Label(canvas.transform, font, "", 13, new Vector2(-10, -350), new Vector2(320, 20), TextAnchor.UpperRight, new Vector2(1, 1));
             actionNote.color = new Color(1f, 0.55f, 0.5f);
             this.font = font;
@@ -97,7 +106,7 @@ namespace ProjectLife.Net
         void Toggle(Transform panel)
         {
             bool open = !panel.gameObject.activeSelf;
-            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false); shop.gameObject.SetActive(false);   // one panel at a time
+            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false); shop.gameObject.SetActive(false); bank.gameObject.SetActive(false);   // one panel at a time
             panel.gameObject.SetActive(open);
             if (open) life?.RefreshSoon();
         }
@@ -199,10 +208,12 @@ namespace ProjectLife.Net
             {
                 if (keys.iKey.wasPressedThisFrame) Toggle(bag);
                 if (keys.gKey.wasPressedThisFrame) Toggle(goalPanel);
+                if (keys.bKey.wasPressedThisFrame) Toggle(bank);
                 if (keys.mKey.wasPressedThisFrame && ShopAvailable) Toggle(shop);
             }
             bool market = inMarket != null && inMarket();
             if (shopButton.activeSelf != market) { shopButton.SetActive(market); if (!market) shop.gameObject.SetActive(false); }
+            if (l != null) bankText.text = "Cüzdan: ₺" + (l.balanceMinor / 100.0).ToString("N2", Tr) + "\nBankada: ₺" + (l.bankBalanceMinor / 100.0).ToString("N2", Tr);
             if (l != null) DrawBag(l);
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }

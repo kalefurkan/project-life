@@ -322,6 +322,32 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        [UnityTest]
+        public IEnumerator BankPanelDepositsAndWithdraws()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.hud == null || boot.life == null || boot.life.Current == null) && DateTime.UtcNow < end) yield return null;
+            boot.hud.Buttons["open:bank"].onClick.Invoke();
+            long wallet = boot.life.Current.balanceMinor;
+            boot.hud.Buttons["bank:deposit"].onClick.Invoke();
+            var until = Time.realtimeSinceStartup + 5f;
+            while (boot.life.Current.bankBalanceMinor == 0 && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual(5000, boot.life.Current.bankBalanceMinor, "deposit: " + boot.life.ActionError);
+            Assert.AreEqual(wallet - 5000, boot.life.Current.balanceMinor);
+            boot.hud.Buttons["bank:withdrawAll"].onClick.Invoke();
+            until = Time.realtimeSinceStartup + 5f;
+            while (boot.life.Current.bankBalanceMinor != 0 && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual(wallet, boot.life.Current.balanceMinor, "everything came back: " + boot.life.ActionError);
+            var tooMuch = boot.life.Withdraw(5000);
+            yield return new WaitUntil(() => tooMuch.IsCompleted);
+            Assert.IsNotNull(boot.life.ActionError, "withdrawing from an empty account is refused");
+            UnityEngine.Debug.Log("PL_GOALS bank refusal=" + boot.life.ActionError);
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
         static void Shot(string path)
         {
             var rt = new RenderTexture(960, 540, 24); var cam = Camera.main; cam.targetTexture = rt; cam.Render(); cam.targetTexture = null;
