@@ -8,6 +8,16 @@ try{
   await page.goto(pathToFileURL('docs/design/index.html').href);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.locator('img').evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode()})));
+  const videos=page.locator('video');
+  assert(await videos.count()>=6);
+  for(const video of await videos.all()){
+   await video.evaluate(async v=>{
+    await v.play();
+    await new Promise(resolve=>v.requestVideoFrameCallback(resolve));
+    v.pause();
+    if(v.videoWidth!==576 || v.duration<.5)throw Error(v.src);
+   });
+  }
   await page.locator('section button').first().click();
   assert(await page.getByRole('dialog').isVisible());
   await page.keyboard.press('Escape');

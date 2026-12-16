@@ -17,6 +17,8 @@ for(const [group,category] of Object.entries(names)){
   items.push({...m,group,category,name});
  }
 }
+const clips=JSON.parse(readFileSync('docs/design/motion/index.json'));
+const movies=clips.map(({id,title})=>`<article><video src="motion/${id}.mp4" aria-label="${title}" controls muted playsinline loop preload="auto"></video><b>${title}</b></article>`).join('');
 const rooms={market:'Market',barber:'Berber',office:'Ofis',school:'Derslik'};
 const layouts=Object.entries(rooms).map(([id,title])=>`<button><img src="rooms/${id}.webp" width="1600" height="1200" alt="${title}"><b>${title}</b><span>Yerleşim çalışması</span></button>`).join('');
 const cards=items.map(({group,category,id,name,size})=>`<button data-group="${group}" data-search="${name} ${id}"><img loading="lazy" width="640" height="480" src="${group}/${id}.webp" alt="${name}"><b>${name}</b><span>${category} · ${size.map(n=>String(n).replace('.',',')).join(' × ')} m</span></button>`).join('\n');
@@ -32,10 +34,16 @@ h2{font:normal clamp(26px,3vw,44px) Georgia;margin:1.1em 0 .5em}
 section{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 section button{border-radius:12px}
 dialog{width:min(94vw,1080px)}
+#motion{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+article{background:white;border:1px solid #d8dbd4;border-radius:12px;overflow:hidden;padding-bottom:16px}
+video{display:block;width:100%;aspect-ratio:1}
 </style>
 <header><small>PROJECT LIFE　 /　 TASARIM İNCELEMESİ</small><h1>Şehrin parçaları</h1>
 <p>Çınar Market görsel referansımız. Diğer tasarımlar incelemede. Bir görseli büyütmek için seç, kapatmak için tekrar dokun.</p>
 <h2>Mekânlar</h2><section>${layouts}</section>
+<h2>Hareketler</h2>
+<p>Bir klibi oynatarak hareketi döngüde inceleyebilirsin. Bu çekimlerde karakterler sahne eşyalarından ayrı gösteriliyor.</p>
+<section id="motion">${movies}</section>
 <h2>Tek tek incele</h2>
 <nav><select aria-label="Grup"><option value="">Tüm gruplar</option>${categories.map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')}</select><input type="search" placeholder="Tasarım ara" aria-label="Tasarım ara"><output></output></nav></header>
 <main>${cards}</main><dialog aria-label="Büyük görünüm"></dialog>
@@ -45,4 +53,4 @@ function filter(){let count=0;for(const card of cards){card.hidden=!!(group.valu
 q.oninput=group.onchange=filter;filter();
 for(const card of document.querySelectorAll('button'))card.onclick=()=>{dialog.replaceChildren(...Array.from(card.children,c=>c.cloneNode(true)));dialog.showModal()};dialog.onclick=()=>dialog.close();
 </script></html>`);
-writeFileSync('ASSET_CATALOG.md',['# Görsel set incelemesi','','[Görsel katalog](docs/design/index.html) · Ölçüler metre olarak en, yükseklik, derinlik sırasındadır. Onay sütunu görsel değerlendirmeyi gösterir. Unity aktarımı için setin bütünü ayrıca onaylanacak.','','| Tasarım | Grup | Üçgen | Doku | Görsel durum |','|---|---|---:|---|---|',...items.map(m=>`| [${m.name}](${m.path}) | ${m.category} | ${m.triangles} | Düz renk | ${m.id==='cb_market_v21'?'Tarz onaylı':'Taslak'} |`),''].join('\n'));
+writeFileSync('ASSET_CATALOG.md',['# Görsel set incelemesi','','[Görsel katalog](docs/design/index.html) · Ölçüler metre olarak en, yükseklik, derinlik sırasındadır. Onay sütunu görsel değerlendirmeyi gösterir. Unity aktarımı için setin bütünü ayrıca onaylanacak.','','| Tasarım | Grup | Üçgen | Doku | Görsel durum |','|---|---|---:|---|---|',...items.map(m=>`| [${m.name}](${m.path}) | ${m.category} | ${m.triangles} | Düz renk | ${m.id==='cb_market_v21'?'Tarz onaylı':'Taslak'} |`),'','## Hareketler','',...clips.map(c=>`- [${c.title}](docs/design/motion/${c.id}.mp4) · [Blender kaynağı](${c.source}) · ${c.action}`),''].join('\n'));

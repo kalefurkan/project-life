@@ -9,10 +9,16 @@ h2{font:normal clamp(26px,3vw,44px) Georgia;margin:1.1em 0 .5em}
 section{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 section button{border-radius:12px}
 dialog{width:min(94vw,1080px)}
+#motion{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+article{background:white;border:1px solid #d8dbd4;border-radius:12px;overflow:hidden;padding-bottom:16px}
+video{display:block;width:100%;aspect-ratio:1}
 </style>
 <header><small>PROJECT LIFE　 /　 TASARIM İNCELEMESİ</small><h1>Şehrin parçaları</h1>
 <p>Çınar Market görsel referansımız. Diğer tasarımlar incelemede. Bir görseli büyütmek için seç, kapatmak için tekrar dokun.</p>
 <h2>Mekânlar</h2><section><button><img src="rooms/market.webp" width="1600" height="1200" alt="Market"><b>Market</b><span>Yerleşim çalışması</span></button><button><img src="rooms/barber.webp" width="1600" height="1200" alt="Berber"><b>Berber</b><span>Yerleşim çalışması</span></button><button><img src="rooms/office.webp" width="1600" height="1200" alt="Ofis"><b>Ofis</b><span>Yerleşim çalışması</span></button><button><img src="rooms/school.webp" width="1600" height="1200" alt="Derslik"><b>Derslik</b><span>Yerleşim çalışması</span></button></section>
+<h2>Hareketler</h2>
+<p>Bir klibi oynatarak hareketi döngüde inceleyebilirsin. Bu çekimlerde karakterler sahne eşyalarından ayrı gösteriliyor.</p>
+<section id="motion"><article><video src="motion/idle.mp4" aria-label="Bekleme" controls muted playsinline loop preload="auto"></video><b>Bekleme</b></article><article><video src="motion/walk.mp4" aria-label="Yürüme" controls muted playsinline loop preload="auto"></video><b>Yürüme</b></article><article><video src="motion/run.mp4" aria-label="Koşma" controls muted playsinline loop preload="auto"></video><b>Koşma</b></article><article><video src="motion/sit.mp4" aria-label="Oturma" controls muted playsinline loop preload="auto"></video><b>Oturma</b></article><article><video src="motion/work.mp4" aria-label="Çalışma" controls muted playsinline loop preload="auto"></video><b>Çalışma</b></article><article><video src="motion/wave.mp4" aria-label="Selamlama" controls muted playsinline loop preload="auto"></video><b>Selamlama</b></article></section>
 <h2>Tek tek incele</h2>
 <nav><select aria-label="Grup"><option value="">Tüm gruplar</option><option value="buildings">Binalar</option><option value="interiors">İç mekân</option><option value="workrooms">İş ekipmanı</option><option value="vehicles">Araçlar</option><option value="characters">Karakterler</option><option value="uniforms">Meslek kıyafetleri</option></select><input type="search" placeholder="Tasarım ara" aria-label="Tasarım ara"><output></output></nav></header>
 <main><button data-group="buildings" data-search="Banka cb_bank"><img loading="lazy" width="640" height="480" src="buildings/cb_bank.webp" alt="Banka"><b>Banka</b><span>Binalar · 9,4 × 5,88 × 8,46 m</span></button>

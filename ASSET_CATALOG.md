@@ -254,3 +254,12 @@
 | [Cübbe](assets/review/uniforms/job_robe.glb) | Meslek kıyafetleri | 5962 | Düz renk | Taslak |
 | [Denizci kıyafeti](assets/review/uniforms/job_sea.glb) | Meslek kıyafetleri | 6250 | Düz renk | Taslak |
 | [Takım elbise](assets/review/uniforms/job_suit.glb) | Meslek kıyafetleri | 5862 | Düz renk | Taslak |
+
+## Hareketler
+
+- [Bekleme](docs/design/motion/idle.mp4) · [Blender kaynağı](assets/review/uniforms/job_pilot.blend) · Idle_Neutral
+- [Yürüme](docs/design/motion/walk.mp4) · [Blender kaynağı](assets/review/uniforms/job_courier.blend) · U_Walk_Loop
+- [Koşma](docs/design/motion/run.mp4) · [Blender kaynağı](assets/review/characters/qt_runner.blend) · U_Jog_Fwd_Loop
+- [Oturma](docs/design/motion/sit.mp4) · [Blender kaynağı](assets/review/characters/qt_clerk.blend) · U_Sitting_Idle_Loop
+- [Çalışma](docs/design/motion/work.mp4) · [Blender kaynağı](assets/review/uniforms/job_helmet.blend) · U_Fixing_Kneeling
+- [Selamlama](docs/design/motion/wave.mp4) · [Blender kaynağı](assets/review/uniforms/job_chef.blend) · Wave

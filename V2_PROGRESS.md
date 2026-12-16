@@ -129,3 +129,6 @@ Market, berber, ofis ve derslik görselleri docs/design/index.html sayfasına ek
 
 ### 16 Aralık 2026 • Meslek kıyafetleri
 20 üniforma görünümüyle çevrimdışı katalog 250 modele ulaştı. assets/review/uniforms altında düzenlenebilir Blender kaynakları ve sabit pozlu GLB önizlemeleri var. Hareket testleri bekliyor. Unity değişmedi.
+
+### 16 Aralık 2026 • Altı hareket önizlemesi
+docs/design/motion altında altı kısa klip, ASSET_CATALOG.md içinde kaynak ve hareket adları var. Yeme ve içme hareketleri ile önlük ve cübbenin hareket sırasında kesişme denetimi bekliyor. Unity değişmedi.

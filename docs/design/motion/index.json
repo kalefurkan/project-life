@@ -1,0 +1,38 @@
+[
+  {
+    "id": "idle",
+    "title": "Bekleme",
+    "source": "assets/review/uniforms/job_pilot.blend",
+    "action": "Idle_Neutral"
+  },
+  {
+    "id": "walk",
+    "title": "Yürüme",
+    "source": "assets/review/uniforms/job_courier.blend",
+    "action": "U_Walk_Loop"
+  },
+  {
+    "id": "run",
+    "title": "Koşma",
+    "source": "assets/review/characters/qt_runner.blend",
+    "action": "U_Jog_Fwd_Loop"
+  },
+  {
+    "id": "sit",
+    "title": "Oturma",
+    "source": "assets/review/characters/qt_clerk.blend",
+    "action": "U_Sitting_Idle_Loop"
+  },
+  {
+    "id": "work",
+    "title": "Çalışma",
+    "source": "assets/review/uniforms/job_helmet.blend",
+    "action": "U_Fixing_Kneeling"
+  },
+  {
+    "id": "wave",
+    "title": "Selamlama",
+    "source": "assets/review/uniforms/job_chef.blend",
+    "action": "Wave"
+  }
+]

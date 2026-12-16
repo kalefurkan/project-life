@@ -1,7 +1,7 @@
 // Render local review GLBs in an isolated page, using only installed Three.js modules.
 import {chromium} from '@playwright/test';
 import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {setup} from './three-page.mjs';
 import {createRequire} from 'node:module';
 const require=createRequire(new URL('../asset-pipeline/package.json',import.meta.url));
 const validator=require('gltf-validator');
@@ -15,13 +15,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const results=[];
 try {
  const page=await browser.newPage();
- await page.route('**/*',route=>{
-    const {pathname}=new URL(route.request().url());
-    if(pathname==='/')return route.fulfill({contentType:'text/html',body:'<script type="importmap">{"imports":{"three":"/build/three.module.js"}}</script>'});
-    if(!/^\/(build|examples)\/[a-zA-Z0-9_./-]+\.js$/.test(pathname))return route.abort();
-    return route.fulfill({path:resolve('apps/game-client/node_modules/three',pathname.slice(1)),contentType:'application/javascript'});
- });
- await page.goto('http://review.invalid/');
+ await setup(page);
  await page.evaluate(async isRoom=>{
     const T=await import('/build/three.module.js');
     const {GLTFLoader}=await import('/examples/jsm/loaders/GLTFLoader.js');

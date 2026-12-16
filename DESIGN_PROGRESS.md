@@ -43,3 +43,8 @@ Blender dosyalarını test-characters.py ile yeniden açarak her birinde dört p
 - Depodaki Quaternius CC0 iskeletlerini ve modüler giysileri kullanarak professions.ts içindeki 20 kıyafet için görünüm oluşturdum. Şapka, baret, aşçı bonesi, hasır şapka ve siperlikler baş kemiğine, önlük ve cübbe parçaları kalça kemiğine bağlı. Kurye ve temizlik gibi bazı roller ortak gündelik kesimin renklerini kullanıyor.
 - İlk incelemede denizci pantolonunun koyu kaldığını gördüm. Blender renk çarpanını düzelttim, önceki iki karakterin pantolonlarını da yeniden dışa aktardım. Son 20 görünümü birlikte inceledim.
 - Üretim için Blender ile tools/design-review/uniforms.py, ardından Node ile render.mjs uniforms, test-uniforms.mjs ve catalogue.mjs çalıştırılır. test-characters.py toplam 28 iskeleti denetler. 20 GLB uyarısız geçti. Oturma ve koşma sırasında önlük ile cübbenin bacaklarla kesişmesi henüz sınanmadı.
+
+### 16 Aralık 2026 • Hareket incelemesi
+Altı karakterde bekleme, yürüme, koşma, oturma, diz çökerek çalışma ve selamlama kliplerini katalogda oynatılabilir hale getirdim. Kaynaklar mevcut CC0 iskeletlerdeki Quaternius klipleri. Her klipten dört kareyi görsel olarak inceledim. İki ekran genişliğinde tarayıcıda oynatmayı doğruladım. Oturma ve çalışma pozları sahne eşyaları olmadan gösteriliyor.
+
+Tekrar üretmek için `blender -b --factory-startup --python-exit-code 1 -P tools/design-review/motion.py` ve `node tools/design-review/motion.mjs` çalıştırılır. Geçici GLB dosyaları .local/motion altında kalır. Katalog için catalogue.mjs ve test-catalogue.mjs çalıştırılır.
