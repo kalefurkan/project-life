@@ -157,3 +157,7 @@ Sonraki adım, setin tamamı için kullanıcı onayını aldıktan sonra Unity a
 
 ### 16 Aralık 2026 • Set onayı
 Kullanıcı setin tamamını onayladı ve Unity entegrasyonuna başlama yetkisi verdi. Entegrasyon seti 741b243 üzerindeki kataloğu esas alıyor. İlk aktarım 10 sürülebilir araç modelini kapsıyor.
+
+10 sürülebilir araç modeli Unity Resources/Vehicles altına aktarıldı. CityView modelin rengine, zemin hizasına ve ağdan gelen yöne göre aracı çiziyor. Unity Play Mode testleri market cephesi, on aracın ölçüleri ve yerel sunucuda bisiklet kiralama, sürme, bırakma ve yeniden binme akışını doğruladı. Tekerlekler ayrı geometriler olarak içe aktarıldı, dönüş animasyonu henüz bağlanmadı.
+
+Kullanıcının son talimatı uyarınca Claude Code devri tüm varlıkların Unity uygulaması ve doğrulaması tamamlandıktan sonra yapılacak. Tamamlama noktasında repoda Claude Code için devir promptu hazırlanacak.

@@ -53,6 +53,34 @@ public class MarketViewTests
         finally { Object.Destroy(cam.gameObject); Object.Destroy(go); }
     }
 
+    [Test]
+    public void ApprovedVehicleModelsMatchWorldDimensions()
+    {
+        foreach (var spec in GameConfig.Data.vehicles)
+        {
+            var prefab = Resources.Load<GameObject>("Vehicles/vh_" + spec.id);
+            Assert.That(prefab, Is.Not.Null, spec.id);
+            var vehicle = Object.Instantiate(prefab);
+            try
+            {
+                var renderers = vehicle.GetComponentsInChildren<Renderer>();
+                Assert.That(renderers.Length, Is.GreaterThan(1), spec.id);
+                var bounds = renderers[0].bounds;
+                foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+                Assert.That(bounds.min.y, Is.EqualTo(0f).Within(.012f), spec.id);
+                Assert.That(bounds.size.x, Is.EqualTo(spec.width).Within(.015f), spec.id);
+                Assert.That(bounds.size.z, Is.EqualTo(spec.length).Within(.015f), spec.id);
+                if (spec.id == "bicycle")
+                {
+                    var front = System.Array.Find(vehicle.GetComponentsInChildren<Transform>(), t => t.name == "Wheel_front");
+                    Assert.That(front, Is.Not.Null);
+                    Assert.That(front.position.z, Is.GreaterThan(0f));
+                }
+            }
+            finally { Object.DestroyImmediate(vehicle); }
+        }
+    }
+
     static void Capture(Camera cam, string path)
     {
         var target = RenderTexture.GetTemporary(1600, 900, 24);

@@ -458,6 +458,11 @@ namespace ProjectLife.Tests
             Assert.AreEqual("bicycle", car.model);
             yield return Wait(0.5f);
             Assert.IsTrue(boot.view.CarBodies.ContainsKey(car.id), "the vehicle is drawn");
+            var bikeRenderers = boot.view.CarBodies[car.id].GetComponentsInChildren<MeshRenderer>();
+            Assert.That(bikeRenderers.Length, Is.GreaterThanOrEqualTo(3), "approved bicycle body and wheels");
+            foreach (var renderer in bikeRenderers)
+                foreach (var material in renderer.sharedMaterials)
+                    Assert.That(material.shader.name, Is.EqualTo("Universal Render Pipeline/Lit"), material.name);
             double x0 = car.x, z0 = car.z; float yaw0 = boot.view.CarBodies[car.id].transform.eulerAngles.y;
 
             boot.walker.moveOverride = new UnityEngine.Vector2(0, 1);           // gas straight
