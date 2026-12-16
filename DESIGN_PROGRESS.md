@@ -68,3 +68,6 @@ Katalogdan erişilen bağımsız HTML taslağında cüzdan, ihtiyaçlar, sohbet,
 
 ### 16 Aralık 2026 • Mahalle yerleşimleri
 Merkez, konut ve sanayi için 35 × 26 m üzerinde üç sokak düzeni hazırladım. Merkezde banka ve dükkânlar, konutta yeşillik ve bisiklet, sanayide atölye ve yük aracı kullanıldı. Üç Blender dosyası ve GLB kataloğa alındı. Yerleşimler kompozisyon çalışmasıdır, bina ölçeği oyun sahnesindeki ölçüleri temsil etmez.
+
+### 16 Aralık 2026 • Atmosfer ve ses yerleşimi
+Merkez mahallesini gündüz, gün batımı ve gece ışığında karşılaştırdım. Güneş alçalırken gölgeler uzuyor. Gece lambalar girişleri ve kaldırımın bir bölümünü aydınlatıyor. Kafe uğultusu, adımlar ve atölye sesi için yerleşim notları mevcut kayıtlarla eşleştirildi. Görüntüler tarayıcıdaki sahne taslağına ait. Ses geçişleri, ışık şiddeti ve efektler oyun içinde sınanmayı bekliyor.

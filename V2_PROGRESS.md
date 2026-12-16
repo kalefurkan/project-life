@@ -147,3 +147,5 @@ Beş yol ve levha örneği assets/review/roads altında. Çevrimdışı katalog 
 Arayüz incelemesi docs/design/ui/index.html içinde. Dokunmatik ve geniş ekran yerleşimleri WebP olarak aynı dizinde.
 
 Üç mahalle kompozisyonu assets/review/neighborhoods altında. Katalog doğrulaması geçti.
+
+Gündüz, gün batımı ve gece önizlemeleri ile ses yerleşimi notu docs/design/atmosphere altında. Katalog ve sahne görselleri üretildi.

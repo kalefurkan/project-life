@@ -19,6 +19,8 @@ for(const [group,category] of Object.entries(names)){
 }
 const clips=JSON.parse(readFileSync('docs/design/motion/index.json'));
 const movies=clips.map(({id,title})=>`<article><video src="motion/${id}.mp4" aria-label="${title}" controls muted playsinline loop preload="auto"></video><b>${title}</b></article>`).join('');
+const lighting=Object.entries({day:'Gündüz',dusk:'Gün batımı',night:'Gece'}).map(([id,title])=>
+ `<button><img src="atmosphere/${id}.webp" width="1600" height="1200" alt="${title}"><b>${title}</b></button>`).join('');
 const rooms={market:'Market',barber:'Berber',office:'Ofis',school:'Derslik'};
 const layouts=Object.entries(rooms).map(([id,title])=>`<button><img src="rooms/${id}.webp" width="1600" height="1200" alt="${title}"><b>${title}</b><span>Yerleşim çalışması</span></button>`).join('');
 const cards=items.map(({group,category,id,name,size})=>`<button data-group="${group}" data-search="${name} ${id}"><img loading="lazy" width="640" height="480" src="${group}/${id}.webp" alt="${name}"><b>${name}</b><span>${category} · ${size.map(n=>String(n).replace('.',',')).join(' × ')} m</span></button>`).join('\n');
@@ -42,6 +44,8 @@ video{display:block;width:100%;aspect-ratio:1}
 <p>Çınar Market görsel referansımız. Diğer tasarımlar incelemede. Bir görseli büyütmek için seç, kapatmak için tekrar dokun.</p>
 <h2>Mekânlar</h2><section>${layouts}</section>
 <p><a href="ui/index.html">Masaüstü ve telefon arayüzü</a></p>
+<h2>Günün üç saati</h2><section>${lighting}</section>
+<p><a href="atmosphere/sound.md">Ses yerleşimi ve mevcut kayıtlar</a></p>
 <h2>Hareketler</h2>
 <p>Bir klibi oynatarak hareketi döngüde inceleyebilirsin. Bu çekimlerde karakterler sahne eşyalarından ayrı gösteriliyor.</p>
 <section id="motion">${movies}</section>

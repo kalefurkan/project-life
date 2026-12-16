@@ -1,0 +1,35 @@
+[
+  {
+    "id": "day",
+    "path": "assets/review/neighborhoods/nb_center.glb",
+    "triangles": 5212,
+    "size": [
+      35,
+      6.68,
+      26
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "dusk",
+    "path": "assets/review/neighborhoods/nb_center.glb",
+    "triangles": 5212,
+    "size": [
+      35,
+      6.68,
+      26
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "night",
+    "path": "assets/review/neighborhoods/nb_center.glb",
+    "triangles": 5212,
+    "size": [
+      35,
+      6.68,
+      26
+    ],
+    "warnings": 0
+  }
+]
