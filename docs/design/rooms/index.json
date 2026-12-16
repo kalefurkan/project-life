@@ -1,0 +1,46 @@
+[
+  {
+    "id": "barber",
+    "path": "assets/review/rooms/barber.glb",
+    "triangles": 3308,
+    "size": [
+      9.28,
+      3.61,
+      7.75
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "market",
+    "path": "assets/review/rooms/market.glb",
+    "triangles": 17912,
+    "size": [
+      11.78,
+      3.61,
+      9.75
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "office",
+    "path": "assets/review/rooms/office.glb",
+    "triangles": 3680,
+    "size": [
+      11.38,
+      3.61,
+      11.55
+    ],
+    "warnings": 0
+  },
+  {
+    "id": "school",
+    "path": "assets/review/rooms/school.glb",
+    "triangles": 3860,
+    "size": [
+      11.58,
+      3.61,
+      10.35
+    ],
+    "warnings": 0
+  }
+]

@@ -7,14 +7,17 @@ try{
   const page=await browser.newPage({viewport:{width,height:900}});
   await page.goto(pathToFileURL('docs/design/index.html').href);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await page.locator('main img').evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode()})));
+  await page.locator('img').evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode()})));
+  await page.locator('section button').first().click();
+  assert(await page.getByRole('dialog').isVisible());
+  await page.keyboard.press('Escape');
   await page.getByRole('searchbox').fill('Çınar');
-  assert.equal(await page.locator('button:visible').count(),1);
-  await page.locator('button:visible').click();
+  assert.equal(await page.locator('main button:visible').count(),1);
+  await page.locator('main button:visible').click();
   assert(await page.getByRole('dialog').isVisible());
   await page.keyboard.press('Escape');
   await page.getByRole('searchbox').fill('');
-  assert(await page.locator('button:visible').count()>=59);
+  assert(await page.locator('main button:visible').count()>=59);
   await page.close();
  }
  console.log('Catalogue passed at 390 and 1366 px');

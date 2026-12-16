@@ -117,3 +117,6 @@ DESIGN_PROGRESS.md ve docs/design/index.html eklendi. Onaylı market referansı 
 
 ## 16 Aralık — Mobilya ve iş ekipmanı
 Sete 62 iç mekân/ürün ve 76 iş ekipmanı taslağı eklendi. Blender kaynakları ve önizlemeler Unity dışında. 138 GLB doğrulaması ve 197 kayıtlı katalog testi geçti. Set onayı bekleniyor.
+
+## 16 Aralık — Dört oda yerleşimi
+Market, berber, ofis ve derslik görselleri docs/design/index.html sayfasına eklendi. Dört oda kesiti doğrulandı. Görseller yalnız tasarım incelemesi için. Sonraki adım bisiklet ve araçlar.

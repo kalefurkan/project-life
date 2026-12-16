@@ -4,10 +4,16 @@
 *{box-sizing:border-box}body{background:#fbfaf6;color:#163e38;margin:0 auto;max-width:1540px;padding:4vw;font:16px/1.45 system-ui}
 header{border-top:6px solid #116c63;padding-top:18px}small{font-weight:750;letter-spacing:2px}h1{font:normal clamp(40px,6vw,84px)/1.06 Georgia;margin:22px 0}
 nav{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 20px;align-items:center}input,select,button{font:inherit;color:inherit;border:1px solid #d8dbd4;border-radius:8px;background:white;padding:12px}
-output{margin-left:auto}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}button{text-align:left;cursor:zoom-in;overflow:hidden;padding:0 0 15px}button:hover,button:focus-visible{border-color:#116c63}img{display:block;width:100%;height:auto}span,b{display:block;margin:0 16px}b{font-size:18px;margin-top:12px}span{color:#54655e;font-size:13px}dialog{border:0;border-radius:12px;padding:0 0 22px;color:inherit;width:min(90vw,750px);cursor:zoom-out}dialog::backdrop{background:#10241fd9}dialog img{max-height:72vh;object-fit:contain}p{max-width:68ch}
+output{margin-left:auto}main,section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}button{text-align:left;cursor:zoom-in;overflow:hidden;padding:0 0 15px}button:hover,button:focus-visible{border-color:#116c63}img{display:block;width:100%;height:auto}span,b{display:block;margin:0 16px}b{font-size:18px;margin-top:12px}span{color:#54655e;font-size:13px}dialog{border:0;border-radius:12px;padding:0 0 22px;color:inherit;width:min(90vw,750px);cursor:zoom-out}dialog::backdrop{background:#10241fd9}dialog img{max-height:72vh;object-fit:contain}p{max-width:68ch}
+h2{font:normal clamp(26px,3vw,44px) Georgia;margin:1.1em 0 .5em}
+section{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+section button{border-radius:12px}
+dialog{width:min(94vw,1080px)}
 </style>
 <header><small>PROJECT LIFE　 /　 TASARIM İNCELEMESİ</small><h1>Şehrin parçaları</h1>
 <p>Çınar Market görsel referansımız. Diğer tasarımlar incelemede. Bir görseli büyütmek için seç, kapatmak için tekrar dokun.</p>
+<h2>Mekânlar</h2><section><button><img src="rooms/market.webp" width="1600" height="1200" alt="Market"><b>Market</b><span>Yerleşim çalışması</span></button><button><img src="rooms/barber.webp" width="1600" height="1200" alt="Berber"><b>Berber</b><span>Yerleşim çalışması</span></button><button><img src="rooms/office.webp" width="1600" height="1200" alt="Ofis"><b>Ofis</b><span>Yerleşim çalışması</span></button><button><img src="rooms/school.webp" width="1600" height="1200" alt="Derslik"><b>Derslik</b><span>Yerleşim çalışması</span></button></section>
+<h2>Tek tek incele</h2>
 <nav><select aria-label="Grup"><option value="">Tüm gruplar</option><option value="buildings">Binalar</option><option value="interiors">İç mekân</option><option value="workrooms">İş ekipmanı</option></select><input type="search" placeholder="Tasarım ara" aria-label="Tasarım ara"><output></output></nav></header>
 <main><button data-group="buildings" data-search="Banka cb_bank"><img loading="lazy" width="640" height="480" src="buildings/cb_bank.webp" alt="Banka"><b>Banka</b><span>Binalar · 9,4 × 5,88 × 8,46 m</span></button>
 <button data-group="buildings" data-search="Berber cb_barber"><img loading="lazy" width="640" height="480" src="buildings/cb_barber.webp" alt="Berber"><b>Berber</b><span>Binalar · 7,4 × 4,55 × 7,33 m</span></button>
@@ -207,8 +213,8 @@ output{margin-left:auto}main{display:grid;grid-template-columns:repeat(auto-fill
 <button data-group="workrooms" data-search="Araç yıkama alanı wk_wash"><img loading="lazy" width="640" height="480" src="workrooms/wk_wash.webp" alt="Araç yıkama alanı"><b>Araç yıkama alanı</b><span>İş ekipmanı · 2 × 1,8 × 0,69 m</span></button>
 <button data-group="workrooms" data-search="Kaynak tezgâhı wk_weld"><img loading="lazy" width="640" height="480" src="workrooms/wk_weld.webp" alt="Kaynak tezgâhı"><b>Kaynak tezgâhı</b><span>İş ekipmanı · 1,86 × 1,3 × 0,96 m</span></button></main><dialog aria-label="Büyük görünüm"></dialog>
 <script>
-const dialog=document.querySelector('dialog'),cards=[...document.querySelectorAll('button')],q=document.querySelector('input'),group=document.querySelector('select');
+const dialog=document.querySelector('dialog'),cards=[...document.querySelectorAll('main button')],q=document.querySelector('input'),group=document.querySelector('select');
 function filter(){let count=0;for(const card of cards){card.hidden=!!(group.value&&group.value!==card.dataset.group)||!card.dataset.search.toLocaleLowerCase('tr').includes(q.value.toLocaleLowerCase('tr').trim());if(!card.hidden)count++}document.querySelector('output').textContent=count+' / '+cards.length+' tasarım'}
 q.oninput=group.onchange=filter;filter();
-for(const card of cards)card.onclick=()=>{dialog.replaceChildren(...Array.from(card.children,c=>c.cloneNode(true)));dialog.showModal()};dialog.onclick=()=>dialog.close();
+for(const card of document.querySelectorAll('button'))card.onclick=()=>{dialog.replaceChildren(...Array.from(card.children,c=>c.cloneNode(true)));dialog.showModal()};dialog.onclick=()=>dialog.close();
 </script></html>

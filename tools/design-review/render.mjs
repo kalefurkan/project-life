@@ -22,12 +22,12 @@ try {
     return route.fulfill({path:resolve('apps/game-client/node_modules/three',pathname.slice(1)),contentType:'application/javascript'});
  });
  await page.goto('http://review.invalid/');
- await page.evaluate(async()=>{
+ await page.evaluate(async isRoom=>{
     const T=await import('/build/three.module.js');
     const {GLTFLoader}=await import('/examples/jsm/loaders/GLTFLoader.js');
     const loader=new GLTFLoader();
     const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-    renderer.setSize(640,480);
+    renderer.setSize(isRoom?1600:640,isRoom?1200:480);
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=T.PCFShadowMap;
     renderer.outputColorSpace=T.SRGBColorSpace;
@@ -57,7 +57,7 @@ try {
       root.scale.multiplyScalar(factor);
       root.position.addScaledVector(center,-factor);
       scene.add(root);floor.position.y=-size.y*factor/2-.002;
-      camera.position.set(4,3.4,6.8);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+      if(isRoom)camera.position.set(4,7.8,6.8);else camera.position.set(4,3.4,6.8);camera.lookAt(0,0,0);camera.updateMatrixWorld();
       const frame=box.clone().applyMatrix4(new T.Matrix4().makeTranslation(-center.x,-center.y,-center.z))
          .applyMatrix4(new T.Matrix4().makeScale(factor,factor,factor)).applyMatrix4(camera.matrixWorldInverse);
       const extent=frame.getSize(new T.Vector3());
@@ -68,13 +68,13 @@ try {
       root.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose();}});
       return {data,triangles,size:size.toArray().map(n=>+n.toFixed(2))};
     };
- });
+ },category==='rooms');
  for(const [id,path] of files){
    const bytes=readFileSync(path);
    const check=await validator.validateBytes(new Uint8Array(bytes));
    if(check.issues.numErrors)throw Error(id+' '+JSON.stringify(check.issues.messages.slice(0,2)));
    const {data,triangles,size}=await page.evaluate(s=>window.draw(s),bytes.toString('base64'));
-   if(!triangles||triangles>6000)throw Error(id+' '+triangles);
+   if(!triangles||(category!=='rooms'&&triangles>6000))throw Error(id+' '+triangles);
    writeFileSync(gallery+'/'+id+'.webp',Buffer.from(data,'base64'));
    results.push({id,path,triangles,size,warnings:check.issues.numWarnings});
  }

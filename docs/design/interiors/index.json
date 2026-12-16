@@ -101,7 +101,7 @@
   {
     "id": "in_bookshelf",
     "path": "assets/review/interiors/in_bookshelf.glb",
-    "triangles": 336,
+    "triangles": 384,
     "size": [
       0.9,
       1.8,
@@ -497,7 +497,7 @@
   {
     "id": "in_product_stand",
     "path": "assets/review/interiors/in_product_stand.glb",
-    "triangles": 732,
+    "triangles": 780,
     "size": [
       0.81,
       1.9,

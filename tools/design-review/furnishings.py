@@ -61,9 +61,23 @@ def fittings():
         if (w,h,d)==(1.5,2.15,.8):
             z,d = -.32,.16
         box(m,x,y,z,w,h,d,bevel)
+    def wall_shelf(m,x,y,z,w,h,d,bevel=0.):
+        if w in (.8,.9) and h in (1.8,1.9) and d==2.2:
+            # Back, plinth, top and ends leave the front open for the displayed stock.
+            box(m,-w/2+.04,0,0,.08,h,d)
+            for side in (-1,1):
+                box(m,0,0,side*1.08,w,h,.04)
+            box(m,0,0,0,w,.16,d)
+            box(m,0,h-.06,0,w,.06,d)
+            return
+        box(m,x,y,z,w,h,d,bevel)
     for index,kind in enumerate(retail.KINDS):
+        if '--' in sys.argv and sys.argv[-1].startswith('in_') and 'in_'+kind not in sys.argv:
+            continue
         retail.box = open_case if kind.startswith('fridge_') else box
         retail.cyl = jar if kind == 'gondola_b' else cylinder
+        if kind in ('bookshelf','product_stand'):
+            retail.box = wall_shelf
         obj,_ = retail.build('in_'+kind)
         paint(obj, '116c63' if index<14 else '603467' if index<25 else '31506b' if index<39 else '488d91')
         cream = pl.mat('edge_card','fff4d6')
@@ -143,8 +157,9 @@ def groceries():
 
 if __name__ == '__main__':
     group = sys.argv[-1] if '--' in sys.argv else 'all'
-    if group in ('all','interiors'):
+    if group in ('all','interiors') or group.startswith('in_'):
         fittings()
+    if group in ('all','interiors'):
         groceries()
     if group in ('all','workrooms'):
         equipment()

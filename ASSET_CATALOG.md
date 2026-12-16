@@ -72,7 +72,7 @@
 | [Ahşap yatak](assets/review/interiors/in_bed_a.glb) | İç mekân | 276 | Düz renk | Taslak |
 | [Kumaş başlıklı yatak](assets/review/interiors/in_bed_b.glb) | İç mekân | 308 | Düz renk | Taslak |
 | [Geniş yatak](assets/review/interiors/in_bed_c.glb) | İç mekân | 348 | Düz renk | Taslak |
-| [Kitaplık](assets/review/interiors/in_bookshelf.glb) | İç mekân | 336 | Düz renk | Taslak |
+| [Kitaplık](assets/review/interiors/in_bookshelf.glb) | İç mekân | 384 | Düz renk | Taslak |
 | [Ekmek rafı](assets/review/interiors/in_bread_rack.glb) | İç mekân | 868 | Düz renk | Taslak |
 | [Süt kutusu](assets/review/interiors/in_carton.glb) | İç mekân | 68 | Düz renk | Taslak |
 | [Bantlı kasa](assets/review/interiors/in_checkout_a.glb) | İç mekân | 192 | Düz renk | Taslak |
@@ -108,7 +108,7 @@
 | [Dekoratif bitki](assets/review/interiors/in_plant_c.glb) | İç mekân | 156 | Düz renk | Taslak |
 | [Yazıcı](assets/review/interiors/in_printer.glb) | İç mekân | 112 | Düz renk | Taslak |
 | [Meyve kasası](assets/review/interiors/in_produce.glb) | İç mekân | 296 | Düz renk | Taslak |
-| [Saç bakım ürünleri](assets/review/interiors/in_product_stand.glb) | İç mekân | 732 | Düz renk | Taslak |
+| [Saç bakım ürünleri](assets/review/interiors/in_product_stand.glb) | İç mekân | 780 | Düz renk | Taslak |
 | [Öğrenci sandalyesi](assets/review/interiors/in_school_chair_a.glb) | İç mekân | 152 | Düz renk | Taslak |
 | [Sınıf sandalyesi](assets/review/interiors/in_school_chair_b.glb) | İç mekân | 96 | Düz renk | Taslak |
 | [Modüler kanepe](assets/review/interiors/in_sofa_a.glb) | İç mekân | 232 | Düz renk | Taslak |
