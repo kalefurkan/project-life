@@ -34,5 +34,17 @@
     "title": "Selamlama",
     "source": "assets/review/uniforms/job_chef.blend",
     "action": "Wave"
+  },
+  {
+    "id": "eat",
+    "title": "Elma yeme",
+    "source": "assets/review/motion/eat.blend",
+    "action": "PL_eat"
+  },
+  {
+    "id": "drink",
+    "title": "Çay içme",
+    "source": "assets/review/motion/drink.blend",
+    "action": "PL_drink"
   }
 ]

@@ -263,3 +263,5 @@
 - [Oturma](docs/design/motion/sit.mp4) · [Blender kaynağı](assets/review/characters/qt_clerk.blend) · U_Sitting_Idle_Loop
 - [Çalışma](docs/design/motion/work.mp4) · [Blender kaynağı](assets/review/uniforms/job_helmet.blend) · U_Fixing_Kneeling
 - [Selamlama](docs/design/motion/wave.mp4) · [Blender kaynağı](assets/review/uniforms/job_chef.blend) · Wave
+- [Elma yeme](docs/design/motion/eat.mp4) · [Blender kaynağı](assets/review/motion/eat.blend) · PL_eat
+- [Çay içme](docs/design/motion/drink.mp4) · [Blender kaynağı](assets/review/motion/drink.blend) · PL_drink

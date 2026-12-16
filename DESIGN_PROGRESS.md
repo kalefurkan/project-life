@@ -48,3 +48,8 @@ Blender dosyalarını test-characters.py ile yeniden açarak her birinde dört p
 Altı karakterde bekleme, yürüme, koşma, oturma, diz çökerek çalışma ve selamlama kliplerini katalogda oynatılabilir hale getirdim. Kaynaklar mevcut CC0 iskeletlerdeki Quaternius klipleri. Her klipten dört kareyi görsel olarak inceledim. İki ekran genişliğinde tarayıcıda oynatmayı doğruladım. Oturma ve çalışma pozları sahne eşyaları olmadan gösteriliyor.
 
 Tekrar üretmek için `blender -b --factory-startup --python-exit-code 1 -P tools/design-review/motion.py` ve `node tools/design-review/motion.mjs` çalıştırılır. Geçici GLB dosyaları .local/motion altında kalır. Katalog için catalogue.mjs ve test-catalogue.mjs çalıştırılır.
+
+### 16 Aralık 2026 • Elma yeme ve çay içme
+Depodaki CC0 mahalle sakininin bekleme hareketi üzerine iki özgün sağ kol ve parmak hareketi hazırladım. Elma ve karton bardak sağ bileğe bağlı. Her döngü 24 kare/sn hızında üç saniye sürüyor. Parmak kavrayışını ve bardağın eğimini önizleme karelerine bakarak düzelttim. Yüz ve çiğneme animasyonu yok, döngüde elmanın biçimi ve içecek miktarı değişmiyor.
+
+Blender ile tools/design-review/gestures.py ve test-gestures.py çalıştırılır. Test iki kaynağı yeniden açarak her karede bilek mesafesini, hareket sürekliliğini, orta karede tahmini ağız hizasını ve döngü sonunda başlangıca dönüşü denetler. Sonra motion.py ve motion.mjs ile iki klip üretilir. Katalogdaki sekiz videoyu iki ekran genişliğinde oynattım.

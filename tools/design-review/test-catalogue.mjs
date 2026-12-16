@@ -9,7 +9,7 @@ try{
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.locator('img').evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode()})));
   const videos=page.locator('video');
-  assert(await videos.count()>=6);
+  assert(await videos.count()>=8);
   for(const video of await videos.all()){
    await video.evaluate(async v=>{
     await v.play();

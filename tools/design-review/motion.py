@@ -13,10 +13,13 @@ clips=[
  ('sit','Oturma','qt_clerk','U_Sitting_Idle_Loop'),
  ('work','Çalışma','job_helmet','U_Fixing_Kneeling'),
  ('wave','Selamlama','job_chef','Wave'),
+ ('eat','Elma yeme','eat','PL_eat'),
+ ('drink','Çay içme','drink','PL_drink'),
 ]
 entries=[]
 for key,title,model,clip in clips:
     folder='characters' if model.startswith('qt_') else 'uniforms'
+    if clip.startswith('PL_'): folder='motion'
     source=f'assets/review/{folder}/{model}.blend'
     entries.append(dict(id=key,title=title,source=source,action=clip))
     if '--' in sys.argv and key not in sys.argv[sys.argv.index('--')+1:]: continue
