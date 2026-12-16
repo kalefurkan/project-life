@@ -10,7 +10,7 @@ const blender=process.env.BLENDER??(existsSync('/Applications/Blender.app/Conten
 const args=process.argv.slice(2), batchFile=args.find(a=>a.endsWith('.json'))??resolve(here,'batches/validation-pack.json');
 const only=args.includes('--only')?new Set(args[args.indexOf('--only')+1].split(',')):null;
 const batch=JSON.parse(readFileSync(batchFile,'utf8'));
-const script={building:'tools/generators/building.py',humanoid:'tools/generators/humanoid.py'};
+const script={market:'tools/generators/market.py',building:'tools/generators/building.py',humanoid:'tools/generators/humanoid.py'};
 let failed=0;
 for(const item of batch.assets) {
   if(only&&!only.has(item.id)) continue;
@@ -19,7 +19,7 @@ for(const item of batch.assets) {
   const extra=script[item.generator]?[]:[item.generator.replace(/^props\./,'')];
   const t=Date.now();
   try {
-    execFileSync(blender,['-b','--factory-startup','-P',resolve(root,file),'--',...extra,JSON.stringify(item.params??{}),out],{stdio:['ignore','pipe','pipe'],cwd:root});
+    execFileSync(blender,['-b','--factory-startup','--python-exit-code','1','-P',resolve(root,file),'--',...extra,JSON.stringify(item.params??{}),out],{stdio:['ignore','pipe','pipe'],cwd:root});
     console.log(`ok   ${item.id} (${((Date.now()-t)/1000).toFixed(1)} s)`);
   } catch(e) {failed++;console.log(`FAIL ${item.id}\n${String(e.stderr??e).slice(-1500)}`);}
 }

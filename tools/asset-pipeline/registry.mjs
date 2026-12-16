@@ -38,8 +38,8 @@ for(const file of walk(gen)) {
     sourceFile:existsSync(resolve(root,'assets/source',rel.replace(/\.glb$/,'.blend')))?`assets/source/${rel.replace(/\.glb$/,'.blend')}`:null,
     runtimeFile:runtime, thumbnail:existsSync(resolve(root,'assets/previews',id+'.png'))?`assets/previews/${id}.png`:null,
     triangleCount:meta.triangles??null, textureResolution:textures.length?Math.max(...textures.flat()):0, fileSize:statSync(file).size,
-    lodLevels:1+nodes.filter(n=>/_LOD\d/.test(n)).length, collisionMesh:meta.size?{type:'box',size:meta.size.map(v=>+v.toFixed(3))}:null,
-    animationClips:r.listAnimations().map(a=>a.getName()), qualityStatus:old.qualityStatus??(checks.length&&checks.every(c=>c.ok)?'validated':'draft'),
+    lodLevels:meta.lodLevels??1+nodes.filter(n=>/_LOD\d/.test(n)).length, collisionMesh:meta.size?{type:'box',size:meta.size.map(v=>+v.toFixed(3))}:null,
+    animationClips:r.listAnimations().map(a=>a.getName()), qualityStatus:old.qualityStatus??meta.qualityStatus??(checks.length&&checks.every(c=>c.ok)?'validated':'draft'),
     version:(old.hash&&old.hash!==hash?(old.version??1)+1:(old.version??1)), hash, tags:old.tags??[category,...(meta.params?.segment?[meta.params.segment]:[])],
   });
 }

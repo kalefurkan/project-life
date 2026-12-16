@@ -26,6 +26,7 @@ const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?wal
 const files=walk(src).filter(f=>!relative(src,f).startsWith('characters/')); // characters/qt_char_* are optimised once by characters/build-all.sh
 for(const file of files) {
   const rel=relative(src,file);
+  if(process.env.LIFE_ONLY_GLB && rel!==process.env.LIFE_ONLY_GLB) continue;
   for(const [name,p] of Object.entries(profiles)) {
     const tuned=resolve(root,`assets/generated-${name}`,rel); // hand-tuned per-profile versions (low/build-low.sh)
     const doc=await io.read(existsSync(tuned)?tuned:file);

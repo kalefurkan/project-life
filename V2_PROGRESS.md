@@ -96,3 +96,10 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 ## 16 Aralık 2026 — Unity editörü ve market görsel kuralları
 - PlayableCity editörde açıldı. Yerel 4312 bağlantısı, ₺250,00 başlangıç, W ile yürüyüş, hazır Merhaba mesajı ve G ile görevler ekranda doğrulandı. İlk derlemede C# hatası görülmedi. Banka, envanter, market, vardiya ve bisiklet elle doğrulanmayı bekliyor.
 - ASSET_ART_BIBLE.md ve BLENDER_ASSET_FACTORY.md yazıldı. Kullanıcı yalnız tek market örneğini istedi. Görsel onay bekleniyor.
+
+## 16 Aralık 2026 — Çınar Market tek bina, görsel onay bekliyor
+- Özgün cb_market_v21 taslağı, düzenlenebilir Blender kaynağı, GLB, tek FBX içinde üç ayrıntı düzeyi (2732 / 1868 / 1340 üçgen). Yalnız district:building:market kutusu değişti. Web oyunundaki mevcut bina korundu.
+- generate, yalnız market için optimize, validate, registry tamamlandı. Üç web profilinde hata ve uyarı yok. Asset Lab web 1/1, 2732 üçgen. Unity PlayMode MarketFacesStreet ve ShelvingShiftPaysTheCharacter geçti. Üç raf ret metni derlendi, her ret ayrı tetiklenmedi.
+- Mac kilitliyken aynı projenin yerel kopyasında WorldImporter ve ayrı inceleme kamerası ile Unity görüntüleri alındı. Oyuncu takip kamerası, gerçek telefon, elle alışveriş ve bisiklet henüz doğrulanmadı. Diğer binalar geçici kutular. Kullanıcı görünüşü onaylamadan üretimi genişletme. Sırada E ve araç düğmeleri var.
+
+- Görüntüler [yakın](docs/assets/market/near.png), [uzak](docs/assets/market/far.png), [web](docs/assets/market/lab.png). Belediye kutusu soldaki tezgâhı kısmen kapatıyor.

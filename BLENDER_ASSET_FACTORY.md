@@ -5,3 +5,16 @@
 3. tools/asset-pipeline ile yalnız bu örneği üret, optimize et, doğrula ve kaydet. Kaynak, sürüm, parametreler, ölçüler, üçgen sayıları, önizleme ve lisans izlenebilir olmalı. Büyük ikili dosyaları Git LFS ile sakla.
 4. Unity’de Coordinates.ToUnity ile merkez (11, 0, -11), giriş (11, 0, -6.5) olmalı. Yükleme sonrası boyutları ölç, vitrinin +Z yönünde olduğunu kontrol et. Yanlış ölçek, pembe malzeme, zeminde boşluk ya da üst üste iki bina kabul edilmez.
 5. Web laboratuvarını ve Unity sahnesini kontrol et. Yakın ve uzak görüntüleri, gerçek test sonuçlarını ve açıkları V2_PROGRESS.md içinde kaydet. Kullanıcı kabulü ayrı bir adımdır. Gerçek cihaz ölçülene kadar mobil performans bilinmiyor.
+
+## Çınar Market örneğini yenileme
+
+Depo kökünde yalnız bu kimliği üret. Son iki komut diğer varlıkları da okur, modellerini yeniden üretmez.
+
+```sh
+node tools/asset-pipeline/generate.mjs tools/asset-pipeline/batches/market.json
+LIFE_ONLY_GLB=buildings/cb_market_v21.glb node tools/asset-pipeline/optimize.mjs
+node tools/asset-pipeline/validate.mjs
+node tools/asset-pipeline/registry.mjs
+```
+
+Blender ön yüzü −Y, glTF ve Unity ön yüzü +Z. FBX üç ağ içerir. Unity renkleri malzeme adındaki altı basamaklı renk kodundan okur. Taban ve oynanış sınırı 9 × 7 m, çatı kenarı 4 m. Tente ve çatı ekipmanı dahil dış ölçü yaklaşık 9,12 × 7,77 × 4,37 m. MarketFacesStreet üç seviyenin tabanını, genişliğini ve tente yönünü sınar. PL_MARKET_SHOTS bir klasörse Unity kamerası near.png ve far.png yazar. Web kontrolü için asset-lab.html?only=cb_market_v21&profile=web kullanılır.

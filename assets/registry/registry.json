@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11",
-  "count": 256,
+  "generatedAt": "2026-12-16",
+  "count": 257,
   "duplicates": [],
   "assets": [
     {
@@ -1640,6 +1640,45 @@
       "qualityStatus": "validated",
       "version": 2,
       "hash": "8a46f644f479e3ec9126e539e4991583c8ab12a8bc300696e63f6a3aa079ec6c",
+      "tags": [
+        "buildings"
+      ]
+    },
+    {
+      "assetId": "cb_market_v21",
+      "name": "cb market v21",
+      "category": "buildings",
+      "subcategory": null,
+      "sourceUrl": null,
+      "author": "Project Life (generated)",
+      "license": "Project Life original (generated in Blender)",
+      "licenseEvidence": "tools/generators (market) params {\"w\":9,\"d\":7,\"h\":4}",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "acquiredOn": "2026-12-16",
+      "sourceFile": "assets/source/buildings/cb_market_v21.blend",
+      "runtimeFile": [
+        "assets/optimized/web/buildings/cb_market_v21.glb",
+        "assets/optimized/mobile/buildings/cb_market_v21.glb",
+        "assets/optimized/low/buildings/cb_market_v21.glb"
+      ],
+      "thumbnail": "assets/previews/cb_market_v21.png",
+      "triangleCount": 2732,
+      "textureResolution": 0,
+      "fileSize": 160160,
+      "lodLevels": 3,
+      "collisionMesh": {
+        "type": "box",
+        "size": [
+          9,
+          4,
+          7
+        ]
+      },
+      "animationClips": [],
+      "qualityStatus": "draft",
+      "version": 4,
+      "hash": "625c43569f78864a0641b850805405f60fb6cb55db3a8c48bfae985d7216acff",
       "tags": [
         "buildings"
       ]

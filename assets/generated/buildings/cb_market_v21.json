@@ -1,0 +1,21 @@
+{
+  "generator": "market",
+  "params": {
+    "w": 9,
+    "d": 7,
+    "h": 4
+  },
+  "size": [
+    9,
+    4,
+    7
+  ],
+  "triangles": 2732,
+  "lodLevels": 3,
+  "trianglesByLevel": [
+    2732,
+    1868,
+    1340
+  ],
+  "qualityStatus": "draft"
+}

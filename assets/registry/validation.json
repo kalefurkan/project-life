@@ -484,6 +484,17 @@
     "issues": []
   },
   {
+    "file": "low/buildings/cb_market_v21.glb",
+    "profile": "low",
+    "category": "buildings",
+    "triangles": 2100,
+    "kb": 36,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "low/buildings/cb_office.glb",
     "profile": "low",
     "category": "buildings",
@@ -3278,6 +3289,17 @@
     "issues": []
   },
   {
+    "file": "mobile/buildings/cb_market_v21.glb",
+    "profile": "mobile",
+    "category": "buildings",
+    "triangles": 2732,
+    "kb": 40,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
     "file": "mobile/buildings/cb_office.glb",
     "profile": "mobile",
     "category": "buildings",
@@ -6066,6 +6088,17 @@
     "category": "buildings",
     "triangles": 712,
     "kb": 57,
+    "errors": 0,
+    "warnings": 0,
+    "ok": true,
+    "issues": []
+  },
+  {
+    "file": "web/buildings/cb_market_v21.glb",
+    "profile": "web",
+    "category": "buildings",
+    "triangles": 2732,
+    "kb": 122,
     "errors": 0,
     "warnings": 0,
     "ok": true,

@@ -44,7 +44,11 @@ namespace ProjectLife.Net
         /// <summary>Removes everything drawn (we are inside a room, nothing outdoors to show).</summary>
         public bool HasRoom(string id) => File.Exists(Path.Combine(Folder, "rooms", id + ".json"));
 
-        void OnDestroy() { if (root != null) Destroy(root.gameObject); }
+        void OnDestroy()
+        {
+            if (root != null) Destroy(root.gameObject);
+            foreach (var material in marketMaterials.Values) Destroy(material);
+        }
 
         public void Clear()
         {
@@ -124,11 +128,46 @@ namespace ProjectLife.Net
             return (int.Parse(tail[0]), int.Parse(tail[1]));
         }
 
+        readonly Dictionary<string, Material> marketMaterials = new();
+
+        void BuildMarket(WorldItem item, Transform parent)
+        {
+            var model = Instantiate(Resources.Load<GameObject>("Buildings/cb_market_v21"), parent);
+            model.name = item.id;
+            model.transform.position = Coordinates.ToUnity(item.x, item.z);
+            var group = model.GetComponent<LODGroup>() ?? model.AddComponent<LODGroup>();
+            var levels = new LOD[3];
+            foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var name = slots[i].name;
+                    if (!marketMaterials.TryGetValue(name, out var mat))
+                    {
+                        var hex = name.Substring(name.LastIndexOf('_') + 1);
+                        if (!ColorUtility.TryParseHtmlString("#" + hex, out var colour))
+                            throw new InvalidOperationException("Missing market palette for " + name);
+                        mat = new Material(solid) { name = name, color = colour };
+                        mat.SetFloat("_Smoothness", name.StartsWith("glass_") ? .7f : .16f);
+                        marketMaterials.Add(name, mat);
+                    }
+                    slots[i] = mat;
+                }
+                renderer.sharedMaterials = slots;
+                int index = int.Parse(renderer.name.Substring(renderer.name.Length - 1));
+                levels[index] = new LOD(index == 0 ? .35f : index == 1 ? .15f : .01f, new Renderer[] { renderer });
+            }
+            group.SetLODs(levels);
+            group.RecalculateBounds();
+        }
+
         GameObject Build(WorldChunk chunk)
         {
             var parent = new GameObject("Chunk " + chunk.id).transform; parent.SetParent(root, false);
             foreach (var it in chunk.items)
             {
+                if (it.id == "district:building:market") { BuildMarket(it, parent); continue; }
                 bool isFlat = it.h <= 0.01f || it.kind == "road" || it.kind == "lake" || it.kind == "field" || it.kind == "park";
                 float height = isFlat ? 0.1f : it.h;
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
