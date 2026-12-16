@@ -6,7 +6,8 @@ namespace ProjectLife.Net
 {
     [Serializable] public class VehicleSpec { public string id, name; public float length, width, max; public int color; public bool open; }
     [Serializable] public class ProductSpec { public string sku, name; public int priceMinor; }
-    [Serializable] public class GameConfigData { public int schema; public float walkSpeed, runSpeed, tickSeconds; public int maxTicksPerMessage; public VehicleSpec[] vehicles; public ProductSpec[] products; public string[] phrases; }
+    [Serializable] public class ShelfSpec { public string id, name, sku; }
+    [Serializable] public class GameConfigData { public int schema; public float walkSpeed, runSpeed, tickSeconds; public int maxTicksPerMessage; public VehicleSpec[] vehicles; public ProductSpec[] products; public string[] phrases; public ShelfSpec[] shelves; }
 
     /// <summary>Game numbers shared with the server, read from StreamingAssets/World/config.json (written by tools/world-exporter).</summary>
     public static class GameConfig

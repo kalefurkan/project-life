@@ -82,6 +82,10 @@ export const vehicleAnswer = {
 const inventoryStack = {
   title:'InventoryStack',type:'object',required:['sku','quantity'],properties:{sku:nonEmpty,quantity:{type:'integer',minimum:1}},
 } as const;
+const marketShift = {
+  title:'MarketShiftSummary',type:'object',required:['id','task','stock','placed'],
+  properties:{id:nonEmpty,task:nonEmpty,stock:{type:'array',items:{type:'string'}},placed:{type:'integer'}},
+} as const;
 const goalView = {
   title:'GoalView',type:'object',required:['id','title','progress','target','rewardMinor','claimed','period'],
   properties:{id:nonEmpty,title:nonEmpty,progress:{type:'integer'},target:{type:'integer'},rewardMinor:{type:'integer'},claimed:{type:'boolean'},period:{type:'string',enum:['day','week']}},
@@ -100,7 +104,7 @@ export const lifeSummary = {
   properties:{
     balanceMinor:{type:'integer'},bankBalanceMinor:{type:'integer'},
     fullness:{type:'number'},hydration:{type:'number'},energy:{type:'number'},health:{type:'number'},hygiene:{type:'number'},
-    happiness:{type:'number'},social:{type:'number'},stress:{type:'number'},motivation:{type:'number'},revision:{type:'integer'},inventory:{type:'array',items:inventoryStack},
+    happiness:{type:'number'},social:{type:'number'},stress:{type:'number'},motivation:{type:'number'},revision:{type:'integer'},inventory:{type:'array',items:inventoryStack},marketShift,
   },
 } as const;
 

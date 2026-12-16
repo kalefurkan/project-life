@@ -348,6 +348,48 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        [UnityTest]
+        public IEnumerator ShelvingShiftPaysTheCharacter()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.hud == null || boot.life == null || boot.life.Current == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
+            yield return WalkTo(boot, -11, -6.5, 1.0f, 8f);
+            boot.walker.Travel(new PortalWay { kind = "enter", room = "market" });
+            var until = Time.realtimeSinceStartup + 4f;
+            while (!boot.hud.ShopAvailable && Time.realtimeSinceStartup < until) yield return null;
+            boot.hud.Buttons["open:shop"].onClick.Invoke();
+            long cash = boot.life.Current.balanceMinor;
+            boot.hud.Buttons["work:start"].onClick.Invoke();
+            until = Time.realtimeSinceStartup + 6f;
+            while (string.IsNullOrEmpty(boot.life.Current.marketShift?.id) && Time.realtimeSinceStartup < until) yield return null;
+            Assert.IsNotEmpty(boot.life.Current.marketShift.id, "shift started: " + boot.life.ActionError);
+            yield return Wait(0.3f);
+            Shot("/private/tmp/claude-501/unity-dl/work.png");
+            int total = boot.life.Current.marketShift.stock.Length;
+            for (int i = 0; i < total; i++)
+            {
+                var sku = boot.life.Current.marketShift.stock[i];
+                string shelf = null;
+                foreach (var s in GameConfig.Data.shelves) if (s.sku == sku) shelf = s.id;
+                yield return new WaitUntil(() => !boot.life.Acting);
+                yield return null;
+                boot.hud.Buttons["work:" + shelf].onClick.Invoke();
+                until = Time.realtimeSinceStartup + 5f;
+                while (boot.life.Current.marketShift.placed == i && Time.realtimeSinceStartup < until) yield return null;
+                Assert.AreEqual(i + 1, boot.life.Current.marketShift.placed, "parcel " + i + ": " + boot.life.ActionError);
+                yield return Wait(0.2f);
+            }
+            yield return Wait(7f);   // the server wants the shift to take its time
+            boot.hud.Buttons["work:finish"].onClick.Invoke();
+            until = Time.realtimeSinceStartup + 5f;
+            while (boot.life.Current.balanceMinor == cash && Time.realtimeSinceStartup < until) yield return null;
+            Assert.Greater(boot.life.Current.balanceMinor, cash, "wage: " + boot.life.ActionError);
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
         static void Shot(string path)
         {
             var rt = new RenderTexture(960, 540, 24); var cam = Camera.main; cam.targetTexture = rt; cam.Render(); cam.targetTexture = null;

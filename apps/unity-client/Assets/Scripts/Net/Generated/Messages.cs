@@ -46,6 +46,26 @@ namespace ProjectLife.Net
         }
     }
 
+    /// <summary>MarketShiftSummary. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class MarketShiftSummary
+    {
+        public string id;
+        public string task;
+        public string[] stock;
+        public long placed;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["id"] = id;
+            map["task"] = task;
+            map["stock"] = stock;
+            map["placed"] = placed;
+            return map;
+        }
+    }
+
     /// <summary>GoalView. Optional fields that are null are left out by ToMap().</summary>
     [System.Serializable]
     public class GoalView
@@ -249,6 +269,7 @@ namespace ProjectLife.Net
         public double motivation;
         public long revision;
         public InventoryStack[] inventory;
+        public MarketShiftSummary marketShift;
 
         public Dictionary<string, object> ToMap()
         {
@@ -266,6 +287,7 @@ namespace ProjectLife.Net
             map["motivation"] = motivation;
             map["revision"] = revision;
             map["inventory"] = inventory;
+            if (marketShift != null) map["marketShift"] = marketShift.ToMap();
             return map;
         }
     }

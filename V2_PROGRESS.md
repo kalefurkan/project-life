@@ -91,3 +91,4 @@ Durum: ☐ bekliyor, ◐ sürüyor, ☑ bitti.
 - Unity HUD banka paneli (B): yatır/çek. `BankPanelDepositsAndWithdraws` GEÇTİ (yalnız bu test koşuldu). Blender işi kullanıcı söyleyene kadar bekliyor.
 - Hazır sohbet mesajı düğmeleri eklendi (18 yaş altı yalnız bunlarla konuşabilir).
 - Tam paket (13 test) tek sunucuda kayıt sınırına (pencere başına 12) takılıyor: 12 GEÇTİ, kalan 1 test ayrı koşuda GEÇTİ. Sunucu sınırı değiştirilmedi; testler gruplar halinde koşulmalı.
+- Raf dizme vardiyası (market paneli): başla, koli diz, bitir, ücret. `ShelvingShiftPaysTheCharacter` GEÇTİ (yalnız bu test koşuldu; ret metinleri sonradan eklendi, derleme/test yeniden koşulmadı). Fiyat kontrolü, kurye, berber, ofis, inşaat Unity'de yok.

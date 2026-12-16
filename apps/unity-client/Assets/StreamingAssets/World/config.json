@@ -10,6 +10,23 @@
   "Birlikte çalışalım mı?",
   "Görüşürüz!"
  ],
+ "shelves": [
+  {
+   "id": "drinks",
+   "name": "İçecek rafı",
+   "sku": "water"
+  },
+  {
+   "id": "produce",
+   "name": "Meyve rafı",
+   "sku": "apple"
+  },
+  {
+   "id": "ready-meals",
+   "name": "Hazır gıda rafı",
+   "sku": "sandwich"
+  }
+ ],
  "products": [
   {
    "sku": "water",

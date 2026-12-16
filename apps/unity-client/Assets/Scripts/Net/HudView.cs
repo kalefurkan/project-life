@@ -24,7 +24,7 @@ namespace ProjectLife.Net
             ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
         static readonly CultureInfo Tr = new("tr-TR");
 
-        string shownError; float errorUntil; Transform bag, goalPanel, bank; Text bankText; Text actionNote; string bagKey, goalKey;
+        string shownError; float errorUntil; Transform work; string workKey; Transform bag, goalPanel, bank; Text bankText; Text actionNote; string bagKey, goalKey;
         /// <summary>Buttons by name ("use:water", "claim:work_1"), for tests.</summary>
         public readonly System.Collections.Generic.Dictionary<string, Button> Buttons = new();
         public bool InventoryOpen => bag != null && bag.gameObject.activeSelf;
@@ -65,7 +65,7 @@ namespace ProjectLife.Net
             goalPanel = Panel("Goals", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 300), new Color(0, 0, 0, 0.6f));
             bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false);
             shopButton = Button(canvas.transform, font, "Market (M)", new Vector2(1, 1), new Vector2(-394, -10), new Vector2(120, 26), () => Toggle(shop), "open:shop").gameObject;
-            shop = Panel("Shop", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 140), new Color(0, 0, 0, 0.6f));
+            shop = Panel("Shop", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 230), new Color(0, 0, 0, 0.6f));
             shop.gameObject.SetActive(false); shopButton.SetActive(false);
             Label(shop, font, "Market", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
             var products = GameConfig.Data.products;
@@ -84,6 +84,8 @@ namespace ProjectLife.Net
             Button(bank, font, "₺50 çek", new Vector2(0, 1), new Vector2(165, -80), new Vector2(145, 26), () => _ = life.Withdraw(5000), "bank:withdraw");
             Button(bank, font, "Hepsini yatır", new Vector2(0, 1), new Vector2(10, -112), new Vector2(145, 26), () => { var c = life.Current; if (c != null && c.balanceMinor > 0) _ = life.Deposit(System.Math.Min(c.balanceMinor, 1000000)); }, "bank:depositAll");
             Button(bank, font, "Hepsini çek", new Vector2(0, 1), new Vector2(165, -112), new Vector2(145, 26), () => { var c = life.Current; if (c != null && c.bankBalanceMinor > 0) _ = life.Withdraw(System.Math.Min(c.bankBalanceMinor, 1000000)); }, "bank:withdrawAll");
+            work = new GameObject("Work", typeof(RectTransform)).transform; work.SetParent(shop, false);
+            var wr = (RectTransform)work; wr.anchorMin = wr.anchorMax = wr.pivot = new Vector2(0, 1); wr.anchoredPosition = new Vector2(0, -132); wr.sizeDelta = new Vector2(320, 98);
             actionNote = Label(canvas.transform, font, "", 13, new Vector2(-10, -350), new Vector2(320, 20), TextAnchor.UpperRight, new Vector2(1, 1));
             actionNote.color = new Color(1f, 0.55f, 0.5f);
             this.font = font;
@@ -132,6 +134,9 @@ namespace ProjectLife.Net
         {
             "INSUFFICIENT_FUNDS" => "Paran yetmiyor.",
             "WRONG_PLACE" => "Bunun için marketin içinde olmalısın.",
+            "WRONG_SHELF" => "Yanlış raf, tekrar bak.",
+            "WORK_EARLY" => "Biraz daha çalış, sonra bitir.",
+            "STOCK_INCOMPLETE" => "Daha dizilecek koli var.",
             "ITEM_MISSING" => "Bu ürün envanterinde yok.",
             "NEEDS_FULL" => "Buna şu an ihtiyacın yok.",
             "GOAL_OPEN" => "Görev henüz tamamlanmadı.",
@@ -155,6 +160,37 @@ namespace ProjectLife.Net
                 var stack = stacks[i]; float y = -36 - i * 30;
                 Label(bag, font, GameConfig.ProductName(stack.sku) + "  ×" + stack.quantity, 13, new Vector2(10, y), new Vector2(200, 26), TextAnchor.MiddleLeft);
                 Button(bag, font, "Kullan", new Vector2(0, 1), new Vector2(230, y), new Vector2(80, 26), () => _ = life.Consume(stack.sku), "use:" + stack.sku);
+            }
+        }
+
+        void DrawWork(LifeSummary l)
+        {
+            var s = l.marketShift;
+            bool open = s != null && !string.IsNullOrEmpty(s.id) && s.stock != null && s.stock.Length > 0;
+            var key = open ? s.id + ":" + s.placed : "none";
+            if (key == workKey) return;
+            workKey = key; Empty(work);
+            foreach (var old in new System.Collections.Generic.List<string>(Buttons.Keys)) if (old.StartsWith("work:")) Buttons.Remove(old);
+            if (!open)
+            {
+                Label(work, font, "Çalış: kolileri doğru rafa diz.", 12, new Vector2(10, -4), new Vector2(300, 20), TextAnchor.UpperLeft);
+                Button(work, font, "Vardiyaya başla", new Vector2(0, 1), new Vector2(10, -28), new Vector2(300, 28), () => _ = life.StartShelving(), "work:start");
+            }
+            else if (s.placed < s.stock.Length)
+            {
+                var sku = s.stock[s.placed];
+                Label(work, font, "Koli " + (s.placed + 1) + "/" + s.stock.Length + ": " + GameConfig.ProductName(sku) + " hangi rafa?", 12, new Vector2(10, -4), new Vector2(300, 20), TextAnchor.UpperLeft);
+                var shelves = GameConfig.Data.shelves;
+                for (int i = 0; i < shelves.Length; i++)
+                {
+                    var shelf = shelves[i];
+                    Button(work, font, shelf.name, new Vector2(0, 1), new Vector2(10 + i * 102, -28), new Vector2(98, 28), () => _ = life.PlaceStock(s.id, sku, shelf.id), "work:" + shelf.id);
+                }
+            }
+            else
+            {
+                Label(work, font, "Bütün koliler yerinde.", 12, new Vector2(10, -4), new Vector2(300, 20), TextAnchor.UpperLeft);
+                Button(work, font, "Vardiyayı bitir ve ücreti al", new Vector2(0, 1), new Vector2(10, -28), new Vector2(300, 28), () => _ = life.FinishWork(s.id), "work:finish");
             }
         }
 
@@ -221,7 +257,7 @@ namespace ProjectLife.Net
             bool market = inMarket != null && inMarket();
             if (shopButton.activeSelf != market) { shopButton.SetActive(market); if (!market) shop.gameObject.SetActive(false); }
             if (l != null) bankText.text = "Cüzdan: ₺" + (l.balanceMinor / 100.0).ToString("N2", Tr) + "\nBankada: ₺" + (l.bankBalanceMinor / 100.0).ToString("N2", Tr);
-            if (l != null) DrawBag(l);
+            if (l != null) { DrawBag(l); DrawWork(l); }
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }
             actionNote.text = shownError != null && Time.realtimeSinceStartup < errorUntil ? Refusal(shownError) : "";

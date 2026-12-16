@@ -54,6 +54,11 @@ namespace ProjectLife.Net
         public Task<bool> Withdraw(long minor) => Bank("withdraw", minor);
         Task<bool> Bank(string kind, long minor) => Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"" + kind + "\",\"amountMinor\":" + minor + "}");
 
+        static string Work(string kind, string more = "") => "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"" + kind + "\"" + more + "}";
+        public Task<bool> StartShelving() => Act("/api/life/action", Work("start_work", ",\"task\":\"shelf_stock\""));
+        public Task<bool> PlaceStock(string shiftId, string sku, string shelf) => Act("/api/life/action", Work("place_stock", ",\"shiftId\":\"" + shiftId + "\",\"sku\":\"" + sku + "\",\"shelf\":\"" + shelf + "\""));
+        public Task<bool> FinishWork(string shiftId) => Act("/api/life/action", Work("finish_work", ",\"shiftId\":\"" + shiftId + "\""));
+
         public Task<bool> ClaimGoal(string goal) => Act("/api/goals/claim", "{\"goal\":\"" + goal + "\"}");
 
         async Task<bool> Act(string path, string body)
