@@ -111,6 +111,35 @@ namespace ProjectLife.Net.Tests
             yield return null;
         }
 
+        /// <summary>The landmarks that used to stand as boxes: each exists, fits its footprint and is drawn (pictures with PL_SHOTS).</summary>
+        [UnityTest]
+        public IEnumerator LandmarksAreModelsNotBoxes()
+        {
+            var sizes = new (string kind, float w, float d, float h)[] { ("station", 3.6f, 2.4f, 3.4f), ("sunbed", 1.8f, 1.2f, 2.4f), ("yacht", 2.6f, 5, 8), ("fountain", 3.4f, 3.4f, 4.6f),
+                ("windmill", 2, 2, 16), ("quaycrane", 7, 3, 16), ("ferris", 9, 3, 13), ("carousel", 4.6f, 4.6f, 4), ("watertower", 4, 4, 9), ("lighthouse", 5, 5, 17),
+                ("gantry", 9, 3, 14), ("monument", 3.4f, 3.4f, 4.6f), ("signalbox", 4, 4, 6), ("solar", 12, 5, 1.6f), ("trainstop", 14, 1.2f, 2.6f) };
+            var cam = new GameObject("cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = WorldArt.Hex("cfe0d0"); cam.fieldOfView = 35;
+            var light = new GameObject("sun").AddComponent<Light>(); light.type = LightType.Directional; light.transform.rotation = Quaternion.Euler(50, -30, 0); light.intensity = 1.2f;
+            RenderSettings.ambientLight = WorldArt.Hex("aab6b0");
+            var root = new GameObject("lineup");
+            foreach (var group in new[] { sizes.Take(8).ToArray(), sizes.Skip(8).ToArray() })
+            {
+                float x = 0; var all = new List<GameObject>();
+                foreach (var (kind, w, d, h) in group)
+                {
+                    var size = WorldArt.Size("cb_k_" + kind); Assert.IsNotNull(size, kind + " has no model");
+                    var model = WorldArt.Create("cb_k_" + kind, root.transform); Assert.IsNotNull(model, kind);
+                    model.transform.position = new Vector3(x + w / 2, 0, 0); model.transform.localScale = new Vector3(w / size.w, h / size.h, d / size.d); all.Add(model);
+                    Assert.Greater(model.GetComponentsInChildren<MeshFilter>().Sum(m => m.sharedMesh.vertexCount), 40, kind + " is no box");
+                    x += w + 4;
+                }
+                cam.transform.position = new Vector3(x * .5f, x * .28f + 8, -x * .55f - 10); cam.transform.LookAt(new Vector3(x * .5f, 3, 0));
+                yield return null; Save(cam, "landmarks-" + (group[0].kind == "station" ? "a" : "b"));
+                foreach (var m in all) UnityEngine.Object.Destroy(m); yield return null;
+            }
+            foreach (var o in new[] { root, light.gameObject, cam.gameObject }) UnityEngine.Object.Destroy(o);
+        }
+
         public static void Save(Camera cam, string name)
         {
             var folder = Environment.GetEnvironmentVariable("PL_SHOTS");

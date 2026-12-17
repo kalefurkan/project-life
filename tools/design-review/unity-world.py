@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[2]
 output = root/'apps/unity-client/Assets/Resources/WorldArt'
 output.mkdir(parents=True, exist_ok=True)
 # `-- nature roads` exports only those groups and keeps the other entries of bounds.json.
-every = ('buildings','interiors','workrooms','nature','crossings','roads','evolution')
+every = ('buildings','interiors','workrooms','nature','crossings','roads','evolution','landmarks')
 # Street pieces keep the origin of their source (a trunk, the middle of a street) and become one mesh each.
 placed = ('nature','crossings','roads','evolution')
 chosen = [a for a in sys.argv[sys.argv.index('--')+1:]] if '--' in sys.argv else every
