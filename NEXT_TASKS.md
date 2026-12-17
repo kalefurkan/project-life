@@ -1,3 +1,16 @@
+# Öncelik (17 Aralık 2026, kullanıcı kararı): tarayıcı sürümüyle aynı seviye
+iPhone derlemesi ondan sonra. Unity'de var: sohbet, envanter, market, banka, görevler, vardiya (5 küçük meslek), eğitim, harita, ayarlar, araç kiralama, sürüş, mahalle geçişi.
+Web'de olup Unity'de OLMAYAN ekranlar (`apps/game-client/src`), önerilen sıra:
+1. Meslek/iş sistemi (`work.tsx`, `career.tsx`, `skills.tsx`, `profile.tsx`): işe başvuru, vardiya, görev (mini oyunlar), terfi, beceriler, profil.
+2. Mülk ve ev (`property.tsx`, `home-editor.tsx`): satın alma, kira, geliştirme, ev içi mobilya yerleşimi, misafir.
+3. Telefon ve sosyal (`phone.tsx`, `friends.tsx`, `contracts-panel.tsx`): telefon uygulamaları, arkadaşlar, sözleşmeler.
+4. Şirket ve ekonomi (`company.tsx`, `business.tsx`, `supply.tsx`, `finance.tsx`, `treasury.tsx`): şirket kurma/yönetme, tedarik, finans.
+5. Araç garajı (`garage-panel.tsx`): kendi aracını alma, yakıt, servis.
+6. Şantiye/inşaat sahibi tarafı (`construction-site.tsx`).
+7. Devlet (`government.tsx`, `elections.tsx`, `parties.tsx`, `public-administration.tsx`): seçim, parti, kamu yönetimi.
+8. Polis ve askerlik (`police.tsx`, `military.tsx`).
+9. Hesap ve ayarlar (`account.tsx`, `graphics-settings.tsx`, `sound-settings.tsx`): kayıt/giriş ekranı, ayar ayrıntıları.
+
 # Sıradaki işler (güncel: 17 Aralık 2026)
 
 ## Unity: onaylı tasarım aktarımından sonra kalanlar
