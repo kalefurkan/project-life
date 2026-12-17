@@ -960,6 +960,50 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>The correct choice of each question of an open exam, read from the private test database (the client never sees it).</summary>
+        static int[] RightAnswers(string examId)
+        {
+            var info = new System.Diagnostics.ProcessStartInfo("docker", "exec pl-test-pg psql -qAtU life -d project_life_test -c \"SELECT paper FROM course_exams WHERE id='" + examId + "'\"") { RedirectStandardOutput = true, UseShellExecute = false };
+            using var p = System.Diagnostics.Process.Start(info); var text = p.StandardOutput.ReadToEnd(); p.WaitForExit();
+            var list = new List<int>();
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, "\"order\": ?\\[(\\d), ?(\\d), ?(\\d)\\]"))
+                for (int i = 0; i < 3; i++) if (m.Groups[i + 1].Value == "0") list.Add(i);
+            return list.ToArray();
+        }
+
+        [UnityTest]
+        public IEnumerator SafetyCourseGivesTheCertificate()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            yield return GoIn(boot, "jobs");
+            boot.hud.Buttons["open:learn"].onClick.Invoke(); yield return Wait(1.5f);
+            Func<EducationView> edu = () => boot.life.Education;
+            yield return Press(boot, "learn:enroll:safety", () => edu()?.progress != null && edu().progress.Any(p => p.course == "safety" && p.enrolled), "enrol");
+            Shot("/private/tmp/claude-501/unity-dl/learn.png");
+            for (int lesson = 0; lesson < 2; lesson++)
+            {
+                int n = lesson;
+                yield return Press(boot, "learn:lesson:safety", () => edu()?.lesson != null && !string.IsNullOrEmpty(edu().lesson.id), "start lesson " + lesson);
+                yield return Wait(21f);
+                yield return Press(boot, "learn:finish", () => edu().progress.Any(p => p.course == "safety" && p.lessons > n), "finish lesson " + lesson);
+                yield return Wait(1.2f);
+            }
+            yield return Press(boot, "learn:exam:safety", () => edu()?.exam != null && !string.IsNullOrEmpty(edu().exam.id), "start exam");
+            var right = RightAnswers(edu().exam.id); Assert.AreEqual(edu().exam.questions.Length, right.Length, "read the paper");
+            for (int i = 0; i < right.Length; i++)
+            {
+                int n = i; yield return Wait(.3f);
+                Assert.IsTrue(boot.hud.Buttons.ContainsKey("learn:answer:" + right[i]), "question " + i);
+                boot.hud.Buttons["learn:answer:" + right[i]].onClick.Invoke();
+            }
+            var until = Time.realtimeSinceStartup + 6f;
+            while (!(edu()?.documents?.Any(d => d.id == "safety") ?? false) && Time.realtimeSinceStartup < until) { boot.life.RefreshSoon(); yield return Wait(.5f); }
+            Assert.IsTrue(edu().documents.Any(d => d.id == "safety"), "certificate earned: " + boot.life.ActionError);
+            yield return Wait(.6f); Shot("/private/tmp/claude-501/unity-dl/learn2.png");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {

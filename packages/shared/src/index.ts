@@ -277,6 +277,8 @@ export type EducationState={
   documents:{id:string;earnedAt:string;score:number|null}[];
   experience:Record<TradeName,number>;
   courses:Record<string,{enrolled:boolean;lessons:number;today:number;notes:string[];failed:boolean}>;
+  /** The same as `courses`, as a list (clients that cannot read a map). */
+  progress:{course:string;enrolled:boolean;lessons:number;today:number;failed:boolean}[];
   lesson:{id:string;course:string;readyAt:string}|null;
   exam:{id:string;course:string;questions:{text:string;choices:string[]}[]}|null;
   lastExam:{course:string;score:number;passed:boolean}|null;

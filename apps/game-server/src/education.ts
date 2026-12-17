@@ -54,6 +54,7 @@ async function educationState(client:PoolClient,character:string):Promise<Educat
   const {rows:[last]}=await client.query<{course:string;score:number}>(
     'SELECT course,score FROM course_exams WHERE character_id=$1 AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1',[character]);
   return {documents,experience:await experienceOf(client,character),lesson:lesson??null,
+    progress:list.map(item=>({course:item.course,enrolled:!item.done,lessons:Math.min(item.lessons,courses[item.course].lessons),today:item.today,failed:item.failed})),
     courses:Object.fromEntries(list.map(item=>{
       const bank=examBank[item.course], learned=Math.min(bank.length,Math.floor(item.lessons*bank.length/courses[item.course].lessons));
       return [item.course,{enrolled:!item.done,lessons:Math.min(item.lessons,courses[item.course].lessons),today:item.today,failed:item.failed,notes:bank.slice(0,learned).map(entry=>entry[0])}];

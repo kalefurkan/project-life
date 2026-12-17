@@ -15,6 +15,9 @@ namespace ProjectLife.Net
         public int Refreshes { get; private set; }
         public string Error { get; private set; }
         public GoalState Goals { get; private set; }
+        /// <summary>Courses, lesson and exam of the character; read only while the education panel is open.</summary>
+        public EducationView Education { get; private set; }
+        public bool WantEducation;
         /// <summary>The server's refusal code of the last action, or null.</summary>
         public string ActionError { get; private set; }
         public bool Acting { get; private set; }
@@ -29,6 +32,7 @@ namespace ProjectLife.Net
                 var json = await http.GetStringAsync(api + "/api/life");
                 Current = JsonUtility.FromJson<LifeSummary>(json);
                 Goals = JsonUtility.FromJson<GoalState>(await http.GetStringAsync(api + "/api/goals"));
+                if (WantEducation) Education = JsonUtility.FromJson<EducationView>(await http.GetStringAsync(api + "/api/education"));
                 Refreshes++; Error = null;
             }
             catch (Exception e) { Error = e.Message; }
@@ -90,6 +94,14 @@ namespace ProjectLife.Net
         public Task<bool> StartOffice(string task) => Act("/api/life/action", Work("start_office", ",\"task\":\"" + task + "\""));
         public Task<bool> ProcessDocument(string shift, string document, string folder) => Act("/api/life/action", Work("process_document", ",\"shiftId\":\"" + shift + "\",\"document\":\"" + document + "\",\"folder\":\"" + folder + "\""));
         public Task<bool> FinishOffice(string shift) => Act("/api/life/action", Work("finish_office", ",\"shiftId\":\"" + shift + "\""));
+
+        // Education: the server checks the campus, fees, age, lesson time and the exam answers.
+        public Task<bool> Enroll(string course) => Act("/api/education/action", "{\"kind\":\"enroll\",\"course\":\"" + course + "\"}");
+        public Task<bool> StartLesson(string course) => Act("/api/education/action", "{\"kind\":\"start_lesson\",\"course\":\"" + course + "\"}");
+        public Task<bool> FinishLesson(string id) => Act("/api/education/action", "{\"kind\":\"finish_lesson\",\"id\":\"" + id + "\"}");
+        public Task<bool> CancelLesson(string id) => Act("/api/education/action", "{\"kind\":\"cancel_lesson\",\"id\":\"" + id + "\"}");
+        public Task<bool> StartExam(string course) => Act("/api/education/action", "{\"kind\":\"start_exam\",\"course\":\"" + course + "\"}");
+        public Task<bool> SubmitExam(string id, int[] answers) => Act("/api/education/action", "{\"kind\":\"submit_exam\",\"id\":\"" + id + "\",\"answers\":[" + string.Join(",", answers) + "]}");
 
         public Task<bool> ClaimGoal(string goal) => Act("/api/goals/claim", "{\"goal\":\"" + goal + "\"}");
 

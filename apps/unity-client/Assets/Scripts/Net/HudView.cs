@@ -28,7 +28,7 @@ namespace ProjectLife.Net
         static readonly (string name, string label)[] Needs = {
             ("fullness","Tokluk"),("energy","Enerji"),("hydration","Su"),("health","Sağlık"),("hygiene","Hijyen"),
             ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
-        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya"),("map","Harita"),("settings","Ayarlar") };
+        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya"),("learn","Eğitim"),("map","Harita"),("settings","Ayarlar") };
 
         class Card { public RectTransform root, content; public float y, width; public string drawn; }
         readonly Dictionary<string, Card> cards = new();
@@ -334,6 +334,13 @@ namespace ProjectLife.Net
             "WRONG_PRICE" => "Etiket doğru değil, listeye tekrar bak.",
             "WORK_ACTIVE" or "DELIVERY_ACTIVE" or "BARBER_ACTIVE" or "OFFICE_ACTIVE" or "CONSTRUCTION_ACTIVE" => "Önce açık olan işi bitir.",
             "NEEDS_LOW" => "Çok yorgunsun ya da açsın; önce dinlen.",
+            "COURSE_NEEDS" => "Bu kurs için önce başka bir belge gerekiyor.",
+            "COURSE_DONE" => "Bu belgeyi zaten aldın.",
+            "LESSON_EARLY" => "Ders daha bitmedi, biraz bekle.",
+            "LESSON_DAY_FULL" => "Bugünlük ders hakkın doldu, yarın devam et.",
+            "STUDY_TIRED" => "Ders için fazla yorgunsun; önce dinlen.",
+            "LESSONS_LEFT" => "Sınav için önce bütün dersleri bitir.",
+            "LESSON_ACTIVE" or "EXAM_ACTIVE" or "ACTIVITY_ACTIVE" or "STUDY_ACTIVE" => "Önce açık olan işi bitir.",
             "TOO_YOUNG" => "Bu iş için henüz yaşın tutmuyor.",
             "DELIVERY_ADDRESS" => "Bu adres sana verilen adres değil.",
             "OFFICE_FOLDER" => "Belge bu klasöre ait değil.",
@@ -369,7 +376,7 @@ namespace ProjectLife.Net
             UpdateInteractions();
             title.text = world != null ? world.PlaceName : "";
             var l = life?.Current;
-            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawTrades(l); DrawBank(l); }
+            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawTrades(l); DrawLearn(l); DrawBank(l); }
             DrawShop(); DrawSettings(); if (open == "map") DrawMap();
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }
