@@ -1,6 +1,14 @@
-# Unity ↔ tarayıcı sürümü eşitlik planı (17 Aralık 2026)
+# UNITY_WEB_FEATURE_PARITY — Unity ↔ tarayıcı sürümü eşitlik planı (17 Aralık 2026)
 
 Kaynak: tarayıcı sürümünde (localhost:5173) açılan test hesabıyla bütün telefon uygulamaları, paneller ve dünya düğmeleri tek tek açılıp incelendi; sunucu API'leri koddan çıkarıldı. Kullanıcı kararı: gerçek iPhone testinden **önce** Unity, tarayıcı seviyesine gelecek.
+
+
+## V2.1 ana prompt ile karşılaştırma (kullanıcının 17 Aralık'ta yapıştırdığı tam metin)
+- **Bölüm 3.1:** Unity, oyunun *bütün temel özelliklerini* içermeli; oyuncu bir işlem için tarayıcıya geçmek zorunda kalmamalı. Yani tarayıcıdaki her ekranın Unity karşılığı hedef. Bu plan bunu uygular. (Bölüm 3.2'deki "web'de kullanılacak alanlar" listesi de Unity'de bulunmalı; web silinmez.)
+- **Bölüm 26:** zorunlu doküman adı `UNITY_WEB_FEATURE_PARITY.md` → bu dosya o. Eksik zorunlu dokümanlar (`ARCHITECTURE_V2_1.md`, `MULTIPLAYER_COMPATIBILITY.md`, `WORLD_MIGRATION_PLAN.md`, `BUILDING_EVOLUTION_SYSTEM.md`, `UNITY_EDITOR_AUTOMATION.md`, `MOBILE_PERFORMANCE_REPORT.md`, `UNITY_THREEJS_COMPARISON.md`, `MIGRATION_RISKS.md`, `DEVELOPMENT_PROGRESS.md`, `DECISION_LOG.md`) henüz yok; Faz 7 öncesi yazılacak.
+- **Bölüm 23 faz sırası:** Faz 6 (dikey oynanış) şunları da istiyor ve **hâlâ eksik**: pasif çalışma, multiplayer ortak görev, Unity'de bina yükseltmesinin canlı görünmesi (aşamalar var, web→Unity canlı yükseltme senaryosu denenmedi), PvP test arenası. Bölüm 21'in iki çapraz senaryosu (web→Unity bakiye/ödül, web'de yükseltme→Unity'de bina) tam olarak koşulmadı. Faz 7 (Unity↔Three.js karşılaştırması, gerçek cihaz ölçümü, güvenlik/ekonomi testleri, kullanıcıya rapor + onay) yapılmadı. Faz 8–9'a (30 mahalle, V2 geliştirmeleri) bu kapılardan sonra geçilir.
+- **Bölüm 19/28:** "Mobil optimizasyonu sona bırakma" ve gerçek cihaz ölçümü. Kullanıcı kararı: iPhone testi eşitlikten sonra. Bu karar geçerli; ama prompt Faz 7'de cihaz ölçümünü şart koşuyor, bu yüzden iPhone/Steam ölçümü Faz 7 kapısının parçası olarak kalıyor. Bu arada kalite profilleri, LOD ve bölgesel yükleme gibi altyapı işleri eşitlik ekranlarını yazarken de gözetilecek.
+- **Steam (yeni bilgi):** hedef platformlar zaten Windows/macOS içeriyor, yani prompta aykırı değil. Etkisi: (1) arayüz fare/klavye/oyun kolu ve büyük ekranla da kullanılabilir olmalı (şimdi yalnız dokunma + klavye var); (2) ödeme: Steam'de satın alma Steam'in kendi sistemiyle, iOS/Android'de mağaza sistemiyle; sunucu doğrulaması ortak (Bölüm 24), kimse çift işlenmez; (3) Steamworks hesabı/ücreti ve lisans kabulü kullanıcıdan gelir, izinsiz yapılmaz; (4) başarımlar Steam başarımlarına bağlanabilir. Şimdilik bu kararlar hiçbir adımı değiştirmiyor; arayüzü masaüstüne uygun yazmak yeterli.
 
 ## V2.1'den sapmama kuralları (bu planın bağlayıcı çerçevesi)
 - Sunucu otoriter; Unity yalnız gösterir ve istek yollar. Ekonomi/kural C#'ta yazılmaz.
@@ -51,6 +59,7 @@ Telefon (27 uygulama): Banka, İş ilanları, Mesajlar, Arkadaşlar, Sözleşmel
 7. **Şirket ve ekonomi**: şirket kur/yönet, iş ilanı, tedarik, finans, hazine; inşaat sahibi tarafı.
 8. **Devlet**: belediye, seçimler, partiler, haberler/takvim; polis ve askerlik.
 9. **Garaj paneli, ayarlar (grafik/dil), yardım, giriş/karakter oluşturma, premium mağaza.**
-10. Sonra: gerçek iPhone derlemesi ve ölçümü.
+10. **Faz 6 açıklarını kapat:** pasif çalışma, multiplayer ortak görev, canlı bina yükseltme senaryosu, PvP test arenası, Bölüm 21'in iki çapraz senaryosu.
+11. **Faz 7 kapısı:** zorunlu dokümanlar, Unity↔Three.js karşılaştırması, gerçek cihaz ölçümü (iPhone, sonra Steam/Windows), güvenlik ve ekonomi testleri, kullanıcıya Türkçe rapor ve onay. Ancak sonra Faz 8 (30 mahalle) ve Faz 9.
 
 Her adımda önce o alanın sunucu API'si ve sözleşmesi okunur; Unity yalnız bağlanır.
