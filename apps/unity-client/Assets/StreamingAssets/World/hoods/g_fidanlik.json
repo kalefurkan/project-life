@@ -407,6 +407,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 737724,
+     "plot": "g_fidanlik:land:6",
      "art": "cb_k_lot"
     }
    ],
@@ -468,6 +469,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 12718,
+     "plot": "g_fidanlik:land:2",
      "art": "cb_k_lot"
     }
    ],
@@ -501,6 +503,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 204757,
+     "plot": "g_fidanlik:land:10",
      "art": "cb_k_lot"
     }
    ],
@@ -578,6 +581,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 729581,
+     "plot": "g_fidanlik:land:13",
      "art": "cb_k_lot"
     }
    ],
@@ -623,6 +627,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 580633,
+     "plot": "g_fidanlik:land:5",
      "art": "cb_k_lot"
     }
    ],
@@ -699,6 +704,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 727652,
+     "plot": "g_fidanlik:land:1",
      "art": "cb_k_lot"
     }
    ],
@@ -754,6 +760,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 701030,
+     "plot": "g_fidanlik:land:9",
      "art": "cb_k_lot"
     },
     {
@@ -850,6 +857,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 371974,
+     "plot": "g_fidanlik:land:12",
      "art": "cb_k_lot"
     }
    ],
@@ -1019,6 +1027,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 432665,
+     "plot": "g_fidanlik:land:7",
      "art": "cb_k_lot"
     },
     {
@@ -1107,6 +1116,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 832686,
+     "plot": "g_fidanlik:land:3",
      "art": "cb_k_lot"
     }
    ],
@@ -1335,6 +1345,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 41148,
+     "plot": "g_fidanlik:land:14",
      "art": "cb_k_lot"
     }
    ],
@@ -1390,6 +1401,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 765593,
+     "plot": "g_fidanlik:land:8",
      "art": "cb_k_lot"
     }
    ],
@@ -1465,6 +1477,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 70804,
+     "plot": "g_fidanlik:land:4",
      "art": "cb_k_lot"
     }
    ],
@@ -1527,6 +1540,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 432794,
+     "plot": "g_fidanlik:land:11",
      "art": "cb_k_lot"
     },
     {
@@ -1643,6 +1657,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 171384,
+     "plot": "g_fidanlik:land:15",
      "art": "cb_k_lot"
     }
    ],

@@ -111,6 +111,48 @@ namespace ProjectLife.Net.Tests
             yield return null;
         }
 
+        class Canned : System.Net.Http.HttpMessageHandler
+        {
+            public string body = "[]"; public int calls;
+            protected override System.Threading.Tasks.Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpRequestMessage request, System.Threading.CancellationToken token)
+            { calls++; return System.Threading.Tasks.Task.FromResult(new System.Net.Http.HttpResponseMessage { Content = new System.Net.Http.StringContent(body) }); }
+        }
+
+        /// <summary>Plots of a growth area show their stage: equipment while a project runs, the building once handed over, nothing on an empty plot.</summary>
+        [UnityTest]
+        public IEnumerator PlotsShowTheirBuildStage()
+        {
+            var go = new GameObject("W"); var world = go.AddComponent<WorldImporter>(); world.LoadHood("g_fidanlik");
+            var lots = world.Hood.chunks.SelectMany(c => c.items ?? new WorldItem[0]).Where(i => !string.IsNullOrEmpty(i.plot)).ToList();
+            Assert.GreaterOrEqual(lots.Count, 10, "lots carry the server plot id");
+            Assert.AreEqual("g_fidanlik:land:" + 1, lots.Select(l => l.plot).First(p => p.EndsWith(":1")));
+            var canned = new Canned(); var view = go.AddComponent<PlotView>(); view.world = world; view.http = new System.Net.Http.HttpClient(canned); view.api = "http://x"; view.pollSeconds = .2f;
+            string Json(int stage, string status, string type) => "[{\"id\":\"g_fidanlik:land:1\",\"n\":1,\"stage\":1,\"buildType\":null,\"status\":\"empty\"},{\"id\":\"g_fidanlik:land:2\",\"n\":2,\"stage\":" + stage + ",\"buildType\":\"" + type + "\",\"status\":\"" + status + "\"}]";
+            canned.body = Json(1, "empty", "house"); yield return Wait(.6f);
+            Assert.Greater(view.Fetches, 0, view.Error); Assert.AreEqual(2, view.Plots.Count); Assert.AreEqual(0, view.Drawn, "empty plots stay flat");
+            canned.body = Json(8, "active", "house"); yield return Wait(.6f);
+            var names = go.transform.Cast<Transform>().Where(t => t.name.StartsWith("Plot ")).SelectMany(t => t.Cast<Transform>()).Select(t => t.name).ToList();
+            CollectionAssert.IsSubsetOf(new[] { "wk_materials", "wk_mixer", "wk_formwork", "wk_crane", "wk_wall" }, names); CollectionAssert.DoesNotContain(names, "wk_excavator");
+            canned.body = Json(14, "built", "house"); yield return Wait(.6f);
+            names = go.transform.Cast<Transform>().Where(t => t.name.StartsWith("Plot ")).SelectMany(t => t.Cast<Transform>()).Select(t => t.name).ToList();
+            CollectionAssert.AreEqual(new[] { "house" }, names);
+            var built = go.transform.Find("Plot 2/house"); Assert.IsNotNull(built); Assert.Greater(built.localScale.y, .1f);
+            var shot = Environment.GetEnvironmentVariable("PL_SHOTS");
+            if (!string.IsNullOrEmpty(shot))
+            {
+                var cam = new GameObject("cam").AddComponent<Camera>(); var plot = lots.First(l => l.plot.EndsWith(":2"));
+                world.LoadAround(plot.x, plot.z, 1); yield return null;
+                var c = Coordinates.ToUnity(plot.x, plot.z); cam.transform.position = c + new Vector3(-14, 16, -22); cam.transform.LookAt(c + Vector3.up * 3);
+                var sun = new GameObject("sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(50, -30, 0);
+                canned.body = Json(9, "active", "house"); yield return Wait(.6f); Save(cam, "plot-active");
+                canned.body = Json(14, "built", "house"); yield return Wait(.6f); Save(cam, "plot-built");
+                UnityEngine.Object.Destroy(cam.gameObject); UnityEngine.Object.Destroy(sun.gameObject);
+            }
+            UnityEngine.Object.Destroy(go);
+        }
+
+        static IEnumerator Wait(float seconds) { var end = Time.realtimeSinceStartup + seconds; while (Time.realtimeSinceStartup < end) yield return null; }
+
         /// <summary>The landmarks that used to stand as boxes: each exists, fits its footprint and is drawn (pictures with PL_SHOTS).</summary>
         [UnityTest]
         public IEnumerator LandmarksAreModelsNotBoxes()

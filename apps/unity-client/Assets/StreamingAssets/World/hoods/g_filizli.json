@@ -407,6 +407,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 615368,
+     "plot": "g_filizli:land:6",
      "art": "cb_k_lot"
     }
    ],
@@ -481,6 +482,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 729602,
+     "plot": "g_filizli:land:2",
      "art": "cb_k_lot"
     }
    ],
@@ -520,6 +522,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 270136,
+     "plot": "g_filizli:land:10",
      "art": "cb_k_lot"
     }
    ],
@@ -603,6 +606,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 965439,
+     "plot": "g_filizli:land:13",
      "art": "cb_k_lot"
     }
    ],
@@ -660,6 +664,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 834337,
+     "plot": "g_filizli:land:5",
      "art": "cb_k_lot"
     }
    ],
@@ -731,6 +736,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 658624,
+     "plot": "g_filizli:land:1",
      "art": "cb_k_lot"
     }
    ],
@@ -780,6 +786,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 185888,
+     "plot": "g_filizli:land:9",
      "art": "cb_k_lot"
     },
     {
@@ -878,6 +885,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 344402,
+     "plot": "g_filizli:land:12",
      "art": "cb_k_lot"
     }
    ],
@@ -1041,6 +1049,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 50406,
+     "plot": "g_filizli:land:7",
      "art": "cb_k_lot"
     },
     {
@@ -1135,6 +1144,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 627877,
+     "plot": "g_filizli:land:3",
      "art": "cb_k_lot"
     }
    ],
@@ -1361,6 +1371,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 597394,
+     "plot": "g_filizli:land:14",
      "art": "cb_k_lot"
     }
    ],
@@ -1457,6 +1468,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 750289,
+     "plot": "g_filizli:land:8",
      "art": "cb_k_lot"
     }
    ],
@@ -1534,6 +1546,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 938202,
+     "plot": "g_filizli:land:4",
      "art": "cb_k_lot"
     }
    ],
@@ -1583,6 +1596,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 379385,
+     "plot": "g_filizli:land:11",
      "art": "cb_k_lot"
     },
     {
@@ -1687,6 +1701,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 52409,
+     "plot": "g_filizli:land:15",
      "art": "cb_k_lot"
     }
    ],

@@ -407,6 +407,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 493011,
+     "plot": "g_yeniufuk:land:6",
      "art": "cb_k_lot"
     }
    ],
@@ -481,6 +482,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 446486,
+     "plot": "g_yeniufuk:land:2",
      "art": "cb_k_lot"
     }
    ],
@@ -527,6 +529,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 335516,
+     "plot": "g_yeniufuk:land:10",
      "art": "cb_k_lot"
     }
    ],
@@ -610,6 +613,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 201297,
+     "plot": "g_yeniufuk:land:13",
      "art": "cb_k_lot"
     }
    ],
@@ -667,6 +671,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 88042,
+     "plot": "g_yeniufuk:land:5",
      "art": "cb_k_lot"
     }
    ],
@@ -730,6 +735,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 589597,
+     "plot": "g_yeniufuk:land:1",
      "art": "cb_k_lot"
     }
    ],
@@ -779,6 +785,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 670746,
+     "plot": "g_yeniufuk:land:9",
      "art": "cb_k_lot"
     },
     {
@@ -869,6 +876,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 316830,
+     "plot": "g_yeniufuk:land:12",
      "art": "cb_k_lot"
     }
    ],
@@ -987,6 +995,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 668148,
+     "plot": "g_yeniufuk:land:7",
      "art": "cb_k_lot"
     },
     {
@@ -1081,6 +1090,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 423068,
+     "plot": "g_yeniufuk:land:3",
      "art": "cb_k_lot"
     }
    ],
@@ -1349,6 +1359,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 153641,
+     "plot": "g_yeniufuk:land:14",
      "art": "cb_k_lot"
     }
    ],
@@ -1445,6 +1456,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 734984,
+     "plot": "g_yeniufuk:land:8",
      "art": "cb_k_lot"
     }
    ],
@@ -1522,6 +1534,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 805600,
+     "plot": "g_yeniufuk:land:4",
      "art": "cb_k_lot"
     }
    ],
@@ -1571,6 +1584,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 325975,
+     "plot": "g_yeniufuk:land:11",
      "art": "cb_k_lot"
     },
     {
@@ -1675,6 +1689,7 @@
      "face": 0,
      "name": "Arsa",
      "seed": 933435,
+     "plot": "g_yeniufuk:land:15",
      "art": "cb_k_lot"
     }
    ],

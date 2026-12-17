@@ -30,6 +30,7 @@ namespace ProjectLife.Net
                 hud.inMarket = () => world != null && world.IsRoom && world.HoodId == "market";
                 world = gameObject.AddComponent<WorldImporter>(); view.world = world; hud.world = world;
                 follow.world = world;
+                plots = gameObject.AddComponent<PlotView>(); plots.world = world; plots.http = r.Http; plots.api = r.Api;
                 traffic = gameObject.AddComponent<TrafficView>(); traffic.world = world;
                 gameObject.AddComponent<StreetPeople>().world = world;
                 light = gameObject.AddComponent<DayLight>(); light.world = world; light.cam = cam;
@@ -39,7 +40,7 @@ namespace ProjectLife.Net
             catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }
         }
 
-        public new DayLight light; public CitySound sound;
+        public PlotView plots; public new DayLight light; public CitySound sound;
         void OnDestroy() { _ = walker?.room?.Leave(); }   // leave the street at once instead of lingering for the reconnect window
 
         void Update()
