@@ -71,6 +71,7 @@ namespace ProjectLife.Net
             Buttons.Clear(); cards.Clear(); menu.Clear();
             size = new Vector2(cam.pixelWidth, cam.pixelHeight); scale = Scale(size.x, size.y); canvas.scaleFactor = scale;
             float w = size.x / scale, h = size.y / scale; narrow = w <= 600;
+            { var stick = TouchStick.Make(canvas.transform, new Rect(0, size.y / scale * .45f, size.x / scale * .5f, size.y / scale * .55f)); stick.transform.SetAsFirstSibling(); }
             // Cut-outs and the home bar of a phone.
             var safe = Screen.safeArea; bool phone = Application.isMobilePlatform;
             float padTop = phone ? (Screen.height - safe.yMax) / scale : 0, padBottom = phone ? safe.yMin / scale : 0, padSide = phone ? Mathf.Max(safe.xMin, Screen.width - safe.xMax) / scale : 0;

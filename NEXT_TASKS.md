@@ -1,7 +1,7 @@
 # Sıradaki işler (güncel: 17 Aralık 2026)
 
 ## Unity: onaylı tasarım aktarımından sonra kalanlar
-1. Telefonda oynanabilirlik: dokunarak yürüme ve sürme, ardından gerçek iPhone'da deneme ve ölçüm.
+1. ~~Dokunarak yürüme ve sürme~~ (sol alt başparmak çubuğu eklendi, testli). Kalan: gerçek iPhone'da deneme ve ölçüm.
 2. Ayarlar (ses kısma), harita ve emeği geçenler ekranı (CC BY ses atfı yayından önce şart).
 3. Kalan işler: kurye, berber, ofis, inşaat, fiyat kontrolü.
 4. Parsel durumunun sözleşmeye eklenmesi, bina gelişim aşamalarının bağlanması.

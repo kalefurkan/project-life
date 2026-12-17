@@ -607,6 +607,27 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>A thumb dragged on the stick walks the character like the keys; letting go stops.</summary>
+        [UnityTest]
+        public IEnumerator ThumbStickWalks()
+        {
+            var go = new UnityEngine.GameObject("Boot"); var boot = go.AddComponent<PlayableBootstrap>();
+            var end = Time.realtimeSinceStartup + 15;
+            while ((boot.hud == null || boot.world.HoodId != "district") && Time.realtimeSinceStartup < end) yield return null;
+            yield return Wait(.5f);
+            var stick = boot.hud.Canvas.GetComponentInChildren<TouchStick>(true);
+            var ev = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = new Vector2(150, 150) };
+            var from = boot.walker.PredictedPosition.Value;
+            stick.OnPointerDown(ev); ev.position = new Vector2(150, 150 + 200); stick.OnDrag(ev);
+            Assert.IsTrue(TouchStick.Held); Assert.Greater(TouchStick.Value.y, .9f);
+            yield return Wait(1.5f);
+            var moved = boot.walker.PredictedPosition.Value - from;
+            stick.OnPointerUp(ev); Assert.IsFalse(TouchStick.Held); Assert.AreEqual(Vector2.zero, TouchStick.Value);
+            Assert.Greater(moved.magnitude, 3f, "walked on the thumb stick");
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
         static IEnumerator DriveTo(PlayableBootstrap boot, Vehicle car, double tx, double tz, float reach, float seconds)
         {
             string zone = car.zone; var until = Time.realtimeSinceStartup + seconds;

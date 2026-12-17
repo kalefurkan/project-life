@@ -43,6 +43,7 @@ namespace ProjectLife.Net
         public Vector2 ReadMove()
         {
             if (moveOverride.HasValue) return moveOverride.Value;
+            if (TouchStick.Held) { sprint = TouchStick.Value.magnitude > .92f; return TouchStick.Value; }
             var k = Keyboard.current;
             if (k == null || HudView.TypingInChat) return Vector2.zero;   // typing a chat message is not walking
             float x = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1 : 0) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1 : 0);

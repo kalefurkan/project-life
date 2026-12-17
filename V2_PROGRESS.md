@@ -205,3 +205,6 @@ Unity'de açık kalanlar:
 - Dokunarak yürüme, ayarlar (ses kısma dahil), harita ve emeği geçenler ekranı yok. Ses kayıtlarının lisansı (CC BY) yayından önce bu atfı gerektiriyor.
 - Saç modeli, sakal, gözlük, şapka, çanta, boy ve vücut seçimleri görünmüyor.
 - Kurye, berber, ofis, inşaat ve fiyat kontrolü işleri Unity'de oynanmıyor.
+
+### 17 Aralık 2026 • Dokunarak yürüme (Claude)
+Sol alt yarıda başparmak çubuğu (`TouchStick.cs`): parmak nereye değerse çubuk orada başlar, yürüme ve sürme klavyeyle aynı yoldan gider. Testle doğrulandı (fare olayıyla); gerçek dokunmatik ekranda ve iPhone'da denenmedi.
