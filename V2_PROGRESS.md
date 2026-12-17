@@ -246,3 +246,6 @@ Eğitim panelinin üstünde "Belgelerim": sahip olunan belgelerin Türkçe adlar
 ### 17 Aralık 2026 • Tarayıcı eşitlik envanteri (Claude)
 Kullanıcı kararıyla öncelik değişti: iPhone testi, Unity tarayıcı seviyesine gelince. Tarayıcıda test hesabı açılıp telefonun 27 uygulaması, meslek kataloğu (~110 meslek), ihtiyaçlar, beceriler, emlak, şirket, devlet, seçim, premium, ayarlar incelendi. Sonuç ve sıra `UNITY_WEB_FEATURE_PARITY.md`'de. Kod değişmedi. Not: test hesabı yerel geliştirme veritabanında açıldı (iki kayıt kullanıldı).
 Güncelleme (aynı gün): kullanıcı V2.1 ana prompt metnini tam yapıştırdı; plan onunla karşılaştırıldı, `UNITY_WEB_FEATURE_PARITY.md` adıyla köke taşındı. Faz 6 açıkları (pasif çalışma, ortak görev, canlı yükseltme, PvP arenası) ve Faz 7 kapısı plana eklendi; Steam notu eklendi.
+
+### 17 Aralık 2026 • Çapraz senaryo 1 (Claude)
+`BrowserAndUnitySeeOneCharacterAndOneReward` geçti: aynı hesabın ikinci oturumu alışveriş yapar, Unity kendiliğinden yeni bakiyeyi ve hedef ilerlemesini görür, ödül bir kez ödenir, ikinci oturumdan tekrar talep `GOAL_CLAIMED`. `LocalLogin.SecondSession` yalnız yerel sunucuda çalışır. Gerçek tarayıcıyla denenmedi.

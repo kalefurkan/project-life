@@ -1006,6 +1006,43 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>V2.1 section 21, scenario 1: the browser and the Unity client are two sessions of one account. What one does, the other sees, and a reward is paid once.</summary>
+        [UnityTest]
+        public IEnumerator BrowserAndUnitySeeOneCharacterAndOneReward()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            yield return GoIn(boot, "market");   // the character stands in the shop; the browser session buys there
+            var web = new Func<Task<System.Net.Http.HttpClient>>(() => LocalLogin.SecondSession(boot.life.api, boot.Login))();
+            yield return new WaitUntil(() => web.IsCompleted); Assert.IsFalse(web.IsFaulted, web.Exception?.ToString());
+            var http = web.Result; var sku = GameConfig.Data.products[0].sku;
+            long before = boot.life.Current.balanceMinor;
+            // the browser buys something
+            var buy = http.PostAsync(boot.life.api + "/api/life/action", new System.Net.Http.StringContent("{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"buy\",\"sku\":\"" + sku + "\"}", System.Text.Encoding.UTF8, "application/json"));
+            yield return new WaitUntil(() => buy.IsCompleted); Assert.IsTrue(buy.Result.IsSuccessStatusCode, "browser purchase: " + buy.Result.StatusCode + " " + buy.Result.Content.ReadAsStringAsync().Result);
+            // Unity sees the same character, the new balance and the goal progress, without doing anything
+            var until = Time.realtimeSinceStartup + 20f;
+            while (boot.life.Current.balanceMinor == before && Time.realtimeSinceStartup < until) { boot.life.RefreshSoon(); yield return Wait(.5f); }
+            Assert.Less(boot.life.Current.balanceMinor, before, "Unity shows the browser's purchase");
+            long afterBuy = boot.life.Current.balanceMinor;
+            GoalView goal = null; until = Time.realtimeSinceStartup + 10f;
+            while ((goal == null || goal.progress < goal.target) && Time.realtimeSinceStartup < until)
+            { boot.life.RefreshSoon(); yield return Wait(.5f); goal = boot.life.Goals?.goals?.FirstOrDefault(g => g.id == "d_shop"); }
+            Assert.IsNotNull(goal, "daily shopping goal"); Assert.GreaterOrEqual(goal.progress, goal.target, "goal progress counted once");
+            // Unity claims it; the browser claiming it again is refused, and the money moved once
+            var ok = boot.life.ClaimGoal("d_shop"); yield return new WaitUntil(() => ok.IsCompleted); Assert.IsTrue(ok.Result, boot.life.ActionError);
+            until = Time.realtimeSinceStartup + 10f;
+            while (boot.life.Current.balanceMinor <= afterBuy && Time.realtimeSinceStartup < until) { boot.life.RefreshSoon(); yield return Wait(.5f); }
+            long afterClaim = boot.life.Current.balanceMinor; Assert.Greater(afterClaim, afterBuy, "reward paid");
+            var again = http.PostAsync(boot.life.api + "/api/goals/claim", new System.Net.Http.StringContent("{\"goal\":\"d_shop\"}", System.Text.Encoding.UTF8, "application/json"));
+            yield return new WaitUntil(() => again.IsCompleted);
+            Assert.IsFalse(again.Result.IsSuccessStatusCode, "second claim from the other session must fail");
+            Assert.AreEqual("GOAL_CLAIMED", LocalLogin.Between(again.Result.Content.ReadAsStringAsync().Result, "code"));
+            boot.life.RefreshSoon(); yield return Wait(2f);
+            Assert.AreEqual(afterClaim, boot.life.Current.balanceMinor, "no second payment");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {

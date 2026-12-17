@@ -11,7 +11,7 @@ namespace ProjectLife.Net
     /// <summary>Dev-only login against a LOCAL game server: registers a throw-away test account and joins the city room.</summary>
     public static class LocalLogin
     {
-        public class Result { public string CharacterId; public Room<CityState> Room; public string Api; public HttpClient Http; }
+        public class Result { public string Email, Password; public string CharacterId; public Room<CityState> Room; public string Api; public HttpClient Http; }
 
         public static string Between(string text, string key)
         {
@@ -19,6 +19,17 @@ namespace ProjectLife.Net
             if (i < 0) return null;
             i += key.Length + 4;
             return text.Substring(i, text.IndexOf('"', i) - i);
+        }
+
+        /// <summary>A second, independent session of the same account (what the browser client is to the Unity one). Local servers only.</summary>
+        public static async Task<HttpClient> SecondSession(string api, Result first)
+        {
+            if (new Uri(api).Host != "127.0.0.1" && new Uri(api).Host != "localhost") throw new InvalidOperationException("LocalLogin only talks to a local server.");
+            var http = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer(), UseCookies = true });
+            http.DefaultRequestHeaders.Add("X-Life-Request", "1"); http.DefaultRequestHeaders.Add(ApiVersion.Header, ApiVersion.Current.ToString());
+            var r = await http.PostAsync(api + "/api/login", new StringContent("{\"email\":\"" + first.Email + "\",\"password\":\"" + first.Password + "\"}", Encoding.UTF8, "application/json"));
+            if (!r.IsSuccessStatusCode) throw new Exception("second login: " + await r.Content.ReadAsStringAsync());
+            return http;
         }
 
         public static async Task<Result> RegisterAndJoin(string api, string roomEndpoint, string name)
@@ -34,13 +45,14 @@ namespace ProjectLife.Net
                 return (r.StatusCode, await r.Content.ReadAsStringAsync());
             }
             var email = Guid.NewGuid() + "@example.test";
-            var reg = await Post("register", "{\"email\":\"" + email + "\",\"password\":\"" + Guid.NewGuid().ToString("N") + "-Aa1\"}");
+            var password = Guid.NewGuid().ToString("N") + "-Aa1";
+            var reg = await Post("register", "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}");
             if (reg.Item1 != HttpStatusCode.Created) throw new Exception("register: " + reg.Item2);
             var ch = await Post("character", "{\"name\":\"" + name + "\",\"outfit\":\"sage\"}");
             if (ch.Item1 != HttpStatusCode.Created) throw new Exception("character: " + ch.Item2);
             var ticket = await Post("presence/ticket", "");
             var room = await new Client(roomEndpoint).JoinOrCreate<CityState>("city", new Dictionary<string, object> { { "ticket", Between(ticket.Item2, "ticket") } });
-            return new Result { CharacterId = Between(ch.Item2, "id"), Room = room, Api = api, Http = http };
+            return new Result { Email = email, Password = password, CharacterId = Between(ch.Item2, "id"), Room = room, Api = api, Http = http };
         }
     }
 }

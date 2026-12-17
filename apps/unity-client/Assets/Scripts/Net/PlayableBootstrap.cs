@@ -12,6 +12,8 @@ namespace ProjectLife.Net
         public WorldImporter world; public CityView view; public WalkController walker; public FollowCamera follow; public LifeClient life; public ChatClient chat; public HudView hud; public TrafficView traffic;
         public string status = "connecting";
 
+        /// <summary>The local test login (development servers only); tests open a second session of it.</summary>
+        public LocalLogin.Result Login;
         async void Start()
         {
             try
@@ -19,7 +21,7 @@ namespace ProjectLife.Net
                 // Development only: another local server can be named without editing the scene (LocalLogin still refuses other hosts).
                 api = Environment.GetEnvironmentVariable("PL_API") ?? api;
                 roomEndpoint = Environment.GetEnvironmentVariable("PL_ROOM") ?? roomEndpoint;
-                var r = await LocalLogin.RegisterAndJoin(api, roomEndpoint, characterName);
+                var r = await LocalLogin.RegisterAndJoin(api, roomEndpoint, characterName); Login = r;
                 view = gameObject.AddComponent<CityView>(); view.Attach(r.Room, r.CharacterId);
                 walker = gameObject.AddComponent<WalkController>(); walker.room = r.Room; walker.selfId = r.CharacterId; view.walker = walker;
                 var cam = Camera.main != null ? Camera.main : new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
