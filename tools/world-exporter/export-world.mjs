@@ -5,6 +5,7 @@
 import {mkdirSync,readFileSync,writeFileSync,existsSync,rmSync,readdirSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {hoodDecor,itemArt,roomDressing} from './dressing.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const W=await import(resolve(root,'packages/world-system/src/index.ts'));
 const C=await import(resolve(root,'packages/game-config/src/index.ts'));
@@ -17,16 +18,16 @@ const chunkId=(hood,x,z)=>`${hood}/c${Math.floor(x/CHUNK)}_${Math.floor(z/CHUNK)
 function rectOf(o) {return {x:r(o.x),z:r(o.z),w:r(o.w),d:r(o.d)};}
 function hoodItems(id) {
   const items=[];
-  const add=(kind,o,extra={})=>items.push({id:`${id}:${kind}:${r(o.x)},${r(o.z)}`,kind,...rectOf(o),h:r(o.h??0),face:o.face??0,...extra});
+  const add=(kind,o,extra={})=>items.push({id:`${id}:${kind}:${r(o.x)},${r(o.z)}`,kind,...rectOf(o),h:r(o.h??0),face:o.face??0,...extra,...itemArt({kind,room:o.room})});
   if(id==='district') {
-    for(const b of W.buildings) items.push({id:`district:building:${b.id}`,kind:b.kind??'building',...rectOf(b),h:r(b.h),face:b.face,name:b.name});
+    for(const b of W.buildings) items.push({id:`district:building:${b.id}`,kind:b.kind??'building',...rectOf(b),h:r(b.h),face:b.face,name:b.name,...itemArt({kind:b.kind??'building',key:b.id})});
     for(const rd of W.roads) add('road',{x:rd.x,z:rd.z,w:rd.along==='x'?rd.length:rd.width,d:rd.along==='x'?rd.width:rd.length,h:0});
     add('lake',W.lake); for(const f of W.fields) add('field',f); add('park',W.park);
     const trees=W.trees.map(t=>({kind:'tree',x:r(t.x),z:r(t.z)}));
     return {items,trees};
   }
   const h=W.hood(id);
-  for(const it of h.items) add(it.kind,it,it.name?{name:it.name}:{});
+  for(const it of h.items) add(it.kind,it,{...(it.name?{name:it.name}:{}),seed:it.seed});
   for(const rd of h.roads) add('road',{x:rd.x,z:rd.z,w:rd.along==='x'?rd.length:rd.width,d:rd.along==='x'?rd.width:rd.length,h:0});
   return {items,trees:h.trees.map(t=>({kind:'tree',x:r(t.x),z:r(t.z)}))};
 }
@@ -42,11 +43,15 @@ const manifest={schema:SCHEMA,world:'life',source:'packages/world-system',genera
 for(const id of hoods) {
   const spec=W.specOf[id]; const {items,trees}=hoodItems(id);
   const chunks={};
-  for(const it of items) (chunks[chunkId(id,it.x,it.z)]??={id:chunkId(id,it.x,it.z),items:[],trees:[]}).items.push(it);
-  for(const t of trees) (chunks[chunkId(id,t.x,t.z)]??={id:chunkId(id,t.x,t.z),items:[],trees:[]}).trees.push(t);
+  for(const it of items) (chunks[chunkId(id,it.x,it.z)]??={id:chunkId(id,it.x,it.z),items:[],trees:[],decor:[]}).items.push(it);
+  for(const t of trees) (chunks[chunkId(id,t.x,t.z)]??={id:chunkId(id,t.x,t.z),items:[],trees:[],decor:[]}).trees.push(t);
+  for(const d of hoodDecor(W,id)) (chunks[chunkId(id,d.x,d.z)]??={id:chunkId(id,d.x,d.z),items:[],trees:[],decor:[]}).decor.push(d);
   const origin=W.offsetOf(id);
+  const sim=W.trafficSim(id==='district'?undefined:W.hood(id));
+  const traffic={streets:sim.streets.map(({along,x,z,from,to,lane,openFrom,openTo,width})=>({along,x,z,from,to,lane,openFrom,openTo,width})),lights:sim.junctions.length>0,
+    junctions:sim.crossings,cars:sim.cars.map(({kind,color,half,road,dir,at,max,seed})=>({kind,color,half,road,dir,at,max,seed}))};
   const hood={schema:SCHEMA,id:`hood:${id}`,name:spec.name,theme:spec.theme,ground:spec.ground??'grass',growth:Boolean(spec.growth),
-    origin:{x:origin.x,z:origin.z},extent:id==='district'?{x:50,z:42}:W.hoodEdge,chunks:Object.values(chunks).sort((a,b)=>a.id<b.id?-1:1)};
+    origin:{x:origin.x,z:origin.z},extent:id==='district'?{x:50,z:42}:W.hoodEdge,sea:Boolean(spec.sea),traffic,chunks:Object.values(chunks).sort((a,b)=>a.id<b.id?-1:1)};
   files.set(`hoods/${id}.json`,JSON.stringify(hood,null,1));
   manifest.hoods.push({id:`hood:${id}`,file:`hoods/${id}.json`,name:spec.name,origin:hood.origin,chunks:hood.chunks.length,items:items.length,trees:trees.length});
 }
@@ -56,13 +61,15 @@ const wallRects=new Set();
 for(const home of W.homeZones) for(const wl of W.homePlans[home].walls) wallRects.add(`${home}:${wl.x},${wl.z}`);
 for(const id of Object.keys(W.portals)) {
   const edge=W.edges[id], portal=W.portals[id], work=W.workRooms?.[id];
-  const solids=W.solid[id].map(b=>({...rectOf(b),kind:wallRects.has(`${id}:${b.x},${b.z}`)?'wall':'furniture'}));
+  const dress=roomDressing(W,id);
+  if(dress.solids.length!==W.solid[id].length) throw new Error(`${id}: ${dress.solids.length} models for ${W.solid[id].length} pieces of furniture`);
+  const solids=W.solid[id].map((b,i)=>({...rectOf(b),...(dress.solids[i]??{}),kind:wallRects.has(`${id}:${b.x},${b.z}`)?'wall':'furniture'}));
   const room={schema:SCHEMA,id:`room:${id}`,name:work?.name??id,look:work?.look??(W.isHome(id)?'home':'room'),outdoor:Boolean(work?.outdoor),
-    home:W.isHome(id),host:portal.host,edge:{x:r(edge.x),z:r(edge.z)},inside:{x:r(portal.inside.x),z:r(portal.inside.z)},spawn:{x:r(portal.spawn.x),z:r(portal.spawn.z)},solids};
+    home:W.isHome(id),host:portal.host,edge:{x:r(edge.x),z:r(edge.z)},inside:{x:r(portal.inside.x),z:r(portal.inside.z)},spawn:{x:r(portal.spawn.x),z:r(portal.spawn.z)},solids,extra:dress.extra};
   files.set(`rooms/${id}.json`,JSON.stringify(room,null,1));
   manifest.rooms.push({id:`room:${id}`,file:`rooms/${id}.json`,name:room.name,home:room.home,solids:solids.length});
 }
-manifest.hierarchy.interior='rooms/<id>.json: floor extent, furniture and walls (boxes); furniture kinds and heights are not in the source data yet';
+manifest.hierarchy.interior='rooms/<id>.json: floor extent, furniture and walls (boxes); each piece names its catalogue model (art), see dressing.mjs';
 // Game numbers the client must share with the server (movement speeds, vehicle sizes): exported, never copied by hand.
 // Public entrances only. Private home doors require a property id and access checks.
 const interactions=hoods.flatMap(zone=>[
@@ -80,6 +87,12 @@ files.set('config.json',JSON.stringify({schema:SCHEMA,interactions,boardReach:C.
   walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
   products:C.marketProducts.map(({sku,name,priceMinor})=>({sku,name,priceMinor})),tickSeconds:C.movementRules.tickSeconds,maxTicksPerMessage:C.movementRules.maxTicksPerMessage,
   vehicles:Object.entries(C.driveModels).map(([id,m])=>({id,name:m.name,length:m.length,width:m.width,max:m.max,color:m.color,open:Boolean(m.open)}))},null,1));
+// Where the shared traffic stands at a few moments; the Unity copy of the rules is compared with it in the Play Mode tests.
+const traces=['district','n_liman','n_karacam','n_kuleler'].map(id=>{
+  const sim=W.trafficSim(id==='district'?undefined:W.hood(id));
+  return {id,moments:[1800000030.5,1800000400.25,1800000899].map(time=>{const alpha=sim.runTo(time);return {time,alpha,places:sim.cur.map(({x,z})=>({x,z}))};})};
+});
+files.set('../../Tests/PlayMode/traffic-trace.json',JSON.stringify({traces}));
 files.set('manifest.json',JSON.stringify(manifest,null,1));
 
 if(process.argv.includes('--check')) {

@@ -5,20 +5,21 @@ using UnityEngine;
 
 namespace ProjectLife.Net
 {
-    [Serializable] public class WorldArtSize { public string id; public float w,h,d; }
-    [Serializable] public class WorldArtBounds { public WorldArtSize[] entries; }
-    [Serializable] public class WorldItem { public string id, kind, name; public float x, z, w, d, h; public int face; }
+    [Serializable] public class WorldItem { public string id, kind, name, art; public float x, z, w, d, h; public int face, turn; }
+    /// <summary>One thing on the street that is not a building: model id, place, turn in degrees (as in the web client), size factors.</summary>
+    [Serializable] public class WorldDecor { public string art, text; public float x, z, turn, s, sx, sz; public int face, color; }
     [Serializable] public class WorldTree { public float x, z; }
-    [Serializable] public class WorldChunk { public string id; public WorldItem[] items; public WorldTree[] trees; }
-    [Serializable] public class WorldHood { public int schema; public string id, name, theme, ground; public float chunkSize; public WorldChunk[] chunks; }
+    [Serializable] public class WorldChunk { public string id; public WorldItem[] items; public WorldTree[] trees; public WorldDecor[] decor; }
+    [Serializable] public class WorldHood { public int schema; public string id, name, theme, ground; public float chunkSize; public bool sea; public TrafficPlan traffic; public WorldChunk[] chunks; }
 
     [Serializable] public class RoomPoint { public float x, z; }
-    [Serializable] public class RoomSolid { public float x, z, w, d; public string kind; }
-    [Serializable] public class WorldRoom { public int schema; public string id, name, look; public bool outdoor, home; public RoomPoint edge, inside, spawn; public RoomSolid[] solids; }
+    [Serializable] public class RoomSolid { public float x, z, w, d; public string kind, art; public int turn, copies; }
+    [Serializable] public class RoomProp { public string art; public float x, z; public int turn; }
+    [Serializable] public class WorldRoom { public int schema; public string id, name, look; public bool outdoor, home; public RoomPoint edge, inside, spawn; public RoomSolid[] solids; public RoomProp[] extra; }
 
     /// <summary>
     /// V2.1 world importer: reads the JSON written by tools/world-exporter and builds only the chunks near a point
-    /// (never the whole map at once). Geometry is placeholder boxes by design; real buildings come from the Blender factory.
+    /// (never the whole map at once). Every thing names its catalogue model (`art`); what the approved set does not have stays a box.
     /// Server coordinates are converted with <see cref="Coordinates"/>.
     /// </summary>
     public class WorldImporter : MonoBehaviour
@@ -28,7 +29,10 @@ namespace ProjectLife.Net
         readonly Dictionary<string, WorldChunk> chunkData = new();
         readonly Dictionary<string, GameObject> live = new();
         Transform root; string hoodId;
-        Material flat, solid;
+        TrafficPlan traffic;
+        /// <summary>Streets and cars of the neighbourhood drawn now; null in a room.</summary>
+        public TrafficPlan Traffic => IsRoom ? null : traffic;
+        public WorldHood Hood { get; private set; }
 
         GameObject roomObject;
         /// <summary>The place drawn now: an outdoor neighbourhood id, or a room id while inside one; null when nothing is drawn.</summary>
@@ -49,14 +53,13 @@ namespace ProjectLife.Net
         void OnDestroy()
         {
             if (root != null) Destroy(root.gameObject);
-            foreach (var material in marketMaterials.Values) Destroy(material);
         }
 
         public void Clear()
         {
             if (roomObject != null) Destroy(roomObject); roomObject = null;
             foreach (var go in live.Values) Destroy(go);
-            live.Clear(); chunkData.Clear(); hoodId = null;
+            live.Clear(); chunkData.Clear(); hoodId = null; traffic = null; Hood = null;
         }
 
         /// <summary>Draws one room: floor, low walls on the four sides (unless outdoors) and its furniture/walls as boxes.</summary>
@@ -67,40 +70,63 @@ namespace ProjectLife.Net
             if (room.schema != 1) throw new InvalidOperationException("unsupported world schema " + room.schema);
             if (root == null) root = new GameObject("World").transform;
             root.name = "World " + id; hoodId = id;
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var mat = new Material(shader);
             roomObject = new GameObject("Room " + id); roomObject.transform.SetParent(root, false);
-            Cube(roomObject.transform, "floor", 0, 0, room.edge.x * 2, room.edge.z * 2, 0.12f, 0f, room.home ? new Color(0.72f, 0.6f, 0.45f) : new Color(0.62f, 0.62f, 0.66f), mat);
+            // Colours of the approved room studies (tools/design-review/rooms.py): tile floor, cream walls, one accent per kind of place.
+            var accent = WorldArt.Hex(Accent(id, room.look));
+            var cream = WorldArt.Hex("fff4d6");
+            float ex = room.edge.x, ez = room.edge.z;
+            Cube(roomObject.transform, "floor", 0, 0, ex * 2, ez * 2, 0.12f, -0.06f, WorldArt.Hex(room.outdoor ? "bdb99b" : room.home || id == "lodging" ? "b58a5e" : "e9e4da"));
             if (!room.outdoor)
             {
                 const float t = 0.2f, wallH = 1.2f;   // low walls so the follow camera still sees in
-                var c = new Color(0.85f, 0.83f, 0.78f);
-                Cube(roomObject.transform, "wall north", 0, -room.edge.z, room.edge.x * 2 + t, t, wallH, wallH / 2, c, mat);
-                Cube(roomObject.transform, "wall south", 0, room.edge.z, room.edge.x * 2 + t, t, wallH, wallH / 2, c, mat);
-                Cube(roomObject.transform, "wall west", -room.edge.x, 0, t, room.edge.z * 2, wallH, wallH / 2, c, mat);
-                Cube(roomObject.transform, "wall east", room.edge.x, 0, t, room.edge.z * 2, wallH, wallH / 2, c, mat);
+                Cube(roomObject.transform, "wall north", 0, -ez, ex * 2 + t, t, wallH, wallH / 2, cream);
+                Cube(roomObject.transform, "wall south", 0, ez, ex * 2 + t, t, wallH, wallH / 2, cream);
+                Cube(roomObject.transform, "wall west", -ex, 0, t, ez * 2, wallH, wallH / 2, cream);
+                Cube(roomObject.transform, "wall east", ex, 0, t, ez * 2, wallH, wallH / 2, cream);
+                foreach (var side in new[] { -1, 1 })
+                {
+                    Cube(roomObject.transform, "coping", 0, side * ez, ex * 2 + t + .06f, t + .06f, .1f, wallH + .05f, accent);
+                    Cube(roomObject.transform, "coping", side * ex, 0, t + .06f, ez * 2, .1f, wallH + .05f, accent);
+                }
             }
-            int furnishing = 0;
+            Cube(roomObject.transform, "entry mat", room.inside.x, room.inside.z, 1.98f, .95f, .02f, .012f, accent);
             foreach (var b in room.solids)
             {
-                if (b.kind == "furniture")
+                if (b.art != null && b.art.StartsWith("vh_") && WorldArt.Create(b.art, roomObject.transform) is { } vehicle)
                 {
-                    var choice = Furnishing(id, room.look, furnishing++);
-                    if (BuildArt(choice.id, "Furniture " + choice.id, roomObject.transform,
-                        b.x, b.z, b.w, b.d, 0, choice.turn, choice.copies)) continue;
+                    vehicle.name = "Furniture " + b.art;
+                    vehicle.transform.SetPositionAndRotation(Coordinates.ToUnity(b.x, b.z), Quaternion.Euler(0, Coordinates.VehicleYawToUnity(0), 0));
+                    continue;
                 }
-                float h = b.kind == "wall" ? 2.6f : 0.9f;
-                Cube(roomObject.transform, b.kind, b.x, b.z, b.w, b.d, h, h / 2, b.kind == "wall" ? new Color(0.9f, 0.9f, 0.88f) : new Color(0.55f, 0.4f, 0.3f), mat);
+                if (BuildArt(b.art, "Furniture " + b.art, roomObject.transform, b.x, b.z, b.w, b.d, 0, b.turn, Mathf.Max(1, b.copies))) continue;
+                bool wall = b.kind == "wall";
+                // Only the shower tray has no approved model.
+                float h = wall ? 2.6f : 0.12f;
+                Cube(roomObject.transform, wall ? "wall" : "shower", b.x, b.z, b.w, b.d, h, h / 2, wall ? cream : WorldArt.Hex("f4f6f5"));
             }
+            if (room.extra != null)
+                foreach (var e in room.extra)
+                {
+                    var prop = WorldArt.Create(e.art, roomObject.transform);
+                    if (prop == null) continue;
+                    prop.name = "Prop " + e.art;
+                    prop.transform.SetPositionAndRotation(Coordinates.ToUnity(e.x, e.z), Quaternion.Euler(0, -90 * e.turn, 0));
+                }
         }
 
-        static void Cube(Transform parent, string name, float x, float z, float w, float d, float h, float y, Color color, Material shared)
+        static string Accent(string id, string look) => id switch
+        {
+            "market" => "116c63", "barber" => "603467", "office" => "31506b", "school" or "university" or "jobs" => "216258", "police" => "31506b",
+            _ => look switch { "shop" => "116c63", "kitchen" => "603467", "clinic" => "216258", "home" or "room" => "116c63", _ => "31506b" },
+        };
+
+        static void Cube(Transform parent, string name, float x, float z, float w, float d, float h, float y, Color color)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name; go.transform.SetParent(parent, false);
             go.transform.position = Coordinates.ToUnity(x, z, y); go.transform.localScale = new Vector3(w, h, d);
             Destroy(go.GetComponent<Collider>());
-            var r = go.GetComponent<Renderer>(); r.sharedMaterial = shared; r.material.color = color;
+            go.GetComponent<Renderer>().sharedMaterial = WorldArt.Make("plain_" + ColorUtility.ToHtmlStringRGB(color), color);
         }
 
         public void LoadHood(string id)
@@ -113,8 +139,7 @@ namespace ProjectLife.Net
             foreach (var c in hood.chunks) chunkData[c.id] = c;
             if (root == null) root = new GameObject("World").transform;
             root.name = "World " + id;
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            flat = new Material(shader); solid = new Material(shader);
+            traffic = hood.traffic; Hood = hood;
         }
 
         /// <summary>Builds the chunks within `radiusChunks` of the point (server coordinates) and drops the ones outside.</summary>
@@ -137,118 +162,69 @@ namespace ProjectLife.Net
             return (int.Parse(tail[0]), int.Parse(tail[1]));
         }
 
-        static readonly Dictionary<string,string[]> roomFurniture = new()
-        {
-            ["market"] = new[] {"in_gondola_a","in_gondola_c","in_gondola_a","in_checkout_a","in_fridge_b","in_produce","in_deli","in_drinks","in_baskets"},
-            ["barber"] = new[] {"in_station_a","in_station_c","in_barber_chair_a","in_barber_chair_c","in_wait_a","in_product_stand","in_wash"},
-            ["office"] = new[] {"in_desk_a","in_desk_b","in_desk_c","in_desk_a","in_desk_a","in_desk_a","in_printer","in_filing","in_sofa_a"},
-            ["school"] = new[] {"in_class_desk_a","in_class_desk_a","in_class_desk_a","in_class_desk_a","in_class_desk_a","in_class_desk_a","in_teacher_desk","in_bookshelf","in_bookshelf"},
-            ["w_hospital"] = new[] {"wk_bed","wk_pharmacy","wk_sink","wk_desk"},
-            ["w_airport"] = new[] {"wk_plane","wk_luggage","wk_gate"},
-            ["w_farm"] = new[] {"wk_field","wk_seedlings","wk_tractor","wk_animals"},
-            ["w_rail"] = new[] {"wk_train","wk_signal","wk_track"},
-            ["w_port"] = new[] {"wk_ship","wk_crane","wk_containers"},
-            ["w_mine"] = new[] {"wk_cart","wk_lamp","wk_timber"},
-            ["w_factory"] = new[] {"wk_conveyor","wk_press","wk_parcels","wk_computer"},
-            ["w_workshop"] = new[] {"wk_tools","wk_weld","wk_saw","wk_bench"},
-            ["w_depot"] = new[] {"wk_forklift","wk_crates","wk_parcels"},
-            ["w_garage"] = new[] {"wk_lift","wk_tyres","wk_tools"},
-            ["w_restaurant"] = new[] {"wk_stove","wk_sink","wk_counter","wk_table"},
-            ["w_bakery"] = new[] {"wk_oven","wk_dough","wk_pastry","wk_counter"},
-            ["w_cafe"] = new[] {"wk_coffee","wk_counter","wk_table"},
-            ["w_fire"] = new[] {"wk_hose","wk_ladder","wk_radio"},
-            ["w_court"] = new[] {"wk_court","wk_desk","wk_bench"},
-            ["w_bank"] = new[] {"wk_safe","wk_counter","wk_computer","wk_desk"},
-            ["w_barracks"] = new[] {"wk_course","wk_flag","wk_map"},
-            ["w_government"] = new[] {"wk_ballot","wk_booth","wk_posters","wk_podium"},
-            ["w_site"] = new[] {"wk_mixer","wk_excavator","wk_rebar","wk_formwork"},
-            ["home"] = new[] {"in_bed_a","in_wardrobe_a"},
-            ["kitchen"] = new[] {"in_kitchen_a","in_cooler","in_low_cab_a"},
-            ["garage"] = new[] {"in_work_desk","in_trolley","in_low_cab_b"},
-            ["clinic"] = new[] {"in_bed_b","in_low_cab_a","in_desk_b"},
-            ["shop"] = new[] {"in_checkout_b","in_gondola_b","in_bread_rack"},
-            ["hall"] = new[] {"in_wait_b","in_desk_c","in_plant_b"},
-            ["room"] = new[] {"in_desk_b","in_office_chair_a","in_bookshelf"},
-        };
-        static (string id, int turn, int copies) Furnishing(string room, string look, int index)
-        {
-            var key = room.Replace("room:", "");
-            if (!roomFurniture.TryGetValue(key, out var assets))
-            {
-                if (!roomFurniture.TryGetValue(look ?? "", out assets)) return (null,0,1);
-                return (assets[index % assets.Length],0,1);
-            }
-            int turn = key switch
-            {
-                "market" => index == 5 ? 1 : index == 6 || index == 7 ? -1 : 0,
-                "barber" => index == 5 ? 2 : 0,
-                "office" => index == 7 ? -1 : 0,
-                "school" => index < 6 || index == 8 ? 2 : 0,
-                _ => 0,
-            };
-            return (assets[index % assets.Length],turn,key=="market" && index<3 ? (index==0 ? 4 : 3) : 1);
-        }
-
-        readonly Dictionary<string, (GameObject prefab, WorldArtSize size)> worldArt = new();
-        bool artLoaded;
-        bool BuildArt(string asset, string name, Transform parent, float x, float z,
+        /// <summary>Places the model on its footprint (`height` 0 keeps its own height); `turns` counts quarter turns like `face`.</summary>
+        static bool BuildArt(string asset, string name, Transform parent, float x, float z,
             float width, float depth, float height, int turns, int copies = 1)
         {
-            if (asset == null || width <= 0 || depth <= 0) return false;
-            if (!artLoaded)
+            var size = WorldArt.Size(asset);
+            if (size == null || width <= 0 || depth <= 0) return false;
+            bool turned = turns % 2 != 0, alongX = width > depth;
+            for (int i = 0; i < copies; i++)
             {
-                artLoaded = true;
-                var manifest = Resources.Load<TextAsset>("WorldArt/bounds");
-                if (manifest != null)
-                    foreach (var entry in JsonUtility.FromJson<WorldArtBounds>(manifest.text).entries)
-                        worldArt[entry.id] = (null, entry);
-            }
-            if (!worldArt.TryGetValue(asset, out var entryData)) return false;
-            var (prefab, size) = entryData;
-            if (prefab == null)
-            {
-                prefab = Resources.Load<GameObject>("WorldArt/" + asset);
-                if (prefab == null) return false;
-                worldArt[asset] = (prefab, size);
-            }
-            bool turned = turns % 2 != 0;
-            for (int i=0; i<copies; i++)
-            {
-                var model = Instantiate(prefab, parent);
+                var model = WorldArt.Create(asset, parent);
+                if (model == null) return false;
+                float step = i - (copies - 1) * .5f, w = alongX ? width / copies : width, d = alongX ? depth : depth / copies;
                 model.name = name;
-                model.transform.SetPositionAndRotation(Coordinates.ToUnity(x,z+(i-(copies-1)*.5f)*depth/copies),
-                    Quaternion.Euler(0,-90*turns,0));
-                model.transform.localScale = new Vector3(
-                    (turned ? depth/copies : width)/size.w, height>0 ? height/size.h : 1f,
-                    (turned ? width : depth/copies)/size.d);
-                foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
-                    ApplyPalette(renderer);
+                model.transform.SetPositionAndRotation(Coordinates.ToUnity(x + (alongX ? step * w : 0), z + (alongX ? 0 : step * d)),
+                    Quaternion.Euler(0, -90 * turns, 0));
+                model.transform.localScale = new Vector3((turned ? d : w) / size.w, height > 0 ? height / size.h : 1f, (turned ? w : d) / size.d);
             }
             return true;
         }
 
-        void ApplyPalette(MeshRenderer renderer)
+        /// <summary>How high the ground is: the pavement along a street stands a kerb above the carriageway (drawing only).</summary>
+        public float HeightAt(double x, double z)
         {
-            var slots=renderer.sharedMaterials;
-            for (int i=0; i<slots.Length; i++)
+            if (traffic?.streets == null || IsRoom) return 0;
+            bool pavement = false;
+            foreach (var s in traffic.streets)
             {
-                if (slots[i]==null) continue;
-                var name=slots[i].name;
-                if (!marketMaterials.TryGetValue(name,out var material))
-                {
-                    var hex=name.Substring(name.LastIndexOf('_')+1);
-                    if (!ColorUtility.TryParseHtmlString("#"+hex,out var colour)) continue;
-                    var shader=Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                    material=new Material(shader) {name=name,color=colour};
-                    material.SetFloat("_Smoothness",name.Contains("glass") ? .7f : .16f);
-                    marketMaterials[name]=material;
-                }
-                slots[i]=material;
+                bool alongX = s.along == "x";
+                double along = alongX ? x : z, across = Math.Abs(alongX ? z - s.z : x - s.x);
+                if (along < s.from - .5 || along > s.to + .5) continue;
+                if (across < s.width / 2) return 0;
+                if (across < s.width / 2 * (7.1 / 4.4)) pavement = true;
             }
-            renderer.sharedMaterials=slots;
+            return pavement ? Kerb : 0;
+        }
+        const float Kerb = .1f;
+
+        void BuildDecor(WorldDecor d, Transform parent)
+        {
+            var model = WorldArt.Create(d.art, parent, d.color);
+            if (model == null) return;
+            model.name = d.art;
+            bool road = d.art.StartsWith("rd_") && d.art != "rd_street_sign", vehicle = d.art.StartsWith("vh_");
+            float s = d.s > 0 ? d.s : 1;
+            // The road modules have their carriageway at 0.10 m; it goes to the level people walk on.
+            model.transform.SetPositionAndRotation(Coordinates.ToUnity(d.x, d.z, road ? -Kerb : HeightAt(d.x, d.z)),
+                Quaternion.Euler(0, vehicle ? Coordinates.VehicleYawToUnity(d.turn * Mathf.Deg2Rad) : -d.turn, 0));
+            model.transform.localScale = new Vector3(d.sx > 0 ? d.sx : s, s, d.sz > 0 ? d.sz : s);
+            if (string.IsNullOrEmpty(d.text)) return;
+            if (d.art == "cx_gantry") Sign(d.text, parent, d.x, d.z, 4.35f, d.face, .42f, .09f);
+            else { Sign(d.text, parent, d.x - .23f, d.z, 2.12f, 0, .05f, .045f); Sign(d.text, parent, d.x - .23f, d.z, 2.12f, 2, .05f, .045f); }
         }
 
-        readonly Dictionary<string, Material> marketMaterials = new();
+        /// <summary>Words on a board, readable from the side `face` looks to.</summary>
+        static void Sign(string text, Transform parent, float x, float z, float y, int face, float outward, float size)
+        {
+            var label = new GameObject("Sign " + text).AddComponent<TextMesh>();
+            label.transform.SetParent(parent, false);
+            float dx = face == 1 ? outward : face == 3 ? -outward : 0, dz = face == 0 ? outward : face == 2 ? -outward : 0;
+            label.transform.SetPositionAndRotation(Coordinates.ToUnity(x + dx, z + dz, y), Quaternion.Euler(0, 180 - 90 * face, 0));
+            label.text = text; label.anchor = TextAnchor.MiddleCenter; label.alignment = TextAlignment.Center;
+            label.fontSize = 64; label.characterSize = size; label.color = WorldArt.Hex("f3e8cd");
+        }
 
         void BuildMarket(WorldItem item, Transform parent)
         {
@@ -263,16 +239,7 @@ namespace ProjectLife.Net
                 for (int i = 0; i < slots.Length; i++)
                 {
                     var name = slots[i].name;
-                    if (!marketMaterials.TryGetValue(name, out var mat))
-                    {
-                        var hex = name.Substring(name.LastIndexOf('_') + 1);
-                        if (!ColorUtility.TryParseHtmlString("#" + hex, out var colour))
-                            throw new InvalidOperationException("Missing market palette for " + name);
-                        mat = new Material(solid) { name = name, color = colour };
-                        mat.SetFloat("_Smoothness", name.StartsWith("glass_") ? .7f : .16f);
-                        marketMaterials.Add(name, mat);
-                    }
-                    slots[i] = mat;
+                    slots[i] = WorldArt.Make(name, WorldArt.Hex(name.Substring(name.LastIndexOf('_') + 1)), name.StartsWith("glass_") ? .7f : .16f);
                 }
                 renderer.sharedMaterials = slots;
                 int index = int.Parse(renderer.name.Substring(renderer.name.Length - 1));
@@ -288,41 +255,34 @@ namespace ProjectLife.Net
             foreach (var it in chunk.items)
             {
                 if (it.id == "district:building:market") { BuildMarket(it, parent); continue; }
-                var key = it.id.Split(':')[^1];
-                var art = it.kind == "building" ? "cb_"+key : it.kind switch
+                if (it.kind == "road" || it.id == "district:building:site") continue;                             // drawn by the pieces in `decor`
+                if (it.h > 0 && it.art != null && it.art.StartsWith("vh_"))
                 {
-                    "icehouse" => "cb_w_fishmarket", "stationhall" => "cb_w_rail", "terminal" => "cb_w_airport",
-                    "beachbar" or "bazaar" => "cb_"+it.kind, _ => "cb_k_"+it.kind,
-                };
-                if (it.h>0 && BuildArt(art,it.id,parent,it.x,it.z,it.w,it.d,it.h,it.face)) continue;
-                bool isFlat = it.h <= 0.01f || it.kind == "road" || it.kind == "lake" || it.kind == "field" || it.kind == "park";
-                float height = isFlat ? 0.1f : it.h;
-                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                go.name = it.id; go.transform.SetParent(parent, false);
-                go.transform.position = Coordinates.ToUnity(it.x, it.z, height / 2f);
-                go.transform.localScale = new Vector3(it.w, height, it.d);   // mirror leaves widths unchanged
-                Destroy(go.GetComponent<Collider>());                        // collisions are the server's job
-                var r = go.GetComponent<Renderer>(); r.sharedMaterial = isFlat ? flat : solid;
-                r.material.color = Colour(it.kind);
+                    var machine = WorldArt.Create(it.art, parent);
+                    if (machine != null)
+                    {
+                        machine.name = it.id;
+                        machine.transform.SetPositionAndRotation(Coordinates.ToUnity(it.x, it.z), Quaternion.Euler(0, -90 * it.face - it.turn, 0));
+                        continue;
+                    }
+                }
+                if (it.h > 0 && BuildArt(it.art, it.id, parent, it.x, it.z, it.w, it.d, it.h, it.face + it.turn / 90)) continue;
+                bool isFlat = it.h <= 0.01f;
+                // Flat areas lie just above the ground; their top is what is seen.
+                Cube(parent, it.id, it.x, it.z, it.w, it.d, isFlat ? 0.1f : it.h, isFlat ? -0.04f : it.h / 2f, Colour(it.kind));
             }
-            foreach (var t in chunk.trees)
-            {
-                var tree = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                tree.name = "tree"; tree.transform.SetParent(parent, false);
-                tree.transform.position = Coordinates.ToUnity(t.x, t.z, 2f); tree.transform.localScale = new Vector3(2f, 3f, 2f);
-                Destroy(tree.GetComponent<Collider>());
-                tree.GetComponent<Renderer>().material.color = new Color(0.15f, 0.45f, 0.2f);
-            }
+            if (chunk.decor != null) foreach (var d in chunk.decor) BuildDecor(d, parent);
             return parent.gameObject;
         }
 
-        static Color Colour(string kind) => kind switch
+        static Color Colour(string kind) => WorldArt.Hex(kind switch
         {
-            "road" => new Color(0.25f, 0.25f, 0.27f),
-            "lake" => new Color(0.2f, 0.4f, 0.75f),
-            "field" or "park" => new Color(0.45f, 0.65f, 0.3f),
-            "rails" => new Color(0.4f, 0.35f, 0.3f),
-            _ => new Color(0.82f, 0.78f, 0.7f),
-        };
+            "lake" or "reservoir" => "4aa3b5",
+            "field" => "8a6a3f", "vineyard" => "7a7f45", "park" or "pitch" => "7fab54",
+            "sand" => "e8d5a0", "square" or "promenade" => "cbb79a", "pier" => "a5794e",
+            "lot" => "b7a57f", "parking" or "runway" or "apron" or "helipad" => "5f6468",
+            "court" => "c4684a", "rails" => "6a5a4b",
+            _ => "d1c7b2",
+        });
     }
 }

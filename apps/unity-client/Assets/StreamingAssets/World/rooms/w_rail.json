@@ -24,6 +24,9 @@
    "z": -1.7,
    "w": 1.8,
    "d": 0.8,
+   "art": "wk_desk",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -31,6 +34,9 @@
    "z": -1.7,
    "w": 1.6,
    "d": 0.8,
+   "art": "wk_radio",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -38,7 +44,11 @@
    "z": -1.7,
    "w": 2.2,
    "d": 0.6,
+   "art": "wk_tools",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   }
- ]
+ ],
+ "extra": []
 }

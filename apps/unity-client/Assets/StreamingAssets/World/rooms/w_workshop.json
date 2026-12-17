@@ -24,6 +24,9 @@
    "z": -5.5,
    "w": 1.4,
    "d": 0.5,
+   "art": "wk_panel",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -31,6 +34,9 @@
    "z": -5.5,
    "w": 1.8,
    "d": 0.7,
+   "art": "wk_pipes",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -38,6 +44,9 @@
    "z": -5.5,
    "w": 2,
    "d": 0.4,
+   "art": "wk_hvac",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -45,6 +54,9 @@
    "z": -1.7,
    "w": 2,
    "d": 0.9,
+   "art": "wk_bench",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -52,6 +64,9 @@
    "z": -1.7,
    "w": 1.8,
    "d": 0.9,
+   "art": "wk_saw",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -59,6 +74,9 @@
    "z": -1.7,
    "w": 1.8,
    "d": 0.9,
+   "art": "wk_weld",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -66,6 +84,9 @@
    "z": 2.1,
    "w": 1.6,
    "d": 0.8,
+   "art": "wk_sewing",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -73,6 +94,9 @@
    "z": 2.1,
    "w": 1.8,
    "d": 0.8,
+   "art": "wk_desk",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -80,7 +104,11 @@
    "z": 2.1,
    "w": 2.2,
    "d": 0.4,
+   "art": "wk_paint",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   }
- ]
+ ],
+ "extra": []
 }

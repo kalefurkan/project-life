@@ -24,6 +24,9 @@
    "z": -5.5,
    "w": 1.6,
    "d": 0.4,
+   "art": "wk_keys",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -31,6 +34,9 @@
    "z": -5.5,
    "w": 1.8,
    "d": 0.8,
+   "art": "wk_computer",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -38,6 +44,9 @@
    "z": -5.5,
    "w": 1.8,
    "d": 0.8,
+   "art": "wk_desk",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -45,6 +54,9 @@
    "z": -1.7,
    "w": 1.4,
    "d": 2.1,
+   "art": "wk_bed",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -52,6 +64,9 @@
    "z": -1.7,
    "w": 1.4,
    "d": 2.1,
+   "art": "wk_bed",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -59,6 +74,9 @@
    "z": -1.7,
    "w": 1.5,
    "d": 0.9,
+   "art": "wk_luggage",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -66,7 +84,11 @@
    "z": 2.1,
    "w": 2,
    "d": 0.8,
+   "art": "wk_counter",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   }
- ]
+ ],
+ "extra": []
 }

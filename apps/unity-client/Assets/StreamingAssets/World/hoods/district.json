@@ -13,6 +13,348 @@
   "x": 50,
   "z": 42
  },
+ "sea": false,
+ "traffic": {
+  "streets": [
+   {
+    "along": "x",
+    "x": 0,
+    "z": 3,
+    "from": -55,
+    "to": 55,
+    "lane": 0.9,
+    "openFrom": true,
+    "openTo": true,
+    "width": 3.5
+   },
+   {
+    "along": "x",
+    "x": 0,
+    "z": -21.5,
+    "from": -55,
+    "to": 55,
+    "lane": 0.9,
+    "openFrom": true,
+    "openTo": true,
+    "width": 4
+   },
+   {
+    "along": "x",
+    "x": 0,
+    "z": 22.8,
+    "from": -55,
+    "to": 55,
+    "lane": 0.9,
+    "openFrom": true,
+    "openTo": true,
+    "width": 4
+   },
+   {
+    "along": "z",
+    "x": -26,
+    "z": 0,
+    "from": -47,
+    "to": 47,
+    "lane": 0.9,
+    "openFrom": true,
+    "openTo": true,
+    "width": 4
+   },
+   {
+    "along": "z",
+    "x": 27,
+    "z": 0,
+    "from": -47,
+    "to": 47,
+    "lane": 0.9,
+    "openFrom": true,
+    "openTo": true,
+    "width": 4
+   },
+   {
+    "along": "z",
+    "x": 8,
+    "z": 12.9,
+    "from": 3,
+    "to": 22.8,
+    "lane": 0.9,
+    "openFrom": false,
+    "openTo": false,
+    "width": 3.4
+   }
+  ],
+  "lights": true,
+  "junctions": [
+   {
+    "x": -26,
+    "z": 3,
+    "offset": 3.1,
+    "halfX": 1.75,
+    "halfZ": 2
+   },
+   {
+    "x": 27,
+    "z": 3,
+    "offset": 4.7,
+    "halfX": 1.75,
+    "halfZ": 2
+   },
+   {
+    "x": 8,
+    "z": 3,
+    "offset": 3.7,
+    "halfX": 1.75,
+    "halfZ": 1.7
+   },
+   {
+    "x": -26,
+    "z": -21.5,
+    "offset": 3.4,
+    "halfX": 2,
+    "halfZ": 2
+   },
+   {
+    "x": 27,
+    "z": -21.5,
+    "offset": 5,
+    "halfX": 2,
+    "halfZ": 2
+   },
+   {
+    "x": -26,
+    "z": 22.8,
+    "offset": 1.6,
+    "halfX": 2,
+    "halfZ": 2
+   },
+   {
+    "x": 27,
+    "z": 22.8,
+    "offset": 3.2,
+    "halfX": 2,
+    "halfZ": 2
+   },
+   {
+    "x": 8,
+    "z": 22.8,
+    "offset": 2.2,
+    "halfX": 2,
+    "halfZ": 1.7
+   }
+  ],
+  "cars": [
+   {
+    "kind": "car",
+    "color": 3111088,
+    "half": 1.8,
+    "road": 0,
+    "dir": 1,
+    "at": -55,
+    "max": 4.2,
+    "seed": 0
+   },
+   {
+    "kind": "motorbike",
+    "color": 2764598,
+    "half": 0.8,
+    "road": 0,
+    "dir": -1,
+    "at": -3.3000000000000043,
+    "max": 5.5,
+    "seed": 17
+   },
+   {
+    "kind": "minibus",
+    "color": 15921126,
+    "half": 2.35,
+    "road": 0,
+    "dir": 1,
+    "at": 48.39999999999999,
+    "max": 5.2,
+    "seed": 34
+   },
+   {
+    "kind": "scooter",
+    "color": 14721594,
+    "half": 0.8,
+    "road": 0,
+    "dir": -1,
+    "at": -9.900000000000006,
+    "max": 4.2,
+    "seed": 51
+   },
+   {
+    "kind": "car",
+    "color": 8015756,
+    "half": 1.8,
+    "road": 1,
+    "dir": 1,
+    "at": -34.1,
+    "max": 4.7,
+    "seed": 31
+   },
+   {
+    "kind": "police",
+    "color": 15922422,
+    "half": 1.8,
+    "road": 1,
+    "dir": -1,
+    "at": 17.599999999999994,
+    "max": 5.2,
+    "seed": 48
+   },
+   {
+    "kind": "truck",
+    "color": 14256948,
+    "half": 2.35,
+    "road": 1,
+    "dir": 1,
+    "at": -40.70000000000001,
+    "max": 4.2,
+    "seed": 65
+   },
+   {
+    "kind": "bus",
+    "color": 3116934,
+    "half": 3.2,
+    "road": 1,
+    "dir": -1,
+    "at": 10.999999999999986,
+    "max": 4.7,
+    "seed": 82
+   },
+   {
+    "kind": "electric",
+    "color": 15328474,
+    "half": 1.8,
+    "road": 2,
+    "dir": 1,
+    "at": -13.200000000000003,
+    "max": 5.2,
+    "seed": 62
+   },
+   {
+    "kind": "taxi",
+    "color": 15777071,
+    "half": 1.8,
+    "road": 2,
+    "dir": -1,
+    "at": 38.5,
+    "max": 4.2,
+    "seed": 79
+   },
+   {
+    "kind": "van",
+    "color": 15921126,
+    "half": 1.8,
+    "road": 2,
+    "dir": 1,
+    "at": -19.80000000000002,
+    "max": 4.7,
+    "seed": 96
+   },
+   {
+    "kind": "taxi",
+    "color": 15777071,
+    "half": 1.8,
+    "road": 2,
+    "dir": -1,
+    "at": 31.900000000000006,
+    "max": 5.2,
+    "seed": 113
+   },
+   {
+    "kind": "motorbike",
+    "color": 2764598,
+    "half": 0.8,
+    "road": 3,
+    "dir": 1,
+    "at": 6.580000000000005,
+    "max": 5,
+    "seed": 93
+   },
+   {
+    "kind": "minibus",
+    "color": 15921126,
+    "half": 2.35,
+    "road": 3,
+    "dir": -1,
+    "at": -43.239999999999995,
+    "max": 4.7,
+    "seed": 110
+   },
+   {
+    "kind": "scooter",
+    "color": 14721594,
+    "half": 0.8,
+    "road": 3,
+    "dir": 1,
+    "at": 0.9399999999999977,
+    "max": 5.2,
+    "seed": 127
+   },
+   {
+    "kind": "cabrio",
+    "color": 3108767,
+    "half": 1.8,
+    "road": 3,
+    "dir": -1,
+    "at": 45.120000000000005,
+    "max": 4.2,
+    "seed": 144
+   },
+   {
+    "kind": "police",
+    "color": 15922422,
+    "half": 1.8,
+    "road": 4,
+    "dir": 1,
+    "at": 24.439999999999998,
+    "max": 4.7,
+    "seed": 124
+   },
+   {
+    "kind": "truck",
+    "color": 14256948,
+    "half": 2.35,
+    "road": 4,
+    "dir": -1,
+    "at": -25.380000000000003,
+    "max": 5.2,
+    "seed": 141
+   },
+   {
+    "kind": "bus",
+    "color": 3116934,
+    "half": 3.2,
+    "road": 4,
+    "dir": 1,
+    "at": 18.799999999999997,
+    "max": 4.2,
+    "seed": 158
+   },
+   {
+    "kind": "ambulance",
+    "color": 16777215,
+    "half": 2.35,
+    "road": 4,
+    "dir": -1,
+    "at": -31.020000000000007,
+    "max": 4.7,
+    "seed": 175
+   },
+   {
+    "kind": "taxi",
+    "color": 15777071,
+    "half": 1.8,
+    "road": 5,
+    "dir": 1,
+    "at": 21.81,
+    "max": 5.2,
+    "seed": 155
+   }
+  ]
+ },
  "chunks": [
   {
    "id": "district/c-1_-1",
@@ -26,7 +368,8 @@
      "d": 7,
      "h": 4,
      "face": 0,
-     "name": "Çınar Market"
+     "name": "Çınar Market",
+     "art": "cb_market"
     },
     {
      "id": "district:building:hall",
@@ -37,7 +380,8 @@
      "d": 6,
      "h": 6,
      "face": 0,
-     "name": "Belediye"
+     "name": "Belediye",
+     "art": "cb_hall"
     }
    ],
    "trees": [
@@ -66,6 +410,113 @@
      "x": -6.4,
      "z": -18.2
     }
+   ],
+   "decor": [
+    {
+     "art": "nt_pine_a",
+     "x": -4,
+     "z": -17,
+     "turn": 217.782,
+     "s": 0.96
+    },
+    {
+     "art": "nt_broad_b",
+     "x": -17,
+     "z": -17,
+     "turn": 86.315,
+     "s": 1.092
+    },
+    {
+     "art": "nt_poplar",
+     "x": -19.6,
+     "z": -18.2,
+     "turn": 227.587,
+     "s": 1.282
+    },
+    {
+     "art": "nt_poplar",
+     "x": -13,
+     "z": -18.2,
+     "turn": 176.961,
+     "s": 0.98
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -6.4,
+     "z": -18.2,
+     "turn": 257.802,
+     "s": 1.245
+    },
+    {
+     "art": "sf_lamp",
+     "x": -19.6,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -11.8,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -4,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -7.2,
+     "z": -4.6,
+     "turn": 0
+    },
+    {
+     "art": "sf_bench",
+     "x": -4.6,
+     "z": -4.6,
+     "turn": 0
+    },
+    {
+     "art": "sf_bench",
+     "x": -0.2,
+     "z": -4.6,
+     "turn": 0
+    },
+    {
+     "art": "sf_bin",
+     "x": -3.4,
+     "z": -4.6,
+     "turn": 0
+    },
+    {
+     "art": "nt_bush",
+     "x": -5,
+     "z": -8.4,
+     "turn": 329.629,
+     "s": 1
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -18,
+     "z": -7.6,
+     "turn": 9.664,
+     "s": 1
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -10.703,
+     "z": -3.11,
+     "turn": 87.164,
+     "s": 0.838
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -4.34,
+     "z": -3.308,
+     "turn": 95.425,
+     "s": 0.996
+    }
    ]
   },
   {
@@ -80,7 +531,8 @@
      "d": 9,
      "h": 5.6,
      "face": 0,
-     "name": "Okul"
+     "name": "Okul",
+     "art": "cb_school"
     },
     {
      "id": "district:building:cafe",
@@ -91,7 +543,8 @@
      "d": 6.6,
      "h": 3.8,
      "face": 0,
-     "name": "Kafe"
+     "name": "Kafe",
+     "art": "cb_cafe"
     }
    ],
    "trees": [
@@ -104,6 +557,46 @@
      "kind": "tree",
      "x": -5,
      "z": -39.6
+    }
+   ],
+   "decor": [
+    {
+     "art": "rd_straight",
+     "x": -18.553,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.953
+    },
+    {
+     "art": "rd_straight",
+     "x": -10.932,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.953
+    },
+    {
+     "art": "rd_straight",
+     "x": -3.311,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.953
+    },
+    {
+     "art": "nt_broad_c",
+     "x": -13,
+     "z": -39.6,
+     "turn": 3.873,
+     "s": 1.089
+    },
+    {
+     "art": "nt_broad_c",
+     "x": -5,
+     "z": -39.6,
+     "turn": 84.714,
+     "s": 1.004
     }
    ]
   },
@@ -119,7 +612,8 @@
      "d": 8,
      "h": 8.2,
      "face": 0,
-     "name": "Apartman"
+     "name": "Apartman",
+     "art": "cb_home"
     },
     {
      "id": "district:park:-3,12",
@@ -129,7 +623,8 @@
      "w": 12,
      "d": 9,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_park"
     }
    ],
    "trees": [
@@ -158,6 +653,187 @@
      "x": -6.4,
      "z": 19.5
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_straight",
+     "x": -17.818,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 1.136
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -8.727,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 1.136
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -8,
+     "z": 8,
+     "turn": 157.351,
+     "s": 1.034
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -8,
+     "z": 15,
+     "turn": 25.884,
+     "s": 1.167
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -4,
+     "z": 15,
+     "turn": 319.033,
+     "s": 1.214
+    },
+    {
+     "art": "nt_pine_a",
+     "x": -19.6,
+     "z": 19.5,
+     "turn": 96.12,
+     "s": 1.065
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -6.4,
+     "z": 19.5,
+     "turn": 126.335,
+     "s": 1.028
+    },
+    {
+     "art": "sf_lamp",
+     "x": -20,
+     "z": 5.35,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -13,
+     "z": 5.35,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -5,
+     "z": 5.35,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -9,
+     "z": 12,
+     "turn": 0
+    },
+    {
+     "art": "sf_lamp",
+     "x": -3,
+     "z": 7.7,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -3,
+     "z": 16.4,
+     "turn": 90
+    },
+    {
+     "art": "sf_bench",
+     "x": -5.6,
+     "z": 0.6,
+     "turn": 180
+    },
+    {
+     "art": "sf_bench",
+     "x": -6.2,
+     "z": 9.6,
+     "turn": 0
+    },
+    {
+     "art": "sf_bench",
+     "x": -0.6,
+     "z": 14.2,
+     "turn": 180
+    },
+    {
+     "art": "sf_bench",
+     "x": -5.6,
+     "z": 14.2,
+     "turn": 180
+    },
+    {
+     "art": "sf_bench",
+     "x": -6.55,
+     "z": 11,
+     "turn": 90
+    },
+    {
+     "art": "sf_bin",
+     "x": -8.6,
+     "z": 5.5,
+     "turn": 0
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -19.9,
+     "z": 9.4,
+     "turn": 196.493,
+     "s": 1
+    },
+    {
+     "art": "nt_bush",
+     "x": -10.2,
+     "z": 17.8,
+     "turn": 156.163,
+     "s": 1
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -20,
+     "z": 17.8,
+     "turn": 97.369,
+     "s": 1
+    },
+    {
+     "art": "nt_bush",
+     "x": -3.001,
+     "z": 18.042,
+     "turn": 222.246,
+     "s": 1.081
+    },
+    {
+     "art": "nt_bush",
+     "x": -7.537,
+     "z": 10.365,
+     "turn": 76.718,
+     "s": 1.014
+    },
+    {
+     "art": "nt_bush",
+     "x": -0.981,
+     "z": 15.813,
+     "turn": 250.185,
+     "s": 0.821
+    },
+    {
+     "art": "nt_bush",
+     "x": -8.949,
+     "z": 11.574,
+     "turn": 88.137,
+     "s": 0.658
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -3.814,
+     "z": 17.302,
+     "turn": 120.206,
+     "s": 1.096
+    }
    ]
   },
   {
@@ -171,7 +847,8 @@
      "w": 17,
      "d": 8,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_lake"
     }
    ],
    "trees": [
@@ -189,6 +866,106 @@
      "kind": "tree",
      "x": -6.4,
      "z": 25.9
+    }
+   ],
+   "decor": [
+    {
+     "art": "rd_straight",
+     "x": -17.818,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 1.136
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -8.727,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 1.136
+    },
+    {
+     "art": "nt_poplar",
+     "x": -19.6,
+     "z": 25.9,
+     "turn": 308.428,
+     "s": 1.197
+    },
+    {
+     "art": "nt_pine_b",
+     "x": -13,
+     "z": 25.9,
+     "turn": 45.494,
+     "s": 1.113
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -6.4,
+     "z": 25.9,
+     "turn": 338.643,
+     "s": 1.16
+    },
+    {
+     "art": "sf_lamp",
+     "x": -12.2,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -4,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -19.5,
+     "z": 30,
+     "turn": 0
+    },
+    {
+     "art": "sf_lamp",
+     "x": -1,
+     "z": 33,
+     "turn": 180
+    },
+    {
+     "art": "sf_lamp",
+     "x": -11,
+     "z": 28.4,
+     "turn": -90
+    },
+    {
+     "art": "sf_bench",
+     "x": -18,
+     "z": 28.4,
+     "turn": 0
+    },
+    {
+     "art": "sf_bench",
+     "x": -8,
+     "z": 28,
+     "turn": 0
+    },
+    {
+     "art": "sf_bench",
+     "x": -3,
+     "z": 38.6,
+     "turn": 180
+    },
+    {
+     "art": "sf_bench",
+     "x": -17,
+     "z": 38.9,
+     "turn": 180
+    },
+    {
+     "art": "nt_bush",
+     "x": -0.647,
+     "z": 27.914,
+     "turn": 107.815,
+     "s": 0.662
     }
    ]
   },
@@ -216,6 +993,36 @@
      "x": -3,
      "z": 40
     }
+   ],
+   "decor": [
+    {
+     "art": "nt_broad_b",
+     "x": -19.2,
+     "z": 40,
+     "turn": 54.498,
+     "s": 1.041
+    },
+    {
+     "art": "nt_pine_a",
+     "x": -13.8,
+     "z": 40,
+     "turn": 135.34,
+     "s": 0.956
+    },
+    {
+     "art": "nt_broad_c",
+     "x": -8.4,
+     "z": 40,
+     "turn": 216.181,
+     "s": 1.221
+    },
+    {
+     "art": "nt_pine_a",
+     "x": -3,
+     "z": 40,
+     "turn": 297.022,
+     "s": 1.136
+    }
    ]
   },
   {
@@ -230,7 +1037,8 @@
      "d": 9,
      "h": 5.2,
      "face": 1,
-     "name": "Polis Merkezi"
+     "name": "Polis Merkezi",
+     "art": "cb_police"
     }
    ],
    "trees": [
@@ -259,6 +1067,124 @@
      "x": -29.4,
      "z": -14
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_straight",
+     "x": -26,
+     "z": -13.443,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.105
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -26,
+     "z": -4.602,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.105
+    },
+    {
+     "art": "nt_autumn_red",
+     "x": -21,
+     "z": -14,
+     "turn": 187.566,
+     "s": 0.997
+    },
+    {
+     "art": "nt_pine_b",
+     "x": -22,
+     "z": -5,
+     "turn": 167.156,
+     "s": 1.007
+    },
+    {
+     "art": "nt_broad_c",
+     "x": -39.4,
+     "z": -18.2,
+     "turn": 65.905,
+     "s": 1.102
+    },
+    {
+     "art": "nt_poplar",
+     "x": -32.8,
+     "z": -18.2,
+     "turn": 146.746,
+     "s": 1.017
+    },
+    {
+     "art": "nt_broad_b",
+     "x": -29.4,
+     "z": -14,
+     "turn": 65.104,
+     "s": 1.058
+    },
+    {
+     "art": "sf_lamp",
+     "x": -35.2,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -27.4,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -23.5,
+     "z": -11,
+     "turn": 180
+    },
+    {
+     "art": "sf_lamp",
+     "x": -23.5,
+     "z": -3,
+     "turn": 180
+    },
+    {
+     "art": "sf_hydrant",
+     "x": -29.2,
+     "z": -16,
+     "turn": 0
+    },
+    {
+     "art": "vh_police",
+     "x": -31.5,
+     "z": -15.5,
+     "turn": 0,
+     "color": 15922422
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -39.412,
+     "z": -14.843,
+     "turn": 193.334,
+     "s": 1.063
+    },
+    {
+     "art": "nt_bush",
+     "x": -21.016,
+     "z": -8.446,
+     "turn": 84.978,
+     "s": 0.845
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -31.318,
+     "z": -2.992,
+     "turn": 75.746,
+     "s": 0.796
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -21.24,
+     "z": -9.327,
+     "turn": 62.384,
+     "s": 0.947
+    }
    ]
   },
   {
@@ -273,7 +1199,8 @@
      "d": 10,
      "h": 8,
      "face": 0,
-     "name": "Hastane"
+     "name": "Hastane",
+     "art": "cb_hospital"
     }
    ],
    "trees": [
@@ -302,6 +1229,96 @@
      "x": -21,
      "z": -39.6
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_junction",
+     "x": -26,
+     "z": -21.5,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.909
+    },
+    {
+     "art": "rd_straight",
+     "x": -33.364,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.932
+    },
+    {
+     "art": "rd_straight",
+     "x": -26,
+     "z": -39.284,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.179
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -26,
+     "z": -29.852,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.179
+    },
+    {
+     "art": "nt_pine_b",
+     "x": -29.4,
+     "z": -35,
+     "turn": 85.514,
+     "s": 1.048
+    },
+    {
+     "art": "nt_pine_a",
+     "x": -29.4,
+     "z": -28,
+     "turn": 34.889,
+     "s": 1.096
+    },
+    {
+     "art": "nt_broad_b",
+     "x": -37,
+     "z": -39.6,
+     "turn": 317.432,
+     "s": 1.126
+    },
+    {
+     "art": "nt_pine_b",
+     "x": -29,
+     "z": -39.6,
+     "turn": 185.965,
+     "s": 1.259
+    },
+    {
+     "art": "nt_broad_b",
+     "x": -21,
+     "z": -39.6,
+     "turn": 266.806,
+     "s": 1.174
+    },
+    {
+     "art": "sf_lamp",
+     "x": -23.5,
+     "z": -34,
+     "turn": 180
+    }
+   ]
+  },
+  {
+   "id": "district/c-2_-3",
+   "items": [],
+   "trees": [],
+   "decor": [
+    {
+     "art": "cx_gantry",
+     "x": -26,
+     "z": -41,
+     "turn": 0,
+     "text": "Ihlamur",
+     "face": 0
+    }
    ]
   },
   {
@@ -316,7 +1333,8 @@
      "d": 7,
      "h": 6,
      "face": 1,
-     "name": "Sıra Evler"
+     "name": "Sıra Evler",
+     "art": "cb_terrace"
     },
     {
      "id": "district:building:villa",
@@ -327,7 +1345,8 @@
      "d": 4.6,
      "h": 5,
      "face": 1,
-     "name": "Bahçeli Ev"
+     "name": "Bahçeli Ev",
+     "art": "cb_villa"
     },
     {
      "id": "district:road:-26,0",
@@ -337,7 +1356,8 @@
      "w": 4,
      "d": 84,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_road"
     }
    ],
    "trees": [
@@ -366,6 +1386,118 @@
      "x": -29.4,
      "z": 14
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_junction",
+     "x": -26,
+     "z": 3,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.795
+    },
+    {
+     "art": "rd_straight",
+     "x": -33.364,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 0.932
+    },
+    {
+     "art": "rd_straight",
+     "x": -26,
+     "z": 9.427,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.811
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -26,
+     "z": 15.918,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.811
+    },
+    {
+     "art": "nt_broad_b",
+     "x": -21,
+     "z": 8,
+     "turn": 268.408,
+     "s": 1.262
+    },
+    {
+     "art": "nt_autumn",
+     "x": -21.5,
+     "z": 17,
+     "turn": 116.53,
+     "s": 1.055
+    },
+    {
+     "art": "nt_broad_c",
+     "x": -29.4,
+     "z": 0,
+     "turn": 14.478,
+     "s": 1.106
+    },
+    {
+     "art": "nt_autumn",
+     "x": -29.4,
+     "z": 7,
+     "turn": 176.16,
+     "s": 1.286
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -29.4,
+     "z": 14,
+     "turn": 125.535,
+     "s": 0.983
+    },
+    {
+     "art": "sf_lamp",
+     "x": -36,
+     "z": 5.4,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -30,
+     "z": 5.4,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -23.5,
+     "z": 9,
+     "turn": 180
+    },
+    {
+     "art": "sf_lamp",
+     "x": -23.5,
+     "z": 16,
+     "turn": 180
+    },
+    {
+     "art": "sf_bin",
+     "x": -28.2,
+     "z": 0,
+     "turn": 0
+    },
+    {
+     "art": "sf_hydrant",
+     "x": -21.6,
+     "z": 5.4,
+     "turn": 0
+    },
+    {
+     "art": "rd_street_sign",
+     "x": -23.1,
+     "z": 5.65,
+     "turn": 0,
+     "text": "Çınar"
+    }
    ]
   },
   {
@@ -379,7 +1511,8 @@
      "w": 7,
      "d": 5.4,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_field"
     },
     {
      "id": "district:field:-37,37.4",
@@ -389,7 +1522,8 @@
      "w": 7,
      "d": 5.4,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_field"
     }
    ],
    "trees": [
@@ -418,6 +1552,121 @@
      "x": -21.5,
      "z": 36
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_junction",
+     "x": -26,
+     "z": 22.8,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.909
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -39.818,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.848
+    },
+    {
+     "art": "rd_straight",
+     "x": -33.03,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.848
+    },
+    {
+     "art": "rd_straight",
+     "x": -26,
+     "z": 30.827,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.098
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -26,
+     "z": 39.609,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.098
+    },
+    {
+     "art": "nt_pine_a",
+     "x": -39.4,
+     "z": 25.9,
+     "turn": 278.212,
+     "s": 1.235
+    },
+    {
+     "art": "nt_poplar",
+     "x": -32.8,
+     "z": 25.9,
+     "turn": 15.279,
+     "s": 1.15
+    },
+    {
+     "art": "nt_pine_a",
+     "x": -29.4,
+     "z": 28,
+     "turn": 74.909,
+     "s": 1.031
+    },
+    {
+     "art": "nt_pine_b",
+     "x": -29.4,
+     "z": 35,
+     "turn": 24.283,
+     "s": 1.079
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -21.5,
+     "z": 36,
+     "turn": 225.986,
+     "s": 1.194
+    },
+    {
+     "art": "sf_lamp",
+     "x": -36.8,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -28.6,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -20.4,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": -23.5,
+     "z": 34,
+     "turn": 180
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -32.254,
+     "z": 30.317,
+     "turn": 26.184,
+     "s": 1.102
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": -37.758,
+     "z": 28.878,
+     "turn": 117.048,
+     "s": 0.701
+    }
    ]
   },
   {
@@ -428,6 +1677,23 @@
      "kind": "tree",
      "x": -30,
      "z": 40
+    }
+   ],
+   "decor": [
+    {
+     "art": "nt_autumn_red",
+     "x": -30,
+     "z": 40,
+     "turn": 105.124,
+     "s": 0.994
+    },
+    {
+     "art": "cx_gantry",
+     "x": -26,
+     "z": 41,
+     "turn": 0,
+     "text": "Yıldız",
+     "face": 2
     }
    ]
   },
@@ -460,6 +1726,63 @@
      "x": -46,
      "z": -4
     }
+   ],
+   "decor": [
+    {
+     "art": "nt_pine_b",
+     "x": -46,
+     "z": -18.2,
+     "turn": 328.838,
+     "s": 1.187
+    },
+    {
+     "art": "nt_broad_b",
+     "x": -48,
+     "z": -13.6,
+     "turn": 277.412,
+     "s": 1.191
+    },
+    {
+     "art": "nt_broad_c",
+     "x": -48,
+     "z": -8,
+     "turn": 95.319,
+     "s": 1.021
+    },
+    {
+     "art": "nt_broad_c",
+     "x": -48,
+     "z": -2.4,
+     "turn": 44.694,
+     "s": 1.068
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -46,
+     "z": -4,
+     "turn": 43.893,
+     "s": 1.024
+    },
+    {
+     "art": "sf_lamp",
+     "x": -43,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "nt_bush",
+     "x": -43.645,
+     "z": -6.544,
+     "turn": 60.198,
+     "s": 1.066
+    },
+    {
+     "art": "nt_bush",
+     "x": -42.633,
+     "z": -6.035,
+     "turn": 134.54,
+     "s": 0.852
+    }
    ]
   },
   {
@@ -485,6 +1808,73 @@
      "kind": "tree",
      "x": -45,
      "z": -39.6
+    }
+   ],
+   "decor": [
+    {
+     "art": "rd_straight",
+     "x": -48.273,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.932
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -40.818,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.932
+    },
+    {
+     "art": "nt_fruit",
+     "x": -48,
+     "z": -36,
+     "turn": 297.822,
+     "s": 1.18
+    },
+    {
+     "art": "nt_autumn_red",
+     "x": -48,
+     "z": -30.4,
+     "turn": 247.197,
+     "s": 1.228
+    },
+    {
+     "art": "nt_broad_b",
+     "x": -48,
+     "z": -24.8,
+     "turn": 328.038,
+     "s": 1.143
+    },
+    {
+     "art": "nt_broad_b",
+     "x": -45,
+     "z": -39.6,
+     "turn": 236.591,
+     "s": 1.211
+    },
+    {
+     "art": "vh_ambulance",
+     "x": -46.2,
+     "z": -29,
+     "turn": 90,
+     "color": 16053490
+    },
+    {
+     "art": "cx_viaduct",
+     "x": -51,
+     "z": -21.5,
+     "turn": -90
+    },
+    {
+     "art": "cx_gantry",
+     "x": -49,
+     "z": -21.5,
+     "turn": 90,
+     "text": "Cumhuriyet",
+     "face": 1
     }
    ]
   },
@@ -517,6 +1907,80 @@
      "x": -43,
      "z": 18
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_straight",
+     "x": -48.273,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 0.932
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": -40.818,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 0.932
+    },
+    {
+     "art": "nt_broad_c",
+     "x": -46,
+     "z": 19.5,
+     "turn": 197.371,
+     "s": 0.97
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -48,
+     "z": 8.8,
+     "turn": 337.842,
+     "s": 1.116
+    },
+    {
+     "art": "nt_broad_a",
+     "x": -48,
+     "z": 14.4,
+     "turn": 287.217,
+     "s": 1.163
+    },
+    {
+     "art": "nt_autumn_red",
+     "x": -44,
+     "z": 11,
+     "turn": 306.827,
+     "s": 1.109
+    },
+    {
+     "art": "nt_pine_a",
+     "x": -43,
+     "z": 18,
+     "turn": 175.36,
+     "s": 1.242
+    },
+    {
+     "art": "sf_lamp",
+     "x": -44,
+     "z": 5.4,
+     "turn": 90
+    },
+    {
+     "art": "vh_car",
+     "x": -41,
+     "z": 10,
+     "turn": 90,
+     "color": 6979410
+    },
+    {
+     "art": "cx_gantry",
+     "x": -49,
+     "z": 3,
+     "turn": 90,
+     "text": "Cumhuriyet",
+     "face": 1
+    }
    ]
   },
   {
@@ -531,7 +1995,8 @@
      "d": 5.4,
      "h": 4.6,
      "face": 1,
-     "name": "Çiftlik"
+     "name": "Çiftlik",
+     "art": "cb_k_barn"
     },
     {
      "id": "district:building:greenhouse",
@@ -542,10 +2007,34 @@
      "d": 4.6,
      "h": 2.6,
      "face": 1,
-     "name": "Sera"
+     "name": "Sera",
+     "art": "cb_k_greenhouse"
     }
    ],
-   "trees": []
+   "trees": [],
+   "decor": [
+    {
+     "art": "rd_straight",
+     "x": -46.606,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.848
+    },
+    {
+     "art": "sf_lamp",
+     "x": -45,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "nt_bush",
+     "x": -41.348,
+     "z": 33.61,
+     "turn": 269.863,
+     "s": 0.771
+    }
+   ]
   },
   {
    "id": "district/c0_-1",
@@ -559,7 +2048,8 @@
      "d": 6,
      "h": 3.8,
      "face": 0,
-     "name": "Berber"
+     "name": "Berber",
+     "art": "cb_barber"
     },
     {
      "id": "district:building:bank",
@@ -570,7 +2060,8 @@
      "d": 7,
      "h": 5.5,
      "face": 0,
-     "name": "Banka"
+     "name": "Banka",
+     "art": "cb_bank"
     },
     {
      "id": "district:building:office",
@@ -581,7 +2072,8 @@
      "d": 6.4,
      "h": 8,
      "face": 0,
-     "name": "Ofis"
+     "name": "Ofis",
+     "art": "cb_office"
     }
    ],
    "trees": [
@@ -610,6 +2102,122 @@
      "x": 13.4,
      "z": -18.2
     }
+   ],
+   "decor": [
+    {
+     "art": "nt_broad_b",
+     "x": 8.4,
+     "z": -17,
+     "turn": 5.474,
+     "s": 1.177
+    },
+    {
+     "art": "nt_broad_b",
+     "x": 16,
+     "z": -17,
+     "turn": 298.623,
+     "s": 1.225
+    },
+    {
+     "art": "nt_pine_b",
+     "x": 0.2,
+     "z": -18.2,
+     "turn": 207.176,
+     "s": 1.293
+    },
+    {
+     "art": "nt_pine_a",
+     "x": 6.8,
+     "z": -18.2,
+     "turn": 156.551,
+     "s": 0.99
+    },
+    {
+     "art": "nt_birch",
+     "x": 13.4,
+     "z": -18.2,
+     "turn": 237.392,
+     "s": 1.255
+    },
+    {
+     "art": "sf_lamp",
+     "x": 3.8,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 11.6,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 19.4,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 5.2,
+     "z": -4.6,
+     "turn": 180
+    },
+    {
+     "art": "sf_bench",
+     "x": 5.2,
+     "z": -1.6,
+     "turn": -90
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 4.6,
+     "z": -8.4,
+     "turn": 110.731,
+     "s": 1
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 18.4,
+     "z": -8,
+     "turn": 171.712,
+     "s": 1
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 12.062,
+     "z": -2.053,
+     "turn": 229.534,
+     "s": 1.136
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 6.131,
+     "z": -6.941,
+     "turn": 34.445,
+     "s": 0.708
+    },
+    {
+     "art": "nt_bush",
+     "x": 4.708,
+     "z": -13.88,
+     "turn": 319.425,
+     "s": 0.724
+    },
+    {
+     "art": "nt_bush",
+     "x": 10.269,
+     "z": -3.783,
+     "turn": 66.514,
+     "s": 1.112
+    },
+    {
+     "art": "nt_bush",
+     "x": 17.315,
+     "z": -10.046,
+     "turn": 74.774,
+     "s": 0.845
+    }
    ]
   },
   {
@@ -624,7 +2232,8 @@
      "d": 7.4,
      "h": 4.4,
      "face": 0,
-     "name": "Restoran"
+     "name": "Restoran",
+     "art": "cb_restaurant"
     },
     {
      "id": "district:building:residence",
@@ -635,7 +2244,8 @@
      "d": 8,
      "h": 10.5,
      "face": 0,
-     "name": "Otel ve Konutlar"
+     "name": "Otel ve Konutlar",
+     "art": "cb_residence"
     },
     {
      "id": "district:road:0,-21.5",
@@ -645,7 +2255,8 @@
      "w": 100,
      "d": 4,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_road"
     }
    ],
    "trees": [
@@ -664,6 +2275,53 @@
      "x": 19,
      "z": -39.6
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_crosswalk",
+     "x": 4.311,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.953
+    },
+    {
+     "art": "rd_straight",
+     "x": 11.932,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.953
+    },
+    {
+     "art": "rd_straight",
+     "x": 19.553,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.953
+    },
+    {
+     "art": "nt_broad_c",
+     "x": 3,
+     "z": -39.6,
+     "turn": 165.555,
+     "s": 1.269
+    },
+    {
+     "art": "nt_pine_b",
+     "x": 11,
+     "z": -39.6,
+     "turn": 246.396,
+     "s": 1.184
+    },
+    {
+     "art": "nt_poplar",
+     "x": 19,
+     "z": -39.6,
+     "turn": 327.237,
+     "s": 1.099
+    }
    ]
   },
   {
@@ -678,7 +2336,8 @@
      "d": 7,
      "h": 4,
      "face": 0,
-     "name": "Şantiye"
+     "name": "Şantiye",
+     "art": ""
     },
     {
      "id": "district:road:0,3",
@@ -688,7 +2347,8 @@
      "w": 100,
      "d": 3.5,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_road"
     },
     {
      "id": "district:road:8,12.9",
@@ -698,7 +2358,8 @@
      "w": 3.4,
      "d": 19.8,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_road"
     }
    ],
    "trees": [
@@ -717,6 +2378,137 @@
      "x": 0.2,
      "z": 19.5
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_corner",
+     "x": 8,
+     "z": 3,
+     "turn": 270,
+     "sx": 0.795,
+     "sz": 0.773
+    },
+    {
+     "art": "rd_straight",
+     "x": 0.364,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 1.136
+    },
+    {
+     "art": "rd_straight",
+     "x": 14.159,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 0.767
+    },
+    {
+     "art": "rd_straight",
+     "x": 8,
+     "z": 9.427,
+     "turn": 0,
+     "sx": 0.773,
+     "sz": 0.811
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": 8,
+     "z": 15.918,
+     "turn": 0,
+     "sx": 0.773,
+     "sz": 0.811
+    },
+    {
+     "art": "nt_broad_a",
+     "x": 2,
+     "z": 8,
+     "turn": 238.192,
+     "s": 1.299
+    },
+    {
+     "art": "nt_pine_b",
+     "x": 2,
+     "z": 15,
+     "turn": 106.725,
+     "s": 1.082
+    },
+    {
+     "art": "nt_broad_a",
+     "x": 0.2,
+     "z": 19.5,
+     "turn": 75.709,
+     "s": 1.075
+    },
+    {
+     "art": "sf_lamp",
+     "x": 4,
+     "z": 5.35,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 13,
+     "z": 5.35,
+     "turn": 90
+    },
+    {
+     "art": "sf_bin",
+     "x": 5.5,
+     "z": 0.4,
+     "turn": 0
+    },
+    {
+     "art": "wk_formwork",
+     "x": 13.4,
+     "z": 12,
+     "turn": 0
+    },
+    {
+     "art": "wk_crane",
+     "x": 17.6,
+     "z": 10.8,
+     "turn": 0
+    },
+    {
+     "art": "wk_wall",
+     "x": 13.6,
+     "z": 14.6,
+     "turn": 0
+    },
+    {
+     "art": "wk_materials",
+     "x": 17.2,
+     "z": 13.6,
+     "turn": 0
+    },
+    {
+     "art": "wk_mixer",
+     "x": 17.4,
+     "z": 15.4,
+     "turn": 0
+    },
+    {
+     "art": "wk_rebar",
+     "x": 13.6,
+     "z": 10.2,
+     "turn": 0
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 3.786,
+     "z": 17.416,
+     "turn": 168.554,
+     "s": 1.091
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 1.584,
+     "z": 17.929,
+     "turn": 158.349,
+     "s": 0.697
+    }
    ]
   },
   {
@@ -731,7 +2523,8 @@
      "d": 7,
      "h": 4.6,
      "face": 2,
-     "name": "İş Bulma Merkezi"
+     "name": "İş Bulma Merkezi",
+     "art": "cb_jobs"
     },
     {
      "id": "district:road:0,22.8",
@@ -741,7 +2534,8 @@
      "w": 100,
      "d": 4,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_road"
     }
    ],
    "trees": [
@@ -775,6 +2569,107 @@
      "x": 9,
      "z": 37
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_corner",
+     "x": 8,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.773
+    },
+    {
+     "art": "rd_straight",
+     "x": 0.364,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 1.136
+    },
+    {
+     "art": "rd_straight",
+     "x": 14.159,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.767
+    },
+    {
+     "art": "nt_broad_a",
+     "x": 0.2,
+     "z": 25.9,
+     "turn": 288.017,
+     "s": 1.208
+    },
+    {
+     "art": "nt_birch",
+     "x": 6.8,
+     "z": 25.9,
+     "turn": 25.084,
+     "s": 1.123
+    },
+    {
+     "art": "nt_broad_a",
+     "x": 0,
+     "z": 37,
+     "turn": 94.519,
+     "s": 0.977
+    },
+    {
+     "art": "nt_birch",
+     "x": 4,
+     "z": 30,
+     "turn": 337.042,
+     "s": 1.072
+    },
+    {
+     "art": "nt_birch",
+     "x": 4,
+     "z": 36,
+     "turn": 205.575,
+     "s": 1.204
+    },
+    {
+     "art": "nt_birch",
+     "x": 9,
+     "z": 37,
+     "turn": 74.108,
+     "s": 0.987
+    },
+    {
+     "art": "sf_lamp",
+     "x": 4.2,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 12.4,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "nt_bush",
+     "x": 9.29,
+     "z": 30.697,
+     "turn": 131.382,
+     "s": 0.783
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 11.69,
+     "z": 35.355,
+     "turn": 191.39,
+     "s": 0.927
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 7.191,
+     "z": 30.502,
+     "turn": 78.904,
+     "s": 1.104
+    }
    ]
   },
   {
@@ -801,6 +2696,36 @@
      "x": 18.6,
      "z": 40
     }
+   ],
+   "decor": [
+    {
+     "art": "nt_autumn",
+     "x": 2.4,
+     "z": 40,
+     "turn": 34.088,
+     "s": 1.051
+    },
+    {
+     "art": "nt_poplar",
+     "x": 7.8,
+     "z": 40,
+     "turn": 114.929,
+     "s": 0.966
+    },
+    {
+     "art": "nt_poplar",
+     "x": 13.2,
+     "z": 40,
+     "turn": 195.77,
+     "s": 1.231
+    },
+    {
+     "art": "nt_pine_b",
+     "x": 18.6,
+     "z": 40,
+     "turn": 64.303,
+     "s": 1.014
+    }
    ]
   },
   {
@@ -815,7 +2740,8 @@
      "d": 9,
      "h": 4.6,
      "face": 3,
-     "name": "Araç Galerisi"
+     "name": "Araç Galerisi",
+     "art": "cb_gallery"
     }
    ],
    "trees": [
@@ -844,6 +2770,111 @@
      "x": 39.8,
      "z": -18.2
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_straight",
+     "x": 27,
+     "z": -13.443,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.105
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": 27,
+     "z": -4.602,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.105
+    },
+    {
+     "art": "nt_pine_a",
+     "x": 20,
+     "z": -10,
+     "turn": 56.1,
+     "s": 1.13
+    },
+    {
+     "art": "nt_broad_c",
+     "x": 22,
+     "z": -4,
+     "turn": 35.689,
+     "s": 1.14
+    },
+    {
+     "art": "nt_birch",
+     "x": 20,
+     "z": -18.2,
+     "turn": 105.925,
+     "s": 1.038
+    },
+    {
+     "art": "nt_birch",
+     "x": 33.2,
+     "z": -18.2,
+     "turn": 186.766,
+     "s": 0.953
+    },
+    {
+     "art": "nt_pine_b",
+     "x": 39.8,
+     "z": -18.2,
+     "turn": 267.607,
+     "s": 1.218
+    },
+    {
+     "art": "sf_lamp",
+     "x": 27.2,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 35,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 24.5,
+     "z": -11,
+     "turn": 0
+    },
+    {
+     "art": "sf_lamp",
+     "x": 24.5,
+     "z": -3,
+     "turn": 0
+    },
+    {
+     "art": "vh_car",
+     "x": 31.2,
+     "z": -14.8,
+     "turn": 0,
+     "color": 12862780
+    },
+    {
+     "art": "vh_car",
+     "x": 31.2,
+     "z": -3.3,
+     "turn": 0,
+     "color": 3108767
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 22.562,
+     "z": -5.952,
+     "turn": 201.595,
+     "s": 0.815
+    },
+    {
+     "art": "nt_bush",
+     "x": 34.469,
+     "z": -2.513,
+     "turn": 179,
+     "s": 0.709
+    }
    ]
   },
   {
@@ -858,7 +2889,8 @@
      "d": 10,
      "h": 7.4,
      "face": 0,
-     "name": "Üniversite"
+     "name": "Üniversite",
+     "art": "cb_university"
     }
    ],
    "trees": [
@@ -866,6 +2898,74 @@
      "kind": "tree",
      "x": 35,
      "z": -39.6
+    }
+   ],
+   "decor": [
+    {
+     "art": "rd_junction",
+     "x": 27,
+     "z": -21.5,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.909
+    },
+    {
+     "art": "rd_straight",
+     "x": 34.197,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.89
+    },
+    {
+     "art": "rd_straight",
+     "x": 27,
+     "z": -39.284,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.179
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": 27,
+     "z": -29.852,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.179
+    },
+    {
+     "art": "nt_poplar",
+     "x": 35,
+     "z": -39.6,
+     "turn": 276.611,
+     "s": 1.146
+    },
+    {
+     "art": "sf_lamp",
+     "x": 24.5,
+     "z": -34,
+     "turn": 0
+    }
+   ]
+  },
+  {
+   "id": "district/c1_-3",
+   "items": [],
+   "trees": [],
+   "decor": [
+    {
+     "art": "cx_viaduct",
+     "x": 27,
+     "z": -43,
+     "turn": 180
+    },
+    {
+     "art": "cx_gantry",
+     "x": 27,
+     "z": -41,
+     "turn": 0,
+     "text": "Ihlamur",
+     "face": 0
     }
    ]
   },
@@ -881,7 +2981,8 @@
      "d": 11,
      "h": 7,
      "face": 3,
-     "name": "Kamu Yönetimi"
+     "name": "Kamu Yönetimi",
+     "art": "cb_government"
     },
     {
      "id": "district:road:27,0",
@@ -891,7 +2992,8 @@
      "w": 4,
      "d": 84,
      "h": 0,
-     "face": 0
+     "face": 0,
+     "art": "cb_k_road"
     }
    ],
    "trees": [
@@ -915,6 +3017,137 @@
      "x": 30.4,
      "z": 0
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_junction",
+     "x": 27,
+     "z": 3,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.795
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": 20.295,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 0.767
+    },
+    {
+     "art": "rd_straight",
+     "x": 34.197,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 0.89
+    },
+    {
+     "art": "rd_straight",
+     "x": 27,
+     "z": 9.427,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.811
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": 27,
+     "z": 15.918,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.811
+    },
+    {
+     "art": "nt_broad_b",
+     "x": 21,
+     "z": 9,
+     "turn": 136.941,
+     "s": 1.045
+    },
+    {
+     "art": "nt_broad_c",
+     "x": 22,
+     "z": 17,
+     "turn": 247.997,
+     "s": 1.272
+    },
+    {
+     "art": "nt_pine_a",
+     "x": 20,
+     "z": 19.5,
+     "turn": 318.233,
+     "s": 1.17
+    },
+    {
+     "art": "nt_broad_c",
+     "x": 30.4,
+     "z": 0,
+     "turn": 226.786,
+     "s": 1.238
+    },
+    {
+     "art": "sf_lamp",
+     "x": 20,
+     "z": 5.35,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 31,
+     "z": 5.4,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 38,
+     "z": 5.4,
+     "turn": 90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 24.5,
+     "z": 9,
+     "turn": 0
+    },
+    {
+     "art": "sf_lamp",
+     "x": 24.5,
+     "z": 16,
+     "turn": 0
+    },
+    {
+     "art": "sf_bin",
+     "x": 21.4,
+     "z": 5.6,
+     "turn": 0
+    },
+    {
+     "art": "sf_bin",
+     "x": 30,
+     "z": 0,
+     "turn": 0
+    },
+    {
+     "art": "sf_hydrant",
+     "x": 21.4,
+     "z": 5.4,
+     "turn": 0
+    },
+    {
+     "art": "sf_hydrant",
+     "x": 29.9,
+     "z": 8,
+     "turn": 0
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 22.02,
+     "z": 14.037,
+     "turn": 108.787,
+     "s": 1.017
+    }
    ]
   },
   {
@@ -929,7 +3162,8 @@
      "d": 6,
      "h": 4,
      "face": 2,
-     "name": "Emlak Ofisi"
+     "name": "Emlak Ofisi",
+     "art": "cb_estate"
     },
     {
      "id": "district:building:factory",
@@ -940,7 +3174,8 @@
      "d": 11,
      "h": 6.4,
      "face": 2,
-     "name": "Fabrika"
+     "name": "Fabrika",
+     "art": "cb_factory"
     }
    ],
    "trees": [
@@ -948,6 +3183,86 @@
      "kind": "tree",
      "x": 33.2,
      "z": 25.9
+    }
+   ],
+   "decor": [
+    {
+     "art": "rd_junction",
+     "x": 27,
+     "z": 22.8,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 0.909
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": 20.295,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.767
+    },
+    {
+     "art": "rd_straight",
+     "x": 35.477,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 1.21
+    },
+    {
+     "art": "rd_straight",
+     "x": 27,
+     "z": 30.827,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.098
+    },
+    {
+     "art": "rd_crosswalk",
+     "x": 27,
+     "z": 39.609,
+     "turn": 0,
+     "sx": 0.909,
+     "sz": 1.098
+    },
+    {
+     "art": "nt_birch",
+     "x": 33.2,
+     "z": 25.9,
+     "turn": 55.299,
+     "s": 1.085
+    },
+    {
+     "art": "sf_lamp",
+     "x": 20.6,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 28.8,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 37,
+     "z": 20.2,
+     "turn": -90
+    },
+    {
+     "art": "sf_lamp",
+     "x": 24.5,
+     "z": 34,
+     "turn": 0
+    },
+    {
+     "art": "vh_truck",
+     "x": 23.9,
+     "z": 35.4,
+     "turn": 90,
+     "color": 14522933
     }
    ]
   },
@@ -959,6 +3274,29 @@
      "kind": "tree",
      "x": 24,
      "z": 40
+    }
+   ],
+   "decor": [
+    {
+     "art": "nt_poplar",
+     "x": 24,
+     "z": 40,
+     "turn": 145.144,
+     "s": 1.279
+    },
+    {
+     "art": "cx_viaduct",
+     "x": 27,
+     "z": 43,
+     "turn": 0
+    },
+    {
+     "art": "cx_gantry",
+     "x": 27,
+     "z": 41,
+     "turn": 0,
+     "text": "Yıldız",
+     "face": 2
     }
    ]
   },
@@ -991,6 +3329,63 @@
      "x": 45,
      "z": -2
     }
+   ],
+   "decor": [
+    {
+     "art": "nt_fruit",
+     "x": 46.4,
+     "z": -18.2,
+     "turn": 136.14,
+     "s": 1
+    },
+    {
+     "art": "nt_pine_b",
+     "x": 48,
+     "z": -13.6,
+     "turn": 145.945,
+     "s": 0.973
+    },
+    {
+     "art": "nt_pine_b",
+     "x": 48,
+     "z": -8,
+     "turn": 307.627,
+     "s": 1.153
+    },
+    {
+     "art": "nt_pine_a",
+     "x": 48,
+     "z": -2.4,
+     "turn": 257.001,
+     "s": 1.201
+    },
+    {
+     "art": "nt_pine_b",
+     "x": 45,
+     "z": -2,
+     "turn": 124.734,
+     "s": 1.289
+    },
+    {
+     "art": "sf_lamp",
+     "x": 42.8,
+     "z": -18.9,
+     "turn": 90
+    },
+    {
+     "art": "vh_car",
+     "x": 44.5,
+     "z": -14,
+     "turn": 0,
+     "color": 15328474
+    },
+    {
+     "art": "nt_bush",
+     "x": 41.467,
+     "z": -1.356,
+     "turn": 245.082,
+     "s": 0.741
+    }
    ]
   },
   {
@@ -1016,6 +3411,66 @@
      "kind": "tree",
      "x": 43,
      "z": -39.6
+    }
+   ],
+   "decor": [
+    {
+     "art": "rd_crosswalk",
+     "x": 41.318,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.89
+    },
+    {
+     "art": "rd_straight",
+     "x": 48.439,
+     "z": -21.5,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 0.89
+    },
+    {
+     "art": "nt_fruit",
+     "x": 48,
+     "z": -36,
+     "turn": 166.355,
+     "s": 0.963
+    },
+    {
+     "art": "nt_broad_b",
+     "x": 48,
+     "z": -30.4,
+     "turn": 115.73,
+     "s": 1.011
+    },
+    {
+     "art": "nt_pine_a",
+     "x": 48,
+     "z": -24.8,
+     "turn": 196.571,
+     "s": 1.276
+    },
+    {
+     "art": "nt_pine_a",
+     "x": 43,
+     "z": -39.6,
+     "turn": 13.678,
+     "s": 1.062
+    },
+    {
+     "art": "cx_viaduct",
+     "x": 51,
+     "z": -21.5,
+     "turn": 90
+    },
+    {
+     "art": "cx_gantry",
+     "x": 49,
+     "z": -21.5,
+     "turn": 90,
+     "text": "Kuleler",
+     "face": 3
     }
    ]
   },
@@ -1043,6 +3498,80 @@
      "x": 45,
      "z": 6.5
     }
+   ],
+   "decor": [
+    {
+     "art": "rd_crosswalk",
+     "x": 41.318,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 0.89
+    },
+    {
+     "art": "rd_straight",
+     "x": 48.439,
+     "z": 3,
+     "turn": 90,
+     "sx": 0.795,
+     "sz": 0.89
+    },
+    {
+     "art": "nt_fruit",
+     "x": 46.4,
+     "z": 19.5,
+     "turn": 4.673,
+     "s": 1.133
+    },
+    {
+     "art": "nt_broad_a",
+     "x": 48,
+     "z": 8.8,
+     "turn": 206.376,
+     "s": 1.248
+    },
+    {
+     "art": "nt_broad_a",
+     "x": 48,
+     "z": 14.4,
+     "turn": 155.75,
+     "s": 1.296
+    },
+    {
+     "art": "nt_broad_a",
+     "x": 45,
+     "z": 6.5,
+     "turn": 256.201,
+     "s": 1.157
+    },
+    {
+     "art": "sf_lamp",
+     "x": 45,
+     "z": 5.4,
+     "turn": 90
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 43.91,
+     "z": 14.891,
+     "turn": 17.924,
+     "s": 1.024
+    },
+    {
+     "art": "nt_bush_flower",
+     "x": 43.669,
+     "z": 15.104,
+     "turn": 67.486,
+     "s": 0.987
+    },
+    {
+     "art": "cx_gantry",
+     "x": 49,
+     "z": 3,
+     "turn": 90,
+     "text": "Kuleler",
+     "face": 3
+    }
    ]
   },
   {
@@ -1053,6 +3582,29 @@
      "kind": "tree",
      "x": 46.4,
      "z": 25.9
+    }
+   ],
+   "decor": [
+    {
+     "art": "rd_crosswalk",
+     "x": 45.159,
+     "z": 22.8,
+     "turn": 90,
+     "sx": 0.909,
+     "sz": 1.21
+    },
+    {
+     "art": "nt_fruit",
+     "x": 46.4,
+     "z": 25.9,
+     "turn": 216.981,
+     "s": 1.265
+    },
+    {
+     "art": "sf_lamp",
+     "x": 45.2,
+     "z": 20.2,
+     "turn": -90
     }
    ]
   }

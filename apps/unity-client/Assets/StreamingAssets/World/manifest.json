@@ -15,7 +15,7 @@
  "hierarchy": {
   "country": "not in source data yet (F1-07)",
   "parcel": "not in source data yet: building plots live in the database",
-  "interior": "rooms/<id>.json: floor extent, furniture and walls (boxes); furniture kinds and heights are not in the source data yet"
+  "interior": "rooms/<id>.json: floor extent, furniture and walls (boxes); each piece names its catalogue model (art), see dressing.mjs"
  },
  "hoods": [
   {
@@ -26,7 +26,7 @@
     "x": 0,
     "z": 0
    },
-   "chunks": 21,
+   "chunks": 26,
    "items": 28,
    "trees": 152
   },
@@ -38,7 +38,7 @@
     "x": 104,
     "z": 0
    },
-   "chunks": 20,
+   "chunks": 27,
    "items": 44,
    "trees": 13
   },
@@ -50,7 +50,7 @@
     "x": 208,
     "z": 0
    },
-   "chunks": 17,
+   "chunks": 19,
    "items": 35,
    "trees": 9
   },
@@ -62,7 +62,7 @@
     "x": 312,
     "z": 0
    },
-   "chunks": 18,
+   "chunks": 27,
    "items": 28,
    "trees": 11
   },
@@ -74,7 +74,7 @@
     "x": 416,
     "z": 0
    },
-   "chunks": 18,
+   "chunks": 24,
    "items": 40,
    "trees": 5
   },
@@ -86,7 +86,7 @@
     "x": 520,
     "z": 0
    },
-   "chunks": 20,
+   "chunks": 23,
    "items": 32,
    "trees": 12
   },
@@ -98,7 +98,7 @@
     "x": 0,
     "z": 88
    },
-   "chunks": 21,
+   "chunks": 27,
    "items": 38,
    "trees": 31
   },
@@ -110,7 +110,7 @@
     "x": 104,
     "z": 88
    },
-   "chunks": 18,
+   "chunks": 27,
    "items": 33,
    "trees": 25
   },
@@ -122,7 +122,7 @@
     "x": 208,
     "z": 88
    },
-   "chunks": 18,
+   "chunks": 25,
    "items": 37,
    "trees": 19
   },
@@ -134,7 +134,7 @@
     "x": 312,
     "z": 88
    },
-   "chunks": 17,
+   "chunks": 28,
    "items": 37,
    "trees": 10
   },
@@ -146,7 +146,7 @@
     "x": 416,
     "z": 88
    },
-   "chunks": 18,
+   "chunks": 26,
    "items": 38,
    "trees": 8
   },
@@ -158,7 +158,7 @@
     "x": 520,
     "z": 88
    },
-   "chunks": 15,
+   "chunks": 20,
    "items": 39,
    "trees": 0
   },
@@ -170,7 +170,7 @@
     "x": 0,
     "z": 176
    },
-   "chunks": 19,
+   "chunks": 24,
    "items": 35,
    "trees": 21
   },
@@ -182,7 +182,7 @@
     "x": 104,
     "z": 176
    },
-   "chunks": 20,
+   "chunks": 24,
    "items": 37,
    "trees": 23
   },
@@ -194,7 +194,7 @@
     "x": 208,
     "z": 176
    },
-   "chunks": 28,
+   "chunks": 30,
    "items": 33,
    "trees": 101
   },
@@ -206,7 +206,7 @@
     "x": 312,
     "z": 176
    },
-   "chunks": 17,
+   "chunks": 26,
    "items": 34,
    "trees": 11
   },
@@ -218,7 +218,7 @@
     "x": 416,
     "z": 176
    },
-   "chunks": 18,
+   "chunks": 25,
    "items": 35,
    "trees": 17
   },
@@ -230,7 +230,7 @@
     "x": 520,
     "z": 176
    },
-   "chunks": 17,
+   "chunks": 23,
    "items": 31,
    "trees": 22
   },
@@ -242,7 +242,7 @@
     "x": 0,
     "z": 264
    },
-   "chunks": 20,
+   "chunks": 27,
    "items": 39,
    "trees": 29
   },
@@ -254,7 +254,7 @@
     "x": 104,
     "z": 264
    },
-   "chunks": 18,
+   "chunks": 28,
    "items": 36,
    "trees": 20
   },
@@ -266,7 +266,7 @@
     "x": 208,
     "z": 264
    },
-   "chunks": 16,
+   "chunks": 27,
    "items": 33,
    "trees": 22
   },
@@ -278,7 +278,7 @@
     "x": 312,
     "z": 264
    },
-   "chunks": 19,
+   "chunks": 28,
    "items": 32,
    "trees": 15
   },
@@ -290,7 +290,7 @@
     "x": 416,
     "z": 264
    },
-   "chunks": 21,
+   "chunks": 28,
    "items": 34,
    "trees": 64
   },
@@ -302,7 +302,7 @@
     "x": 520,
     "z": 264
    },
-   "chunks": 19,
+   "chunks": 28,
    "items": 38,
    "trees": 26
   },
@@ -314,7 +314,7 @@
     "x": 0,
     "z": 352
    },
-   "chunks": 15,
+   "chunks": 22,
    "items": 37,
    "trees": 14
   },
@@ -326,7 +326,7 @@
     "x": 104,
     "z": 352
    },
-   "chunks": 16,
+   "chunks": 20,
    "items": 51,
    "trees": 4
   },
@@ -338,7 +338,7 @@
     "x": 208,
     "z": 352
    },
-   "chunks": 21,
+   "chunks": 24,
    "items": 46,
    "trees": 12
   },
@@ -350,7 +350,7 @@
     "x": 312,
     "z": 352
    },
-   "chunks": 18,
+   "chunks": 21,
    "items": 59,
    "trees": 11
   },
@@ -362,7 +362,7 @@
     "x": 416,
     "z": 352
    },
-   "chunks": 16,
+   "chunks": 20,
    "items": 36,
    "trees": 7
   },
@@ -374,7 +374,7 @@
     "x": 520,
     "z": 352
    },
-   "chunks": 18,
+   "chunks": 20,
    "items": 30,
    "trees": 37
   },
@@ -386,7 +386,7 @@
     "x": 624,
     "z": 88
    },
-   "chunks": 19,
+   "chunks": 24,
    "items": 35,
    "trees": 13
   },
@@ -398,7 +398,7 @@
     "x": 624,
     "z": 176
    },
-   "chunks": 18,
+   "chunks": 26,
    "items": 34,
    "trees": 10
   },
@@ -410,7 +410,7 @@
     "x": 624,
     "z": 264
    },
-   "chunks": 23,
+   "chunks": 27,
    "items": 42,
    "trees": 12
   },
@@ -422,7 +422,7 @@
     "x": 624,
     "z": 352
    },
-   "chunks": 16,
+   "chunks": 20,
    "items": 41,
    "trees": 10
   },
@@ -434,7 +434,7 @@
     "x": 0,
     "z": -88
    },
-   "chunks": 16,
+   "chunks": 22,
    "items": 22,
    "trees": 0
   },
@@ -446,7 +446,7 @@
     "x": 104,
     "z": -88
    },
-   "chunks": 16,
+   "chunks": 23,
    "items": 22,
    "trees": 0
   },
@@ -458,7 +458,7 @@
     "x": 208,
     "z": -88
    },
-   "chunks": 16,
+   "chunks": 21,
    "items": 22,
    "trees": 0
   },
@@ -470,7 +470,7 @@
     "x": 312,
     "z": -88
    },
-   "chunks": 16,
+   "chunks": 23,
    "items": 22,
    "trees": 0
   },
@@ -482,7 +482,7 @@
     "x": 416,
     "z": -88
    },
-   "chunks": 16,
+   "chunks": 22,
    "items": 22,
    "trees": 0
   },
@@ -494,7 +494,7 @@
     "x": 520,
     "z": -88
    },
-   "chunks": 16,
+   "chunks": 23,
    "items": 22,
    "trees": 0
   }

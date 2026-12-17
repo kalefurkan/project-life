@@ -24,6 +24,9 @@
    "z": -0.9,
    "w": 1.5,
    "d": 0.7,
+   "art": "in_class_desk_a",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -31,6 +34,9 @@
    "z": -0.9,
    "w": 1.5,
    "d": 0.7,
+   "art": "in_class_desk_a",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -38,6 +44,9 @@
    "z": -0.9,
    "w": 1.5,
    "d": 0.7,
+   "art": "in_class_desk_a",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -45,6 +54,9 @@
    "z": 1.9,
    "w": 1.5,
    "d": 0.7,
+   "art": "in_class_desk_a",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -52,6 +64,9 @@
    "z": 1.9,
    "w": 1.5,
    "d": 0.7,
+   "art": "in_class_desk_a",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -59,6 +74,9 @@
    "z": 1.9,
    "w": 1.5,
    "d": 0.7,
+   "art": "in_class_desk_a",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -66,6 +84,9 @@
    "z": -3.5,
    "w": 2.2,
    "d": 0.8,
+   "art": "in_teacher_desk",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -73,6 +94,9 @@
    "z": -3.4,
    "w": 0.9,
    "d": 2.2,
+   "art": "in_bookshelf",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -80,7 +104,60 @@
    "z": -3.6,
    "w": 0.9,
    "d": 1.8,
+   "art": "in_bookshelf",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
+  }
+ ],
+ "extra": [
+  {
+   "art": "in_school_chair_b",
+   "x": -3,
+   "z": -0.1,
+   "turn": 2
+  },
+  {
+   "art": "in_school_chair_b",
+   "x": 0,
+   "z": -0.1,
+   "turn": 2
+  },
+  {
+   "art": "in_school_chair_b",
+   "x": 3,
+   "z": -0.1,
+   "turn": 2
+  },
+  {
+   "art": "in_school_chair_b",
+   "x": -3,
+   "z": 2.7,
+   "turn": 2
+  },
+  {
+   "art": "in_school_chair_b",
+   "x": 0,
+   "z": 2.7,
+   "turn": 2
+  },
+  {
+   "art": "in_school_chair_b",
+   "x": 3,
+   "z": 2.7,
+   "turn": 2
+  },
+  {
+   "art": "in_plant_a",
+   "x": -5,
+   "z": 4.4,
+   "turn": 0
+  },
+  {
+   "art": "in_plant_b",
+   "x": 5,
+   "z": 4.4,
+   "turn": 0
   }
  ]
 }

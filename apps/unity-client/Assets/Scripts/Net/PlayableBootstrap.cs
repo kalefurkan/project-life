@@ -9,13 +9,16 @@ namespace ProjectLife.Net
         public string api = "http://127.0.0.1:4311";
         public string roomEndpoint = "ws://127.0.0.1:4312";
         public string characterName = "Unity Oyuncu";
-        public WorldImporter world; public CityView view; public WalkController walker; public FollowCamera follow; public LifeClient life; public ChatClient chat; public HudView hud;
+        public WorldImporter world; public CityView view; public WalkController walker; public FollowCamera follow; public LifeClient life; public ChatClient chat; public HudView hud; public TrafficView traffic;
         public string status = "connecting";
 
         async void Start()
         {
             try
             {
+                // Development only: another local server can be named without editing the scene (LocalLogin still refuses other hosts).
+                api = Environment.GetEnvironmentVariable("PL_API") ?? api;
+                roomEndpoint = Environment.GetEnvironmentVariable("PL_ROOM") ?? roomEndpoint;
                 var light = new GameObject("Sun").AddComponent<Light>(); sun = light.gameObject;
                 light.type = LightType.Directional; light.intensity = 1.2f; light.transform.rotation = Quaternion.Euler(50, -30, 0);
                 var r = await LocalLogin.RegisterAndJoin(api, roomEndpoint, characterName);
@@ -27,7 +30,8 @@ namespace ProjectLife.Net
                 chat = gameObject.AddComponent<ChatClient>(); chat.room = r.Room;
                 hud = gameObject.AddComponent<HudView>(); hud.walker = walker; hud.life = life; hud.chat = chat; hud.Build(cam);
                 hud.inMarket = () => world != null && world.IsRoom && world.HoodId == "market";
-                world = gameObject.AddComponent<WorldImporter>();
+                world = gameObject.AddComponent<WorldImporter>(); view.world = world;
+                traffic = gameObject.AddComponent<TrafficView>(); traffic.world = world;
                 status = "playing";
             }
             catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }

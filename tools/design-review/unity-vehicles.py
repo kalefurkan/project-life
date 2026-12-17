@@ -1,6 +1,7 @@
-"""Export approved drivable models with Unity's +Z front and ground origin."""
+"""Export approved vehicle models (drivable and traffic) with Unity's +Z front and ground origin."""
 import json
 import math
+import sys
 from pathlib import Path
 import bpy
 from mathutils import Color
@@ -11,8 +12,11 @@ project = root/'apps/unity-client'
 config = json.loads((project/'Assets/StreamingAssets/World/config.json').read_text())
 output = project/'Assets/Resources/Vehicles'
 output.mkdir(exist_ok=True)
-for spec in config['vehicles']:
-    name = 'vh_'+spec['id']
+drivable = {'vh_'+spec['id'] for spec in config['vehicles']}
+everything = sorted(path.stem for path in (root/'assets/review/vehicles').glob('vh_*.blend'))
+assert drivable <= set(everything)
+# `-- vh_bus vh_taxi` exports only those.
+for name in (sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else everything):
     bpy.ops.wm.open_mainfile(filepath=str(root/'assets/review/vehicles'/(name+'.blend')))
     rotation = Matrix.Rotation(-math.pi/2, 4, 'Z')
     for obj in bpy.context.scene.objects:

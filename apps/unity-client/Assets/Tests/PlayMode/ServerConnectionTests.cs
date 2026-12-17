@@ -457,6 +457,14 @@ namespace ProjectLife.Tests
             var end = DateTime.UtcNow.AddSeconds(15);
             while ((boot.follow == null || boot.follow.target == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
             Assert.AreEqual("district", boot.world.HoodId);
+            // An undriven rental stays in the street for five minutes (driveRules.towSeconds) and blocks the way: a second run on
+            // the same server would fail on the bicycle of the first one, not on steering. Say so instead of reporting a driving fault.
+            foreach (var key in boot.walker.room.State.vehicles.Keys)
+            {
+                var left = boot.walker.room.State.vehicles[key];
+                if (left.zone == "district" && Math.Abs(left.x - 16) < 25 && Math.Abs(left.z - 7) < 12)
+                { UnityEngine.Object.Destroy(go); Assert.Inconclusive("A vehicle of an earlier run still stands near the east garage; use a fresh test server."); }
+            }
             yield return WalkTo(boot, 16.2, 6.2, 1.0f, 12f);                   // the east garage stand
             boot.hud.Buttons["interact"].onClick.Invoke();
             Assert.IsTrue(boot.hud.Buttons["rent:bicycle"].gameObject.activeInHierarchy);

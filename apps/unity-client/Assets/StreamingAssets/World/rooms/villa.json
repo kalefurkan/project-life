@@ -52,6 +52,9 @@
    "z": -4.55,
    "w": 2.6,
    "d": 0.7,
+   "art": "in_kitchen_a",
+   "turn": 1,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -60,6 +63,14 @@
    "w": 1.1,
    "d": 1.1,
    "kind": "furniture"
+  }
+ ],
+ "extra": [
+  {
+   "art": "in_plant_a",
+   "x": 6.15,
+   "z": 4.45,
+   "turn": 0
   }
  ]
 }

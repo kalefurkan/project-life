@@ -24,6 +24,9 @@
    "z": -3.6,
    "w": 2,
    "d": 0.9,
+   "art": "wk_dough",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -31,6 +34,9 @@
    "z": -3.6,
    "w": 2,
    "d": 1.1,
+   "art": "wk_oven",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -38,6 +44,9 @@
    "z": -3.6,
    "w": 1.8,
    "d": 0.8,
+   "art": "wk_stove",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -45,6 +54,9 @@
    "z": 0.2,
    "w": 2,
    "d": 0.8,
+   "art": "wk_counter",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   },
   {
@@ -52,7 +64,11 @@
    "z": 0.2,
    "w": 2.2,
    "d": 0.6,
+   "art": "wk_shelf",
+   "turn": 0,
+   "copies": 1,
    "kind": "furniture"
   }
- ]
+ ],
+ "extra": []
 }

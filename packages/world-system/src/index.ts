@@ -8,6 +8,7 @@ export * from './workplaces.ts';
 export * from './hoods.ts';
 export * from './locks.ts';
 export * from './signals.ts';
+export * from './traffic.ts';
 export * from './layer.ts';
 const workZones=Object.keys(workRooms) as WorkZone[];
 const perHood=<T>(make:(h:(typeof builtHoods)[number])=>T)=>Object.fromEntries(builtHoods.map(h=>[h.id,make(h)])) as Record<Exclude<HoodZone,'district'>,T>;

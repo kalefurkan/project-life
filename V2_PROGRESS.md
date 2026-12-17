@@ -168,3 +168,13 @@ Kullanıcının son talimatı uyarınca Claude Code devri tüm varlıkların Uni
 Yerel sunucuya bağlanan Play Mode oturumunda Çınar cephesini ve market içini görsel olarak inceledim. Kamera doğrulama kareleri docs/design/unity-review altında. Market cephesi, mahalle parçalarının yüklenmesi ve market kapısından giriş/çıkış testleri geçti. Bisiklet testi önceki araç paketinde geçti, bu paket sonrasındaki tekrarlar mesafe veya direksiyon beklentisinde başarısız oldu. Neden henüz izole edilmedi.
 
 Kullanıcı kalan asset aktarımını Claude Code'a ayırdı. Devir promptu CLAUDE_CODE_HANDOFF.md içinde.
+
+### 17 Aralık 2026 • Dünya, yollar ve trafik Unity'de (Claude)
+Dünya verisi artık her nesnenin katalog modelini kendisi söylüyor (`art`). Yol, kaldırım, yaya geçidi, ağaç, çalı, lamba, bank, çöp kutusu, yangın musluğu, park etmiş araç, üst geçit, tünel ve köprüler oyun verisinden yerleşiyor. İç mekânlarda eşya yönü ve adedi de veriden geliyor. Çarpışma alanları değişmedi. Eşleşme listesi ve eksikler: `docs/design/UNITY_MAPPING.md` (üretim: `node tools/design-review/mapping.mjs`).
+
+Trafik kuralları `packages/world-system/src/traffic.ts` içine taşındı; web istemcisi ve Unity aynı kuralı kullanıyor. Unity kopyası web'in kaydedilmiş izinden en çok 1 cm sapıyor (4 mahalle, 3 an). Tekerlekler gidilen yola göre dönüyor, ışıklar çalışıyor.
+
+Bisiklet testinin nedeni: bir önceki denemenin bıraktığı bisiklet sunucuda 5 dakika duruyor ve yolu kapatıyor. Sürüş kodunda hata yok. Test artık bu durumda nedeni yazıp "sonuçsuz" bitiyor; temiz sunucuda geçiyor.
+
+Doğrulama: 17 Unity Play Mode testi (13'ü yerel sunucuyla), 17 vitest, tsc. Görüntülere editörde bakıldı. Gerçek cihazda ölçüm yapılmadı.
+Açık: evlerin yapım aşamaları (`ev_home_*`) bağlı değil, çünkü Unity sözleşmelerinde arsa durumu yok. İstasyon, vinç, dönme dolap gibi simge yapıların onaylı modeli yok, kutu kaldılar.

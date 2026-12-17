@@ -19,8 +19,8 @@ namespace ProjectLife.Net
         readonly Dictionary<string, Vector3> targets = new();
         readonly Dictionary<string, GameObject> carBodies = new();
         readonly Dictionary<string, string> bodyZone = new();   // a body that changes place jumps instead of gliding across the map
-        readonly Dictionary<string, GameObject> vehicleModels = new();
-        readonly Dictionary<string, Material> vehiclePalette = new();
+        /// <summary>Set by the bootstrap: pavements stand a little higher than the street.</summary>
+        public WorldImporter world;
         public IReadOnlyDictionary<string, GameObject> CarBodies => carBodies;
 
         public IReadOnlyDictionary<string, GameObject> Bodies => bodies;
@@ -31,7 +31,7 @@ namespace ProjectLife.Net
             if (GameObject.Find("Ground") == null)
             {
                 var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); groundObject = ground;
-                ground.name = "Ground"; ground.transform.localScale = new Vector3(20, 1, 20);
+                ground.name = "Ground"; ground.transform.localScale = new Vector3(20, 1, 20); ground.transform.position = new Vector3(0, -.03f, 0);
                 ground.GetComponent<Renderer>().material.color = new Color(0.45f, 0.55f, 0.4f);
             }
         }
@@ -42,30 +42,6 @@ namespace ProjectLife.Net
             if (groundObject != null) Destroy(groundObject);
             foreach (var go in bodies.Values) if (go != null) Destroy(go);
             foreach (var go in carBodies.Values) if (go != null) Destroy(go);
-            foreach (var material in vehiclePalette.Values) Destroy(material);
-        }
-
-        void ApplyVehiclePalette(GameObject model)
-        {
-            foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
-            {
-                var slots = renderer.sharedMaterials;
-                for (int i = 0; i < slots.Length; i++)
-                {
-                    var name = slots[i].name;
-                    if (!vehiclePalette.TryGetValue(name, out var material))
-                    {
-                        var hex = name.Substring(name.LastIndexOf('_') + 1);
-                        if (!ColorUtility.TryParseHtmlString("#" + hex, out var colour)) continue;
-                        var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                        material = new Material(shader) { name = name, color = colour };
-                        material.SetFloat("_Smoothness", name.Contains("glass") ? .7f : .18f);
-                        vehiclePalette.Add(name, material);
-                    }
-                    slots[i] = material;
-                }
-                renderer.sharedMaterials = slots;
-            }
         }
 
         void DrawVehicles()
@@ -82,15 +58,7 @@ namespace ProjectLife.Net
                 {
                     go = new GameObject("Vehicle " + c.model);
                     var spec = GameConfig.Vehicle(c.model);
-                    if (!vehicleModels.TryGetValue(spec.id, out var prefab))
-                    {
-                        prefab = Resources.Load<GameObject>("Vehicles/vh_" + spec.id);
-                        vehicleModels[spec.id] = prefab;
-                    }
-                    if (prefab != null)
-                    {
-                        ApplyVehiclePalette(Instantiate(prefab, go.transform));
-                    }
+                    if (WorldArt.Create("vh_" + spec.id, go.transform) != null) go.AddComponent<WheelSpin>();
                     else
                     {
                         var placeholder = GameObject.CreatePrimitive(PrimitiveType.Cube);
