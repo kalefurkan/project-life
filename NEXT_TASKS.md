@@ -6,7 +6,7 @@
 3. ~~Kutu yapılar~~ — 15 tür modele çevrildi (17 Ara 2026: istasyon, şezlong, yat, çeşme, yel değirmeni, rıhtım vinci, dönme dolap, atlıkarınca, su kulesi, fener, konteyner portalı, anıt, sinyal kulübesi, güneş paneli, tren durağı). Hâlâ kutu: uçak, helikopter, gemi, hangar, kontrol kulesi, stadyum ve diğer 20 tür (`UNITY_MAPPING.md`).
 3b. Kalan işler (oynanmıyor): kurye, berber, ofis, inşaat, fiyat kontrolü.
 4. ~~Parsel durumu ve şantiye aşamaları~~ — yapıldı (17 Ara 2026): dünya dosyasında arsalar sunucu kimliğini taşır, Unity `/api/construction/plots` ile okur; şantiye ekipmanı aşamayla büyür, teslimden sonra bitmiş yapı görünür. Kalan: evin geliştirme düzeyine göre `ev_home_*` modelleri (oyuncunun kendi evi için kimlikli veri gerekir).
-5. Modeli olmayan yapılar için yeni tasarım (liste `docs/design/UNITY_MAPPING.md`), karakter saç ve aksesuar seçenekleri.
+5. Modeli olmayan yapılar için yeni tasarım (liste `docs/design/UNITY_MAPPING.md`). ~~Karakter seçenekleri~~ yapıldı (17 Ara 2026): saç stilleri, sakal, gözlük, şapka, çanta, aksesuar, boy ve vücut. Kalan: yüz şekli, görünüm (yumuşak/belirgin) ve göz rengi bedene yansımıyor; çocuk/genç ölçeği yok; hasta/etkileşim sırasında şapka gizleme yok.
 
 # Önceki liste (15 Aralık 2026)
 

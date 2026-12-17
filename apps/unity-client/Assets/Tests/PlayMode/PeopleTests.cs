@@ -59,6 +59,43 @@ namespace ProjectLife.Net.Tests
             cam.transform.position = new Vector3(3.9f, 1.5f, -6); cam.transform.LookAt(new Vector3(3.9f, 1.15f, -1)); WorldArtTests.Save(cam, "people-props");
         }
 
+        static string Styled(bool man, string extra) => "{\"faceModel\":\"" + (man ? "Erkek" : "Kadın") + "\",\"skin\":\"Buğday\",\"hairColor\":\"Kahve\"," + extra + "}";
+
+        /// <summary>Hair style, beard, glasses, hat, bag, accessory, height and build of the chosen look show on the body and move with it.</summary>
+        [UnityTest] public IEnumerator ChosenLookShowsOnTheBody()
+        {
+            var cases = new[] {
+                ("\"hair\":\"Topuz\"", "hair_bun"), ("\"hair\":\"At kuyruğu\"", "hair_tail"), ("\"hair\":\"Kâkül\"", "hair_fringe"), ("\"hair\":\"Kıvırcık\"", "hair_curls"), ("\"hair\":\"Uzun\"", "hair_long"), ("\"hair\":\"Dalgalı\"", "hair_wavy"),
+                ("\"glasses\":\"İnce\"", "glasses_ince"), ("\"glasses\":\"Güneş\"", "glasses_gunes"), ("\"hat\":\"Bere\"", "hat_bere"), ("\"hat\":\"Kasket\"", "hat_kasket"), ("\"hat\":\"Hasır şapka\"", "hat_hasir"), ("\"hat\":\"Fötr\"", "hat_fotr"),
+                ("\"bag\":\"Sırt çantası\"", "bag_sirt"), ("\"bag\":\"Omuz çantası\"", "bag_omuz"), ("\"accessory\":\"Atkı\"", "acc_atki"), ("\"accessory\":\"Kulaklık\"", "acc_kulaklik"), ("\"accessory\":\"Kolye\"", "acc_kolye"), ("\"accessory\":\"Papyon\"", "acc_papyon"),
+                ("\"beard\":\"Kirli sakal\"", "beard_kirli"), ("\"beard\":\"Sakal\"", "beard_sakal"), ("\"beard\":\"Bıyık\"", "beard_biyik") };
+            var shown = new System.Collections.Generic.List<Person>();
+            for (int i = 0; i < cases.Length; i++)
+            {
+                bool man = cases[i].Item2.StartsWith("beard") || i % 2 == 0;
+                var p = Person.Create(root.transform, Styled(man, cases[i].Item1), "amber"); p.transform.position = new Vector3(i % 7 * 1.1f - 3.3f, 0, i / 7 * -1.4f); shown.Add(p);
+                CollectionAssert.Contains(p.Worn.Select(w => w.name).ToList(), cases[i].Item2, cases[i].Item1);
+            }
+            var bare = Person.Create(root.transform, Styled(true, "\"hair\":\"Kısa\",\"beard\":\"Yok\""), "amber"); Assert.AreEqual(0, bare.Worn.Count);
+            var women = Person.Create(root.transform, Styled(false, "\"beard\":\"Sakal\""), "amber"); Assert.AreEqual(0, women.Worn.Count, "the beard is for men");
+            var hatted = Person.Create(root.transform, Styled(true, "\"hat\":\"Bere\",\"hair\":\"Topuz\""), "amber"); CollectionAssert.AreEqual(new[] { "hat_bere" }, hatted.Worn.Select(w => w.name).ToArray());
+            var job = Person.Create(root.transform, Styled(true, "\"hat\":\"Bere\""), "uniform:fire"); Assert.AreEqual(0, job.Worn.Count, "a uniform keeps the hat of the job");
+            var tall = Person.Create(root.transform, Styled(true, "\"height\":\"Uzun\",\"build\":\"Geniş\""), "amber"); var small = Person.Create(root.transform, Styled(true, "\"height\":\"Kısa\",\"build\":\"İnce\""), "amber");
+            yield return null; yield return null;
+            Assert.Greater(Box(tall).size.y, Box(bare).size.y * 1.04f); Assert.Less(Box(small).size.y, Box(bare).size.y * .96f); Assert.Greater(Box(tall).size.x, Box(small).size.x);
+            // The pieces sit on the head: a hat is above the eyes and inside the width of the shoulders, and moves when the body moves.
+            var hat = shown[8]; var worn = hat.Worn[0]; var at = worn.transform.position; var head = Box(hat);
+            Assert.Greater(worn.GetComponent<MeshRenderer>().bounds.center.y, head.min.y + head.size.y * .85f, "a hat sits on the top of the head");
+            hat.transform.position += Vector3.right * 2; yield return null; Assert.AreEqual(at.x + 2, worn.transform.position.x, .05f);
+            hat.transform.position -= Vector3.right * 2;
+            yield return new WaitForSeconds(.4f);
+            foreach (var (name, x, y, z, h) in new[] { ("looks-heads", 0f, 1.5f, -1f, 1.1f), ("looks-all", 0f, 1.1f, -4f, 1.6f) })
+            {
+                cam.transform.position = new Vector3(x, y + .3f, -z + 5.5f); cam.transform.LookAt(new Vector3(x, y - .2f, -.7f)); cam.fieldOfView = name == "looks-heads" ? 22 : 42;
+                WorldArtTests.Save(cam, name);
+            }
+        }
+
         [UnityTest] public IEnumerator DriversSitOnOpenVehicles()
         {
             var models = new[] { "bicycle", "scooter", "cabrio" };

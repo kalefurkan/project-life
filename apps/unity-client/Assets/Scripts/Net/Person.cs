@@ -9,7 +9,7 @@ namespace ProjectLife.Net
     /// </summary>
     public class Person : MonoBehaviour
     {
-        [System.Serializable] class Appearance { public string faceModel, skin, hairColor; }
+        [System.Serializable] class Appearance { public string faceModel, skin, hairColor, hair, beard, glasses, hat, bag, accessory, height, build; }
         static readonly Dictionary<string, AnimationClip[]> clips = new();
         public static readonly string[] Looks = { "qt_student_f", "qt_neighbor_m", "qt_clerk_f", "qt_manager_m", "qt_grower_m", "qt_builder_f", "qt_mechanic_m", "qt_runner_f" };
 
@@ -30,6 +30,8 @@ namespace ProjectLife.Net
             var data = GameConfig.Data;
             var tint = new Dictionary<string, int> { ["Skin"] = GameConfig.Colour(data.skins, a?.skin, 0xdca883), ["Hair"] = GameConfig.Colour(data.hairs, a?.hairColor, 0x3f2a1e) };
             bool uniform = outfit != null && outfit.StartsWith("uniform:");
+            // A close crop: the hair of the body takes the colour of stubble; the eyebrows keep the hair colour.
+            if (Wardrobe.Shaved(a?.hair)) { tint["Eyebrows"] = tint["Hair"]; tint["Hair"] = Pack(Color.Lerp(WorldArt.Rgb(tint["Skin"]), WorldArt.Rgb(tint["Hair"]), .9f)); }
             string model = uniform ? "job_" + outfit.Substring(8) + (man ? "_m" : "_f") : man ? "qt_neighbor_m" : "qt_student_f";
             if (!uniform)
             {
@@ -38,7 +40,19 @@ namespace ProjectLife.Net
             }
             var person = Build(parent, model, tint) ?? Build(parent, man ? "qt_neighbor_m" : "qt_student_f", tint);
             person.wornAppearance = appearance; person.wornOutfit = outfit;
+            if (a != null) person.Style(a, man, uniform, WorldArt.Rgb(tint["Hair"]), WorldArt.Rgb(tint["Skin"]));
             return person;
+        }
+
+        static int Pack(Color c) => (Mathf.RoundToInt(c.r * 255) << 16) | (Mathf.RoundToInt(c.g * 255) << 8) | Mathf.RoundToInt(c.b * 255);
+
+        /// <summary>Pieces worn on top of the body (hair style, beard, hat…), for tests.</summary>
+        public List<GameObject> Worn { get; private set; } = new();
+
+        void Style(Appearance a, bool man, bool uniform, Color hair, Color skin)
+        {
+            body.localScale = Wardrobe.Size(a.height, a.build);
+            Worn = Wardrobe.Wear(body.gameObject, man, Wardrobe.Pieces(a.hair, a.beard, a.glasses, a.hat, a.bag, a.accessory, man, uniform), hair, skin);
         }
 
         /// <summary>One of the catalogue looks in its own colours (people of the street).</summary>
