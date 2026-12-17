@@ -9,7 +9,7 @@ namespace ProjectLife.Net
     /// </summary>
     public class Person : MonoBehaviour
     {
-        [System.Serializable] class Appearance { public string faceModel, skin, hairColor, hair, beard, glasses, hat, bag, accessory, height, build; }
+        [System.Serializable] class Appearance { public string faceModel, skin, hairColor, face, eyes, hair, beard, glasses, hat, bag, accessory, height, build; }
         static readonly Dictionary<string, AnimationClip[]> clips = new();
         public static readonly string[] Looks = { "qt_student_f", "qt_neighbor_m", "qt_clerk_f", "qt_manager_m", "qt_grower_m", "qt_builder_f", "qt_mechanic_m", "qt_runner_f" };
 
@@ -31,6 +31,7 @@ namespace ProjectLife.Net
             var tint = new Dictionary<string, int> { ["Skin"] = GameConfig.Colour(data.skins, a?.skin, 0xdca883), ["Hair"] = GameConfig.Colour(data.hairs, a?.hairColor, 0x3f2a1e) };
             bool uniform = outfit != null && outfit.StartsWith("uniform:");
             // A close crop: the hair of the body takes the colour of stubble; the eyebrows keep the hair colour.
+            if (Wardrobe.Eye(a?.eyes) is int eye) tint[man ? "Eye" : "Brown"] = eye;
             if (Wardrobe.Shaved(a?.hair)) { tint["Eyebrows"] = tint["Hair"]; tint["Hair"] = Pack(Color.Lerp(WorldArt.Rgb(tint["Skin"]), WorldArt.Rgb(tint["Hair"]), .9f)); }
             string model = uniform ? "job_" + outfit.Substring(8) + (man ? "_m" : "_f") : man ? "qt_neighbor_m" : "qt_student_f";
             if (!uniform)
@@ -49,9 +50,17 @@ namespace ProjectLife.Net
         /// <summary>Pieces worn on top of the body (hair style, beard, hat…), for tests.</summary>
         public List<GameObject> Worn { get; private set; } = new();
 
+        Transform head; Vector3 faceScale = Vector3.one;
+        /// <summary>Head bone scale now (for tests).</summary>
+        public Vector3 HeadScale => head != null ? head.localScale : Vector3.one;
+        /// <summary>Animation writes every bone each frame, so the face shape is put back after it.</summary>
+        void LateUpdate() { if (head != null && faceScale != Vector3.one) head.localScale = faceScale; }
+
         void Style(Appearance a, bool man, bool uniform, Color hair, Color skin)
         {
             body.localScale = Wardrobe.Size(a.height, a.build);
+            faceScale = Wardrobe.FaceScale(a.face);
+            foreach (var t in body.GetComponentsInChildren<Transform>(true)) if (t.name == "Head") head = t;
             Worn = Wardrobe.Wear(body.gameObject, man, Wardrobe.Pieces(a.hair, a.beard, a.glasses, a.hat, a.bag, a.accessory, man, uniform), hair, skin);
         }
 

@@ -61,6 +61,48 @@ namespace ProjectLife.Net.Tests
 
         static string Styled(bool man, string extra) => "{\"faceModel\":\"" + (man ? "Erkek" : "Kadın") + "\",\"skin\":\"Buğday\",\"hairColor\":\"Kahve\"," + extra + "}";
 
+        static bool HasColour(Person p, int rgb) => p.GetComponentsInChildren<Renderer>().Any(r => r.sharedMaterials.Any(m => m != null && ColorUtility.ToHtmlStringRGB(m.color) == rgb.ToString("X6")));
+
+        /// <summary>Eye colour recolours the eyes of both bodies; face shape stretches the head and stays while the body animates.</summary>
+        [UnityTest] public IEnumerator EyesAndFaceShapeShow()
+        {
+            foreach (var man in new[] { true, false })
+                foreach (var (name, rgb) in new[] { ("Yeşil", 0x4f8a5a), ("Mavi", 0x4a78b8), ("Gri", 0x7a8794) })
+                {
+                    var p = Person.Create(root.transform, Styled(man, "\"eyes\":\"" + name + "\""), "amber");
+                    Assert.IsTrue(HasColour(p, rgb), (man ? "man " : "woman ") + name + " eyes");
+                    UnityEngine.Object.Destroy(p.gameObject);
+                }
+            var plain = Person.Create(root.transform, Styled(true, "\"face\":\"Oval\""), "amber");
+            var round = Person.Create(root.transform, Styled(true, "\"face\":\"Yuvarlak\""), "amber");
+            var square = Person.Create(root.transform, Styled(false, "\"face\":\"Köşeli\""), "amber");
+            round.Move(new Vector3(0, 0, .1f), .05f); yield return null; yield return null; yield return null;
+            Assert.Less(Vector3.Distance(plain.HeadScale, Vector3.one), .03f, "oval stays as modelled: " + plain.HeadScale.ToString("F3"));
+            Assert.Greater(round.HeadScale.x, 1.05f, "round is wider"); Assert.Less(round.HeadScale.y, 1f, "and lower");
+            Assert.Greater(square.HeadScale.y, 1.03f, "square is tall");
+            var shots = System.Environment.GetEnvironmentVariable("PL_SHOTS");
+            if (!string.IsNullOrEmpty(shots))
+            {
+                var cam = new GameObject("cam").AddComponent<Camera>(); cam.fieldOfView = 9; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = WorldArt.Hex("cfe0d0");
+                var sun = new GameObject("sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(30, 200, 0);
+                foreach (var man in new[] { true, false })
+                {
+                    var all = new System.Collections.Generic.List<Person>(); int i = 0;
+                    foreach (var eyes in new[] { "Kahverengi", "Yeşil", "Mavi", "Ela", "Gri" })
+                    {
+                        var q = Person.Create(root.transform, Styled(man, "\"eyes\":\"" + eyes + "\",\"face\":\"" + (i % 3 == 0 ? "Oval" : i % 3 == 1 ? "Yuvarlak" : "Köşeli") + "\""), "amber");
+                        q.transform.position = new Vector3(i * .62f - 1.24f, 0, 0); all.Add(q); i++;
+                    }
+                    cam.transform.position = new Vector3(0, 1.62f, 11); cam.transform.LookAt(new Vector3(0, 1.62f, 0)); yield return null; yield return null;
+                    WorldArtTests.Save(cam, man ? "faces-m" : "faces-f");
+                    foreach (var q in all) UnityEngine.Object.Destroy(q.gameObject);
+                    yield return null;
+                }
+                UnityEngine.Object.Destroy(cam.gameObject); UnityEngine.Object.Destroy(sun.gameObject);
+            }
+            UnityEngine.Object.Destroy(plain.gameObject); UnityEngine.Object.Destroy(round.gameObject); UnityEngine.Object.Destroy(square.gameObject);
+        }
+
         /// <summary>Hair style, beard, glasses, hat, bag, accessory, height and build of the chosen look show on the body and move with it.</summary>
         [UnityTest] public IEnumerator ChosenLookShowsOnTheBody()
         {

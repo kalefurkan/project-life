@@ -40,6 +40,12 @@ namespace ProjectLife.Net
             return new Vector3(wide, tall, wide);
         }
 
+        /// <summary>Eye colour of the chosen option (null when none is chosen).</summary>
+        public static int? Eye(string eyes) => eyes switch { "Kahverengi" => 0x3a2a1c, "Yeşil" => 0x4f8a5a, "Mavi" => 0x4a78b8, "Ela" => 0x9a6a3a, "Gri" => 0x7a8794, _ => null };
+
+        /// <summary>The head is stretched a little for the chosen face: oval stays as modelled, round is wider and lower, square is broad and tall.</summary>
+        public static Vector3 FaceScale(string face) => face == "Yuvarlak" ? new Vector3(1.08f, .96f, 1.08f) : face == "Köşeli" ? new Vector3(1.06f, 1.05f, 1.0f) : Vector3.one;
+
         /// <summary>Puts the pieces on the body (rest pose) in the colours of the look. Returns the pieces now worn.</summary>
         public static List<GameObject> Wear(GameObject body, bool man, IEnumerable<string> pieces, Color hair, Color skin)
         {
