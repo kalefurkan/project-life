@@ -151,6 +151,18 @@ namespace ProjectLife.Net.Tests
             UnityEngine.Object.Destroy(go);
         }
 
+        [Test]
+        public void HousesShowHowFarTheyAreDeveloped()
+        {
+            Assert.AreEqual("ev_home_basic", PlotView.BuiltArt("house", 0));
+            Assert.AreEqual("ev_home_renewed", PlotView.BuiltArt("house", 1));
+            Assert.AreEqual("ev_home_renewed", PlotView.BuiltArt("house", 2));
+            Assert.AreEqual("ev_home_finished", PlotView.BuiltArt("house", 3));
+            Assert.AreEqual("cb_k_villa", PlotView.BuiltArt("villa", 3), "other types keep their model");
+            Assert.IsNull(PlotView.BuiltArt("land", 0));
+            foreach (var id in new[] { "ev_home_basic", "ev_home_renewed", "ev_home_finished" }) Assert.IsNotNull(WorldArt.Size(id), id);
+        }
+
         static IEnumerator Wait(float seconds) { var end = Time.realtimeSinceStartup + seconds; while (Time.realtimeSinceStartup < end) yield return null; }
 
         /// <summary>The landmarks that used to stand as boxes: each exists, fits its footprint and is drawn (pictures with PL_SHOTS).</summary>

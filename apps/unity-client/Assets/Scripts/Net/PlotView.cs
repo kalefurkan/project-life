@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ProjectLife.Net
 {
-    [Serializable] public class PlotStage { public string id, buildType, status; public int n, stage, design; }
+    [Serializable] public class PlotStage { public string id, buildType, status; public int n, stage, design, development; }
     [Serializable] class PlotList { public PlotStage[] plots; }
 
     /// <summary>
@@ -88,6 +88,13 @@ namespace ProjectLife.Net
             int count = 0; foreach (var go in shown.Values) if (go != null) count += go.transform.childCount; Drawn = count;
         }
 
+        /// <summary>The model of a finished building. A house shows how far its owner developed it: as built (0), renewed (1 and 2), finished (3).</summary>
+        public static string BuiltArt(string type, int development)
+        {
+            if (type == "house") return development >= 3 ? "ev_home_finished" : development >= 1 ? "ev_home_renewed" : "ev_home_basic";
+            return Built.TryGetValue(type, out var kind) ? kind.art : null;
+        }
+
         GameObject Make(WorldItem lot, PlotStage plot)
         {
             var root = new GameObject("Plot " + plot.n);
@@ -95,7 +102,8 @@ namespace ProjectLife.Net
             float y = world.HeightAt(lot.x, lot.z);
             if (plot.status == "built" && plot.buildType != null && Built.TryGetValue(plot.buildType, out var kind))
             {
-                var size = WorldArt.Size(kind.art); var model = size == null ? null : WorldArt.Create(kind.art, root.transform);
+                var art = BuiltArt(plot.buildType, plot.development);
+                var size = WorldArt.Size(art); var model = size == null ? null : WorldArt.Create(art, root.transform);
                 if (model != null)
                 {
                     float w = lot.w - 3.6f, d = lot.d - 3.8f;

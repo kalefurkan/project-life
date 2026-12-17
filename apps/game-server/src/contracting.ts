@@ -328,13 +328,13 @@ export async function constructionState(client:Db,character:string,now=Date.now(
 
 export async function plotStages(client:Db,hood:HoodZone):Promise<PlotStage[]> {
   const lots=lotsOf(hood);
-  const {rows}=await client.query<{id:string;type:string;stage:number|null;status:string|null;buildType:string|null;design:number}>(
-    `SELECT pr.id,pr.type,p.stage,p.status,p.build_type AS "buildType",
+  const {rows}=await client.query<{id:string;type:string;development:number;stage:number|null;status:string|null;buildType:string|null;design:number}>(
+    `SELECT pr.id,pr.type,pr.development,p.stage,p.status,p.build_type AS "buildType",
      coalesce((SELECT d.design FROM construction_projects d WHERE d.property_id=pr.id AND d.status<>'cancelled' ORDER BY d.created_at DESC LIMIT 1),0) AS design FROM properties pr
      LEFT JOIN construction_projects p ON p.property_id=pr.id AND p.status IN ('offered','active') WHERE pr.id=ANY($1)`,[lots.map(lot=>lot.id)]);
   return lots.map(lot=>{
     const row=rows.find(item=>item.id===lot.id);
-    if(row&&row.type!=='land') return {id:lot.id,n:lot.n,stage:buildStages.length,buildType:row.type,status:'built',design:row.design};
+    if(row&&row.type!=='land') return {id:lot.id,n:lot.n,stage:buildStages.length,buildType:row.type,status:'built',design:row.design,development:row.development};
     if(row?.status==='active') return {id:lot.id,n:lot.n,stage:row.stage!,buildType:row.buildType,status:'active',design:row.design};
     return {id:lot.id,n:lot.n,stage:1,buildType:row?.buildType??null,status:row?.status==='offered'?'offered':'empty'};
   });

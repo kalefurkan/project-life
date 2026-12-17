@@ -370,7 +370,7 @@ export type ConstructionState = {
   work:{projectId:string;secondsLeft:number}|null;
 };
 /** Public: what stands on each plot of a neighbourhood, for drawing. */
-export type PlotStage = {id:string;n:number;stage:number;buildType:string|null;status:'empty'|'offered'|'active'|'built';design?:number};
+export type PlotStage = {id:string;n:number;stage:number;buildType:string|null;status:'empty'|'offered'|'active'|'built';design?:number;/** How far a built property has been developed (0 to 3). */development?:number};
 
 /** §19 production and supply. */
 export type NoticeState={unread:number;earned:string[];

@@ -123,7 +123,7 @@ run('a plot owner contracts a construction company, which builds all fifteen sta
     const machineCost=buildMachines.forklift.priceMinor;
     expect(balance).toBeLessThan(2_000_000+price-machineCost-materialCost(projectMaterials(size)));
     const plots=(await server.inject({method:'GET',url:'/api/construction/plots?hood='+plot.hood})).json() as PlotStage[];
-    expect(plots.find(item=>item.id===plot.id)).toMatchObject({status:'built',buildType:type});
+    expect(plots.find(item=>item.id===plot.id)).toMatchObject({status:'built',buildType:type,development:0});
   } finally {await server.close();}
 },180000);
 
