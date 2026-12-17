@@ -121,7 +121,7 @@ files.set('config.json',JSON.stringify({schema:SCHEMA,interactions,
   boardReach:C.driveRules.boardReach,
   rentals:C.rentalModels.map(id=>({id,name:C.driveModels[id].name,feeMinor:C.driveModels[id].feeMinor})),
   minutesPerDay:C.rules.minutesPerDay,walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
-  education:{lessonSeconds:C.educationRules.lessonSeconds,passMark:C.educationRules.passMark,
+  education:{documents:Object.entries(C.documentNames).map(([id,name])=>({id,name})),lessonSeconds:C.educationRules.lessonSeconds,passMark:C.educationRules.passMark,
     courses:Object.entries(C.courses).map(([id,c])=>({id,name:c.name,campus:C.institutions[c.institution].campus,institution:C.institutions[c.institution].name,minAge:c.minAge,feeMinor:c.feeMinor,lessons:c.lessons,perDay:c.perDay,docName:c.document.name,docKind:c.document.kind}))},
   trades:{
     marketTasks:Object.entries(C.marketTasks).map(([id,t])=>({id,name:t.name,minXp:t.minXp,seconds:t.seconds,payMinor:t.payMinor})),

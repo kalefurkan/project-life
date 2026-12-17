@@ -20,6 +20,19 @@ namespace ProjectLife.Net
     {
         readonly List<int> answers = new(); string answeringExam;
         public string LearnKey { get; private set; }
+        /// <summary>Names of the documents the character holds, as the panel lists them.</summary>
+        public string[] DocumentsList { get; private set; } = new string[0];
+
+        static string[] DocumentNames(EducationView e, EducationRules rules)
+        {
+            var names = new List<string>();
+            foreach (var d in e.documents ?? new EducationDocument[0])
+            {
+                string name = d.id; foreach (var n in rules.documents ?? new NamedPart[0]) if (n.id == d.id) name = n.name;
+                names.Add(name);
+            }
+            return names.ToArray();
+        }
 
         void DrawLearn(LifeSummary l)
         {
@@ -37,6 +50,8 @@ namespace ProjectLife.Net
             Heading(card, "Eğitim");
             if (e == null) { Says(card, "Yükleniyor…"); Done("learn", card); return; }
             var rules = GameConfig.Data.education;
+            DocumentsList = DocumentNames(e, rules);
+            Row(card, "Belgelerim", small: DocumentsList.Length == 0 ? "Henüz belgen yok." : string.Join(", ", DocumentsList));
             if (exam) ExamQuestion(card, e.exam);
             else if (lesson) LessonOpen(card, e.lesson, rules);
             else Courses(card, e, place, rules);

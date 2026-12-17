@@ -999,7 +999,9 @@ namespace ProjectLife.Tests
             var until = Time.realtimeSinceStartup + 6f;
             while (!(edu()?.documents?.Any(d => d.id == "safety") ?? false) && Time.realtimeSinceStartup < until) { boot.life.RefreshSoon(); yield return Wait(.5f); }
             Assert.IsTrue(edu().documents.Any(d => d.id == "safety"), "certificate earned: " + boot.life.ActionError);
-            yield return Wait(.6f); Shot("/private/tmp/claude-501/unity-dl/learn2.png");
+            yield return Wait(.8f);
+            CollectionAssert.Contains(boot.hud.DocumentsList, "İş güvenliği sertifikası", "listed under My documents: " + string.Join(", ", boot.hud.DocumentsList));
+            Shot("/private/tmp/claude-501/unity-dl/learn2.png");
             UnityEngine.Object.Destroy(boot.gameObject);
             yield return Wait(0.2f);
         }

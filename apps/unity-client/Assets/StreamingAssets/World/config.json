@@ -7377,6 +7377,128 @@
   }
  ],
  "education": {
+  "documents": [
+   {
+    "id": "basic",
+    "name": "Temel eğitim"
+   },
+   {
+    "id": "apprentice_market",
+    "name": "Market çıraklığı belgesi"
+   },
+   {
+    "id": "apprentice_barber",
+    "name": "Berber çıraklığı belgesi"
+   },
+   {
+    "id": "apprentice_office",
+    "name": "Ofis çıraklığı belgesi"
+   },
+   {
+    "id": "high_school",
+    "name": "Lise diploması"
+   },
+   {
+    "id": "vocational_school",
+    "name": "Meslek lisesi diploması"
+   },
+   {
+    "id": "uni_business",
+    "name": "İşletme diploması"
+   },
+   {
+    "id": "uni_engineering",
+    "name": "Mühendislik diploması"
+   },
+   {
+    "id": "uni_architecture",
+    "name": "Mimarlık diploması"
+   },
+   {
+    "id": "uni_computer",
+    "name": "Bilgisayar diploması"
+   },
+   {
+    "id": "uni_law",
+    "name": "Hukuk diploması"
+   },
+   {
+    "id": "uni_medicine",
+    "name": "Sağlık bilimleri diploması"
+   },
+   {
+    "id": "uni_teaching",
+    "name": "Öğretmenlik diploması"
+   },
+   {
+    "id": "uni_public",
+    "name": "Kamu yönetimi diploması"
+   },
+   {
+    "id": "master_barber",
+    "name": "Berber ustalık belgesi"
+   },
+   {
+    "id": "service",
+    "name": "Hizmet ve hijyen sertifikası"
+   },
+   {
+    "id": "driving_b",
+    "name": "Sürücü belgesi"
+   },
+   {
+    "id": "driving_c",
+    "name": "Ağır vasıta sürücü belgesi"
+   },
+   {
+    "id": "rail_licence",
+    "name": "Makinist lisansı"
+   },
+   {
+    "id": "pilot_licence",
+    "name": "Pilot lisansı"
+   },
+   {
+    "id": "captain_licence",
+    "name": "Kaptan lisansı"
+   },
+   {
+    "id": "police",
+    "name": "Polis akademisi lisansı"
+   },
+   {
+    "id": "military",
+    "name": "Askerî akademi lisansı"
+   },
+   {
+    "id": "management",
+    "name": "Yöneticilik sertifikası"
+   },
+   {
+    "id": "english",
+    "name": "İngilizce sertifikası"
+   },
+   {
+    "id": "tech_electric",
+    "name": "Elektrik ve tesisat sertifikası"
+   },
+   {
+    "id": "tech_auto",
+    "name": "Motor ve makine sertifikası"
+   },
+   {
+    "id": "tech_building",
+    "name": "Yapı teknikleri sertifikası"
+   },
+   {
+    "id": "safety",
+    "name": "İş güvenliği sertifikası"
+   },
+   {
+    "id": "safety_expert",
+    "name": "İş güvenliği uzmanı lisansı"
+   }
+  ],
   "lessonSeconds": 20,
   "passMark": 3,
   "courses": [
