@@ -5,8 +5,8 @@ import {arrivalOf,isOutdoor,spotOf,portals,spawn,walkable,workRooms,workplaces,f
 import {findPath,initPhysics} from '../packages/game-engine/src/index';
 import {createServer} from '../apps/game-server/src/server';
 import {makeMini,solves} from '../apps/game-server/src/minis';
-import {hasAuthority} from '../apps/game-server/src/professions';
-import {onTrack,tracksOpen} from '../packages/game-config/src/index';
+import {hasAuthority,passiveWork} from '../apps/game-server/src/professions';
+import {passiveWork as passiveWork_,onTrack,tracksOpen} from '../packages/game-config/src/index';
 import {stepLook} from '../apps/game-client/src/work';
 import type {WorkState,WorkZone} from '../packages/shared/src/index';
 import {certify,grow,place,teach,testDb,unlock,type At} from './support';
@@ -492,6 +492,28 @@ describe('§26 military ladders',()=>{
       await testDb().query("UPDATE profession_progress SET rank=3 WHERE character_id=$1 AND profession='soldier'",[r.id]);
       expect(await hasAuthority(testDb() as never,r.id,'assign')).toBe(true);
       expect((await r.get()).contract?.position).toBe('Yüzbaşı');
+    } finally {await r.server.close();}
+  });
+
+  it('passive work: an open shift earns a quarter of its pay for the time online at the workplace, never away from it',async()=>{
+    const r=await rig();
+    try {
+      await place(r.headers,at('jobs'));await grow(r.headers,14);
+      const hour=(await r.get()).hour, shift=shiftsOf(professions.cleaner).find(item=>hour>=item.from&&hour<item.to)!.id;
+      expect((await r.act({kind:'apply',profession:'cleaner',shift})).status).toBe(200);
+      await place(r.headers,street);await r.full();
+      expect((await r.clockIn()).shift).toMatchObject({passiveHours:0});
+      const db=testDb(), mark=(back:number)=>db.query('UPDATE work_shifts SET passive_mark_day=game_days_now()-$2::float8/24 WHERE character_id=$1 AND ended_at IS NULL',[r.id,back]);
+      await passiveWork(db as never,[r.id]);                       // the first minute only starts the count
+      await mark(.5);await passiveWork(db as never,[r.id]);        // half an hour at the workplace: a quarter of it counts
+      expect((await r.get()).shift!.passiveHours).toBeCloseTo(.5*passiveWork_.factor,3);
+      await mark(10);await passiveWork(db as never,[r.id]);        // a long gap counts one step at most
+      expect((await r.get()).shift!.passiveHours).toBeCloseTo((.5+passiveWork_.stepHours)*passiveWork_.factor,3);
+      await place(r.headers,at('jobs'));                  // away from the workplace nothing counts
+      await passiveWork(db as never,[r.id]);await mark(.5);await passiveWork(db as never,[r.id]);
+      expect((await r.get()).shift!.passiveHours).toBeCloseTo((.5+passiveWork_.stepHours)*passiveWork_.factor,3);
+      const left=(await r.act({kind:'resign'})).body;
+      expect(left.receipt!.payMinor).toBe(Math.round(15000*((.5+passiveWork_.stepHours)*passiveWork_.factor)/shiftRules.hours));
     } finally {await r.server.close();}
   });
 });

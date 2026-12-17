@@ -1137,6 +1137,27 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>A permanent profession through the "İş" panel: apply at the job centre, clock in outside, clock out, resign. Passive pay is covered by the server test.</summary>
+        [UnityTest]
+        public IEnumerator PermanentProfessionIsAppliedForAndWorkedFromThePanel()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            yield return GoIn(boot, "jobs");
+            boot.hud.Buttons["open:job"].onClick.Invoke(); yield return Wait(1.5f);
+            Assert.IsNotNull(GameConfig.Data.professions, "professions exported"); Assert.IsTrue(boot.hud.Buttons.ContainsKey("job:apply:cleaner"), "open posts listed: " + boot.hud.JobKey);
+            yield return Press(boot, "job:apply:cleaner", () => boot.life.JobState != null && boot.life.JobState.employment != null && boot.life.JobState.employment.profession == "cleaner", "apply");
+            Shot("/private/tmp/claude-501/unity-dl/job.png");
+            boot.walker.Travel(new PortalWay { kind = "exit", room = "jobs" });
+            var until = Time.realtimeSinceStartup + 5f; while (boot.world.IsRoom && Time.realtimeSinceStartup < until) yield return null;
+            yield return Wait(1f);
+            yield return Press(boot, "job:start", () => boot.life.JobState.shift != null && !string.IsNullOrEmpty(boot.life.JobState.shift.id), "clock in");
+            Assert.IsTrue(boot.hud.Buttons.ContainsKey("job:end"), "the open shift offers clock-out");
+            yield return Press(boot, "job:end", () => string.IsNullOrEmpty(boot.life.JobState.shift.id), "clock out");
+            yield return Press(boot, "job:resign", () => string.IsNullOrEmpty(boot.life.JobState.employment.profession), "resign");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {

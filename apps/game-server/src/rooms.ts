@@ -11,6 +11,7 @@ import type {Pool} from 'pg';
 import {Mover,type Mode,type Tick} from './movement.ts';
 import {ageSql,touchActivity} from './age.ts';
 import {chatted,openActivity,passTime} from './needs.ts';
+import {passiveWork} from './professions.ts';
 import {recordChat} from './chat-log.ts';
 import {channelMembers} from './groups.ts';
 import {cutOff,mutedUntil} from './social.ts';
@@ -181,6 +182,7 @@ export function createCityRoom(db:Pool,reconnectSeconds=roomRules.reconnectSecon
       this.clock.setInterval(()=>{for(const id of this.#pilots.keys()) this.#sight(id);},500);
       this.onMessage('portal',(client:Seat,message:unknown)=>this.#portal(client,message));
       this.clock.setInterval(()=>void this.#persist(),movementRules.persistSeconds*1000);
+      this.clock.setInterval(()=>void passiveWork(db,[...this.#pilots.keys()]).catch(error=>console.error('Passive work failed:',error)),60_000);
       this.clock.setInterval(()=>void passTime(db,[...this.#pilots.keys()]).catch(error=>console.error('Needs over time failed:',error)),needRules.time.everySeconds*1000);
       presenceBus.on('needs',this.#needs);
       presenceBus.on('life',this.#invalidate);

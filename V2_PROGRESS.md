@@ -258,3 +258,7 @@ Güncelleme (aynı gün): kullanıcı V2.1 ana prompt metnini tam yapıştırdı
 
 ### 17 Aralık 2026 • Çok oyunculu bina yükseltme projesi (Claude)
 Migration 095, `start_upgrade`/`fund_upgrade`, `BUILDING_EVOLUTION_SYSTEM.md`, Unity 'Mülk' paneli, iki hesaplı test geçti; sunucu testleri (property, contracting, api, unity-contract, world-export) 24/24. Açık: modüler gerçek katlar, emek/malzeme katkısı, kapasite etkileri.
+
+### 17 Aralık 2026 • Pasif çalışma + Unity 'İş' paneli (Claude)
+Sunucu: `passiveWork` (her dakika, çevrimiçi + iş yerinde + açık vardiya → %25 oranında pasif saat; üst sınır vardiya 8 saat; çevrimdışı sayılmaz), migration 096, sunucu testi. Unity: `HudJob.cs` 'İş' paneli (belgesiz açık meslekler listesi, başvuru, vardiya aç/kapat, ayrıl, pasif saat göstergesi); test `PermanentProfessionIsAppliedForAndWorkedFromThePanel` geçti.
+**Açık:** görev (minigame) akışı, terfi/kıdem ağacı, belgeli meslekler listesi, çıraklık/emeklilik ekranı Unity'de yok; pasif saatin Unity'de canlı artışı testte ölçülmedi (dakikalık sunucu adımı; yalnız sunucu testi var).

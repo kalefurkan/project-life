@@ -20,9 +20,10 @@ namespace ProjectLife.Net
     [Serializable] public class OfficeRules { public NamedTask[] tasks; public NamedPart[] documents; }
     [Serializable] public class CourseSpec { public string id, name, campus, institution, docName, docKind; public int minAge, feeMinor, lessons, perDay; }
     [Serializable] public class EducationRules { public NamedPart[] documents; public int lessonSeconds, passMark; public CourseSpec[] courses; }
+    [Serializable] public class ProfessionSpec { public string id, name, group, hours, workplace; public int minAge, wageStart, wageMax; public bool needsDocs; }
     [Serializable] public class TradeRules { public NamedTask[] marketTasks; public CourierRules courier; public BarberRules barber; public ConstructionRules construction; public OfficeRules office; }
     [Serializable] public class GameConfigData {
-        public TradeRules trades; public EducationRules education;
+        public TradeRules trades; public EducationRules education; public ProfessionSpec[] professions; public float passiveFactor;
         public NamedColour[] clothing, skins, hairs;
         public InteractionPoint[] interactions;
         public RentalSpec[] rentals;

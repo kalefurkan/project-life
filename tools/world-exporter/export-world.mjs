@@ -130,6 +130,8 @@ files.set('config.json',JSON.stringify({schema:SCHEMA,interactions,
   boardReach:C.driveRules.boardReach,
   rentals:C.rentalModels.map(id=>({id,name:C.driveModels[id].name,feeMinor:C.driveModels[id].feeMinor})),
   minutesPerDay:C.rules.minutesPerDay,walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
+  professions:Object.values(C.professions).filter(p=>p.entry==='open').map(p=>({id:p.id,name:p.name,group:p.groups[0],minAge:p.minAge,wageStart:p.salary.start,wageMax:p.salary.max,hours:C.workHours[p.hours].name,workplace:p.workplace,needsDocs:p.education.length>0||p.certificates.length>0})),
+  passiveFactor:C.passiveWork.factor,
   education:{documents:Object.entries(C.documentNames).map(([id,name])=>({id,name})),lessonSeconds:C.educationRules.lessonSeconds,passMark:C.educationRules.passMark,
     courses:Object.entries(C.courses).map(([id,c])=>({id,name:c.name,campus:C.institutions[c.institution].campus,institution:C.institutions[c.institution].name,minAge:c.minAge,feeMinor:c.feeMinor,lessons:c.lessons,perDay:c.perDay,docName:c.document.name,docKind:c.document.kind}))},
   trades:{

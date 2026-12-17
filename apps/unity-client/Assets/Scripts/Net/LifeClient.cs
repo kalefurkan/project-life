@@ -18,6 +18,8 @@ namespace ProjectLife.Net
         /// <summary>Courses, lesson and exam of the character; read only while the education panel is open.</summary>
         public EducationView Education { get; private set; }
         public bool WantEducation;
+        public WorkView JobState { get; private set; }
+        public bool WantWork;
         /// <summary>The server's refusal code of the last action, or null.</summary>
         public string ActionError { get; private set; }
         public bool Acting { get; private set; }
@@ -33,6 +35,7 @@ namespace ProjectLife.Net
                 Current = JsonUtility.FromJson<LifeSummary>(json);
                 Goals = JsonUtility.FromJson<GoalState>(await http.GetStringAsync(api + "/api/goals"));
                 if (WantEducation) Education = JsonUtility.FromJson<EducationView>(await http.GetStringAsync(api + "/api/education"));
+                if (WantWork) JobState = JsonUtility.FromJson<WorkView>(await http.GetStringAsync(api + "/api/work"));
                 Refreshes++; Error = null;
             }
             catch (Exception e) { Error = e.Message; }
@@ -99,6 +102,10 @@ namespace ProjectLife.Net
         public Task<bool> Develop(string property) => Act("/api/property/action", "{\"kind\":\"develop\",\"id\":\"" + property + "\"}");
         public Task<bool> StartUpgrade(string property) => Act("/api/property/action", "{\"kind\":\"start_upgrade\",\"id\":\"" + property + "\"}");
         public Task<bool> FundUpgrade(string property, long minor) => Act("/api/property/action", "{\"kind\":\"fund_upgrade\",\"id\":\"" + property + "\",\"amountMinor\":" + minor + "}");
+
+        // Permanent professions: the server checks the place, age, documents, hours and needs.
+        public Task<bool> Apply(string profession) => Act("/api/work/action", "{\"kind\":\"apply\",\"profession\":\"" + profession + "\"}");
+        public Task<bool> WorkCommand(string kind) => Act("/api/work/action", "{\"kind\":\"" + kind + "\"}");
 
         // Education: the server checks the campus, fees, age, lesson time and the exam answers.
         public Task<bool> Enroll(string course) => Act("/api/education/action", "{\"kind\":\"enroll\",\"course\":\"" + course + "\"}");

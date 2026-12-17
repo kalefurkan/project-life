@@ -1,6 +1,8 @@
 import {professionRules,workHours,type Profession} from './professions.ts';
 
 /** Shifts in game time. A standard shift is eight game hours; how long that takes for real is the calendar's rate. */
+/** Passive work: an open shift also earns this share of its pay for the hours the character is online at the workplace without a duty. */
+export const passiveWork={factor:.25,stepHours:.5} as const;
 export const shiftRules={
   hours:8,
   /** Work counts for at most this long after a duty; leaving the game running earns nothing more. */

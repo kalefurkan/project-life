@@ -90,7 +90,7 @@ export type MiniView={title:string}&({type:'pick';rounds:{text:string;options:st
   {type:'grid';size:number;mode:'path'|'copy'|'find';cells:number[];rows?:string[];cols?:string[]}|{type:'cash';notes:number[]});
 export type ContractState={employer:string;employee:string;position:string;salaryMinor:number;shiftHours:number;shift:string;bonusPercent:number;bonusDuties:number;
   hiredAt:string;leaveDays:number;leaveUsed:number;leaveReady:boolean;status:'active'|'on_leave'|'ended'};
-export type ShiftState={id:string;startHour:number;endHour:number;worked:number;duties:number;failed:number;flags:number;nextDutyAt:string|null;attendUntil:string};
+export type ShiftState={id:string;startHour:number;endHour:number;worked:number;duties:number;failed:number;flags:number;passiveHours:number;nextDutyAt:string|null;attendUntil:string};
 export type WorkState={
   employment:{profession:string;hiredAt:string}|null;duty:DutyState|null;
   progress:Record<string,{xp:number;tasks:number;rank:number;track:string|null}>;today:number;statuses:string[];hour:number;

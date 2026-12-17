@@ -28,7 +28,7 @@ namespace ProjectLife.Net
         static readonly (string name, string label)[] Needs = {
             ("fullness","Tokluk"),("energy","Enerji"),("hydration","Su"),("health","Sağlık"),("hygiene","Hijyen"),
             ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
-        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya"),("learn","Eğitim"),("estate","Mülk"),("map","Harita"),("settings","Ayarlar") };
+        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya"),("learn","Eğitim"),("job","İş"),("estate","Mülk"),("map","Harita"),("settings","Ayarlar") };
 
         class Card { public RectTransform root, content; public float y, width; public string drawn; }
         readonly Dictionary<string, Card> cards = new();
@@ -323,12 +323,18 @@ namespace ProjectLife.Net
         {
             "INSUFFICIENT_FUNDS" => "Paran yetmiyor.",
             "PROPERTY_SMALL_WORKS" => "Önce küçük geliştirmeleri (3 seviyeye kadar) yap.",
+            "JOB_EXISTS" => "Zaten bir mesleğin var; önce işten ayrıl.",
+            "JOB_NEEDS" => "Bu meslek için gereken belge ya da deneyim eksik.",
+            "SHIFT_CLOSED" => "Açık bir vardiyan yok.",
+            "SHIFT_DONE" => "Bugünkü vardiyanı tamamladın.",
+            "OFF_HOURS" => "Şu an bu mesleğin çalışma saati değil.",
+            "DUTY_ACTIVE" => "Önce süren görevi bitir.",
             "UPGRADE_OPEN" => "Bu bina için zaten açık bir proje var.",
             "UPGRADE_MISSING" => "Bu bina için açık proje yok.",
             "UPGRADE_OVER" => "Projenin kalan tutarından fazlasını yatıramazsın.",
             "PROPERTY_MAX_LEVEL" => "Bina en yüksek seviyede.",
             "PROPERTY_NOT_OWNER" => "Bu işlemi yalnız binanın sahibi yapabilir.",
-            "WRONG_PLACE" => "Bunun için marketin içinde olmalısın.",
+            "WRONG_PLACE" => "Bunun için doğru yerde olmalısın (market, iş bulma merkezi, iş yeri…).",
             "WRONG_SHELF" => "Yanlış raf, tekrar bak.",
             "WORK_EARLY" => "Biraz daha çalış, sonra bitir.",
             "STOCK_INCOMPLETE" => "Daha dizilecek koli var.",
@@ -382,7 +388,7 @@ namespace ProjectLife.Net
             UpdateInteractions();
             title.text = world != null ? world.PlaceName : "";
             var l = life?.Current;
-            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawTrades(l); DrawLearn(l); DrawEstate(l); DrawBank(l); }
+            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawTrades(l); DrawLearn(l); DrawEstate(l); DrawJob(l); DrawBank(l); }
             DrawShop(); DrawSettings(); if (open == "map") DrawMap();
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }

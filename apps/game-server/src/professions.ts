@@ -2,7 +2,7 @@ import {incomeTax} from './fiscal.ts';
 import {randomInt} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Pool,PoolClient} from 'pg';
-import {careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,militaryRetirement,onTrack,tracksOpen,needRules,pensionRules,switchedOff,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
+import {passiveWork as passiveWorkRules,careerCriteria,careerRules,performanceOf,ratingOf,type CareerFacts,type ShiftRecord,shiftRules,shiftOf,shiftsOf,miniOf,employerOf,ageRequirements,competence,dayPay,lacking,militaryRetirement,onTrack,tracksOpen,needRules,pensionRules,switchedOff,presenceRules,professionRules,professions,skillGains,skillRules,skills,workHours,type Profession,type SkillId} from '@life/game-config';
 import type {ShiftState,WorkCommand,WorkState,Zone} from '@life/shared';
 import {distance,isOutdoor,spotOf,workplaces} from '@life/world-system';
 import {ageSql} from './age.ts';
@@ -38,7 +38,7 @@ const schema={oneOf:[
 ]};
 type Db=Pick<PoolClient,'query'>;
 type Job={id:string;profession:string;hiredAt:string;salaryMinor:number|null;shift:string|null;bonusPercent:number;leaveDays:number};
-type Open={id:string;employmentId:string;startDay:number;endDay:number;markDay:number;worked:number;duties:number;failed:number;flags:number};
+type Open={id:string;employmentId:string;startDay:number;endDay:number;markDay:number;worked:number;duties:number;failed:number;flags:number;passive:number};
 type Progress={xp:number;tasks:number;rank:number;track:string|null};
 type Duty={id:string;profession:string;task:number;step:number;readyAt:string;ready:boolean;shiftId:string|null;mini:MiniTask|null;miniMs:number|null;tries:number};
 const skillName=(skill:SkillId)=>skills[skill].name;
@@ -67,7 +67,7 @@ async function dutyOf(client:Db,character:string) {
   return row;
 }
 export async function openShift(client:Db,character:string) {
-  const {rows:[row]}=await client.query<Open>(`SELECT id,employment_id AS "employmentId",start_day AS "startDay",end_day AS "endDay",mark_day AS "markDay",worked_hours AS worked,duties,failed,flags
+  const {rows:[row]}=await client.query<Open>(`SELECT id,employment_id AS "employmentId",start_day AS "startDay",end_day AS "endDay",mark_day AS "markDay",worked_hours AS worked,duties,failed,flags,passive_hours::float8 AS passive
     FROM work_shifts WHERE character_id=$1 AND ended_at IS NULL`,[character]);
   return row;
 }
@@ -90,7 +90,8 @@ const credit=(open:Open,now:number)=>Math.max(0,Math.min(shiftRules.hours-open.w
 /** Closes the shift and pays for the hours worked, as the contract says. */
 async function settle(client:PoolClient,character:string,open:Open,job:Job,state:{balanceMinor:number;bankBalanceMinor:number;motivation:number},now:number,reason:'done'|'left'|'review') {
   const p=professions[job.profession], worked=reason!=='review'&&open.duties?Math.min(shiftRules.hours,open.worked+credit(open,now)):open.worked;
-  const pay=Math.round((job.salaryMinor??p.salary.start)*worked/shiftRules.hours);
+  const passive=reason==='review'?0:Math.min(shiftRules.hours-worked,open.passive);
+  const pay=Math.round((job.salaryMinor??p.salary.start)*(worked+passive)/shiftRules.hours);
   const bonus=reason!=='review'&&worked>=shiftRules.bonusHours&&open.duties>=shiftRules.bonusDuties&&!open.failed&&!open.flags&&state.motivation>=professionRules.lowMotivation?Math.round(pay*job.bonusPercent/100):0;
   if(state.balanceMinor+state.bankBalanceMinor+pay+bonus>2_000_000_000) throw new Refused('WALLET_LIMIT');
   const paid=pay+bonus>0?await transfer(client,'wallet:'+character,'treasury',pay+bonus,'profession_work'):null;
@@ -100,6 +101,25 @@ async function settle(client:PoolClient,character:string,open:Open,job:Job,state
   await client.query('UPDATE profession_duties SET cancelled_at=clock_timestamp() WHERE shift_id=$1 AND completed_at IS NULL AND cancelled_at IS NULL',[open.id]);
   await client.query('UPDATE work_shifts SET ended_at=clock_timestamp(),end_reason=$2,worked_hours=$3,pay_minor=$4,bonus_minor=$5,transfer_id=$6 WHERE id=$1',[open.id,reason,worked,pay,bonus,paid]);
   await client.query('UPDATE life_state SET revision=revision+1 WHERE character_id=$1',[character]);
+}
+/**
+ * Passive work: called every minute for the characters that are online. Whoever stands at the workplace of an open shift earns a share of the
+ * hourly pay for the time, without duties. Offline time never counts, and one step is short so that a reconnect cannot add a long gap.
+ */
+export async function passiveWork(db:Pick<Pool,'query'>,characters:string[]) {
+  if(!characters.length) return;
+  const {rows}=await db.query<{id:string;character:string;profession:string;mark:number|null;now:number;worked:number;passive:number;endDay:number}>(
+    `SELECT s.id,s.character_id AS character,e.profession,s.passive_mark_day AS mark,game_days_now()::float8 AS now,s.worked_hours::float8 AS worked,s.passive_hours::float8 AS passive,s.end_day AS "endDay"
+     FROM work_shifts s JOIN profession_employments e ON e.id=s.employment_id WHERE s.ended_at IS NULL AND s.character_id=ANY($1::uuid[])`,[characters]);
+  for(const row of rows) {
+    const p=professions[row.profession];
+    if(!p||row.now>=row.endDay) continue;
+    const here=await hereOf(db,row.character);
+    if(!atWork(p,here)) {await db.query('UPDATE work_shifts SET passive_mark_day=NULL WHERE id=$1',[row.id]);continue;}
+    if(row.mark===null) {await db.query('UPDATE work_shifts SET passive_mark_day=$2 WHERE id=$1',[row.id,row.now]);continue;}
+    const hours=Math.min(passiveWorkRules.stepHours,Math.max(0,(row.now-row.mark)*24))*passiveWorkRules.factor, room=Math.max(0,shiftRules.hours-row.worked-row.passive);
+    await db.query('UPDATE work_shifts SET passive_hours=passive_hours+$2,passive_mark_day=$3 WHERE id=$1',[row.id,Math.min(hours,room),row.now]);
+  }
 }
 /** A shift whose time is over closes by itself the next time anything about work is asked. */
 async function settleDue(client:PoolClient,character:string) {
@@ -216,7 +236,7 @@ async function workState(client:PoolClient,character:string):Promise<WorkState> 
     "SELECT count(*) FILTER (WHERE kind='leave' AND year=$2)::int AS used,count(*) FILTER (WHERE kind='work' AND worked_hours>=$3)::int AS worked FROM work_shifts WHERE employment_id=$1",[job.id,me.year,shiftRules.hours/2]):{rows:[{used:0,worked:0}]};
   const facts=p?await careerFacts(client,character,p,row,points,me):null, criteria=p&&facts?careerCriteria(p,row.rank,facts,skillName):[];
   const real=(day:number)=>new Date(Date.now()+(day-me.now)*calendar.minutes*60_000).toISOString();
-  const shift:ShiftState|null=open?{id:open.id,startHour:open.startDay%1*24,endHour:(open.endDay-Math.floor(open.startDay))*24,worked:open.worked,duties:open.duties,failed:open.failed,flags:open.flags,
+  const shift:ShiftState|null=open?{id:open.id,startHour:open.startDay%1*24,endHour:(open.endDay-Math.floor(open.startDay))*24,worked:open.worked,duties:open.duties,failed:open.failed,flags:open.flags,passiveHours:open.passive,
     nextDutyAt:open.duties+open.failed?real(open.markDay+shiftRules.gapHours/24):null,attendUntil:real(Math.min(open.endDay,open.markDay+shiftRules.windowHours/24))}:null;
   const {rows:[ask]}=job?await client.query<{id:string;rank:number;day:number}>("SELECT id,to_rank AS rank,answer_day AS day FROM profession_promotions WHERE employment_id=$1 AND status='pending'",[job.id]):{rows:[]};
   const {rows:[last]}=job?await client.query<{id:string;rank:number;status:'approved'|'refused';mode:string;reason:string|null;at:string}>(
