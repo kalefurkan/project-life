@@ -10,9 +10,14 @@ namespace ProjectLife.Net
     [Serializable] public class WorldDecor { public string art, text; public float x, z, turn, s, sx, sz; public int face, color; }
     [Serializable] public class WorldTree { public float x, z; }
     [Serializable] public class WorldChunk { public string id; public WorldItem[] items; public WorldTree[] trees; public WorldDecor[] decor; }
-    [Serializable] public class WorldHood { public int schema; public string id, name, theme, ground; public float chunkSize; public bool sea; public TrafficPlan traffic; public WorldChunk[] chunks; }
+    [Serializable] public class WorldHood { public int schema; public string id, name, theme, ground; public float chunkSize; public bool sea; public TrafficPlan traffic; public Walker[] people; public HoodGate[] gates; public WorldChunk[] chunks; }
 
     [Serializable] public class RoomPoint { public float x, z; }
+    /// <summary>A stop of a street person: walk `path` (x,z,x,z…), then stay there (or inside a door) for `seconds`.</summary>
+    [Serializable] public class WalkerStop { public string kind, pose; public float seconds; public float[] path; }
+    [Serializable] public class Walker { public int look; public float speed, x, z; public WalkerStop[] stops; }
+    /// <summary>Where a street crosses into the neighbourhood `to`.</summary>
+    [Serializable] public class HoodGate { public string to; public float x, z; public int side; }
     [Serializable] public class RoomSolid { public float x, z, w, d; public string kind, art; public int turn, copies; }
     [Serializable] public class RoomProp { public string art; public float x, z; public int turn; }
     [Serializable] public class WorldRoom { public int schema; public string id, name, look; public bool outdoor, home; public RoomPoint edge, inside, spawn; public RoomSolid[] solids; public RoomProp[] extra; }
@@ -33,6 +38,8 @@ namespace ProjectLife.Net
         /// <summary>Streets and cars of the neighbourhood drawn now; null in a room.</summary>
         public TrafficPlan Traffic => IsRoom ? null : traffic;
         public WorldHood Hood { get; private set; }
+        /// <summary>The name of the neighbourhood or of the place one is in.</summary>
+        public string PlaceName { get; private set; } = "";
 
         GameObject roomObject;
         /// <summary>The place drawn now: an outdoor neighbourhood id, or a room id while inside one; null when nothing is drawn.</summary>
@@ -69,7 +76,7 @@ namespace ProjectLife.Net
             var room = JsonUtility.FromJson<WorldRoom>(File.ReadAllText(Path.Combine(Folder, "rooms", id + ".json")));
             if (room.schema != 1) throw new InvalidOperationException("unsupported world schema " + room.schema);
             if (root == null) root = new GameObject("World").transform;
-            root.name = "World " + id; hoodId = id;
+            root.name = "World " + id; hoodId = id; PlaceName = room.name;
             roomObject = new GameObject("Room " + id); roomObject.transform.SetParent(root, false);
             // Colours of the approved room studies (tools/design-review/rooms.py): tile floor, cream walls, one accent per kind of place.
             var accent = WorldArt.Hex(Accent(id, room.look));
@@ -139,7 +146,7 @@ namespace ProjectLife.Net
             foreach (var c in hood.chunks) chunkData[c.id] = c;
             if (root == null) root = new GameObject("World").transform;
             root.name = "World " + id;
-            traffic = hood.traffic; Hood = hood;
+            traffic = hood.traffic; Hood = hood; PlaceName = hood.name + " Mahallesi";
         }
 
         /// <summary>Builds the chunks within `radiusChunks` of the point (server coordinates) and drops the ones outside.</summary>

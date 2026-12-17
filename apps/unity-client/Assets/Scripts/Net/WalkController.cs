@@ -40,7 +40,7 @@ namespace ProjectLife.Net
         public int VehicleAnswers { get; private set; }
         public Vector3? PredictedPosition => predict && hasPrediction && !Driving ? Coordinates.ToUnity(predicted.x, predicted.y, 1f) : null;
 
-        Vector2 ReadMove()
+        public Vector2 ReadMove()
         {
             if (moveOverride.HasValue) return moveOverride.Value;
             var k = Keyboard.current;

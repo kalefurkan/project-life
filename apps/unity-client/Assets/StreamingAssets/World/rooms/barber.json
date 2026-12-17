@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "room:barber",
- "name": "barber",
+ "name": "Berber",
  "look": "room",
  "outdoor": false,
  "home": false,

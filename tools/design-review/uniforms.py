@@ -8,8 +8,11 @@ sys.path[:0]=[str(ROOT/'tools/blender'),str(Path(__file__).resolve().parent)]
 import pl
 from characters import build
 
-dest=ROOT/'assets/review/uniforms'
-dest.mkdir(exist_ok=True)
+# `-- --other` builds the same clothes on the other body (a uniform must fit every player) in .local, for unity-characters.py only.
+OTHER='--other' in sys.argv
+dest=ROOT/('.local/uniforms-other' if OTHER else 'assets/review/uniforms')
+dest.mkdir(parents=True,exist_ok=True)
+only=[a for a in sys.argv[sys.argv.index('--')+1:] if a!='--other'] if '--' in sys.argv else []
 source=(ROOT/'packages/game-config/src/professions.ts').read_text().split('export const uniforms:')[1].split('};')[0]
 rows=re.findall(r"(\w+):\{name:'([^']+)',top:0x(\w+),bottom:0x(\w+),shoes:0x(\w+)(?:,role:'(\w+)')?\}",source)
 assert len(rows)==source.count('name:\'') and len(rows)>=20
@@ -84,8 +87,9 @@ def headwear(rig,parts):
     return attach(rig,'Head','Hat_'+key,pieces)
 
 for i,(key,name,top,bottom,shoes,role) in enumerate(rows):
-    if '--' in sys.argv and key not in sys.argv[sys.argv.index('--')+1:]: continue
+    if only and key not in only: continue
     female=key in ('apron','cleaner','garden','helmet','casual','medical','driver','army','fire','hotel')
+    if OTHER: female=not female
     sex='female' if female else 'male'
     head='Adventurer' if female else 'Casual2'
     outfit='Casual' if female else 'Casual2'
@@ -97,11 +101,11 @@ for i,(key,name,top,bottom,shoes,role) in enumerate(rows):
         outfit='Worker'
         colors=dict(Worker_Vest=top,Worker_Yellow='efc451',White=bottom,Brown_02=bottom,Black=shoes)
     elif role=='soldier':
-        outfit='Soldier'
-        colors=dict(Swat=top,Grey=bottom,Black=shoes)
+        outfit='Soldier' if female else 'Suit'   # the male pack has no soldier; the web client uses the suit too
+        colors=dict(Swat=top,Grey=bottom,Black=shoes) if female else {'Suit':top,'Suit.001':bottom,'Black':shoes,'Tie':top,'White':top}
     elif key=='farm':
-        outfit='Farmer'
-        colors={'LightBlue.001':bottom,'Beige':top,'Brown':shoes}
+        outfit='Worker' if female else 'Farmer'
+        colors=dict(Worker_Vest=top,Worker_Yellow='d8af66',White='f4e8d3',Brown_02=bottom,Black=shoes) if female else {'LightBlue.001':bottom,'Beige':top,'Brown':shoes}
     build(key,sex,head,outfit,['bb805c','865339','e6b388'][i%3],['553326','37272a'][i%2],colors,
           destination=dest,prefix='job_',accessories=headwear)
-(ROOT/'tools/design-review/uniform-names.json').write_text(json.dumps({'job_'+r[0]:r[1] for r in rows},ensure_ascii=False,indent=2)+'\n')
+if not OTHER: (ROOT/'tools/design-review/uniform-names.json').write_text(json.dumps({'job_'+r[0]:r[1] for r in rows},ensure_ascii=False,indent=2)+'\n')

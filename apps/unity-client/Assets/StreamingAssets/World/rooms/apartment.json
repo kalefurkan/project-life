@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "room:apartment",
- "name": "apartment",
+ "name": "Daire",
  "look": "home",
  "outdoor": false,
  "home": true,

@@ -5,8 +5,7 @@ using UnityEngine;
 namespace ProjectLife.Net
 {
     /// <summary>
-    /// Draws the characters the server tells us about. Debug-grade bodies (capsules) on purpose: the real characters
-    /// come from the Blender asset factory. The view never decides anything; it only follows server positions.
+    /// Draws the characters and vehicles the server tells us about. The view never decides anything; it only follows server positions.
     /// </summary>
     public class CityView : MonoBehaviour
     {
@@ -76,7 +75,34 @@ namespace ProjectLife.Net
                 var target = Coordinates.ToUnity(c.x, c.z);
                 go.transform.position = Vector3.Lerp(go.transform.position, target, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
                 go.transform.rotation = Quaternion.Euler(0, Coordinates.VehicleYawToUnity(c.h), 0);
+                DrawDriver(key, c, go.transform);
             }
+        }
+
+        // Where a driver sits (metres, in the model's own space). Only vehicles one can look into; the others have dark glass.
+        static readonly Dictionary<string, Vector3> seats = new() {
+            ["bicycle"] = new Vector3(0, .36f, -.12f), ["scooter"] = new Vector3(0, .22f, 0), ["cabrio"] = new Vector3(-.35f, .12f, -.2f) };
+        public static Vector3 Seat(string model) => seats[model];
+        readonly Dictionary<string, (string driver, Person person)> drivers = new();
+        public Person DriverOf(string vehicle) => drivers.TryGetValue(vehicle, out var d) ? d.person : null;
+
+        void DrawDriver(string key, Vehicle car, Transform body)
+        {
+            drivers.TryGetValue(key, out var shown);
+            var driver = car.driver ?? "";
+            if (shown.person != null && shown.driver != driver) { Destroy(shown.person.gameObject); shown = default; drivers.Remove(key); }
+            if (driver == "" || shown.person != null || !seats.TryGetValue(car.model, out var seat) || !room.State.players.TryGetValue(driver, out var who) || who == null) return;
+            var person = Person.Create(body, who.appearance, who.outfit);
+            person.transform.localPosition = seat; person.riding = true;
+            drivers[key] = (driver, person);
+        }
+
+        Camera eye;
+        void LateUpdate()
+        {
+            if (eye == null) eye = Camera.main;
+            if (eye == null) return;
+            foreach (var body in bodies.Values) if (body != null && body.transform.Find("Name") is { } label) label.rotation = eye.transform.rotation;   // readable from every side
         }
 
         void Update()
@@ -94,19 +120,30 @@ namespace ProjectLife.Net
                 if (key == selfId && walker != null && walker.PredictedPosition is Vector3 own) target = own;
                 if (!bodies.TryGetValue(key, out var body))
                 {
-                    body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                    body.name = "Player " + p.name;
-                    body.GetComponent<Renderer>().material.color = key == selfId ? new Color(0.2f, 0.5f, 0.9f) : new Color(0.9f, 0.6f, 0.2f);
+                    body = new GameObject("Player " + p.name);
                     body.transform.position = target;
                     var label = new GameObject("Name").AddComponent<TextMesh>();
-                    label.text = p.name; label.characterSize = 0.15f; label.anchor = TextAnchor.LowerCenter;
-                    label.transform.SetParent(body.transform, false); label.transform.localPosition = new Vector3(0, 1.3f, 0);
+                    label.text = p.name; label.fontSize = 48; label.characterSize = 0.045f; label.anchor = TextAnchor.LowerCenter;
+                    label.color = WorldArt.Hex(key == selfId ? "ffe9a8" : "f9f8ef");
+                    label.transform.SetParent(body.transform, false); label.transform.localPosition = new Vector3(0, .85f, 0);
                     bodies[key] = body;
                 }
                 targets[key] = target;
                 if (!bodyZone.TryGetValue(key, out var zoneBefore) || zoneBefore != p.zone) { bodyZone[key] = p.zone; body.transform.position = target; }
                 body.SetActive(string.IsNullOrEmpty(p.vehicle));   // a person in a vehicle is drawn as the vehicle
-                body.transform.position = Vector3.Lerp(body.transform.position, target, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
+                var before = body.transform.position;
+                body.transform.position = Vector3.Lerp(before, target, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
+                var person = body.GetComponentInChildren<Person>(true);
+                // New clothes (a shift starts or ends) are a new body.
+                if (person == null || !person.Wears(p.appearance, p.outfit))
+                {
+                    if (person != null) Destroy(person.gameObject);
+                    person = Person.Create(body.transform, p.appearance, p.outfit);
+                }
+                var (sx, sz) = Coordinates.ToServer(body.transform.position);
+                person.transform.localPosition = Vector3.up * ((world != null ? world.HeightAt(sx, sz) : 0) - 1f);   // the body's own point is at 1 m
+                person.Move(body.transform.position - before, Time.deltaTime);
+                person.activity = p.activity; person.gesture = p.gesture;
             }
         }
     }

@@ -524,6 +524,106 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        static Rect OnScreen(RectTransform r, Camera cam)
+        {
+            var c = new Vector3[4]; r.GetWorldCorners(c); var a = cam.WorldToScreenPoint(c[0]); var b = cam.WorldToScreenPoint(c[2]);
+            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+        }
+
+        /// <summary>The approved page on a wide screen, an upright phone and a phone on its side: nothing leaves the screen, nothing covers the action bar, and fingers get their 44 points.</summary>
+        [UnityTest]
+        public IEnumerator HudFitsDesktopAndPhone()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.hud == null || boot.life == null || boot.life.Current == null || boot.life.Goals == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
+            yield return WalkTo(boot, 16.2, 6.2, 1.0f, 12f);
+            var cam = Camera.main; var hud = boot.hud;
+            foreach (var (name, w, h) in new[] { ("wide", 1366, 768), ("phone", 780, 1688), ("side", 1688, 780) })
+            {
+                var rt = new RenderTexture(w, h, 24) { antiAliasing = 2 }; cam.targetTexture = rt; yield return null; yield return null;
+                Assert.AreEqual(name == "phone", hud.Narrow, name); Assert.AreEqual("Çınar Mahallesi", GameObject.Find("Header").GetComponentInChildren<UnityEngine.UI.Text>().text);
+                foreach (var panel in new[] { null, "chat", "bag", "shop", "bank", "goals", "shift", "garage" })
+                {
+                    if (panel == "garage") hud.Buttons["interact"].onClick.Invoke(); else if (panel != null) hud.Buttons["open:" + panel].onClick.Invoke();
+                    yield return null; yield return null; Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(panel, hud.OpenPanel);
+                    var screen = new Rect(-1, -1, w + 2, h + 2); var foot = OnScreen((RectTransform)GameObject.Find("Footer").transform, cam);
+                    foreach (var key in new[] { "chat", "bag", "shop", "bank", "goals", "shift" })
+                    {
+                        var r = OnScreen((RectTransform)hud.Buttons["open:" + key].transform, cam);
+                        Assert.IsTrue(screen.Contains(r.min) && screen.Contains(r.max), name + " menu " + key + " " + r); Assert.IsFalse(r.Overlaps(foot), name + " menu under the bar: " + key);
+                        if (name != "side") Assert.GreaterOrEqual(r.height / hud.Canvas.scaleFactor, 43.5f, name + " " + key);
+                    }
+                    if (panel != null)
+                    {
+                        var r = OnScreen((RectTransform)GameObject.Find("Panel " + panel).transform, cam);
+                        Assert.IsTrue(screen.Contains(r.min) && screen.Contains(r.max), name + " " + panel + " " + r);
+                        if (name != "side") Assert.IsFalse(r.Overlaps(foot), name + " covers the bar: " + panel);
+                    }
+                    var folder = Environment.GetEnvironmentVariable("PL_SHOTS");
+                    if (!string.IsNullOrEmpty(folder))
+                    {
+                        cam.Render(); RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = null;
+                        System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, "hud-" + name + "-" + (panel ?? "none") + ".jpg"), t.EncodeToJPG(88)); UnityEngine.Object.Destroy(t);
+                    }
+                }
+                hud.Buttons["interact"].onClick.Invoke(); Assert.IsNull(hud.OpenPanel);
+                cam.targetTexture = null; UnityEngine.Object.Destroy(rt);
+            }
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
+        static IEnumerator DriveTo(PlayableBootstrap boot, Vehicle car, double tx, double tz, float reach, float seconds)
+        {
+            string zone = car.zone; var until = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < until && car.zone == zone)
+            {
+                var way = Coordinates.ToUnity(tx, tz) - Coordinates.ToUnity(car.x, car.z);
+                if (way.magnitude < reach) break;
+                float off = Mathf.DeltaAngle(Coordinates.VehicleYawToUnity(car.h), Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
+                boot.walker.moveOverride = new UnityEngine.Vector2(Mathf.Clamp(off / 25f, -1, 1), Math.Abs(off) > 50 && car.v > 2.5 ? -.3f : .8f);
+                yield return null;
+            }
+        }
+
+        /// <summary>The bicycle goes along into the next neighbourhood. A new character may not go there yet: the runner opens it in the test database for the name "Unity Gezgin".</summary>
+        [UnityTest]
+        public IEnumerator BicycleCrossesIntoTheNextNeighbourhood()
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>(); boot.characterName = "Unity Gezgin";
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.follow == null || boot.follow.target == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
+            yield return WalkTo(boot, 16.2, 6.2, 1.0f, 12f);
+            boot.hud.Buttons["interact"].onClick.Invoke(); boot.hud.Buttons["rent:bicycle"].onClick.Invoke();
+            var until = Time.realtimeSinceStartup + 4f;
+            while (!boot.walker.Driving && Time.realtimeSinceStartup < until) yield return null;
+            if (!boot.walker.Driving) { UnityEngine.Object.Destroy(go); Assert.Inconclusive("no free bicycle: " + boot.walker.LastVehicleProblem); }
+            var me = boot.walker.room.State.players[boot.walker.selfId]; var car = boot.walker.room.State.vehicles[me.vehicle]; string id = car.id;
+            yield return Wait(.5f);
+            var rider = boot.view.DriverOf(id);
+            Assert.IsNotNull(rider, "the rider sits on the bicycle"); Assert.AreEqual("U_Driving_Loop", rider.Playing);
+            yield return DriveTo(boot, car, 22, 3.6, 2f, 12f);
+            var spin = boot.view.CarBodies[id].GetComponent<WheelSpin>(); Assert.Greater(Math.Abs(spin.Turned), 100f, "the wheels turn");
+            ProjectLife.Net.Tests.WorldArtTests.Save(Camera.main, "live-bicycle");
+            yield return DriveTo(boot, car, 36, 3.4, 2f, 12f);
+            yield return DriveTo(boot, car, 51, 3.2, 1f, 12f);
+            until = Time.realtimeSinceStartup + 3f;
+            while (boot.world.HoodId == "district" && Time.realtimeSinceStartup < until) yield return null;
+            UnityEngine.Debug.Log($"PL_BORDER problem='{boot.walker.LastTravelProblem}' zone={car.zone} at={car.x:F1},{car.z:F1}");
+            if (boot.walker.LastTravelProblem == "LOCKED") { UnityEngine.Object.Destroy(go); Assert.Inconclusive("the next neighbourhood is not open for this test character"); }
+            Assert.AreEqual("n_kuleler", car.zone); Assert.AreEqual("n_kuleler", me.zone); Assert.AreEqual("n_kuleler", boot.world.HoodId, "the world follows");
+            yield return Wait(1f);
+            Assert.IsTrue(boot.view.CarBodies[id].activeSelf, "the bicycle is drawn on the other side"); Assert.IsTrue(boot.walker.Driving);
+            Assert.AreEqual("n_kuleler", car.zone, "it does not bounce back over the border");
+            ProjectLife.Net.Tests.WorldArtTests.Save(Camera.main, "live-border");
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
         [Test]
         public void WorldImporterBuildsTheDistrictInChunks()
         {

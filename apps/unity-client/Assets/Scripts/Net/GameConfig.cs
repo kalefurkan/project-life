@@ -9,7 +9,9 @@ namespace ProjectLife.Net
     [Serializable] public class ShelfSpec { public string id, name, sku; }
     [Serializable] public class InteractionPoint { public string zone, action, target, name; public float x, z, reach; }
     [Serializable] public class RentalSpec { public string id, name; public int feeMinor; }
+    [Serializable] public class NamedColour { public string id; public int color; }
     [Serializable] public class GameConfigData {
+        public NamedColour[] clothing, skins, hairs;
         public InteractionPoint[] interactions;
         public RentalSpec[] rentals;
         public float boardReach;
@@ -31,6 +33,12 @@ namespace ProjectLife.Net
                 if (data.schema != 1) throw new InvalidOperationException("unsupported config schema " + data.schema);
                 return data;
             }
+        }
+
+        public static int Colour(NamedColour[] list, string id, int otherwise)
+        {
+            foreach (var c in list) if (c.id == id) return c.color;
+            return otherwise;
         }
 
         public static string ProductName(string sku)

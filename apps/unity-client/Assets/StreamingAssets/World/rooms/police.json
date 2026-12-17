@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "room:police",
- "name": "police",
+ "name": "Polis Merkezi",
  "look": "room",
  "outdoor": false,
  "home": false,

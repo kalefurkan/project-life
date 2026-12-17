@@ -6,6 +6,8 @@ import {mkdirSync,readFileSync,writeFileSync,existsSync,rmSync,readdirSync} from
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {hoodDecor,itemArt,roomDressing} from './dressing.mjs';
+import {findPath} from '../../packages/game-engine/src/index.ts';
+import {hairs,skins} from '../../apps/game-client/src/art/look.ts';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const W=await import(resolve(root,'packages/world-system/src/index.ts'));
 const C=await import(resolve(root,'packages/game-config/src/index.ts'));
@@ -40,6 +42,30 @@ const manifest={schema:SCHEMA,world:'life',source:'packages/world-system',genera
   chunkSize:CHUNK,
   hierarchy:{country:'not in source data yet (F1-07)',parcel:'not in source data yet: building plots live in the database',interior:'separate room zones, not exported here'},
   hoods:[]};
+/** Readable objects, but lists of plain numbers on one line. */
+function compact(value) {return JSON.stringify(value,null,1).replace(/\[\s+(-?[\d.]+(?:,\s+-?[\d.]+)*)\s+\]/g,(_,list)=>`[${list.replace(/\s+/g,'')}]`);}
+/**
+ * The people of the streets (scenery, not characters): the errands the web client gives them, worked out beforehand as a loop of
+ * stops with the same path finding. `path` is x,z,x,z…; a door stop hides the person for its seconds.
+ */
+function walkers(id) {
+  const h=id==='district'?undefined:W.hood(id), shift=h?h.col*3+h.row*5:0, errands=W.errandsOf(id), out=[];
+  (h?.walks??W.patrols).forEach((walk,index)=>{
+    const seed=index*17+shift*5+3, lead=h?(index*.37)%1:(index*.23)%1, stops=[];
+    let at=W.nearestWalkable(id,{x:walk[0].x+(walk[1].x-walk[0].x)*lead,z:walk[0].z+(walk[1].z-walk[0].z)*lead});
+    const start=at;
+    const go=(goal,kind,pose,n)=>{
+      const path=findPath(id,at,goal);if(!path.length) return;
+      const [a,b]=kind==='door'?W.npcRules.insideSeconds:W.npcRules.staySeconds;
+      stops.push({kind,pose,seconds:r(a+((seed+n*7)%10)/10*(b-a)),path:path.flatMap(p=>[r(p.x),r(p.z)])});at=path[path.length-1];
+    };
+    for(let n=0;n<5;n++) {const e=W.pickErrand(errands,seed,n,at);if(e) go(e.at,e.kind,e.pose??'none',n+1);}
+    go(start,'stay','none',6);
+    if(stops.length>1) out.push({look:(index+shift)%8,speed:r(1.5+index%10*.13),x:r(start.x),z:r(start.z),stops});
+  });
+  return out;
+}
+
 for(const id of hoods) {
   const spec=W.specOf[id]; const {items,trees}=hoodItems(id);
   const chunks={};
@@ -52,11 +78,14 @@ for(const id of hoods) {
     junctions:sim.crossings,cars:sim.cars.map(({kind,color,half,road,dir,at,max,seed})=>({kind,color,half,road,dir,at,max,seed}))};
   const hood={schema:SCHEMA,id:`hood:${id}`,name:spec.name,theme:spec.theme,ground:spec.ground??'grass',growth:Boolean(spec.growth),
     origin:{x:origin.x,z:origin.z},extent:id==='district'?{x:50,z:42}:W.hoodEdge,sea:Boolean(spec.sea),traffic,chunks:Object.values(chunks).sort((a,b)=>a.id<b.id?-1:1)};
-  files.set(`hoods/${id}.json`,JSON.stringify(hood,null,1));
+  hood.gates=W.gatesOf(id).map(({to,at,side})=>({to,x:r(at.x),z:r(at.z),side}));
+  hood.people=walkers(id);
+  files.set(`hoods/${id}.json`,compact(hood));
   manifest.hoods.push({id:`hood:${id}`,file:`hoods/${id}.json`,name:spec.name,origin:hood.origin,chunks:hood.chunks.length,items:items.length,trees:trees.length});
 }
 // Rooms (shops, offices, work places, homes): one small file each. Half-extents come from `edges`, furniture and walls from `solid`.
 manifest.rooms=[];
+const roomNames={lodging:'Konaklama',house:'Ev',apartment:'Daire',villa:'Villa'};
 const wallRects=new Set();
 for(const home of W.homeZones) for(const wl of W.homePlans[home].walls) wallRects.add(`${home}:${wl.x},${wl.z}`);
 for(const id of Object.keys(W.portals)) {
@@ -64,7 +93,7 @@ for(const id of Object.keys(W.portals)) {
   const dress=roomDressing(W,id);
   if(dress.solids.length!==W.solid[id].length) throw new Error(`${id}: ${dress.solids.length} models for ${W.solid[id].length} pieces of furniture`);
   const solids=W.solid[id].map((b,i)=>({...rectOf(b),...(dress.solids[i]??{}),kind:wallRects.has(`${id}:${b.x},${b.z}`)?'wall':'furniture'}));
-  const room={schema:SCHEMA,id:`room:${id}`,name:work?.name??id,look:work?.look??(W.isHome(id)?'home':'room'),outdoor:Boolean(work?.outdoor),
+  const room={schema:SCHEMA,id:`room:${id}`,name:work?.name??roomNames[id]??W.buildings.find(b=>b.id===id)?.name??id,look:work?.look??(W.isHome(id)?'home':'room'),outdoor:Boolean(work?.outdoor),
     home:W.isHome(id),host:portal.host,edge:{x:r(edge.x),z:r(edge.z)},inside:{x:r(portal.inside.x),z:r(portal.inside.z)},spawn:{x:r(portal.spawn.x),z:r(portal.spawn.z)},solids,extra:dress.extra};
   files.set(`rooms/${id}.json`,JSON.stringify(room,null,1));
   manifest.rooms.push({id:`room:${id}`,file:`rooms/${id}.json`,name:room.name,home:room.home,solids:solids.length});
@@ -82,7 +111,9 @@ const interactions=hoods.flatMap(zone=>[
 for(const [zone,p] of Object.entries(W.portals)) {
   interactions.push({zone,action:'exit',target:zone,...p.inside,reach:W.travelRules.portalReach,name:'Dışarı'});
 }
-files.set('config.json',JSON.stringify({schema:SCHEMA,interactions,boardReach:C.driveRules.boardReach,
+files.set('config.json',JSON.stringify({schema:SCHEMA,interactions,
+  clothing:C.clothing.map(({id,color})=>({id,color})),skins:Object.entries(skins).map(([id,color])=>({id,color})),hairs:Object.entries(hairs).map(([id,color])=>({id,color})),
+  boardReach:C.driveRules.boardReach,
   rentals:C.rentalModels.map(id=>({id,name:C.driveModels[id].name,feeMinor:C.driveModels[id].feeMinor})),
   walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
   products:C.marketProducts.map(({sku,name,priceMinor})=>({sku,name,priceMinor})),tickSeconds:C.movementRules.tickSeconds,maxTicksPerMessage:C.movementRules.maxTicksPerMessage,

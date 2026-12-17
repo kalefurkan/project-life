@@ -30,8 +30,10 @@ namespace ProjectLife.Net
                 chat = gameObject.AddComponent<ChatClient>(); chat.room = r.Room;
                 hud = gameObject.AddComponent<HudView>(); hud.walker = walker; hud.life = life; hud.chat = chat; hud.Build(cam);
                 hud.inMarket = () => world != null && world.IsRoom && world.HoodId == "market";
-                world = gameObject.AddComponent<WorldImporter>(); view.world = world;
+                world = gameObject.AddComponent<WorldImporter>(); view.world = world; hud.world = world;
+                follow.world = world;
                 traffic = gameObject.AddComponent<TrafficView>(); traffic.world = world;
+                gameObject.AddComponent<StreetPeople>().world = world;
                 status = "playing";
             }
             catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }
@@ -46,7 +48,12 @@ namespace ProjectLife.Net
             {
                 if (world.HasHood(me.zone)) world.LoadHood(me.zone); else if (world.HasRoom(me.zone)) world.LoadRoom(me.zone); else world.Clear();   // outdoors: that place; inside: the room; unknown: nothing
             }
-            if (world != null && world.HoodId != null && !world.IsRoom && walker != null && walker.PredictedPosition is Vector3 pos) { var (sx, sz) = Coordinates.ToServer(pos); world.LoadAround(sx, sz, 2); }
+            if (world != null && world.HoodId != null && !world.IsRoom && walker?.room?.State?.players != null && walker.room.State.players.TryGetValue(walker.selfId, out var here) && here != null && here.zone == world.HoodId)
+            {
+                // On foot the predicted spot is the freshest; in a vehicle the server's.
+                var (sx, sz) = walker.PredictedPosition is Vector3 own ? Coordinates.ToServer(own) : (here.x, here.z);
+                world.LoadAround(sx, sz, 2);
+            }
             if (follow != null && follow.target == null && view != null)
                 foreach (var b in view.Bodies) if (b.Key == walker.selfId) follow.target = b.Value.transform;
         }

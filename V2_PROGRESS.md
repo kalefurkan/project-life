@@ -178,3 +178,12 @@ Bisiklet testinin nedeni: bir önceki denemenin bıraktığı bisiklet sunucuda 
 
 Doğrulama: 17 Unity Play Mode testi (13'ü yerel sunucuyla), 17 vitest, tsc. Görüntülere editörde bakıldı. Gerçek cihazda ölçüm yapılmadı.
 Açık: evlerin yapım aşamaları (`ev_home_*`) bağlı değil, çünkü Unity sözleşmelerinde arsa durumu yok. İstasyon, vinç, dönme dolap gibi simge yapıların onaylı modeli yok, kutu kaldılar.
+
+### 17 Aralık 2026 • Karakterler, kıyafetler, sürücü ve onaylı arayüz (Claude)
+Kapsül gövdelerin yerine iskeletli onaylı karakterler geldi (`Resources/Characters`, üretim: `uniforms.py -- --other`, sonra `unity-characters.py`). Ten, saç rengi, ceket ve meslek kıyafeti sunucudaki karakter verisinden okunuyor. 20 üniformanın her biri iki bedende de var; katalogda tek beden vardı, ikinci beden aynı üreticiyle yapıldı. Erkek asker ve kadın çiftçi için pakette birebir parça yok, en yakın kesim aynı renklerle kullanıldı. Sekiz hareket (bekleme, yürüme, koşma, oturma, çalışma, selam, yeme, içme) iki bedende de oynuyor. Elma ve çay bardağı eli izliyor.
+
+Sokaklarda web'deki kurallarla yürüyen kişiler var; rotaları dışa aktarıcı hazırlıyor. Bisiklet, motosiklet ve üstü açık otomobilde sürücü görünüyor, kapalı araçların camı koyu. Sınırdan yürüyerek ya da araçla komşu mahalleye geçiliyor. Kameranın önüne giren bina çizilmiyor, gölgesi kalıyor.
+
+Onaylı arayüz gerçek sunucu verisine bağlandı. Geniş ekran, dik telefon ve yan telefon ölçülerinde taşma testi var. Onaylı sayfadaki "Susuzluk" etiketi oyunda "Su": dolu çubuk iyi anlama geldiği için "Susuzluk" ters okunuyordu.
+
+Açık: saç modeli, sakal, gözlük, şapka, çanta, boy ve vücut seçimleri Unity'de henüz görünmüyor (onaylı sette parçaları yok). Dokunarak yürüme yok. İç mekânda sokaktan giren kişiler çizilmiyor.

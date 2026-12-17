@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "room:jobs",
- "name": "jobs",
+ "name": "İş Bulma Merkezi",
  "look": "room",
  "outdoor": false,
  "home": false,

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "room:house",
- "name": "house",
+ "name": "Ev",
  "look": "home",
  "outdoor": false,
  "home": true,

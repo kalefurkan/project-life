@@ -45,7 +45,22 @@ namespace ProjectLife.Net
         public void RefreshSoon() => dirty = true;
 
         /// <summary>Eat or drink one item. The server checks and applies it; a fresh request id makes a repeat harmless.</summary>
-        public Task<bool> Consume(string sku) => Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"consume\",\"sku\":\"" + sku + "\"}");
+        public async Task<bool> Consume(string sku)
+        {
+            if (!await Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"consume\",\"sku\":\"" + sku + "\"}")) return false;
+            _ = Show(sku is "water" or "tea" or "coffee" ? "drink" : "eat", 3f);
+            return true;
+        }
+
+        int shows;
+        /// <summary>Lets everybody see a movement for a moment. Nothing is earned by it; the server only passes it on.</summary>
+        async Task Show(string gesture, float seconds)
+        {
+            int mine = ++shows;
+            await room.Send("gesture", gesture);
+            await Task.Delay((int)(seconds * 1000));
+            if (mine == shows && this != null && room != null) await room.Send("gesture", "");
+        }
 
         /// <summary>Buy one item; the server takes the money and refuses anyone who is not inside the market.</summary>
         public Task<bool> Buy(string sku) => Act("/api/life/action", "{\"requestId\":\"" + Guid.NewGuid() + "\",\"kind\":\"buy\",\"sku\":\"" + sku + "\"}");

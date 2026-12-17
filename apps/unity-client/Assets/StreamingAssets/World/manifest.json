@@ -503,56 +503,56 @@
   {
    "id": "room:market",
    "file": "rooms/market.json",
-   "name": "market",
+   "name": "Çınar Market",
    "home": false,
    "solids": 9
   },
   {
    "id": "room:barber",
    "file": "rooms/barber.json",
-   "name": "barber",
+   "name": "Berber",
    "home": false,
    "solids": 7
   },
   {
    "id": "room:lodging",
    "file": "rooms/lodging.json",
-   "name": "lodging",
+   "name": "Konaklama",
    "home": false,
    "solids": 5
   },
   {
    "id": "room:office",
    "file": "rooms/office.json",
-   "name": "office",
+   "name": "Ofis",
    "home": false,
    "solids": 9
   },
   {
    "id": "room:school",
    "file": "rooms/school.json",
-   "name": "school",
+   "name": "Okul",
    "home": false,
    "solids": 9
   },
   {
    "id": "room:university",
    "file": "rooms/university.json",
-   "name": "university",
+   "name": "Üniversite",
    "home": false,
    "solids": 9
   },
   {
    "id": "room:police",
    "file": "rooms/police.json",
-   "name": "police",
+   "name": "Polis Merkezi",
    "home": false,
    "solids": 9
   },
   {
    "id": "room:jobs",
    "file": "rooms/jobs.json",
-   "name": "jobs",
+   "name": "İş Bulma Merkezi",
    "home": false,
    "solids": 9
   },
@@ -727,21 +727,21 @@
   {
    "id": "room:apartment",
    "file": "rooms/apartment.json",
-   "name": "apartment",
+   "name": "Daire",
    "home": true,
    "solids": 3
   },
   {
    "id": "room:house",
    "file": "rooms/house.json",
-   "name": "house",
+   "name": "Ev",
    "home": true,
    "solids": 4
   },
   {
    "id": "room:villa",
    "file": "rooms/villa.json",
-   "name": "villa",
+   "name": "Villa",
    "home": true,
    "solids": 6
   }

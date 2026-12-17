@@ -1,135 +1,347 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace ProjectLife.Net
 {
     /// <summary>
-    /// First in-game HUD (uGUI, built in code, placeholder styling): wallet, the nine needs as bars, and the city chat.
-    /// It only shows server data and sends chat; nothing here changes game state.
+    /// The approved interface (docs/design/ui): name of the place and wallet on top, the needs under it, the menu in a column on
+    /// wide screens and in two columns on phones, one cream panel, and the dark bar with the action at hand. It only shows server
+    /// data and sends requests; nothing here changes game state.
     /// </summary>
     public partial class HudView : MonoBehaviour
     {
         public LifeClient life; public ChatClient chat;
         /// <summary>True while the own character is inside the market (set by the bootstrap); only shows the shop, the server still checks.</summary>
         public System.Func<bool> inMarket;
-        Transform shop; GameObject shopButton;
-        public bool ShopOpen => shop != null && shop.gameObject.activeSelf;
-        public bool ShopAvailable => shopButton != null && shopButton.activeSelf;
         public static bool TypingInChat;
-        Text wallet, chatLog, status; InputField input; Image[] fills; Text[] needLabels; Canvas canvas;
-        static readonly (string name, string label)[] Needs = {
-            ("fullness","Tokluk"),("hydration","Su"),("energy","Enerji"),("health","Sağlık"),("hygiene","Hijyen"),
-            ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
         static readonly CultureInfo Tr = new("tr-TR");
 
-        string shownError; float errorUntil; Transform work; string workKey; Transform bag, goalPanel, bank; Text bankText; Text actionNote; string bagKey, goalKey;
+        // ---- colours and measures of the approved page (CSS pixels) ----
+        static readonly Color Page = WorldArt.Hex("e5e8d9"), Ink = WorldArt.Hex("183d35"), Cream = WorldArt.Hex("f9f8ef"), Green = WorldArt.Hex("185b50"),
+            Border = WorldArt.Hex("77968a"), Line = WorldArt.Hex("d9ddd2"), Bar = WorldArt.Hex("163e36"), Good = WorldArt.Hex("11665a"), Bad = WorldArt.Hex("b3402f");
+        const float Touch = 44, Gap = 4;
+
+        static readonly (string name, string label)[] Needs = {
+            ("fullness","Tokluk"),("energy","Enerji"),("hydration","Su"),("health","Sağlık"),("hygiene","Hijyen"),
+            ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
+        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya") };
+
+        class Card { public RectTransform root, content; public float y, width; public string drawn; }
+        readonly Dictionary<string, Card> cards = new();
+        readonly Dictionary<string, (Image fill, Text text)> menu = new();
         /// <summary>Buttons by name ("use:water", "claim:work_1"), for tests.</summary>
-        public readonly System.Collections.Generic.Dictionary<string, Button> Buttons = new();
-        public bool InventoryOpen => bag != null && bag.gameObject.activeSelf;
-        public bool GoalsOpen => goalPanel != null && goalPanel.gameObject.activeSelf;
+        public readonly Dictionary<string, Button> Buttons = new();
+
+        Canvas canvas; Camera cam; Font font, serif; Vector2 size; bool narrow; float scale, panelTop, left;
+        string open; Text title, wallet, chatLog, note, heard; RectTransform needsRow, header, footer, noteBox, heardBox; Image[] fills; GameObject[] needItems; bool allNeeds;
+        InputField input; string shownError; float errorUntil; int heardCount;
+
+        public bool ShopAvailable => inMarket != null && inMarket();
+        public bool ShopOpen => open == "shop"; public bool InventoryOpen => open == "bag"; public bool GoalsOpen => open == "goals";
+        public string OpenPanel => open;
         public Canvas Canvas => canvas;
         public string WalletText => wallet != null ? wallet.text : null;
         public string ChatText => chatLog != null ? chatLog.text : null;
+        public bool Narrow => narrow;
 
         void OnDestroy() { if (canvas != null) Destroy(canvas.gameObject); }
 
-        public void Build(Camera cam)
+        public void Build(Camera camera)
         {
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            canvas = new GameObject("HUD").AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 1f;
-            var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(960, 540);
-            canvas.gameObject.AddComponent<GraphicRaycaster>();
+            cam = camera; font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            serif = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Noto Serif", "Times New Roman" }, 32);
             if (FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
                 new GameObject("EventSystem").AddComponent<UnityEngine.EventSystems.EventSystem>().gameObject.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+            canvas = new GameObject("HUD").AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = cam.nearClipPlane + .05f;
+            canvas.gameObject.AddComponent<GraphicRaycaster>();
+            Arrange();
+        }
 
-            BuildInteractions(font);
-            var panel = Panel("Needs", new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -10), new Vector2(210, 200), new Color(0, 0, 0, 0.45f));
-            wallet = Label(panel, font, "₺ …", 20, new Vector2(8, -6), new Vector2(194, 26), TextAnchor.UpperLeft);
-            fills = new Image[Needs.Length]; needLabels = new Text[Needs.Length];
+        /// <summary>One CSS pixel of the design: from the pixel density on a phone, from the window elsewhere.</summary>
+        float Scale(float w, float h) => Application.isMobilePlatform && Screen.dpi > 0 ? Screen.dpi / 163f : w < h ? w / 390f : h / 768f;
+
+        void Arrange()
+        {
+            foreach (Transform t in canvas.transform) Destroy(t.gameObject);
+            Buttons.Clear(); cards.Clear(); menu.Clear();
+            size = new Vector2(cam.pixelWidth, cam.pixelHeight); scale = Scale(size.x, size.y); canvas.scaleFactor = scale;
+            float w = size.x / scale, h = size.y / scale; narrow = w <= 600;
+            // Cut-outs and the home bar of a phone.
+            var safe = Screen.safeArea; bool phone = Application.isMobilePlatform;
+            float padTop = phone ? (Screen.height - safe.yMax) / scale : 0, padBottom = phone ? safe.yMin / scale : 0, padSide = phone ? Mathf.Max(safe.xMin, Screen.width - safe.xMax) / scale : 0;
+            bool low = h < 480; float pad = narrow ? 16 : 20; left = pad + padSide; float inner = w - left * 2;
+
+            // Header: the page colour behind it keeps the text readable over the world.
+            float head = low ? 56 : narrow ? 104 : 108;
+            header = Box("Header", canvas.transform, 0, 0, w, head + padTop, WithAlpha(Page, .94f), 0);
+            headHeight0 = head + padTop;
+            title = Label(header, "", left, padTop + (narrow ? 12 : 10), low ? inner * .34f : inner * .68f, 40, narrow || low ? 28 : 34, Ink, TextAnchor.MiddleLeft, serif);
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            wallet = Label(header, "₺ …", left + inner - 170, padTop + (narrow ? 12 : 10), 170, 40, narrow ? 21 : 24, Ink, TextAnchor.MiddleRight); wallet.fontStyle = FontStyle.Bold;
+            needsRow = Empty("Needs", header, left + (low ? inner * .36f : 0), padTop + (low ? 6 : 56), low ? inner * .42f : inner, 44);
+            BuildNeeds();
+
+            // Menu and panel.
+            float top = head + padTop + (low ? 8 : 16), bottom = h - padBottom - (low ? 8 : 16), navWidth = narrow ? inner : 200, cell = narrow ? (inner - Gap) / 2 : navWidth, row = low ? 40 : Touch;
+            for (int i = 0; i < Menu.Length; i++)
+            {
+                var (key, label) = Menu[i]; float x = narrow ? left + i % 2 * (cell + Gap) : left, y = top + (narrow ? i / 2 : i) * (row + Gap);
+                var b = Press(canvas.transform, label, x, y, cell, row, () => Toggle(key), "open:" + key, false);
+                menu[key] = (b.targetGraphic as Image, b.GetComponentInChildren<Text>());
+            }
+            float panelX = narrow ? left : left + navWidth + 20; panelTop = narrow ? top + 3 * (row + Gap) + 12 : top;
+            float panelWidth = narrow ? inner : Mathf.Min(480, inner - navWidth - 20), footHeight = low ? 52 : 72;
+            foreach (var (key, _) in Menu) MakeCard(key, panelX, panelTop, panelWidth, bottom - panelTop - (low ? 0 : footHeight + 12));
+            MakeCard("garage", panelX, panelTop, panelWidth, bottom - panelTop - (low ? 0 : footHeight + 12));
+            BuildChat(); BuildGarage();
+
+            // The action at hand.
+            float footWidth = narrow ? inner : Mathf.Min(520, inner), footX = narrow ? left : low ? left + inner - footWidth : (w - footWidth) / 2;
+            footer = Box("Footer", canvas.transform, footX, bottom - footHeight, footWidth, footHeight, Bar, 12);
+            var kbd = Box("Key", footer, 14, (footHeight - 28) / 2, 28, 28, Color.white, 5); Label(kbd, "E", 0, 0, 28, 28, 14, Ink, TextAnchor.MiddleCenter);
+            prompt = Label(footer, "", 54, 0, footWidth - 54 - 124, footHeight, 16, Color.white, TextAnchor.MiddleLeft);
+            interaction = Press(footer, "Etkileşim", footWidth - 14 - 100, (footHeight - Mathf.Min(Touch, footHeight - 8)) / 2, 100, Mathf.Min(Touch, footHeight - 8), Interact, "interact", false);
+
+            // What people nearby say while the chat is closed, and answers of the server.
+            float noteY = bottom - footHeight - 12;
+            noteBox = Box("Note", canvas.transform, footX, noteY - 40, footWidth, 40, Cream, 8); note = Label(noteBox, "", 14, 0, footWidth - 28, 40, 15, Bad, TextAnchor.MiddleLeft);
+            heardBox = Box("Heard", canvas.transform, narrow ? left : left + navWidth + 20, narrow ? panelTop : top, narrow ? inner : 360, 40, WithAlpha(Cream, .95f), 8); heard = Label(heardBox, "", 14, 0, (narrow ? inner : 360) - 28, 40, 15, Ink, TextAnchor.MiddleLeft);
+            noteBox.gameObject.SetActive(false); heardBox.gameObject.SetActive(false);
+            shown = default; ShowAction(); Show(open);
+        }
+
+        void BuildNeeds()
+        {
+            fills = new Image[Needs.Length]; needItems = new GameObject[Needs.Length];
             for (int i = 0; i < Needs.Length; i++)
             {
-                float y = -38 - i * 17;
-                needLabels[i] = Label(panel, font, Needs[i].label, 12, new Vector2(8, y), new Vector2(80, 16), TextAnchor.MiddleLeft);
-                var back = Panel("bar", panel, new Vector2(0, 1), new Vector2(0, 1), new Vector2(92, y - 3), new Vector2(108, 10), new Color(1, 1, 1, 0.18f));
-                fills[i] = Panel("fill", back.transform, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(108, 0), new Color(0.3f, 0.8f, 0.4f)).GetComponent<Image>();
-                fills[i].rectTransform.anchorMax = new Vector2(0, 1); fills[i].rectTransform.pivot = new Vector2(0, 0.5f);
+                var item = Empty(Needs[i].name, needsRow, 0, 0, 92, 44); needItems[i] = item.gameObject;
+                Label(item, Needs[i].label, 0, 0, 92, 22, 15, Ink, TextAnchor.MiddleLeft);
+                var back = Box("meter", item, 0, 26, 92, 8, Border, 4); var inner = Box("inner", back, 1, 1, 90, 6, Color.white, 3);
+                fills[i] = Box("fill", inner, 0, 0, 90, 6, Good, 3).GetComponent<Image>();
             }
-            status = Label(canvas.transform, font, "", 11, new Vector2(10, -214), new Vector2(210, 16), TextAnchor.UpperLeft, new Vector2(0, 1));
+            var tap = needsRow.gameObject.AddComponent<Image>(); tap.color = Color.clear;
+            var b = needsRow.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(() => allNeeds = !allNeeds); Buttons["needs"] = b;
+        }
 
-            Button(canvas.transform, font, "Envanter (I)", new Vector2(1, 1), new Vector2(-10, -10), new Vector2(120, 26), () => Toggle(bag), "open:bag");
-            Button(canvas.transform, font, "Görevler (G)", new Vector2(1, 1), new Vector2(-138, -10), new Vector2(120, 26), () => Toggle(goalPanel), "open:goals");
-            bag = Panel("Inventory", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 260), new Color(0, 0, 0, 0.6f));
-            goalPanel = Panel("Goals", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 300), new Color(0, 0, 0, 0.6f));
-            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false);
-            shopButton = Button(canvas.transform, font, "Market (M)", new Vector2(1, 1), new Vector2(-394, -10), new Vector2(120, 26), () => Toggle(shop), "open:shop").gameObject;
-            shop = Panel("Shop", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 230), new Color(0, 0, 0, 0.6f));
-            shop.gameObject.SetActive(false); shopButton.SetActive(false);
-            Label(shop, font, "Market", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
-            var products = GameConfig.Data.products;
-            for (int i = 0; i < products.Length; i++)
+        /// <summary>Tokluk, Enerji and Su always, the others when they need attention or after a tap on the row.</summary>
+        void PlaceNeeds(LifeSummary l)
+        {
+            double[] v = { l.fullness, l.energy, l.hydration, l.health, l.hygiene, l.happiness, l.social, l.stress, l.motivation };
+            float room = needsRow.sizeDelta.x, step = narrow ? Mathf.Max(98, (room - 92) / 2) : 106; int place = 0, fit = Mathf.Max(3, Mathf.FloorToInt((room - 92) / step + .01f) + 1);
+            for (int i = 0; i < Needs.Length; i++)
             {
-                var item = products[i]; float y = -36 - i * 30;
-                Label(shop, font, item.name + "  ₺" + (item.priceMinor / 100.0).ToString("N2", Tr), 13, new Vector2(10, y), new Vector2(200, 26), TextAnchor.MiddleLeft);
-                Button(shop, font, "Satın al", new Vector2(0, 1), new Vector2(230, y), new Vector2(80, 26), () => _ = life.Buy(item.sku), "buy:" + item.sku);
+                float f = Mathf.Clamp01((float)(v[i] / 100.0)); bool bad = Needs[i].name == "stress" ? f > .7f : f < .25f;   // stress is bad when high, everything else when low
+                fills[i].rectTransform.sizeDelta = new Vector2(90 * f, 6); fills[i].color = bad ? Bad : Good;
+                bool visible = i < 3 || allNeeds || bad && place < fit;
+                needItems[i].SetActive(visible); if (!visible) continue;
+                ((RectTransform)needItems[i].transform).anchoredPosition = new Vector2(place % fit * step, -(place / fit) * 42); place++;
             }
-            Button(canvas.transform, font, "Banka (B)", new Vector2(1, 1), new Vector2(-266, -10), new Vector2(120, 26), () => Toggle(bank), "open:bank");
-            bank = Panel("Bank", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -44), new Vector2(320, 150), new Color(0, 0, 0, 0.6f));
-            bank.gameObject.SetActive(false);
-            Label(bank, font, "Banka", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
-            bankText = Label(bank, font, "", 13, new Vector2(10, -36), new Vector2(300, 40), TextAnchor.UpperLeft);
-            Button(bank, font, "₺50 yatır", new Vector2(0, 1), new Vector2(10, -80), new Vector2(145, 26), () => _ = life.Deposit(5000), "bank:deposit");
-            Button(bank, font, "₺50 çek", new Vector2(0, 1), new Vector2(165, -80), new Vector2(145, 26), () => _ = life.Withdraw(5000), "bank:withdraw");
-            Button(bank, font, "Hepsini yatır", new Vector2(0, 1), new Vector2(10, -112), new Vector2(145, 26), () => { var c = life.Current; if (c != null && c.balanceMinor > 0) _ = life.Deposit(System.Math.Min(c.balanceMinor, 1000000)); }, "bank:depositAll");
-            Button(bank, font, "Hepsini çek", new Vector2(0, 1), new Vector2(165, -112), new Vector2(145, 26), () => { var c = life.Current; if (c != null && c.bankBalanceMinor > 0) _ = life.Withdraw(System.Math.Min(c.bankBalanceMinor, 1000000)); }, "bank:withdrawAll");
-            work = new GameObject("Work", typeof(RectTransform)).transform; work.SetParent(shop, false);
-            var wr = (RectTransform)work; wr.anchorMin = wr.anchorMax = wr.pivot = new Vector2(0, 1); wr.anchoredPosition = new Vector2(0, -132); wr.sizeDelta = new Vector2(320, 98);
-            actionNote = Label(canvas.transform, font, "", 13, new Vector2(-10, -350), new Vector2(320, 20), TextAnchor.UpperRight, new Vector2(1, 1));
-            actionNote.color = new Color(1f, 0.55f, 0.5f);
-            this.font = font;
+            float more = (Mathf.Max(1, Mathf.CeilToInt(place / (float)fit)) - 1) * 42;
+            header.sizeDelta = new Vector2(header.sizeDelta.x, headHeight0 + more);
+            if (more > 0) header.SetAsLastSibling();
+        }
+        float headHeight0;
 
-            var box = Panel("Chat", new Vector2(0, 0), new Vector2(0, 0), new Vector2(10, 10), new Vector2(360, 150), new Color(0, 0, 0, 0.45f));
-            chatLog = Label(box, font, "", 12, new Vector2(8, 34), new Vector2(344, 108), TextAnchor.LowerLeft, new Vector2(0, 0));
-            var field = Panel("InputBack", box, new Vector2(0, 0), new Vector2(0, 0), new Vector2(8, 6), new Vector2(344, 24), new Color(1, 1, 1, 0.9f));
-            var inText = Label(field.transform, font, "", 13, new Vector2(6, 0), new Vector2(332, 24), TextAnchor.MiddleLeft, new Vector2(0, 0)); inText.color = Color.black;
-            var hint = Label(field.transform, font, "Enter: yaz (yakındakiler duyar)", 12, new Vector2(6, 0), new Vector2(332, 24), TextAnchor.MiddleLeft, new Vector2(0, 0)); hint.color = new Color(0, 0, 0, 0.4f);
-            // Ready phrases: the only way to talk for characters under 18 (the server enforces the age rule).
-            var said = GameConfig.Data.phrases;
-            for (int i = 0; i < said.Length; i++)
-            {
-                int index = i;
-                Button(canvas.transform, font, said[i], new Vector2(0, 0), new Vector2(378, 10 + (said.Length - 1 - i) * 30), new Vector2(170, 26), () => { if (chat != null) _ = chat.SendPhrase("nearby", index); }, "say:" + i);
-            }
-            input = field.gameObject.AddComponent<InputField>(); input.textComponent = inText; input.placeholder = hint;
+        // ---- panels ----
+        void MakeCard(string key, float x, float y, float w, float max)
+        {
+            var root = Box("Panel " + key, canvas.transform, x, y, w, 120, Cream, 14); root.gameObject.AddComponent<RectMask2D>();
+            var content = Empty("content", root, 0, 0, w, 120);
+            var scroll = root.gameObject.AddComponent<ScrollRect>(); scroll.content = content; scroll.horizontal = false; scroll.movementType = ScrollRect.MovementType.Clamped; scroll.viewport = root;
+            cards[key] = new Card { root = root, content = content, width = w }; root.gameObject.SetActive(false); limits[key] = max;
+        }
+        readonly Dictionary<string, float> limits = new();
+
+        bool Fresh(string panel, string state, out Card card)
+        {
+            card = cards[panel];
+            if (card.drawn == state) return false;
+            card.drawn = state; card.y = 20;
+            foreach (Transform t in card.content) Destroy(t.gameObject);
+            return true;
+        }
+        void Heading(Card c, string text) { var t = Label(c.content, text, 20, c.y, c.width - 40, 28, 22, Ink, TextAnchor.MiddleLeft); t.fontStyle = FontStyle.Bold; c.y += 40; }
+        void Says(Card c, string text, float height = 24) { Label(c.content, text, 20, c.y, c.width - 40, height, 15, Ink, TextAnchor.UpperLeft); c.y += height + 6; }
+        /// <summary>A line of a list; with `act` a button stands at its end.</summary>
+        void Row(Card c, string text, string button = null, UnityEngine.Events.UnityAction act = null, string key = null, bool enabled = true, string small = null)
+        {
+            float bw = button == null ? 0 : 104;
+            Label(c.content, text, 20, c.y + (small == null ? 6 : 2), c.width - 40 - bw - 8, small == null ? 40 : 28, 16, Ink, TextAnchor.MiddleLeft);
+            if (small != null) Label(c.content, small, 20, c.y + 28, c.width - 40 - bw - 8, 20, 13, WithAlpha(Ink, .75f), TextAnchor.MiddleLeft);
+            if (button != null) { var b = Press(c.content, button, c.width - 20 - bw, c.y + 4, bw, Touch, act, key, true); b.interactable = enabled; if (!enabled) (b.targetGraphic as Image).color = WithAlpha(Green, .45f); }
+            Box("line", c.content, 20, c.y + 52, c.width - 40, 1, Line, 0); c.y += 54;
+        }
+        void Pair(Card c, string a, UnityEngine.Events.UnityAction first, string keyA, string b, UnityEngine.Events.UnityAction second, string keyB)
+        {
+            float w = (c.width - 48) / 2; Press(c.content, a, 20, c.y, w, Touch, first, keyA, true); Press(c.content, b, 28 + w, c.y, w, Touch, second, keyB, true); c.y += Touch + 8;
+        }
+        void Done(string panel, Card c)
+        {
+            float full = c.y + 14; c.content.sizeDelta = new Vector2(c.width, full);
+            c.root.sizeDelta = new Vector2(c.width, Mathf.Min(full, limits[panel]));
+        }
+        void Forget(string prefix) { foreach (var old in new List<string>(Buttons.Keys)) if (old.StartsWith(prefix)) Buttons.Remove(old); }
+
+        void BuildChat()
+        {
+            var c = cards["chat"]; c.y = 20; Heading(c, "Mahalle sohbeti");
+            var log = Empty("log", c.content, 20, c.y, c.width - 40, 108); log.gameObject.AddComponent<RectMask2D>();
+            chatLog = Label(log, "", 0, 0, c.width - 40, 108, 15, Ink, TextAnchor.LowerLeft); chatLog.supportRichText = true; c.y += 116;
+            var back = Box("Input", c.content, 20, c.y, c.width - 40, Touch, Border, 8); var field = Box("fill", back, 1, 1, c.width - 42, Touch - 2, Color.white, 8);
+            var inText = Label(field, "", 12, 0, c.width - 66, Touch - 2, 16, Ink, TextAnchor.MiddleLeft); var hint = Label(field, "Mesaj yaz (yakındakiler duyar)", 12, 0, c.width - 66, Touch - 2, 16, WithAlpha(Ink, .6f), TextAnchor.MiddleLeft);
+            input = field.gameObject.AddComponent<InputField>(); input.textComponent = inText; input.placeholder = hint; inText.supportRichText = false;
             input.onEndEdit.AddListener(text =>
             {
                 TypingInChat = false;
                 if (!string.IsNullOrWhiteSpace(text) && chat != null) _ = chat.SendText("nearby", text.Trim());
                 input.text = "";
             });
+            c.y += Touch + 8;
+            // Ready phrases: the only way to talk for characters under 18 (the server enforces the age rule).
+            var said = GameConfig.Data.phrases; float w = (c.width - 48) / 2;
+            for (int i = 0; i < said.Length; i++)
+            {
+                int index = i; Press(c.content, said[i], 20 + i % 2 * (w + 8), c.y, w, Touch, () => { if (chat != null) _ = chat.SendPhrase("nearby", index); }, "say:" + i, false, 14);
+                if (i % 2 == 1 || i == said.Length - 1) c.y += Touch + 6;
+            }
+            Done("chat", c);
         }
 
-        Font font;
-        void Toggle(Transform panel)
+        void DrawShop()
         {
-            bool open = !panel.gameObject.activeSelf;
-            bag.gameObject.SetActive(false); goalPanel.gameObject.SetActive(false); shop.gameObject.SetActive(false); bank.gameObject.SetActive(false); garage.gameObject.SetActive(false);   // one panel at a time
-            panel.gameObject.SetActive(open);
-            if (open) life?.RefreshSoon();
+            bool here = ShopAvailable;
+            if (!Fresh("shop", here.ToString(), out var c)) return;
+            Heading(c, "Çınar Market");
+            foreach (var item in GameConfig.Data.products) Row(c, item.name + " · " + Money(item.priceMinor), "Satın al", () => _ = life.Buy(item.sku), "buy:" + item.sku, here);
+            if (!here) Says(c, "Satın almak için marketin içinde olmalısın.", 40);
+            Done("shop", c);
         }
 
-        Button Button(Transform parent, Font f, string text, Vector2 corner, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction onClick, string key)
+        void DrawBank(LifeSummary l)
         {
-            var img = Panel(key, parent, corner, corner, pos, size, new Color(0.2f, 0.45f, 0.75f, 0.95f));
-            var b = img.gameObject.AddComponent<Button>(); b.targetGraphic = img; b.onClick.AddListener(onClick);
-            Label(img.transform, f, text, 12, Vector2.zero, size, TextAnchor.MiddleCenter);
+            if (!Fresh("bank", l.balanceMinor + ":" + l.bankBalanceMinor, out var c)) return;
+            Heading(c, "Mahalle bankası"); Row(c, "Cüzdan · " + Money(l.balanceMinor)); Row(c, "Hesap bakiyesi · " + Money(l.bankBalanceMinor)); c.y += 8;
+            Pair(c, "₺50 yatır", () => _ = life.Deposit(5000), "bank:deposit", "₺50 çek", () => _ = life.Withdraw(5000), "bank:withdraw");
+            Pair(c, "Hepsini yatır", () => { var now = life.Current; if (now != null && now.balanceMinor > 0) _ = life.Deposit(System.Math.Min(now.balanceMinor, 100_000_000)); }, "bank:depositAll",
+                "Hepsini çek", () => { var now = life.Current; if (now != null && now.bankBalanceMinor > 0) _ = life.Withdraw(System.Math.Min(now.bankBalanceMinor, 100_000_000)); }, "bank:withdrawAll");
+            Done("bank", c);
+        }
+
+        // Rows are rebuilt only when the data they show changes, so a click is never lost to a rebuild.
+        void DrawBag(LifeSummary l)
+        {
+            var stacks = l.inventory ?? new InventoryStack[0]; var key = new StringBuilder("k");
+            foreach (var s in stacks) key.Append(s.sku).Append(s.quantity).Append(';');
+            if (!Fresh("bag", key.ToString(), out var c)) return;
+            Forget("use:"); Heading(c, "Envanter");
+            if (stacks.Length == 0) Says(c, "Çantan boş. Marketten bir şeyler alabilirsin.", 40);
+            foreach (var stack in stacks) Row(c, GameConfig.ProductName(stack.sku) + " × " + stack.quantity, "Kullan", () => _ = life.Consume(stack.sku), "use:" + stack.sku);
+            Done("bag", c);
+        }
+
+        void DrawWork(LifeSummary l)
+        {
+            var s = l.marketShift; bool on = s != null && !string.IsNullOrEmpty(s.id) && s.stock != null && s.stock.Length > 0, here = ShopAvailable;
+            if (!Fresh("shift", (on ? s.id + ":" + s.placed : "none") + here, out var c)) return;
+            Forget("work:"); Heading(c, "Market vardiyası");
+            if (!on)
+            {
+                Says(c, here ? "Kolileri doğru rafa diz, ücretini al." : "Vardiya Çınar Market'in içinde başlar.", 24); c.y += 4;
+                var b = Press(c.content, "Vardiyaya başla", 20, c.y, c.width - 40, Touch, () => _ = life.StartShelving(), "work:start", true); b.interactable = here; if (!here) (b.targetGraphic as Image).color = WithAlpha(Green, .45f);
+                c.y += Touch + 8;
+            }
+            else
+            {
+                Row(c, "Rafları doldur · " + s.placed + " / " + s.stock.Length);
+                if (s.placed < s.stock.Length)
+                {
+                    var sku = s.stock[s.placed]; Says(c, GameConfig.ProductName(sku) + " kolisi hangi rafa?");
+                    var shelves = GameConfig.Data.shelves; float w = (c.width - 40 - (shelves.Length - 1) * 8) / shelves.Length;
+                    for (int i = 0; i < shelves.Length; i++) { var shelf = shelves[i]; Press(c.content, shelf.name, 20 + i * (w + 8), c.y, w, Touch, () => _ = life.PlaceStock(s.id, sku, shelf.id), "work:" + shelf.id, false, 14); }
+                    c.y += Touch + 8;
+                }
+                else { Press(c.content, "Vardiyayı bitir", 20, c.y, c.width - 40, Touch, () => _ = life.FinishWork(s.id), "work:finish", true); c.y += Touch + 8; }
+            }
+            Done("shift", c);
+        }
+
+        void DrawGoals(GoalState g)
+        {
+            var key = new StringBuilder("k");
+            foreach (var goal in g.goals) key.Append(goal.id).Append(goal.period).Append(goal.progress).Append(goal.claimed).Append(';');
+            if (!Fresh("goals", key.ToString(), out var c)) return;
+            Forget("claim:"); Heading(c, "Günün görevleri");
+            foreach (var goal in g.goals)
+            {
+                var small = (goal.period == "day" ? "Bugün" : "Bu hafta") + " · " + (goal.claimed ? "Tamamlandı" : goal.progress + " / " + goal.target) + " · " + Money(goal.rewardMinor);
+                if (!goal.claimed && goal.progress >= goal.target) Row(c, goal.title, "Ödülü al", () => _ = life.ClaimGoal(goal.id), "claim:" + goal.id, true, small); else Row(c, goal.title, small: small);
+            }
+            Done("goals", c);
+        }
+
+        void BuildGarage()
+        {
+            var c = cards["garage"]; c.y = 20; Heading(c, "Araç kirala"); Says(c, "Ücretli araçlara vergi eklenebilir.");
+            foreach (var rental in GameConfig.Data.rentals) Row(c, rental.name + " · " + (rental.feeMinor == 0 ? "Ücretsiz" : Money(rental.feeMinor)), "Kirala", () => Rent(rental.id), "rent:" + rental.id);
+            Done("garage", c);
+        }
+
+        void Toggle(string key) { Show(open == key ? null : key); if (open != null) life?.RefreshSoon(); }
+        void Show(string key)
+        {
+            open = key;   // one panel at a time
+            foreach (var (name, card) in cards) card.root.gameObject.SetActive(name == key);
+            foreach (var (name, b) in menu) { b.fill.color = name == key ? Green : Cream; b.text.color = name == key ? Color.white : Ink; }
+            if (key != "chat" && input != null && input.isFocused) input.DeactivateInputField();
+        }
+
+        // ---- pieces ----
+        static Color WithAlpha(Color c, float a) { c.a = a; return c; }
+        static string Money(long minor) => "₺" + (minor / 100.0).ToString(minor % 100 == 0 ? "N0" : "N2", Tr);
+        static readonly Dictionary<int, Sprite> corners = new();
+        /// <summary>A white rounded square that stretches between its corners; drawn at 4 pixels per unit so it stays sharp on a phone.</summary>
+        static Sprite Rounded(int radius)
+        {
+            if (corners.TryGetValue(radius, out var known) && known != null) return known;
+            int r = radius * 4, n = r * 2 + 4; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "Rounded " + radius, wrapMode = TextureWrapMode.Clamp }; var px = new Color32[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float dx = Mathf.Max(0, Mathf.Max(r - x - .5f, x + .5f - (n - r))), dy = Mathf.Max(0, Mathf.Max(r - y - .5f, y + .5f - (n - r)));
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(r - Mathf.Sqrt(dx * dx + dy * dy) + .5f)));
+            }
+            t.SetPixels32(px); t.Apply();
+            return corners[radius] = Sprite.Create(t, new Rect(0, 0, n, n), Vector2.one / 2, 400, 0, SpriteMeshType.FullRect, Vector4.one * (r + 1));
+        }
+
+        static RectTransform Empty(string name, Transform parent, float x, float y, float w, float h)
+        {
+            var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(parent, false);
+            r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1); r.anchoredPosition = new Vector2(x, -y); r.sizeDelta = new Vector2(w, h); return r;
+        }
+        static RectTransform Box(string name, Transform parent, float x, float y, float w, float h, Color c, int radius)
+        {
+            var r = Empty(name, parent, x, y, w, h); var img = r.gameObject.AddComponent<Image>(); img.color = c;
+            if (radius > 0) { img.sprite = Rounded(radius); img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1; }
+            return r;
+        }
+        Text Label(Transform parent, string text, float x, float y, float w, float h, int size, Color c, TextAnchor anchor, Font f = null)
+        {
+            var t = Empty("Text", parent, x, y, w, h).gameObject.AddComponent<Text>(); t.font = f != null ? f : font; t.fontSize = size; t.text = text; t.color = c; t.alignment = anchor;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false; return t;
+        }
+        Button Press(Transform parent, string text, float x, float y, float w, float h, UnityEngine.Events.UnityAction act, string key, bool primary, int size = 16)
+        {
+            var edge = Box(key, parent, x, y, w, h, Border, 8); var fill = Box("fill", edge, 1, 1, w - 2, h - 2, primary ? Green : Cream, 8);
+            var b = edge.gameObject.AddComponent<Button>(); b.targetGraphic = fill.GetComponent<Image>(); b.onClick.AddListener(act);
+            bool menuItem = key.StartsWith("open:"); Label(fill, text, menuItem ? 14 : 6, 0, w - (menuItem ? 28 : 14), h - 2, size, primary ? Color.white : Ink, menuItem ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter);
             Buttons[key] = b; return b;
         }
-
-        static void Empty(Transform t) { for (int i = t.childCount - 1; i >= 0; i--) Destroy(t.GetChild(i).gameObject); }
 
         static string Refusal(string code) => code switch
         {
@@ -146,132 +358,48 @@ namespace ProjectLife.Net
             _ => "İşlem yapılamadı (" + code + ")",
         };
 
-        // Rows are rebuilt only when the data they show changes, so a click is never lost to a rebuild.
-        void DrawBag(LifeSummary l)
-        {
-            var stacks = l.inventory ?? new InventoryStack[0];
-            var key = new StringBuilder("k");
-            foreach (var s in stacks) key.Append(s.sku).Append(s.quantity).Append(';');
-            if (key.ToString() == bagKey) return;
-            bagKey = key.ToString(); Empty(bag);
-            Label(bag, font, "Envanter", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
-            if (stacks.Length == 0) Label(bag, font, "Çantan boş. Marketten bir şeyler alabilirsin.", 12, new Vector2(10, -36), new Vector2(300, 40), TextAnchor.UpperLeft);
-            for (int i = 0; i < stacks.Length; i++)
-            {
-                var stack = stacks[i]; float y = -36 - i * 30;
-                Label(bag, font, GameConfig.ProductName(stack.sku) + "  ×" + stack.quantity, 13, new Vector2(10, y), new Vector2(200, 26), TextAnchor.MiddleLeft);
-                Button(bag, font, "Kullan", new Vector2(0, 1), new Vector2(230, y), new Vector2(80, 26), () => _ = life.Consume(stack.sku), "use:" + stack.sku);
-            }
-        }
-
-        void DrawWork(LifeSummary l)
-        {
-            var s = l.marketShift;
-            bool open = s != null && !string.IsNullOrEmpty(s.id) && s.stock != null && s.stock.Length > 0;
-            var key = open ? s.id + ":" + s.placed : "none";
-            if (key == workKey) return;
-            workKey = key; Empty(work);
-            foreach (var old in new System.Collections.Generic.List<string>(Buttons.Keys)) if (old.StartsWith("work:")) Buttons.Remove(old);
-            if (!open)
-            {
-                Label(work, font, "Çalış: kolileri doğru rafa diz.", 12, new Vector2(10, -4), new Vector2(300, 20), TextAnchor.UpperLeft);
-                Button(work, font, "Vardiyaya başla", new Vector2(0, 1), new Vector2(10, -28), new Vector2(300, 28), () => _ = life.StartShelving(), "work:start");
-            }
-            else if (s.placed < s.stock.Length)
-            {
-                var sku = s.stock[s.placed];
-                Label(work, font, "Koli " + (s.placed + 1) + "/" + s.stock.Length + ": " + GameConfig.ProductName(sku) + " hangi rafa?", 12, new Vector2(10, -4), new Vector2(300, 20), TextAnchor.UpperLeft);
-                var shelves = GameConfig.Data.shelves;
-                for (int i = 0; i < shelves.Length; i++)
-                {
-                    var shelf = shelves[i];
-                    Button(work, font, shelf.name, new Vector2(0, 1), new Vector2(10 + i * 102, -28), new Vector2(98, 28), () => _ = life.PlaceStock(s.id, sku, shelf.id), "work:" + shelf.id);
-                }
-            }
-            else
-            {
-                Label(work, font, "Bütün koliler yerinde.", 12, new Vector2(10, -4), new Vector2(300, 20), TextAnchor.UpperLeft);
-                Button(work, font, "Vardiyayı bitir ve ücreti al", new Vector2(0, 1), new Vector2(10, -28), new Vector2(300, 28), () => _ = life.FinishWork(s.id), "work:finish");
-            }
-        }
-
-        void DrawGoals(GoalState g)
-        {
-            var key = new StringBuilder("k");
-            foreach (var goal in g.goals) key.Append(goal.id).Append(goal.period).Append(goal.progress).Append(goal.claimed).Append(';');
-            if (key.ToString() == goalKey) return;
-            goalKey = key.ToString(); Empty(goalPanel);
-            Label(goalPanel, font, "Görevler", 15, new Vector2(10, -8), new Vector2(300, 22), TextAnchor.UpperLeft);
-            for (int i = 0; i < g.goals.Length; i++)
-            {
-                var goal = g.goals[i]; float y = -36 - i * 43;
-                Label(goalPanel, font, goal.title, 12, new Vector2(10, y), new Vector2(214, 22), TextAnchor.UpperLeft);
-                var sub = Label(goalPanel, font, (goal.period == "day" ? "Bugün" : "Bu hafta") + " · " + goal.progress + "/" + goal.target + " · ₺" + (goal.rewardMinor / 100.0).ToString("N0", Tr),
-                    11, new Vector2(10, y - 22), new Vector2(214, 18), TextAnchor.UpperLeft);
-                sub.color = new Color(1, 1, 1, 0.65f);
-                if (goal.claimed) Label(goalPanel, font, "Alındı", 12, new Vector2(230, y - 6), new Vector2(80, 26), TextAnchor.MiddleCenter);
-                else if (goal.progress >= goal.target) Button(goalPanel, font, "Ödülü al", new Vector2(0, 1), new Vector2(230, y - 6), new Vector2(80, 26), () => _ = life.ClaimGoal(goal.id), "claim:" + goal.id);
-            }
-        }
-
-        Transform Panel(string name, Vector2 amin, Vector2 amax, Vector2 pos, Vector2 size, Color c) => Panel(name, canvas.transform, amin, amax, pos, size, c).transform;
-        static Image Panel(string name, Transform parent, Vector2 amin, Vector2 amax, Vector2 pos, Vector2 size, Color c)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(parent, false);
-            var r = (RectTransform)go.transform; r.anchorMin = amin; r.anchorMax = amax; r.pivot = amin; r.anchoredPosition = pos; r.sizeDelta = size;
-            var img = go.GetComponent<Image>(); img.color = c; return img;
-        }
-        static Text Label(Transform parent, Font font, string text, int size, Vector2 pos, Vector2 box, TextAnchor anchor, Vector2? corner = null)
-        {
-            var go = new GameObject("Text", typeof(RectTransform), typeof(Text)); go.transform.SetParent(parent, false);
-            var r = (RectTransform)go.transform; var a = corner ?? new Vector2(0, 1); r.anchorMin = a; r.anchorMax = a; r.pivot = a; r.anchoredPosition = pos; r.sizeDelta = box;
-            var t = go.GetComponent<Text>(); t.font = font; t.fontSize = size; t.text = text; t.color = Color.white; t.alignment = anchor; t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
-            return t;
-        }
-
         void Update()
         {
             if (canvas == null) return;
+            if (cam.pixelWidth != (int)size.x || cam.pixelHeight != (int)size.y) Arrange();   // another window size, or the phone was turned
             TypingInChat = input != null && input.isFocused;
-            if (!TypingInChat && UnityEngine.InputSystem.Keyboard.current is { } k && k.enterKey.wasPressedThisFrame) input.ActivateInputField();
-            var l = life?.Current;
-            if (l != null)
+            if (!TypingInChat && Keyboard.current is { } keys)
             {
-                wallet.text = "₺ " + (l.balanceMinor / 100.0).ToString("N2", Tr);
-                double[] v = { l.fullness, l.hydration, l.energy, l.health, l.hygiene, l.happiness, l.social, l.stress, l.motivation };
-                for (int i = 0; i < Needs.Length; i++)
-                {
-                    float f = Mathf.Clamp01((float)(v[i] / 100.0));
-                    fills[i].rectTransform.sizeDelta = new Vector2(108 * f, 0);
-                    // Stress is bad when high; everything else is bad when low.
-                    bool bad = Needs[i].name == "stress" ? f > 0.7f : f < 0.25f;
-                    fills[i].color = bad ? new Color(0.9f, 0.3f, 0.25f) : new Color(0.3f, 0.8f, 0.4f);
-                }
-            }
-            if (!TypingInChat && UnityEngine.InputSystem.Keyboard.current is { } keys)
-            {
-                if (keys.iKey.wasPressedThisFrame) Toggle(bag);
-                if (keys.gKey.wasPressedThisFrame) Toggle(goalPanel);
-                if (keys.bKey.wasPressedThisFrame) Toggle(bank);
-                if (keys.mKey.wasPressedThisFrame && ShopAvailable) Toggle(shop);
+                if (keys.enterKey.wasPressedThisFrame) { Show("chat"); input.ActivateInputField(); }
+                if (keys.iKey.wasPressedThisFrame) Toggle("bag");
+                if (keys.gKey.wasPressedThisFrame) Toggle("goals");
+                if (keys.bKey.wasPressedThisFrame) Toggle("bank");
+                if (keys.mKey.wasPressedThisFrame) Toggle("shop");
+                if (keys.vKey.wasPressedThisFrame) Toggle("shift");
+                if (keys.escapeKey.wasPressedThisFrame) Show(null);
             }
             UpdateInteractions();
-            bool market = inMarket != null && inMarket();
-            if (shopButton.activeSelf != market) { shopButton.SetActive(market); if (!market) shop.gameObject.SetActive(false); }
-            if (l != null) bankText.text = "Cüzdan: ₺" + (l.balanceMinor / 100.0).ToString("N2", Tr) + "\nBankada: ₺" + (l.bankBalanceMinor / 100.0).ToString("N2", Tr);
-            if (l != null) { DrawBag(l); DrawWork(l); }
+            title.text = world != null ? world.PlaceName : "";
+            var l = life?.Current;
+            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawWork(l); DrawBank(l); }
+            DrawShop();
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }
-            actionNote.text = shownError != null && Time.realtimeSinceStartup < errorUntil ? Refusal(shownError) : "";
-            if (Time.unscaledTime < interactionNoteUntil) actionNote.text = interactionNote;
-            status.text = life?.Error != null ? "Veri alınamadı" : "";
-            if (chat != null)
-            {
-                var sb = new StringBuilder();
-                foreach (var e in chat.Log) sb.Append("<b>").Append(e.name).Append("</b>: ").Append(e.text).Append('\n');
-                if (chat.LastError != null) sb.Append("<color=#ff8080>").Append(chat.LastError).Append("</color>");
-                chatLog.supportRichText = true; chatLog.text = sb.ToString();
-            }
+            note.text = Time.unscaledTime < interactionNoteUntil ? interactionNote : shownError != null && Time.realtimeSinceStartup < errorUntil ? Refusal(shownError) : life?.Error != null ? "Veri alınamadı" : "";
+            noteBox.gameObject.SetActive(note.text != "");
+            if (chat != null) DrawTalk();
         }
+
+        float heardUntil;
+        void DrawTalk()
+        {
+            var sb = new StringBuilder();
+            foreach (var e in chat.Log) sb.Append("<b>").Append(Plain(e.name)).Append("</b> · ").Append(Plain(e.text)).Append('\n');
+            if (chat.LastError != null) sb.Append("<color=#b3402f>").Append(Plain(chat.LastError)).Append("</color>");
+            chatLog.text = sb.ToString();
+            if (chat.Log.Count != heardCount)
+            {
+                heardCount = chat.Log.Count;
+                if (heardCount > 0) { var last = chat.Log[heardCount - 1]; heard.text = last.name + " · " + last.text; heardUntil = Time.unscaledTime + 6; }
+            }
+            heardBox.gameObject.SetActive(open == null && Time.unscaledTime < heardUntil);
+        }
+        /// <summary>Other people's words must not be read as text mark-up.</summary>
+        static string Plain(string text) => text?.Replace("<", "‹").Replace(">", "›");
     }
 }

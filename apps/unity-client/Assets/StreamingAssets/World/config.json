@@ -7220,6 +7220,96 @@
    "name": "Dışarı"
   }
  ],
+ "clothing": [
+  {
+   "id": "amber",
+   "color": 15312467
+  },
+  {
+   "id": "sage",
+   "color": 7839626
+  },
+  {
+   "id": "indigo",
+   "color": 6850462
+  },
+  {
+   "id": "rose",
+   "color": 10972020
+  },
+  {
+   "id": "royal_jacket",
+   "color": 7152182
+  },
+  {
+   "id": "gold_jacket",
+   "color": 13935404
+  },
+  {
+   "id": "plain",
+   "color": 13223091
+  },
+  {
+   "id": "denim",
+   "color": 3688277
+  },
+  {
+   "id": "sneakers",
+   "color": 13747883
+  }
+ ],
+ "skins": [
+  {
+   "id": "Açık",
+   "color": 15977906
+  },
+  {
+   "id": "Buğday",
+   "color": 14461059
+  },
+  {
+   "id": "Esmer",
+   "color": 11564623
+  },
+  {
+   "id": "Koyu",
+   "color": 7621171
+  },
+  {
+   "id": "Porselen",
+   "color": 16309451
+  },
+  {
+   "id": "Bronz",
+   "color": 13011548
+  }
+ ],
+ "hairs": [
+  {
+   "id": "Siyah",
+   "color": 2301728
+  },
+  {
+   "id": "Kumral",
+   "color": 6965040
+  },
+  {
+   "id": "Sarı",
+   "color": 13871706
+  },
+  {
+   "id": "Bakır",
+   "color": 10570274
+  },
+  {
+   "id": "Kahve",
+   "color": 4139550
+  },
+  {
+   "id": "Kır",
+   "color": 10197656
+  }
+ ],
  "boardReach": 1.5,
  "rentals": [
   {

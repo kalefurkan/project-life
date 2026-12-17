@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "room:villa",
- "name": "villa",
+ "name": "Villa",
  "look": "home",
  "outdoor": false,
  "home": true,

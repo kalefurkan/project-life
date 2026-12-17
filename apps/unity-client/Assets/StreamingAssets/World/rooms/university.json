@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "room:university",
- "name": "university",
+ "name": "Üniversite",
  "look": "room",
  "outdoor": false,
  "home": false,

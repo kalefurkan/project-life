@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "room:lodging",
- "name": "lodging",
+ "name": "Konaklama",
  "look": "room",
  "outdoor": false,
  "home": false,

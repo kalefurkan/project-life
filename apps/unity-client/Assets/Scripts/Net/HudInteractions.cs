@@ -8,7 +8,8 @@ namespace ProjectLife.Net
     public partial class HudView
     {
         public WalkController walker;
-        Transform garage;
+        /// <summary>Set by the bootstrap: borders and the name of the place.</summary>
+        public WorldImporter world;
         Button interaction;
         Text prompt;
         string currentZone, interactionNote;
@@ -17,25 +18,10 @@ namespace ProjectLife.Net
         readonly List<InteractionPoint> points = new();
         (string action, string target, string label) shown;
 
-        void BuildInteractions(Font font)
+        void ShowAction()
         {
-            interaction = Button(canvas.transform, font, "", new Vector2(1,0), new Vector2(-10,12),
-                new Vector2(232,38), Interact, "interact");
-            prompt = interaction.GetComponentInChildren<Text>();
-            interaction.gameObject.SetActive(false);
-            var rentals = GameConfig.Data.rentals;
-            garage = Panel("Garage", Vector2.one, Vector2.one, new Vector2(-10,-44),
-                new Vector2(304, 62 + rentals.Length * 32), new Color(0,0,0,.82f));
-            Label(garage, font, "Araç kirala", 15, new Vector2(10,-6), new Vector2(280,23), TextAnchor.MiddleLeft);
-            Label(garage, font, "Ücretli araçlara vergi eklenebilir.", 12, new Vector2(10,-29), new Vector2(280,20), TextAnchor.MiddleLeft);
-            for (int i=0; i<rentals.Length; i++)
-            {
-                var rental = rentals[i];
-                var price = rental.feeMinor == 0 ? "Ücretsiz" : "₺" + (rental.feeMinor / 100m).ToString("N2", Tr);
-                Button(garage, font, rental.name + " · " + price, Vector2.up, new Vector2(10,-52-i*32),
-                    new Vector2(284,28), () => Rent(rental.id), "rent:" + rental.id);
-            }
-            garage.gameObject.SetActive(false);
+            bool any = shown.action != null;
+            footer.gameObject.SetActive(any); interaction.gameObject.SetActive(any); prompt.text = shown.label ?? "";
         }
 
         (string action, string target, string label) Nearby()
@@ -89,7 +75,7 @@ namespace ProjectLife.Net
 
         void Rent(string model)
         {
-            if (!garage.gameObject.activeSelf || shown.action != "garage" || !CanUse()) return;
+            if (open != "garage" || shown.action != "garage" || !CanUse()) return;
             pendingUntil = Time.unscaledTime + 5;
             walker.Vehicle("take", model: model, garage: shown.target);
         }
@@ -97,11 +83,34 @@ namespace ProjectLife.Net
         void Interact()
         {
             if (!CanUse()) return;
-            if (shown.action == "garage") { Toggle(garage); return; }
+            if (shown.action == "garage") { Toggle("garage"); return; }
             pendingUntil = Time.unscaledTime + 5;
             if (shown.action == "leave") walker.Vehicle("leave");
             else if (shown.action == "board") walker.Vehicle("enter", vehicleId: shown.target);
             else walker.Travel(new PortalWay { kind = shown.action, room = shown.target });
+        }
+
+        string crossed, crossedZone;
+        /// <summary>Walking or driving over the border is the way to the next neighbourhood, as in the web client: asked once, again only after stepping back.</summary>
+        void CrossBorder()
+        {
+            var gates = world != null && !world.IsRoom ? world.Hood?.gates : null;
+            var state = walker.room?.State;
+            if (gates == null || state?.players == null || !state.players.TryGetValue(walker.selfId, out var me) || me == null || me.zone != world.HoodId) return;
+            if (crossedZone != me.zone)
+            {
+                // Arriving puts us next to the gate back: it counts as just used.
+                crossed = crossedZone != null && System.Array.Exists(gates, g => g.to == crossedZone) ? crossedZone : null; crossedZone = me.zone;
+            }
+            bool driving = walker.Driving; float reach = driving ? 4 : 1.2f, leave = driving ? 6 : 3; bool away = true;
+            foreach (var g in gates)
+            {
+                double dx = g.x - me.x, dz = g.z - me.z, far = System.Math.Sqrt(dx * dx + dz * dz);
+                if (far <= leave) away = false;
+                if (far >= reach || crossed == g.to || walker.ReadMove() == Vector2.zero) continue;
+                crossed = g.to; walker.Travel(new PortalWay { kind = "gate", to = g.to }); return;
+            }
+            if (away) crossed = null;
         }
 
         void Answer(string problem)
@@ -116,6 +125,7 @@ namespace ProjectLife.Net
                 "VEHICLE_TAKEN" => "Araca başka biri bindi.",
                 "VEHICLE_FOREIGN" => "Bu aracı kullanma iznin yok.",
                 "LICENCE_REQUIRED" => "Bu araç için ehliyet gerekiyor.",
+                "ROAD_BLOCKED" => "Karşı tarafta yol dolu, biraz bekle.",
                 "LOCKED" => "Bu bölge henüz açılmadı.",
                 _ => Refusal(problem)
             };
@@ -124,6 +134,7 @@ namespace ProjectLife.Net
         void UpdateInteractions()
         {
             if (walker == null) return;
+            CrossBorder();
             if (travelAnswers != walker.TravelAnswers)
             {
                 travelAnswers = walker.TravelAnswers;
@@ -135,7 +146,7 @@ namespace ProjectLife.Net
                 Answer(walker.LastVehicleProblem);
                 if (string.IsNullOrEmpty(walker.LastVehicleProblem))
                 {
-                    garage.gameObject.SetActive(false);
+                    if (open == "garage") Show(null);
                     life?.RefreshSoon();
                 }
             }
@@ -143,9 +154,8 @@ namespace ProjectLife.Net
             if (shown != next)
             {
                 shown = next;
-                garage.gameObject.SetActive(false);
-                interaction.gameObject.SetActive(shown.action != null);
-                prompt.text = shown.label + " (E)";
+                if (open == "garage") Show(null);
+                ShowAction();
             }
             interaction.interactable = !TypingInChat && Time.unscaledTime >= pendingUntil;
             if (!TypingInChat && Keyboard.current?.eKey.wasPressedThisFrame == true) Interact();
