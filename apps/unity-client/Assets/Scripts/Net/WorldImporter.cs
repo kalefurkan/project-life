@@ -46,6 +46,24 @@ namespace ProjectLife.Net
         public string HoodId => hoodId;
         public bool IsRoom => roomObject != null;
         public GameObject RoomObject => roomObject;
+        /// <summary>A yard or platform: entered like a room, but under the open sky.</summary>
+        public bool IsOutdoor => roomObject == null || outdoor;
+        bool outdoor;
+
+        /// <summary>Just inside the door of the nearest café among the loaded blocks.</summary>
+        public Vector3? CafeDoor(Vector3 from)
+        {
+            Vector3? best = null;
+            foreach (var id in live.Keys)
+                foreach (var it in chunkData[id].items)
+                {
+                    if (it.art != "cb_cafe") continue;
+                    bool side = it.face % 2 != 0; float deep = (side ? it.w : it.d) / 2 - .8f;
+                    var door = Coordinates.ToUnity(it.x + (it.face == 1 ? deep : it.face == 3 ? -deep : 0), it.z + (it.face == 0 ? deep : it.face == 2 ? -deep : 0)) + Vector3.up;
+                    if (best == null || (door - from).sqrMagnitude < (best.Value - from).sqrMagnitude) best = door;
+                }
+            return best;
+        }
         public int TotalChunks => chunkData.Count;
         public IReadOnlyDictionary<string, GameObject> LiveChunks => live;
 
@@ -76,7 +94,7 @@ namespace ProjectLife.Net
             var room = JsonUtility.FromJson<WorldRoom>(File.ReadAllText(Path.Combine(Folder, "rooms", id + ".json")));
             if (room.schema != 1) throw new InvalidOperationException("unsupported world schema " + room.schema);
             if (root == null) root = new GameObject("World").transform;
-            root.name = "World " + id; hoodId = id; PlaceName = room.name;
+            root.name = "World " + id; hoodId = id; PlaceName = room.name; outdoor = room.outdoor;
             roomObject = new GameObject("Room " + id); roomObject.transform.SetParent(root, false);
             // Colours of the approved room studies (tools/design-review/rooms.py): tile floor, cream walls, one accent per kind of place.
             var accent = WorldArt.Hex(Accent(id, room.look));

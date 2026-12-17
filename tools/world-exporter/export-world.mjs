@@ -115,7 +115,7 @@ files.set('config.json',JSON.stringify({schema:SCHEMA,interactions,
   clothing:C.clothing.map(({id,color})=>({id,color})),skins:Object.entries(skins).map(([id,color])=>({id,color})),hairs:Object.entries(hairs).map(([id,color])=>({id,color})),
   boardReach:C.driveRules.boardReach,
   rentals:C.rentalModels.map(id=>({id,name:C.driveModels[id].name,feeMinor:C.driveModels[id].feeMinor})),
-  walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
+  minutesPerDay:C.rules.minutesPerDay,walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
   products:C.marketProducts.map(({sku,name,priceMinor})=>({sku,name,priceMinor})),tickSeconds:C.movementRules.tickSeconds,maxTicksPerMessage:C.movementRules.maxTicksPerMessage,
   vehicles:Object.entries(C.driveModels).map(([id,m])=>({id,name:m.name,length:m.length,width:m.width,max:m.max,color:m.color,open:Boolean(m.open)}))},null,1));
 // Where the shared traffic stands at a few moments; the Unity copy of the rules is compared with it in the Play Mode tests.

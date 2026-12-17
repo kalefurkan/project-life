@@ -7348,6 +7348,7 @@
    "feeMinor": 8000
   }
  ],
+ "minutesPerDay": 120,
  "walkSpeed": 5,
  "runSpeed": 8,
  "phrases": [

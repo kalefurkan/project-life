@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -572,6 +573,36 @@ namespace ProjectLife.Tests
                 hud.Buttons["interact"].onClick.Invoke(); Assert.IsNull(hud.OpenPanel);
                 cam.targetTexture = null; UnityEngine.Object.Destroy(rt);
             }
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
+        /// <summary>Steps change from concrete to wood at the market door.</summary>
+        [UnityTest]
+        public IEnumerator StepsChangeAtTheDoor()
+        {
+            var go = new UnityEngine.GameObject("Boot"); var boot = go.AddComponent<PlayableBootstrap>();
+            var end = Time.realtimeSinceStartup + 15;
+            while ((boot.hud == null || boot.world.HoodId != "district") && Time.realtimeSinceStartup < end) yield return null;
+            Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Count(l => l.enabled));
+            yield return WalkTo(boot, 16.2, 6.2, 1.0f, 12f);
+            Assert.Greater(boot.sound.StepsHeard, 2); Assert.AreEqual("concrete", boot.sound.LastStep);
+            foreach (var (name, hour) in new[] { ("dusk", 19.1f), ("night", 23f) })
+            {
+                boot.light.hourOverride = hour; yield return Wait(.6f);
+                ProjectLife.Net.Tests.WorldArtTests.Save(Camera.main, "live-" + name);
+            }
+            boot.light.hourOverride = null;
+            yield return WalkTo(boot, -11, -6.5, 1.0f, 12f);
+            boot.walker.Travel(new PortalWay { kind = "enter", room = "market" });
+            end = Time.realtimeSinceStartup + 5; while (boot.world.HoodId != "market" && Time.realtimeSinceStartup < end) yield return null;
+            Assert.AreEqual("market", boot.world.HoodId); yield return Wait(.5f);
+            foreach (var way in new[] { new Vector2(0, -1), new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1) })
+            {
+                boot.walker.moveOverride = way; end = Time.realtimeSinceStartup + 1.2f;
+                while (boot.sound.LastStep != "wood" && Time.realtimeSinceStartup < end) yield return null;
+            }
+            boot.walker.moveOverride = null; Assert.AreEqual("wood", boot.sound.LastStep);
             UnityEngine.Object.Destroy(go);
             yield return Wait(0.2f);
         }

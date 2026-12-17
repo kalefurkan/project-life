@@ -187,3 +187,21 @@ Sokaklarda web'deki kurallarla yürüyen kişiler var; rotaları dışa aktarıc
 Onaylı arayüz gerçek sunucu verisine bağlandı. Geniş ekran, dik telefon ve yan telefon ölçülerinde taşma testi var. Onaylı sayfadaki "Susuzluk" etiketi oyunda "Su": dolu çubuk iyi anlama geldiği için "Susuzluk" ters okunuyordu.
 
 Açık: saç modeli, sakal, gözlük, şapka, çanta, boy ve vücut seçimleri Unity'de henüz görünmüyor (onaylı sette parçaları yok). Dokunarak yürüme yok. İç mekânda sokaktan giren kişiler çizilmiyor.
+
+### 17 Aralık 2026 • Işık ve ses (Claude): onaylı setin Unity aktarımı tamam
+Gündüz, gün batımı ve gece onaylı görsellerin renkleriyle oyun saatine bağlandı (`DayLight.cs`). Saat web'deki kuralla yürüyor: ziyaret 09.00'da başlar, oyun günü 120 gerçek dakikadır. Saat sunucudan gelmiyor, web'de de öyle. Geceleri sokak lambasının camı parlıyor; oyuncuya en yakın 8 lamba (mobilde 4) yeri aydınlatıyor. Oda içi hep aydınlık.
+
+Ses yerleşimi `sound.md` listesiyle aynı (`CitySound.cs`): kafe uğultusu kapıya yaklaştıkça artar, adım sesi kapıda betondan ahşaba döner, testere yalnızca atölyede biri tezgâhta çalışırken duyulur. Kayıtlar web'dekilerin kopyası, yeni kayıt yok.
+
+Bulunan hata: işlem, süren bir veri çekmeyle çakışınca yenileme isteği kayboluyordu ve cüzdan 15 saniyeye kadar eski kalabiliyordu. `LifeClient` artık sıradaki isteği bekletiyor.
+
+Denenen: 29 Play Mode testinin tümü geçti (gruplar hâlinde, yerel sunucuyla), sözleşme ve dünya testleri 17/17, tsc temiz. Görüntüler: `docs/design/unity-review/`.
+
+Denenmeyen: gerçek telefon, oyunun derlenmiş sürümü, seslerin kulakla dinlenmesi (testler ses düzeyini ölçüyor).
+
+Unity'de açık kalanlar:
+- Onaylı modeli olmayan yapılar kutu olarak duruyor (durak/istasyon, liman vinci, dönme dolap, yel değirmeni vb.; liste `docs/design/UNITY_MAPPING.md`).
+- Bina gelişim aşamaları bağlı değil: Unity sözleşmesinde parsel durumu yok.
+- Dokunarak yürüme, ayarlar (ses kısma dahil), harita ve emeği geçenler ekranı yok. Ses kayıtlarının lisansı (CC BY) yayından önce bu atfı gerektiriyor.
+- Saç modeli, sakal, gözlük, şapka, çanta, boy ve vücut seçimleri görünmüyor.
+- Kurye, berber, ofis, inşaat ve fiyat kontrolü işleri Unity'de oynanmıyor.

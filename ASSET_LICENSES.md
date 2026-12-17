@@ -5,7 +5,7 @@
 | Varlık | Kaynak | Lisans |
 |---|---|---|
 | Plus Jakarta Sans (arayüz yazı tipi) | npm `@fontsource-variable/plus-jakarta-sans` | SIL Open Font License 1.1 |
-| Ses efektleri (51 OGG: ayak, kapı, ambiyans döngüleri, araç, alet, market, arayüz, bildirim) `apps/game-client/src/audio/oculus/` | Oculus Audio Pack 01, Oculus VR, LLC; GitHub `facebookincubator/Meta-open-sound` | CC BY 4.0 (atıf: Ayarlar > Emeği geçenler) |
+| Ses efektleri (51 OGG: ayak, kapı, ambiyans döngüleri, araç, alet, market, arayüz, bildirim) `apps/game-client/src/audio/oculus/`; 12 dosyanın kopyası `apps/unity-client/Assets/Resources/Sounds/` | Oculus Audio Pack 01, Oculus VR, LLC; GitHub `facebookincubator/Meta-open-sound` | CC BY 4.0 (atıf: Ayarlar > Emeği geçenler) |
 | Piyano notaları (18 OGG) `apps/game-client/src/audio/piano/` | Meta Piano, Meta; GitHub `facebookincubator/Meta-open-sound` | CC0 1.0 |
 | İnsan taban modeli `base.obj` (hm08) ve `caucasian-female-young` / `caucasian-male-young` hedefleri | MakeHuman (makehumancommunity.org), sistem varlıkları | CC0 1.0 |
 | Ten dokuları `young_caucasian_female`, `young_caucasian_male`; `brown_eye` göz dokusu, `low-poly` göz, `eyebrow001` kaş, `eyelashes01` kirpik | MakeHuman sistem varlıkları (`makehuman-system-assets`) | CC0 1.0 |

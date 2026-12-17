@@ -19,8 +19,6 @@ namespace ProjectLife.Net
                 // Development only: another local server can be named without editing the scene (LocalLogin still refuses other hosts).
                 api = Environment.GetEnvironmentVariable("PL_API") ?? api;
                 roomEndpoint = Environment.GetEnvironmentVariable("PL_ROOM") ?? roomEndpoint;
-                var light = new GameObject("Sun").AddComponent<Light>(); sun = light.gameObject;
-                light.type = LightType.Directional; light.intensity = 1.2f; light.transform.rotation = Quaternion.Euler(50, -30, 0);
                 var r = await LocalLogin.RegisterAndJoin(api, roomEndpoint, characterName);
                 view = gameObject.AddComponent<CityView>(); view.Attach(r.Room, r.CharacterId);
                 walker = gameObject.AddComponent<WalkController>(); walker.room = r.Room; walker.selfId = r.CharacterId; view.walker = walker;
@@ -34,13 +32,15 @@ namespace ProjectLife.Net
                 follow.world = world;
                 traffic = gameObject.AddComponent<TrafficView>(); traffic.world = world;
                 gameObject.AddComponent<StreetPeople>().world = world;
+                light = gameObject.AddComponent<DayLight>(); light.world = world; light.cam = cam;
+                sound = gameObject.AddComponent<CitySound>(); sound.world = world; sound.bodies = view.Bodies; sound.walker = walker; sound.selfId = r.CharacterId;
                 status = "playing";
             }
             catch (Exception e) { status = "error: " + e.Message; Debug.LogError(status); }
         }
 
-        GameObject sun;
-        void OnDestroy() { if (sun != null) Destroy(sun); _ = walker?.room?.Leave(); }   // leave the street at once instead of lingering for the reconnect window
+        public new DayLight light; public CitySound sound;
+        void OnDestroy() { _ = walker?.room?.Leave(); }   // leave the street at once instead of lingering for the reconnect window
 
         void Update()
         {
@@ -55,7 +55,7 @@ namespace ProjectLife.Net
                 world.LoadAround(sx, sz, 2);
             }
             if (follow != null && follow.target == null && view != null)
-                foreach (var b in view.Bodies) if (b.Key == walker.selfId) follow.target = b.Value.transform;
+                foreach (var b in view.Bodies) if (b.Key == walker.selfId) follow.target = light.focus = b.Value.transform;
         }
     }
 }

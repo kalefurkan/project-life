@@ -39,7 +39,8 @@ namespace ProjectLife.Net
         {
             if (http == null) return;
             if (!subscribed && room != null) { subscribed = true; room.OnMessage<object>("needs", _ => dirty = true); }
-            if (dirty || Time.realtimeSinceStartup >= next) { dirty = false; next = Time.realtimeSinceStartup + pollSeconds; _ = Refresh(); }
+            // A request made while an answer is under way waits for its turn: that answer may be older than the change.
+            if (!busy && (dirty || Time.realtimeSinceStartup >= next)) { dirty = false; next = Time.realtimeSinceStartup + pollSeconds; _ = Refresh(); }
         }
 
         public void RefreshSoon() => dirty = true;

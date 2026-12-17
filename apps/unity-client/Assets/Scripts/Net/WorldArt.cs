@@ -29,6 +29,18 @@ namespace ProjectLife.Net
             return id != null && sizes.TryGetValue(id, out var s) ? s : null;
         }
 
+        static Material lampGlass;
+        /// <summary>The glass of the street lamps; DayLight makes it glow at night. Kept as an asset so builds include the glowing shader.</summary>
+        public static Material LampGlass
+        {
+            get
+            {
+                if (lampGlass != null) return lampGlass;
+                var asset = Resources.Load<Material>("WorldArt/LampGlow");
+                return asset == null ? null : lampGlass = new Material(asset) { name = "sf_lamp_glass" };
+            }
+        }
+
         static GameObject Prefab(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
@@ -70,6 +82,7 @@ namespace ProjectLife.Net
         /// <summary>A shared plain material; the same name always gives the same material.</summary>
         public static Material Make(string name, Color colour, float smoothness = .16f)
         {
+            if (name.StartsWith("sf_lamp_glass") && LampGlass != null) return LampGlass;
             if (materials.TryGetValue(name, out var m) && m != null) return m;
             m = new Material(Lit) { name = name, color = colour, enableInstancing = true };
             m.SetFloat("_Smoothness", smoothness);
