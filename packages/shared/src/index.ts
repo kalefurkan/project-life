@@ -317,6 +317,10 @@ export type BankState = {
   company:{name:string;accountNo:string;balanceMinor:number}|null;
 };
 
+/** The daily co-op task: shared by everybody, done only when enough different players each did their share. */
+export type CoopState={title:string;hint:string;needEach:number;partners:number;rewardMinor:number;mine:number;finished:number;ready:boolean;claimed:boolean;readyAt:string|null};
+export type CoopCommand={kind:'work'|'claim'};
+
 /** §17 real estate. */
 export type PropertyCommand =
   | {kind:'buy';id:string;mortgageDays?:number;downMinor?:number}

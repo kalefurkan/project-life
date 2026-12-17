@@ -20,6 +20,8 @@ namespace ProjectLife.Net
         public bool WantEducation;
         public WorkView JobState { get; private set; }
         public bool WantWork;
+        public CoopView Coop { get; private set; }
+        public bool WantCoop;
         /// <summary>The server's refusal code of the last action, or null.</summary>
         public string ActionError { get; private set; }
         public bool Acting { get; private set; }
@@ -36,6 +38,7 @@ namespace ProjectLife.Net
                 Goals = JsonUtility.FromJson<GoalState>(await http.GetStringAsync(api + "/api/goals"));
                 if (WantEducation) Education = JsonUtility.FromJson<EducationView>(await http.GetStringAsync(api + "/api/education"));
                 if (WantWork) JobState = JsonUtility.FromJson<WorkView>(await http.GetStringAsync(api + "/api/work"));
+                if (WantCoop) Coop = JsonUtility.FromJson<CoopView>(await http.GetStringAsync(api + "/api/coop"));
                 Refreshes++; Error = null;
             }
             catch (Exception e) { Error = e.Message; }
@@ -106,6 +109,9 @@ namespace ProjectLife.Net
         // Permanent professions: the server checks the place, age, documents, hours and needs.
         public Task<bool> Apply(string profession) => Act("/api/work/action", "{\"kind\":\"apply\",\"profession\":\"" + profession + "\"}");
         public Task<bool> WorkCommand(string kind) => Act("/api/work/action", "{\"kind\":\"" + kind + "\"}");
+
+        // Daily co-op task: one unit of work per cooldown; the reward needs at least two players who each did their share.
+        public Task<bool> CoopAct(string kind) => Act("/api/coop/action", "{\"kind\":\"" + kind + "\"}");
 
         // Education: the server checks the campus, fees, age, lesson time and the exam answers.
         public Task<bool> Enroll(string course) => Act("/api/education/action", "{\"kind\":\"enroll\",\"course\":\"" + course + "\"}");

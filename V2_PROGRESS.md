@@ -262,3 +262,6 @@ Migration 095, `start_upgrade`/`fund_upgrade`, `BUILDING_EVOLUTION_SYSTEM.md`, U
 ### 17 Aralık 2026 • Pasif çalışma + Unity 'İş' paneli (Claude)
 Sunucu: `passiveWork` (her dakika, çevrimiçi + iş yerinde + açık vardiya → %25 oranında pasif saat; üst sınır vardiya 8 saat; çevrimdışı sayılmaz), migration 096, sunucu testi. Unity: `HudJob.cs` 'İş' paneli (belgesiz açık meslekler listesi, başvuru, vardiya aç/kapat, ayrıl, pasif saat göstergesi); test `PermanentProfessionIsAppliedForAndWorkedFromThePanel` geçti.
 **Açık:** görev (minigame) akışı, terfi/kıdem ağacı, belgeli meslekler listesi, çıraklık/emeklilik ekranı Unity'de yok; pasif saatin Unity'de canlı artışı testte ölçülmedi (dakikalık sunucu adımı; yalnız sunucu testi var).
+
+### 17 Aralık 2026 • Ortak görev (Claude)
+Sunucu `coop.ts` (günlük görev, pay başı 4 birim, 10 sn bekleme, en az 2 oyuncu, ödül ₺10 kişi başı bir kez, ledger `coop_reward`, migration 097) + `tests/coop.test.ts`. Unity 'Ortak' paneli (`HudCoop.cs`); iki hesaplı canlı test `CoopTaskNeedsTwoPlayersAndPaysEachOnce` geçti. **Açık:** görev yeri/animasyonu yok (panel düğmesi), görev türü tek (depo boşaltma), arkadaş davet/eşleştirme yok (herkes herkesle).

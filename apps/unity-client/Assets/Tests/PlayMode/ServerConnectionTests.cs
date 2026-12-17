@@ -1158,6 +1158,49 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>The daily co-op task: Unity and a second player each carry their share; alone it never pays, together each is paid once.</summary>
+        [UnityTest]
+        public IEnumerator CoopTaskNeedsTwoPlayersAndPaysEachOnce()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            boot.hud.Buttons["open:coop"].onClick.Invoke(); yield return Wait(1.5f);
+            Assert.IsTrue(boot.hud.Buttons.ContainsKey("coop:work"), "task shown: " + boot.hud.CoopKey);
+            var other = LocalLogin.OtherPlayer(boot.life.api, "Unity Ortak"); yield return new WaitUntil(() => other.IsCompleted); Assert.IsFalse(other.IsFaulted, other.Exception?.ToString());
+            Task<System.Net.Http.HttpResponseMessage> Post(string kind) => other.Result.PostAsync(boot.life.api + "/api/coop/action", new StringContent("{\"kind\":\"" + kind + "\"}", Encoding.UTF8, "application/json"));
+            int need = boot.life.Coop.needEach; long reward = boot.life.Coop.rewardMinor;
+            // Unity carries its share first, through the panel, one unit per cooldown.
+            for (int i = 0; i < need; i++)
+            {
+                int before = boot.life.Coop.mine; float until = Time.realtimeSinceStartup + 20f;
+                while (boot.life.Coop.mine == before && Time.realtimeSinceStartup < until)
+                {
+                    if (boot.hud.Buttons.ContainsKey("coop:work") && !boot.life.Acting) boot.hud.Buttons["coop:work"].onClick.Invoke();
+                    yield return Wait(1f);
+                }
+                Assert.AreEqual(before + 1, boot.life.Coop.mine, "unit " + (i + 1) + ": " + boot.life.ActionError);
+            }
+            yield return Wait(1.2f);
+            Assert.IsFalse(boot.hud.Buttons.ContainsKey("coop:claim") && boot.life.Coop.ready, "alone it is not ready");
+            long cash = boot.life.Current.balanceMinor;
+            // The second player carries theirs.
+            for (int i = 0; i < need; i++)
+            {
+                float until = Time.realtimeSinceStartup + 20f; bool ok = false;
+                while (!ok && Time.realtimeSinceStartup < until) { var t = Post("work"); yield return new WaitUntil(() => t.IsCompleted); ok = t.Result.IsSuccessStatusCode; if (!ok) yield return Wait(1f); }
+                Assert.IsTrue(ok, "second player's unit " + (i + 1));
+            }
+            float wait = Time.realtimeSinceStartup + 10f; while (!boot.life.Coop.ready && Time.realtimeSinceStartup < wait) yield return null;
+            Assert.IsTrue(boot.life.Coop.ready, "two players finished");
+            Shot("/private/tmp/claude-501/unity-dl/coop.png");
+            yield return Press(boot, "coop:claim", () => boot.life.Coop.claimed, "claim");
+            wait = Time.realtimeSinceStartup + 5f; while (boot.life.Current.balanceMinor == cash && Time.realtimeSinceStartup < wait) yield return null;
+            Assert.AreEqual(cash + reward, boot.life.Current.balanceMinor, "paid once");
+            var again = boot.life.CoopAct("claim"); yield return new WaitUntil(() => again.IsCompleted);
+            Assert.IsFalse(again.Result); Assert.AreEqual("COOP_CLAIMED", boot.life.ActionError);
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {

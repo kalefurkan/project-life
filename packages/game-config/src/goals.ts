@@ -22,3 +22,5 @@ export const weeklyGoals:GoalSpec[]=[
   {id:'w_deposit',metric:'deposit',target:3,title:'Bu hafta üç kez bankaya para yatır'},
   {id:'w_event',metric:'event',target:2,title:'Bu hafta iki etkinliğe katıl'},
 ];
+/** V2.1 co-op task: one shared task a day; it counts only when at least `partners` different players have each done `needEach` units. */
+export const coopRules={title:'Mahalle depo boşaltma',hint:'Bir arkadaşınla birlikte kolileri taşıyın.',needEach:4,partners:2,rewardMinor:1000,cooldownSeconds:10} as const;
