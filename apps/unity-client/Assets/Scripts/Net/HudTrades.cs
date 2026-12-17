@@ -69,7 +69,7 @@ namespace ProjectLife.Net
             }
             else if (place == "street")
             {
-                Says(c, "Şantiye işi: depodan malzeme al, şantiyeye koy.", 24); c.y += 4;
+                Says(c, "Şantiye işi: önce depoya (mavi ışık) git, orada başla; malzemeyi şantiyeye taşı.", 44); c.y += 4;
                 Press(c.content, "Şantiye işine başla", 20, c.y, c.width - 40, Touch, () => _ = life.StartConstruction(), "build:start", true); c.y += Touch + 8;
                 Says(c, "Diğer işler: market (raf, etiket, kurye), berber ve ofis içinde başlar.", 40);
             }
@@ -179,6 +179,9 @@ namespace ProjectLife.Net
                 if (k != null && !string.IsNullOrEmpty(k.id) && world.HoodId == k.hood && hood.site != null)
                 { bool carrying = !string.IsNullOrEmpty(k.carryReadyAt); var point = carrying ? hood.site.staging : hood.site.depot; target = new Vector2(point.x, point.z); colour = WorldArt.Hex("5aa9e6"); }
             }
+            // Without a job the depot light shows while the panel is open outdoors: the job can only be taken there.
+            if (target == null && hood != null && !world.IsRoom && hood.site != null && open == "shift" && !(k != null && !string.IsNullOrEmpty(k.id)) && !(c != null && !string.IsNullOrEmpty(c.id)))
+            { target = new Vector2(hood.site.depot.x, hood.site.depot.z); colour = WorldArt.Hex("5aa9e6"); }
             beaconAt = target;
             if (target == null) { if (beacon != null) beacon.SetActive(false); return; }
             if (beacon == null)

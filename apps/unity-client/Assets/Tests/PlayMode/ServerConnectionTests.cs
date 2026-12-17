@@ -902,6 +902,64 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        // These two need a grown-up character: run them with PL_ADULT=1 (the test runner then ages the test character in its private database).
+        [UnityTest]
+        public IEnumerator BuildingSiteJobPaysAnAdult()
+        {
+            if (Environment.GetEnvironmentVariable("PL_ADULT") != "1") Assert.Ignore("needs PL_ADULT=1");
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            yield return Wait(2.5f);
+            long cash = boot.life.Current.balanceMinor;
+            yield return WalkTo(boot, 10.25, 11.5, 1.0f, 30f);
+            boot.hud.Buttons["open:shift"].onClick.Invoke(); yield return Wait(0.5f);
+            Assert.IsTrue(boot.hud.BeaconShown, "the depot is lit while no job is open");
+            yield return Press(boot, "build:start", () => !string.IsNullOrEmpty(boot.life.Current.constructionJob?.id), "start site");
+            var job = boot.life.Current.constructionJob;
+            for (int i = 0; i < job.materials.Length; i++)
+            {
+                yield return WalkTo(boot, 10.25, 11.5, 1.0f, 30f);
+                yield return Wait(0.4f);
+                Assert.IsTrue(boot.hud.BeaconShown, "light at the depot");
+                int n = i;
+                yield return Press(boot, "build:pick", () => !string.IsNullOrEmpty(boot.life.Current.constructionJob.carryReadyAt), "pick " + i);
+                yield return WalkTo(boot, 15, 17.5, 1.0f, 30f);
+                if (i == 0) { boot.hud.Buttons["open:shift"].onClick.Invoke(); yield return Wait(0.4f); Shot("/private/tmp/claude-501/unity-dl/site.png"); }
+                yield return Wait(3f);
+                yield return Press(boot, "build:place", () => string.IsNullOrEmpty(boot.life.Current.constructionJob?.id) || boot.life.Current.constructionJob.placed > n, "place " + i);
+            }
+            Assert.Greater(boot.life.Current.balanceMinor, cash, "site wage");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
+        [UnityTest]
+        public IEnumerator CourierDeliveryPaysAnAdult()
+        {
+            if (Environment.GetEnvironmentVariable("PL_ADULT") != "1") Assert.Ignore("needs PL_ADULT=1");
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            yield return Wait(2.5f);
+            long cash = boot.life.Current.balanceMinor;
+            yield return GoIn(boot, "market");
+            yield return Press(boot, "courier:accept", () => !string.IsNullOrEmpty(boot.life.Current.courierDelivery?.id), "accept delivery");
+            var delivery = boot.life.Current.courierDelivery;
+            foreach (var i in GameConfig.Data.interactions) if (i.zone == "market" && i.action == "exit") yield return WalkTo(boot, i.x, i.z, 0.8f, 10f);
+            boot.walker.Travel(new PortalWay { kind = "exit", room = "market" });
+            var until = Time.realtimeSinceStartup + 5f;
+            while (boot.world.HoodId != "district" && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual("district", boot.world.HoodId, "outside: " + boot.walker.LastTravelProblem);
+            yield return Wait(1f);
+            var stop = Array.Find(boot.world.Hood.courier, c => c.id == delivery.destinationId); Assert.IsNotNull(stop, "address " + delivery.destinationId);
+            yield return WalkTo(boot, stop.x, stop.z, 0.9f, 40f);
+            yield return Wait(0.4f);
+            Assert.IsTrue(boot.hud.BeaconShown, "light at the address");
+            boot.hud.Buttons["open:shift"].onClick.Invoke(); yield return Wait(0.4f);
+            Shot("/private/tmp/claude-501/unity-dl/courier.png");
+            yield return Press(boot, "courier:finish", () => string.IsNullOrEmpty(boot.life.Current.courierDelivery?.id), "deliver");
+            Assert.Greater(boot.life.Current.balanceMinor, cash, "courier wage");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {
