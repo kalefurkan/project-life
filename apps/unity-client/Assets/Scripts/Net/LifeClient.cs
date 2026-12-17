@@ -22,6 +22,8 @@ namespace ProjectLife.Net
         public bool WantWork;
         public CoopView Coop { get; private set; }
         public bool WantCoop;
+        public ArenaView Arena { get; private set; }
+        public bool WantArena;
         /// <summary>The server's refusal code of the last action, or null.</summary>
         public string ActionError { get; private set; }
         public bool Acting { get; private set; }
@@ -39,6 +41,7 @@ namespace ProjectLife.Net
                 if (WantEducation) Education = JsonUtility.FromJson<EducationView>(await http.GetStringAsync(api + "/api/education"));
                 if (WantWork) JobState = JsonUtility.FromJson<WorkView>(await http.GetStringAsync(api + "/api/work"));
                 if (WantCoop) Coop = JsonUtility.FromJson<CoopView>(await http.GetStringAsync(api + "/api/coop"));
+                if (WantArena) Arena = JsonUtility.FromJson<ArenaView>(await http.GetStringAsync(api + "/api/arena"));
                 Refreshes++; Error = null;
             }
             catch (Exception e) { Error = e.Message; }
@@ -50,7 +53,8 @@ namespace ProjectLife.Net
             if (http == null) return;
             if (!subscribed && room != null) { subscribed = true; room.OnMessage<object>("needs", _ => dirty = true); }
             // A request made while an answer is under way waits for its turn: that answer may be older than the change.
-            if (!busy && (dirty || Time.realtimeSinceStartup >= next)) { dirty = false; next = Time.realtimeSinceStartup + pollSeconds; _ = Refresh(); }
+            // a duel or a shared task changes under you: look more often while its panel is open
+            if (!busy && (dirty || Time.realtimeSinceStartup >= next)) { dirty = false; next = Time.realtimeSinceStartup + (WantArena ? 2f : WantCoop ? 5f : pollSeconds); _ = Refresh(); }
         }
 
         public void RefreshSoon() => dirty = true;
@@ -112,6 +116,10 @@ namespace ProjectLife.Net
 
         // Daily co-op task: one unit of work per cooldown; the reward needs at least two players who each did their share.
         public Task<bool> CoopAct(string kind) => Act("/api/coop/action", "{\"kind\":\"" + kind + "\"}");
+
+        // PvP arena: adults only, by choice; the server rolls and paces every strike and never takes anybody's money.
+        public Task<bool> ArenaAct(string kind) => Act("/api/arena/action", "{\"kind\":\"" + kind + "\"}");
+        public Task<bool> ArenaAccept(string id) => Act("/api/arena/action", "{\"kind\":\"accept\",\"id\":\"" + id + "\"}");
 
         // Education: the server checks the campus, fees, age, lesson time and the exam answers.
         public Task<bool> Enroll(string course) => Act("/api/education/action", "{\"kind\":\"enroll\",\"course\":\"" + course + "\"}");

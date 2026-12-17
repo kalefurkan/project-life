@@ -24,3 +24,5 @@ export const weeklyGoals:GoalSpec[]=[
 ];
 /** V2.1 co-op task: one shared task a day; it counts only when at least `partners` different players have each done `needEach` units. */
 export const coopRules={title:'Mahalle depo boşaltma',hint:'Bir arkadaşınla birlikte kolileri taşıyın.',needEach:4,partners:2,rewardMinor:1000,cooldownSeconds:10} as const;
+/** V2.1 PvP test arena. Adults only, voluntary, a match of its own. Nobody loses money: the loser has a short recovery and no reward; the winner's reward comes from the treasury. */
+export const arenaRules={minAge:18,hp:100,minDamage:8,maxDamage:14,strikeCooldownSeconds:2,rewardMinor:1500,recoverySeconds:180,waitingExpireSeconds:300,idleExpireSeconds:120} as const;

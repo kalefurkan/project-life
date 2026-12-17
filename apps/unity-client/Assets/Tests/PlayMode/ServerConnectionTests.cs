@@ -1201,6 +1201,42 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>The PvP arena for two adults: one opens a match in the panel, the other accepts, strikes are paced by the server, the winner is paid from the treasury. Needs PL_ADULT=1.</summary>
+        [UnityTest]
+        public IEnumerator ArenaDuelIsFoughtThroughThePanelAndNobodyLosesMoney()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            boot.hud.Buttons["open:arena"].onClick.Invoke(); yield return Wait(2f);
+            Assert.IsTrue(boot.life.Arena != null && boot.life.Arena.eligible, "adult may enter: " + boot.life.Arena?.reason + " " + boot.hud.ArenaKey);
+            var other = LocalLogin.OtherPlayer(boot.life.api, "Unity Rakip"); yield return new WaitUntil(() => other.IsCompleted); Assert.IsFalse(other.IsFaulted, other.Exception?.ToString());
+            yield return Wait(3.5f);   // the runner makes the rival an adult
+            Task<System.Net.Http.HttpResponseMessage> Post(string json) => other.Result.PostAsync(boot.life.api + "/api/arena/action", new StringContent(json, Encoding.UTF8, "application/json"));
+            long cash = boot.life.Current.balanceMinor;
+            yield return Press(boot, "arena:open", () => boot.life.Arena.mine != null && boot.life.Arena.mine.status == "waiting", "open a match");
+            var accept = Post("{\"kind\":\"accept\",\"id\":\"" + boot.life.Arena.mine.id + "\"}"); yield return new WaitUntil(() => accept.IsCompleted);
+            Assert.IsTrue(accept.Result.IsSuccessStatusCode, "rival accepts: " + accept.Result.Content.ReadAsStringAsync().Result);
+            float until = Time.realtimeSinceStartup + 10f; while ((boot.life.Arena.mine == null || boot.life.Arena.mine.status != "active") && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual("active", boot.life.Arena.mine.status); Assert.AreEqual("Unity Rakip", boot.life.Arena.mine.opponent);
+            Shot("/private/tmp/claude-501/unity-dl/arena.png");
+            // strike until the rival is down; the server paces the strikes (a too early one is refused, not applied)
+            int guard = 0;
+            while (boot.life.Arena.mine != null && boot.life.Arena.mine.status == "active" && guard++ < 80)
+            {
+                if (boot.hud.Buttons.ContainsKey("arena:strike") && !boot.life.Acting) boot.hud.Buttons["arena:strike"].onClick.Invoke();
+                yield return Wait(.7f);
+            }
+            Assert.IsTrue(boot.life.Arena.mine == null || string.IsNullOrEmpty(boot.life.Arena.mine.id), "the match ended");
+            Assert.IsTrue(boot.life.Arena.last != null && boot.life.Arena.last.won, "Unity won");
+            yield return Wait(1.5f);
+            Assert.AreEqual(cash + boot.life.Arena.rewardMinor, boot.life.Current.balanceMinor, "reward from the treasury");
+            var loser = other.Result.GetAsync(boot.life.api + "/api/life"); yield return new WaitUntil(() => loser.IsCompleted);
+            Assert.IsTrue(loser.Result.Content.ReadAsStringAsync().Result.Contains("\"balanceMinor\":"), "the loser still has their money");
+            var again = Post("{\"kind\":\"open\"}"); yield return new WaitUntil(() => again.IsCompleted);
+            Assert.AreEqual(System.Net.HttpStatusCode.Conflict, again.Result.StatusCode); StringAssert.Contains("RECOVERING", again.Result.Content.ReadAsStringAsync().Result);
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {

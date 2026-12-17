@@ -321,6 +321,12 @@ export type BankState = {
 export type CoopState={title:string;hint:string;needEach:number;partners:number;rewardMinor:number;mine:number;finished:number;ready:boolean;claimed:boolean;readyAt:string|null};
 export type CoopCommand={kind:'work'|'claim'};
 
+/** The PvP test arena: voluntary duels between adults. Nothing is lost but a short recovery time. */
+export type ArenaMatchView={id:string;status:'waiting'|'active';opponent:string|null;myHp:number;theirHp:number;strikeAt:string|null};
+export type ArenaState={eligible:boolean;reason:string|null;recoveringUntil:string|null;mine:ArenaMatchView|null;open:{id:string;name:string}[];
+  last:{won:boolean;opponent:string;at:string}|null;rewardMinor:number;recoverySeconds:number;hp:number};
+export type ArenaCommand={kind:'open'|'cancel'|'strike'|'yield'}|{kind:'accept';id:string};
+
 /** §17 real estate. */
 export type PropertyCommand =
   | {kind:'buy';id:string;mortgageDays?:number;downMinor?:number}

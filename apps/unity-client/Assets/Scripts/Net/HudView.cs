@@ -28,7 +28,7 @@ namespace ProjectLife.Net
         static readonly (string name, string label)[] Needs = {
             ("fullness","Tokluk"),("energy","Enerji"),("hydration","Su"),("health","Sağlık"),("hygiene","Hijyen"),
             ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
-        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya"),("learn","Eğitim"),("job","İş"),("coop","Ortak"),("estate","Mülk"),("map","Harita"),("settings","Ayarlar") };
+        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya"),("learn","Eğitim"),("job","İş"),("coop","Ortak"),("arena","Arena"),("estate","Mülk"),("map","Harita"),("settings","Ayarlar") };
 
         class Card { public RectTransform root, content; public float y, width; public string drawn; }
         readonly Dictionary<string, Card> cards = new();
@@ -334,6 +334,15 @@ namespace ProjectLife.Net
             "COOP_SHARE_OPEN" => "Ödül için önce kendi payını tamamlamalısın.",
             "COOP_PARTNER_MISSING" => "Görev bitmedi: en az iki oyuncunun payını tamamlaması gerekiyor.",
             "COOP_CLAIMED" => "Ödülünü zaten aldın.",
+            "ARENA_ADULTS_ONLY" => "Arena yalnızca 18 yaş ve üzeri içindir.",
+            "ARENA_IN_MATCH" => "Zaten bir arena maçındasın.",
+            "ARENA_MATCH_GONE" => "Bu maç artık yok ya da dolu.",
+            "ARENA_WAIT" => "Bir sonraki vuruş için biraz bekle.",
+            "ARENA_WAITING" => "Rakip henüz gelmedi.",
+            "ARENA_NO_MATCH" => "Açık bir maçın yok.",
+            "ARENA_ACTIVE" => "Maç başladı; teslim olabilirsin ama geri çekemezsin.",
+            "RECOVERING" => "Dinleniyorsun; süre bitince tekrar dövüşebilir ve çalışabilirsin.",
+            "ARENA_OWN_MATCH" => "Kendi açtığın maçı kabul edemezsin.",
             "UPGRADE_OPEN" => "Bu bina için zaten açık bir proje var.",
             "UPGRADE_MISSING" => "Bu bina için açık proje yok.",
             "UPGRADE_OVER" => "Projenin kalan tutarından fazlasını yatıramazsın.",
@@ -393,7 +402,7 @@ namespace ProjectLife.Net
             UpdateInteractions();
             title.text = world != null ? world.PlaceName : "";
             var l = life?.Current;
-            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawTrades(l); DrawLearn(l); DrawEstate(l); DrawJob(l); DrawCoop(l); DrawBank(l); }
+            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawTrades(l); DrawLearn(l); DrawEstate(l); DrawJob(l); DrawCoop(l); DrawArena(l); DrawBank(l); }
             DrawShop(); DrawSettings(); if (open == "map") DrawMap();
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }

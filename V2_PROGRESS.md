@@ -265,3 +265,6 @@ Sunucu: `passiveWork` (her dakika, çevrimiçi + iş yerinde + açık vardiya �
 
 ### 17 Aralık 2026 • Ortak görev (Claude)
 Sunucu `coop.ts` (günlük görev, pay başı 4 birim, 10 sn bekleme, en az 2 oyuncu, ödül ₺10 kişi başı bir kez, ledger `coop_reward`, migration 097) + `tests/coop.test.ts`. Unity 'Ortak' paneli (`HudCoop.cs`); iki hesaplı canlı test `CoopTaskNeedsTwoPlayersAndPaysEachOnce` geçti. **Açık:** görev yeri/animasyonu yok (panel düğmesi), görev türü tek (depo boşaltma), arkadaş davet/eşleştirme yok (herkes herkesle).
+
+### 17 Aralık 2026 • PvP test arenası (Claude)
+Sunucu `arena.ts` + migration 098 + `tests/arena.test.ts`: 18+, gönüllü (aç/kabul/vazgeç/teslim), vuruş hasarını sunucu atar ve 2 sn bekleme uygular, istemci hasar gönderemez (şema reddeder), para kaybı yok, ödül hazineden bir kez, kaybeden 180 sn dinlenir (iş ve yeni maç kapalı), bekleyen/boşta maçlar kendiliğinden kapanır. Unity 'Arena' paneli (`HudArena.cs`); iki yetişkin hesaplı canlı test geçti; arena/ortak panelleri açıkken istemci daha sık yoklar. **Açık:** gerçek 3B arena odası/animasyon yok (V2.1'in 'ayrı oda' maddesi şimdilik ayrı maç kaydıyla karşılanıyor), takım maçı/silah yok.

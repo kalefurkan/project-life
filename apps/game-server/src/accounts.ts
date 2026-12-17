@@ -31,6 +31,7 @@ import {registerNpc} from './npc.ts';
 import {registerNotices} from './notices.ts';
 import {registerGoals} from './goals.ts';
 import {registerCoop} from './coop.ts';
+import {registerArena} from './arena.ts';
 import {registerParties} from './parties.ts';
 import {registerElections} from './elections.ts';
 import {registerGovernment} from './government.ts';
@@ -161,6 +162,7 @@ export function registerAccounts(server:FastifyInstance, db:Pool, secure:boolean
     registerNotices(api,db,identity);
     registerGoals(api,db,identity);
     registerCoop(api,db,identity);
+    registerArena(api,db,identity);
     registerPolice(api,db,identity);
     registerMilitary(api,db,identity);
     registerFinance(api,db,identity);
