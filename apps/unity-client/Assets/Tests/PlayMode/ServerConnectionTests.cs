@@ -1094,6 +1094,49 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>Levels 4 and 5 are projects: the owner opens one in the "Mülk" panel, a second session pays part, Unity pays the rest through the panel, and the building grows. Needs PL_HOUSE=1.</summary>
+        [UnityTest]
+        public IEnumerator UpgradeProjectIsFundedByTwoPlayersAndTheBuildingGrows()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            boot.owned.pollSeconds = 1f; boot.Detached = true; boot.world.LoadHood("n_tashan");
+            var item = boot.world.Hood.chunks.SelectMany(c => c.items ?? new WorldItem[0]).First(i => i.property == "n_tashan:shop:1");
+            boot.world.LoadAround(item.x, item.z, 1);
+            Transform Find() { foreach (var c in boot.world.LiveChunks.Values) { var t = c.transform.Find(item.id); if (t != null) return t; } return null; }
+            var until = Time.realtimeSinceStartup + 25f;
+            while ((Find() == null || !boot.owned.Known.ContainsKey("n_tashan:shop:1")) && Time.realtimeSinceStartup < until) yield return null;
+            Assert.IsNotNull(Find()); yield return Wait(1.5f); float flat = Find().localScale.y;
+            boot.hud.Buttons["open:estate"].onClick.Invoke(); yield return Wait(1.5f);
+            // levels 1-3 through the panel button
+            for (int level = 1; level <= 3; level++)
+                yield return Press(boot, "estate:develop:n_tashan:shop:1", () => boot.owned.Known["n_tashan:shop:1"].development >= level, "develop " + level);
+            yield return Press(boot, "estate:start:n_tashan:shop:1", () => boot.owned.Known["n_tashan:shop:1"].upgrade != null && boot.owned.Known["n_tashan:shop:1"].upgrade.targetLevel == 4, "open project");
+            var project = boot.owned.Known["n_tashan:shop:1"].upgrade;
+            // a different player (own account) pays part of it
+            var web = LocalLogin.OtherPlayer(boot.life.api, "Unity Helfer"); yield return new WaitUntil(() => web.IsCompleted); Assert.IsFalse(web.IsFaulted, web.Exception?.ToString());
+            yield return Wait(3.5f);   // the runner gives the new player a bank balance
+            long half = project.requiredMinor / 2;
+            var pay = web.Result.PostAsync(boot.life.api + "/api/property/action", new StringContent("{\"kind\":\"fund_upgrade\",\"id\":\"n_tashan:shop:1\",\"amountMinor\":" + half + "}", Encoding.UTF8, "application/json"));
+            yield return new WaitUntil(() => pay.IsCompleted); Assert.IsTrue(pay.Result.IsSuccessStatusCode, "funding: " + pay.Result.Content.ReadAsStringAsync().Result);
+            until = Time.realtimeSinceStartup + 10f;
+            while (boot.owned.Known["n_tashan:shop:1"].upgrade.fundedMinor < half && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual(half, boot.owned.Known["n_tashan:shop:1"].upgrade.fundedMinor, "the panel shows the paid part");
+            Shot("/private/tmp/claude-501/unity-dl/estate.png");
+            yield return Wait(.5f);
+            // Unity pays the rest in instalments through the panel until the project completes
+            until = Time.realtimeSinceStartup + 40f;
+            while (boot.owned.Known["n_tashan:shop:1"].development < 4 && Time.realtimeSinceStartup < until)
+            {
+                if (boot.hud.Buttons.ContainsKey("estate:fund:n_tashan:shop:1") && !boot.life.Acting) boot.hud.Buttons["estate:fund:n_tashan:shop:1"].onClick.Invoke();
+                yield return Wait(.6f);
+            }
+            Assert.AreEqual(4, boot.owned.Known["n_tashan:shop:1"].development, "the project completed: " + boot.life.ActionError);
+            yield return Wait(1.5f);
+            Assert.AreEqual(flat * OldHoodProperties.HeightOf(4), Find().localScale.y, flat * .01f, "the building shows level 4");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {

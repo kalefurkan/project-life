@@ -330,6 +330,7 @@ export type PropertyCommand =
   | {kind:'remove_piece';id:string;slot:string}
   | {kind:'finish';id:string;wall:number;floor:number}
   | {kind:'fridge_put'|'fridge_eat';id:string;sku:string}
+  | {kind:'start_upgrade';id:string} | {kind:'fund_upgrade';id:string;amountMinor:number}
   | {kind:'cancel_sale'|'sell_city'|'stop_rent'|'rent'|'end_lease'|'develop';id:string};
 export type PropertyView = {
   id:string;hood:string;lot:string;type:string;floors:number;area:number;valueMinor:number;baseRentMinor:number;upkeepMinor:number;taxMinor:number;
@@ -337,6 +338,8 @@ export type PropertyView = {
   /** What buying costs now: the city price for an unowned property, the asking price of a player, or null if not for sale. */
   saleMinor:number|null;cityOwned:boolean;rentMinor:number|null;arrearsMinor:number;
   building:{type:string;daysLeft:number}|null;furniture:Record<string,string>;
+  /** V2.1 §14: the open project for level 4 or 5 (the owner opens it; anybody can pay into it), or null. */
+  upgrade:{targetLevel:number;requiredMinor:number;fundedMinor:number;contributors:number}|null;
   /** §31: who the owner or tenant let into a home; only shown to them. */
   guests:string[];
 };

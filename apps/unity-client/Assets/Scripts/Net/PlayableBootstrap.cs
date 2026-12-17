@@ -33,7 +33,7 @@ namespace ProjectLife.Net
                 world = gameObject.AddComponent<WorldImporter>(); view.world = world; hud.world = world;
                 follow.world = world;
                 plots = gameObject.AddComponent<PlotView>(); plots.world = world; plots.http = r.Http; plots.api = r.Api;
-                owned = gameObject.AddComponent<OldHoodProperties>(); owned.world = world; owned.http = r.Http; owned.api = r.Api;
+                owned = gameObject.AddComponent<OldHoodProperties>(); owned.world = world; owned.http = r.Http; owned.api = r.Api; hud.owned = owned;
                 traffic = gameObject.AddComponent<TrafficView>(); traffic.world = world;
                 gameObject.AddComponent<StreetPeople>().world = world;
                 light = gameObject.AddComponent<DayLight>(); light.world = world; light.cam = cam;

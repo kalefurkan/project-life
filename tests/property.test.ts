@@ -207,3 +207,41 @@ run('§31: a home holds up to three copies of a piece and gives part of the pric
     expect((await eve.act({kind:'remove_piece',id,slot:'sofa'})).body.code).toBe('PROPERTY_NOT_OWNER');
   } finally {await server.close();}
 },60000);
+
+run('V2.1 §14: levels 4 and 5 are projects the owner opens and anybody pays into; the building keeps its owner and id',async()=>{
+  const server=createServer(false,databaseUrl);
+  try {
+    const id=await freeHood('shop');
+    const owner=await person(server,'Proje Sahibi',3_000_000), helper=await person(server,'Proje Destek',3_000_000), stranger=await person(server,'Proje Yabancı');
+    expect((await owner.act({kind:'buy',id})).status).toBe(200);
+    expect((await owner.act({kind:'start_upgrade',id})).body.code).toBe('PROPERTY_SMALL_WORKS');
+    for(let level=1;level<=propertyRules.maxDevelopment;level++) expect((await owner.act({kind:'develop',id})).status).toBe(200);
+    expect((await owner.act({kind:'develop',id})).body.code).toBe('PROPERTY_MAX_LEVEL');
+    expect((await helper.act({kind:'start_upgrade',id})).body.code).toBe('PROPERTY_NOT_OWNER');
+    expect((await helper.act({kind:'fund_upgrade',id,amountMinor:1_000})).body.code).toBe('UPGRADE_MISSING');
+    expect((await owner.act({kind:'start_upgrade',id})).status).toBe(200);
+    expect((await owner.act({kind:'start_upgrade',id})).body.code).toBe('UPGRADE_OPEN');
+    const need=Math.round(propertyTypes.shop.valueMinor*propertyRules.projectCost*4);
+    const open=(await owner.look(id.split(':')[0])).hood.find(item=>item.id===id)!;
+    expect(open.upgrade).toMatchObject({targetLevel:4,requiredMinor:need,fundedMinor:0,contributors:0});
+    expect((await helper.act({kind:'fund_upgrade',id,amountMinor:need+1})).body.code).toBe('UPGRADE_OVER');
+    const poorBefore=await stranger.bank();
+    expect((await stranger.act({kind:'fund_upgrade',id,amountMinor:1_000})).body.code).toBe('INSUFFICIENT_FUNDS');
+    expect(await stranger.bank()).toBe(poorBefore);
+    const helperBefore=await helper.bank();
+    expect((await helper.act({kind:'fund_upgrade',id,amountMinor:Math.floor(need/2)})).status).toBe(200);
+    expect(await helper.bank()).toBe(helperBefore-Math.floor(need/2));
+    let seen=(await owner.look(id.split(':')[0])).owned.find(item=>item.id===id)!;
+    expect(seen.development).toBe(3); expect(seen.upgrade).toMatchObject({fundedMinor:Math.floor(need/2),contributors:1});
+    expect((await owner.act({kind:'fund_upgrade',id,amountMinor:need-Math.floor(need/2)})).status).toBe(200);
+    seen=(await owner.look(id.split(':')[0])).owned.find(item=>item.id===id)!;
+    expect(seen).toMatchObject({development:4,upgrade:null,owner:'Proje Sahibi',id});
+    expect((await helper.act({kind:'fund_upgrade',id,amountMinor:1_000})).body.code).toBe('UPGRADE_MISSING');
+    // Level 5 is the last one; after it nothing more can be opened.
+    expect((await owner.act({kind:'start_upgrade',id})).status).toBe(200);
+    const last=Math.round(propertyTypes.shop.valueMinor*propertyRules.projectCost*5);
+    expect((await owner.act({kind:'fund_upgrade',id,amountMinor:last})).status).toBe(200);
+    expect((await owner.look(id.split(':')[0])).owned.find(item=>item.id===id)!.development).toBe(5);
+    expect((await owner.act({kind:'start_upgrade',id})).body.code).toBe('PROPERTY_MAX_LEVEL');
+  } finally {await server.close();}
+},60000);

@@ -255,3 +255,6 @@ Güncelleme (aynı gün): kullanıcı V2.1 ana prompt metnini tam yapıştırdı
 
 ### 17 Aralık 2026 • Eski mahalle mülkleri dünya binasına bağlandı (Claude)
 `propertyBuildingKinds` (game-config), dışa aktarıcı `property` kimliğini ilk uygun binaya yazar, Unity `OldHoodProperties` sahip/gelişim bilgisini okuyup binayı yükseltir. Test `DevelopedShopInAnOldHoodGrowsInUnity` geçti (PL_HOUSE=1). Büyüme bölgesindeki ev dışı türler de seviyeyle yükselir. Açık: `district` bağlı değil, modüler gerçek katlar, 5 seviyeli çok oyunculu proje.
+
+### 17 Aralık 2026 • Çok oyunculu bina yükseltme projesi (Claude)
+Migration 095, `start_upgrade`/`fund_upgrade`, `BUILDING_EVOLUTION_SYSTEM.md`, Unity 'Mülk' paneli, iki hesaplı test geçti; sunucu testleri (property, contracting, api, unity-contract, world-export) 24/24. Açık: modüler gerçek katlar, emek/malzeme katkısı, kapasite etkileri.

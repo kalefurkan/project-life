@@ -12,7 +12,8 @@ namespace ProjectLife.Net
     /// </summary>
     public class OldHoodProperties : MonoBehaviour
     {
-        [Serializable] public class Entry { public string id, type, owner; public int development; public bool mine, cityOwned; }
+        [Serializable] public class Project { public int targetLevel, contributors; public long requiredMinor, fundedMinor; }
+        [Serializable] public class Entry { public string id, type, owner; public int development; public bool mine, cityOwned; public long valueMinor, saleMinor; public Project upgrade; }
         [Serializable] class Reply { public Entry[] hood; }
         class Mark : MonoBehaviour { public Vector3 baseScale; public int level = -1; }
 
@@ -29,7 +30,7 @@ namespace ProjectLife.Net
 
         void Update()
         {
-            if (http == null || world == null || world.Hood == null || world.IsRoom || world.HoodId == null || world.HoodId.StartsWith("g_")) { fetchedHood = null; return; }
+            if (http == null || world == null || world.Hood == null || world.IsRoom || world.HoodId == null) { fetchedHood = null; return; }
             if (world.HoodId != fetchedHood) { fetchedHood = world.HoodId; Known.Clear(); next = 0; }
             if (!busy && Time.realtimeSinceStartup >= next) { next = Time.realtimeSinceStartup + pollSeconds; _ = Fetch(world.HoodId); }
             Apply();

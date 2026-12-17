@@ -95,6 +95,11 @@ namespace ProjectLife.Net
         public Task<bool> ProcessDocument(string shift, string document, string folder) => Act("/api/life/action", Work("process_document", ",\"shiftId\":\"" + shift + "\",\"document\":\"" + document + "\",\"folder\":\"" + folder + "\""));
         public Task<bool> FinishOffice(string shift) => Act("/api/life/action", Work("finish_office", ",\"shiftId\":\"" + shift + "\""));
 
+        // Real estate: develop (levels 1-3, the owner pays), open the project for level 4 or 5, or pay into an open project.
+        public Task<bool> Develop(string property) => Act("/api/property/action", "{\"kind\":\"develop\",\"id\":\"" + property + "\"}");
+        public Task<bool> StartUpgrade(string property) => Act("/api/property/action", "{\"kind\":\"start_upgrade\",\"id\":\"" + property + "\"}");
+        public Task<bool> FundUpgrade(string property, long minor) => Act("/api/property/action", "{\"kind\":\"fund_upgrade\",\"id\":\"" + property + "\",\"amountMinor\":" + minor + "}");
+
         // Education: the server checks the campus, fees, age, lesson time and the exam answers.
         public Task<bool> Enroll(string course) => Act("/api/education/action", "{\"kind\":\"enroll\",\"course\":\"" + course + "\"}");
         public Task<bool> StartLesson(string course) => Act("/api/education/action", "{\"kind\":\"start_lesson\",\"course\":\"" + course + "\"}");

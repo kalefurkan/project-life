@@ -21,10 +21,14 @@ import {transaction} from './transaction.ts';
  */
 type Db=Pick<PoolClient,'query'>;
 type Row={id:string;hood:string;type:string;owner:string|null;ownerName:string|null;development:number;use:string;sale:number|null;rent:number|null;
-  tenant:string|null;tenantName:string|null;rentPaidDay:number|null;chargedDay:number;arrears:number;taxArrears:number;buildType:string|null;buildDoneDay:number|null;reserved:boolean;company:string|null;companyName:string|null};
+  tenant:string|null;tenantName:string|null;rentPaidDay:number|null;chargedDay:number;arrears:number;taxArrears:number;buildType:string|null;buildDoneDay:number|null;reserved:boolean;company:string|null;companyName:string|null;upTarget:number|null;upRequired:number|null;upFunded:number|null;upContributors:number|null};
 const select=`SELECT p.id,p.hood,p.type,p.owner_id AS owner,o.name AS "ownerName",p.development,p.use,p.sale_minor::float8 AS sale,p.rent_minor::float8 AS rent,
   p.tenant_id AS tenant,t.name AS "tenantName",p.rent_paid_day AS "rentPaidDay",p.charged_day AS "chargedDay",p.arrears_minor::float8 AS arrears,p.tax_arrears_minor::float8 AS "taxArrears",
-  p.build_type AS "buildType",p.build_done_day AS "buildDoneDay",p.reserved,p.company_id AS company,cm.name AS "companyName"
+  p.build_type AS "buildType",p.build_done_day AS "buildDoneDay",p.reserved,p.company_id AS company,cm.name AS "companyName",
+  (SELECT u.target_level FROM property_upgrades u WHERE u.property_id=p.id AND u.status='open') AS "upTarget",
+  (SELECT u.required_minor::float8 FROM property_upgrades u WHERE u.property_id=p.id AND u.status='open') AS "upRequired",
+  (SELECT u.funded_minor::float8 FROM property_upgrades u WHERE u.property_id=p.id AND u.status='open') AS "upFunded",
+  (SELECT count(DISTINCT f.character_id)::int FROM property_upgrade_funds f JOIN property_upgrades u ON u.id=f.upgrade_id WHERE u.property_id=p.id AND u.status='open') AS "upContributors"
   FROM properties p LEFT JOIN characters o ON o.id=p.owner_id LEFT JOIN characters t ON t.id=p.tenant_id LEFT JOIN companies cm ON cm.id=p.company_id`;
 const id={type:'string',minLength:5,maxLength:60};
 const money={type:'integer',minimum:1,maximum:100_000_000};
@@ -33,7 +37,7 @@ const only=(kind:string,extra:Record<string,unknown>,optional:string[]=[])=>({ty
 const schema={oneOf:[
   only('buy',{id,mortgageDays:{type:'integer',minimum:1,maximum:60},downMinor:money},['mortgageDays','downMinor']),
   only('list_sale',{id,priceMinor:money}),
-  only('cancel_sale',{id}),only('sell_city',{id}),only('stop_rent',{id}),only('rent',{id}),only('end_lease',{id}),only('develop',{id}),
+  only('cancel_sale',{id}),only('sell_city',{id}),only('stop_rent',{id}),only('rent',{id}),only('end_lease',{id}),only('develop',{id}),only('start_upgrade',{id}),only('fund_upgrade',{id,amountMinor:money}),
   only('rent_out',{id,rentMinor:money}),
   only('change_use',{id,use:{type:'string',maxLength:20}}),
   only('build',{id,type:{type:'string',maxLength:30}}),
@@ -246,6 +250,30 @@ async function act(client:PoolClient,character:string,body:PropertyCommand,day:n
     await payFromBank(client,character,Math.round(propertyTypes[own.type].valueMinor*propertyRules.developCost*(own.development+1)),'market','property_development');
     await client.query('UPDATE properties SET development=development+1 WHERE id=$1',[own.id]);return;
   }
+  case 'start_upgrade': {
+    // Levels 1 to 3 are small works the owner pays at once ('develop'); levels 4 and 5 are projects anybody can pay into.
+    const own=mine(row,character);
+    if(propertyTypes[own.type].interior==='none'||own.buildType) throw new Refused('PROPERTY_DEVELOP');
+    if(own.development<propertyRules.maxDevelopment) throw new Refused('PROPERTY_SMALL_WORKS');
+    if(own.development>=propertyRules.maxLevel) throw new Refused('PROPERTY_MAX_LEVEL');
+    if(own.upTarget) throw new Refused('UPGRADE_OPEN');
+    const target=own.development+1;
+    await client.query('INSERT INTO property_upgrades(property_id,target_level,required_minor,started_by) VALUES ($1,$2,$3,$4)',
+      [own.id,target,Math.round(propertyTypes[own.type].valueMinor*propertyRules.projectCost*target),character]);return;
+  }
+  case 'fund_upgrade': {
+    if(!row?.upTarget) throw new Refused('UPGRADE_MISSING');
+    const {rows:[open]}=await client.query<{id:string;required:number;funded:number}>(
+      "SELECT id,required_minor::float8 AS required,funded_minor::float8 AS funded FROM property_upgrades WHERE property_id=$1 AND status='open' FOR UPDATE",[row.id]);
+    if(!open) throw new Refused('UPGRADE_MISSING');
+    if(body.amountMinor>open.required-open.funded) throw new Refused('UPGRADE_OVER');
+    await payFromBank(client,character,body.amountMinor,'market','property_development');
+    await client.query('INSERT INTO property_upgrade_funds(upgrade_id,character_id,amount_minor) VALUES ($1,$2,$3)',[open.id,character,body.amountMinor]);
+    const done=open.funded+body.amountMinor>=open.required;
+    await client.query("UPDATE property_upgrades SET funded_minor=funded_minor+$2,status=CASE WHEN $3 THEN 'done' ELSE status END,done_at=CASE WHEN $3 THEN clock_timestamp() ELSE done_at END WHERE id=$1",[open.id,body.amountMinor,done]);
+    if(done) await client.query('UPDATE properties SET development=development+1 WHERE id=$1',[row.id]);
+    return;
+  }
   case 'change_use': {
     const own=mine(row,character);
     if(!propertyTypes[own.type].uses.includes(body.use)||own.use===body.use) throw new Refused('PROPERTY_USE');
@@ -402,6 +430,7 @@ function view(row:Row|undefined,stock:{id:string;hood:string;type:string;lot:str
     baseRentMinor:rule.rentMinor,upkeepMinor:rule.upkeepMinor,taxMinor:fiscalCharge(propertyValue(type,development),taxRate),development,
     use:row?.use??rule.uses[0],owner:row?.ownerName??row?.companyName??null,mine:row?.owner===character,tenant:row?.tenantName??null,renting:row?.tenant===character,
     saleMinor:row?row.company?null:row.owner?row.sale:propertyValue(type,development):propertyValue(type,0),cityOwned:!row?.owner&&!row?.company,rentMinor:row?.owner?row.rent:cityRent(row,stock),
+    upgrade:row?.upTarget?{targetLevel:row.upTarget,requiredMinor:row.upRequired!,fundedMinor:row.upFunded!,contributors:row.upContributors??0}:null,
     arrearsMinor:row?.arrears??0,building:row?.buildType?{type:row.buildType,daysLeft:Math.max(0,(row.buildDoneDay??day)-day)}:null,furniture:furnished,
     guests:row&&(row.owner===character||row.tenant===character)?guests:[]};
 }

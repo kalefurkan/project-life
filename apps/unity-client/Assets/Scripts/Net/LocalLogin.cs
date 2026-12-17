@@ -32,6 +32,21 @@ namespace ProjectLife.Net
             return http;
         }
 
+        /// <summary>A different player (own account and character) for tests of things two people do together; local servers only, no room joined.</summary>
+        public static async Task<HttpClient> OtherPlayer(string api, string name)
+        {
+            if (new Uri(api).Host != "127.0.0.1" && new Uri(api).Host != "localhost") throw new InvalidOperationException("LocalLogin only talks to a local server.");
+            var http = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer(), UseCookies = true });
+            http.DefaultRequestHeaders.Add("X-Life-Request", "1"); http.DefaultRequestHeaders.Add(ApiVersion.Header, ApiVersion.Current.ToString());
+            async Task<HttpResponseMessage> Post(string path, string json) => await http.PostAsync(api + "/api/" + path, new StringContent(json, Encoding.UTF8, "application/json"));
+            var reg = await Post("register", "{\"email\":\"" + Guid.NewGuid() + "@example.test\",\"password\":\"" + Guid.NewGuid().ToString("N") + "-Aa1\"}");
+            if (reg.StatusCode != HttpStatusCode.Created) throw new Exception("register: " + await reg.Content.ReadAsStringAsync());
+            var ch = await Post("character", "{\"name\":\"" + name + "\",\"outfit\":\"sage\"}");
+            if (ch.StatusCode != HttpStatusCode.Created) throw new Exception("character: " + await ch.Content.ReadAsStringAsync());
+            await http.GetAsync(api + "/api/life");   // the life state exists from the first look
+            return http;
+        }
+
         public static async Task<Result> RegisterAndJoin(string api, string roomEndpoint, string name)
         {
             var uri = new Uri(api);
