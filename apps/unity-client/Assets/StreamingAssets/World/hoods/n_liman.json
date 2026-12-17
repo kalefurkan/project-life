@@ -2636,5 +2636,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Demirliman dinlenme alanı",
+   "x": 15.6,
+   "z": -8.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -8.016,
+   "z": -24.414
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 37.638,
+   "z": -15.28
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 11,
+   "z": -24
+  },
+  "staging": {
+   "x": 5,
+   "z": -26
+  },
+  "reach": 1.5
+ }
 }

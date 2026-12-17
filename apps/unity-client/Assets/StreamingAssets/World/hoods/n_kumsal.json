@@ -2522,5 +2522,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Kumsal dinlenme alanı",
+   "x": 15.6,
+   "z": -8.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 29.834,
+   "z": -25.684
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 30.936,
+   "z": -2.691
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 41,
+   "z": -16
+  },
+  "staging": {
+   "x": 42,
+   "z": -10
+  },
+  "reach": 1.5
+ }
 }

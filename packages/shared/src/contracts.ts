@@ -82,10 +82,20 @@ export const vehicleAnswer = {
 const inventoryStack = {
   title:'InventoryStack',type:'object',required:['sku','quantity'],properties:{sku:nonEmpty,quantity:{type:'integer',minimum:1}},
 } as const;
+const priceEntry = {title:'PriceEntry',type:'object',required:['sku','priceMinor'],properties:{sku:nonEmpty,priceMinor:{type:'integer'}}} as const;
 const marketShift = {
   title:'MarketShiftSummary',type:'object',required:['id','task','stock','placed'],
-  properties:{id:nonEmpty,task:nonEmpty,stock:{type:'array',items:{type:'string'}},placed:{type:'integer'}},
+  properties:{id:nonEmpty,task:nonEmpty,stock:{type:'array',items:{type:'string'}},placed:{type:'integer'},readyAt:{type:'string'},
+    priceChoices:{type:'array',items:{type:'integer'}},priceCatalog:{type:'array',items:priceEntry}},
 } as const;
+/** The other four trades (§14): what the server says is open, so the HUD can show the next step. All optional: a trade that is not open is null. */
+const courierDelivery = {title:'CourierDeliverySummary',type:'object',required:['id','destinationId'],properties:{hood:{type:'string'},id:nonEmpty,destinationId:nonEmpty,readyAt:{type:'string'}}} as const;
+const barberService = {title:'BarberServiceSummary',type:'object',required:['id','styleId','styleSelected','completedSteps'],
+  properties:{id:nonEmpty,styleId:nonEmpty,readyAt:{type:'string'},styleSelected:{type:'boolean'},steps:{type:'array',items:{type:'string'}},completedSteps:{type:'integer'}}} as const;
+const constructionJob = {title:'ConstructionJobSummary',type:'object',required:['id','placed'],
+  properties:{hood:{type:'string'},id:nonEmpty,materials:{type:'array',items:{type:'string'}},placed:{type:'integer'},carryReadyAt:{type:'string'}}} as const;
+const officeShift = {title:'OfficeShiftSummary',type:'object',required:['id','task','completed'],
+  properties:{id:nonEmpty,task:nonEmpty,documents:{type:'array',items:{type:'string'}},completed:{type:'integer'},readyAt:{type:'string'}}} as const;
 const goalView = {
   title:'GoalView',type:'object',required:['id','title','progress','target','rewardMinor','claimed','period'],
   properties:{id:nonEmpty,title:nonEmpty,progress:{type:'integer'},target:{type:'integer'},rewardMinor:{type:'integer'},claimed:{type:'boolean'},period:{type:'string',enum:['day','week']}},
@@ -105,6 +115,7 @@ export const lifeSummary = {
     balanceMinor:{type:'integer'},bankBalanceMinor:{type:'integer'},
     fullness:{type:'number'},hydration:{type:'number'},energy:{type:'number'},health:{type:'number'},hygiene:{type:'number'},
     happiness:{type:'number'},social:{type:'number'},stress:{type:'number'},motivation:{type:'number'},revision:{type:'integer'},inventory:{type:'array',items:inventoryStack},marketShift,
+    courierDelivery,barberService,constructionJob,officeShift,
   },
 } as const;
 

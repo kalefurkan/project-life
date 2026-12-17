@@ -3460,5 +3460,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Kömürtepe dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 36.324,
+   "z": 4.755
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -9.96,
+   "z": 14.399
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 12,
+   "z": -24
+  },
+  "staging": {
+   "x": 6,
+   "z": -23
+  },
+  "reach": 1.5
+ }
 }

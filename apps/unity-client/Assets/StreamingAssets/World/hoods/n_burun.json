@@ -2717,5 +2717,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Fenerburnu dinlenme alanı",
+   "x": 15.6,
+   "z": -8.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 36.489,
+   "z": -15.369
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 9.762,
+   "z": -25.919
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 12,
+   "z": -2
+  },
+  "staging": {
+   "x": 5,
+   "z": -2
+  },
+  "reach": 1.5
+ }
 }

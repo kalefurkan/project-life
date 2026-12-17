@@ -10,13 +10,15 @@ namespace ProjectLife.Net
     [Serializable] public class WorldDecor { public string art, text; public float x, z, turn, s, sx, sz; public int face, color; }
     [Serializable] public class WorldTree { public float x, z; }
     [Serializable] public class WorldChunk { public string id; public WorldItem[] items; public WorldTree[] trees; public WorldDecor[] decor; }
-    [Serializable] public class WorldHood { public int schema; public string id, name, theme, ground; public float chunkSize; public bool sea; public TrafficPlan traffic; public Walker[] people; public HoodGate[] gates; public WorldChunk[] chunks; }
+    [Serializable] public class WorldHood { public int schema; public string id, name, theme, ground; public float chunkSize; public bool sea; public TrafficPlan traffic; public Walker[] people; public HoodGate[] gates; public CourierStop[] courier; public SitePlan site; public WorldChunk[] chunks; }
 
     [Serializable] public class RoomPoint { public float x, z; }
     /// <summary>A stop of a street person: walk `path` (x,z,x,z…), then stay there (or inside a door) for `seconds`.</summary>
     [Serializable] public class WalkerStop { public string kind, pose; public float seconds; public float[] path; }
     [Serializable] public class Walker { public int look; public float speed, x, z; public WalkerStop[] stops; }
     /// <summary>Where a street crosses into the neighbourhood `to`.</summary>
+    [Serializable] public class CourierStop { public string id, name; public float x, z; }
+    [Serializable] public class SitePlan { public RoomPoint depot, staging; public float reach; }
     [Serializable] public class HoodGate { public string to; public float x, z; public int side; }
     [Serializable] public class RoomSolid { public float x, z, w, d; public string kind, art; public int turn, copies; }
     [Serializable] public class RoomProp { public string art; public float x, z; public int turn; }

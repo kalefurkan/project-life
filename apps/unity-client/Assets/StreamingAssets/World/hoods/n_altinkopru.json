@@ -3385,5 +3385,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Altınköprü dinlenme alanı",
+   "x": 15.6,
+   "z": 14.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 13.91,
+   "z": -17.076
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -36.658,
+   "z": 27.207
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -42,
+   "z": 19
+  },
+  "staging": {
+   "x": -36,
+   "z": 18
+  },
+  "reach": 1.5
+ }
 }

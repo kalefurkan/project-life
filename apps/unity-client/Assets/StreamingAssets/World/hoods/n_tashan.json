@@ -3410,5 +3410,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Taşhan dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -14.263,
+   "z": 23.777
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -7.917,
+   "z": 23.429
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -38,
+   "z": 15
+  },
+  "staging": {
+   "x": -32,
+   "z": 14
+  },
+  "reach": 1.5
+ }
 }

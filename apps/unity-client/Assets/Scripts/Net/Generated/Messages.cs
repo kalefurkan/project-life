@@ -46,6 +46,22 @@ namespace ProjectLife.Net
         }
     }
 
+    /// <summary>PriceEntry. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class PriceEntry
+    {
+        public string sku;
+        public long priceMinor;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["sku"] = sku;
+            map["priceMinor"] = priceMinor;
+            return map;
+        }
+    }
+
     /// <summary>MarketShiftSummary. Optional fields that are null are left out by ToMap().</summary>
     [System.Serializable]
     public class MarketShiftSummary
@@ -54,6 +70,9 @@ namespace ProjectLife.Net
         public string task;
         public string[] stock;
         public long placed;
+        public string readyAt;
+        public long[] priceChoices;
+        public PriceEntry[] priceCatalog;
 
         public Dictionary<string, object> ToMap()
         {
@@ -62,6 +81,97 @@ namespace ProjectLife.Net
             map["task"] = task;
             map["stock"] = stock;
             map["placed"] = placed;
+            if (readyAt != null) map["readyAt"] = readyAt;
+            if (priceChoices != null) map["priceChoices"] = priceChoices;
+            if (priceCatalog != null) map["priceCatalog"] = priceCatalog;
+            return map;
+        }
+    }
+
+    /// <summary>CourierDeliverySummary. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class CourierDeliverySummary
+    {
+        public string hood;
+        public string id;
+        public string destinationId;
+        public string readyAt;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            if (hood != null) map["hood"] = hood;
+            map["id"] = id;
+            map["destinationId"] = destinationId;
+            if (readyAt != null) map["readyAt"] = readyAt;
+            return map;
+        }
+    }
+
+    /// <summary>BarberServiceSummary. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class BarberServiceSummary
+    {
+        public string id;
+        public string styleId;
+        public string readyAt;
+        public bool styleSelected;
+        public string[] steps;
+        public long completedSteps;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["id"] = id;
+            map["styleId"] = styleId;
+            if (readyAt != null) map["readyAt"] = readyAt;
+            map["styleSelected"] = styleSelected;
+            if (steps != null) map["steps"] = steps;
+            map["completedSteps"] = completedSteps;
+            return map;
+        }
+    }
+
+    /// <summary>ConstructionJobSummary. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class ConstructionJobSummary
+    {
+        public string hood;
+        public string id;
+        public string[] materials;
+        public long placed;
+        public string carryReadyAt;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            if (hood != null) map["hood"] = hood;
+            map["id"] = id;
+            if (materials != null) map["materials"] = materials;
+            map["placed"] = placed;
+            if (carryReadyAt != null) map["carryReadyAt"] = carryReadyAt;
+            return map;
+        }
+    }
+
+    /// <summary>OfficeShiftSummary. Optional fields that are null are left out by ToMap().</summary>
+    [System.Serializable]
+    public class OfficeShiftSummary
+    {
+        public string id;
+        public string task;
+        public string[] documents;
+        public long completed;
+        public string readyAt;
+
+        public Dictionary<string, object> ToMap()
+        {
+            var map = new Dictionary<string, object>();
+            map["id"] = id;
+            map["task"] = task;
+            if (documents != null) map["documents"] = documents;
+            map["completed"] = completed;
+            if (readyAt != null) map["readyAt"] = readyAt;
             return map;
         }
     }
@@ -270,6 +380,10 @@ namespace ProjectLife.Net
         public long revision;
         public InventoryStack[] inventory;
         public MarketShiftSummary marketShift;
+        public CourierDeliverySummary courierDelivery;
+        public BarberServiceSummary barberService;
+        public ConstructionJobSummary constructionJob;
+        public OfficeShiftSummary officeShift;
 
         public Dictionary<string, object> ToMap()
         {
@@ -288,6 +402,10 @@ namespace ProjectLife.Net
             map["revision"] = revision;
             map["inventory"] = inventory;
             if (marketShift != null) map["marketShift"] = marketShift.ToMap();
+            if (courierDelivery != null) map["courierDelivery"] = courierDelivery.ToMap();
+            if (barberService != null) map["barberService"] = barberService.ToMap();
+            if (constructionJob != null) map["constructionJob"] = constructionJob.ToMap();
+            if (officeShift != null) map["officeShift"] = officeShift.ToMap();
             return map;
         }
     }

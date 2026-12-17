@@ -2506,5 +2506,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Begonvil dinlenme alanı",
+   "x": 15.6,
+   "z": -8.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -13.815,
+   "z": -25.304
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 8.527,
+   "z": -24.871
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 36,
+   "z": -24
+  },
+  "staging": {
+   "x": 29,
+   "z": -24
+  },
+  "reach": 1.5
+ }
 }

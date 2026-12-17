@@ -10,7 +10,17 @@ namespace ProjectLife.Net
     [Serializable] public class InteractionPoint { public string zone, action, target, name; public float x, z, reach; }
     [Serializable] public class RentalSpec { public string id, name; public int feeMinor; }
     [Serializable] public class NamedColour { public string id; public int color; }
+    [Serializable] public class NamedTask { public string id, name, description; public int minXp, seconds, payMinor; }
+    [Serializable] public class BarberTool { public string id, name, instruction; }
+    [Serializable] public class BarberStyle { public string id, name, customer, brief; public string[] steps; }
+    [Serializable] public class NamedPart { public string id, name, folder, folderName; }
+    [Serializable] public class CourierRules { public int seconds, payMinor; public float arrival; }
+    [Serializable] public class BarberRules { public int seconds, payMinor; public BarberTool[] tools; public BarberStyle[] styles; }
+    [Serializable] public class ConstructionRules { public int carrySeconds, payMinor; public NamedPart[] materials; }
+    [Serializable] public class OfficeRules { public NamedTask[] tasks; public NamedPart[] documents; }
+    [Serializable] public class TradeRules { public NamedTask[] marketTasks; public CourierRules courier; public BarberRules barber; public ConstructionRules construction; public OfficeRules office; }
     [Serializable] public class GameConfigData {
+        public TradeRules trades;
         public NamedColour[] clothing, skins, hairs;
         public InteractionPoint[] interactions;
         public RentalSpec[] rentals;

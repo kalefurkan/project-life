@@ -790,6 +790,132 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        static IEnumerator Boot2(Action<PlayableBootstrap> got)
+        {
+            var go = new UnityEngine.GameObject("Boot");
+            var boot = go.AddComponent<PlayableBootstrap>();
+            var end = DateTime.UtcNow.AddSeconds(15);
+            while ((boot.hud == null || boot.life == null || boot.life.Current == null || boot.world.HoodId != "district") && DateTime.UtcNow < end) yield return null;
+            got(boot);
+        }
+
+        static IEnumerator Press(PlayableBootstrap boot, string key, Func<bool> done, string what)
+        {
+            yield return new WaitUntil(() => !boot.life.Acting);
+            var until = Time.realtimeSinceStartup + 4f;
+            while (!boot.hud.Buttons.ContainsKey(key) && Time.realtimeSinceStartup < until) yield return null;
+            Assert.IsTrue(boot.hud.Buttons.ContainsKey(key), what + ": no button " + key + " (" + boot.hud.TradeKey + ")");
+            boot.hud.Buttons[key].onClick.Invoke();
+            until = Time.realtimeSinceStartup + 5f;
+            while (!done() && Time.realtimeSinceStartup < until) yield return null;
+            Assert.IsTrue(done(), what + ": " + boot.life.ActionError + " | " + boot.hud.TradeKey + " | cash " + boot.life.Current.balanceMinor);
+            yield return Wait(0.2f);
+        }
+
+        static IEnumerator GoIn(PlayableBootstrap boot, string room)
+        {
+            InteractionPoint door = null;
+            foreach (var i in GameConfig.Data.interactions) if (i.zone == "district" && i.action == "enter" && i.target == room) door = i;
+            Assert.IsNotNull(door, room + " door in config");
+            yield return WalkTo(boot, door.x, door.z, 1.0f, 25f);
+            boot.walker.Travel(new PortalWay { kind = "enter", room = room });
+            var until = Time.realtimeSinceStartup + 5f;
+            while (boot.world.HoodId != room && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual(room, boot.world.HoodId, "inside " + room + ": " + boot.walker.LastTravelProblem);
+            yield return Wait(0.8f);
+        }
+
+        [UnityTest]
+        public IEnumerator BarberAndOfficeJobsPay()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            long cash = boot.life.Current.balanceMinor;
+            yield return GoIn(boot, "barber");
+            yield return Press(boot, "barber:accept", () => !string.IsNullOrEmpty(boot.life.Current.barberService?.id), "accept haircut");
+            var service = boot.life.Current.barberService;
+            yield return Press(boot, "barber:style:" + service.styleId, () => boot.life.Current.barberService?.styleSelected == true, "choose style");
+            boot.hud.Buttons["open:shift"].onClick.Invoke(); yield return Wait(0.4f);
+            Shot("/private/tmp/claude-501/unity-dl/barber.png");
+            for (int i = 0; i < service.steps.Length; i++)
+            {
+                int n = i;
+                yield return Press(boot, "barber:tool:" + service.steps[i], () => boot.life.Current.barberService.completedSteps > n, "tool " + i);
+            }
+            yield return Wait(7f);
+            yield return Press(boot, "barber:finish", () => string.IsNullOrEmpty(boot.life.Current.barberService?.id), "finish haircut");
+            Assert.Greater(boot.life.Current.balanceMinor, cash, "barber wage");
+            cash = boot.life.Current.balanceMinor;
+            foreach (var i in GameConfig.Data.interactions) if (i.zone == "barber" && i.action == "exit") yield return WalkTo(boot, i.x, i.z, 0.8f, 10f);
+            boot.walker.Travel(new PortalWay { kind = "exit", room = "barber" });
+            var until = Time.realtimeSinceStartup + 5f;
+            while (boot.world.HoodId != "district" && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual("district", boot.world.HoodId, "back outside: " + boot.walker.LastTravelProblem);
+            yield return Wait(0.8f);
+            yield return GoIn(boot, "office");
+            yield return Press(boot, "office:start:sort_mail", () => !string.IsNullOrEmpty(boot.life.Current.officeShift?.id), "start office");
+            var shift = boot.life.Current.officeShift;
+            foreach (var key in shift.documents)
+            {
+                var doc = Array.Find(GameConfig.Data.trades.office.documents, d => d.id == key);
+                int n = (int)boot.life.Current.officeShift.completed;
+                yield return Press(boot, "office:doc:" + doc.folder, () => boot.life.Current.officeShift.completed > n, "document " + key);
+            }
+            Shot("/private/tmp/claude-501/unity-dl/office.png");
+            yield return Wait(6f);
+            yield return Press(boot, "office:finish", () => string.IsNullOrEmpty(boot.life.Current.officeShift?.id), "finish office");
+            Assert.Greater(boot.life.Current.balanceMinor, cash, "office wage");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
+        [UnityTest]
+        public IEnumerator PriceCheckOpensAfterShelving()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            yield return GoIn(boot, "market");
+            for (int round = 0; round < 2; round++)
+            {
+                yield return Press(boot, "work:start", () => !string.IsNullOrEmpty(boot.life.Current.marketShift?.id), "shelving " + round);
+                int total = boot.life.Current.marketShift.stock.Length;
+                for (int i = 0; i < total; i++)
+                {
+                    string shelf = null; var sku = boot.life.Current.marketShift.stock[i]; int n = i;
+                    foreach (var sh in GameConfig.Data.shelves) if (sh.sku == sku) shelf = sh.id;
+                    yield return Press(boot, "work:" + shelf, () => boot.life.Current.marketShift.placed > n, "parcel " + i);
+                }
+                yield return Wait(7f);
+                yield return Press(boot, "work:finish", () => string.IsNullOrEmpty(boot.life.Current.marketShift?.id), "finish " + round);
+            }
+            yield return Press(boot, "price:start", () => boot.life.Current.marketShift?.task == "price_check", "price check");
+            var shift = boot.life.Current.marketShift;
+            Assert.Greater(shift.priceChoices.Length, 1, "price choices shown");
+            Shot("/private/tmp/claude-501/unity-dl/price.png");
+            for (int i = 0; i < shift.stock.Length; i++)
+            {
+                long right = 0; foreach (var e in boot.life.Current.marketShift.priceCatalog) if (e.sku == boot.life.Current.marketShift.stock[i]) right = e.priceMinor;
+                int n = i;
+                yield return Press(boot, "price:" + right, () => boot.life.Current.marketShift.placed > n, "label " + i);
+            }
+            yield return Wait(7f);
+            yield return Press(boot, "work:finish", () => string.IsNullOrEmpty(boot.life.Current.marketShift?.id), "finish price check");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
+        [UnityTest]
+        public IEnumerator AdultOnlyJobSaysSoPlainly()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            boot.hud.Buttons["build:start"].onClick.Invoke();
+            var until = Time.realtimeSinceStartup + 4f;
+            while (string.IsNullOrEmpty(boot.life.ActionError) && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual("TOO_YOUNG", boot.life.ActionError);
+            yield return Wait(0.3f);
+            Assert.IsTrue(boot.hud.NoteText.Contains("yaşın"), "plain Turkish note: " + boot.hud.NoteText);
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         static IEnumerator Wait(float seconds)
         {
             var until = UnityEngine.Time.realtimeSinceStartup + seconds;

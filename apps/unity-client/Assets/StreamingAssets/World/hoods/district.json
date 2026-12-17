@@ -4100,5 +4100,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Çınar Parkı girişi",
+   "x": -3,
+   "z": 7
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 17,
+   "z": 0
+  },
+  {
+   "id": "home",
+   "name": "Apartman önü",
+   "x": -15,
+   "z": 17.8
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 10.25,
+   "z": 11.5
+  },
+  "staging": {
+   "x": 15,
+   "z": 17.5
+  },
+  "reach": 1.5
+ }
 }

@@ -2071,5 +2071,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Harmanlı dinlenme alanı",
+   "x": -7.4,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -14.591,
+   "z": -4.391
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 3.076,
+   "z": -4.397
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 35,
+   "z": -4
+  },
+  "staging": {
+   "x": 28,
+   "z": -4
+  },
+  "reach": 1.5
+ }
 }

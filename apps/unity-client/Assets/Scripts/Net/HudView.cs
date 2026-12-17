@@ -40,6 +40,7 @@ namespace ProjectLife.Net
         string open; Text title, wallet, chatLog, note, heard; RectTransform needsRow, header, footer, noteBox, heardBox; Image[] fills; GameObject[] needItems; bool allNeeds;
         InputField input; string shownError; float errorUntil; int heardCount;
 
+        public string NoteText => note != null ? note.text : "";
         public bool ShopAvailable => inMarket != null && inMarket();
         public bool ShopOpen => open == "shop"; public bool InventoryOpen => open == "bag"; public bool GoalsOpen => open == "goals";
         public string OpenPanel => open;
@@ -246,32 +247,6 @@ namespace ProjectLife.Net
             Done("bag", c);
         }
 
-        void DrawWork(LifeSummary l)
-        {
-            var s = l.marketShift; bool on = s != null && !string.IsNullOrEmpty(s.id) && s.stock != null && s.stock.Length > 0, here = ShopAvailable;
-            if (!Fresh("shift", (on ? s.id + ":" + s.placed : "none") + here, out var c)) return;
-            Forget("work:"); Heading(c, "Market vardiyası");
-            if (!on)
-            {
-                Says(c, here ? "Kolileri doğru rafa diz, ücretini al." : "Vardiya Çınar Market'in içinde başlar.", 24); c.y += 4;
-                var b = Press(c.content, "Vardiyaya başla", 20, c.y, c.width - 40, Touch, () => _ = life.StartShelving(), "work:start", true); b.interactable = here; if (!here) (b.targetGraphic as Image).color = WithAlpha(Green, .45f);
-                c.y += Touch + 8;
-            }
-            else
-            {
-                Row(c, "Rafları doldur · " + s.placed + " / " + s.stock.Length);
-                if (s.placed < s.stock.Length)
-                {
-                    var sku = s.stock[s.placed]; Says(c, GameConfig.ProductName(sku) + " kolisi hangi rafa?");
-                    var shelves = GameConfig.Data.shelves; float w = (c.width - 40 - (shelves.Length - 1) * 8) / shelves.Length;
-                    for (int i = 0; i < shelves.Length; i++) { var shelf = shelves[i]; Press(c.content, shelf.name, 20 + i * (w + 8), c.y, w, Touch, () => _ = life.PlaceStock(s.id, sku, shelf.id), "work:" + shelf.id, false, 14); }
-                    c.y += Touch + 8;
-                }
-                else { Press(c.content, "Vardiyayı bitir", 20, c.y, c.width - 40, Touch, () => _ = life.FinishWork(s.id), "work:finish", true); c.y += Touch + 8; }
-            }
-            Done("shift", c);
-        }
-
         void DrawGoals(GoalState g)
         {
             var key = new StringBuilder("k");
@@ -356,6 +331,23 @@ namespace ProjectLife.Net
             "GOAL_OPEN" => "Görev henüz tamamlanmadı.",
             "GOAL_CLAIMED" => "Ödül zaten alındı.",
             "WALLET_LIMIT" => "Cüzdan sınırı dolu.",
+            "WRONG_PRICE" => "Etiket doğru değil, listeye tekrar bak.",
+            "WORK_ACTIVE" or "DELIVERY_ACTIVE" or "BARBER_ACTIVE" or "OFFICE_ACTIVE" or "CONSTRUCTION_ACTIVE" => "Önce açık olan işi bitir.",
+            "NEEDS_LOW" => "Çok yorgunsun ya da açsın; önce dinlen.",
+            "TOO_YOUNG" => "Bu iş için henüz yaşın tutmuyor.",
+            "DELIVERY_ADDRESS" => "Bu adres sana verilen adres değil.",
+            "OFFICE_FOLDER" => "Belge bu klasöre ait değil.",
+            "OFFICE_INCOMPLETE" => "Önce tüm belgeleri dağıt.",
+            "OFFICE_RANK_REQUIRED" or "WORK_RANK_REQUIRED" or "SKILL_REQUIRED" => "Bu iş için biraz daha deneyim gerekiyor.",
+            "STOCK_CHANGED" => "Sıradaki ürün değişti, listeye tekrar bak.",
+            "BARBER_WRONG_STYLE" => "Müşterinin istediği kesim bu değil.",
+            "BARBER_WRONG_TOOL" => "Bu adımda başka bir alet gerekiyor.",
+            "BARBER_EARLY" or "CONSTRUCTION_EARLY" or "DELIVERY_EARLY" or "OFFICE_EARLY" => "Biraz bekle, henüz hazır değil.",
+            "BARBER_STEPS_REQUIRED" => "Önce kesimin tüm adımlarını bitir.",
+            "BARBER_STYLE_REQUIRED" => "Önce müşterinin istediği kesimi seç.",
+            "CONSTRUCTION_MATERIAL" => "Sıradaki malzeme bu değil.",
+            "CONSTRUCTION_CARRYING" => "Zaten malzeme taşıyorsun.",
+            "CONSTRUCTION_PICK_FIRST" => "Önce depodan malzemeyi al.",
             _ => "İşlem yapılamadı (" + code + ")",
         };
 
@@ -377,7 +369,7 @@ namespace ProjectLife.Net
             UpdateInteractions();
             title.text = world != null ? world.PlaceName : "";
             var l = life?.Current;
-            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawWork(l); DrawBank(l); }
+            if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawTrades(l); DrawBank(l); }
             DrawShop(); DrawSettings(); if (open == "map") DrawMap();
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }

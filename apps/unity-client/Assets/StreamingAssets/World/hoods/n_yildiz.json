@@ -3289,5 +3289,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Yıldız dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 17.268,
+   "z": -24.246
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 8.408,
+   "z": 23.759
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -41,
+   "z": 23
+  },
+  "staging": {
+   "x": -34,
+   "z": 23
+  },
+  "reach": 1.5
+ }
 }

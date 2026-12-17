@@ -3467,5 +3467,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Bilgi Tepesi dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -38.853,
+   "z": -23.527
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -16.789,
+   "z": 14.399
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -30,
+   "z": -15
+  },
+  "staging": {
+   "x": -37,
+   "z": -15
+  },
+  "reach": 1.5
+ }
 }

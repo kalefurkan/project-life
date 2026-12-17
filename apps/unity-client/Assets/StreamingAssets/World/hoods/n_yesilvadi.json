@@ -3344,5 +3344,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Yeşilvadi dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -13.535,
+   "z": 24.963
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 10.13,
+   "z": 23.781
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 35,
+   "z": -23
+  },
+  "staging": {
+   "x": 41,
+   "z": -24
+  },
+  "reach": 1.5
+ }
 }

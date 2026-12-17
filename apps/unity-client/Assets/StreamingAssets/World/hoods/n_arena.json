@@ -2907,5 +2907,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Arena dinlenme alanı",
+   "x": 15.6,
+   "z": -7.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 40.7,
+   "z": -23.397
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 30.77,
+   "z": -14.604
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 34,
+   "z": -15
+  },
+  "staging": {
+   "x": 27,
+   "z": -15
+  },
+  "reach": 1.5
+ }
 }

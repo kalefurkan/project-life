@@ -39,10 +39,14 @@ namespace ProjectLife.Net
 // Nested object schemas (those with a title) get their own class, generated before the messages that use them.
 const nested=[];
 const seen=new Set(Object.values(contracts).map(c=>c.title));
-for(const schema of Object.values(contracts)) for(const field of Object.values(schema.properties??{})) {
-  const prop=field.type==='array'?field.items:field;
-  if(prop.type==='object'&&prop.properties&&prop.title&&!seen.has(prop.title)) {seen.add(prop.title);nested.push(prop);}
+/** Inner objects first, so every class exists before the one that holds it. */
+function collect(schema) {
+  for(const field of Object.values(schema.properties??{})) {
+    const prop=field.type==='array'?field.items:field;
+    if(prop.type==='object'&&prop.properties&&prop.title&&!seen.has(prop.title)) {seen.add(prop.title);collect(prop);nested.push(prop);}
+  }
 }
+for(const schema of Object.values(contracts)) collect(schema);
 for(const schema of [...nested,...Object.values(contracts)]) {
   const required=new Set(schema.required??[]);
   out+=`\n    /// <summary>${schema.title}. Optional fields that are null are left out by ToMap().</summary>\n    [System.Serializable]\n    public class ${schema.title}\n    {\n`;

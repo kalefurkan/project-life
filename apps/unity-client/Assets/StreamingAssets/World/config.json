@@ -7376,6 +7376,161 @@
    "sku": "sandwich"
   }
  ],
+ "trades": {
+  "marketTasks": [
+   {
+    "id": "shelf_stock",
+    "name": "Raf düzenleme",
+    "minXp": 0,
+    "seconds": 6,
+    "payMinor": 1500
+   },
+   {
+    "id": "price_check",
+    "name": "Fiyat etiketi kontrolü",
+    "minXp": 20,
+    "seconds": 6,
+    "payMinor": 2000
+   }
+  ],
+  "courier": {
+   "seconds": 5,
+   "payMinor": 2400,
+   "arrival": 1.35
+  },
+  "barber": {
+   "seconds": 6,
+   "payMinor": 2800,
+   "tools": [
+    {
+     "id": "comb",
+     "name": "Tarak",
+     "instruction": "Saçı ayır ve şekillendir."
+    },
+    {
+     "id": "scissors",
+     "name": "Makas",
+     "instruction": "Saç uçlarını eşit kes."
+    },
+    {
+     "id": "clipper",
+     "name": "Saç makinesi",
+     "instruction": "Kısa bölgeleri ve çizgileri düzelt."
+    }
+   ],
+   "styles": [
+    {
+     "id": "classic",
+     "name": "Klasik kesim",
+     "customer": "Mert",
+     "brief": "Üstler uzun kalsın, yanlar toparlansın.",
+     "steps": [
+      "comb",
+      "scissors",
+      "clipper"
+     ]
+    },
+    {
+     "id": "fade",
+     "name": "Geçişli kesim",
+     "customer": "Aslı",
+     "brief": "Yanlarda kısa ve yumuşak bir geçiş istiyorum.",
+     "steps": [
+      "clipper",
+      "scissors",
+      "comb"
+     ]
+    },
+    {
+     "id": "short",
+     "name": "Kısa kesim",
+     "customer": "Efe",
+     "brief": "Saçım her yerde kısa ve düzenli olsun.",
+     "steps": [
+      "scissors",
+      "clipper",
+      "comb"
+     ]
+    }
+   ]
+  },
+  "construction": {
+   "carrySeconds": 2,
+   "payMinor": 3600,
+   "materials": [
+    {
+     "id": "timber",
+     "name": "Kereste"
+    },
+    {
+     "id": "bricks",
+     "name": "Tuğla"
+    },
+    {
+     "id": "cement",
+     "name": "Çimento"
+    }
+   ]
+  },
+  "office": {
+   "tasks": [
+    {
+     "id": "sort_mail",
+     "name": "Gelen evrakları sınıflandır",
+     "description": "Üç belgeyi doğru klasöre yönlendir.",
+     "minXp": 0,
+     "seconds": 5,
+     "payMinor": 2200
+    },
+    {
+     "id": "file_records",
+     "name": "Personel kayıtlarını arşivle",
+     "description": "Kayıtları doğru arşiv çekmecesine yerleştir.",
+     "minXp": 12,
+     "seconds": 6,
+     "payMinor": 2800
+    }
+   ],
+   "documents": [
+    {
+     "id": "invoice",
+     "name": "Fatura",
+     "folder": "finance",
+     "folderName": "Mali işler"
+    },
+    {
+     "id": "application",
+     "name": "İş başvurusu",
+     "folder": "human-resources",
+     "folderName": "İnsan kaynakları"
+    },
+    {
+     "id": "notice",
+     "name": "Duyuru",
+     "folder": "administration",
+     "folderName": "Yönetim"
+    },
+    {
+     "id": "attendance",
+     "name": "Devam çizelgesi",
+     "folder": "timekeeping",
+     "folderName": "Puantaj"
+    },
+    {
+     "id": "leave",
+     "name": "İzin formu",
+     "folder": "personnel",
+     "folderName": "Personel"
+    },
+    {
+     "id": "training",
+     "name": "Eğitim kaydı",
+     "folder": "personnel",
+     "folderName": "Personel"
+    }
+   ]
+  }
+ },
  "products": [
   {
    "sku": "water",

@@ -2421,5 +2421,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Martı dinlenme alanı",
+   "x": 15.6,
+   "z": -8.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 26.164,
+   "z": -24.671
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 8.194,
+   "z": -24.861
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -33,
+   "z": -2
+  },
+  "staging": {
+   "x": -27,
+   "z": -3
+  },
+  "reach": 1.5
+ }
 }

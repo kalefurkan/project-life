@@ -3093,5 +3093,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Ambarlı dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 28.791,
+   "z": -13.705
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -9.636,
+   "z": 14.599
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 44,
+   "z": 4
+  },
+  "staging": {
+   "x": 37,
+   "z": 4
+  },
+  "reach": 1.5
+ }
 }

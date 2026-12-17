@@ -75,6 +75,22 @@ namespace ProjectLife.Net
         public Task<bool> PlaceStock(string shiftId, string sku, string shelf) => Act("/api/life/action", Work("place_stock", ",\"shiftId\":\"" + shiftId + "\",\"sku\":\"" + sku + "\",\"shelf\":\"" + shelf + "\""));
         public Task<bool> FinishWork(string shiftId) => Act("/api/life/action", Work("finish_work", ",\"shiftId\":\"" + shiftId + "\""));
 
+        // The other trades. The server decides place, order, timing and pay; these only send the request.
+        public Task<bool> StartPriceCheck() => Act("/api/life/action", Work("start_work", ",\"task\":\"price_check\""));
+        public Task<bool> CheckPrice(string shiftId, string sku, long priceMinor) => Act("/api/life/action", Work("check_price", ",\"shiftId\":\"" + shiftId + "\",\"sku\":\"" + sku + "\",\"priceMinor\":" + priceMinor));
+        public Task<bool> AcceptDelivery() => Act("/api/life/action", Work("accept_delivery"));
+        public Task<bool> FinishDelivery(string id, string destination) => Act("/api/life/action", Work("finish_delivery", ",\"deliveryId\":\"" + id + "\",\"destinationId\":\"" + destination + "\""));
+        public Task<bool> AcceptHaircut() => Act("/api/life/action", Work("accept_haircut"));
+        public Task<bool> ChooseHaircut(string id, string style) => Act("/api/life/action", Work("choose_haircut", ",\"serviceId\":\"" + id + "\",\"choice\":\"" + style + "\""));
+        public Task<bool> CutHair(string id, string tool) => Act("/api/life/action", Work("cut_hair", ",\"serviceId\":\"" + id + "\",\"choice\":\"" + tool + "\""));
+        public Task<bool> FinishHaircut(string id) => Act("/api/life/action", Work("finish_haircut", ",\"serviceId\":\"" + id + "\""));
+        public Task<bool> StartConstruction() => Act("/api/life/action", Work("start_construction"));
+        public Task<bool> PickMaterial(string job, string material) => Act("/api/life/action", Work("pick_material", ",\"jobId\":\"" + job + "\",\"material\":\"" + material + "\""));
+        public Task<bool> PlaceMaterial(string job, string material) => Act("/api/life/action", Work("place_material", ",\"jobId\":\"" + job + "\",\"material\":\"" + material + "\""));
+        public Task<bool> StartOffice(string task) => Act("/api/life/action", Work("start_office", ",\"task\":\"" + task + "\""));
+        public Task<bool> ProcessDocument(string shift, string document, string folder) => Act("/api/life/action", Work("process_document", ",\"shiftId\":\"" + shift + "\",\"document\":\"" + document + "\",\"folder\":\"" + folder + "\""));
+        public Task<bool> FinishOffice(string shift) => Act("/api/life/action", Work("finish_office", ",\"shiftId\":\"" + shift + "\""));
+
         public Task<bool> ClaimGoal(string goal) => Act("/api/goals/claim", "{\"goal\":\"" + goal + "\"}");
 
         async Task<bool> Act(string path, string body)

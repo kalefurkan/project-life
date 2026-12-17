@@ -3787,5 +3787,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Nöbettepe dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 41.071,
+   "z": -5.976
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -12.393,
+   "z": 14.266
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -38,
+   "z": 23
+  },
+  "staging": {
+   "x": -31,
+   "z": 23
+  },
+  "reach": 1.5
+ }
 }

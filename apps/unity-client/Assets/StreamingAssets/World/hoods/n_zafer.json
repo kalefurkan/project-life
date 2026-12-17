@@ -2551,5 +2551,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Zafer dinlenme alanı",
+   "x": 15.6,
+   "z": 14.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -20.329,
+   "z": 27.212
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 33.19,
+   "z": 18.136
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 34,
+   "z": -26
+  },
+  "staging": {
+   "x": 41,
+   "z": -27
+  },
+  "reach": 1.5
+ }
 }

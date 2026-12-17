@@ -2742,5 +2742,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Ihlamur dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -18.116,
+   "z": 14.186
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 8.728,
+   "z": 23.638
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 32,
+   "z": 4
+  },
+  "staging": {
+   "x": 39,
+   "z": 4
+  },
+  "reach": 1.5
+ }
 }

@@ -2170,5 +2170,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Baraj dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 34.852,
+   "z": 23.394
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 33.989,
+   "z": 4.405
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 41,
+   "z": 4
+  },
+  "staging": {
+   "x": 42,
+   "z": 10
+  },
+  "reach": 1.5
+ }
 }

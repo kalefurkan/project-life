@@ -3253,5 +3253,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Cumhuriyet dinlenme alanı",
+   "x": 15.6,
+   "z": 14.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 34.085,
+   "z": -16.617
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -11.679,
+   "z": 27.314
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 42,
+   "z": 8
+  },
+  "staging": {
+   "x": 36,
+   "z": 7
+  },
+  "reach": 1.5
+ }
 }

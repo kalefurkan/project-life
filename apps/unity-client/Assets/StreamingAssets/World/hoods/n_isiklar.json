@@ -3125,5 +3125,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Işıklar dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -21.554,
+   "z": -4.813
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 10.609,
+   "z": 24.737
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": 35,
+   "z": -23
+  },
+  "staging": {
+   "x": 28,
+   "z": -23
+  },
+  "reach": 1.5
+ }
 }

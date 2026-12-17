@@ -3016,5 +3016,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Organize Sanayi dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 26.081,
+   "z": -4.407
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 6.108,
+   "z": -4.4
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -30,
+   "z": -4
+  },
+  "staging": {
+   "x": -37,
+   "z": -4
+  },
+  "reach": 1.5
+ }
 }

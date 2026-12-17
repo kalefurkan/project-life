@@ -82,6 +82,9 @@ for(const id of hoods) {
     origin:{x:origin.x,z:origin.z},extent:id==='district'?{x:50,z:42}:W.hoodEdge,sea:Boolean(spec.sea),traffic,chunks:Object.values(chunks).sort((a,b)=>a.id<b.id?-1:1)};
   hood.gates=W.gatesOf(id).map(({to,at,side})=>({to,x:r(at.x),z:r(at.z),side}));
   hood.people=walkers(id);
+  // Where the courier hands over a parcel and where building materials are picked up and put down (the server judges the distance).
+  hood.courier=W.courierOf(id).map(({id:to,name,point})=>({id:to,name,x:r(point.x),z:r(point.z)}));
+  const site=W.siteOf(id); hood.site={depot:{x:r(site.depot.x),z:r(site.depot.z)},staging:{x:r(site.staging.x),z:r(site.staging.z)},reach:r(site.reach)};
   files.set(`hoods/${id}.json`,compact(hood));
   manifest.hoods.push({id:`hood:${id}`,file:`hoods/${id}.json`,name:spec.name,origin:hood.origin,chunks:hood.chunks.length,items:items.length,trees:trees.length});
 }
@@ -118,6 +121,15 @@ files.set('config.json',JSON.stringify({schema:SCHEMA,interactions,
   boardReach:C.driveRules.boardReach,
   rentals:C.rentalModels.map(id=>({id,name:C.driveModels[id].name,feeMinor:C.driveModels[id].feeMinor})),
   minutesPerDay:C.rules.minutesPerDay,walkSpeed:C.rules.walkSpeed,runSpeed:C.rules.runSpeed,phrases:C.cityChatRules.phrases,shelves:C.marketShelves.map(({id,name,sku})=>({id,name,sku})),
+  trades:{
+    marketTasks:Object.entries(C.marketTasks).map(([id,t])=>({id,name:t.name,minXp:t.minXp,seconds:t.seconds,payMinor:t.payMinor})),
+    courier:{seconds:C.courierRules.seconds,payMinor:C.courierRules.payMinor,arrival:W.courierArrivalRadius},
+    barber:{seconds:C.barberRules.seconds,payMinor:C.barberRules.payMinor,
+      tools:C.barberTools.map(({id,name,instruction})=>({id,name,instruction})),styles:C.barberStyles.map(({id,name,customer,brief,steps})=>({id,name,customer,brief,steps:[...steps]}))},
+    construction:{carrySeconds:C.constructionRules.carrySeconds,payMinor:C.constructionRules.payMinor,materials:C.constructionMaterials.map(({id,name})=>({id,name}))},
+    office:{tasks:Object.entries(C.officeTasks).map(([id,t])=>({id,name:t.name,description:t.description,minXp:t.minXp??0,seconds:t.seconds,payMinor:t.payMinor})),
+      documents:C.officeDocuments.map(({id,name,folder,folderName})=>({id,name,folder,folderName}))},
+  },
   products:C.marketProducts.map(({sku,name,priceMinor})=>({sku,name,priceMinor})),tickSeconds:C.movementRules.tickSeconds,maxTicksPerMessage:C.movementRules.maxTicksPerMessage,
   vehicles:Object.entries(C.driveModels).map(([id,m])=>({id,name:m.name,length:m.length,width:m.width,max:m.max,color:m.color,open:Boolean(m.open)}))},null,1));
 // Where the shared traffic stands at a few moments; the Unity copy of the rules is compared with it in the Play Mode tests.

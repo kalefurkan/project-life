@@ -3362,5 +3362,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Demirköy dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -10.525,
+   "z": -4.4
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 10.476,
+   "z": 24.63
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -41,
+   "z": 15
+  },
+  "staging": {
+   "x": -34,
+   "z": 15
+  },
+  "reach": 1.5
+ }
 }

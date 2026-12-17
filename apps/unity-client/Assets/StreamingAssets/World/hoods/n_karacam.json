@@ -4004,5 +4004,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Karaçam dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -10.115,
+   "z": -4.416
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -10.25,
+   "z": 4.404
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -13,
+   "z": -27
+  },
+  "staging": {
+   "x": -7,
+   "z": -29
+  },
+  "reach": 1.5
+ }
 }

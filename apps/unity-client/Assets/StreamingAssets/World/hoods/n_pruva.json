@@ -2410,5 +2410,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Pruva dinlenme alanı",
+   "x": 15.6,
+   "z": -8.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": -14.371,
+   "z": -25.039
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 8.26,
+   "z": -24.518
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -5,
+   "z": -25
+  },
+  "staging": {
+   "x": -11,
+   "z": -24
+  },
+  "reach": 1.5
+ }
 }

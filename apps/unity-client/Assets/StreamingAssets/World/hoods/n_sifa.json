@@ -3397,5 +3397,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Şifa dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 35.092,
+   "z": -4.655
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": -15.908,
+   "z": 14.209
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -37,
+   "z": -24
+  },
+  "staging": {
+   "x": -43,
+   "z": -23
+  },
+  "reach": 1.5
+ }
 }

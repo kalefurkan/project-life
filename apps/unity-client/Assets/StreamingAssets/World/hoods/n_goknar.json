@@ -2376,5 +2376,36 @@
     }
    ]
   }
- ]
+ ],
+ "courier": [
+  {
+   "id": "park",
+   "name": "Göknar dinlenme alanı",
+   "x": 15.6,
+   "z": 11.5
+  },
+  {
+   "id": "office",
+   "name": "Ofis teslimat noktası",
+   "x": 9.978,
+   "z": -5.637
+  },
+  {
+   "id": "home",
+   "name": "Konaklama önü",
+   "x": 34.776,
+   "z": 27.153
+  }
+ ],
+ "site": {
+  "depot": {
+   "x": -38,
+   "z": 27
+  },
+  "staging": {
+   "x": -44,
+   "z": 29
+  },
+  "reach": 1.5
+ }
 }
