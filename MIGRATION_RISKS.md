@@ -14,3 +14,4 @@ Durum: 17 Aralık 2026.
 | 8 | Steam hedefi | Ek iş: Steamworks hesabı, ödeme, lisans, fare/klavye/gamepad arayüzü | Kullanıcı hesabı/ücreti; Unity zaten Windows/macOS hedefli |
 | 9 | Gerçek 3B arena odası, modüler katlı bina yok | V2.1 kapsamı kısmen karşılanıyor | `BUILDING_EVOLUTION_SYSTEM.md`, `UNITY_WEB_FEATURE_PARITY.md` açık listeleri |
 | 10 | Three.js istemcisi ile Unity'nin aynı odada davranışı | Birbirini görememe | `MULTIPLAYER_COMPATIBILITY.md` açık maddeleri |
+| 11 | `arena.ts` yalnız bireysel PvP; ülke savaşı (sezon, özel bölge, katkı puanı, tarafsız bölge kontrolü) ve organizasyon savaşı yok | V2.1 savaş maddeleri büyük ölçüde açık | `DECISION_LOG.md`'deki katkı puanı kararı; önce ülke ve sezon sistemi |
