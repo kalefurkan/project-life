@@ -63,3 +63,12 @@ Telefon (27 uygulama): Banka, İş ilanları, Mesajlar, Arkadaşlar, Sözleşmel
 11. **Faz 7 kapısı:** zorunlu dokümanlar, Unity↔Three.js karşılaştırması, gerçek cihaz ölçümü (iPhone, sonra Steam/Windows), güvenlik ve ekonomi testleri, kullanıcıya Türkçe rapor ve onay. Ancak sonra Faz 8 (30 mahalle) ve Faz 9.
 
 Her adımda önce o alanın sunucu API'si ve sözleşmesi okunur; Unity yalnız bağlanır.
+
+## Faz 6 açıkları: sunucu incelemesi (17 Aralık 2026, koddan doğrulandı)
+| Açık | Sunucuda şimdi | Anlamı |
+|---|---|---|
+| PvP test arenası | **Hiç yok** (yalnız mahalle adı "Arena"; PvP, savaş, silah, iyileşme süresi kodu yok) | Önce sunucu kuralları yazılmalı (sunucu otoriter; V2'nin PvP kararları: 18+, servet kaybı yok, yalnız iyileşme süresi/ödül kaybı). Sonra Unity arenası. |
+| Multiplayer ortak görev | **Yok** (görevler tek kişilik; grup/etkinlik yalnız sohbet) | Ortak görev altyapısı (katılımcılar, ortak ilerleme, bölüşülen ödül, çift ödül engeli) sunucuda yazılmalı. |
+| Pasif çalışma | **Yok** (çalışma yalnız oyuncu bir görevi bitirince ödenir; kalıcı meslekte günlük maaş akışı da yok) | Kalıcı meslek sistemi (maaş/terfi) ile birlikte tasarlanır; çevrim dışı kazanç ekonomi dengesini etkiler. |
+| Bina yükseltmesi, web→Unity canlı | Sunucuda `develop` (0→3, anında, sahip öder) var; V2.1'in 5 seviyeli, çok oyunculu yükseltme projesi **yok** | Unity yalnız büyüme bölgelerindeki arsaların gelişimini gösteriyor; eski mahalle mülkleri dünya binasına bağlı değil → bağlanmalı (parsel kimliği ↔ dışa aktarılan bina). |
+| Bölüm 21 çapraz senaryo 1 (web'de kazan → Unity'de gör, çift ödül yok) | Sunucu tek, bakiye ortak | Unity+web aynı hesapla uçtan uca koşulmadı; yazılacak. |
