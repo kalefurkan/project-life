@@ -545,13 +545,13 @@ namespace ProjectLife.Tests
             {
                 var rt = new RenderTexture(w, h, 24) { antiAliasing = 2 }; cam.targetTexture = rt; yield return null; yield return null;
                 Assert.AreEqual(name == "phone", hud.Narrow, name); Assert.AreEqual("Çınar Mahallesi", GameObject.Find("Header").GetComponentInChildren<UnityEngine.UI.Text>().text);
-                foreach (var panel in new[] { null, "chat", "bag", "shop", "bank", "goals", "shift", "garage" })
+                foreach (var panel in new[] { null, "chat", "bag", "shop", "bank", "goals", "shift", "map", "settings", "garage" })
                 {
                     if (panel == "garage") hud.Buttons["interact"].onClick.Invoke(); else if (panel != null) hud.Buttons["open:" + panel].onClick.Invoke();
                     yield return null; yield return null; Canvas.ForceUpdateCanvases();
                     Assert.AreEqual(panel, hud.OpenPanel);
                     var screen = new Rect(-1, -1, w + 2, h + 2); var foot = OnScreen((RectTransform)GameObject.Find("Footer").transform, cam);
-                    foreach (var key in new[] { "chat", "bag", "shop", "bank", "goals", "shift" })
+                    foreach (var key in new[] { "chat", "bag", "shop", "bank", "goals", "shift", "map", "settings" })
                     {
                         var r = OnScreen((RectTransform)hud.Buttons["open:" + key].transform, cam);
                         Assert.IsTrue(screen.Contains(r.min) && screen.Contains(r.max), name + " menu " + key + " " + r); Assert.IsFalse(r.Overlaps(foot), name + " menu under the bar: " + key);
@@ -573,6 +573,36 @@ namespace ProjectLife.Tests
                 hud.Buttons["interact"].onClick.Invoke(); Assert.IsNull(hud.OpenPanel);
                 cam.targetTexture = null; UnityEngine.Object.Destroy(rt);
             }
+            UnityEngine.Object.Destroy(go);
+            yield return Wait(0.2f);
+        }
+
+        /// <summary>Volume steps change what is heard and are kept; the map shows the character; the credits name the sound licence.</summary>
+        [UnityTest]
+        public IEnumerator SettingsMapAndCredits()
+        {
+            PlayerPrefs.DeleteKey("pl.volume"); HudView.SetVolume(1f);
+            var go = new UnityEngine.GameObject("Boot"); var boot = go.AddComponent<PlayableBootstrap>();
+            var end = Time.realtimeSinceStartup + 15;
+            while ((boot.hud == null || boot.life == null || boot.life.Current == null || boot.world.HoodId != "district") && Time.realtimeSinceStartup < end) yield return null;
+            var hud = boot.hud;
+            hud.Buttons["open:settings"].onClick.Invoke(); yield return null; yield return null;
+            Assert.AreEqual("settings", hud.OpenPanel); Assert.AreEqual(1f, AudioListener.volume, .001f);
+            hud.Buttons["volume:down"].onClick.Invoke(); hud.Buttons["volume:down"].onClick.Invoke(); yield return null; yield return null;
+            Assert.AreEqual(.8f, AudioListener.volume, .001f); Assert.AreEqual(.8f, PlayerPrefs.GetFloat("pl.volume"), .001f);
+            hud.Buttons["volume:mute"].onClick.Invoke(); yield return null; Assert.AreEqual(0f, AudioListener.volume, .001f);
+            hud.Buttons["volume:mute"].onClick.Invoke(); yield return null; Assert.AreEqual(1f, AudioListener.volume, .001f);
+            StringAssert.Contains("CC BY 4.0", HudView.CreditsText); StringAssert.Contains("Oculus", HudView.CreditsText);
+            var texts = string.Join("|", GameObject.Find("Panel settings").GetComponentsInChildren<UnityEngine.UI.Text>().Select(t => t.text));
+            StringAssert.Contains("Emeği geçenler", texts); StringAssert.Contains("CC BY 4.0", texts);
+            hud.Buttons["open:map"].onClick.Invoke(); yield return Wait(.3f);
+            Assert.AreEqual("map", hud.OpenPanel);
+            var frame = GameObject.Find("Panel map").transform.Find("content/Map"); Assert.IsNotNull(frame);
+            var dot = (RectTransform)frame.Find("You"); var size = ((RectTransform)frame).sizeDelta;
+            Assert.IsTrue(dot.anchoredPosition.x > -8 && dot.anchoredPosition.x < size.x && -dot.anchoredPosition.y > -8 && -dot.anchoredPosition.y < size.y, "dot " + dot.anchoredPosition + " in " + size);
+            var folder = Environment.GetEnvironmentVariable("PL_SHOTS");
+            if (!string.IsNullOrEmpty(folder)) ProjectLife.Net.Tests.WorldArtTests.Save(Camera.main, "settings-map");
+            PlayerPrefs.DeleteKey("pl.volume"); HudView.SetVolume(1f);
             UnityEngine.Object.Destroy(go);
             yield return Wait(0.2f);
         }

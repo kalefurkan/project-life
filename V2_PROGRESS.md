@@ -208,3 +208,6 @@ Unity'de açık kalanlar:
 
 ### 17 Aralık 2026 • Dokunarak yürüme (Claude)
 Sol alt yarıda başparmak çubuğu (`TouchStick.cs`): parmak nereye değerse çubuk orada başlar, yürüme ve sürme klavyeyle aynı yoldan gider. Testle doğrulandı (fare olayıyla); gerçek dokunmatik ekranda ve iPhone'da denenmedi.
+
+### 17 Aralık 2026 • Ayarlar, harita, emeği geçenler (Claude)
+Menüye "Harita" ve "Ayarlar" eklendi (`HudSettings.cs`). Ses %10 adımlarla kısılıp açılır, sessiz düğmesi var, değer `PlayerPrefs`'te saklanır. Emeği geçenler listesi Oculus ses paketinin CC BY 4.0 atfını ve diğer kaynakları içerir. Harita mahalle dosyasındaki bina ve yollardan çizilir, kırmızı nokta karakterin yeridir. Telefonda menü 4 satıra çıktığı için panel aşağı kaydırıldı. Test: `SettingsMapAndCredits` ve genişletilen `HudFitsDesktopAndPhone` (3/3 geçti). Denenmedi: gerçek telefon, sesin kulakla duyulması, komşu mahallelerin haritası (yalnız açık mahalle çizilir).

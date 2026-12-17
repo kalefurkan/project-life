@@ -2,7 +2,7 @@
 
 ## Unity: onaylı tasarım aktarımından sonra kalanlar
 1. ~~Dokunarak yürüme ve sürme~~ (sol alt başparmak çubuğu eklendi, testli). Kalan: gerçek iPhone'da deneme ve ölçüm.
-2. Ayarlar (ses kısma), harita ve emeği geçenler ekranı (CC BY ses atfı yayından önce şart).
+2. ~~Ayarlar (ses kısma), harita ve emeği geçenler ekranı~~ — yapıldı (17 Ara 2026): menüde Harita ve Ayarlar; ses %10 adımlarla ve sessiz, değer saklanır; emeği geçenler CC BY atfını içerir. Ayarlar'da henüz yok: grafik kalitesi, dil.
 3. Kalan işler: kurye, berber, ofis, inşaat, fiyat kontrolü.
 4. Parsel durumunun sözleşmeye eklenmesi, bina gelişim aşamalarının bağlanması.
 5. Modeli olmayan yapılar için yeni tasarım (liste `docs/design/UNITY_MAPPING.md`), karakter saç ve aksesuar seçenekleri.

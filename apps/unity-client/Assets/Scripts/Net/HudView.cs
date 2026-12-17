@@ -28,7 +28,7 @@ namespace ProjectLife.Net
         static readonly (string name, string label)[] Needs = {
             ("fullness","Tokluk"),("energy","Enerji"),("hydration","Su"),("health","Sağlık"),("hygiene","Hijyen"),
             ("happiness","Mutluluk"),("social","Sosyal"),("stress","Stres"),("motivation","Motivasyon") };
-        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya") };
+        static readonly (string key, string label)[] Menu = { ("chat","Sohbet"),("bag","Envanter"),("shop","Market"),("bank","Banka"),("goals","Görevler"),("shift","Vardiya"),("map","Harita"),("settings","Ayarlar") };
 
         class Card { public RectTransform root, content; public float y, width; public string drawn; }
         readonly Dictionary<string, Card> cards = new();
@@ -52,7 +52,7 @@ namespace ProjectLife.Net
 
         public void Build(Camera camera)
         {
-            cam = camera; font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            LoadVolume(); cam = camera; font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             serif = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Noto Serif", "Times New Roman" }, 32);
             if (FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
                 new GameObject("EventSystem").AddComponent<UnityEngine.EventSystems.EventSystem>().gameObject.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
@@ -95,7 +95,7 @@ namespace ProjectLife.Net
                 var b = Press(canvas.transform, label, x, y, cell, row, () => Toggle(key), "open:" + key, false);
                 menu[key] = (b.targetGraphic as Image, b.GetComponentInChildren<Text>());
             }
-            float panelX = narrow ? left : left + navWidth + 20; panelTop = narrow ? top + 3 * (row + Gap) + 12 : top;
+            float panelX = narrow ? left : left + navWidth + 20; panelTop = narrow ? top + (Menu.Length + 1) / 2 * (row + Gap) + 12 : top;
             float panelWidth = narrow ? inner : Mathf.Min(480, inner - navWidth - 20), footHeight = low ? 52 : 72;
             foreach (var (key, _) in Menu) MakeCard(key, panelX, panelTop, panelWidth, bottom - panelTop - (low ? 0 : footHeight + 12));
             MakeCard("garage", panelX, panelTop, panelWidth, bottom - panelTop - (low ? 0 : footHeight + 12));
@@ -378,7 +378,7 @@ namespace ProjectLife.Net
             title.text = world != null ? world.PlaceName : "";
             var l = life?.Current;
             if (l != null) { wallet.text = Money(l.balanceMinor); PlaceNeeds(l); DrawBag(l); DrawWork(l); DrawBank(l); }
-            DrawShop();
+            DrawShop(); DrawSettings(); if (open == "map") DrawMap();
             if (life?.Goals != null) DrawGoals(life.Goals);
             if (life?.ActionError != shownError) { shownError = life?.ActionError; errorUntil = Time.realtimeSinceStartup + 4f; }
             note.text = Time.unscaledTime < interactionNoteUntil ? interactionNote : shownError != null && Time.realtimeSinceStartup < errorUntil ? Refusal(shownError) : life?.Error != null ? "Veri alınamadı" : "";
