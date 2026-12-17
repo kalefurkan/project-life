@@ -78,7 +78,7 @@ namespace ProjectLife.Net
                 foreach (var lot in chunk.items)
                 {
                     if (string.IsNullOrEmpty(lot.plot) || !plots.TryGetValue(lot.plot, out var plot)) continue;
-                    var sig = plot.status + ":" + plot.stage + ":" + plot.buildType;
+                    var sig = plot.status + ":" + plot.stage + ":" + plot.buildType + ":" + plot.development;
                     if (signature.TryGetValue(lot.plot, out var old) && old == sig) continue;
                     signature[lot.plot] = sig;
                     if (shown.TryGetValue(lot.plot, out var previous) && previous != null) Destroy(previous);
@@ -95,6 +95,9 @@ namespace ProjectLife.Net
             return Built.TryGetValue(type, out var kind) ? kind.art : null;
         }
 
+        /// <summary>The model each built plot is drawn with right now (by plot number); for tests and tools.</summary>
+        public readonly Dictionary<int, string> Arts = new();
+
         GameObject Make(WorldItem lot, PlotStage plot)
         {
             var root = new GameObject("Plot " + plot.n);
@@ -102,7 +105,7 @@ namespace ProjectLife.Net
             float y = world.HeightAt(lot.x, lot.z);
             if (plot.status == "built" && plot.buildType != null && Built.TryGetValue(plot.buildType, out var kind))
             {
-                var art = BuiltArt(plot.buildType, plot.development);
+                var art = BuiltArt(plot.buildType, plot.development); Arts[plot.n] = art;
                 var size = WorldArt.Size(art); var model = size == null ? null : WorldArt.Create(art, root.transform);
                 if (model != null)
                 {

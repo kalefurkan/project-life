@@ -1043,6 +1043,34 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>V2.1 section 21, scenario 2 (needs PL_HOUSE=1: the runner gives the test character a built house on a growth-area plot). The owner develops the house from the browser session; Unity changes the building on the plot and the owner, plot and money stay.</summary>
+        [UnityTest]
+        public IEnumerator BrowserUpgradeChangesTheBuildingInUnity()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            var plots = boot.plots; plots.pollSeconds = 1f;
+            boot.Detached = true; boot.world.LoadHood("g_fidanlik");
+            var until = Time.realtimeSinceStartup + 25f;
+            while (!plots.Arts.ContainsKey(2) && Time.realtimeSinceStartup < until) yield return null;
+            Assert.IsTrue(plots.Arts.ContainsKey(2), "the owned house stands on plot 2 (" + plots.Error + ")");
+            Assert.AreEqual("ev_home_basic", plots.Arts[2]);
+            var web = LocalLogin.SecondSession(boot.life.api, boot.Login); yield return new WaitUntil(() => web.IsCompleted); Assert.IsFalse(web.IsFaulted, web.Exception?.ToString());
+            for (int level = 1; level <= 3; level++)
+            {
+                var post = web.Result.PostAsync(boot.life.api + "/api/property/action", new StringContent("{\"kind\":\"develop\",\"id\":\"g_fidanlik:land:2\"}", Encoding.UTF8, "application/json"));
+                yield return new WaitUntil(() => post.IsCompleted); Assert.IsTrue(post.Result.IsSuccessStatusCode, "browser develops (level " + level + "): " + post.Result.Content.ReadAsStringAsync().Result);
+                var want = level >= 3 ? "ev_home_finished" : "ev_home_renewed";
+                until = Time.realtimeSinceStartup + 12f;
+                while (plots.Arts[2] != want && Time.realtimeSinceStartup < until) yield return null;
+                Assert.AreEqual(want, plots.Arts[2], "Unity draws the developed house, level " + level);
+            }
+            var again = web.Result.PostAsync(boot.life.api + "/api/property/action", new StringContent("{\"kind\":\"develop\",\"id\":\"g_fidanlik:land:2\"}", Encoding.UTF8, "application/json"));
+            yield return new WaitUntil(() => again.IsCompleted);
+            Assert.AreEqual("PROPERTY_MAX_LEVEL", LocalLogin.Between(again.Result.Content.ReadAsStringAsync().Result, "code"), "a fourth level is refused");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {

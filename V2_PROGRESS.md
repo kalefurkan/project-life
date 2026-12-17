@@ -249,3 +249,6 @@ Güncelleme (aynı gün): kullanıcı V2.1 ana prompt metnini tam yapıştırdı
 
 ### 17 Aralık 2026 • Çapraz senaryo 1 (Claude)
 `BrowserAndUnitySeeOneCharacterAndOneReward` geçti: aynı hesabın ikinci oturumu alışveriş yapar, Unity kendiliğinden yeni bakiyeyi ve hedef ilerlemesini görür, ödül bir kez ödenir, ikinci oturumdan tekrar talep `GOAL_CLAIMED`. `LocalLogin.SecondSession` yalnız yerel sunucuda çalışır. Gerçek tarayıcıyla denenmedi.
+
+### 17 Aralık 2026 • Çapraz senaryo 2, kısmen (Claude)
+`BrowserUpgradeChangesTheBuildingInUnity` (PL_HOUSE=1, test veritabanında büyüme bölgesi arsasına ev verilir): tarayıcı oturumu evi geliştirir, Unity canlı çizer. Bulunan hata: `PlotView` imzası `development` içermiyordu, yükseltilen bina yeniden çizilmiyordu → düzeltildi. Yeni: `PlayableBootstrap.Detached` (yalnız test). Açık: eski mahalle mülkleri ↔ dünya binası, 5 seviyeli çok oyunculu proje, ev dışı türler.

@@ -45,9 +45,12 @@ namespace ProjectLife.Net
         public PlotView plots; public new DayLight light; public CitySound sound;
         void OnDestroy() { _ = walker?.room?.Leave(); }   // leave the street at once instead of lingering for the reconnect window
 
+        /// <summary>Tests only: look at another place without the world snapping back to where the character stands.</summary>
+        public bool Detached;
+
         void Update()
         {
-            if (world != null && walker?.room?.State?.players != null && walker.room.State.players.TryGetValue(walker.selfId, out var me) && me != null && me.zone != world.HoodId)
+            if (!Detached && world != null && walker?.room?.State?.players != null && walker.room.State.players.TryGetValue(walker.selfId, out var me) && me != null && me.zone != world.HoodId)
             {
                 if (world.HasHood(me.zone)) world.LoadHood(me.zone); else if (world.HasRoom(me.zone)) world.LoadRoom(me.zone); else world.Clear();   // outdoors: that place; inside: the room; unknown: nothing
             }
