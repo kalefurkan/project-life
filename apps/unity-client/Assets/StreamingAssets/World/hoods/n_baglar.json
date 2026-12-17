@@ -739,7 +739,8 @@
      "h": 0,
      "face": 0,
      "seed": 518767,
-     "art": "cb_k_vineyard"
+     "art": "cb_k_vineyard",
+     "property": "n_baglar:farmland:1"
     },
     {
      "id": "n_baglar:vineyard:-24.6,-28.85",
@@ -932,7 +933,8 @@
      "face": 2,
      "name": "Plaza",
      "seed": 669779,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_baglar:shop:1"
     }
    ],
    "trees": [

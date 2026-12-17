@@ -683,7 +683,8 @@
      "face": 2,
      "name": "Berber",
      "seed": 264430,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_tashan:shop:1"
     },
     {
      "id": "n_tashan:shop:-8.648,8.689",

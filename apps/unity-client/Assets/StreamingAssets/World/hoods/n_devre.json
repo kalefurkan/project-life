@@ -792,7 +792,8 @@
      "face": 2,
      "name": "Konaklama",
      "seed": 560753,
-     "art": "cb_k_flats"
+     "art": "cb_k_flats",
+     "property": "n_devre:apartment:1"
     }
    ],
    "trees": [],
@@ -1558,7 +1559,8 @@
      "face": 0,
      "name": "Hastane",
      "seed": 258458,
-     "art": "cb_k_office"
+     "art": "cb_k_office",
+     "property": "n_devre:office:1"
     }
    ],
    "trees": [],
@@ -1762,7 +1764,8 @@
      "face": 0,
      "name": "Banka",
      "seed": 934477,
-     "art": "cb_k_tower"
+     "art": "cb_k_tower",
+     "property": "n_devre:residence:1"
     },
     {
      "id": "n_devre:road:0,-21.5",
@@ -2268,7 +2271,8 @@
      "face": 0,
      "name": "Belediye",
      "seed": 296435,
-     "art": "cb_k_twin"
+     "art": "cb_k_twin",
+     "property": "n_devre:house:1"
     },
     {
      "id": "n_devre:twin:32.043,-31.546",
@@ -2351,7 +2355,8 @@
      "face": 0,
      "name": "Devre Market",
      "seed": 417460,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_devre:shop:1"
     },
     {
      "id": "n_devre:shop:35.463,13.206",

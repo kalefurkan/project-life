@@ -904,7 +904,8 @@
      "face": 0,
      "name": "Fabrika",
      "seed": 59924,
-     "art": "cb_k_spire"
+     "art": "cb_k_spire",
+     "property": "n_yildiz:business_center:1"
     },
     {
      "id": "n_yildiz:tower:-29.779,-9.764",
@@ -1171,7 +1172,8 @@
      "face": 0,
      "name": "Restoran",
      "seed": 687919,
-     "art": "cb_k_flats"
+     "art": "cb_k_flats",
+     "property": "n_yildiz:apartment:1"
     },
     {
      "id": "n_yildiz:slab:-29.459,9.796",
@@ -1328,7 +1330,8 @@
      "face": 2,
      "name": "Şantiye ofisi",
      "seed": 852023,
-     "art": "cb_k_tower"
+     "art": "cb_k_tower",
+     "property": "n_yildiz:residence:1"
     },
     {
      "id": "n_yildiz:road:-26,28.5",
@@ -2307,7 +2310,8 @@
      "face": 2,
      "name": "Yıldız Market",
      "seed": 307430,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_yildiz:shop:1"
     }
    ],
    "trees": [],

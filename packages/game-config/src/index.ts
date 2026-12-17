@@ -516,6 +516,9 @@ export const furniture:Record<string,{name:string;slot:string;priceMinor:number;
 export const propertyStock=(hood:string)=>hood.startsWith('g_')
   ?Array.from({length:propertyRules.landPerGrowthArea},(_,index)=>({id:`${hood}:land:${index+1}`,hood,type:'land',lot:`Arsa ${index+1}`}))
   :Object.keys(propertyTypes).filter(type=>type!=='land').map(type=>({id:`${hood}:${type}:1`,hood,type,lot:`Ada ${Object.keys(propertyTypes).indexOf(type)+1}, parsel 1`}));
+/** Which kind of building in the world stands for a property type of an old neighbourhood (the first one of those kinds, in map order). Growth-area plots carry their own ids instead. */
+export const propertyBuildingKinds:Record<string,string[]>={apartment:['flats'],house:['cottage','row','twin'],villa:['villa'],residence:['tower'],office:['office'],shop:['shop'],
+  market:['mall'],depot:['warehouse'],factory:['works'],hotel:['hotel'],business_center:['spire'],farmland:['field','vineyard']};
 export const propertyValue=(type:string,level:number)=>Math.round(propertyTypes[type].valueMinor*(1+propertyRules.developGain*level));
 export * from './government.ts';
 

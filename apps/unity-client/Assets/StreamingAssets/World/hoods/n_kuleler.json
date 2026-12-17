@@ -689,7 +689,8 @@
      "face": 0,
      "name": "Okul",
      "seed": 880754,
-     "art": "cb_k_spire"
+     "art": "cb_k_spire",
+     "property": "n_kuleler:business_center:1"
     }
    ],
    "trees": [],
@@ -832,7 +833,8 @@
      "face": 0,
      "name": "Otel",
      "seed": 685653,
-     "art": "cb_k_tower"
+     "art": "cb_k_tower",
+     "property": "n_kuleler:residence:1"
     },
     {
      "id": "n_kuleler:road:-23,-17.5",
@@ -1221,7 +1223,8 @@
      "face": 2,
      "name": "Restoran",
      "seed": 812835,
-     "art": "cb_k_mall"
+     "art": "cb_k_mall",
+     "property": "n_kuleler:market:1"
     },
     {
      "id": "n_kuleler:mall:-31.62,32.2",
@@ -1617,7 +1620,8 @@
      "face": 0,
      "name": "Hastane",
      "seed": 612947,
-     "art": "cb_k_twin"
+     "art": "cb_k_twin",
+     "property": "n_kuleler:house:1"
     },
     {
      "id": "n_kuleler:twin:14.25,-31.464",

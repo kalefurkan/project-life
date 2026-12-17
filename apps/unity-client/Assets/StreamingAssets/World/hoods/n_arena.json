@@ -749,7 +749,8 @@
      "face": 2,
      "name": "Hastane",
      "seed": 408013,
-     "art": "cb_k_hotel"
+     "art": "cb_k_hotel",
+     "property": "n_arena:hotel:1"
     },
     {
      "id": "n_arena:hotel:-10.469,27.961",
@@ -1294,7 +1295,8 @@
      "face": 0,
      "name": "Belediye",
      "seed": 829249,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_arena:shop:1"
     }
    ],
    "trees": [],

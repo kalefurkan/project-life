@@ -600,7 +600,8 @@
      "h": 0,
      "face": 0,
      "seed": 587794,
-     "art": "cb_k_field"
+     "art": "cb_k_field",
+     "property": "n_harman:farmland:1"
     }
    ],
    "trees": [],
@@ -936,7 +937,8 @@
      "face": 2,
      "name": "Kafe",
      "seed": 306503,
-     "art": "cb_k_cottage"
+     "art": "cb_k_cottage",
+     "property": "n_harman:house:1"
     }
    ],
    "trees": [],

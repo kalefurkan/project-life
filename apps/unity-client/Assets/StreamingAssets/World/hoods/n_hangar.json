@@ -898,7 +898,8 @@
      "face": 0,
      "name": "Restoran",
      "seed": 367679,
-     "art": "cb_k_warehouse"
+     "art": "cb_k_warehouse",
+     "property": "n_hangar:depot:1"
     },
     {
      "id": "n_hangar:warehouse:-25.008,-29.158",
@@ -1310,7 +1311,8 @@
      "face": 2,
      "name": "Berber",
      "seed": 816191,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_hangar:shop:1"
     }
    ],
    "trees": [],

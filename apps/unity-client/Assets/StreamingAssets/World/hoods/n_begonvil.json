@@ -751,7 +751,8 @@
      "face": 0,
      "name": "Üniversite",
      "seed": 285889,
-     "art": "cb_k_villa"
+     "art": "cb_k_villa",
+     "property": "n_begonvil:villa:1"
     },
     {
      "id": "n_begonvil:shop:-30.3,-26.8",
@@ -764,7 +765,8 @@
      "face": 0,
      "name": "Karakol",
      "seed": 789650,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_begonvil:shop:1"
     }
    ],
    "trees": [

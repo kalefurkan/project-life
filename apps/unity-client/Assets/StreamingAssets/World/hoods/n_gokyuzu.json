@@ -1005,7 +1005,8 @@
      "face": 0,
      "name": "Araç Galerisi",
      "seed": 521372,
-     "art": "cb_k_spire"
+     "art": "cb_k_spire",
+     "property": "n_gokyuzu:business_center:1"
     }
    ],
    "trees": [
@@ -1134,7 +1135,8 @@
      "face": 0,
      "name": "Otel",
      "seed": 151521,
-     "art": "cb_k_tower"
+     "art": "cb_k_tower",
+     "property": "n_gokyuzu:residence:1"
     },
     {
      "id": "n_gokyuzu:twin:-28.334,12.475",
@@ -1147,7 +1149,8 @@
      "face": 0,
      "name": "Restoran",
      "seed": 216406,
-     "art": "cb_k_twin"
+     "art": "cb_k_twin",
+     "property": "n_gokyuzu:house:1"
     }
    ],
    "trees": [],
@@ -1440,7 +1443,8 @@
      "face": 2,
      "name": "Belediye",
      "seed": 472930,
-     "art": "cb_k_office"
+     "art": "cb_k_office",
+     "property": "n_gokyuzu:office:1"
     }
    ],
    "trees": [],

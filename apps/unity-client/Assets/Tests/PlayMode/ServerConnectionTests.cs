@@ -1071,6 +1071,29 @@ namespace ProjectLife.Tests
             yield return Wait(0.2f);
         }
 
+        /// <summary>Old neighbourhoods: the shop a character owns in Taşhan is a standing building; developing it (from the browser session) makes it taller in Unity. Needs PL_HOUSE=1.</summary>
+        [UnityTest]
+        public IEnumerator DevelopedShopInAnOldHoodGrowsInUnity()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            boot.owned.pollSeconds = 1f; boot.Detached = true; boot.world.LoadHood("n_tashan");
+            var item = boot.world.Hood.chunks.SelectMany(c => c.items ?? new WorldItem[0]).First(i => i.property == "n_tashan:shop:1");
+            boot.world.LoadAround(item.x, item.z, 1);
+            Transform Find() { foreach (var c in boot.world.LiveChunks.Values) { var t = c.transform.Find(item.id); if (t != null) return t; } return null; }
+            var until = Time.realtimeSinceStartup + 25f;
+            while ((Find() == null || !boot.owned.Known.ContainsKey("n_tashan:shop:1")) && Time.realtimeSinceStartup < until) yield return null;
+            var shop = Find(); Assert.IsNotNull(shop, "the tagged shop stands there"); Assert.IsTrue(boot.owned.Known["n_tashan:shop:1"].mine, "it is the character's");
+            yield return Wait(1.5f); float flat = shop.localScale.y;
+            var web = LocalLogin.SecondSession(boot.life.api, boot.Login); yield return new WaitUntil(() => web.IsCompleted); Assert.IsFalse(web.IsFaulted, web.Exception?.ToString());
+            var post = web.Result.PostAsync(boot.life.api + "/api/property/action", new StringContent("{\"kind\":\"develop\",\"id\":\"n_tashan:shop:1\"}", Encoding.UTF8, "application/json"));
+            yield return new WaitUntil(() => post.IsCompleted); Assert.IsTrue(post.Result.IsSuccessStatusCode, "develop: " + post.Result.Content.ReadAsStringAsync().Result);
+            until = Time.realtimeSinceStartup + 12f;
+            while (Find().localScale.y < flat * 1.05f && Time.realtimeSinceStartup < until) yield return null;
+            Assert.AreEqual(flat * OldHoodProperties.HeightOf(1), Find().localScale.y, flat * .01f, "one storey's worth taller");
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
         [UnityTest]
         public IEnumerator AdultOnlyJobSaysSoPlainly()
         {

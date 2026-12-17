@@ -459,7 +459,8 @@
      "face": 0,
      "name": "Adliye",
      "seed": 431915,
-     "art": "cb_w_court"
+     "art": "cb_w_court",
+     "property": "n_gokkapi:shop:1"
     }
    ],
    "trees": [],
@@ -650,7 +651,8 @@
      "face": 2,
      "name": "Araç Galerisi",
      "seed": 368744,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "n_gokkapi:house:1"
     }
    ],
    "trees": [],

@@ -946,7 +946,8 @@
      "face": 2,
      "name": "Kamu Yönetimi",
      "seed": 544080,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_yelken:shop:1"
     }
    ],
    "trees": [
@@ -1058,7 +1059,8 @@
      "face": 2,
      "name": "Üniversite",
      "seed": 73237,
-     "art": "cb_k_hotel"
+     "art": "cb_k_hotel",
+     "property": "n_yelken:hotel:1"
     }
    ],
    "trees": [],
@@ -1136,7 +1138,8 @@
      "face": 0,
      "name": "Hastane",
      "seed": 610079,
-     "art": "cb_k_flats"
+     "art": "cb_k_flats",
+     "property": "n_yelken:apartment:1"
     }
    ],
    "trees": [],
@@ -1404,7 +1407,8 @@
      "face": 0,
      "name": "İş Bulma Merkezi",
      "seed": 253182,
-     "art": "cb_k_tower"
+     "art": "cb_k_tower",
+     "property": "n_yelken:residence:1"
     },
     {
      "id": "n_yelken:tower:14.693,-30.744",

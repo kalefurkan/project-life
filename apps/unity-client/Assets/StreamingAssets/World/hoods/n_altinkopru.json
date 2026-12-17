@@ -510,7 +510,8 @@
      "face": 2,
      "name": "Kafe",
      "seed": 809894,
-     "art": "cb_k_tower"
+     "art": "cb_k_tower",
+     "property": "n_altinkopru:residence:1"
     },
     {
      "id": "n_altinkopru:tower:-1.111,-12.317",
@@ -863,7 +864,8 @@
      "face": 0,
      "name": "Hastane",
      "seed": 306907,
-     "art": "cb_k_office"
+     "art": "cb_k_office",
+     "property": "n_altinkopru:office:1"
     },
     {
      "id": "n_altinkopru:office:-33.839,-6.792",
@@ -1337,7 +1339,8 @@
      "face": 2,
      "name": "Konaklama",
      "seed": 522429,
-     "art": "cb_k_hotel"
+     "art": "cb_k_hotel",
+     "property": "n_altinkopru:hotel:1"
     },
     {
      "id": "n_altinkopru:road:-23,30.4",
@@ -1540,7 +1543,8 @@
      "face": 0,
      "name": "Şantiye ofisi",
      "seed": 422327,
-     "art": "cb_k_twin"
+     "art": "cb_k_twin",
+     "property": "n_altinkopru:house:1"
     }
    ],
    "trees": [],
@@ -1606,7 +1610,8 @@
      "face": 2,
      "name": "Ofis",
      "seed": 616566,
-     "art": "cb_k_spire"
+     "art": "cb_k_spire",
+     "property": "n_altinkopru:business_center:1"
     }
    ],
    "trees": [

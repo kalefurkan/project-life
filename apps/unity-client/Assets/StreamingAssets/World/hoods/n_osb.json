@@ -1086,7 +1086,8 @@
      "face": 0,
      "name": "Otel",
      "seed": 927545,
-     "art": "cb_k_warehouse"
+     "art": "cb_k_warehouse",
+     "property": "n_osb:depot:1"
     },
     {
      "id": "n_osb:warehouse:-27.179,9.234",
@@ -1429,7 +1430,8 @@
      "face": 0,
      "name": "Karakol",
      "seed": 673767,
-     "art": "cb_k_works"
+     "art": "cb_k_works",
+     "property": "n_osb:factory:1"
     }
    ],
    "trees": [

@@ -1102,7 +1102,8 @@
      "face": 2,
      "name": "Berber",
      "seed": 482245,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_sifa:shop:1"
     },
     {
      "id": "n_sifa:road:-25,9.5",
@@ -1260,7 +1261,8 @@
      "face": 2,
      "name": "Restoran",
      "seed": 200541,
-     "art": "cb_k_flats"
+     "art": "cb_k_flats",
+     "property": "n_sifa:apartment:1"
     },
     {
      "id": "n_sifa:road:-23,28.5",

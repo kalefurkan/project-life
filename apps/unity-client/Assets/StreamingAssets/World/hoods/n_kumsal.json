@@ -460,7 +460,8 @@
      "face": 0,
      "name": "Polis Merkezi",
      "seed": 219084,
-     "art": "cb_k_hotel"
+     "art": "cb_k_hotel",
+     "property": "n_kumsal:hotel:1"
     },
     {
      "id": "n_kumsal:hotel:-9.66,-29.981",
@@ -755,7 +756,8 @@
      "face": 0,
      "name": "Hastane",
      "seed": 227820,
-     "art": "cb_k_villa"
+     "art": "cb_k_villa",
+     "property": "n_kumsal:villa:1"
     },
     {
      "id": "n_kumsal:villa:-34.715,-29.486",
@@ -984,7 +986,8 @@
      "face": 2,
      "name": "Üniversite",
      "seed": 453100,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "n_kumsal:house:1"
     },
     {
      "id": "n_kumsal:shop:-40.9,-4.4",
@@ -997,7 +1000,8 @@
      "face": 0,
      "name": "Fabrika",
      "seed": 624008,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_kumsal:shop:1"
     }
    ],
    "trees": [],

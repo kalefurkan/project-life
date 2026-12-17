@@ -1452,7 +1452,8 @@
      "face": 2,
      "name": "Banka",
      "seed": 472701,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_nobettepe:shop:1"
     }
    ],
    "trees": [],
@@ -1503,7 +1504,8 @@
      "face": 2,
      "name": "Şantiye ofisi",
      "seed": 761213,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "n_nobettepe:house:1"
     }
    ],
    "trees": [
@@ -1651,7 +1653,8 @@
      "face": 0,
      "name": "Hastane",
      "seed": 805409,
-     "art": "cb_k_warehouse"
+     "art": "cb_k_warehouse",
+     "property": "n_nobettepe:depot:1"
     },
     {
      "id": "n_nobettepe:warehouse:14.958,-28.984",

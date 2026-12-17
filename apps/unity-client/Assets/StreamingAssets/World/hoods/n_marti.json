@@ -305,7 +305,8 @@
      "face": 2,
      "name": "Berber",
      "seed": 341877,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_marti:shop:1"
     }
    ],
    "trees": [
@@ -784,7 +785,8 @@
      "face": 0,
      "name": "Karakol",
      "seed": 845562,
-     "art": "cb_k_cottage"
+     "art": "cb_k_cottage",
+     "property": "n_marti:house:1"
     },
     {
      "id": "n_marti:cottage:-30.459,-29.27",

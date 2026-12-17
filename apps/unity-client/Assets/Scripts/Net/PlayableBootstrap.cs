@@ -9,7 +9,7 @@ namespace ProjectLife.Net
         public string api = "http://127.0.0.1:4311";
         public string roomEndpoint = "ws://127.0.0.1:4312";
         public string characterName = "Unity Oyuncu";
-        public WorldImporter world; public CityView view; public WalkController walker; public FollowCamera follow; public LifeClient life; public ChatClient chat; public HudView hud; public TrafficView traffic;
+        public WorldImporter world; public CityView view; public WalkController walker; public FollowCamera follow; public OldHoodProperties owned; public LifeClient life; public ChatClient chat; public HudView hud; public TrafficView traffic;
         public string status = "connecting";
 
         /// <summary>The local test login (development servers only); tests open a second session of it.</summary>
@@ -33,6 +33,7 @@ namespace ProjectLife.Net
                 world = gameObject.AddComponent<WorldImporter>(); view.world = world; hud.world = world;
                 follow.world = world;
                 plots = gameObject.AddComponent<PlotView>(); plots.world = world; plots.http = r.Http; plots.api = r.Api;
+                owned = gameObject.AddComponent<OldHoodProperties>(); owned.world = world; owned.http = r.Http; owned.api = r.Api;
                 traffic = gameObject.AddComponent<TrafficView>(); traffic.world = world;
                 gameObject.AddComponent<StreetPeople>().world = world;
                 light = gameObject.AddComponent<DayLight>(); light.world = world; light.cam = cam;

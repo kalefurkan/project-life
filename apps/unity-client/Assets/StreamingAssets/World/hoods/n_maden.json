@@ -1504,7 +1504,8 @@
      "h": 5.6,
      "face": 0,
      "seed": 565299,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "n_maden:house:1"
     }
    ],
    "trees": [
@@ -1600,7 +1601,8 @@
      "h": 6.2,
      "face": 2,
      "seed": 656210,
-     "art": "cb_w_mine"
+     "art": "cb_w_mine",
+     "property": "n_maden:factory:1"
     },
     {
      "id": "n_maden:road:0,-19",
@@ -2447,7 +2449,8 @@
      "face": 2,
      "name": "Ofis",
      "seed": 85317,
-     "art": "cb_k_warehouse"
+     "art": "cb_k_warehouse",
+     "property": "n_maden:depot:1"
     },
     {
      "id": "n_maden:road:23,9.5",

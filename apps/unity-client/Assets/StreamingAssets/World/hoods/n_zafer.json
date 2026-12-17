@@ -734,7 +734,8 @@
      "face": 2,
      "name": "Belediye",
      "seed": 429790,
-     "art": "cb_k_flats"
+     "art": "cb_k_flats",
+     "property": "n_zafer:apartment:1"
     },
     {
      "id": "n_zafer:flats:-27.63,32.444",
@@ -818,7 +819,8 @@
      "face": 2,
      "name": "Banka",
      "seed": 731667,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_zafer:shop:1"
     }
    ],
    "trees": [],

@@ -494,7 +494,8 @@
      "face": 0,
      "name": "Otel",
      "seed": 982592,
-     "art": "cb_k_hotel"
+     "art": "cb_k_hotel",
+     "property": "n_isiklar:hotel:1"
     }
    ],
    "trees": [
@@ -749,7 +750,8 @@
      "face": 0,
      "name": "Fabrika",
      "seed": 323053,
-     "art": "cb_k_tower"
+     "art": "cb_k_tower",
+     "property": "n_isiklar:residence:1"
     },
     {
      "id": "n_isiklar:spire:-21.554,-9.813",
@@ -762,7 +764,8 @@
      "face": 0,
      "name": "Ofis",
      "seed": 104636,
-     "art": "cb_k_spire"
+     "art": "cb_k_spire",
+     "property": "n_isiklar:business_center:1"
     }
    ],
    "trees": [
@@ -876,7 +879,8 @@
      "face": 0,
      "name": "Araç Galerisi",
      "seed": 536027,
-     "art": "cb_k_mall"
+     "art": "cb_k_mall",
+     "property": "n_isiklar:market:1"
     },
     {
      "id": "n_isiklar:mall:-31.412,-29.655",
@@ -1374,7 +1378,8 @@
      "face": 2,
      "name": "Restoran",
      "seed": 135961,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_isiklar:shop:1"
     }
    ],
    "trees": [],
@@ -1425,7 +1430,8 @@
      "face": 2,
      "name": "Karakol",
      "seed": 771105,
-     "art": "cb_k_twin"
+     "art": "cb_k_twin",
+     "property": "n_isiklar:house:1"
     }
    ],
    "trees": [],

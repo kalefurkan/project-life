@@ -480,7 +480,8 @@
      "face": 0,
      "name": "Ofis",
      "seed": 273524,
-     "art": "cb_k_warehouse"
+     "art": "cb_k_warehouse",
+     "property": "n_pruva:depot:1"
     },
     {
      "id": "n_pruva:warehouse:-7.971,-30.489",
@@ -618,7 +619,8 @@
      "face": 2,
      "name": "Adliye",
      "seed": 236945,
-     "art": "cb_w_court"
+     "art": "cb_w_court",
+     "property": "n_pruva:shop:1"
     },
     {
      "id": "n_pruva:road:-23,-18",
@@ -917,7 +919,8 @@
      "face": 0,
      "name": "Hastane",
      "seed": 420255,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "n_pruva:house:1"
     }
    ],
    "trees": [
@@ -980,7 +983,8 @@
      "face": 0,
      "name": "Banka",
      "seed": 643158,
-     "art": "cb_k_works"
+     "art": "cb_k_works",
+     "property": "n_pruva:factory:1"
     }
    ],
    "trees": [],

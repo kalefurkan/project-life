@@ -111,7 +111,7 @@ namespace ProjectLife.Net
                 {
                     float w = lot.w - 3.6f, d = lot.d - 3.8f;
                     model.name = plot.buildType; model.transform.position = Coordinates.ToUnity(lot.x, lot.z - .3f, y);
-                    model.transform.localScale = new Vector3(w / size.w, kind.height / size.h, d / size.d);
+                    model.transform.localScale = new Vector3(w / size.w, kind.height * (plot.buildType == "house" ? 1f : OldHoodProperties.HeightOf(plot.development)) / size.h, d / size.d);   // houses change model; other types gain storeys
                 }
             }
             else if (plot.status == "active")

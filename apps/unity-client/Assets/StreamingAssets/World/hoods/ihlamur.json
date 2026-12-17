@@ -658,7 +658,8 @@
      "face": 0,
      "name": "Plaza",
      "seed": 542921,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "ihlamur:shop:1"
     }
    ],
    "trees": [],
@@ -1123,7 +1124,8 @@
      "face": 2,
      "name": "Belediye",
      "seed": 193389,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "ihlamur:house:1"
     }
    ],
    "trees": [],

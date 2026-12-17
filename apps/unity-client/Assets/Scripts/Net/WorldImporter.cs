@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace ProjectLife.Net
 {
-    [Serializable] public class WorldItem { public string id, kind, name, art, plot; public float x, z, w, d, h; public int face, turn; }
+    [Serializable] public class WorldItem { public string id, kind, name, art, plot, property; public float x, z, w, d, h; public int face, turn; }
     /// <summary>One thing on the street that is not a building: model id, place, turn in degrees (as in the web client), size factors.</summary>
     [Serializable] public class WorldDecor { public string art, text; public float x, z, turn, s, sx, sz; public int face, color; }
     [Serializable] public class WorldTree { public float x, z; }

@@ -331,7 +331,8 @@
      "face": 0,
      "name": "Kamu Yönetimi",
      "seed": 917097,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_burun:shop:1"
     }
    ],
    "trees": [],
@@ -1466,7 +1467,8 @@
      "face": 0,
      "name": "Konaklama",
      "seed": 701662,
-     "art": "cb_k_cottage"
+     "art": "cb_k_cottage",
+     "property": "n_burun:house:1"
     },
     {
      "id": "n_burun:cottage:17.922,-28.973",

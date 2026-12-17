@@ -955,7 +955,8 @@
      "face": 0,
      "name": "Karakol",
      "seed": 347165,
-     "art": "cb_k_villa"
+     "art": "cb_k_villa",
+     "property": "n_yesilvadi:villa:1"
     },
     {
      "id": "n_yesilvadi:villa:-34.979,-27.872",
@@ -2319,7 +2320,8 @@
      "face": 2,
      "name": "Yeşilvadi Market",
      "seed": 781776,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_yesilvadi:shop:1"
     },
     {
      "id": "n_yesilvadi:road:23,9.5",

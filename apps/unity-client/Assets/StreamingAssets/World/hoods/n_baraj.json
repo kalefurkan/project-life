@@ -855,7 +855,8 @@
      "face": 0,
      "name": "Plaza",
      "seed": 588802,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_baraj:shop:1"
     }
    ],
    "trees": [],
@@ -963,7 +964,8 @@
      "face": 2,
      "name": "Kafe",
      "seed": 4707,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "n_baraj:house:1"
     }
    ],
    "trees": [
@@ -1399,7 +1401,8 @@
      "face": 2,
      "name": "Konaklama",
      "seed": 800773,
-     "art": "cb_k_flats"
+     "art": "cb_k_flats",
+     "property": "n_baraj:apartment:1"
     },
     {
      "id": "n_baraj:flats:38.589,9.155",

@@ -1117,7 +1117,8 @@
      "face": 0,
      "name": "Banka",
      "seed": 839596,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_bilgi:shop:1"
     },
     {
      "id": "n_bilgi:road:-25,9.5",
@@ -1583,7 +1584,8 @@
      "face": 2,
      "name": "Restoran",
      "seed": 536989,
-     "art": "cb_k_flats"
+     "art": "cb_k_flats",
+     "property": "n_bilgi:apartment:1"
     }
    ],
    "trees": [],

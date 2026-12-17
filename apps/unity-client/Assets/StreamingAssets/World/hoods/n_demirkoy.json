@@ -689,7 +689,8 @@
      "face": 2,
      "name": "Demirköy Market",
      "seed": 335702,
-     "art": "cb_k_shop"
+     "art": "cb_k_shop",
+     "property": "n_demirkoy:shop:1"
     }
    ],
    "trees": [],
@@ -876,7 +877,8 @@
      "face": 0,
      "name": "Fabrika",
      "seed": 419690,
-     "art": "cb_k_works"
+     "art": "cb_k_works",
+     "property": "n_demirkoy:factory:1"
     },
     {
      "id": "n_demirkoy:works:-27.245,-9.7",
@@ -1168,7 +1170,8 @@
      "face": 0,
      "name": "Şantiye ofisi",
      "seed": 491417,
-     "art": "cb_k_warehouse"
+     "art": "cb_k_warehouse",
+     "property": "n_demirkoy:depot:1"
     },
     {
      "id": "n_demirkoy:road:-25,9.5",
@@ -1590,7 +1593,8 @@
      "face": 2,
      "name": "Araç Galerisi",
      "seed": 180969,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "n_demirkoy:house:1"
     }
    ],
    "trees": [
@@ -2082,7 +2086,8 @@
      "face": 2,
      "name": "Konaklama",
      "seed": 289238,
-     "art": "cb_k_flats"
+     "art": "cb_k_flats",
+     "property": "n_demirkoy:apartment:1"
     },
     {
      "id": "n_demirkoy:slab:19.583,29.342",

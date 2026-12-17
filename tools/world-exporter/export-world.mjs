@@ -32,6 +32,15 @@ function hoodItems(id) {
   // Building plots of a growth area carry the id the server uses (`g_x:land:<n>`), so the client can ask what stands on them.
   const plots=W.lotsOf(id);
   for(const it of h.items) add(it.kind,it,{...(it.name?{name:it.name}:{}),seed:it.seed,...(it.kind==='lot'&&plots.find(p=>p.x===it.x&&p.z===it.z)?{plot:plots.find(p=>p.x===it.x&&p.z===it.z).id}:{})});
+  // Old neighbourhoods: each property type of the hood's stock is the first building of the matching kind, so the client can show what is owned and developed.
+  if(!id.startsWith('g_')) {
+    const taken=new Set();
+    for(const stock of C.propertyStock(id)) {
+      const kinds=C.propertyBuildingKinds[stock.type]??[];
+      const hit=items.filter(it=>kinds.includes(it.kind)&&!taken.has(it)).sort((a,b)=>a.x-b.x||a.z-b.z)[0];
+      if(hit) {hit.property=stock.id;taken.add(hit);}
+    }
+  }
   for(const rd of h.roads) add('road',{x:rd.x,z:rd.z,w:rd.along==='x'?rd.length:rd.width,d:rd.along==='x'?rd.width:rd.length,h:0});
   return {items,trees:h.trees.map(t=>({kind:'tree',x:r(t.x),z:r(t.z)}))};
 }

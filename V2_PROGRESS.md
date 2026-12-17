@@ -252,3 +252,6 @@ Güncelleme (aynı gün): kullanıcı V2.1 ana prompt metnini tam yapıştırdı
 
 ### 17 Aralık 2026 • Çapraz senaryo 2, kısmen (Claude)
 `BrowserUpgradeChangesTheBuildingInUnity` (PL_HOUSE=1, test veritabanında büyüme bölgesi arsasına ev verilir): tarayıcı oturumu evi geliştirir, Unity canlı çizer. Bulunan hata: `PlotView` imzası `development` içermiyordu, yükseltilen bina yeniden çizilmiyordu → düzeltildi. Yeni: `PlayableBootstrap.Detached` (yalnız test). Açık: eski mahalle mülkleri ↔ dünya binası, 5 seviyeli çok oyunculu proje, ev dışı türler.
+
+### 17 Aralık 2026 • Eski mahalle mülkleri dünya binasına bağlandı (Claude)
+`propertyBuildingKinds` (game-config), dışa aktarıcı `property` kimliğini ilk uygun binaya yazar, Unity `OldHoodProperties` sahip/gelişim bilgisini okuyup binayı yükseltir. Test `DevelopedShopInAnOldHoodGrowsInUnity` geçti (PL_HOUSE=1). Büyüme bölgesindeki ev dışı türler de seviyeyle yükselir. Açık: `district` bağlı değil, modüler gerçek katlar, 5 seviyeli çok oyunculu proje.

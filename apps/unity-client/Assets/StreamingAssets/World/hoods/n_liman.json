@@ -696,7 +696,8 @@
      "face": 0,
      "name": "Adliye",
      "seed": 294848,
-     "art": "cb_w_court"
+     "art": "cb_w_court",
+     "property": "n_liman:shop:1"
     },
     {
      "id": "n_liman:road:-23,-18",
@@ -1031,7 +1032,8 @@
      "face": 2,
      "name": "Belediye",
      "seed": 307398,
-     "art": "cb_k_row"
+     "art": "cb_k_row",
+     "property": "n_liman:house:1"
     }
    ],
    "trees": [
