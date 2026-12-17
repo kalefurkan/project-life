@@ -182,6 +182,37 @@ namespace ProjectLife.Net.Tests
             foreach (var o in new[] { root, light.gameObject, cam.gameObject }) UnityEngine.Object.Destroy(o);
         }
 
+        [UnityTest]
+        public IEnumerator HarbourAirportMineAndDamAreModelsNotBoxes()
+        {
+            var groups = new (string name, (string kind, float w, float d, float h)[] items)[] {
+                ("small", new[] { ("airliner", 13f, 12f, 4.6f), ("propplane", 7f, 7f, 2.6f), ("helicopter", 6f, 3f, 3f), ("baggage", 4.2f, 1.4f, 1.2f), ("controltower", 5f, 5f, 17f), ("hangarhall", 13f, 10f, 8f) }),
+                ("works", new[] { ("headframe", 4f, 4f, 12f), ("conveyor", 7f, 1.6f, 3.4f), ("spoil", 9.6f, 7.8f, 4.5f), ("plates", 3f, 1.6f, 1f), ("nets", 4f, 1.6f, 1.4f), ("pen", 6f, 3.6f, 1f), ("substation", 14f, 6f, 4f), ("powerhouse", 16f, 6f, 5f) }),
+                ("ships", new[] { ("tanker", 22f, 7f, 6f), ("cargoship", 40f, 8f, 9f), ("hull", 24f, 7f, 8f) }),
+                ("dam", new[] { ("damwall", 91f, 5f, 7.5f) }),
+                ("stadium", new[] { ("stadium", 35.8f, 30.8f, 9f), ("platform", 60f, 4f, .4f) }) };
+            var cam = new GameObject("cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = WorldArt.Hex("cfe0d0"); cam.fieldOfView = 35;
+            var light = new GameObject("sun").AddComponent<Light>(); light.type = LightType.Directional; light.transform.rotation = Quaternion.Euler(50, -30, 0); light.intensity = 1.2f;
+            RenderSettings.ambientLight = WorldArt.Hex("aab6b0");
+            var root = new GameObject("lineup");
+            foreach (var (name, items) in groups)
+            {
+                float x = 0; var all = new List<GameObject>();
+                foreach (var (kind, w, d, h) in items)
+                {
+                    var size = WorldArt.Size("cb_k_" + kind); Assert.IsNotNull(size, kind + " has no model");
+                    var model = WorldArt.Create("cb_k_" + kind, root.transform); Assert.IsNotNull(model, kind);
+                    model.transform.position = new Vector3(x + w / 2, 0, 0); model.transform.localScale = new Vector3(w / size.w, h / size.h, d / size.d); all.Add(model);
+                    Assert.Greater(model.GetComponentsInChildren<MeshFilter>().Sum(m => m.sharedMesh.vertexCount), 40, kind + " is no box");
+                    x += w + 3;
+                }
+                cam.transform.position = new Vector3(x * .5f, x * .3f + 8, -x * .6f - 10); cam.transform.LookAt(new Vector3(x * .5f, 2, 0));
+                yield return null; Save(cam, "more-" + name);
+                foreach (var m in all) UnityEngine.Object.Destroy(m); yield return null;
+            }
+            foreach (var o in new[] { root, light.gameObject, cam.gameObject }) UnityEngine.Object.Destroy(o);
+        }
+
         public static void Save(Camera cam, string name)
         {
             var folder = Environment.GetEnvironmentVariable("PL_SHOTS");
