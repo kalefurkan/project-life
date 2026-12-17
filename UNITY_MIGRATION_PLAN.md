@@ -19,5 +19,5 @@ Kaynak: kullanıcının 15 Aralık 2026 tarihli "Master Development Prompt V2.1"
 ## Fazlar (V2.1 bölüm 23)
 0 güvenceye alma (bu dosya + denetim, dal `unity-migration`) → 1 ortak mimari (sözleşmeler, dünya veri modeli) → 2 Unity temeli → 3 Asset Factory → 4 harita prototipi (World Exporter) → 5 multiplayer entegrasyonu → 6 dikey oynanış prototipi → 7 mimari doğrulama (kullanıcıya rapor, onay) → 8 30 mahalle aktarımı → 9 V2 geliştirmelerine devam → 10 büyük asset üretimi → 11 kapalı beta.
 
-## Durum (15 Aralık 2026)
-Faz 0 yapıldı: `CURRENT_SYSTEM_AUDIT.md`, `FEATURE_PRESERVATION_MATRIX.md`. Faz 1'e henüz başlanmadı. Sıradaki işler `NEXT_TASKS.md`'de.
+## Durum (17 Aralık 2026)
+Faz 0–5 yapıldı; Faz 6 ilk sürümlerle tamam (aktif iş, pasif çalışma, ortak görev, araç, 5 seviyeli bina yükseltme, PvP arenası). Faz 7 kapısı başlamadı: önce tarayıcı sürümüyle özellik eşitliği (`UNITY_WEB_FEATURE_PARITY.md`), sonra gerçek cihaz ölçümü. Özet: `DEVELOPMENT_PROGRESS.md`; kararlar: `DECISION_LOG.md`; riskler: `MIGRATION_RISKS.md`. Sıradaki işler `NEXT_TASKS.md`'de.

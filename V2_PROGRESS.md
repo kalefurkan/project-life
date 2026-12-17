@@ -268,3 +268,6 @@ Sunucu `coop.ts` (günlük görev, pay başı 4 birim, 10 sn bekleme, en az 2 oy
 
 ### 17 Aralık 2026 • PvP test arenası (Claude)
 Sunucu `arena.ts` + migration 098 + `tests/arena.test.ts`: 18+, gönüllü (aç/kabul/vazgeç/teslim), vuruş hasarını sunucu atar ve 2 sn bekleme uygular, istemci hasar gönderemez (şema reddeder), para kaybı yok, ödül hazineden bir kez, kaybeden 180 sn dinlenir (iş ve yeni maç kapalı), bekleyen/boşta maçlar kendiliğinden kapanır. Unity 'Arena' paneli (`HudArena.cs`); iki yetişkin hesaplı canlı test geçti; arena/ortak panelleri açıkken istemci daha sık yoklar. **Açık:** gerçek 3B arena odası/animasyon yok (V2.1'in 'ayrı oda' maddesi şimdilik ayrı maç kaydıyla karşılanıyor), takım maçı/silah yok.
+
+### 17 Aralık 2026 • Eksik zorunlu dokümanlar (Claude)
+Yazıldı: ARCHITECTURE_V2_1, MULTIPLAYER_COMPATIBILITY, UNITY_EDITOR_AUTOMATION, MOBILE_PERFORMANCE_REPORT (ölçüm yok, açıkça yazıldı), UNITY_THREEJS_COMPARISON (performans bölümü boş), MIGRATION_RISKS, DEVELOPMENT_PROGRESS, DECISION_LOG. UNITY_MIGRATION_PLAN durum satırı güncellendi.
