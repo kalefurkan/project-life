@@ -1,3 +1,5 @@
+# Ayrıntılı eşitlik planı: docs/UNITY_PARITY_PLAN.md (17 Aralık 2026)
+
 # Öncelik (17 Aralık 2026, kullanıcı kararı): tarayıcı sürümüyle aynı seviye
 iPhone derlemesi ondan sonra. Unity'de var: sohbet, envanter, market, banka, görevler, vardiya (5 küçük meslek), eğitim, harita, ayarlar, araç kiralama, sürüş, mahalle geçişi.
 Web'de olup Unity'de OLMAYAN ekranlar (`apps/game-client/src`), önerilen sıra:

@@ -242,3 +242,6 @@ Menüye "Eğitim" eklendi (`HudEducation.cs`). Okul, üniversite, polis akademis
 
 ### 17 Aralık 2026 • Belgelerim listesi (Claude)
 Eğitim panelinin üstünde "Belgelerim": sahip olunan belgelerin Türkçe adları (temel eğitim, sertifikalar, ehliyetler); kurs binasında olmasan da görünür. Adlar `config.json` `education.documents` içinde (sunucudaki `documentNames`). Test `SafetyCourseGivesTheCertificate` sertifikanın listede çıktığını da denetler.
+
+### 17 Aralık 2026 • Tarayıcı eşitlik envanteri (Claude)
+Kullanıcı kararıyla öncelik değişti: iPhone testi, Unity tarayıcı seviyesine gelince. Tarayıcıda test hesabı açılıp telefonun 27 uygulaması, meslek kataloğu (~110 meslek), ihtiyaçlar, beceriler, emlak, şirket, devlet, seçim, premium, ayarlar incelendi. Sonuç ve sıra `docs/UNITY_PARITY_PLAN.md`'de. Kod değişmedi. Not: test hesabı yerel geliştirme veritabanında açıldı (iki kayıt kullanıldı).
