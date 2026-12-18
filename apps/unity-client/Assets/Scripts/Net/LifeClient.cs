@@ -17,17 +17,17 @@ namespace ProjectLife.Net
         public GoalState Goals { get; private set; }
         /// <summary>Courses, lesson and exam of the character; read only while the education panel is open.</summary>
         public EducationView Education { get; private set; }
-        public bool WantEducation;
+        bool wantEducation; public bool WantEducation { get => wantEducation; set { if (value && !wantEducation) dirty = true; wantEducation = value; } }
         public WorkView JobState { get; private set; }
-        public bool WantWork;
+        bool wantWork; public bool WantWork { get => wantWork; set { if (value && !wantWork) dirty = true; wantWork = value; } }
         public CoopView Coop { get; private set; }
-        public bool WantCoop;
+        bool wantCoop; public bool WantCoop { get => wantCoop; set { if (value && !wantCoop) dirty = true; wantCoop = value; } }
         public ArenaView Arena { get; private set; }
-        public bool WantArena;
+        bool wantArena; public bool WantArena { get => wantArena; set { if (value && !wantArena) dirty = true; wantArena = value; } }
         /// <summary>The server's refusal code of the last action, or null.</summary>
         public string ActionError { get; private set; }
         public bool Acting { get; private set; }
-        float next; bool busy, dirty = true, subscribed;
+        float asked; bool busy, dirty = true, subscribed;
 
         async Task Refresh()
         {
@@ -54,7 +54,9 @@ namespace ProjectLife.Net
             if (!subscribed && room != null) { subscribed = true; room.OnMessage<object>("needs", _ => dirty = true); }
             // A request made while an answer is under way waits for its turn: that answer may be older than the change.
             // a duel or a shared task changes under you: look more often while its panel is open
-            if (!busy && (dirty || Time.realtimeSinceStartup >= next)) { dirty = false; next = Time.realtimeSinceStartup + (WantArena ? 2f : WantCoop ? 5f : pollSeconds); _ = Refresh(); }
+            // How often to look depends on what is shown now: a duel or a duty changes within seconds, the rest rarely.
+            float every = WantArena || WantWork && !string.IsNullOrEmpty(JobState?.duty?.id) ? 2f : WantCoop ? 5f : pollSeconds;
+            if (!busy && (dirty || Time.realtimeSinceStartup >= asked + every)) { dirty = false; asked = Time.realtimeSinceStartup; _ = Refresh(); }
         }
 
         public void RefreshSoon() => dirty = true;
@@ -120,6 +122,11 @@ namespace ProjectLife.Net
         // PvP arena: adults only, by choice; the server rolls and paces every strike and never takes anybody's money.
         public Task<bool> ArenaAct(string kind) => Act("/api/arena/action", "{\"kind\":\"" + kind + "\"}");
         public Task<bool> ArenaAccept(string id) => Act("/api/arena/action", "{\"kind\":\"accept\",\"id\":\"" + id + "\"}");
+
+        // A duty of the profession: the server checks the place, the waiting time and every answer.
+        public Task<bool> OpenMini(string id) => Act("/api/work/action", "{\"kind\":\"open_mini\",\"id\":\"" + id + "\"}");
+        public Task<bool> CancelDuty(string id) => Act("/api/work/action", "{\"kind\":\"cancel_duty\",\"id\":\"" + id + "\"}");
+        public Task<bool> DoStep(string id, int step, int[] answer) => Act("/api/work/action", "{\"kind\":\"do_step\",\"id\":\"" + id + "\",\"step\":" + step + (answer == null ? "" : ",\"answer\":[" + string.Join(",", answer) + "]") + "}");
 
         // Education: the server checks the campus, fees, age, lesson time and the exam answers.
         public Task<bool> Enroll(string course) => Act("/api/education/action", "{\"kind\":\"enroll\",\"course\":\"" + course + "\"}");

@@ -1,7 +1,7 @@
 # Ayrıntılı eşitlik planı: UNITY_WEB_FEATURE_PARITY.md (17 Aralık 2026)
 
 ## Güncel durum (17 Aralık 2026, akşam)
-Faz 6 ilk sürümleri tamam: 5 seviyeli bina yükseltme projesi, kalıcı meslek (ilk sürüm) + pasif çalışma, ortak görev, PvP arenası. Eksik zorunlu dokümanlar yazıldı. **Sıradaki:** eşitlik planı adım 1'in kalanı (görev/mini oyun akışı, terfi, belgeli meslekler, beceriler/profil), sonra adım 2 (mülk: satın alma/kira/ev içi), telefon kabuğu, banka tamamlama. Açık Faz 6 notları: modüler gerçek katlar, bina projesine emek/malzeme katkısı, arena odası ve ödül çiftliği sınırı.
+Faz 6 ilk sürümleri tamam: 5 seviyeli bina yükseltme projesi, kalıcı meslek (ilk sürüm) + pasif çalışma, ortak görev, PvP arenası. Eksik zorunlu dokümanlar yazıldı. **18 Aralık:** görev/mini oyun akışı, terfi ve belgeli meslek listesi Unity'de. **Sıradaki:** adım 1'in kalanı (beceriler/profil), sonra adım 2 (mülk: satın alma/kira/ev içi), telefon kabuğu, banka tamamlama. Açık Faz 6 notları: modüler gerçek katlar, bina projesine emek/malzeme katkısı, arena odası ve ödül çiftliği sınırı.
 
 # Öncelik (17 Aralık 2026, kullanıcı kararı): tarayıcı sürümüyle aynı seviye
 iPhone derlemesi ondan sonra. Unity'de var: sohbet, envanter, market, banka, görevler, vardiya (5 küçük meslek), eğitim, harita, ayarlar, araç kiralama, sürüş, mahalle geçişi.

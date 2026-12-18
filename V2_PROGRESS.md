@@ -271,3 +271,7 @@ Sunucu `arena.ts` + migration 098 + `tests/arena.test.ts`: 18+, gönüllü (aç/
 
 ### 17 Aralık 2026 • Eksik zorunlu dokümanlar (Claude)
 Yazıldı: ARCHITECTURE_V2_1, MULTIPLAYER_COMPATIBILITY, UNITY_EDITOR_AUTOMATION, MOBILE_PERFORMANCE_REPORT (ölçüm yok, açıkça yazıldı), UNITY_THREEJS_COMPARISON (performans bölümü boş), MIGRATION_RISKS, DEVELOPMENT_PROGRESS, DECISION_LOG. UNITY_MIGRATION_PLAN durum satırı güncellendi.
+
+### 18 Aralık 2026 • Meslek görev akışı Unity'de (Claude)
+"İş" panelinde görev al/bırak, adım adım yürüme, mini oyunlar (seçmeli, sıralama, kare, para üstü), sıradaki unvan şartları, terfi başvurusu/geri çekme, belgelerin açtığı mesleklerin listelenmesi. Sunucu görev adımının adını ve yerini `duty` içinde gönderiyor, `applicable` listesi eklendi. Canlı test `DutyOfAProfessionIsDoneStepByStepFromThePanel` geçti. Düzeltilen iki gecikme: görev adımı ve yeni açılan panel verisi 15 sn'ye kadar geç geliyordu. Canlı testlerde ses kapalı.
+**Denenmedi:** terfi başvurusu düğmesi, belgeli meslek listesi, mini oyun türlerinin tamamı (testte yalnız rastgele gelen tür oynandı).

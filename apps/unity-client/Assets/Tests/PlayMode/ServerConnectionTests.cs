@@ -23,6 +23,9 @@ namespace ProjectLife.Tests
     /// </summary>
     public class ServerConnectionTests
     {
+        // Test runs have no window: keep them silent, so that nobody hears a game they cannot see.
+        [SetUp] public void Silence() => UnityEngine.AudioListener.pause = true;
+
         static string Api => Environment.GetEnvironmentVariable("PL_API") ?? "http://127.0.0.1:4311";
         static string Room => Environment.GetEnvironmentVariable("PL_ROOM") ?? "ws://127.0.0.1:4312";
 
@@ -1206,7 +1209,8 @@ namespace ProjectLife.Tests
         public IEnumerator ArenaDuelIsFoughtThroughThePanelAndNobodyLosesMoney()
         {
             PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
-            boot.hud.Buttons["open:arena"].onClick.Invoke(); yield return Wait(2f);
+            boot.hud.Buttons["open:arena"].onClick.Invoke();
+            var seeded = Time.realtimeSinceStartup + 10f; while (!(boot.life.Arena?.eligible ?? false) && Time.realtimeSinceStartup < seeded) yield return null;   // the runner makes the player an adult
             Assert.IsTrue(boot.life.Arena != null && boot.life.Arena.eligible, "adult may enter: " + boot.life.Arena?.reason + " " + boot.hud.ArenaKey);
             var other = LocalLogin.OtherPlayer(boot.life.api, "Unity Rakip"); yield return new WaitUntil(() => other.IsCompleted); Assert.IsFalse(other.IsFaulted, other.Exception?.ToString());
             yield return Wait(3.5f);   // the runner makes the rival an adult
@@ -1233,6 +1237,75 @@ namespace ProjectLife.Tests
             Assert.IsTrue(loser.Result.Content.ReadAsStringAsync().Result.Contains("\"balanceMinor\":"), "the loser still has their money");
             var again = Post("{\"kind\":\"open\"}"); yield return new WaitUntil(() => again.IsCompleted);
             Assert.AreEqual(System.Net.HttpStatusCode.Conflict, again.Result.StatusCode); StringAssert.Contains("RECOVERING", again.Result.Content.ReadAsStringAsync().Result);
+            UnityEngine.Object.Destroy(boot.gameObject);
+            yield return Wait(0.2f);
+        }
+
+        /// <summary>The right answer of the open mini task, read from the private test database (the client never sees it).</summary>
+        static int[] MiniAnswer(string dutyId)
+        {
+            var info = new System.Diagnostics.ProcessStartInfo("docker", "exec pl-test-pg psql -qAtU life -d project_life_test -c \"SELECT mini->'answer' FROM profession_duties WHERE id='" + dutyId + "'\"") { RedirectStandardOutput = true, UseShellExecute = false };
+            using var p = System.Diagnostics.Process.Start(info); var text = p.StandardOutput.ReadToEnd(); p.WaitForExit();
+            var list = new List<int>(); foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, "\\d+")) list.Add(int.Parse(m.Value));
+            return list.ToArray();
+        }
+
+        /// <summary>A whole duty of a permanent profession through the "İş" panel: walk to each step, solve its mini task, and the duty counts for the shift.</summary>
+        [UnityTest]
+        public IEnumerator DutyOfAProfessionIsDoneStepByStepFromThePanel()
+        {
+            PlayableBootstrap boot = null; yield return Boot2(b => boot = b);
+            yield return GoIn(boot, "jobs");
+            boot.hud.Buttons["open:job"].onClick.Invoke(); yield return Wait(1.5f);
+            yield return Press(boot, "job:apply:cleaner", () => boot.life.JobState?.employment?.profession == "cleaner", "apply");
+            boot.walker.Travel(new PortalWay { kind = "exit", room = "jobs" });
+            var until = Time.realtimeSinceStartup + 5f; while (boot.world.IsRoom && Time.realtimeSinceStartup < until) yield return null;
+            yield return Wait(1f);
+            yield return Press(boot, "job:start", () => !string.IsNullOrEmpty(boot.life.JobState.shift?.id), "clock in");
+            yield return Press(boot, "job:duty", () => !string.IsNullOrEmpty(boot.life.JobState.duty?.id), "take a duty");
+            string duty = boot.life.JobState.duty.id; int guard = 0, minis = 0;
+            while (!string.IsNullOrEmpty(boot.life.JobState.duty?.id) && guard++ < 40)
+            {
+                var d = boot.life.JobState.duty;
+                yield return WalkTo(boot, d.x, d.z, .9f, 30f);
+                until = Time.realtimeSinceStartup + 8f; while (!(boot.hud.Buttons.ContainsKey("job:step") || boot.hud.Buttons.ContainsKey("job:mini") || boot.life.JobState.duty?.mini?.type?.Length > 0) && Time.realtimeSinceStartup < until) yield return null;
+                d = boot.life.JobState.duty; int step = d.step;
+                if (d.mini != null && !string.IsNullOrEmpty(d.mini.type))
+                {
+                    if (minis == 0) Shot("/private/tmp/claude-501/unity-dl/duty.png");
+                    minis++;
+                    var answer = MiniAnswer(duty); Assert.Greater(answer.Length, 0, "answer of the mini task");
+                    yield return Wait(4f);   // nobody answers faster than a person
+                    var m = d.mini;
+                    for (int i = 0; i < (m.type == "cash" ? 1 : answer.Length); i++)
+                    {
+                        if (m.type == "cash")
+                        {
+                            int left = answer[0];
+                            foreach (var note in m.notes) while (left >= note) { boot.hud.Buttons["job:note:" + note].onClick.Invoke(); left -= note; yield return Wait(.3f); }
+                            boot.hud.Buttons["job:pay"].onClick.Invoke();
+                        }
+                        else
+                        {
+                            var key = (m.type == "pick" ? "job:pick:" : m.type == "order" ? "job:order:" : "job:cell:") + answer[i];
+                            until = Time.realtimeSinceStartup + 3f; while (!boot.hud.Buttons.ContainsKey(key) && Time.realtimeSinceStartup < until) yield return null;
+                            Assert.IsTrue(boot.hud.Buttons.ContainsKey(key), "button " + key + " " + boot.hud.JobKey);
+                            boot.hud.Buttons[key].onClick.Invoke(); yield return Wait(.3f);
+                        }
+                    }
+                }
+                else if (boot.hud.Buttons.ContainsKey("job:mini")) { boot.hud.Buttons["job:mini"].onClick.Invoke(); yield return Wait(2.5f); continue; }
+                else if (boot.hud.Buttons.ContainsKey("job:step")) boot.hud.Buttons["job:step"].onClick.Invoke();
+                else Assert.Fail("no way to do the step: " + boot.hud.JobKey + " " + boot.life.ActionError);
+                until = Time.realtimeSinceStartup + 6f;
+                while (boot.life.JobState.duty?.id == duty && boot.life.JobState.duty.step == step && Time.realtimeSinceStartup < until) yield return null;
+                Assert.IsFalse(boot.life.JobState.duty?.id == duty && boot.life.JobState.duty.step == step, "step " + step + " moved on: " + boot.life.ActionError);
+                yield return Wait(1f);
+            }
+            yield return Wait(2.5f);
+            Assert.AreEqual(1, boot.life.JobState.today, "one duty done today");
+            Assert.AreEqual(1, boot.life.JobState.shift.duties, "it counts for the shift");
+            Assert.Greater(minis, 0, "a mini task was part of it");
             UnityEngine.Object.Destroy(boot.gameObject);
             yield return Wait(0.2f);
         }

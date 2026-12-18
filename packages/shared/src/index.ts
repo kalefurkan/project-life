@@ -85,7 +85,9 @@ export type ActivityKind='sleep'|'shower'|'sport'|'social'|'rest'|'sit';
 export type PlaceActivity=Exclude<ActivityKind,'sit'>;
 export type ActivityCommand={kind:'start';activity:ActivityKind}|{kind:'finish'|'cancel';id:string};
 
-export type DutyState={id:string;profession:string;task:number;step:number;readyAt:string;mini:MiniView|null;tries:number};
+export type DutyState={id:string;profession:string;task:number;step:number;readyAt:string;mini:MiniView|null;tries:number;
+  /** What the duty and its present step are called, and where the step is done (server coordinates). */
+  name:string;label:string;stepCount:number;ready:boolean;hasMini:boolean;zone:string;x:number;z:number};
 export type MiniView={title:string}&({type:'pick';rounds:{text:string;options:string[];code?:boolean}[]}|{type:'order';items:string[]}|
   {type:'grid';size:number;mode:'path'|'copy'|'find';cells:number[];rows?:string[];cols?:string[]}|{type:'cash';notes:number[]});
 export type ContractState={employer:string;employee:string;position:string;salaryMinor:number;shiftHours:number;shift:string;bonusPercent:number;bonusDuties:number;
@@ -95,6 +97,8 @@ export type WorkState={
   employment:{profession:string;hiredAt:string}|null;duty:DutyState|null;
   progress:Record<string,{xp:number;tasks:number;rank:number;track:string|null}>;today:number;statuses:string[];hour:number;
   competence:number;payMinor:number;lacking:Record<string,string[]>;promotion:string[];
+  /** Posts that are applied for and that the character's age, documents and experience open today. */
+  applicable:string[];
   /** Ladders of the current profession that the documents open, best first (§26). */
   tracksOpen:string[];
   career:ProfessionCareer|null;

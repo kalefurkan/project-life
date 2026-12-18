@@ -223,6 +223,12 @@ async function settleCareer(client:PoolClient,character:string) {
 }
 const none:Progress={xp:0,tasks:0,rank:0,track:null};
 
+async function dutyView(client:Db,character:string,duty:Duty) {
+  const p=professions[duty.profession], task=p.duties[duty.task], step=task.steps[duty.step];
+  const {zone,spot}=spotOf(p.workplace,step.spot,await originOf(client,character));
+  return {id:duty.id,profession:duty.profession,task:duty.task,step:duty.step,readyAt:duty.readyAt,mini:duty.mini?.view??null,tries:duty.tries,
+    name:task.name,label:step.label,stepCount:task.steps.length,ready:duty.ready,hasMini:Boolean(miniFor(p,duty.task,duty.step)),zone:zone as string,x:spot.stand.x,z:spot.stand.z};
+}
 async function workState(client:PoolClient,character:string):Promise<WorkState> {
   const me=await profile(client,character), job=await employmentOf(client,character), duty=await dutyOf(client,character), open=await openShift(client,character);
   const {rows:[receipt]}=await client.query<NonNullable<WorkState['receipt']>>(
@@ -248,9 +254,10 @@ async function workState(client:PoolClient,character:string):Promise<WorkState> 
     contract:p&&job?{employer:employerOf(p,workplaces[p.workplace].name),employee:me.name,position:p.career[row.rank].name,salaryMinor:job.salaryMinor??p.salary.start,shiftHours:shiftRules.hours,shift:shiftOf(p,job.shift).id,
       bonusPercent:job.bonusPercent,bonusDuties:shiftRules.bonusDuties,hiredAt:job.hiredAt,leaveDays:job.leaveDays,leaveUsed:used,leaveReady:worked>=shiftRules.leaveAfter&&used<job.leaveDays&&!today,status:today?.kind==='leave'?'on_leave':'active'}:null,
     shift,shiftToday:Boolean(today),lastDuty:lastDuty??null,
-    duty:duty?{id:duty.id,profession:duty.profession,task:duty.task,step:duty.step,readyAt:duty.readyAt,mini:duty.mini?.view??null,tries:duty.tries}:null,progress:me.progress,
+    duty:duty?await dutyView(client,character,duty):null,progress:me.progress,
     today:await doneToday(client,character,me.day),statuses:await statusesOf(client,character,me.retired,job?.profession),hour:me.hour,competence:points,
     payMinor:p&&job?job.salaryMinor??p.salary.start:0,promotion:p&&!p.career[row.rank+1]?['En yüksek unvan']:criteria.filter(item=>!item.ok).map(item=>`${item.name}: ${item.need}`),receipt:receipt??null,
+    applicable:Object.values(professions).filter(item=>item.entry==='open'&&me.age>=item.minAge&&!lacking(gateFor(item,me.veteran),me,skillName).length).map(item=>item.id),
     tracksOpen:job?tracksOpen(professions[job.profession],me.documents):[],
     lacking:Object.fromEntries(Object.values(professions).map(item=>[item.id,lacking(gateFor(item,me.veteran),me,skillName)] as const).filter(([,list])=>list.length))};
 }
